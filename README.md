@@ -111,7 +111,7 @@ Implemented backend foundations include:
 - Centralized logging and exception handling.
 - CORS configuration and API routing.
 - An initial Clean Architecture package structure.
-- An asynchronous PostgreSQL integration setup with Alembic migration support.
+- A centralized SQLAlchemy 2.0 async engine/session foundation, declarative metadata, and Alembic migration support.
 - A Poetry-managed backend with Ruff linting and formatting, mypy type checking, and pytest configuration.
 - A GitHub Actions backend CI workflow covering code quality checks, type checking, tests, migration validation, and Docker image builds.
 

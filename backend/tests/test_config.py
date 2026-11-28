@@ -8,6 +8,10 @@ from pydantic import ValidationError
 from src.core.config import PROJECT_ROOT, Settings
 
 
+def _settings_from_env_file(env_file: Path | None) -> Settings:
+    return Settings(_env_file=env_file)  # type: ignore[call-arg]
+
+
 def test_environment_variables_override_defaults() -> None:
     environment = {
         "DATABASE_URL": ("postgresql+asyncpg://user:password@localhost:5432/cubiland"),
@@ -16,10 +20,11 @@ def test_environment_variables_override_defaults() -> None:
         "CORS_ORIGINS": "https://cubiland.example",
     }
     with patch.dict(os.environ, environment, clear=True):
-        settings = Settings(_env_file=None)
+        settings = _settings_from_env_file(None)
 
     assert settings.environment == "production"
     assert settings.cors_origin_list == ["https://cubiland.example"]
+    assert settings.jwt_secret_key is not None
     assert settings.jwt_secret_key.get_secret_value() == "s" * 32
 
 
@@ -43,7 +48,7 @@ def test_settings_load_from_env_file(tmp_path: Path) -> None:
         encoding="utf-8",
     )
     with patch.dict(os.environ, {}, clear=True):
-        settings = Settings(_env_file=env_file)
+        settings = _settings_from_env_file(env_file)
 
     assert settings.cors_origin_list == ["https://cubiland.example"]
 
@@ -51,7 +56,7 @@ def test_settings_load_from_env_file(tmp_path: Path) -> None:
 def test_database_url_is_required() -> None:
     with patch.dict(os.environ, {}, clear=True):
         with pytest.raises(ValidationError):
-            Settings(_env_file=None)
+            _settings_from_env_file(None)
 
 
 def test_database_url_requires_async_postgresql() -> None:
@@ -61,7 +66,7 @@ def test_database_url_requires_async_postgresql() -> None:
         clear=True,
     ):
         with pytest.raises(ValidationError):
-            Settings(_env_file=None)
+            _settings_from_env_file(None)
 
 
 def test_production_requires_a_configured_jwt_secret() -> None:
@@ -71,7 +76,7 @@ def test_production_requires_a_configured_jwt_secret() -> None:
     }
     with patch.dict(os.environ, environment, clear=True):
         with pytest.raises(ValidationError):
-            Settings(_env_file=None)
+            _settings_from_env_file(None)
 
 
 def test_empty_cors_origins_disable_cors() -> None:
@@ -80,7 +85,7 @@ def test_empty_cors_origins_disable_cors() -> None:
         "CORS_ORIGINS": "",
     }
     with patch.dict(os.environ, environment, clear=True):
-        settings = Settings(_env_file=None)
+        settings = _settings_from_env_file(None)
 
     assert settings.cors_origin_list == []
 
@@ -103,7 +108,7 @@ def test_cors_origins_reject_non_origin_components(cors_origin: str) -> None:
     }
     with patch.dict(os.environ, environment, clear=True):
         with pytest.raises(ValidationError):
-            Settings(_env_file=None)
+            _settings_from_env_file(None)
 
 
 def test_validation_errors_hide_input_values() -> None:
@@ -114,7 +119,7 @@ def test_validation_errors_hide_input_values() -> None:
         clear=True,
     ):
         with pytest.raises(ValidationError) as error:
-            Settings(_env_file=None)
+            _settings_from_env_file(None)
 
     assert secret_url not in str(error.value)
     assert "secret-value" not in str(error.value)

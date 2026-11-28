@@ -84,7 +84,7 @@ services:
       dockerfile: Dockerfile
     container_name: cubiland-celery-worker
     restart: unless-stopped
-    command: celery -A src.infrastructure.celery.app worker --loglevel=info
+    command: celery -A src.infrastructure.celery_app.celery.app worker --loglevel=info
     env_file:
       - .env
     volumes:
@@ -104,7 +104,7 @@ services:
       dockerfile: Dockerfile
     container_name: cubiland-celery-beat
     restart: unless-stopped
-    command: celery -A src.infrastructure.celery.app beat --loglevel=info --schedule=/celery/celerybeat-schedule
+    command: celery -A src.infrastructure.celery_app.celery.app beat --loglevel=info --schedule=/celery/celerybeat-schedule
     env_file:
       - .env
     volumes:
