@@ -92,6 +92,32 @@ For the MVP, email is the account identifier. Email addresses must be normalized
 
 Email verification and account recovery requirements are defined separately in the authentication and security design.
 
+#### Identity Domain Foundation
+
+The Identity domain represents a user with a UUID v4 `UserId`, normalized `Email`,
+normalized `Username`, encoded `PasswordHash`, active and verified state, and
+timezone-aware UTC creation and update timestamps. The `User` entity owns its
+account-state transitions; it does not depend on persistence or framework code.
+
+- New users are active and unverified. Email verification is required before
+  access to protected functionality.
+- Email addresses are trimmed and case-folded, validated for basic email
+  structure, and unique after normalization.
+- MVP usernames are unique case-insensitively and contain 3–30 ASCII letters,
+  digits, or underscores. Surrounding whitespace is trimmed and the normalized
+  form is lowercase.
+- `PasswordHash` is an immutable, opaque, non-empty string value object. The
+  Domain does not inspect or enforce an algorithm-specific hash format.
+  Infrastructure is responsible for hashing plaintext passwords and verifying
+  them against stored hash values, using the Argon2id algorithm selected for
+  the MVP in `AUTHENTICATION_AND_SECURITY.md`. Plaintext passwords are not part
+  of the User entity or Domain value objects.
+- Repeating activation, deactivation, or email verification is idempotent and
+  does not change `updated_at`. Successful state changes update `updated_at` in
+  UTC and cannot move it backwards. Verification is one-way.
+- The domain repository is an asynchronous contract; its persistence
+  implementation belongs to Infrastructure.
+
 ### 4.2 Role
 
 Represents an authorization role assigned to a user.

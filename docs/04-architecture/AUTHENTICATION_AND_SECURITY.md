@@ -31,6 +31,8 @@ Passwords are hashed using **Argon2id**.
 Requirements:
 
 - Use a maintained Argon2id implementation.
+- Keep password hashing and verification implementations in the Identity Infrastructure layer; do not make the Domain depend on the hashing library.
+- The Domain `PasswordHash` value object represents an opaque encoded hash and does not validate the algorithm-specific format.
 - Generate a unique cryptographically random salt for each password.
 - Store the encoded password hash, including the algorithm parameters and salt.
 - Never store plaintext passwords.
