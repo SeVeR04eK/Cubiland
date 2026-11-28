@@ -50,8 +50,8 @@ Start all services:
 docker compose up -d
 ```
 
-This starts: 
-- PostgreSQL 16 (port 5432) 
+This starts:
+- PostgreSQL 16 (container port 5432; host port 5433)
 - Redis 7 (port 6379) 
 - RabbitMQ with Management Plugin (ports 5672, 15672) 
 - FastAPI Backend (port 8000) 
@@ -90,10 +90,15 @@ docker compose down -v
 ### PostgreSQL
 
 -   Image: `postgres:16-alpine`
--   Default database: `cubiland`
+-   Default database: `cubiland` (created automatically on first initialization)
 -   Default user: `cubiland`
--   Port: 5432
+-   Container port: 5432
+-   Host port: 5433 (bound to `127.0.0.1`)
 -   Data persisted in Docker volume `postgres_data`
+
+The `cubiland` development database is created automatically when PostgreSQL
+is initialized through Docker Compose using the `POSTGRES_DB` environment
+variable. This only applies when the data directory is initially empty.
 
 ### Redis
 
@@ -160,6 +165,83 @@ poetry run pytest -v
 poetry run pytest tests/test_config.py
 ```
 
+Database integration tests require the dedicated local PostgreSQL database
+`cubiland_test`. They reject other database names, non-local hosts, and the
+configured application database URL before making schema changes. The regular
+Compose PostgreSQL service can host this separate database; test setup resets
+the test model tables before each test and drops them afterward. A PostgreSQL
+advisory lock serializes test fixtures that share this database, including
+parallel pytest workers or separate test runs. Do not run unrelated schema
+changes against `cubiland_test` while tests are active.
+
+#### Provisioning the Test Database
+
+**Important:** The `cubiland_test` database is **not** created automatically by Docker Compose. While PostgreSQL automatically creates the main `cubiland` database via the `POSTGRES_DB` environment variable on first initialization, the separate test database requires explicit provisioning.
+
+To provision the test database, start PostgreSQL and run the provisioning script from the backend directory:
+
+```bash
+docker compose up -d db
+cd backend
+poetry run python scripts/provision_database.py
+```
+
+This script creates the `cubiland_test` database if it doesn't exist. It is:
+- **Idempotent**: Safe to run multiple times
+- **Non-destructive**: Never drops or recreates an existing database
+- **Validated**: Checks the `postgresql+asyncpg` driver, exact `cubiland_test`
+  database name, an explicitly allowed local hostname, and that it differs
+  from the database named by `DATABASE_URL`
+
+Run this command once during initial local setup. Run it again if:
+- `cubiland_test` is manually deleted
+- The PostgreSQL data volume is reset (`docker compose down -v`)
+
+**Host vs. Container URLs:**
+- The example `.env` file uses the Docker service hostname `db:5432` for containers
+- When running pytest from the host machine, use the published port `127.0.0.1:5433`
+
+PowerShell example for host machine testing:
+
+```powershell
+$env:TEST_DATABASE_URL = "postgresql+asyncpg://cubiland:your_local_password@127.0.0.1:5433/cubiland_test"
+```
+
+**Security:** Never point `TEST_DATABASE_URL` at a development or production
+database. The shared URL validation used by application Settings, the
+provisioning command, and test fixtures enforces the local host, exact test
+database name, asyncpg driver, and application-database separation before the
+provisioning command connects.
+
+**CI:** GitHub Actions provisions `cubiland_test` automatically with the same
+script before running tests.
+
+When running the API with Compose, manage migrations from the API container:
+
+```bash
+docker compose exec api alembic -c alembic.ini history
+docker compose exec api alembic -c alembic.ini revision --autogenerate -m "describe schema change"
+docker compose exec api alembic -c alembic.ini upgrade head
+docker compose exec api alembic -c alembic.ini downgrade -1
+```
+
+For local backend development, run the equivalent commands from `backend/`
+with Poetry. The application loads `DATABASE_URL` from the repository `.env`
+file or the process environment. The example URL uses Compose's `db:5432`
+hostname; when running Poetry outside Compose, use `127.0.0.1:5433` instead.
+
+```bash
+poetry run alembic -c alembic.ini history
+poetry run alembic -c alembic.ini revision --autogenerate -m "describe schema change"
+poetry run alembic -c alembic.ini upgrade head
+poetry run alembic -c alembic.ini downgrade -1
+poetry run pytest tests/test_database.py
+```
+
+Review generated migrations before applying them. The request-scoped session
+dependency only manages session cleanup; use explicit transaction boundaries
+such as `async with session.begin()` in application operations.
+
 Application logs use readable console output in development and structured
 JSON output in production. Both structlog and standard-library log records
 use the centralized logging configuration.
@@ -181,7 +263,10 @@ See `.env.example` for all available environment variables. Key
 variables:
 
 -   `ENVIRONMENT`: development/production
--   `DATABASE_URL`: PostgreSQL connection string
+-   `DATABASE_URL`: PostgreSQL `postgresql+asyncpg` connection string
+-   `DATABASE_POOL_SIZE`, `DATABASE_MAX_OVERFLOW`, `DATABASE_POOL_TIMEOUT`,
+    `DATABASE_POOL_RECYCLE`, `DATABASE_ECHO`: SQLAlchemy connection pool and
+    SQL logging controls
 -   `REDIS_URL`: Redis connection string
 -   `CELERY_BROKER_URL`: RabbitMQ connection string for Celery
 -   `JWT_SECRET_KEY`: Secret for JWT signing

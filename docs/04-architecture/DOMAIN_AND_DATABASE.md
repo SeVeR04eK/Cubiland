@@ -35,6 +35,21 @@ The design follows the Modular Monolith architecture and keeps business ownershi
 
 All persistent application data must be stored in PostgreSQL unless an explicitly documented external storage requirement applies.
 
+### 2.1 Shared Infrastructure
+
+The reusable SQLAlchemy foundation lives in `backend/src/infrastructure/database/`:
+
+- `engine.py` creates one async engine and session factory from application settings.
+- `session.py` provides a request-scoped `AsyncSession` dependency and never commits implicitly.
+- `base.py` defines the typed declarative base and metadata naming conventions.
+- `model_registry.py` is the Alembic import point for ORM models owned by business modules.
+
+The FastAPI lifespan disposes the engine at shutdown. Application operations
+own transaction boundaries and should commit or roll back explicitly. Database
+tests use a dedicated local PostgreSQL database whose name ends in `_test`;
+CI creates a separate test database alongside its disposable migration
+database. No domain tables are introduced by this shared foundation.
+
 ## 3. Domain Overview
 
 The core domain is divided into the following areas:

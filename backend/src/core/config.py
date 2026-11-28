@@ -1,15 +1,11 @@
-from pathlib import Path
 from typing import Literal
 from urllib.parse import urlsplit
 
-from pydantic import SecretStr, field_validator, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-BACKEND_ROOT = Path(__file__).resolve().parents[2]
-REPOSITORY_ROOT = BACKEND_ROOT.parent
-PROJECT_ROOT = (
-    REPOSITORY_ROOT if (REPOSITORY_ROOT / ".env.example").is_file() else BACKEND_ROOT
-)
+from src.core.database_url import validate_test_database_url
+from src.core.paths import PROJECT_ROOT
 
 
 class Settings(BaseSettings):
@@ -17,6 +13,12 @@ class Settings(BaseSettings):
 
     environment: Literal["development", "production"] = "development"
     database_url: SecretStr
+    test_database_url: SecretStr | None = None
+    database_pool_size: int = Field(default=5, ge=1)
+    database_max_overflow: int = Field(default=10, ge=0)
+    database_pool_timeout: float = Field(default=30.0, gt=0)
+    database_pool_recycle: int = Field(default=1800, gt=0)
+    database_echo: bool = False
 
     redis_url: SecretStr | None = None
     celery_broker_url: SecretStr | None = None
@@ -98,6 +100,16 @@ class Settings(BaseSettings):
             ):
                 raise ValueError("CORS_ORIGINS must contain valid HTTP origins.")
         return value
+
+    @model_validator(mode="after")
+    def validate_test_database_target(self) -> "Settings":
+        if self.test_database_url is not None:
+            validate_test_database_url(
+                self.test_database_url.get_secret_value(),
+                self.database_url.get_secret_value(),
+            )
+
+        return self
 
     @model_validator(mode="after")
     def validate_production_secrets(self) -> "Settings":

@@ -1,31 +1,20 @@
 import asyncio
-import os
-from pathlib import Path
 
-from dotenv import load_dotenv
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from alembic import context
-
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-load_dotenv(PROJECT_ROOT / ".env")
+from src.core.config import settings
+from src.infrastructure.database.model_registry import Base
 
 config = context.config
-target_metadata = None
-
-
-def database_url() -> str:
-    url = os.environ.get("DATABASE_URL")
-    if not url:
-        raise RuntimeError("DATABASE_URL must be set to run migrations.")
-    return url
+target_metadata = Base.metadata
 
 
 def run_migrations_offline() -> None:
     context.configure(
-        url=database_url(),
+        url=settings.database_url.get_secret_value(),
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
@@ -45,7 +34,7 @@ async def run_async_migrations() -> None:
     if configuration is None:
         raise RuntimeError("Alembic configuration section is missing.")
 
-    configuration["sqlalchemy.url"] = database_url()
+    configuration["sqlalchemy.url"] = settings.database_url.get_secret_value()
 
     connectable = async_engine_from_config(
         configuration,
@@ -53,10 +42,11 @@ async def run_async_migrations() -> None:
         poolclass=pool.NullPool,
     )
 
-    async with connectable.connect() as connection:
-        await connection.run_sync(run_migrations)
-
-    await connectable.dispose()
+    try:
+        async with connectable.connect() as connection:
+            await connection.run_sync(run_migrations)
+    finally:
+        await connectable.dispose()
 
 
 def run_migrations_online() -> None:

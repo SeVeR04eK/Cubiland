@@ -19,6 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DATABASE_URL: postgresql+asyncpg://postgres@localhost:5432/cubiland_ci
+      TEST_DATABASE_URL: postgresql+asyncpg://postgres@localhost:5432/cubiland_test
     services:
       postgres:
         image: postgres:16-alpine
@@ -58,17 +59,21 @@ jobs:
         working-directory: backend
         run: poetry sync --with dev --no-root
 
+      - name: Provision test database
+        working-directory: backend
+        run: poetry run python scripts/provision_database.py
+
       - name: Lint with Ruff
         working-directory: backend
-        run: poetry run ruff check src tests alembic
+        run: poetry run ruff check src tests alembic scripts
 
       - name: Check formatting with Ruff
         working-directory: backend
-        run: poetry run ruff format --check src tests alembic
+        run: poetry run ruff format --check src tests alembic scripts
 
       - name: Type-check with mypy
         working-directory: backend
-        run: poetry run mypy src alembic
+        run: poetry run mypy src alembic scripts
 
       - name: Run backend tests
         working-directory: backend
