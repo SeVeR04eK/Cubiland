@@ -8,26 +8,10 @@ since CREATE DATABASE cannot run inside a transaction.
 from sqlalchemy.engine import URL, make_url
 from sqlalchemy.exc import ArgumentError
 
-from src.core.database_url import validate_test_database_url
-
-_ASYNCPG_INTEGER_PARAMETERS = frozenset(
-    {"statement_cache_size", "max_cacheable_statement_size"}
+from src.core.database_url import (
+    normalize_asyncpg_connect_args,
+    validate_test_database_url,
 )
-_ASYNCPG_FLOAT_PARAMETERS = frozenset(
-    {"timeout", "command_timeout", "max_cached_statement_lifetime"}
-)
-_ASYNCPG_BOOLEAN_PARAMETERS = frozenset({"direct_tls"})
-_ASYNCPG_STRING_PARAMETERS = frozenset(
-    {
-        "target_session_attrs",
-        "krbsrvname",
-        "gsslib",
-        "passfile",
-        "service",
-        "servicefile",
-    }
-)
-_SSL_MODES = {"disable", "prefer", "allow", "require", "verify-ca", "verify-full"}
 
 
 class DatabaseProvisionError(RuntimeError):
@@ -163,59 +147,10 @@ def _asyncpg_query_parameters(admin_url: URL) -> dict[str, object]:
     Supported options are asyncpg's timeout/cache settings, direct TLS,
     session targeting, authentication service options, and ssl/sslmode.
     """
-    parameters: dict[str, object] = {}
-    for key, raw_value in admin_url.query.items():
-        if isinstance(raw_value, tuple):
-            raise DatabaseProvisionError(
-                f"Multiple values for asyncpg connection parameter '{key}' "
-                "are not supported."
-            )
-
-        if key == "sslmode":
-            if raw_value not in _SSL_MODES:
-                raise DatabaseProvisionError(
-                    "Unsupported sslmode value in database URL."
-                )
-            parameters["ssl"] = raw_value
-            continue
-
-        if key == "ssl":
-            if raw_value.lower() in {"true", "false"}:
-                parameters["ssl"] = raw_value.lower() == "true"
-            elif raw_value in _SSL_MODES:
-                parameters["ssl"] = raw_value
-            else:
-                raise DatabaseProvisionError("Unsupported ssl value in database URL.")
-            continue
-
-        if (
-            key not in _ASYNCPG_INTEGER_PARAMETERS
-            and key not in _ASYNCPG_FLOAT_PARAMETERS
-            and key not in _ASYNCPG_BOOLEAN_PARAMETERS
-            and key not in _ASYNCPG_STRING_PARAMETERS
-        ):
-            raise DatabaseProvisionError(
-                f"Unsupported asyncpg connection parameter '{key}'."
-            )
-
-        try:
-            if key in _ASYNCPG_INTEGER_PARAMETERS:
-                parameters[key] = int(raw_value)
-            elif key in _ASYNCPG_FLOAT_PARAMETERS:
-                parameters[key] = float(raw_value)
-            elif key in _ASYNCPG_BOOLEAN_PARAMETERS:
-                normalized = raw_value.lower()
-                if normalized not in {"true", "false"}:
-                    raise ValueError
-                parameters[key] = normalized == "true"
-            else:
-                parameters[key] = raw_value
-        except ValueError:
-            raise DatabaseProvisionError(
-                f"Invalid value for asyncpg connection parameter '{key}'."
-            ) from None
-
-    return parameters
+    try:
+        return normalize_asyncpg_connect_args(admin_url)
+    except ValueError as e:
+        raise DatabaseProvisionError(str(e)) from e
 
 
 def get_test_database_admin_url(database_url: str) -> URL:

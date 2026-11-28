@@ -1,7 +1,8 @@
+import sys
 from collections.abc import AsyncIterator
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 from dotenv import load_dotenv
@@ -18,7 +19,10 @@ from sqlalchemy.ext.asyncio import (
 from sqlalchemy.orm import Mapped, mapped_column
 
 from src.core.config import PROJECT_ROOT, settings
-from src.core.database_url import validate_test_database_url
+from src.core.database_url import (
+    normalize_asyncpg_connect_args,
+    validate_test_database_url,
+)
 from src.infrastructure.database import session as session_module
 from src.infrastructure.database.base import Base
 from src.infrastructure.database.engine import SessionFactory, engine
@@ -43,13 +47,12 @@ class RecordingAsyncSession(AsyncSession):
 @pytest.fixture
 async def isolated_engine() -> AsyncIterator[AsyncEngine]:
     load_dotenv(PROJECT_ROOT / ".env")
-    test_url = _test_database_url(
+    test_engine = _create_test_engine(
         settings.test_database_url.get_secret_value()
         if settings.test_database_url is not None
         else None,
         settings.database_url.get_secret_value(),
     )
-    test_engine = create_async_engine(test_url)
     lock_connection: AsyncConnection | None = None
     lock_acquired = False
     try:
@@ -97,6 +100,15 @@ def _test_database_url(value: str | None, application_database_url: str) -> URL:
         raise RuntimeError(str(e)) from e
 
 
+def _create_test_engine(
+    value: str | None,
+    application_database_url: str,
+) -> AsyncEngine:
+    test_url = _test_database_url(value, application_database_url)
+    connect_args = normalize_asyncpg_connect_args(test_url)
+    return create_async_engine(test_url.set(query={}), connect_args=connect_args)
+
+
 def test_database_url_guard_requires_explicit_test_database() -> None:
     """Test that missing TEST_DATABASE_URL is rejected."""
     with pytest.raises(RuntimeError, match="dedicated local test database"):
@@ -132,6 +144,100 @@ def test_database_url_guard_rejects_application_database() -> None:
 
     with pytest.raises(RuntimeError, match="must not target the application database"):
         _test_database_url(test_url, test_url)
+
+
+def test_database_url_guard_rejects_unsafe_query_parameters() -> None:
+    """Test that query parameters cannot override the validated target."""
+    override_parameters = (
+        "host=attacker.com",
+        "hostaddr=127.0.0.2",
+        "port=5432",
+        "database=other",
+        "dbname=other",
+        "user=other",
+        "password=other",
+        "schema=other",
+        "service=other",
+        "servicefile=/tmp/pg_service.conf",
+    )
+    for parameter in override_parameters:
+        test_url = f"postgresql+asyncpg://localhost/cubiland_test?{parameter}"
+        with pytest.raises(
+            RuntimeError,
+            match="must not contain connection-target overriding",
+        ):
+            _test_database_url(
+                test_url,
+                "postgresql+asyncpg://user@localhost/cubiland",
+            )
+
+
+def test_database_url_guard_rejects_unsupported_query_parameters() -> None:
+    test_url = "postgresql+asyncpg://localhost/cubiland_test?unknown_option=value"
+    with pytest.raises(RuntimeError, match="Unsupported asyncpg connection parameter"):
+        _test_database_url(
+            test_url,
+            "postgresql+asyncpg://user@localhost/cubiland",
+        )
+
+
+def test_database_url_guard_accepts_supported_connection_options() -> None:
+    test_url = (
+        "postgresql+asyncpg://localhost/cubiland_test"
+        "?sslmode=require&timeout=4.5&statement_cache_size=12&direct_tls=true"
+    )
+
+    validated_url = _test_database_url(
+        test_url,
+        "postgresql+asyncpg://user@localhost/cubiland",
+    )
+
+    assert normalize_asyncpg_connect_args(validated_url) == {
+        "ssl": "require",
+        "timeout": 4.5,
+        "statement_cache_size": 12,
+        "direct_tls": True,
+    }
+
+
+def test_test_engine_normalizes_sslmode_before_engine_creation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    create_engine = Mock()
+    monkeypatch.setattr(sys.modules[__name__], "create_async_engine", create_engine)
+    test_url = (
+        "postgresql+asyncpg://localhost/cubiland_test"
+        "?sslmode=require&statement_cache_size=12"
+    )
+
+    _create_test_engine(
+        test_url,
+        "postgresql+asyncpg://user@localhost/cubiland",
+    )
+
+    args, kwargs = create_engine.call_args
+    assert args[0].query == {}
+    assert kwargs["connect_args"] == {
+        "ssl": "require",
+        "statement_cache_size": 12,
+    }
+    assert "sslmode" not in kwargs["connect_args"]
+
+
+def test_test_engine_rejects_unsafe_url_before_engine_creation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    create_engine = Mock()
+    monkeypatch.setattr(sys.modules[__name__], "create_async_engine", create_engine)
+    test_url = "postgresql+asyncpg://localhost/cubiland_test?database=other"
+
+    with pytest.raises(RuntimeError, match="connection-target overriding"):
+        _create_test_engine(
+            test_url,
+            "postgresql+asyncpg://user@localhost/cubiland",
+        )
+
+    create_engine.assert_not_called()
 
 
 @pytest.fixture
