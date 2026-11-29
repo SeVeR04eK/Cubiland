@@ -5,9 +5,7 @@ from src.modules.identity.domain.exceptions import (
     InvalidEmailError,
     InvalidPasswordHashError,
     InvalidUserIdError,
-    InvalidUsernameError,
     InvalidUserStateError,
-    UsernameAlreadyExistsError,
     UserNotFoundError,
 )
 from src.modules.identity.domain.repositories import UserRepository
@@ -15,7 +13,6 @@ from src.modules.identity.domain.value_objects import (
     Email,
     PasswordHash,
     UserId,
-    Username,
 )
 
 __all__ = [
@@ -26,12 +23,9 @@ __all__ = [
     "InvalidPasswordHashError",
     "InvalidUserIdError",
     "InvalidUserStateError",
-    "InvalidUsernameError",
     "PasswordHash",
     "User",
     "UserId",
     "UserNotFoundError",
     "UserRepository",
-    "Username",
-    "UsernameAlreadyExistsError",
 ]

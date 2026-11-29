@@ -74,7 +74,7 @@ Responsibilities:
 - Account identity.
 - Authentication-related account data.
 - Ownership of private application data.
-- Association with a user profile.
+- Account identity referenced by `UserProfile.user_id`.
 - Association with user roles.
 
 The User entity is the owner of user-specific resources, including solve records and learning progress.
@@ -85,6 +85,7 @@ Candidate attributes:
 - `email`
 - `password_hash`
 - `is_active`
+- `is_verified`
 - `created_at`
 - `updated_at`
 
@@ -95,17 +96,16 @@ Email verification and account recovery requirements are defined separately in t
 #### Identity Domain Foundation
 
 The Identity domain represents a user with a UUID v4 `UserId`, normalized `Email`,
-normalized `Username`, encoded `PasswordHash`, active and verified state, and
-timezone-aware UTC creation and update timestamps. The `User` entity owns its
-account-state transitions; it does not depend on persistence or framework code.
+encoded `PasswordHash`, active and verified state, and timezone-aware UTC
+creation and update timestamps. The `User` entity owns its account-state
+transitions; it does not depend on persistence or framework code. User-facing
+profile information, including username, belongs to the separate User Profiles
+module.
 
 - New users are active and unverified. Email verification is required before
   access to protected functionality.
 - Email addresses are trimmed and case-folded, validated for basic email
   structure, and unique after normalization.
-- MVP usernames are unique case-insensitively and contain 3–30 ASCII letters,
-  digits, or underscores. Surrounding whitespace is trimmed and the normalized
-  form is lowercase.
 - `PasswordHash` is an immutable, opaque, non-empty string value object. The
   Domain does not inspect or enforce an algorithm-specific hash format.
   Infrastructure is responsible for hashing plaintext passwords and verifying
@@ -155,6 +155,15 @@ MVP attributes:
 - `updated_at`
 
 The profile is private by default. Public profile visibility and additional profile fields are outside the MVP scope unless separately approved.
+
+The User Profiles module owns `Username` and its domain validation. Usernames
+are trimmed, normalized to lowercase, and limited to 3–30 ASCII letters, digits,
+or underscores. Username comparisons are case-insensitive, and usernames must
+be unique after normalization. `UserProfile.user_id` identifies the owning
+UUID v4 `User`; a profile cannot be created without its owner. The database
+design permits at most one profile per user. Profile deletion and account
+deletion/cascade behavior are not defined by the current architecture and must
+be resolved before lifecycle behavior is introduced.
 
 ### 4.4 UserSettings
 
@@ -426,7 +435,7 @@ Foreign-key constraints must prevent invalid references.
 The following uniqueness requirements apply:
 
 - Normalized account email must be unique (case-insensitive).
-- Username must be unique after normalization.
+- `UserProfile.username` must be unique after normalization.
 - A user must have at most one profile record.
 - A user must have at most one settings record.
 - A user must have at most one progress record per lesson.

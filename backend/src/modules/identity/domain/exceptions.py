@@ -10,10 +10,6 @@ class InvalidEmailError(DomainError):
     """Raised when an email address is malformed."""
 
 
-class InvalidUsernameError(DomainError):
-    """Raised when a username violates the Identity username policy."""
-
-
 class InvalidPasswordHashError(DomainError):
     """Raised when a password hash is not a non-empty string."""
 
@@ -33,11 +29,4 @@ class EmailAlreadyExistsError(DomainError):
     """Raised when an email address is already associated with a user."""
 
     def __init__(self, message: str = "Email address is already in use.") -> None:
-        super().__init__(message)
-
-
-class UsernameAlreadyExistsError(DomainError):
-    """Raised when a username is already associated with a user."""
-
-    def __init__(self, message: str = "Username is already in use.") -> None:
         super().__init__(message)
