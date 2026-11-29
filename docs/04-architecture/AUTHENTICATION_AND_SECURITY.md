@@ -455,6 +455,7 @@ Logs should include useful event metadata without recording sensitive credential
 - Password reset uses the single-use reset flow in Section 7.
 - Password reset and password change revoke all active Refresh Sessions.
 - Email changes require a separate verified account-security flow; they are not ordinary profile updates.
+- The account email used for identity belongs to `User`; user-facing usernames belong to `UserProfile` in the User Profiles module.
 - Users cannot grant themselves administrative privileges.
 
 The exact account deletion and data-retention policy remains a separate product/security decision and is not defined by this document.

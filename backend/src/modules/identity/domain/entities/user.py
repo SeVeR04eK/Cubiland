@@ -5,13 +5,11 @@ from src.modules.identity.domain.exceptions import InvalidUserStateError
 from src.modules.identity.domain.value_objects.email import Email
 from src.modules.identity.domain.value_objects.password_hash import PasswordHash
 from src.modules.identity.domain.value_objects.user_id import UserId
-from src.modules.identity.domain.value_objects.username import Username
 
 
 class User:
     _id: UserId
     _email: Email
-    _username: Username
     _password_hash: PasswordHash
     _is_active: bool
     _is_verified: bool
@@ -26,14 +24,12 @@ class User:
         "_is_verified",
         "_password_hash",
         "_updated_at",
-        "_username",
     )
 
     def __init__(
         self,
         user_id: UserId,
         email: Email,
-        username: Username,
         password_hash: PasswordHash,
         *,
         is_active: bool = True,
@@ -45,8 +41,6 @@ class User:
             raise InvalidUserStateError("User id must be a UserId.")
         if not isinstance(email, Email):
             raise InvalidUserStateError("User email must be an Email.")
-        if not isinstance(username, Username):
-            raise InvalidUserStateError("User username must be a Username.")
         if not isinstance(password_hash, PasswordHash):
             raise InvalidUserStateError("User password must be a PasswordHash.")
         if type(is_active) is not bool or type(is_verified) is not bool:
@@ -66,7 +60,6 @@ class User:
 
         object.__setattr__(self, "_id", user_id)
         object.__setattr__(self, "_email", email)
-        object.__setattr__(self, "_username", username)
         object.__setattr__(self, "_password_hash", password_hash)
         object.__setattr__(self, "_is_active", is_active)
         object.__setattr__(self, "_is_verified", is_verified)
@@ -80,7 +73,6 @@ class User:
     def create(
         cls,
         email: Email,
-        username: Username,
         password_hash: PasswordHash,
         *,
         user_id: UserId | None = None,
@@ -90,7 +82,6 @@ class User:
         return cls(
             user_id if user_id is not None else UserId.new(),
             email,
-            username,
             password_hash,
             is_active=True,
             is_verified=False,
@@ -105,10 +96,6 @@ class User:
     @property
     def email(self) -> Email:
         return self._email
-
-    @property
-    def username(self) -> Username:
-        return self._username
 
     @property
     def password_hash(self) -> PasswordHash:

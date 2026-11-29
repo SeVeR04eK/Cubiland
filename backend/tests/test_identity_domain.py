@@ -13,13 +13,10 @@ from src.modules.identity.domain import (
     InvalidEmailError,
     InvalidPasswordHashError,
     InvalidUserIdError,
-    InvalidUsernameError,
     InvalidUserStateError,
     PasswordHash,
     User,
     UserId,
-    Username,
-    UsernameAlreadyExistsError,
     UserNotFoundError,
     UserRepository,
 )
@@ -53,48 +50,6 @@ def test_email_normalizes_and_compares_case_insensitively() -> None:
     second = Email("player.one@example.com")
 
     assert first.value == "player.one@example.com"
-    assert first == second
-    assert hash(first) == hash(second)
-    assert str(first) == first.value
-
-
-@pytest.mark.parametrize("value", ["", "ab", "a" * 31, "two-words", "cüb", "has space"])
-def test_username_rejects_values_outside_the_domain_policy(value: str) -> None:
-    with pytest.raises(InvalidUsernameError):
-        Username(value)
-
-
-@pytest.mark.parametrize(
-    ("value", "normalized"),
-    [
-        ("  player  ", "player"),
-        ("\tPlayer_9\n", "player_9"),
-        ("\u00a0Player\u00a0", "player"),
-    ],
-)
-def test_username_trims_surrounding_whitespace_before_normalization(
-    value: str,
-    normalized: str,
-) -> None:
-    assert Username(value).value == normalized
-
-
-@pytest.mark.parametrize("value", ["pla\u00a0yer", "pläyer", "玩cube"])
-def test_username_rejects_non_ascii_characters_after_trimming(value: str) -> None:
-    with pytest.raises(InvalidUsernameError):
-        Username(value)
-
-
-@pytest.mark.parametrize("value", ["abc", "a" * 30])
-def test_username_accepts_the_configured_length_boundaries(value: str) -> None:
-    assert Username(value).value == value
-
-
-def test_username_normalizes_and_compares_case_insensitively() -> None:
-    first = Username("  Speed_Cuber9 ")
-    second = Username("speed_cuber9")
-
-    assert first.value == "speed_cuber9"
     assert first == second
     assert hash(first) == hash(second)
     assert str(first) == first.value
@@ -150,13 +105,10 @@ def test_password_hash_rejects_non_string_values() -> None:
 
 def test_value_objects_are_immutable() -> None:
     email = Email("player@example.com")
-    username = Username("player")
     password_hash = PasswordHash(_ARGON2ID_HASH)
 
     with pytest.raises(FrozenInstanceError):
         email.value = "other@example.com"  # type: ignore[misc]
-    with pytest.raises(FrozenInstanceError):
-        username.value = "other"  # type: ignore[misc]
     with pytest.raises(FrozenInstanceError):
         password_hash.value = _ARGON2ID_HASH  # type: ignore[misc]
 
@@ -165,14 +117,12 @@ def test_user_creation_sets_identity_defaults_and_utc_timestamps() -> None:
     local_time = datetime.fromisoformat("2026-01-01T12:00:00+02:00")
     user = User.create(
         Email("player@example.com"),
-        Username("player"),
         PasswordHash(_ARGON2ID_HASH),
         created_at=local_time,
     )
 
     assert isinstance(user.id, UserId)
     assert user.email == Email("player@example.com")
-    assert user.username == Username("player")
     assert user.password_hash == PasswordHash(_ARGON2ID_HASH)
     assert user.is_active is True
     assert user.is_verified is False
@@ -186,7 +136,6 @@ def test_user_requires_domain_types_and_boolean_account_state() -> None:
         User(
             "user-id",  # type: ignore[arg-type]
             Email("player@example.com"),
-            Username("player"),
             PasswordHash(_ARGON2ID_HASH),
         )
 
@@ -194,7 +143,6 @@ def test_user_requires_domain_types_and_boolean_account_state() -> None:
         User(
             _USER_ID,
             Email("player@example.com"),
-            Username("player"),
             PasswordHash(_ARGON2ID_HASH),
             is_active=1,  # type: ignore[arg-type]
         )
@@ -204,7 +152,6 @@ def test_user_rejects_naive_or_inconsistent_timestamps() -> None:
     with pytest.raises(InvalidUserStateError, match="timezone-aware"):
         User.create(
             Email("player@example.com"),
-            Username("player"),
             PasswordHash(_ARGON2ID_HASH),
             created_at=datetime(2026, 1, 1),
         )
@@ -213,7 +160,6 @@ def test_user_rejects_naive_or_inconsistent_timestamps() -> None:
         User(
             _USER_ID,
             Email("player@example.com"),
-            Username("player"),
             PasswordHash(_ARGON2ID_HASH),
             created_at=_CREATED_AT,
             updated_at=_CREATED_AT - timedelta(seconds=1),
@@ -222,7 +168,6 @@ def test_user_rejects_naive_or_inconsistent_timestamps() -> None:
     with pytest.raises(InvalidUserStateError, match="timezone-aware"):
         User.create(
             Email("player@example.com"),
-            Username("player"),
             PasswordHash(_ARGON2ID_HASH),
             created_at=0,  # type: ignore[arg-type]
         )
@@ -256,7 +201,6 @@ def test_email_verification_is_one_way_and_idempotent() -> None:
     original_state = (
         user.id,
         user.email,
-        user.username,
         user.password_hash,
         user.is_active,
         user.created_at,
@@ -269,7 +213,6 @@ def test_email_verification_is_one_way_and_idempotent() -> None:
     assert (
         user.id,
         user.email,
-        user.username,
         user.password_hash,
         user.is_active,
         user.created_at,
@@ -283,7 +226,6 @@ def test_activation_and_deactivation_update_utc_timestamp_once() -> None:
     original_state = (
         user.id,
         user.email,
-        user.username,
         user.password_hash,
         user.is_verified,
         user.created_at,
@@ -297,7 +239,6 @@ def test_activation_and_deactivation_update_utc_timestamp_once() -> None:
     assert (
         user.id,
         user.email,
-        user.username,
         user.password_hash,
         user.is_verified,
         user.created_at,
@@ -308,7 +249,6 @@ def test_activation_and_deactivation_update_utc_timestamp_once() -> None:
     assert (
         user.id,
         user.email,
-        user.username,
         user.password_hash,
         user.is_verified,
         user.created_at,
@@ -320,7 +260,6 @@ def test_activation_and_deactivation_update_utc_timestamp_once() -> None:
     assert (
         user.id,
         user.email,
-        user.username,
         user.password_hash,
         user.is_verified,
         user.created_at,
@@ -333,7 +272,6 @@ def test_user_rejects_state_transition_that_moves_timestamp_backwards() -> None:
     state_before_failed_transition = (
         user.id,
         user.email,
-        user.username,
         user.password_hash,
         user.is_active,
         user.is_verified,
@@ -347,7 +285,6 @@ def test_user_rejects_state_transition_that_moves_timestamp_backwards() -> None:
     assert (
         user.id,
         user.email,
-        user.username,
         user.password_hash,
         user.is_active,
         user.is_verified,
@@ -360,13 +297,11 @@ def test_users_compare_and_hash_by_stable_identity() -> None:
     first = _new_user()
     same_identity = User.create(
         Email("other@example.com"),
-        Username("other"),
         PasswordHash(_ARGON2ID_HASH),
         user_id=first.id,
     )
     different_identity = User.create(
         Email("different@example.com"),
-        Username("different"),
         PasswordHash(_ARGON2ID_HASH),
         created_at=_CREATED_AT,
     )
@@ -387,10 +322,6 @@ def test_identity_repository_contract_uses_domain_types_and_async_operations() -
         "email": Email,
         "return": User | None,
     }
-    assert get_type_hints(UserRepository.get_by_username) == {
-        "username": Username,
-        "return": User | None,
-    }
     assert get_type_hints(UserRepository.add) == {"user": User, "return": type(None)}
     assert get_type_hints(UserRepository.update) == {
         "user": User,
@@ -406,12 +337,10 @@ def test_identity_exceptions_share_a_domain_base() -> None:
     exception_types = (
         InvalidUserIdError,
         InvalidEmailError,
-        InvalidUsernameError,
         InvalidPasswordHashError,
         InvalidUserStateError,
         UserNotFoundError,
         EmailAlreadyExistsError,
-        UsernameAlreadyExistsError,
     )
 
     assert all(issubclass(exception, DomainError) for exception in exception_types)
@@ -421,13 +350,11 @@ def test_identity_exceptions_share_a_domain_base() -> None:
     )
     assert str(UserNotFoundError()) == "User was not found."
     assert str(EmailAlreadyExistsError()) == "Email address is already in use."
-    assert str(UsernameAlreadyExistsError()) == "Username is already in use."
 
 
 def _new_user() -> User:
     return User.create(
         Email("player@example.com"),
-        Username("player"),
         PasswordHash(_ARGON2ID_HASH),
         user_id=_USER_ID,
         created_at=_CREATED_AT,
