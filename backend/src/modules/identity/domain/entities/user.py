@@ -131,6 +131,24 @@ class User:
         object.__setattr__(self, "_is_verified", True)
         object.__setattr__(self, "_updated_at", timestamp)
 
+    def change_password_hash(
+        self,
+        password_hash: PasswordHash,
+        *,
+        at: datetime | None = None,
+    ) -> bool:
+        if not isinstance(password_hash, PasswordHash):
+            raise InvalidUserStateError(
+                "A replacement password hash must be a PasswordHash."
+            )
+        if self._password_hash == password_hash:
+            return False
+
+        timestamp = self._transition_time(at)
+        object.__setattr__(self, "_password_hash", password_hash)
+        object.__setattr__(self, "_updated_at", timestamp)
+        return True
+
     def _set_active(self, active: bool, *, at: datetime | None) -> None:
         if self._is_active is active:
             return

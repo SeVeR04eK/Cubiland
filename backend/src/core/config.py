@@ -27,6 +27,15 @@ class Settings(BaseSettings):
     jwt_secret_key: SecretStr | None = None
     jwt_issuer: str = "cubiland"
     jwt_audience: str = "cubiland-api"
+    access_token_minutes: int = Field(default=15, ge=1)
+    refresh_token_days: int = Field(default=30, ge=1)
+    argon2_time_cost: int = Field(default=3, ge=1)
+    argon2_memory_cost: int = Field(default=65536, ge=1024)
+    argon2_parallelism: int = Field(default=4, ge=1)
+    refresh_cookie_name: str = "cubiland_refresh"
+    csrf_cookie_name: str = "cubiland_csrf"
+    csrf_header_name: str = "X-CSRF-Token"
+    refresh_cookie_path: str = "/api/v1/auth"
 
     resend_api_key: SecretStr | None = None
     email_from: str | None = None

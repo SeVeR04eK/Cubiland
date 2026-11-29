@@ -2,6 +2,7 @@ from typing import Protocol
 
 from src.modules.identity.domain.entities.user import User
 from src.modules.identity.domain.value_objects.email import Email
+from src.modules.identity.domain.value_objects.role import Role
 from src.modules.identity.domain.value_objects.user_id import UserId
 
 
@@ -15,3 +16,7 @@ class UserRepository(Protocol):
     async def update(self, user: User) -> None: ...
 
     async def delete(self, user_id: UserId) -> None: ...
+
+    async def get_roles(self, user_id: UserId) -> tuple[Role, ...]: ...
+
+    async def assign_role(self, user_id: UserId, role: Role) -> None: ...

@@ -8,6 +8,7 @@ from src.core.config import settings
 from src.core.exceptions import register_exception_handlers
 from src.core.logging import configure_logging
 from src.infrastructure.database.engine import engine
+from src.modules.identity.presentation.router import router as identity_router
 
 configure_logging()
 
@@ -30,6 +31,7 @@ api_app = FastAPI(
     lifespan=lifespan,
 )
 
+api_router.include_router(identity_router)
 api_app.include_router(api_router)
 register_exception_handlers(api_app)
 
@@ -45,5 +47,9 @@ app = CORSMiddleware(
     allow_origins=settings.cors_origin_list,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type"],
+    allow_headers=[
+        "Authorization",
+        "Content-Type",
+        settings.csrf_header_name,
+    ],
 )

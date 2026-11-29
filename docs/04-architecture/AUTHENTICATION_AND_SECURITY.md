@@ -93,6 +93,7 @@ The user's current role and account status must be enforced by backend authoriza
 - When an Access Token expires, the frontend requests a new token using the Refresh Token flow.
 - Access Tokens are held in application memory and are not persisted in `localStorage` or `sessionStorage`.
 - On application startup, the frontend may use the Refresh flow to establish a new in-memory Access Token.
+- Each Access Token's `sid` identifies the individual persisted refresh-token session record that issued it. Refresh rotation revokes that record and creates a replacement with a new session ID, so Access Tokens issued for the previous session become invalid immediately, before their normal 15-minute expiry. Clients must replace the in-memory Access Token with the one returned by the refresh response.
 
 ## 4. Refresh Tokens and Session Persistence
 

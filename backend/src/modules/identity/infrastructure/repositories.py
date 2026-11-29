@@ -1,0 +1,204 @@
+from datetime import UTC, datetime
+from uuid import UUID
+
+from sqlalchemy import select, update
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from src.modules.identity.domain.entities.refresh_session import RefreshSession
+from src.modules.identity.domain.entities.user import User
+from src.modules.identity.domain.value_objects.email import Email
+from src.modules.identity.domain.value_objects.password_hash import PasswordHash
+from src.modules.identity.domain.value_objects.role import Role
+from src.modules.identity.domain.value_objects.user_id import UserId
+from src.modules.identity.infrastructure.models import (
+    RefreshSessionModel,
+    RoleModel,
+    UserModel,
+    UserRoleModel,
+)
+
+
+class SqlAlchemyUserRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def get_by_id(self, user_id: UserId) -> User | None:
+        model = await self._session.get(UserModel, user_id.value)
+        return _user_from_model(model) if model is not None else None
+
+    async def get_by_email(self, email: Email) -> User | None:
+        model = await self._session.scalar(
+            select(UserModel).where(UserModel.email == email.value)
+        )
+        return _user_from_model(model) if model is not None else None
+
+    async def add(self, user: User) -> None:
+        self._session.add(
+            UserModel(
+                id=user.id.value,
+                email=user.email.value,
+                password_hash=user.password_hash.value,
+                is_active=user.is_active,
+                is_verified=user.is_verified,
+                created_at=user.created_at,
+                updated_at=user.updated_at,
+            )
+        )
+
+    async def update(self, user: User) -> None:
+        model = await self._session.get(UserModel, user.id.value)
+        if model is None:
+            return
+        model.email = user.email.value
+        model.password_hash = user.password_hash.value
+        model.is_active = user.is_active
+        model.is_verified = user.is_verified
+        model.created_at = user.created_at
+        model.updated_at = user.updated_at
+
+    async def delete(self, user_id: UserId) -> None:
+        model = await self._session.get(UserModel, user_id.value)
+        if model is not None:
+            await self._session.delete(model)
+
+    async def get_roles(self, user_id: UserId) -> tuple[Role, ...]:
+        stmt = (
+            select(RoleModel.name)
+            .join(UserRoleModel, UserRoleModel.role_id == RoleModel.id)
+            .where(UserRoleModel.user_id == user_id.value)
+        )
+        names = (await self._session.scalars(stmt)).all()
+        return tuple(Role(name) for name in names)
+
+    async def assign_role(self, user_id: UserId, role: Role) -> None:
+        role_model = await self._session.scalar(
+            select(RoleModel).where(RoleModel.name == role.value)
+        )
+        if role_model is None:
+            raise RuntimeError(f"Required identity role {role.value} is not seeded.")
+
+        exists = await self._session.scalar(
+            select(UserRoleModel).where(
+                UserRoleModel.user_id == user_id.value,
+                UserRoleModel.role_id == role_model.id,
+            )
+        )
+        if exists is None:
+            self._session.add(
+                UserRoleModel(user_id=user_id.value, role_id=role_model.id)
+            )
+
+
+class SqlAlchemyRefreshSessionRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def get_by_id(
+        self,
+        session_id: UUID,
+    ) -> RefreshSession | None:
+        model = await self._session.get(RefreshSessionModel, session_id)
+        return _session_from_model(model) if model is not None else None
+
+    async def get_by_token_hash(
+        self,
+        token_hash: str,
+    ) -> RefreshSession | None:
+        model = await self._session.scalar(
+            select(RefreshSessionModel).where(
+                RefreshSessionModel.token_hash == token_hash
+            )
+        )
+        return _session_from_model(model) if model is not None else None
+
+    async def get_by_token_hash_for_update(
+        self,
+        token_hash: str,
+    ) -> RefreshSession | None:
+        model = await self._session.scalar(
+            select(RefreshSessionModel)
+            .where(RefreshSessionModel.token_hash == token_hash)
+            .with_for_update()
+        )
+        return _session_from_model(model) if model is not None else None
+
+    async def add(self, session: RefreshSession) -> None:
+        self._session.add(
+            RefreshSessionModel(
+                id=session.id,
+                user_id=session.user_id.value,
+                token_hash=session.token_hash,
+                token_family_id=session.token_family_id,
+                created_at=session.created_at,
+                expires_at=session.expires_at,
+                last_used_at=session.last_used_at,
+                revoked_at=session.revoked_at,
+                replaced_by_session_id=session.replaced_by_session_id,
+            )
+        )
+        await self._session.flush()
+
+    async def revoke(
+        self,
+        session_id: UUID,
+        *,
+        replaced_by_session_id: UUID | None = None,
+    ) -> bool:
+        result = await self._session.execute(
+            update(RefreshSessionModel)
+            .where(
+                RefreshSessionModel.id == session_id,
+                RefreshSessionModel.revoked_at.is_(None),
+            )
+            .values(
+                revoked_at=datetime.now(UTC),
+                replaced_by_session_id=replaced_by_session_id,
+            )
+        )
+        return bool(getattr(result, "rowcount", 0))
+
+    async def revoke_family(self, token_family_id: UUID) -> None:
+        await self._session.execute(
+            update(RefreshSessionModel)
+            .where(
+                RefreshSessionModel.token_family_id == token_family_id,
+                RefreshSessionModel.revoked_at.is_(None),
+            )
+            .values(revoked_at=datetime.now(UTC))
+        )
+
+    async def revoke_user_sessions(self, user_id: UserId) -> None:
+        await self._session.execute(
+            update(RefreshSessionModel)
+            .where(
+                RefreshSessionModel.user_id == user_id.value,
+                RefreshSessionModel.revoked_at.is_(None),
+            )
+            .values(revoked_at=datetime.now(UTC))
+        )
+
+
+def _user_from_model(model: UserModel) -> User:
+    return User(
+        UserId(model.id),
+        Email(model.email),
+        PasswordHash(model.password_hash),
+        is_active=model.is_active,
+        is_verified=model.is_verified,
+        created_at=model.created_at,
+        updated_at=model.updated_at,
+    )
+
+
+def _session_from_model(model: RefreshSessionModel) -> RefreshSession:
+    return RefreshSession(
+        model.id,
+        UserId(model.user_id),
+        model.token_hash,
+        model.token_family_id,
+        model.expires_at,
+        created_at=model.created_at,
+        last_used_at=model.last_used_at,
+        revoked_at=model.revoked_at,
+        replaced_by_session_id=model.replaced_by_session_id,
+    )

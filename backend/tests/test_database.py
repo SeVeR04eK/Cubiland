@@ -1,8 +1,11 @@
+import asyncio
 import sys
 from collections.abc import AsyncIterator
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
+from uuid import uuid4
 
 import pytest
 from dotenv import load_dotenv
@@ -27,6 +30,27 @@ from src.infrastructure.database import session as session_module
 from src.infrastructure.database.base import Base
 from src.infrastructure.database.engine import SessionFactory, engine
 from src.main import lifespan
+from src.modules.identity.application.auth_service import (
+    AuthenticationResult,
+    IdentityAuthService,
+)
+from src.modules.identity.domain.exceptions import InvalidRefreshSessionError
+from src.modules.identity.domain.value_objects.role import Role
+from src.modules.identity.infrastructure.config import IdentityRuntimeConfig
+from src.modules.identity.infrastructure.models import (
+    RefreshSessionModel,
+    RoleModel,
+    UserModel,
+    UserRoleModel,
+)
+from src.modules.identity.infrastructure.refresh_token import SecureRefreshTokenService
+from src.modules.identity.infrastructure.token_service import JwtAccessTokenService
+from src.modules.identity.infrastructure.unit_of_work import (
+    SqlAlchemyIdentityUnitOfWork,
+)
+from src.modules.user_profiles.infrastructure.repositories import (
+    SqlAlchemyUserProfileRepository,
+)
 
 
 class DatabaseTestRecord(Base):
@@ -280,6 +304,154 @@ async def test_database_connection_and_session_creation(
         scalar: int = result.scalar_one()
 
     assert scalar == 1
+
+
+@pytest.mark.anyio
+async def test_concurrent_refresh_requests_serialize_and_revoke_token_family(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    now = datetime.now(UTC)
+    user_id = uuid4()
+    session_id = uuid4()
+    token_family_id = uuid4()
+    refresh_tokens = SecureRefreshTokenService()
+    original_refresh_token = refresh_tokens.generate()
+
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            role = RoleModel(name=Role.USER.value)
+            session.add(
+                UserModel(
+                    id=user_id,
+                    email="refresh-concurrency@example.test",
+                    password_hash="not-used-by-refresh",
+                    is_active=True,
+                    is_verified=True,
+                    created_at=now,
+                    updated_at=now,
+                )
+            )
+            session.add(role)
+            await session.flush()
+            session.add(
+                UserRoleModel(
+                    user_id=user_id,
+                    role_id=role.id,
+                )
+            )
+            session.add(
+                RefreshSessionModel(
+                    id=session_id,
+                    user_id=user_id,
+                    token_hash=refresh_tokens.hash(original_refresh_token),
+                    token_family_id=token_family_id,
+                    created_at=now,
+                    expires_at=now + timedelta(days=1),
+                )
+            )
+
+    access_tokens = JwtAccessTokenService(
+        secret="test-secret-that-is-not-used-outside-this-test",
+        issuer="cubiland-test",
+        audience="cubiland-test",
+        lifetime=timedelta(minutes=15),
+    )
+    identity_config = IdentityRuntimeConfig(
+        access_token_lifetime=timedelta(minutes=15),
+        refresh_token_lifetime=timedelta(days=1),
+    )
+
+    async def refresh() -> AuthenticationResult:
+        async with isolated_session_factory() as session:
+            service = IdentityAuthService(
+                SqlAlchemyIdentityUnitOfWork(
+                    session,
+                    SqlAlchemyUserProfileRepository(session),
+                ),
+                Mock(),
+                access_tokens,
+                refresh_tokens,
+                identity_config,
+                SimpleNamespace(now=lambda: datetime.now(UTC)),
+            )
+            return await service.refresh(original_refresh_token)
+
+    lock_acquired = asyncio.Event()
+    release_lock = asyncio.Event()
+
+    async def hold_session_row_lock() -> None:
+        async with isolated_session_factory() as session:
+            async with session.begin():
+                await session.execute(
+                    select(RefreshSessionModel.id)
+                    .where(RefreshSessionModel.id == session_id)
+                    .with_for_update()
+                )
+                lock_acquired.set()
+                await release_lock.wait()
+
+    async def wait_for_refresh_lock_waiters() -> None:
+        deadline = asyncio.get_running_loop().time() + 10
+        last_waiting_requests = 0
+        while asyncio.get_running_loop().time() < deadline:
+            async with isolated_session_factory() as monitor:
+                waiting_requests = await monitor.scalar(
+                    text(
+                        """
+                        SELECT count(*)
+                        FROM pg_stat_activity AS activity
+                        WHERE activity.datname = current_database()
+                          AND activity.wait_event_type = 'Lock'
+                          AND cardinality(pg_blocking_pids(activity.pid)) > 0
+                          AND activity.query ILIKE '%identity_refresh_sessions%'
+                        """
+                    )
+                )
+            last_waiting_requests = waiting_requests or 0
+            if waiting_requests == 2:
+                return
+            await asyncio.sleep(0.01)
+        raise AssertionError(
+            "Expected two refresh requests to block on the PostgreSQL row lock; "
+            f"observed {last_waiting_requests}."
+        )
+
+    lock_holder = asyncio.create_task(hold_session_row_lock())
+    await lock_acquired.wait()
+    refresh_requests = [
+        asyncio.create_task(refresh()),
+        asyncio.create_task(refresh()),
+    ]
+    try:
+        await wait_for_refresh_lock_waiters()
+    finally:
+        release_lock.set()
+        await lock_holder
+
+    results = await asyncio.gather(*refresh_requests, return_exceptions=True)
+    assert sum(not isinstance(result, BaseException) for result in results) == 1
+    assert (
+        sum(isinstance(result, InvalidRefreshSessionError) for result in results) == 1
+    )
+
+    async with isolated_session_factory() as session:
+        family_sessions = (
+            await session.scalars(
+                select(RefreshSessionModel).where(
+                    RefreshSessionModel.token_family_id == token_family_id
+                )
+            )
+        ).all()
+
+    assert len(family_sessions) == 2
+    assert all(record.revoked_at is not None for record in family_sessions)
+    original_session = next(
+        record for record in family_sessions if record.id == session_id
+    )
+    replacement_session = next(
+        record for record in family_sessions if record.id != session_id
+    )
+    assert original_session.replaced_by_session_id == replacement_session.id
 
 
 @pytest.mark.anyio
