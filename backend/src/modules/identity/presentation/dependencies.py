@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.config import settings
 from src.infrastructure.database.session import get_session
+from src.infrastructure.redis import get_redis_client
 from src.modules.identity.application.auth_service import IdentityAuthService
 from src.modules.identity.domain.entities.refresh_session import RefreshSession
 from src.modules.identity.domain.exceptions import (
@@ -19,6 +20,12 @@ from src.modules.identity.domain.exceptions import (
 )
 from src.modules.identity.domain.value_objects.role import Role
 from src.modules.identity.domain.value_objects.user_id import UserId
+from src.modules.identity.infrastructure.account_login_throttle import (
+    RedisAccountLoginThrottle,
+)
+from src.modules.identity.infrastructure.compromised_password import (
+    PwnedPasswordsChecker,
+)
 from src.modules.identity.infrastructure.config import (
     build_access_token_service,
     load_identity_config,
@@ -52,6 +59,7 @@ class AuthenticatedUser:
 async def get_auth_service(
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> IdentityAuthService:
+    redis_client = get_redis_client()
     return IdentityAuthService(
         unit_of_work=SqlAlchemyIdentityUnitOfWork(
             session,
@@ -62,6 +70,16 @@ async def get_auth_service(
         refresh_token_service=SecureRefreshTokenService(),
         config=load_identity_config(),
         clock=SystemClock(),
+        compromised_password_checker=(
+            PwnedPasswordsChecker()
+            if settings.compromised_password_check_enabled
+            else None
+        ),
+        account_login_throttle=(
+            RedisAccountLoginThrottle(redis_client)
+            if redis_client is not None
+            else None
+        ),
     )
 
 
@@ -91,6 +109,10 @@ async def get_current_user(
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> AuthenticatedUser:
     if credentials is None:
+        security_logger.warning(
+            "security_event_authorization_failure",
+            reason="missing_access_token",
+        )
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
 
     token_service = build_access_token_service()
@@ -99,23 +121,43 @@ async def get_current_user(
         user_id = UserId.parse(str(payload["sub"]))
         session_id = str(payload["sid"])
     except InvalidAccessTokenError, InvalidUserIdError, KeyError, ValueError:
+        security_logger.warning(
+            "security_event_authorization_failure",
+            reason="invalid_access_token",
+        )
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED) from None
 
     user_repository = SqlAlchemyUserRepository(session)
     session_repository = SqlAlchemyRefreshSessionRepository(session)
     user = await user_repository.get_by_id(user_id)
     if user is None or not user.is_active:
+        security_logger.warning(
+            "security_event_authorization_failure",
+            reason="inactive_or_missing_user",
+        )
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
     if not user.is_verified:
+        security_logger.warning(
+            "security_event_authorization_failure",
+            reason="unverified_user",
+        )
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
     try:
         session_uuid = UUID(session_id)
     except ValueError, TypeError:
+        security_logger.warning(
+            "security_event_authorization_failure",
+            reason="invalid_session_id",
+        )
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED) from None
 
     session_record = await session_repository.get_by_id(session_uuid)
     if not session_is_valid(session_record, user_id, datetime.now(UTC)):
+        security_logger.warning(
+            "security_event_authorization_failure",
+            reason="invalid_or_revoked_session",
+        )
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
 
     roles = await user_repository.get_roles(user_id)

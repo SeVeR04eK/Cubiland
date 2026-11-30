@@ -58,3 +58,15 @@ class InvalidCsrfTokenError(DomainError):
 
 class InvalidPasswordError(DomainError):
     """Raised when a plaintext password violates the account password policy."""
+
+
+class CompromisedPasswordCheckUnavailableError(DomainError):
+    """Raised when known-compromised-password validation is unavailable."""
+
+
+class LoginRateLimitExceededError(DomainError):
+    """Raised when account-aware login throttling rejects a request."""
+
+
+class AccountThrottleUnavailableError(DomainError):
+    """Raised when account-aware login throttling cannot access Redis."""

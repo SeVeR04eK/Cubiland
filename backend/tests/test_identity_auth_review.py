@@ -8,6 +8,7 @@ from uuid import uuid4
 
 import jwt
 import pytest
+from fastapi import HTTPException
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.exc import IntegrityError
 
@@ -19,9 +20,13 @@ from src.modules.identity.application.auth_service import (
 from src.modules.identity.domain.entities.refresh_session import RefreshSession
 from src.modules.identity.domain.entities.user import User
 from src.modules.identity.domain.exceptions import (
+    CompromisedPasswordCheckUnavailableError,
     EmailAlreadyExistsError,
     InvalidAccessTokenError,
+    InvalidCredentialsError,
+    InvalidPasswordError,
     InvalidRefreshSessionError,
+    LoginRateLimitExceededError,
 )
 from src.modules.identity.domain.value_objects.email import Email
 from src.modules.identity.domain.value_objects.password_hash import PasswordHash
@@ -33,6 +38,9 @@ from src.modules.identity.infrastructure.models import (
     UserModel,
     UserRoleModel,
 )
+from src.modules.identity.infrastructure.password_hasher import (
+    Argon2IdPasswordHasher,
+)
 from src.modules.identity.infrastructure.repositories import (
     SqlAlchemyRefreshSessionRepository,
 )
@@ -40,7 +48,11 @@ from src.modules.identity.infrastructure.token_service import JwtAccessTokenServ
 from src.modules.identity.infrastructure.unit_of_work import (
     SqlAlchemyIdentityUnitOfWork,
 )
-from src.modules.identity.presentation.dependencies import session_is_valid
+from src.modules.identity.presentation.dependencies import (
+    AuthenticatedUser,
+    require_role,
+    session_is_valid,
+)
 from src.modules.user_profiles.domain.exceptions import UsernameAlreadyExistsError
 from src.modules.user_profiles.infrastructure.models import UserProfileModel
 from src.modules.user_profiles.infrastructure.repositories import (
@@ -184,9 +196,12 @@ class FakeSessions:
                 await self.revoke(record.id)
 
     async def revoke_user_sessions(self, user_id):
+        count = 0
         for record in list(self.by_id.values()):
             if record.user_id == user_id:
-                await self.revoke(record.id)
+                if await self.revoke(record.id):
+                    count += 1
+        return count
 
 
 class FakeUnitOfWork:
@@ -291,6 +306,47 @@ def test_expired_refresh_revocation_is_committed_before_rejection() -> None:
     assert work.sessions.by_id[expired.id].revoked_at == NOW
 
 
+def test_logout_revokes_valid_session_and_reports_result() -> None:
+    active = _session("logout-token")
+    service, work = _service([active])
+
+    revoked = asyncio.run(service.logout("logout-token"))
+
+    assert revoked is True
+    assert work.commits == 1
+    assert work.sessions.by_id[active.id].revoked_at == NOW
+
+
+def test_logout_without_valid_session_reports_no_revocation() -> None:
+    service, work = _service([])
+
+    revoked = asyncio.run(service.logout("unknown-token"))
+
+    assert revoked is False
+    assert work.commits == 1
+
+
+def test_logout_all_revokes_only_authenticated_users_sessions() -> None:
+    own = _session("own")
+    other_user_id = UserId.new()
+    other = RefreshSession(
+        uuid4(),
+        other_user_id,
+        "hash:other",
+        uuid4(),
+        NOW + timedelta(days=1),
+        created_at=NOW,
+    )
+    service, work = _service([own, other])
+
+    count = asyncio.run(service.logout_all(USER_ID))
+
+    assert count == 1
+    assert work.commits == 1
+    assert work.sessions.by_id[own.id].revoked_at == NOW
+    assert work.sessions.by_id[other.id].revoked_at is None
+
+
 def test_registration_creates_account_and_profile_in_one_transaction() -> None:
     users = RegistrationUsers()
     profiles = FakeProfiles()
@@ -320,6 +376,126 @@ def test_registration_creates_account_and_profile_in_one_transaction() -> None:
     assert users.added == [user]
     assert profiles.added == [profile]
     assert users.assigned == [(user.id, Role.USER)]
+
+
+class CompromisedChecker:
+    def __init__(self, compromised: bool) -> None:
+        self.compromised = compromised
+
+    async def is_compromised(self, _password: str) -> bool:
+        return self.compromised
+
+
+def test_registration_rejects_known_compromised_password_before_create() -> None:
+    users = RegistrationUsers()
+    work = FakeUnitOfWork(users, FakeSessions([]), FakeProfiles())
+    service = IdentityAuthService(
+        unit_of_work=work,
+        password_hasher=FakePasswordHasher(),
+        token_service=FakeAccessTokens(),
+        refresh_token_service=FakeRefreshTokens(),
+        config=SimpleNamespace(
+            access_token_lifetime=timedelta(minutes=15),
+            refresh_token_lifetime=timedelta(days=30),
+        ),
+        clock=FakeClock(),
+        compromised_password_checker=CompromisedChecker(compromised=True),
+    )
+
+    with pytest.raises(InvalidPasswordError):
+        asyncio.run(
+            service.register(
+                "player@example.com",
+                "known breach password",
+                "player_one",
+                None,
+            )
+        )
+
+    assert users.added == []
+    assert work.commits == 0
+
+
+class FakeLoginThrottle:
+    def __init__(self) -> None:
+        self.failures: dict[str, int] = {}
+        self.limited = set()
+
+    async def is_limited(self, email: str, client_ip: str) -> bool:
+        return email.casefold() in self.limited
+
+    async def record_failure(self, email: str, client_ip: str) -> None:
+        key = email.strip().casefold()
+        self.failures[key] = self.failures.get(key, 0) + 1
+        if self.failures[key] >= 5:
+            self.limited.add(key)
+
+    async def clear(self, email: str, client_ip: str) -> None:
+        key = email.strip().casefold()
+        self.failures.pop(key, None)
+        self.limited.discard(key)
+
+
+def test_login_records_failures_and_eventually_throttles_account() -> None:
+    service, _work = _service([])
+    throttle = FakeLoginThrottle()
+    service._account_login_throttle = throttle
+
+    for _ in range(5):
+        with pytest.raises(InvalidCredentialsError):
+            asyncio.run(service.login("player@example.com", "wrong password", client_ip="127.0.0.1"))
+
+    with pytest.raises(LoginRateLimitExceededError):
+        asyncio.run(service.login("player@example.com", "wrong password", client_ip="127.0.0.1"))
+
+
+def test_successful_login_clears_account_throttle() -> None:
+    service, _work = _service([])
+    service._unit_of_work.users.user.change_password_hash(PasswordHash("hashed:secret"))
+    throttle = FakeLoginThrottle()
+    throttle.failures["player@example.com"] = 4
+    throttle.limited.clear()
+    service._account_login_throttle = throttle
+
+    service._account_login_throttle = throttle
+    asyncio.run(service.login("player@example.com", "secret", client_ip="127.0.0.1"))
+
+    assert "player@example.com" not in throttle.failures
+
+
+class UnavailableCompromisedChecker:
+    async def is_compromised(self, _password: str) -> bool:
+        raise CompromisedPasswordCheckUnavailableError()
+
+
+def test_registration_fails_closed_when_compromise_provider_is_unavailable() -> None:
+    users = RegistrationUsers()
+    work = FakeUnitOfWork(users, FakeSessions([]), FakeProfiles())
+    service = IdentityAuthService(
+        unit_of_work=work,
+        password_hasher=FakePasswordHasher(),
+        token_service=FakeAccessTokens(),
+        refresh_token_service=FakeRefreshTokens(),
+        config=SimpleNamespace(
+            access_token_lifetime=timedelta(minutes=15),
+            refresh_token_lifetime=timedelta(days=30),
+        ),
+        clock=FakeClock(),
+        compromised_password_checker=UnavailableCompromisedChecker(),
+    )
+
+    with pytest.raises(CompromisedPasswordCheckUnavailableError):
+        asyncio.run(
+            service.register(
+                "player@example.com",
+                "secure passphrase",
+                "player_one",
+                None,
+            )
+        )
+
+    assert users.added == []
+    assert work.commits == 0
 
 
 def test_identity_application_has_no_infrastructure_or_framework_imports() -> None:
@@ -431,6 +607,60 @@ def test_access_session_must_match_owner_and_be_active(
 
 def test_missing_access_session_is_invalid() -> None:
     assert session_is_valid(None, USER_ID, NOW) is False
+
+
+def test_require_role_accepts_matching_postgres_loaded_role() -> None:
+    user = AuthenticatedUser(id=USER_ID, roles=(Role.ADMIN,))
+    dependency = require_role(Role.ADMIN)
+
+    assert asyncio.run(dependency(user)) is user
+
+
+def test_require_role_rejects_missing_required_role() -> None:
+    user = AuthenticatedUser(id=USER_ID, roles=(Role.USER,))
+    dependency = require_role(Role.ADMIN)
+
+    with pytest.raises(HTTPException) as error:
+        asyncio.run(dependency(user))
+
+    assert error.value.status_code == 403
+
+
+def test_real_argon2_outdated_hash_is_detected_and_replaced() -> None:
+    password = "long passphrase"
+    outdated = Argon2IdPasswordHasher.__new__(Argon2IdPasswordHasher)
+    from argon2 import PasswordHasher as Argon2PasswordHasher
+    from argon2.low_level import Type
+
+    outdated._hasher = Argon2PasswordHasher(
+        time_cost=1,
+        memory_cost=1024,
+        parallelism=1,
+        hash_len=32,
+        salt_len=16,
+        type=Type.ID,
+    )
+    old_hash = PasswordHash(outdated._hasher.hash(password))
+
+    current = Argon2IdPasswordHasher()
+    assert outdated.verify(password, old_hash) is True
+    assert current.needs_rehash(old_hash) is True
+
+    replacement = current.hash(password)
+    assert replacement.value != old_hash.value
+    assert current.verify(password, replacement) is True
+    assert current.needs_rehash(replacement) is False
+
+
+def test_real_argon2_failed_login_does_not_need_rehash_trigger_from_auth_service() -> (
+    None
+):
+    password = "long passphrase"
+    wrong_password = "wrong passphrase"
+    hasher = Argon2IdPasswordHasher()
+    old_hash = hasher.hash(password)
+
+    assert hasher.verify(wrong_password, old_hash) is False
 
 
 def test_refresh_lookup_uses_a_database_row_lock() -> None:

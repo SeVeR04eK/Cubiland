@@ -164,6 +164,7 @@ Authentication uses JWT Access Tokens and Refresh Tokens.
 | POST | `/auth/login` | Authenticate a user | Public |
 | POST | `/auth/refresh` | Rotate and refresh authentication tokens | Valid refresh session |
 | POST | `/auth/logout` | Revoke the current session | Authenticated session |
+| POST | `/auth/logout-all` | Revoke all sessions for the authenticated user | Authenticated session |
 
 ### 4.2 Registration and Login
 

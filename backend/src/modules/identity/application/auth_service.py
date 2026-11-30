@@ -4,6 +4,8 @@ import structlog
 
 from src.modules.identity.application.contracts import (
     AccessTokenService,
+    AccountLoginThrottle,
+    CompromisedPasswordChecker,
     IdentityClock,
     IdentityConfig,
     PasswordHasher,
@@ -14,10 +16,14 @@ from src.modules.identity.application.unit_of_work import IdentityUnitOfWork
 from src.modules.identity.domain.entities.refresh_session import RefreshSession
 from src.modules.identity.domain.entities.user import User
 from src.modules.identity.domain.exceptions import (
+    AccountThrottleUnavailableError,
+    CompromisedPasswordCheckUnavailableError,
     EmailAlreadyExistsError,
     InactiveUserError,
     InvalidCredentialsError,
+    InvalidPasswordError,
     InvalidRefreshSessionError,
+    LoginRateLimitExceededError,
     UnverifiedUserError,
 )
 from src.modules.identity.domain.value_objects.email import Email
@@ -55,6 +61,8 @@ class IdentityAuthService:
         refresh_token_service: RefreshTokenService,
         config: IdentityConfig,
         clock: IdentityClock,
+        compromised_password_checker: CompromisedPasswordChecker | None = None,
+        account_login_throttle: AccountLoginThrottle | None = None,
     ) -> None:
         self._unit_of_work = unit_of_work
         self._password_hasher = password_hasher
@@ -62,6 +70,8 @@ class IdentityAuthService:
         self._refresh_token_service = refresh_token_service
         self._config = config
         self._clock = clock.now
+        self._compromised_password_checker = compromised_password_checker
+        self._account_login_throttle = account_login_throttle
 
     async def register(
         self,
@@ -73,6 +83,19 @@ class IdentityAuthService:
         account_email = Email(email)
         username_value = Username(username)
         validate_password(password)
+        if self._compromised_password_checker is not None:
+            try:
+                compromised = await self._compromised_password_checker.is_compromised(
+                    password
+                )
+            except CompromisedPasswordCheckUnavailableError as error:
+                raise CompromisedPasswordCheckUnavailableError(
+                    "Password security check is temporarily unavailable."
+                ) from error
+            if compromised:
+                raise InvalidPasswordError(
+                    "Password has appeared in a known password breach."
+                )
 
         async with self._unit_of_work.transaction() as work:
             if await work.users.get_by_email(account_email) is not None:
@@ -95,45 +118,77 @@ class IdentityAuthService:
 
         return user, profile
 
-    async def login(self, email: str, password: str) -> AuthenticationResult:
+    async def login(self, email: str, password: str, client_ip: str) -> AuthenticationResult:
         account_email = Email(email)
-        async with self._unit_of_work.transaction() as work:
-            user = await work.users.get_by_email(account_email)
-            if user is None:
-                raise InvalidCredentialsError()
-            if not self._password_hasher.verify(password, user.password_hash):
-                raise InvalidCredentialsError()
-            if not user.is_active:
-                raise InactiveUserError()
-            if not user.is_verified:
-                raise UnverifiedUserError()
+        if self._account_login_throttle is not None:
+            try:
+                if await self._account_login_throttle.is_limited(email, client_ip):
+                    raise LoginRateLimitExceededError()
+            except AccountThrottleUnavailableError:
+                raise AccountThrottleUnavailableError(
+                    "Login throttling is temporarily unavailable."
+                ) from None
 
-            if self._password_hasher.needs_rehash(user.password_hash):
-                changed = user.change_password_hash(
-                    self._password_hasher.hash(password)
+        created_session_id: str | None = None
+        try:
+            async with self._unit_of_work.transaction() as work:
+                user = await work.users.get_by_email(account_email)
+                if user is None:
+                    if self._account_login_throttle is not None:
+                        await self._account_login_throttle.record_failure(email, client_ip)
+                    raise InvalidCredentialsError()
+                if not self._password_hasher.verify(password, user.password_hash):
+                    if self._account_login_throttle is not None:
+                        await self._account_login_throttle.record_failure(email, client_ip)
+                    raise InvalidCredentialsError()
+                if not user.is_active:
+                    raise InactiveUserError()
+                if not user.is_verified:
+                    raise UnverifiedUserError()
+
+                if self._password_hasher.needs_rehash(user.password_hash):
+                    changed = user.change_password_hash(
+                        self._password_hasher.hash(password)
+                    )
+                    if changed:
+                        await work.users.update(user)
+
+                roles = await work.users.get_roles(user.id)
+                if not roles:
+                    raise InvalidCredentialsError()
+
+                refresh_token = self._refresh_token_service.generate()
+                session_id = uuid4()
+                created_session_id = session_id
+                session_record = RefreshSession.create(
+                    user.id,
+                    self._refresh_token_service.hash(refresh_token),
+                    uuid4(),
+                    self._clock() + self._config.refresh_token_lifetime,
+                    session_id=session_id,
                 )
-                if changed:
-                    await work.users.update(user)
+                await work.sessions.add(session_record)
 
-            roles = await work.users.get_roles(user.id)
-            if not roles:
-                raise InvalidCredentialsError()
+                access_token = self._token_service.create_access_token(
+                    user.id,
+                    str(session_id),
+                )
 
-            refresh_token = self._refresh_token_service.generate()
-            session_id = uuid4()
-            session_record = RefreshSession.create(
-                user.id,
-                self._refresh_token_service.hash(refresh_token),
-                uuid4(),
-                self._clock() + self._config.refresh_token_lifetime,
-                session_id=session_id,
-            )
-            await work.sessions.add(session_record)
+            if self._account_login_throttle is not None:
+                try:
+                    await self._account_login_throttle.clear(email, client_ip)
+                except AccountThrottleUnavailableError:
+                    # Compensating revocation: if cleanup fails, revoke the newly created session
+                    # to prevent an orphan authenticated session.
+                    if created_session_id is not None:
+                        async with self._unit_of_work.transaction() as work:
+                            await work.sessions.revoke(
+                                created_session_id,
+                            )
+                    raise
 
-            access_token = self._token_service.create_access_token(
-                user.id,
-                str(session_id),
-            )
+        except AccountThrottleUnavailableError:
+            raise
 
         return AuthenticationResult(
             access_token,
@@ -146,6 +201,9 @@ class IdentityAuthService:
         failure = False
         result: AuthenticationResult | None = None
         reuse_detected = False
+        expired = False
+        inactive_or_unverified = False
+        family_revoked = False
 
         async with self._unit_of_work.transaction() as work:
             presented = await work.sessions.get_by_token_hash_for_update(token_hash)
@@ -155,14 +213,18 @@ class IdentityAuthService:
             elif presented.revoked_at is not None:
                 await work.sessions.revoke_family(presented.token_family_id)
                 reuse_detected = True
+                family_revoked = True
                 failure = True
             elif presented.expires_at <= now:
                 await work.sessions.revoke(presented.id)
+                expired = True
                 failure = True
             else:
                 user = await work.users.get_by_id(presented.user_id)
                 if user is None or not user.is_active or not user.is_verified:
                     await work.sessions.revoke_family(presented.token_family_id)
+                    inactive_or_unverified = True
+                    family_revoked = True
                     failure = True
                 else:
                     replacement_refresh_token = self._refresh_token_service.generate()
@@ -182,6 +244,7 @@ class IdentityAuthService:
                     )
                     if not revoked:
                         await work.sessions.revoke_family(presented.token_family_id)
+                        family_revoked = True
                         failure = True
                     else:
                         access_token = self._token_service.create_access_token(
@@ -196,6 +259,12 @@ class IdentityAuthService:
 
         if reuse_detected:
             security_logger.warning("security_event_refresh_token_reuse_detected")
+        elif expired:
+            security_logger.info("security_event_refresh_session_expired")
+        elif inactive_or_unverified:
+            security_logger.warning("security_event_refresh_family_revoked")
+        elif family_revoked:
+            security_logger.warning("security_event_refresh_family_revoked")
         if failure or result is None:
             raise InvalidRefreshSessionError()
         return result
@@ -211,6 +280,6 @@ class IdentityAuthService:
             security_logger.info("security_event_refresh_session_revoked")
         return revoked
 
-    async def logout_all(self, user_id: UserId) -> None:
+    async def logout_all(self, user_id: UserId) -> int:
         async with self._unit_of_work.transaction() as work:
-            await work.sessions.revoke_user_sessions(user_id)
+            return await work.sessions.revoke_user_sessions(user_id)

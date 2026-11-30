@@ -27,6 +27,9 @@ class Settings(BaseSettings):
     register_rate_limit: str = "3/hour"
     refresh_rate_limit: str = "10/minute"
     default_api_rate_limit: str = "100/minute"
+    login_abuse_limit: int = Field(default=5, ge=2)
+    login_abuse_window_seconds: int = Field(default=900, ge=60)
+    login_abuse_hmac_key: SecretStr | None = None
     celery_broker_url: SecretStr | None = None
     celery_task_default_queue: str = "cubiland"
 
@@ -46,6 +49,13 @@ class Settings(BaseSettings):
     resend_api_key: SecretStr | None = None
     email_from: str | None = None
     frontend_url: str = "http://localhost:3000"
+
+    compromised_password_check_enabled: bool = True
+    compromised_password_api_url: str = "https://api.pwnedpasswords.com/range/"
+    compromised_password_timeout_seconds: float = Field(
+        default=3.0,
+        gt=0,
+    )
 
     s3_endpoint: str | None = None
     s3_access_key_id: SecretStr | None = None
@@ -116,6 +126,25 @@ class Settings(BaseSettings):
                 raise ValueError("CORS_ORIGINS must contain valid HTTP origins.")
         return value
 
+    @field_validator("compromised_password_api_url")
+    @classmethod
+    def validate_compromised_password_api_url(cls, value: str) -> str:
+        parsed = urlsplit(value)
+        if (
+            parsed.scheme != "https"
+            or not parsed.netloc
+            or parsed.username
+            or parsed.password
+            or parsed.query
+            or parsed.fragment
+        ):
+            raise ValueError(
+                "COMPROMISED_PASSWORD_API_URL must be an HTTPS provider range URL."
+            )
+        if not value.endswith("/"):
+            raise ValueError("COMPROMISED_PASSWORD_API_URL must end with '/'.")
+        return value
+
     @field_validator("trusted_proxy_ips")
     @classmethod
     def validate_trusted_proxy_ips(cls, value: str) -> str:
@@ -164,6 +193,10 @@ class Settings(BaseSettings):
             if self.redis_url is None:
                 raise ValueError(
                     "REDIS_URL must be configured in production for rate limiting."
+                )
+            if self.login_abuse_hmac_key is None:
+                raise ValueError(
+                    "LOGIN_ABUSE_HMAC_KEY must be configured in production."
                 )
         return self
 

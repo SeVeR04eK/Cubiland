@@ -503,6 +503,13 @@ The configured limits are:
 - `POST /auth/refresh`: 10 requests per minute.
 - Other API endpoints: 100 requests per minute.
 
+Login additionally records failed credentials in a Redis account throttle. The
+account identifier is normalized and HMAC-SHA256 keyed; raw email addresses are
+not used as Redis keys or logs. The counter expires after
+`LOGIN_ABUSE_WINDOW_SECONDS`. Successful login clears the counter. Redis
+unavailability fails login closed with HTTP 503 rather than silently disabling
+the control.
+
 Client-IP extraction only accepts forwarding data when the direct peer belongs
 to `TRUSTED_PROXY_IPS`. Forwarded chains are parsed as IP addresses and walked
 from the trusted side. Malformed chains are ignored and the direct peer address
@@ -513,10 +520,15 @@ authorization, session rotation/revocation, reuse detection, logout, and
 rate-limit violations emit structured event names without passwords, tokens,
 cookies, CSRF values, or secrets.
 
-Compromised-password screening is not implemented through an external breach
-database or provider. The application rejects the documented set of common
-passwords and minimum/maximum length constraints, but it cannot claim a full
-known-breach-password check.
+Compromised-password screening uses the Pwned Passwords k-anonymity range API.
+The backend SHA-1 hashes the password locally and sends only the first five
+hexadecimal characters of the hash. The raw password and full hash are never
+sent to or logged by the provider integration.
+
+If the provider is unavailable, times out, returns an error status, or returns
+malformed data, registration fails closed with HTTP 503. Password registration
+is not silently accepted when the configured security check cannot complete.
+The common-password list remains an additional local policy check.
 
 ## 16. Remaining Decisions
 

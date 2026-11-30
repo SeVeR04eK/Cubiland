@@ -167,8 +167,8 @@ class SqlAlchemyRefreshSessionRepository:
             .values(revoked_at=datetime.now(UTC))
         )
 
-    async def revoke_user_sessions(self, user_id: UserId) -> None:
-        await self._session.execute(
+    async def revoke_user_sessions(self, user_id: UserId) -> int:
+        result = await self._session.execute(
             update(RefreshSessionModel)
             .where(
                 RefreshSessionModel.user_id == user_id.value,
@@ -176,6 +176,7 @@ class SqlAlchemyRefreshSessionRepository:
             )
             .values(revoked_at=datetime.now(UTC))
         )
+        return int(getattr(result, "rowcount", 0))
 
 
 def _user_from_model(model: UserModel) -> User:

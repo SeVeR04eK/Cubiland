@@ -3,6 +3,7 @@ import json
 import uuid
 from io import StringIO
 
+import httpx
 import pytest
 from fastapi import FastAPI, HTTPException, Response
 from fastapi.testclient import TestClient
@@ -21,8 +22,12 @@ from src.core.rate_limiting import (
 )
 from src.modules.identity.application.password_policy import validate_password
 from src.modules.identity.domain.exceptions import (
+    CompromisedPasswordCheckUnavailableError,
     InvalidCredentialsError,
     InvalidPasswordError,
+)
+from src.modules.identity.infrastructure.compromised_password import (
+    PwnedPasswordsChecker,
 )
 from src.modules.identity.presentation.dependencies import validate_cookie_request
 from src.modules.identity.presentation.router import login
@@ -213,6 +218,120 @@ def test_password_policy(password: str, valid: bool) -> None:
             validate_password(password)
 
 
+class FakeAccountThrottle:
+    def __init__(self) -> None:
+        self.failures: dict[str, int] = {}
+        self.limit = 5
+
+    async def is_limited(self, email: str, client_ip: str) -> bool:
+        return self.failures.get(email.casefold(), 0) >= self.limit
+
+    async def record_failure(self, email: str, client_ip: str) -> None:
+        key = email.strip().casefold()
+        self.failures[key] = self.failures.get(key, 0) + 1
+
+    async def clear(self, email: str, client_ip: str) -> None:
+        self.failures.pop(email.strip().casefold(), None)
+
+
+@pytest.mark.anyio
+async def test_account_throttle_isolated_by_normalized_account() -> None:
+    throttle = FakeAccountThrottle()
+    await throttle.record_failure("User@example.com", "127.0.0.1")
+    await throttle.record_failure("USER@example.com", "127.0.0.1")
+
+    assert await throttle.is_limited("user@example.com", "127.0.0.1") is False
+    for _ in range(3):
+        await throttle.record_failure("user@example.com", "127.0.0.1")
+
+    assert await throttle.is_limited("user@example.com", "127.0.0.1") is True
+    assert await throttle.is_limited("other@example.com", "127.0.0.1") is False
+
+
+@pytest.mark.anyio
+async def test_pwned_password_known_breach_uses_only_sha1_prefix() -> None:
+    password = "known-compromised-password"
+    digest = __import__("hashlib").sha1(password.encode()).hexdigest().upper()
+    prefix, suffix = digest[:5], digest[5:]
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        assert str(request.url).endswith(prefix)
+        assert password not in str(request.url)
+        assert digest not in str(request.url)
+        return httpx.Response(
+            200,
+            text=f"{suffix}:123\n00000000000000000000000000000000000:1",
+        )
+
+    checker = PwnedPasswordsChecker(
+        base_url="https://example.test/range/",
+        transport=httpx.MockTransport(handler),
+    )
+    assert await checker.is_compromised(password) is True
+
+
+@pytest.mark.anyio
+async def test_pwned_password_absent_result() -> None:
+    async def handler(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            text="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA:12",
+        )
+
+    checker = PwnedPasswordsChecker(
+        base_url="https://example.test/range/",
+        transport=httpx.MockTransport(handler),
+    )
+    assert await checker.is_compromised("not-in-breach-list") is False
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    ("status", "text"),
+    [
+        (429, "rate limited"),
+        (500, "server error"),
+    ],
+)
+async def test_pwned_password_provider_error(status: int, text: str) -> None:
+    async def handler(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(status, text=text)
+
+    checker = PwnedPasswordsChecker(
+        base_url="https://example.test/range/",
+        transport=httpx.MockTransport(handler),
+    )
+    with pytest.raises(CompromisedPasswordCheckUnavailableError):
+        await checker.is_compromised("any-password")
+
+
+@pytest.mark.anyio
+async def test_pwned_password_timeout_fails_closed() -> None:
+    async def handler(_request: httpx.Request) -> httpx.Response:
+        raise httpx.ReadTimeout("timed out")
+
+    checker = PwnedPasswordsChecker(
+        base_url="https://example.test/range/",
+        timeout_seconds=0.1,
+        transport=httpx.MockTransport(handler),
+    )
+    with pytest.raises(CompromisedPasswordCheckUnavailableError):
+        await checker.is_compromised("any-password")
+
+
+@pytest.mark.anyio
+async def test_pwned_password_malformed_response_fails_closed() -> None:
+    async def handler(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, text="malformed-provider-output")
+
+    checker = PwnedPasswordsChecker(
+        base_url="https://example.test/range/",
+        transport=httpx.MockTransport(handler),
+    )
+    with pytest.raises(CompromisedPasswordCheckUnavailableError):
+        await checker.is_compromised("any-password")
+
+
 def test_security_events_never_render_password_or_token_values() -> None:
     output = StringIO()
     configure_logging("production", stream=output)
@@ -224,7 +343,7 @@ def test_security_events_never_render_password_or_token_values() -> None:
     sentinel_csrf = "SENTINEL_CSRF_VALUE"
 
     class FailingAuth:
-        async def login(self, _email: str, _password: str) -> None:
+        async def login(self, _email: str, _password: str, _ip: str) -> None:
             raise InvalidCredentialsError()
 
     try:

@@ -34,7 +34,12 @@ from src.modules.identity.application.auth_service import (
     AuthenticationResult,
     IdentityAuthService,
 )
-from src.modules.identity.domain.exceptions import InvalidRefreshSessionError
+from src.modules.identity.domain.exceptions import (
+    AccountThrottleUnavailableError,
+    InvalidCredentialsError,
+    InvalidRefreshSessionError,
+)
+from src.modules.identity.domain.value_objects.password_hash import PasswordHash
 from src.modules.identity.domain.value_objects.role import Role
 from src.modules.identity.infrastructure.config import IdentityRuntimeConfig
 from src.modules.identity.infrastructure.models import (
@@ -42,6 +47,9 @@ from src.modules.identity.infrastructure.models import (
     RoleModel,
     UserModel,
     UserRoleModel,
+)
+from src.modules.identity.infrastructure.password_hasher import (
+    Argon2IdPasswordHasher,
 )
 from src.modules.identity.infrastructure.refresh_token import SecureRefreshTokenService
 from src.modules.identity.infrastructure.token_service import JwtAccessTokenService
@@ -288,6 +296,8 @@ async def test_application_lifespan_disposes_database_engine(
 ) -> None:
     dispose = AsyncMock()
     monkeypatch.setattr("src.main.engine", SimpleNamespace(dispose=dispose))
+    # Disable Redis initialization for this test
+    monkeypatch.setattr("src.core.config.settings.redis_url", None)
 
     async with lifespan(FastAPI()):
         pass
@@ -304,6 +314,166 @@ async def test_database_connection_and_session_creation(
         scalar: int = result.scalar_one()
 
     assert scalar == 1
+
+
+@pytest.mark.anyio
+async def test_login_rehashes_outdated_argon2_hash_in_database(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    from argon2 import PasswordHasher as Argon2PasswordHasher
+    from argon2.low_level import Type
+
+    password = "a sufficiently long passphrase"
+    outdated = Argon2PasswordHasher(
+        time_cost=1,
+        memory_cost=1024,
+        parallelism=1,
+        hash_len=32,
+        salt_len=16,
+        type=Type.ID,
+    )
+    old_hash = outdated.hash(password)
+    now = datetime.now(UTC)
+    user_id = uuid4()
+
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            role = RoleModel(name=Role.USER.value)
+            session.add(
+                UserModel(
+                    id=user_id,
+                    email="rehash-success@example.test",
+                    password_hash=old_hash,
+                    is_active=True,
+                    is_verified=True,
+                    created_at=now,
+                    updated_at=now,
+                )
+            )
+            session.add(role)
+            await session.flush()
+            session.add(UserRoleModel(user_id=user_id, role_id=role.id))
+
+    async with isolated_session_factory() as session:
+        current_hasher = Argon2IdPasswordHasher()
+        service = IdentityAuthService(
+            SqlAlchemyIdentityUnitOfWork(
+                session,
+                SqlAlchemyUserProfileRepository(session),
+            ),
+            current_hasher,
+            JwtAccessTokenService(
+                secret="test-secret-that-is-not-used-outside-this-test",
+                issuer="cubiland-test",
+                audience="cubiland-test",
+                lifetime=timedelta(minutes=15),
+            ),
+            SecureRefreshTokenService(),
+            IdentityRuntimeConfig(
+                access_token_lifetime=timedelta(minutes=15),
+                refresh_token_lifetime=timedelta(days=30),
+            ),
+            SimpleNamespace(now=lambda: datetime.now(UTC)),
+        )
+
+        result = await service.login("rehash-success@example.test", password, client_ip="127.0.0.1")
+        await session.commit()
+
+    async with isolated_session_factory() as independent_session:
+        stored = await independent_session.get(UserModel, user_id)
+        assert stored is not None
+        assert stored.password_hash != old_hash
+        assert current_hasher.verify(password, PasswordHash(stored.password_hash))
+        assert current_hasher.needs_rehash(PasswordHash(stored.password_hash)) is False
+        assert result.access_token
+        assert result.refresh_token
+
+        sessions = (
+            await independent_session.scalars(
+                select(RefreshSessionModel).where(
+                    RefreshSessionModel.user_id == user_id
+                )
+            )
+        ).all()
+        assert len(sessions) == 1
+
+
+@pytest.mark.anyio
+async def test_failed_login_with_outdated_hash_does_not_rehash_or_create_session(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    from argon2 import PasswordHasher as Argon2PasswordHasher
+    from argon2.low_level import Type
+
+    password = "a sufficiently long passphrase"
+    outdated = Argon2PasswordHasher(
+        time_cost=1,
+        memory_cost=1024,
+        parallelism=1,
+        hash_len=32,
+        salt_len=16,
+        type=Type.ID,
+    )
+    old_hash = outdated.hash(password)
+    now = datetime.now(UTC)
+    user_id = uuid4()
+
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            role = RoleModel(name=Role.USER.value)
+            session.add(
+                UserModel(
+                    id=user_id,
+                    email="rehash-failure@example.test",
+                    password_hash=old_hash,
+                    is_active=True,
+                    is_verified=True,
+                    created_at=now,
+                    updated_at=now,
+                )
+            )
+            session.add(role)
+            await session.flush()
+            session.add(UserRoleModel(user_id=user_id, role_id=role.id))
+
+    async with isolated_session_factory() as session:
+        hasher = Argon2IdPasswordHasher()
+        service = IdentityAuthService(
+            SqlAlchemyIdentityUnitOfWork(
+                session,
+                SqlAlchemyUserProfileRepository(session),
+            ),
+            hasher,
+            JwtAccessTokenService(
+                secret="test-secret-that-is-not-used-outside-this-test",
+                issuer="cubiland-test",
+                audience="cubiland-test",
+                lifetime=timedelta(minutes=15),
+            ),
+            SecureRefreshTokenService(),
+            IdentityRuntimeConfig(
+                access_token_lifetime=timedelta(minutes=15),
+                refresh_token_lifetime=timedelta(days=30),
+            ),
+            SimpleNamespace(now=lambda: datetime.now(UTC)),
+        )
+
+        with pytest.raises(InvalidCredentialsError):
+            await service.login("rehash-failure@example.test", "wrong password", client_ip="127.0.0.1")
+
+    async with isolated_session_factory() as independent_session:
+        stored = await independent_session.get(UserModel, user_id)
+        assert stored is not None
+        assert stored.password_hash == old_hash
+
+        sessions = (
+            await independent_session.scalars(
+                select(RefreshSessionModel).where(
+                    RefreshSessionModel.user_id == user_id
+                )
+            )
+        ).all()
+        assert sessions == []
 
 
 @pytest.mark.anyio
@@ -545,3 +715,101 @@ def test_alembic_configuration_has_a_migration_directory() -> None:
 
     assert script.dir.endswith("alembic")
     assert Path(script.versions).is_dir()
+
+
+class FailingCleanupThrottle:
+    """Test throttle that raises AccountThrottleUnavailableError on clear()."""
+
+    async def is_limited(self, _email: str, _client_ip: str) -> bool:
+        return False
+
+    async def record_failure(self, _email: str, _client_ip: str) -> None:
+        pass
+
+    async def clear(self, _email: str, _client_ip: str) -> None:
+        raise AccountThrottleUnavailableError(
+            "Login throttling is temporarily unavailable."
+        )
+
+
+@pytest.mark.anyio
+async def test_login_cleanup_failure_revokes_new_database_session(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    """Test that Redis cleanup failure after successful login compensatingly revokes the new session."""
+    password = "a sufficiently long passphrase"
+    hasher = Argon2IdPasswordHasher()
+    password_hash = hasher.hash(password).value
+    now = datetime.now(UTC)
+    user_id = uuid4()
+    email = "cleanup-failure@example.test"
+    client_ip = "198.51.100.5"
+
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            role = RoleModel(name=Role.USER.value)
+            session.add(
+                UserModel(
+                    id=user_id,
+                    email=email,
+                    password_hash=password_hash,
+                    is_active=True,
+                    is_verified=True,
+                    created_at=now,
+                    updated_at=now,
+                )
+            )
+            session.add(role)
+            await session.flush()
+            session.add(UserRoleModel(user_id=user_id, role_id=role.id))
+
+    async with isolated_session_factory() as session:
+        service = IdentityAuthService(
+            SqlAlchemyIdentityUnitOfWork(
+                session,
+                SqlAlchemyUserProfileRepository(session),
+            ),
+            hasher,
+            JwtAccessTokenService(
+                secret="test-secret-that-is-not-used-outside-this-test",
+                issuer="cubiland-test",
+                audience="cubiland-test",
+                lifetime=timedelta(minutes=15),
+            ),
+            SecureRefreshTokenService(),
+            IdentityRuntimeConfig(
+                access_token_lifetime=timedelta(minutes=15),
+                refresh_token_lifetime=timedelta(days=30),
+            ),
+            SimpleNamespace(now=lambda: datetime.now(UTC)),
+            account_login_throttle=FailingCleanupThrottle(),
+        )
+
+        with pytest.raises(AccountThrottleUnavailableError):
+            await service.login(email, password, client_ip=client_ip)
+
+    async with isolated_session_factory() as independent_session:
+        sessions = (
+            await independent_session.scalars(
+                select(RefreshSessionModel).where(
+                    RefreshSessionModel.user_id == user_id
+                )
+            )
+        ).all()
+
+        assert len(sessions) == 1
+        refresh_session = sessions[0]
+        assert refresh_session.revoked_at is not None
+        assert refresh_session.revoked_at >= now
+
+        session_is_valid = (
+            await independent_session.scalar(
+                select(RefreshSessionModel).where(
+                    RefreshSessionModel.id == refresh_session.id,
+                    RefreshSessionModel.revoked_at.is_(None),
+                    RefreshSessionModel.expires_at > datetime.now(UTC),
+                )
+            )
+        ) is not None
+
+        assert session_is_valid is False

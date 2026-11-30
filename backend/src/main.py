@@ -12,6 +12,7 @@ from src.core.exceptions import register_exception_handlers
 from src.core.logging import configure_logging
 from src.core.rate_limiting import limiter, rate_limit_exceeded_handler
 from src.infrastructure.database.engine import engine
+from src.infrastructure.redis import close_redis_client, initialize_redis_client
 from src.modules.identity.presentation.router import router as identity_router
 
 configure_logging()
@@ -43,12 +44,14 @@ async def validate_production_redis() -> None:
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-    """Release database connections when the application shuts down."""
+    """Release database connections and Redis client when the application shuts down."""
     try:
         await validate_production_redis()
+        await initialize_redis_client()
         yield
     finally:
         await engine.dispose()
+        await close_redis_client()
 
 
 api_app = FastAPI(

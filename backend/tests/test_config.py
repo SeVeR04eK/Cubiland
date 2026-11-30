@@ -19,6 +19,7 @@ def test_environment_variables_override_defaults() -> None:
         "JWT_SECRET_KEY": "s" * 32,
         "REDIS_URL": "redis://redis:6379/0",
         "TRUSTED_PROXY_IPS": "127.0.0.1",
+        "LOGIN_ABUSE_HMAC_KEY": "test-login-abuse-hmac-key",
         "CORS_ORIGINS": "https://cubiland.example",
     }
     with patch.dict(os.environ, environment, clear=True):
@@ -134,6 +135,30 @@ def test_trusted_proxy_ips_accept_explicit_networks() -> None:
         settings = _settings_from_env_file(None)
 
     assert settings.trusted_proxy_ips == "127.0.0.1,10.0.0.0/8"
+
+
+@pytest.mark.parametrize(
+    "provider_url",
+    [
+        "http://api.pwnedpasswords.com/range/",
+        "https://user@example.com/range/",
+        "https://example.com/range/?query=1",
+        "https://example.com/range",
+    ],
+)
+def test_compromised_password_provider_url_is_restricted(
+    provider_url: str,
+) -> None:
+    environment = {
+        "DATABASE_URL": "postgresql+asyncpg://localhost:5432/cubiland",
+        "COMPROMISED_PASSWORD_API_URL": provider_url,
+    }
+    with patch.dict(os.environ, environment, clear=True):
+        with pytest.raises(
+            ValidationError,
+            match="COMPROMISED_PASSWORD_API_URL",
+        ):
+            _settings_from_env_file(None)
 
 
 @pytest.mark.parametrize(

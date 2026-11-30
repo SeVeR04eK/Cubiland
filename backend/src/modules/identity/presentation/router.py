@@ -5,16 +5,19 @@ import structlog
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 
 from src.core.config import settings
-from src.core.rate_limiting import limiter
+from src.core.rate_limiting import client_ip as resolve_client_ip, limiter
 from src.modules.identity.application.auth_service import (
     IdentityAuthService,
 )
 from src.modules.identity.domain.exceptions import (
+    AccountThrottleUnavailableError,
+    CompromisedPasswordCheckUnavailableError,
     EmailAlreadyExistsError,
     InactiveUserError,
     InvalidCredentialsError,
     InvalidPasswordError,
     InvalidRefreshSessionError,
+    LoginRateLimitExceededError,
     UnverifiedUserError,
 )
 from src.modules.identity.presentation.dependencies import (
@@ -102,6 +105,10 @@ async def register(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=str(error),
         ) from None
+    except CompromisedPasswordCheckUnavailableError:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        ) from None
 
     return AccountProfileResponse(
         id=user.id.value,
@@ -124,7 +131,8 @@ async def login(
     auth: Annotated[IdentityAuthService, Depends(get_auth_service)],
 ) -> LoginResponse:
     try:
-        result = await auth.login(str(body.email), body.password)
+        ip = resolve_client_ip(request)
+        result = await auth.login(str(body.email), body.password, ip)
     except InvalidCredentialsError:
         security_logger.warning("security_event_failed_login")
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED) from None
@@ -134,6 +142,12 @@ async def login(
     except UnverifiedUserError:
         security_logger.warning("security_event_failed_login", reason="unverified")
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN) from None
+    except LoginRateLimitExceededError:
+        security_logger.warning("security_event_login_account_throttled")
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS) from None
+    except AccountThrottleUnavailableError:
+        security_logger.error("security_event_login_throttle_unavailable")
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE) from None
 
     _set_auth_cookies(response, result.refresh_token)
     security_logger.info("security_event_login_success")
@@ -179,10 +193,15 @@ async def logout(
 ) -> Response:
     refresh_token = request.cookies.get(settings.refresh_cookie_name)
     if refresh_token is not None:
-        await auth.logout(refresh_token)
+        revoked = await auth.logout(refresh_token)
+        if revoked:
+            security_logger.info("security_event_logout_success")
+        else:
+            security_logger.info("security_event_logout_no_valid_session")
+    else:
+        security_logger.info("security_event_logout_no_refresh_cookie")
 
     _clear_auth_cookies(response)
-    security_logger.info("security_event_logout_success")
     return response
 
 
@@ -193,7 +212,13 @@ async def logout_all(
     auth: Annotated[IdentityAuthService, Depends(get_auth_service)],
     _csrf: Annotated[None, Depends(validate_cookie_request)],
 ) -> Response:
-    await auth.logout_all(user.id)
+    revoked_count = await auth.logout_all(user.id)
+    if revoked_count:
+        security_logger.info(
+            "security_event_logout_all_success",
+            revoked_session_count=revoked_count,
+        )
+    else:
+        security_logger.info("security_event_logout_all_no_valid_sessions")
     _clear_auth_cookies(response)
-    security_logger.info("security_event_logout_all_success")
     return response
