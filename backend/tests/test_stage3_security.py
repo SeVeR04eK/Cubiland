@@ -1,0 +1,270 @@
+import asyncio
+import json
+import uuid
+from io import StringIO
+
+import pytest
+from fastapi import FastAPI, HTTPException, Response
+from fastapi.testclient import TestClient
+from pydantic import SecretStr
+from slowapi import Limiter
+from slowapi.errors import RateLimitExceeded
+from slowapi.middleware import SlowAPIMiddleware
+from starlette.requests import Request
+
+from src.core.logging import configure_logging
+from src.core.rate_limiting import (
+    _redis_storage_uri,
+    _trusted_proxy_networks,
+    client_ip,
+    rate_limit_exceeded_handler,
+)
+from src.modules.identity.application.password_policy import validate_password
+from src.modules.identity.domain.exceptions import (
+    InvalidCredentialsError,
+    InvalidPasswordError,
+)
+from src.modules.identity.presentation.dependencies import validate_cookie_request
+from src.modules.identity.presentation.router import login
+from src.modules.identity.presentation.schemas import LoginRequest
+
+
+def _request(
+    peer: str,
+    forwarded_for: str | None = None,
+) -> Request:
+    headers = []
+    if forwarded_for is not None:
+        headers.append((b"x-forwarded-for", forwarded_for.encode()))
+    return Request(
+        {
+            "type": "http",
+            "http_version": "1.1",
+            "method": "POST",
+            "scheme": "http",
+            "path": "/api/v1/auth/login",
+            "raw_path": b"/api/v1/auth/login",
+            "query_string": b"",
+            "root_path": "",
+            "server": ("testserver", 80),
+            "client": (peer, 1234),
+            "headers": headers,
+        }
+    )
+
+
+def test_trusted_proxy_uses_rightmost_untrusted_address() -> None:
+    request = _request(
+        "127.0.0.1",
+        "198.51.100.20, 10.0.0.8, 127.0.0.1",
+    )
+
+    assert client_ip(request) == "10.0.0.8"
+
+
+def test_untrusted_peer_never_uses_forwarded_address() -> None:
+    request = _request("203.0.113.10", "198.51.100.20")
+
+    assert client_ip(request) == "203.0.113.10"
+
+
+def test_malformed_forwarded_chain_is_not_trusted() -> None:
+    request = _request("127.0.0.1", "198.51.100.20, not-an-ip")
+
+    assert client_ip(request) == "127.0.0.1"
+
+
+def test_proxy_network_parser_rejects_invalid_config(monkeypatch) -> None:
+    monkeypatch.setattr(
+        "src.core.rate_limiting.settings.trusted_proxy_ips",
+        "127.0.0.1,invalid",
+    )
+
+    with pytest.raises(ValueError, match="invalid proxy address"):
+        _trusted_proxy_networks()
+
+
+def test_development_uses_isolated_memory_storage(monkeypatch) -> None:
+    monkeypatch.setattr("src.core.rate_limiting.settings.environment", "development")
+    monkeypatch.setattr("src.core.rate_limiting.settings.redis_url", None)
+
+    assert _redis_storage_uri() == "memory://"
+
+
+def test_production_redis_uri_is_used(monkeypatch) -> None:
+    import src.core.rate_limiting as rate_module
+
+    monkeypatch.setattr(rate_module.settings, "environment", "production")
+    monkeypatch.setattr(
+        rate_module.settings,
+        "redis_url",
+        SecretStr("redis://redis.example:6379/4"),
+    )
+
+    assert _redis_storage_uri() == "redis://redis.example:6379/4"
+
+
+def test_redis_storage_accepts_configured_url() -> None:
+    limiter = Limiter(
+        key_func=lambda request: "redis-test",
+        storage_uri="redis://127.0.0.1:6379/15",
+    )
+    assert limiter._limiter.storage is not None
+
+
+def test_endpoint_returns_429_with_redis_storage() -> None:
+    test_key = f"redis-429-{uuid.uuid4()}"
+    limiter = Limiter(
+        key_func=lambda request: test_key,
+        storage_uri="redis://127.0.0.1:6379/15",
+    )
+    app = FastAPI()
+    app.state.limiter = limiter
+    app.add_middleware(SlowAPIMiddleware)
+    app.add_exception_handler(RateLimitExceeded, rate_limit_exceeded_handler)
+
+    @app.get("/redis-limited")
+    @limiter.limit("1/minute")
+    async def redis_limited(request: Request) -> dict[str, str]:
+        return {"status": "ok"}
+
+    client = TestClient(app)
+    assert client.get("/redis-limited").status_code == 200
+    response = client.get("/redis-limited")
+
+    assert response.status_code == 429
+    assert int(response.headers["retry-after"]) >= 1
+    assert json.loads(response.content)["error"]["code"] == "TOO_MANY_REQUESTS"
+
+
+def test_endpoint_returns_documented_429_error() -> None:
+    limiter = Limiter(key_func=lambda request: "429-test", storage_uri="memory://")
+    app = FastAPI()
+    app.state.limiter = limiter
+    app.add_middleware(SlowAPIMiddleware)
+    app.add_exception_handler(RateLimitExceeded, rate_limit_exceeded_handler)
+
+    @app.get("/limited")
+    @limiter.limit("1/minute")
+    async def limited(request: Request) -> dict[str, str]:
+        return {"status": "ok"}
+
+    client = TestClient(app)
+    assert client.get("/limited").status_code == 200
+    response = client.get("/limited")
+
+    assert response.status_code == 429
+    assert response.headers.get("retry-after") is not None
+    assert int(response.headers["retry-after"]) >= 1
+    assert json.loads(response.content)["error"]["code"] == "TOO_MANY_REQUESTS"
+    assert set(json.loads(response.content)["error"]) == {
+        "code",
+        "message",
+        "details",
+    }
+
+
+@pytest.mark.parametrize(
+    ("environment", "redis_url"),
+    [
+        ("production", None),
+        ("production", "redis://127.0.0.1:1/0"),
+    ],
+)
+def test_production_redis_configuration_or_failure_is_not_silent(
+    environment: str,
+    redis_url: str | None,
+    monkeypatch,
+) -> None:
+    import src.main as main_module
+
+    monkeypatch.setattr(main_module.settings, "environment", environment)
+    monkeypatch.setattr(main_module.settings, "redis_url", redis_url)
+
+    if redis_url is None:
+        with pytest.raises(RuntimeError, match="REDIS_URL"):
+            asyncio.run(main_module.validate_production_redis())
+    else:
+        monkeypatch.setattr(
+            main_module.settings,
+            "redis_url",
+            SecretStr(redis_url),
+        )
+        with pytest.raises(RuntimeError, match="Redis must be reachable"):
+            asyncio.run(main_module.validate_production_redis())
+
+
+@pytest.mark.parametrize(
+    ("password", "valid"),
+    [
+        ("correct horse battery", True),
+        ("abcdefgh", True),
+        ("short", False),
+        ("x" * 129, False),
+        ("password1", False),
+        ("Welcome", False),
+    ],
+)
+def test_password_policy(password: str, valid: bool) -> None:
+    if valid:
+        validate_password(password)
+    else:
+        with pytest.raises(InvalidPasswordError):
+            validate_password(password)
+
+
+def test_security_events_never_render_password_or_token_values() -> None:
+    output = StringIO()
+    configure_logging("production", stream=output)
+
+    sentinel_password = "SENTINEL_PASSWORD_VALUE"
+    sentinel_access_token = "SENTINEL_ACCESS_TOKEN_VALUE"
+    sentinel_refresh_token = "SENTINEL_REFRESH_TOKEN_VALUE"
+    sentinel_cookie = "SENTINEL_COOKIE_VALUE"
+    sentinel_csrf = "SENTINEL_CSRF_VALUE"
+
+    class FailingAuth:
+        async def login(self, _email: str, _password: str) -> None:
+            raise InvalidCredentialsError()
+
+    try:
+        asyncio.run(
+            login(
+                request=_request("127.0.0.1"),
+                body=LoginRequest(
+                    email="user@example.com",
+                    password=sentinel_password,
+                ),
+                response=Response(),
+                auth=FailingAuth(),
+            )
+        )
+    except HTTPException:
+        pass
+
+    csrf_request = Request(
+        {
+            "type": "http",
+            "headers": [
+                (b"origin", b"evil.example"),
+                (b"x-csrf-token", sentinel_csrf.encode()),
+                (b"cookie", f"cubiland_csrf={sentinel_cookie}".encode()),
+                (b"cookie", f"cubiland_refresh={sentinel_refresh_token}".encode()),
+            ],
+            "client": ("127.0.0.1", 1234),
+        }
+    )
+    try:
+        asyncio.run(validate_cookie_request(csrf_request))
+    except Exception:
+        pass
+
+    rendered = output.getvalue()
+    for sentinel in (
+        sentinel_password,
+        sentinel_access_token,
+        sentinel_refresh_token,
+        sentinel_cookie,
+        sentinel_csrf,
+    ):
+        assert sentinel not in rendered

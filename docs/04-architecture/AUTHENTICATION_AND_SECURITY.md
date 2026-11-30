@@ -485,6 +485,39 @@ The exact account deletion and data-retention policy remains a separate product/
 | CORS | Explicit origin allowlist |
 | Rate limiting | SlowAPI + Redis |
 
+## Stage 3 Implementation Notes
+
+The implemented MVP authentication surface is registration, login, refresh,
+logout, and logout-all. Password reset, email verification, password change,
+and account-management operations are not implemented.
+
+SlowAPI is attached to FastAPI and uses Redis in production. Development uses
+isolated in-memory counters. Production configuration requires `REDIS_URL`;
+Redis failures at startup or during application operation are not silently
+treated as disabled rate limiting.
+
+The configured limits are:
+
+- `POST /auth/register`: 3 requests per hour per client IP.
+- `POST /auth/login`: 5 requests per minute.
+- `POST /auth/refresh`: 10 requests per minute.
+- Other API endpoints: 100 requests per minute.
+
+Client-IP extraction only accepts forwarding data when the direct peer belongs
+to `TRUSTED_PROXY_IPS`. Forwarded chains are parsed as IP addresses and walked
+from the trusted side. Malformed chains are ignored and the direct peer address
+is used.
+
+Security events use the existing `structlog` pipeline. Authentication,
+authorization, session rotation/revocation, reuse detection, logout, and
+rate-limit violations emit structured event names without passwords, tokens,
+cookies, CSRF values, or secrets.
+
+Compromised-password screening is not implemented through an external breach
+database or provider. The application rejects the documented set of common
+passwords and minimum/maximum length constraints, but it cannot claim a full
+known-breach-password check.
+
 ## 16. Remaining Decisions
 
 The following items remain environment-, product- or deployment-specific:

@@ -17,6 +17,8 @@ def test_environment_variables_override_defaults() -> None:
         "DATABASE_URL": ("postgresql+asyncpg://user:password@localhost:5432/cubiland"),
         "ENVIRONMENT": "production",
         "JWT_SECRET_KEY": "s" * 32,
+        "REDIS_URL": "redis://redis:6379/0",
+        "TRUSTED_PROXY_IPS": "127.0.0.1",
         "CORS_ORIGINS": "https://cubiland.example",
     }
     with patch.dict(os.environ, environment, clear=True):
@@ -79,6 +81,21 @@ def test_production_requires_a_configured_jwt_secret() -> None:
             _settings_from_env_file(None)
 
 
+def test_production_requires_explicit_trusted_proxy_ips() -> None:
+    environment = {
+        "DATABASE_URL": "postgresql+asyncpg://localhost:5432/cubiland",
+        "ENVIRONMENT": "production",
+        "JWT_SECRET_KEY": "s" * 32,
+        "REDIS_URL": "redis://redis:6379/0",
+    }
+    with patch.dict(os.environ, environment, clear=True):
+        with pytest.raises(
+            ValidationError,
+            match="TRUSTED_PROXY_IPS must be explicitly configured",
+        ):
+            _settings_from_env_file(None)
+
+
 def test_empty_cors_origins_disable_cors() -> None:
     environment = {
         "DATABASE_URL": ("postgresql+asyncpg://user:password@localhost:5432/cubiland"),
@@ -88,6 +105,35 @@ def test_empty_cors_origins_disable_cors() -> None:
         settings = _settings_from_env_file(None)
 
     assert settings.cors_origin_list == []
+
+
+@pytest.mark.parametrize(
+    "trusted_proxy_ips",
+    [
+        "not-an-ip",
+        "127.0.0.1,",
+        "127.0.0.1,example.com",
+    ],
+)
+def test_trusted_proxy_ips_reject_invalid_values(trusted_proxy_ips: str) -> None:
+    environment = {
+        "DATABASE_URL": "postgresql+asyncpg://localhost:5432/cubiland",
+        "TRUSTED_PROXY_IPS": trusted_proxy_ips,
+    }
+    with patch.dict(os.environ, environment, clear=True):
+        with pytest.raises(ValidationError, match="TRUSTED_PROXY_IPS"):
+            _settings_from_env_file(None)
+
+
+def test_trusted_proxy_ips_accept_explicit_networks() -> None:
+    environment = {
+        "DATABASE_URL": "postgresql+asyncpg://localhost:5432/cubiland",
+        "TRUSTED_PROXY_IPS": "127.0.0.1,10.0.0.0/8",
+    }
+    with patch.dict(os.environ, environment, clear=True):
+        settings = _settings_from_env_file(None)
+
+    assert settings.trusted_proxy_ips == "127.0.0.1,10.0.0.0/8"
 
 
 @pytest.mark.parametrize(

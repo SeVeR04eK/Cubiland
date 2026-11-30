@@ -1,12 +1,16 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
+import redis.asyncio as redis_async
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from slowapi.errors import RateLimitExceeded
+from slowapi.middleware import SlowAPIMiddleware
 
 from src.core.config import settings
 from src.core.exceptions import register_exception_handlers
 from src.core.logging import configure_logging
+from src.core.rate_limiting import limiter, rate_limit_exceeded_handler
 from src.infrastructure.database.engine import engine
 from src.modules.identity.presentation.router import router as identity_router
 
@@ -15,10 +19,33 @@ configure_logging()
 api_router = APIRouter(prefix="/api/v1")
 
 
+async def validate_production_redis() -> None:
+    if settings.environment != "production":
+        return
+    if settings.redis_url is None:
+        raise RuntimeError(
+            "REDIS_URL must be configured in production for rate limiting."
+        )
+    redis = redis_async.from_url(
+        settings.redis_url.get_secret_value(),
+        socket_connect_timeout=2,
+        socket_timeout=2,
+    )
+    try:
+        await redis.ping()
+    except Exception as error:
+        raise RuntimeError(
+            "Redis must be reachable in production for rate limiting."
+        ) from error
+    finally:
+        await redis.aclose()
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     """Release database connections when the application shuts down."""
     try:
+        await validate_production_redis()
         yield
     finally:
         await engine.dispose()
@@ -33,15 +60,13 @@ api_app = FastAPI(
 
 api_router.include_router(identity_router)
 api_app.include_router(api_router)
+api_app.state.limiter = limiter
+api_app.add_exception_handler(
+    RateLimitExceeded,
+    rate_limit_exceeded_handler,
+)
+api_app.add_middleware(SlowAPIMiddleware)
 register_exception_handlers(api_app)
-
-
-@api_app.get("/health", tags=["health"])
-async def health_check() -> dict[str, str]:
-    """Return the application process health."""
-    return {"status": "ok"}
-
-
 app = CORSMiddleware(
     app=api_app,
     allow_origins=settings.cors_origin_list,
@@ -53,3 +78,9 @@ app = CORSMiddleware(
         settings.csrf_header_name,
     ],
 )
+
+
+@api_app.get("/health", tags=["health"])
+async def health_check() -> dict[str, str]:
+    """Return the application process health."""
+    return {"status": "ok"}

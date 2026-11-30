@@ -268,6 +268,14 @@ variables:
     `DATABASE_POOL_RECYCLE`, `DATABASE_ECHO`: SQLAlchemy connection pool and
     SQL logging controls
 -   `REDIS_URL`: Redis connection string
+-   `TRUSTED_PROXY_IPS`: comma-separated direct proxy IP addresses or CIDR
+    networks allowed to supply forwarding headers. Development defaults to
+    loopback addresses; production must explicitly set the actual trusted proxy
+    IP addresses or CIDR networks.
+-   `LOGIN_RATE_LIMIT`: SlowAPI login limit, default `5/minute`
+-   `REGISTER_RATE_LIMIT`: SlowAPI registration limit, default `3/hour`
+-   `REFRESH_RATE_LIMIT`: SlowAPI refresh limit, default `10/minute`
+-   `DEFAULT_API_RATE_LIMIT`: default API limit, default `100/minute`
 -   `CELERY_BROKER_URL`: RabbitMQ connection string for Celery
 -   `JWT_SECRET_KEY`: Secret for JWT signing
 -   `RESEND_API_KEY`: Resend email API key (placeholder for development)

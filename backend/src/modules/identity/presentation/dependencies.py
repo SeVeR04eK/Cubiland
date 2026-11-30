@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from typing import Annotated
 from uuid import UUID
 
+import structlog
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -39,6 +40,7 @@ from src.modules.user_profiles.infrastructure.repositories import (
 )
 
 bearer_scheme = HTTPBearer(auto_error=False)
+security_logger = structlog.get_logger("security")
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,6 +69,7 @@ async def validate_cookie_request(request: Request) -> None:
     origin = request.headers.get("origin")
     allowed = set(settings.cors_origin_list)
     if origin not in allowed:
+        security_logger.warning("security_event_authorization_failure", reason="origin")
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
     csrf_header = request.headers.get(settings.csrf_header_name.lower())
@@ -76,6 +79,7 @@ async def validate_cookie_request(request: Request) -> None:
         or not csrf_cookie
         or not secrets.compare_digest(csrf_header, csrf_cookie)
     ):
+        security_logger.warning("security_event_authorization_failure", reason="csrf")
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
 
@@ -123,6 +127,10 @@ def require_role(*allowed_roles: Role):
         user: Annotated[AuthenticatedUser, Depends(get_current_user)],
     ) -> AuthenticatedUser:
         if not any(role in allowed_roles for role in user.roles):
+            security_logger.warning(
+                "security_event_authorization_failure",
+                reason="role",
+            )
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
         return user
 

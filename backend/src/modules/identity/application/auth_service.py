@@ -1,5 +1,7 @@
 from uuid import uuid4
 
+import structlog
+
 from src.modules.identity.application.contracts import (
     AccessTokenService,
     IdentityClock,
@@ -26,6 +28,8 @@ from src.modules.user_profiles.domain import (
     UsernameAlreadyExistsError,
     UserProfile,
 )
+
+security_logger = structlog.get_logger("security")
 
 
 class AuthenticationResult:
@@ -141,6 +145,7 @@ class IdentityAuthService:
         token_hash = self._refresh_token_service.hash(refresh_token)
         failure = False
         result: AuthenticationResult | None = None
+        reuse_detected = False
 
         async with self._unit_of_work.transaction() as work:
             presented = await work.sessions.get_by_token_hash_for_update(token_hash)
@@ -149,6 +154,7 @@ class IdentityAuthService:
                 failure = True
             elif presented.revoked_at is not None:
                 await work.sessions.revoke_family(presented.token_family_id)
+                reuse_detected = True
                 failure = True
             elif presented.expires_at <= now:
                 await work.sessions.revoke(presented.id)
@@ -188,16 +194,22 @@ class IdentityAuthService:
                             int(self._config.access_token_lifetime.total_seconds()),
                         )
 
+        if reuse_detected:
+            security_logger.warning("security_event_refresh_token_reuse_detected")
         if failure or result is None:
             raise InvalidRefreshSessionError()
         return result
 
-    async def logout(self, refresh_token: str) -> None:
+    async def logout(self, refresh_token: str) -> bool:
         token_hash = self._refresh_token_service.hash(refresh_token)
+        revoked = False
         async with self._unit_of_work.transaction() as work:
             presented = await work.sessions.get_by_token_hash_for_update(token_hash)
             if presented is not None:
-                await work.sessions.revoke(presented.id)
+                revoked = await work.sessions.revoke(presented.id)
+        if revoked:
+            security_logger.info("security_event_refresh_session_revoked")
+        return revoked
 
     async def logout_all(self, user_id: UserId) -> None:
         async with self._unit_of_work.transaction() as work:

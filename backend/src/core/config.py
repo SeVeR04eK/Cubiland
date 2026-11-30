@@ -1,3 +1,4 @@
+import ipaddress
 from typing import Literal
 from urllib.parse import urlsplit
 
@@ -21,6 +22,11 @@ class Settings(BaseSettings):
     database_echo: bool = False
 
     redis_url: SecretStr | None = None
+    trusted_proxy_ips: str = "127.0.0.1,::1"
+    login_rate_limit: str = "5/minute"
+    register_rate_limit: str = "3/hour"
+    refresh_rate_limit: str = "10/minute"
+    default_api_rate_limit: str = "100/minute"
     celery_broker_url: SecretStr | None = None
     celery_task_default_queue: str = "cubiland"
 
@@ -110,6 +116,25 @@ class Settings(BaseSettings):
                 raise ValueError("CORS_ORIGINS must contain valid HTTP origins.")
         return value
 
+    @field_validator("trusted_proxy_ips")
+    @classmethod
+    def validate_trusted_proxy_ips(cls, value: str) -> str:
+        """Require every trusted proxy entry to be an IP address or CIDR network."""
+        entries = [entry.strip() for entry in value.split(",")]
+        if not value.strip() or any(not entry for entry in entries):
+            raise ValueError(
+                "TRUSTED_PROXY_IPS must contain only IP addresses or CIDR networks."
+            )
+        for entry in entries:
+            try:
+                ipaddress.ip_network(entry, strict=False)
+            except ValueError:
+                raise ValueError(
+                    "TRUSTED_PROXY_IPS must contain only valid IP addresses "
+                    "or CIDR networks."
+                ) from None
+        return value
+
     @model_validator(mode="after")
     def validate_test_database_target(self) -> "Settings":
         if self.test_database_url is not None:
@@ -123,6 +148,10 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def validate_production_secrets(self) -> "Settings":
         if self.environment == "production":
+            if "trusted_proxy_ips" not in self.model_fields_set:
+                raise ValueError(
+                    "TRUSTED_PROXY_IPS must be explicitly configured in production."
+                )
             secret = (
                 self.jwt_secret_key.get_secret_value()
                 if self.jwt_secret_key is not None
@@ -131,6 +160,10 @@ class Settings(BaseSettings):
             if len(secret) < 32 or secret.lower().startswith("change_this"):
                 raise ValueError(
                     "JWT_SECRET_KEY must be configured with a secure production value."
+                )
+            if self.redis_url is None:
+                raise ValueError(
+                    "REDIS_URL must be configured in production for rate limiting."
                 )
         return self
 
