@@ -278,6 +278,10 @@ class FakeUnitOfWork:
         self.email_outbox = FakeEmailOutbox()
         self.lock = asyncio.Lock()
         self.commits = 0
+        self.flushes = 0
+
+    async def flush(self) -> None:
+        self.flushes += 1
 
     @asynccontextmanager
     async def transaction(self):
@@ -441,6 +445,7 @@ def test_registration_creates_account_and_profile_in_one_transaction() -> None:
     )
 
     assert work.commits == 3
+    assert work.flushes == 1
     assert users.added == [user]
     assert profiles.added == [profile]
     assert users.assigned == [(user.id, Role.USER)]
@@ -922,6 +927,9 @@ class _RegistrationDatabaseSession(_BrokenSession):
         super().__init__("uq_user_profile_profiles_username")
         self.added = []
         self.select_count = 0
+
+    async def flush(self) -> None:
+        return None
 
     def add(self, instance) -> None:
         self.added.append(instance)

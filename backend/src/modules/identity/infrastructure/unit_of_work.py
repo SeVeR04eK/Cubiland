@@ -49,6 +49,9 @@ class SqlAlchemyIdentityUnitOfWork:
         self.email_outbox = SqlAlchemyEmailOutboxRepository(session)
         self._session = session
 
+    async def flush(self) -> None:
+        await self._session.flush()
+
     @asynccontextmanager
     async def transaction(self) -> AsyncIterator[IdentityUnitOfWork]:
         try:

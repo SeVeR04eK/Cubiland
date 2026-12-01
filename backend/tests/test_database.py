@@ -66,6 +66,7 @@ from src.modules.identity.infrastructure.token_service import JwtAccessTokenServ
 from src.modules.identity.infrastructure.unit_of_work import (
     SqlAlchemyIdentityUnitOfWork,
 )
+from src.modules.user_profiles.infrastructure.models import UserProfileModel
 from src.modules.user_profiles.infrastructure.repositories import (
     SqlAlchemyUserProfileRepository,
 )
@@ -907,8 +908,23 @@ async def test_registration_verification_login_and_protected_access(
             )
         )
         assert outbox_message is not None
+        assert outbox_message.user_id == user.id.value
         assert outbox_message.sent_at is not None
         assert raw_token.group(1) not in outbox_message.encrypted_payload
+        profile_record = await session.scalar(
+            select(UserProfileModel).where(UserProfileModel.user_id == user_id)
+        )
+        role_record = await session.scalar(
+            select(UserRoleModel).where(UserRoleModel.user_id == user_id)
+        )
+        verification_token_record = await session.scalar(
+            select(EmailVerificationTokenModel).where(
+                EmailVerificationTokenModel.user_id == user_id,
+            )
+        )
+        assert profile_record is not None
+        assert role_record is not None
+        assert verification_token_record is not None
         await session.commit()
         await service.verify_email(raw_token.group(1))
 
@@ -945,6 +961,103 @@ async def test_registration_verification_login_and_protected_access(
         await session.commit()
         with pytest.raises(InvalidEmailVerificationTokenError):
             await service.verify_email(expired_raw_token)
+
+
+@pytest.mark.anyio
+async def test_registration_rolls_back_after_user_flush_failure(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    from src.modules.identity.infrastructure.models import (
+        EmailOutboxModel,
+        EmailVerificationTokenModel,
+    )
+
+    email = "rollback-after-flush@example.test"
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            session.add(RoleModel(name=Role.USER.value))
+
+    async with isolated_session_factory() as session:
+        unit_of_work = SqlAlchemyIdentityUnitOfWork(
+            session,
+            SqlAlchemyUserProfileRepository(session),
+        )
+
+        async def fail_outbox_add(_message) -> None:
+            persisted_user = await session.scalar(
+                select(UserModel).where(UserModel.email == email)
+            )
+            assert persisted_user is not None
+            raise RuntimeError("Simulated failure before transaction commit.")
+
+        unit_of_work.email_outbox.add = fail_outbox_add
+        service = IdentityAuthService(
+            unit_of_work,
+            Argon2IdPasswordHasher(),
+            build_access_token_service(),
+            SecureRefreshTokenService(),
+            IdentityRuntimeConfig(
+                access_token_lifetime=timedelta(minutes=15),
+                refresh_token_lifetime=timedelta(days=30),
+            ),
+            SimpleNamespace(now=lambda: datetime.now(UTC)),
+            email_provider=CapturingEmailProvider(),
+            api_base_url="http://testserver",
+        )
+
+        with pytest.raises(RuntimeError, match="Simulated failure"):
+            await service.register(
+                email,
+                "a sufficiently long passphrase",
+                "rollback_player",
+                None,
+            )
+
+        assert (
+            await session.scalar(select(UserModel).where(UserModel.email == email))
+            is None
+        )
+        assert (
+            await session.scalar(
+                select(UserProfileModel).where(
+                    UserProfileModel.username == "rollback_player",
+                )
+            )
+            is None
+        )
+        assert (
+            await session.scalar(
+                select(UserRoleModel).where(
+                    UserRoleModel.user_id
+                    == select(UserModel.id)
+                    .where(UserModel.email == email)
+                    .scalar_subquery(),
+                )
+            )
+            is None
+        )
+        assert (
+            await session.scalar(
+                select(EmailVerificationTokenModel).where(
+                    EmailVerificationTokenModel.user_id
+                    == select(UserModel.id)
+                    .where(UserModel.email == email)
+                    .scalar_subquery(),
+                )
+            )
+            is None
+        )
+        assert (
+            await session.scalar(
+                select(EmailOutboxModel).where(
+                    EmailOutboxModel.user_id
+                    == select(UserModel.id)
+                    .where(UserModel.email == email)
+                    .scalar_subquery(),
+                )
+            )
+            is None
+        )
 
 
 @pytest.mark.anyio

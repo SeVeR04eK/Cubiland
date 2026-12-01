@@ -19,6 +19,8 @@ class IdentityUnitOfWork(Protocol):
     email_verification_tokens: EmailVerificationTokenRepository
     email_outbox: EmailOutboxRepository
 
+    async def flush(self) -> None: ...
+
     def transaction(self) -> "IdentityUnitOfWorkTransaction": ...
 
 

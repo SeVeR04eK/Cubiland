@@ -131,14 +131,15 @@ class IdentityAuthService:
                 account_email,
                 self._password_hasher.hash(password),
             )
+            await work.users.add(user)
+            await work.flush()
             profile = UserProfile.create(
                 user.id,
                 username_value,
                 display_name or str(username_value),
             )
-            await work.users.add(user)
-            await work.users.assign_role(user.id, Role.USER)
             await work.profiles.add(profile)
+            await work.users.assign_role(user.id, Role.USER)
 
             raw_token = secrets.token_urlsafe(32)
             verification_token = EmailVerificationToken(
