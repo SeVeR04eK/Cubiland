@@ -1,6 +1,10 @@
-from contextlib import AbstractAsyncContextManager
+from types import TracebackType
 from typing import Protocol
 
+from src.modules.identity.application.email_outbox import EmailOutboxRepository
+from src.modules.identity.domain.repositories.email_verification_token_repository import (
+    EmailVerificationTokenRepository,
+)
 from src.modules.identity.domain.repositories.refresh_session_repository import (
     RefreshSessionRepository,
 )
@@ -12,5 +16,18 @@ class IdentityUnitOfWork(Protocol):
     users: UserRepository
     profiles: UserProfileRepository
     sessions: RefreshSessionRepository
+    email_verification_tokens: EmailVerificationTokenRepository
+    email_outbox: EmailOutboxRepository
 
-    def transaction(self) -> AbstractAsyncContextManager["IdentityUnitOfWork"]: ...
+    def transaction(self) -> "IdentityUnitOfWorkTransaction": ...
+
+
+class IdentityUnitOfWorkTransaction(Protocol):
+    async def __aenter__(self) -> IdentityUnitOfWork: ...
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_value: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> bool | None: ...

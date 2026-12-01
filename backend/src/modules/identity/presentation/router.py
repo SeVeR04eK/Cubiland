@@ -5,16 +5,20 @@ import structlog
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 
 from src.core.config import settings
-from src.core.rate_limiting import client_ip as resolve_client_ip, limiter
+from src.core.rate_limiting import client_ip as resolve_client_ip
+from src.core.rate_limiting import limiter
 from src.modules.identity.application.auth_service import (
     IdentityAuthService,
 )
+from src.modules.identity.application.exceptions import EmailDeliveryError
 from src.modules.identity.domain.exceptions import (
     AccountThrottleUnavailableError,
     CompromisedPasswordCheckUnavailableError,
     EmailAlreadyExistsError,
     InactiveUserError,
     InvalidCredentialsError,
+    InvalidEmailError,
+    InvalidEmailVerificationTokenError,
     InvalidPasswordError,
     InvalidRefreshSessionError,
     LoginRateLimitExceededError,
@@ -31,6 +35,7 @@ from src.modules.identity.presentation.schemas import (
     LoginRequest,
     LoginResponse,
     RegisterRequest,
+    VerifyEmailRequest,
 )
 from src.modules.user_profiles.domain.exceptions import (
     InvalidUsernameError,
@@ -98,7 +103,7 @@ async def register(
         )
     except EmailAlreadyExistsError, UsernameAlreadyExistsError:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT) from None
-    except InvalidUsernameError, InvalidUserProfileError:
+    except InvalidUsernameError, InvalidUserProfileError, InvalidEmailError:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY) from None
     except InvalidPasswordError as error:
         raise HTTPException(
@@ -106,6 +111,11 @@ async def register(
             detail=str(error),
         ) from None
     except CompromisedPasswordCheckUnavailableError:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        ) from None
+    except EmailDeliveryError:
+        security_logger.error("email_delivery_unavailable")
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
         ) from None
@@ -120,6 +130,18 @@ async def register(
         created_at=user.created_at,
         updated_at=user.updated_at,
     )
+
+
+@router.post("/verify-email", status_code=status.HTTP_204_NO_CONTENT)
+async def verify_email(
+    body: VerifyEmailRequest,
+    auth: Annotated[IdentityAuthService, Depends(get_auth_service)],
+) -> Response:
+    try:
+        await auth.verify_email(body.token)
+    except InvalidEmailVerificationTokenError:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST) from None
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.post("/login", status_code=status.HTTP_200_OK)

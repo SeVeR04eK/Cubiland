@@ -1,5 +1,7 @@
 import ast
 import asyncio
+import hashlib
+import re
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
@@ -17,6 +19,11 @@ from src.modules.identity.application.auth_service import (
     AuthenticationResult,
     IdentityAuthService,
 )
+from src.modules.identity.application.email_outbox import EmailDeliveryMessage
+from src.modules.identity.application.exceptions import EmailDeliveryError
+from src.modules.identity.domain.entities.email_verification_token import (
+    EmailVerificationToken,
+)
 from src.modules.identity.domain.entities.refresh_session import RefreshSession
 from src.modules.identity.domain.entities.user import User
 from src.modules.identity.domain.exceptions import (
@@ -24,9 +31,11 @@ from src.modules.identity.domain.exceptions import (
     EmailAlreadyExistsError,
     InvalidAccessTokenError,
     InvalidCredentialsError,
+    InvalidEmailVerificationTokenError,
     InvalidPasswordError,
     InvalidRefreshSessionError,
     LoginRateLimitExceededError,
+    UnverifiedUserError,
 )
 from src.modules.identity.domain.value_objects.email import Email
 from src.modules.identity.domain.value_objects.password_hash import PasswordHash
@@ -133,13 +142,69 @@ class FakeProfiles:
         self.added.append(profile)
 
 
+class FakeEmailVerificationTokens:
+    def __init__(self) -> None:
+        self.records: dict[str, EmailVerificationToken] = {}
+
+    async def get_by_token_hash_for_update(self, token_hash: str):
+        return self.records.get(token_hash)
+
+    async def add(self, token: EmailVerificationToken) -> None:
+        self.records[token.token_hash] = token
+
+    async def update(self, token: EmailVerificationToken) -> None:
+        self.records[token.token_hash] = token
+
+
+class FakeEmailOutbox:
+    def __init__(self) -> None:
+        self.records: dict[object, dict[str, object]] = {}
+
+    async def add(self, message: EmailDeliveryMessage) -> None:
+        self.records[message.id] = {
+            "message": message,
+            "last_attempt_at": None,
+            "sent_at": None,
+        }
+
+    async def list_pending_ids(self, limit: int):
+        return [
+            message_id
+            for message_id, record in list(self.records.items())[:limit]
+            if record["sent_at"] is None
+        ]
+
+    async def claim(self, message_id, *, at, lease):
+        record = self.records.get(message_id)
+        if record is None or record["sent_at"] is not None:
+            return None
+        last_attempt_at = record["last_attempt_at"]
+        if last_attempt_at is not None and last_attempt_at > at - lease:
+            return None
+        record["last_attempt_at"] = at
+        return record["message"]
+
+    async def mark_sent(self, message_id, *, at) -> None:
+        self.records[message_id]["sent_at"] = at
+
+
+class CapturingEmailProvider:
+    def __init__(self) -> None:
+        self.emails = []
+
+    async def send(self, recipient: str, subject: str, body: str) -> None:
+        self.emails.append((recipient, subject, body))
+
+
 class RegistrationUsers(FakeUsers):
     def __init__(self) -> None:
         self.added = []
         self.assigned = []
         self.user = None
 
-    async def get_by_email(self, _email: Email) -> None:
+    async def get_by_email(self, email: Email) -> User | None:
+        if self.user is not None and self.user.email == email:
+            return self.user
         return None
 
     async def add(self, user: User) -> None:
@@ -209,6 +274,8 @@ class FakeUnitOfWork:
         self.users = users
         self.sessions = sessions
         self.profiles = profiles or FakeProfiles()
+        self.email_verification_tokens = FakeEmailVerificationTokens()
+        self.email_outbox = FakeEmailOutbox()
         self.lock = asyncio.Lock()
         self.commits = 0
 
@@ -361,6 +428,7 @@ def test_registration_creates_account_and_profile_in_one_transaction() -> None:
             refresh_token_lifetime=timedelta(days=30),
         ),
         clock=FakeClock(),
+        email_provider=CapturingEmailProvider(),
     )
 
     user, profile = asyncio.run(
@@ -372,10 +440,148 @@ def test_registration_creates_account_and_profile_in_one_transaction() -> None:
         )
     )
 
-    assert work.commits == 1
+    assert work.commits == 3
     assert users.added == [user]
     assert profiles.added == [profile]
     assert users.assigned == [(user.id, Role.USER)]
+    assert len(work.email_verification_tokens.records) == 1
+    assert len(work.email_outbox.records) == 1
+
+
+def test_failed_email_delivery_preserves_outbox_for_retry() -> None:
+    class FlakyProvider(CapturingEmailProvider):
+        fail = True
+
+        async def send(self, recipient: str, subject: str, body: str) -> None:
+            if self.fail:
+                raise EmailDeliveryError("provider response must remain private")
+            await super().send(recipient, subject, body)
+
+    users = RegistrationUsers()
+    emails = FlakyProvider()
+    work = FakeUnitOfWork(users, FakeSessions([]), FakeProfiles())
+    service = IdentityAuthService(
+        unit_of_work=work,
+        password_hasher=FakePasswordHasher(),
+        token_service=FakeAccessTokens(),
+        refresh_token_service=FakeRefreshTokens(),
+        config=SimpleNamespace(
+            access_token_lifetime=timedelta(minutes=15),
+            refresh_token_lifetime=timedelta(days=30),
+        ),
+        clock=FakeClock(),
+        email_provider=emails,
+    )
+
+    with pytest.raises(EmailDeliveryError):
+        asyncio.run(
+            service.register(
+                "retry@example.com",
+                "long passphrase",
+                "retry_player",
+                None,
+            )
+        )
+
+    assert users.user is not None
+    assert not users.user.is_verified
+    assert len(work.email_verification_tokens.records) == 1
+    outbox_id, outbox_record = next(iter(work.email_outbox.records.items()))
+    original_message = outbox_record["message"]
+    original_token = re.search(r'"token": "([^"]+)"', original_message.body)
+    assert original_token is not None
+    assert outbox_record["sent_at"] is None
+
+    outbox_record["last_attempt_at"] = None
+    emails.fail = False
+    delivered = asyncio.run(service._email_dispatcher.deliver(outbox_id))
+
+    assert delivered is True
+    assert emails.emails == [
+        (
+            original_message.recipient,
+            original_message.subject,
+            original_message.body,
+        )
+    ]
+    assert outbox_record["sent_at"] is not None
+
+
+def test_registration_token_verifies_account_and_cannot_be_reused() -> None:
+    users = RegistrationUsers()
+    emails = CapturingEmailProvider()
+    work = FakeUnitOfWork(users, FakeSessions([]), FakeProfiles())
+    service = IdentityAuthService(
+        unit_of_work=work,
+        password_hasher=FakePasswordHasher(),
+        token_service=FakeAccessTokens(),
+        refresh_token_service=FakeRefreshTokens(),
+        config=SimpleNamespace(
+            access_token_lifetime=timedelta(minutes=15),
+            refresh_token_lifetime=timedelta(days=30),
+        ),
+        clock=SimpleNamespace(now=lambda: datetime.now(UTC)),
+        email_provider=emails,
+    )
+
+    user, _profile = asyncio.run(
+        service.register(
+            "player@example.com",
+            "long passphrase",
+            "player_one",
+            None,
+        )
+    )
+    assert not user.is_verified
+    with pytest.raises(UnverifiedUserError):
+        asyncio.run(service.login("player@example.com", "long passphrase", "127.0.0.1"))
+
+    body = emails.emails[0][2]
+    assert "POST http://localhost:8000/api/v1/auth/verify-email" in body
+    token_match = re.search(r'"token": "([^"]+)"', body)
+    assert token_match is not None
+    token = token_match.group(1)
+    asyncio.run(service.verify_email(token))
+    assert user.is_verified
+    asyncio.run(service.login("player@example.com", "long passphrase", "127.0.0.1"))
+
+    with pytest.raises(InvalidEmailVerificationTokenError):
+        asyncio.run(service.verify_email(token))
+
+
+def test_expired_email_verification_token_is_rejected() -> None:
+    users = RegistrationUsers()
+    work = FakeUnitOfWork(users, FakeSessions([]), FakeProfiles())
+    service = IdentityAuthService(
+        unit_of_work=work,
+        password_hasher=FakePasswordHasher(),
+        token_service=FakeAccessTokens(),
+        refresh_token_service=FakeRefreshTokens(),
+        config=SimpleNamespace(
+            access_token_lifetime=timedelta(minutes=15),
+            refresh_token_lifetime=timedelta(days=30),
+        ),
+        clock=SimpleNamespace(now=lambda: datetime.now(UTC)),
+        email_provider=CapturingEmailProvider(),
+    )
+    user, _profile = asyncio.run(
+        service.register(
+            "player@example.com",
+            "long passphrase",
+            "player_one",
+            None,
+        )
+    )
+    expired_raw_token = "expired-verification-token"
+    token = EmailVerificationToken(
+        hashlib.sha256(expired_raw_token.encode("utf-8")).hexdigest(),
+        user.id,
+        datetime.now(UTC) - timedelta(seconds=1),
+    )
+    work.email_verification_tokens.records[token.token_hash] = token
+
+    with pytest.raises(InvalidEmailVerificationTokenError):
+        asyncio.run(service.verify_email(expired_raw_token))
 
 
 class CompromisedChecker:
@@ -400,6 +606,7 @@ def test_registration_rejects_known_compromised_password_before_create() -> None
         ),
         clock=FakeClock(),
         compromised_password_checker=CompromisedChecker(compromised=True),
+        email_provider=CapturingEmailProvider(),
     )
 
     with pytest.raises(InvalidPasswordError):
@@ -443,10 +650,16 @@ def test_login_records_failures_and_eventually_throttles_account() -> None:
 
     for _ in range(5):
         with pytest.raises(InvalidCredentialsError):
-            asyncio.run(service.login("player@example.com", "wrong password", client_ip="127.0.0.1"))
+            asyncio.run(
+                service.login(
+                    "player@example.com", "wrong password", client_ip="127.0.0.1"
+                )
+            )
 
     with pytest.raises(LoginRateLimitExceededError):
-        asyncio.run(service.login("player@example.com", "wrong password", client_ip="127.0.0.1"))
+        asyncio.run(
+            service.login("player@example.com", "wrong password", client_ip="127.0.0.1")
+        )
 
 
 def test_successful_login_clears_account_throttle() -> None:
@@ -482,6 +695,7 @@ def test_registration_fails_closed_when_compromise_provider_is_unavailable() -> 
         ),
         clock=FakeClock(),
         compromised_password_checker=UnavailableCompromisedChecker(),
+        email_provider=CapturingEmailProvider(),
     )
 
     with pytest.raises(CompromisedPasswordCheckUnavailableError):
@@ -735,6 +949,7 @@ def test_registration_unique_race_rolls_back_account_and_profile_together() -> N
             refresh_token_lifetime=timedelta(days=30),
         ),
         clock=FakeClock(),
+        email_provider=CapturingEmailProvider(),
     )
 
     with pytest.raises(UsernameAlreadyExistsError):

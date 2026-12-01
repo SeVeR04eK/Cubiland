@@ -1,4 +1,6 @@
 import asyncio
+import hashlib
+import re
 import sys
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
@@ -10,6 +12,7 @@ from uuid import uuid4
 import pytest
 from dotenv import load_dotenv
 from fastapi import FastAPI
+from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy import Integer, PrimaryKeyConstraint, select, text
 from sqlalchemy.engine import URL
 from sqlalchemy.ext.asyncio import (
@@ -34,14 +37,21 @@ from src.modules.identity.application.auth_service import (
     AuthenticationResult,
     IdentityAuthService,
 )
+from src.modules.identity.application.email_delivery import EmailOutboxDispatcher
+from src.modules.identity.application.exceptions import EmailDeliveryError
 from src.modules.identity.domain.exceptions import (
     AccountThrottleUnavailableError,
     InvalidCredentialsError,
+    InvalidEmailVerificationTokenError,
     InvalidRefreshSessionError,
+    UnverifiedUserError,
 )
 from src.modules.identity.domain.value_objects.password_hash import PasswordHash
 from src.modules.identity.domain.value_objects.role import Role
-from src.modules.identity.infrastructure.config import IdentityRuntimeConfig
+from src.modules.identity.infrastructure.config import (
+    IdentityRuntimeConfig,
+    build_access_token_service,
+)
 from src.modules.identity.infrastructure.models import (
     RefreshSessionModel,
     RoleModel,
@@ -66,6 +76,14 @@ class DatabaseTestRecord(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     value: Mapped[int] = mapped_column(Integer, nullable=False)
+
+
+class CapturingEmailProvider:
+    def __init__(self) -> None:
+        self.emails: list[tuple[str, str, str]] = []
+
+    async def send(self, recipient: str, subject: str, body: str) -> None:
+        self.emails.append((recipient, subject, body))
 
 
 class RecordingAsyncSession(AsyncSession):
@@ -376,7 +394,9 @@ async def test_login_rehashes_outdated_argon2_hash_in_database(
             SimpleNamespace(now=lambda: datetime.now(UTC)),
         )
 
-        result = await service.login("rehash-success@example.test", password, client_ip="127.0.0.1")
+        result = await service.login(
+            "rehash-success@example.test", password, client_ip="127.0.0.1"
+        )
         await session.commit()
 
     async with isolated_session_factory() as independent_session:
@@ -459,7 +479,9 @@ async def test_failed_login_with_outdated_hash_does_not_rehash_or_create_session
         )
 
         with pytest.raises(InvalidCredentialsError):
-            await service.login("rehash-failure@example.test", "wrong password", client_ip="127.0.0.1")
+            await service.login(
+                "rehash-failure@example.test", "wrong password", client_ip="127.0.0.1"
+            )
 
     async with isolated_session_factory() as independent_session:
         stored = await independent_session.get(UserModel, user_id)
@@ -813,3 +835,247 @@ async def test_login_cleanup_failure_revokes_new_database_session(
         ) is not None
 
         assert session_is_valid is False
+
+
+@pytest.mark.anyio
+async def test_registration_verification_login_and_protected_access(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    from src.modules.identity.infrastructure.models import (
+        EmailOutboxModel,
+        EmailVerificationTokenModel,
+    )
+    from src.modules.identity.presentation.dependencies import get_current_user
+
+    email_provider = CapturingEmailProvider()
+    hasher = Argon2IdPasswordHasher()
+    token_service = build_access_token_service()
+    config = IdentityRuntimeConfig(
+        access_token_lifetime=timedelta(minutes=15),
+        refresh_token_lifetime=timedelta(days=30),
+    )
+    user_id = None
+
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            session.add(RoleModel(name=Role.USER.value))
+
+    async with isolated_session_factory() as session:
+        service = IdentityAuthService(
+            SqlAlchemyIdentityUnitOfWork(
+                session,
+                SqlAlchemyUserProfileRepository(session),
+            ),
+            hasher,
+            token_service,
+            SecureRefreshTokenService(),
+            config,
+            SimpleNamespace(now=lambda: datetime.now(UTC)),
+            email_provider=email_provider,
+            api_base_url="http://testserver",
+        )
+        user, _profile = await service.register(
+            "verification-flow@example.test",
+            "a sufficiently long passphrase",
+            "verification_player",
+            None,
+        )
+        user_id = user.id.value
+        assert not user.is_verified
+        with pytest.raises(UnverifiedUserError):
+            await service.login(
+                "verification-flow@example.test",
+                "a sufficiently long passphrase",
+                client_ip="127.0.0.1",
+            )
+        with pytest.raises(InvalidEmailVerificationTokenError):
+            await service.verify_email("not-a-valid-token")
+
+        assert len(email_provider.emails) == 1
+        assert (
+            "POST http://testserver/api/v1/auth/verify-email"
+            in (email_provider.emails[0][2])
+        )
+        raw_token = re.search(
+            r'"token": "([^"]+)"',
+            email_provider.emails[0][2],
+        )
+        assert raw_token is not None
+        outbox_message = await session.scalar(
+            select(EmailOutboxModel).where(
+                EmailOutboxModel.user_id == user_id,
+            )
+        )
+        assert outbox_message is not None
+        assert outbox_message.sent_at is not None
+        assert raw_token.group(1) not in outbox_message.encrypted_payload
+        await session.commit()
+        await service.verify_email(raw_token.group(1))
+
+        with pytest.raises(InvalidEmailVerificationTokenError):
+            await service.verify_email(raw_token.group(1))
+
+        verified = await service.login(
+            "verification-flow@example.test",
+            "a sufficiently long passphrase",
+            client_ip="127.0.0.1",
+        )
+        assert verified.access_token
+        assert verified.refresh_token
+
+        authenticated = await get_current_user(
+            HTTPAuthorizationCredentials(
+                scheme="Bearer",
+                credentials=verified.access_token,
+            ),
+            session,
+        )
+        assert authenticated.id.value == user_id
+
+        expired_raw_token = "expired-verification-token"
+        session.add(
+            EmailVerificationTokenModel(
+                token_hash=hashlib.sha256(
+                    expired_raw_token.encode("utf-8")
+                ).hexdigest(),
+                user_id=user_id,
+                expires_at=datetime.now(UTC) - timedelta(seconds=1),
+            )
+        )
+        await session.commit()
+        with pytest.raises(InvalidEmailVerificationTokenError):
+            await service.verify_email(expired_raw_token)
+
+
+@pytest.mark.anyio
+async def test_failed_email_delivery_is_recoverable_and_verification_is_single_use(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    from src.modules.identity.infrastructure.models import (
+        EmailOutboxModel,
+        EmailVerificationTokenModel,
+    )
+
+    class FlakyProvider:
+        def __init__(self) -> None:
+            self.fail = True
+            self.attempts: list[tuple[str, str, str]] = []
+            self.delivered: list[tuple[str, str, str]] = []
+
+        async def send(self, recipient: str, subject: str, body: str) -> None:
+            self.attempts.append((recipient, subject, body))
+            if self.fail:
+                raise EmailDeliveryError("private provider response")
+            self.delivered.append((recipient, subject, body))
+
+    class MutableClock:
+        def __init__(self) -> None:
+            self.value = datetime.now(UTC)
+
+        def now(self) -> datetime:
+            return self.value
+
+    provider = FlakyProvider()
+    clock = MutableClock()
+    hasher = Argon2IdPasswordHasher()
+    token_service = build_access_token_service()
+    config = IdentityRuntimeConfig(
+        access_token_lifetime=timedelta(minutes=15),
+        refresh_token_lifetime=timedelta(days=30),
+    )
+
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            session.add(RoleModel(name=Role.USER.value))
+
+    async with isolated_session_factory() as session:
+        service = IdentityAuthService(
+            SqlAlchemyIdentityUnitOfWork(
+                session,
+                SqlAlchemyUserProfileRepository(session),
+            ),
+            hasher,
+            token_service,
+            SecureRefreshTokenService(),
+            config,
+            clock,
+            email_provider=provider,
+        )
+        with pytest.raises(EmailDeliveryError):
+            await service.register(
+                "retry-flow@example.test",
+                "a sufficiently long passphrase",
+                "retry_flow_player",
+                None,
+            )
+
+        assert len(provider.attempts) == 1
+        token_match = re.search(r'"token": "([^"]+)"', provider.attempts[0][2])
+        assert token_match is not None
+        raw_token = token_match.group(1)
+        outbox = await session.scalar(
+            select(EmailOutboxModel).where(
+                EmailOutboxModel.user_id
+                == await session.scalar(
+                    select(UserModel.id).where(
+                        UserModel.email == "retry-flow@example.test",
+                    )
+                )
+            )
+        )
+        assert outbox is not None
+        assert outbox.sent_at is None
+        assert raw_token not in outbox.encrypted_payload
+        persisted_token = await session.scalar(
+            select(EmailVerificationTokenModel).where(
+                EmailVerificationTokenModel.user_id == outbox.user_id,
+            )
+        )
+        assert persisted_token is not None
+        assert (
+            persisted_token.token_hash
+            == hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+        )
+
+        await session.commit()
+        clock.value += timedelta(minutes=2)
+        provider.fail = False
+        dispatcher = EmailOutboxDispatcher(
+            SqlAlchemyIdentityUnitOfWork(
+                session,
+                SqlAlchemyUserProfileRepository(session),
+            ),
+            provider,
+            clock,
+        )
+        assert await dispatcher.deliver_pending() == 1
+        assert provider.delivered[0] == provider.attempts[0]
+
+    async def verify_with_separate_session():
+        async with isolated_session_factory() as session:
+            service = IdentityAuthService(
+                SqlAlchemyIdentityUnitOfWork(
+                    session,
+                    SqlAlchemyUserProfileRepository(session),
+                ),
+                hasher,
+                token_service,
+                SecureRefreshTokenService(),
+                config,
+                clock,
+                email_provider=provider,
+            )
+            await service.verify_email(raw_token)
+
+    results = await asyncio.gather(
+        verify_with_separate_session(),
+        verify_with_separate_session(),
+        return_exceptions=True,
+    )
+    assert sum(result is None for result in results) == 1
+    assert (
+        sum(
+            isinstance(result, InvalidEmailVerificationTokenError) for result in results
+        )
+        == 1
+    )

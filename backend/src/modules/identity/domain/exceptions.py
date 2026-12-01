@@ -18,6 +18,10 @@ class InvalidUserStateError(DomainError):
     """Raised when a User is constructed or changed to an invalid state."""
 
 
+class InvalidEmailVerificationTokenError(DomainError):
+    """Raised when an email verification token is invalid, expired or consumed."""
+
+
 class UserNotFoundError(DomainError):
     """Raised when a requested user does not exist."""
 

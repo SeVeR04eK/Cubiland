@@ -30,6 +30,7 @@ from src.modules.identity.infrastructure.config import (
     build_access_token_service,
     load_identity_config,
 )
+from src.modules.identity.infrastructure.email_provider import build_email_provider
 from src.modules.identity.infrastructure.password_hasher import (
     Argon2IdPasswordHasher,
 )
@@ -80,6 +81,8 @@ async def get_auth_service(
             if redis_client is not None
             else None
         ),
+        email_provider=build_email_provider(),
+        api_base_url=settings.api_base_url,
     )
 
 

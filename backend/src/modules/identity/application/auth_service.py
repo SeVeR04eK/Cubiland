@@ -1,4 +1,7 @@
-from uuid import uuid4
+import hashlib
+import secrets
+from datetime import timedelta
+from uuid import UUID, uuid4
 
 import structlog
 
@@ -6,13 +9,19 @@ from src.modules.identity.application.contracts import (
     AccessTokenService,
     AccountLoginThrottle,
     CompromisedPasswordChecker,
+    EmailProvider,
     IdentityClock,
     IdentityConfig,
     PasswordHasher,
     RefreshTokenService,
 )
+from src.modules.identity.application.email_delivery import EmailOutboxDispatcher
+from src.modules.identity.application.email_outbox import EmailDeliveryMessage
 from src.modules.identity.application.password_policy import validate_password
 from src.modules.identity.application.unit_of_work import IdentityUnitOfWork
+from src.modules.identity.domain.entities.email_verification_token import (
+    EmailVerificationToken,
+)
 from src.modules.identity.domain.entities.refresh_session import RefreshSession
 from src.modules.identity.domain.entities.user import User
 from src.modules.identity.domain.exceptions import (
@@ -21,6 +30,7 @@ from src.modules.identity.domain.exceptions import (
     EmailAlreadyExistsError,
     InactiveUserError,
     InvalidCredentialsError,
+    InvalidEmailVerificationTokenError,
     InvalidPasswordError,
     InvalidRefreshSessionError,
     LoginRateLimitExceededError,
@@ -63,6 +73,8 @@ class IdentityAuthService:
         clock: IdentityClock,
         compromised_password_checker: CompromisedPasswordChecker | None = None,
         account_login_throttle: AccountLoginThrottle | None = None,
+        email_provider: EmailProvider | None = None,
+        api_base_url: str = "http://localhost:8000",
     ) -> None:
         self._unit_of_work = unit_of_work
         self._password_hasher = password_hasher
@@ -72,6 +84,13 @@ class IdentityAuthService:
         self._clock = clock.now
         self._compromised_password_checker = compromised_password_checker
         self._account_login_throttle = account_login_throttle
+        self._email_provider = email_provider
+        self._api_base_url = api_base_url.rstrip("/")
+        self._email_dispatcher = (
+            EmailOutboxDispatcher(unit_of_work, email_provider, clock)
+            if email_provider is not None
+            else None
+        )
 
     async def register(
         self,
@@ -80,6 +99,10 @@ class IdentityAuthService:
         username: str,
         display_name: str | None,
     ) -> tuple[User, UserProfile]:
+        if self._email_provider is None:
+            raise RuntimeError("Email provider is required for user registration.")
+        if self._email_dispatcher is None:
+            raise RuntimeError("Email dispatcher is required for user registration.")
         account_email = Email(email)
         username_value = Username(username)
         validate_password(password)
@@ -97,6 +120,7 @@ class IdentityAuthService:
                     "Password has appeared in a known password breach."
                 )
 
+        delivery: EmailDeliveryMessage | None = None
         async with self._unit_of_work.transaction() as work:
             if await work.users.get_by_email(account_email) is not None:
                 raise EmailAlreadyExistsError()
@@ -116,9 +140,54 @@ class IdentityAuthService:
             await work.users.assign_role(user.id, Role.USER)
             await work.profiles.add(profile)
 
+            raw_token = secrets.token_urlsafe(32)
+            verification_token = EmailVerificationToken(
+                hashlib.sha256(raw_token.encode("utf-8")).hexdigest(),
+                user.id,
+                self._clock() + timedelta(hours=24),
+            )
+            await work.email_verification_tokens.add(verification_token)
+            verification_endpoint = f"{self._api_base_url}/api/v1/auth/verify-email"
+            delivery = EmailDeliveryMessage(
+                id=uuid4(),
+                user_id=user.id.value,
+                recipient=account_email.value,
+                subject="Verify your Cubiland email address",
+                body=(
+                    "Complete email verification by sending this token to the "
+                    "verification endpoint.\n\n"
+                    f"POST {verification_endpoint}\n"
+                    f'JSON body: {{"token": "{raw_token}"}}\n'
+                    "This token expires in 24 hours and can be used once."
+                ),
+            )
+            await work.email_outbox.add(delivery)
+
+        assert delivery is not None
+        await self._email_dispatcher.deliver(delivery.id)
         return user, profile
 
-    async def login(self, email: str, password: str, client_ip: str) -> AuthenticationResult:
+    async def verify_email(self, raw_token: str) -> None:
+        if not raw_token:
+            raise InvalidEmailVerificationTokenError()
+        token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+        async with self._unit_of_work.transaction() as work:
+            token = await work.email_verification_tokens.get_by_token_hash_for_update(
+                token_hash
+            )
+            if token is None:
+                raise InvalidEmailVerificationTokenError()
+            token.consume(at=self._clock())
+            user = await work.users.get_by_id(token.user_id)
+            if user is None:
+                raise InvalidEmailVerificationTokenError()
+            user.verify_email(at=self._clock())
+            await work.users.update(user)
+            await work.email_verification_tokens.update(token)
+
+    async def login(
+        self, email: str, password: str, client_ip: str
+    ) -> AuthenticationResult:
         account_email = Email(email)
         if self._account_login_throttle is not None:
             try:
@@ -129,17 +198,21 @@ class IdentityAuthService:
                     "Login throttling is temporarily unavailable."
                 ) from None
 
-        created_session_id: str | None = None
+        created_session_id: UUID | None = None
         try:
             async with self._unit_of_work.transaction() as work:
                 user = await work.users.get_by_email(account_email)
                 if user is None:
                     if self._account_login_throttle is not None:
-                        await self._account_login_throttle.record_failure(email, client_ip)
+                        await self._account_login_throttle.record_failure(
+                            email, client_ip
+                        )
                     raise InvalidCredentialsError()
                 if not self._password_hasher.verify(password, user.password_hash):
                     if self._account_login_throttle is not None:
-                        await self._account_login_throttle.record_failure(email, client_ip)
+                        await self._account_login_throttle.record_failure(
+                            email, client_ip
+                        )
                     raise InvalidCredentialsError()
                 if not user.is_active:
                     raise InactiveUserError()

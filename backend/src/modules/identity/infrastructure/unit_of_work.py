@@ -4,12 +4,21 @@ from contextlib import asynccontextmanager
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.modules.identity.application.email_outbox import EmailOutboxRepository
+from src.modules.identity.application.unit_of_work import IdentityUnitOfWork
 from src.modules.identity.domain.exceptions import EmailAlreadyExistsError
+from src.modules.identity.domain.repositories.email_verification_token_repository import (
+    EmailVerificationTokenRepository,
+)
 from src.modules.identity.domain.repositories.refresh_session_repository import (
     RefreshSessionRepository,
 )
 from src.modules.identity.domain.repositories.user_repository import UserRepository
+from src.modules.identity.infrastructure.email_outbox_repository import (
+    SqlAlchemyEmailOutboxRepository,
+)
 from src.modules.identity.infrastructure.repositories import (
+    SqlAlchemyEmailVerificationTokenRepository,
     SqlAlchemyRefreshSessionRepository,
     SqlAlchemyUserRepository,
 )
@@ -23,6 +32,8 @@ class SqlAlchemyIdentityUnitOfWork:
     users: UserRepository
     profiles: UserProfileRepository
     sessions: RefreshSessionRepository
+    email_verification_tokens: EmailVerificationTokenRepository
+    email_outbox: EmailOutboxRepository
 
     def __init__(
         self,
@@ -32,10 +43,14 @@ class SqlAlchemyIdentityUnitOfWork:
         self.users = SqlAlchemyUserRepository(session)
         self.profiles = profiles
         self.sessions = SqlAlchemyRefreshSessionRepository(session)
+        self.email_verification_tokens = SqlAlchemyEmailVerificationTokenRepository(
+            session
+        )
+        self.email_outbox = SqlAlchemyEmailOutboxRepository(session)
         self._session = session
 
     @asynccontextmanager
-    async def transaction(self) -> AsyncIterator[SqlAlchemyIdentityUnitOfWork]:
+    async def transaction(self) -> AsyncIterator[IdentityUnitOfWork]:
         try:
             async with self._session.begin():
                 yield self

@@ -16,6 +16,10 @@ class LoginRequest(BaseModel):
     password: str = Field(max_length=128)
 
 
+class VerifyEmailRequest(BaseModel):
+    token: str = Field(min_length=1, max_length=256)
+
+
 class AccountProfileResponse(BaseModel):
     id: UUID
     email: str

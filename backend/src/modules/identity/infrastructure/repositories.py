@@ -4,6 +4,9 @@ from uuid import UUID
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.modules.identity.domain.entities.email_verification_token import (
+    EmailVerificationToken,
+)
 from src.modules.identity.domain.entities.refresh_session import RefreshSession
 from src.modules.identity.domain.entities.user import User
 from src.modules.identity.domain.value_objects.email import Email
@@ -11,11 +14,46 @@ from src.modules.identity.domain.value_objects.password_hash import PasswordHash
 from src.modules.identity.domain.value_objects.role import Role
 from src.modules.identity.domain.value_objects.user_id import UserId
 from src.modules.identity.infrastructure.models import (
+    EmailVerificationTokenModel,
     RefreshSessionModel,
     RoleModel,
     UserModel,
     UserRoleModel,
 )
+
+
+class SqlAlchemyEmailVerificationTokenRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def get_by_token_hash_for_update(
+        self,
+        token_hash: str,
+    ) -> EmailVerificationToken | None:
+        model = await self._session.scalar(
+            select(EmailVerificationTokenModel)
+            .where(EmailVerificationTokenModel.token_hash == token_hash)
+            .with_for_update()
+        )
+        return _verification_token_from_model(model) if model is not None else None
+
+    async def add(self, token: EmailVerificationToken) -> None:
+        self._session.add(
+            EmailVerificationTokenModel(
+                token_hash=token.token_hash,
+                user_id=token.user_id.value,
+                expires_at=token.expires_at,
+                consumed_at=token.consumed_at,
+            )
+        )
+
+    async def update(self, token: EmailVerificationToken) -> None:
+        model = await self._session.get(
+            EmailVerificationTokenModel,
+            token.token_hash,
+        )
+        if model is not None:
+            model.consumed_at = token.consumed_at
 
 
 class SqlAlchemyUserRepository:
@@ -188,6 +226,17 @@ def _user_from_model(model: UserModel) -> User:
         is_verified=model.is_verified,
         created_at=model.created_at,
         updated_at=model.updated_at,
+    )
+
+
+def _verification_token_from_model(
+    model: EmailVerificationTokenModel,
+) -> EmailVerificationToken:
+    return EmailVerificationToken(
+        model.token_hash,
+        UserId(model.user_id),
+        model.expires_at,
+        consumed_at=model.consumed_at,
     )
 
 

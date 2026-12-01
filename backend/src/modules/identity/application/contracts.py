@@ -39,6 +39,10 @@ class AccountLoginThrottle(Protocol):
     async def clear(self, email: str, client_ip: str) -> None: ...
 
 
+class EmailProvider(Protocol):
+    async def send(self, recipient: str, subject: str, body: str) -> None: ...
+
+
 class IdentityClock(Protocol):
     def now(self) -> datetime: ...
 
