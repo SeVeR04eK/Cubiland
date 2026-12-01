@@ -119,6 +119,10 @@ The Celery integration, frontend application, and core product functionality are
 
 ## Getting Started
 
+For the complete backend setup sequence—including environment configuration,
+test database provisioning, migrations, Docker services, development email
+verification, and tests—start with the [Backend Getting Started guide](docs/getting-started/README.md).
+
 ### Prerequisites
 
 - Python 3.14.x

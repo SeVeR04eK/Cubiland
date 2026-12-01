@@ -3,6 +3,10 @@
 This document describes how to set up and run the Cubiland development
 environment.
 
+> **Current end-to-end startup instructions:** [Backend Getting Started](../getting-started/README.md).
+> This file is retained for existing setup notes; the linked guide is the
+> maintained entry point.
+
 ## Prerequisites
 
 -   Docker and Docker Compose V2
@@ -55,8 +59,8 @@ This starts:
 - Redis 7 (port 6379) 
 - RabbitMQ with Management Plugin (ports 5672, 15672) 
 - FastAPI Backend (port 8000) 
-- Celery Worker (port 8001) 
-- Celery Beat (port 8002)
+- Celery Worker (no published host port)
+- Celery Beat (no published host port)
 
 ### 4. Verify Services
 
@@ -126,14 +130,14 @@ variable. This only applies when the data directory is initially empty.
 ### Celery Worker
 
 -   Built from `./backend/Dockerfile`
--   Executes background tasks
+-   The current Celery app is a stub and does not register application tasks
 -   Source code mounted from `./backend`
 -   Depends on db, redis, rabbitmq
 
 ### Celery Beat
 
 -   Built from `./backend/Dockerfile`
--   Schedules periodic tasks
+-   The current Celery app is a stub and does not register scheduled tasks
 -   Schedule persisted in Docker volume `celery_beat_data`
 -   Depends on rabbitmq
 

@@ -1,0 +1,60 @@
+# Docker and Infrastructure
+
+The repository-root `docker-compose.yml` currently defines six services:
+
+| Service | Image/build | Host ports | Purpose and health |
+|---|---|---|---|
+| `db` | `postgres:16-alpine` | `127.0.0.1:5433` → 5432 | PostgreSQL application/test databases. `pg_isready` health check. |
+| `redis` | `redis:7-alpine` | `127.0.0.1:6379` → 6379 | Redis used for rate limiting and account login throttling. `redis-cli ping` health check. |
+| `rabbitmq` | `rabbitmq:3-management-alpine` | `127.0.0.1:5672` → 5672; management port defaults to 15672 | Message broker foundation. `rabbitmq-diagnostics ping` health check. |
+| `api` | `backend/Dockerfile` | `127.0.0.1:8000` → 8000 | FastAPI development server with reload; waits for database, Redis, and RabbitMQ health. |
+| `celery_worker` | `backend/Dockerfile` | None | Celery worker stub; waits for the three infrastructure health checks. |
+| `celery_beat` | `backend/Dockerfile` | None | Celery Beat stub; has a persistent schedule volume and waits for RabbitMQ health. |
+
+PostgreSQL, Redis, and RabbitMQ persist data in named volumes. The API and
+Celery containers mount `./backend` at `/app`. The worker and Beat are
+currently scaffolding only: the Celery app does not load broker configuration
+or register tasks, so neither is required for current API functionality.
+
+## Start the API and infrastructure
+
+From the repository root:
+
+```powershell
+docker compose up -d --build api
+docker compose ps
+```
+
+Compose starts the API's declared dependencies. Apply database migrations with
+`docker compose exec api alembic -c alembic.ini upgrade head`.
+
+To start every Compose service, including the current Celery stubs, use:
+
+```powershell
+docker compose up -d --build
+```
+
+## Inspect, logs, restart, stop
+
+```powershell
+docker compose ps
+docker compose logs -f api
+docker compose logs --tail 100 db redis rabbitmq
+docker compose restart api
+docker compose stop
+docker compose down
+```
+
+`docker compose down` preserves named volumes. `docker compose down -v`
+deletes PostgreSQL, Redis, RabbitMQ, and Beat data, including the databases;
+this is destructive and requires provisioning `cubiland_test` again.
+
+Rebuild after dependency or Dockerfile changes:
+
+```powershell
+docker compose build api celery_worker celery_beat
+docker compose up -d --force-recreate api celery_worker celery_beat
+```
+
+The compose file has no production Compose override. Its API command enables
+reload and its backend source is bind-mounted; use it for local development.

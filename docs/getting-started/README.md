@@ -1,0 +1,229 @@
+# Backend Getting Started
+
+This is the end-to-end local setup guide for Cubiland's backend. Follow it
+from top to bottom on a fresh checkout. The detailed configuration, database,
+provisioning, Docker, and troubleshooting notes are linked throughout.
+
+## 1. Prerequisites
+
+- Git.
+- Python 3.14.x. The backend requires `>=3.14,<3.15`.
+- Poetry 2.x; the backend Docker image pins Poetry 2.5.2.
+- Docker Desktop or Docker Engine with the Docker Compose V2 plugin.
+- An available host TCP port 5433, 6379, 5672, 15672, and 8000 for the
+  corresponding Compose services.
+
+The backend has no additional native build dependency documented in its
+`pyproject.toml` or Dockerfile.
+
+## 2. Repository map
+
+| Path | Purpose |
+|---|---|
+| `backend/src/main.py` | FastAPI app, lifecycle, middleware, API and process health route. |
+| `backend/src/core/config.py` | Environment-backed settings and validation. |
+| `backend/src/modules/identity/` | Identity domain, authentication use cases, persistence, API routes, and email providers. |
+| `backend/scripts/provision_database.py` | Creates the dedicated integration-test database. |
+| `backend/Dockerfile` and root `docker-compose.yml` | Backend image and development infrastructure/API services. |
+| `backend/alembic/` and `backend/alembic.ini` | Database migration environment and revisions. |
+| `backend/tests/` | Backend unit, configuration, security, and PostgreSQL integration tests. |
+| `.env.example` and `.env` | Tracked environment template and local ignored configuration, respectively. |
+| `docs/` | Product, architecture, development, and startup documentation. |
+
+## 3. Get the code and configure it
+
+```powershell
+git clone <repository-url>
+Set-Location Cubiland
+Copy-Item .env.example .env
+```
+
+Edit `.env` before starting services. Keep the Compose service hostnames in
+the connection URLs when using Docker Compose. Replace the example database
+and RabbitMQ passwords with local-only values; do not commit `.env`. The
+development email provider is already explicitly set to `console`. Its output
+contains a sensitive, single-use verification token.
+
+See [Environment Configuration](environment-configuration.md) for variable
+requirements and the separate host-process configuration.
+
+## 4. Start local infrastructure
+
+From the repository root, start PostgreSQL, Redis, and RabbitMQ:
+
+```powershell
+docker compose up -d db redis rabbitmq
+docker compose ps
+```
+
+Wait until all three report `healthy`. They are the infrastructure currently
+used by the backend and its tests. See [Docker and services](docker.md) for
+images, ports, health checks, and lifecycle commands.
+
+## 5. Install Python dependencies
+
+```powershell
+Set-Location backend
+poetry install --with dev --no-root
+poetry run python --version
+poetry run pytest --version
+```
+
+The Python version should be 3.14.x and pytest should print its installed
+version. `--with dev` installs the configured Ruff, mypy, and pytest tooling.
+
+## 6. Provision the test database
+
+The Compose PostgreSQL service creates the main database on its first
+initialization, but it does not create the separate `cubiland_test` database.
+From `backend/`, run:
+
+```powershell
+$env:TEST_DATABASE_URL = "postgresql+asyncpg://cubiland:<local-password>@127.0.0.1:5433/cubiland_test"
+poetry run python scripts/provision_database.py
+```
+
+Use the same local-only password configured as `POSTGRES_PASSWORD` in `.env`.
+The script validates that this is a local `cubiland_test` database distinct
+from `DATABASE_URL`; it is idempotent and does not drop existing databases.
+Keep this host-accessible `TEST_DATABASE_URL` set in the PowerShell session for
+host-run database tests. Remove it after testing if you no longer need it.
+
+Details and safeguards are in [Database and migrations](database.md) and
+[Provisioning](provisioning.md).
+
+## 7. Apply database migrations
+
+Return to the repository root and start the API container and its healthy
+dependencies:
+
+```powershell
+Set-Location ..
+docker compose up -d --build api
+docker compose exec api alembic -c alembic.ini upgrade head
+docker compose exec api alembic -c alembic.ini current
+```
+
+The migration creates the identity, profile, and email-verification tables
+and seeds the initial roles. Database migrations must be applied before
+registering accounts.
+
+## 8. Start and check the API
+
+The previous command starts the API with the existing Compose development
+command and source bind mount. Check it:
+
+```powershell
+docker compose ps
+Invoke-RestMethod http://127.0.0.1:8000/health
+```
+
+The process health endpoint returns `{"status":"ok"}`. Open
+<http://127.0.0.1:8000/docs> for Swagger UI or
+<http://127.0.0.1:8000/redoc> for ReDoc. `/health` confirms the API process is
+responding; it does not probe PostgreSQL, Redis, or RabbitMQ.
+
+### Optional: run the API directly with Poetry
+
+Run infrastructure first and, from `backend/`, use host-accessible service
+addresses rather than the Compose-only `db` and `redis` DNS names:
+
+```powershell
+$env:DATABASE_URL = "postgresql+asyncpg://cubiland:<local-password>@127.0.0.1:5433/cubiland"
+$env:REDIS_URL = "redis://127.0.0.1:6379/0"
+$env:API_BASE_URL = "http://127.0.0.1:8000"
+poetry run uvicorn src.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+These process environment values override `.env`. Keep this process running
+while using the API. The Compose workflow is recommended because its
+environment file already uses the service names and ports appropriate inside
+the Docker network.
+
+## 9. Register and verify a development account
+
+In Swagger UI, call `POST /api/v1/auth/register` with a unique email,
+password, and username, or use:
+
+```powershell
+$registration = @{
+  email = "player@example.test"
+  password = "a sufficiently long passphrase"
+  username = "player_one"
+} | ConvertTo-Json
+Invoke-RestMethod -Method Post `
+  -Uri http://127.0.0.1:8000/api/v1/auth/register `
+  -ContentType "application/json" -Body $registration
+```
+
+Registration creates an **unverified** account and sends a verification
+message through the selected provider. With `EMAIL_PROVIDER=console`, inspect
+the API console (`docker compose logs -f api` for Compose) and copy the token
+from the clearly marked **SENSITIVE** development email. Submit it to the
+verification endpoint:
+
+```powershell
+$verification = @{ token = "<copied-token>" } | ConvertTo-Json
+Invoke-RestMethod -Method Post `
+  -Uri http://127.0.0.1:8000/api/v1/auth/verify-email `
+  -ContentType "application/json" -Body $verification
+```
+
+The token expires after 24 hours, is stored only as a SHA-256 hash, and is
+single-use. The delivery outbox is written atomically with the account and
+verification token; its email payload is encrypted at rest. The provider sends
+immediately after the transaction commits. If delivery fails, registration
+returns HTTP 503 while the account and original token remain queued for retry.
+Retry queued messages after the one-minute delivery lease expires:
+
+```powershell
+docker compose exec api python scripts/retry_email_outbox.py
+```
+
+For a host-run backend, run `poetry run python scripts/retry_email_outbox.py`
+from `backend/`. A successful retry sends the original token. The message body
+and raw token are never stored in plaintext. Keep the outbox encryption key
+stable while messages are pending. Login before verification is rejected.
+After verification, use
+`POST /api/v1/auth/login`; the refresh token is delivered as an HttpOnly cookie,
+and the response contains the access token.
+
+**Never select `EMAIL_PROVIDER=console` outside development.** Production
+configuration rejects it. For production, select `resend`, configure
+`RESEND_API_KEY`, `EMAIL_FROM`, and an HTTPS `API_BASE_URL`, and protect those
+secrets in the deployment environment.
+
+## 10. Celery and background tasks
+
+Compose defines `celery_worker` and `celery_beat`, but
+`src/infrastructure/celery_app/celery.py` is currently only a Celery stub. It
+does not load the configured broker or register application tasks. These
+containers are not required for API startup or verification and are not a
+working background-email delivery workflow. Email delivery is attempted by
+the API after the registration transaction commits; the CLI above retries
+persisted failures without relying on Celery.
+
+## 11. Run tests and code checks
+
+In a new PowerShell terminal, from `backend/`, with PostgreSQL and Redis
+running and the test database provisioned, set host-accessible connection
+URLs before testing. The repository `.env.example` uses service names that
+are resolvable inside containers, not from host processes:
+
+```powershell
+$env:TEST_DATABASE_URL = "postgresql+asyncpg://cubiland:<local-password>@127.0.0.1:5433/cubiland_test"
+$env:REDIS_URL = "redis://127.0.0.1:6379/0"
+poetry run pytest
+poetry run pytest tests/test_email_provider.py tests/test_config.py
+poetry run ruff check src tests alembic scripts
+poetry run ruff format --check src tests alembic scripts
+poetry run mypy src alembic scripts
+Remove-Item Env:TEST_DATABASE_URL
+Remove-Item Env:REDIS_URL
+```
+
+The test fixtures protect `cubiland_test` by validating its name and local
+host, serializing runs, and resetting test tables. Never point
+`TEST_DATABASE_URL` at a development or production database.
+
+For common setup failures, see [Troubleshooting](troubleshooting.md).
