@@ -20,6 +20,8 @@ from src.modules.identity.infrastructure.models import (
     UserModel,
     UserRoleModel,
 )
+from src.modules.user_profiles.domain.value_objects.username import Username
+from src.modules.user_profiles.infrastructure.models import UserProfileModel
 
 
 class SqlAlchemyEmailVerificationTokenRepository:
@@ -67,6 +69,14 @@ class SqlAlchemyUserRepository:
     async def get_by_email(self, email: Email) -> User | None:
         model = await self._session.scalar(
             select(UserModel).where(UserModel.email == email.value)
+        )
+        return _user_from_model(model) if model is not None else None
+
+    async def get_by_username(self, username: Username) -> User | None:
+        model = await self._session.scalar(
+            select(UserModel)
+            .join(UserProfileModel, UserProfileModel.user_id == UserModel.id)
+            .where(UserProfileModel.username == username.value)
         )
         return _user_from_model(model) if model is not None else None
 

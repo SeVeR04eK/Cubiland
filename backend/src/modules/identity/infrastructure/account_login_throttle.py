@@ -4,6 +4,7 @@ import hmac
 import redis.asyncio as redis_async
 
 from src.core.config import settings
+from src.modules.identity.application.contracts import LoginIdentifier
 from src.modules.identity.domain.exceptions import AccountThrottleUnavailableError
 from src.modules.identity.domain.value_objects.email import Email
 
@@ -16,14 +17,18 @@ class RedisAccountLoginThrottle:
             )
         self._redis = redis
 
-    def _key(self, email: str, client_ip: str) -> str:
-        normalized_email = Email(email).value
+    def _key(self, identity: LoginIdentifier, client_ip: str) -> str:
         hmac_key = settings.login_abuse_hmac_key
         if hmac_key is None:
             raise AccountThrottleUnavailableError(
                 "Login abuse HMAC key is not configured."
             )
-        combined = f"{normalized_email}:{client_ip}"
+        normalized_identity = (
+            identity.value
+            if isinstance(identity, Email)
+            else f"username:{identity.value}"
+        )
+        combined = f"{normalized_identity}:{client_ip}"
         digest = hmac.new(
             hmac_key.get_secret_value().encode("utf-8"),
             combined.encode("utf-8"),
@@ -31,17 +36,17 @@ class RedisAccountLoginThrottle:
         ).hexdigest()
         return f"login-abuse:{digest}"
 
-    async def is_limited(self, email: str, client_ip: str) -> bool:
+    async def is_limited(self, identity: LoginIdentifier, client_ip: str) -> bool:
         try:
-            count = await self._redis.get(self._key(email, client_ip))
+            count = await self._redis.get(self._key(identity, client_ip))
             return count is not None and int(count) >= settings.login_abuse_limit
         except (redis_async.RedisError, ValueError) as error:
             raise AccountThrottleUnavailableError(
                 "Account-aware login throttle is unavailable."
             ) from error
 
-    async def record_failure(self, email: str, client_ip: str) -> None:
-        key = self._key(email, client_ip)
+    async def record_failure(self, identity: LoginIdentifier, client_ip: str) -> None:
+        key = self._key(identity, client_ip)
         try:
             # Atomic INCR and EXPIRE using Lua script
             # Ensure TTL is set only on the first increment
@@ -58,9 +63,9 @@ class RedisAccountLoginThrottle:
                 "Account-aware login throttle is unavailable."
             ) from error
 
-    async def clear(self, email: str, client_ip: str) -> None:
+    async def clear(self, identity: LoginIdentifier, client_ip: str) -> None:
         try:
-            await self._redis.delete(self._key(email, client_ip))
+            await self._redis.delete(self._key(identity, client_ip))
         except redis_async.RedisError as error:
             raise AccountThrottleUnavailableError(
                 "Account-aware login throttle is unavailable."

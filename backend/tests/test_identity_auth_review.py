@@ -35,6 +35,7 @@ from src.modules.identity.domain.entities.user import User
 from src.modules.identity.domain.exceptions import (
     CompromisedPasswordCheckUnavailableError,
     EmailAlreadyExistsError,
+    InactiveUserError,
     InvalidAccessTokenError,
     InvalidCredentialsError,
     InvalidEmailVerificationTokenError,
@@ -123,11 +124,18 @@ class FakeAccessTokens:
 class FakeUsers:
     def __init__(self, user: User) -> None:
         self.user = user
+        self.email_lookups: list[Email] = []
+        self.username_lookups: list[Username] = []
 
-    async def get_by_id(self, _user_id: UserId) -> User:
+    async def get_by_id(self, _user_id: UserId) -> User | None:
         return self.user
 
-    async def get_by_email(self, _email: Email) -> User:
+    async def get_by_email(self, email: Email) -> User | None:
+        self.email_lookups.append(email)
+        return self.user
+
+    async def get_by_username(self, username: Username) -> User | None:
+        self.username_lookups.append(username)
         return self.user
 
     async def add(self, _user: User) -> None:
@@ -220,6 +228,8 @@ class RegistrationUsers(FakeUsers):
     def __init__(self) -> None:
         self.added = []
         self.assigned = []
+        self.email_lookups = []
+        self.username_lookups = []
         self.user = None
 
     async def get_by_email(self, email: Email) -> User | None:
@@ -231,8 +241,12 @@ class RegistrationUsers(FakeUsers):
         self.added.append(user)
         self.user = user
 
-    async def get_by_id(self, _user_id: UserId) -> User:
+    async def get_by_id(self, _user_id: UserId) -> User | None:
         assert self.user is not None
+        return self.user
+
+    async def get_by_username(self, username: Username) -> User | None:
+        self.username_lookups.append(username)
         return self.user
 
     async def assign_role(self, user_id: UserId, role: Role) -> None:
@@ -902,17 +916,22 @@ class FakeLoginThrottle:
         self.failures: dict[str, int] = {}
         self.limited = set()
 
-    async def is_limited(self, email: str, client_ip: str) -> bool:
-        return email.casefold() in self.limited
+    @staticmethod
+    def _key(identity) -> str:
+        prefix = "" if isinstance(identity, Email) else "username:"
+        return f"{prefix}{identity.value}"
 
-    async def record_failure(self, email: str, client_ip: str) -> None:
-        key = email.strip().casefold()
+    async def is_limited(self, identity, client_ip: str) -> bool:
+        return self._key(identity) in self.limited
+
+    async def record_failure(self, identity, client_ip: str) -> None:
+        key = self._key(identity)
         self.failures[key] = self.failures.get(key, 0) + 1
         if self.failures[key] >= 5:
             self.limited.add(key)
 
-    async def clear(self, email: str, client_ip: str) -> None:
-        key = email.strip().casefold()
+    async def clear(self, identity, client_ip: str) -> None:
+        key = self._key(identity)
         self.failures.pop(key, None)
         self.limited.discard(key)
 
@@ -922,17 +941,16 @@ def test_login_records_failures_and_eventually_throttles_account() -> None:
     throttle = FakeLoginThrottle()
     service._account_login_throttle = throttle
 
-    for _ in range(5):
+    identifiers = ("player@example.com", "player_one") * 3
+    for identifier in identifiers[:5]:
         with pytest.raises(InvalidCredentialsError):
             asyncio.run(
-                service.login(
-                    "player@example.com", "wrong password", client_ip="127.0.0.1"
-                )
+                service.login(identifier, "wrong password", client_ip="127.0.0.1")
             )
 
     with pytest.raises(LoginRateLimitExceededError):
         asyncio.run(
-            service.login("player@example.com", "wrong password", client_ip="127.0.0.1")
+            service.login("player_one", "wrong password", client_ip="127.0.0.1")
         )
 
 
@@ -948,6 +966,51 @@ def test_successful_login_clears_account_throttle() -> None:
     asyncio.run(service.login("player@example.com", "secret", client_ip="127.0.0.1"))
 
     assert "player@example.com" not in throttle.failures
+
+
+def test_login_accepts_normalized_email_and_username_and_creates_sessions() -> None:
+    service, work = _service([])
+    work.users.user.change_password_hash(PasswordHash("hashed:secret"))
+
+    email_result = asyncio.run(
+        service.login(" Player@Example.COM ", "secret", client_ip="127.0.0.1")
+    )
+    username_result = asyncio.run(
+        service.login(" PLAYER_ONE ", "secret", client_ip="127.0.0.1")
+    )
+
+    assert email_result.access_token
+    assert email_result.refresh_token
+    assert username_result.access_token
+    assert username_result.refresh_token
+    assert work.users.email_lookups == [Email("player@example.com")]
+    assert work.users.username_lookups == [Username("player_one")]
+    assert len(work.sessions.by_id) == 2
+
+
+def test_login_uses_generic_credentials_error_for_wrong_password_or_missing_user() -> (
+    None
+):
+    service, work = _service([])
+
+    for identifier in ("player@example.com", "player_one"):
+        with pytest.raises(InvalidCredentialsError):
+            asyncio.run(service.login(identifier, "wrong password", "127.0.0.1"))
+
+    work.users.user = None
+    for identifier in ("missing@example.com", "missing_user"):
+        with pytest.raises(InvalidCredentialsError):
+            asyncio.run(service.login(identifier, "secret", "127.0.0.1"))
+
+
+def test_login_rejects_inactive_accounts_for_both_identifier_types() -> None:
+    service, work = _service([])
+    work.users.user.change_password_hash(PasswordHash("hashed:secret"))
+    work.users.user.deactivate(at=work.users.user.updated_at)
+
+    for identifier in ("player@example.com", "player_one"):
+        with pytest.raises(InactiveUserError):
+            asyncio.run(service.login(identifier, "secret", "127.0.0.1"))
 
 
 class UnavailableCompromisedChecker:

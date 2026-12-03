@@ -469,7 +469,7 @@ def test_security_events_never_render_password_or_token_values() -> None:
     sentinel_csrf = "SENTINEL_CSRF_VALUE"
 
     class FailingAuth:
-        async def login(self, _email: str, _password: str, _ip: str) -> None:
+        async def login(self, _identifier: str, _password: str, _ip: str) -> None:
             raise InvalidCredentialsError()
 
     try:
@@ -477,7 +477,7 @@ def test_security_events_never_render_password_or_token_values() -> None:
             login(
                 request=_request("127.0.0.1"),
                 body=LoginRequest(
-                    email="user@example.com",
+                    identifier="user@example.com",
                     password=sentinel_password,
                 ),
                 response=Response(),

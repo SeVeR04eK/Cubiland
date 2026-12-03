@@ -1,11 +1,15 @@
+from unittest.mock import AsyncMock
+
 import pytest
 import redis.asyncio as redis_async
 from pydantic import SecretStr
 
 from src.core.config import settings
+from src.modules.identity.domain.value_objects.email import Email
 from src.modules.identity.infrastructure.account_login_throttle import (
     RedisAccountLoginThrottle,
 )
+from src.modules.user_profiles.domain.value_objects.username import Username
 
 
 @pytest.fixture
@@ -35,7 +39,7 @@ def throttle(redis_client, monkeypatch):
 
 @pytest.mark.anyio
 async def test_redis_throttle_atomic_record_failure(throttle, redis_client):
-    email = "test@example.com"
+    email = Email("test@example.com")
     ip = "192.168.1.1"
     key = throttle._key(email, ip)
 
@@ -58,7 +62,7 @@ async def test_redis_throttle_atomic_record_failure(throttle, redis_client):
 
 @pytest.mark.anyio
 async def test_redis_throttle_is_limited(throttle):
-    email = "limit@example.com"
+    email = Email("limit@example.com")
     ip = "1.1.1.1"
 
     for _ in range(4):
@@ -71,7 +75,7 @@ async def test_redis_throttle_is_limited(throttle):
 
 @pytest.mark.anyio
 async def test_redis_throttle_clear(throttle, redis_client):
-    email = "clear@example.com"
+    email = Email("clear@example.com")
     ip = "2.2.2.2"
     key = throttle._key(email, ip)
 
@@ -80,3 +84,24 @@ async def test_redis_throttle_clear(throttle, redis_client):
 
     await throttle.clear(email, ip)
     assert not await redis_client.exists(key)
+
+
+def test_account_throttle_keys_use_normalized_identifier_and_client_ip(
+    monkeypatch,
+) -> None:
+    monkeypatch.setattr(
+        settings,
+        "login_abuse_hmac_key",
+        SecretStr("test-key-at-least-32-bytes-long-for-security"),
+    )
+    throttle = RedisAccountLoginThrottle(AsyncMock())
+
+    assert throttle._key(Email(" USER@Example.COM "), "192.0.2.1") == throttle._key(
+        Email("user@example.com"), "192.0.2.1"
+    )
+    assert throttle._key(Username(" Player_One "), "192.0.2.1") == throttle._key(
+        Username("player_one"), "192.0.2.1"
+    )
+    assert throttle._key(Email("user@example.com"), "192.0.2.1") != throttle._key(
+        Email("user@example.com"), "192.0.2.2"
+    )

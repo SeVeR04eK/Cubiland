@@ -193,7 +193,7 @@ async def login(
 ) -> LoginResponse:
     try:
         ip = resolve_client_ip(request)
-        result = await auth.login(str(body.email), body.password, ip)
+        result = await auth.login(body.identifier, body.password, ip)
     except InvalidCredentialsError:
         security_logger.warning("security_event_failed_login")
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED) from None
@@ -209,7 +209,7 @@ async def login(
     except AccountThrottleUnavailableError:
         security_logger.error("security_event_login_throttle_unavailable")
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE) from None
-    except InvalidEmailError:
+    except InvalidEmailError, InvalidUsernameError:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY) from None
 
     _set_auth_cookies(response, result.refresh_token)
