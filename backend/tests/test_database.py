@@ -1029,6 +1029,12 @@ async def test_registration_verification_login_and_protected_access(
                 "a sufficiently long passphrase",
                 client_ip="127.0.0.1",
             )
+        with pytest.raises(UnverifiedUserError):
+            await service.login(
+                "VERIFICATION_PLAYER",
+                "a sufficiently long passphrase",
+                client_ip="127.0.0.1",
+            )
         with pytest.raises(InvalidEmailVerificationTokenError):
             await service.verify_email("not-a-valid-token")
 
@@ -1078,6 +1084,26 @@ async def test_registration_verification_login_and_protected_access(
         )
         assert verified.access_token
         assert verified.refresh_token
+        verified_by_username = await service.login(
+            " VERIFICATION_PLAYER ",
+            "a sufficiently long passphrase",
+            client_ip="127.0.0.1",
+        )
+        assert verified_by_username.access_token
+        assert verified_by_username.refresh_token
+
+        with pytest.raises(InvalidCredentialsError):
+            await service.login(
+                "verification_player",
+                "incorrect password",
+                client_ip="127.0.0.1",
+            )
+        with pytest.raises(InvalidCredentialsError):
+            await service.login(
+                "missing_player",
+                "a sufficiently long passphrase",
+                client_ip="127.0.0.1",
+            )
 
         authenticated = await get_current_user(
             HTTPAuthorizationCredentials(

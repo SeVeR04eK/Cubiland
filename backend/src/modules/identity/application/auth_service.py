@@ -14,6 +14,7 @@ from src.modules.identity.application.contracts import (
     EmailProvider,
     IdentityClock,
     IdentityConfig,
+    LoginIdentifier,
     PasswordHasher,
     RefreshTokenService,
 )
@@ -238,26 +239,38 @@ class IdentityAuthService:
             await work.email_verification_tokens.update(token)
 
     async def login(
-        self, email: str, password: str, client_ip: str
+        self, identifier: str, password: str, client_ip: str
     ) -> AuthenticationResult:
-        account_email = Email(email)
-        if self._account_login_throttle is not None:
-            try:
-                if await self._account_login_throttle.is_limited(email, client_ip):
-                    raise LoginRateLimitExceededError()
-            except AccountThrottleUnavailableError:
-                raise AccountThrottleUnavailableError(
-                    "Login throttling is temporarily unavailable."
-                ) from None
+        if "@" in identifier:
+            login_identifier: LoginIdentifier = Email(identifier)
+        else:
+            login_identifier = Username(identifier)
 
         created_session_id: UUID | None = None
         try:
             async with self._unit_of_work.transaction() as work:
-                user = await work.users.get_by_email(account_email)
+                if isinstance(login_identifier, Email):
+                    user = await work.users.get_by_email(login_identifier)
+                else:
+                    user = await work.users.get_by_username(login_identifier)
+                throttle_identity: LoginIdentifier = (
+                    user.email if user is not None else login_identifier
+                )
+                if self._account_login_throttle is not None:
+                    try:
+                        if await self._account_login_throttle.is_limited(
+                            throttle_identity, client_ip
+                        ):
+                            raise LoginRateLimitExceededError()
+                    except AccountThrottleUnavailableError:
+                        raise AccountThrottleUnavailableError(
+                            "Login throttling is temporarily unavailable."
+                        ) from None
+
                 if user is None:
                     if self._account_login_throttle is not None:
                         await self._account_login_throttle.record_failure(
-                            email, client_ip
+                            throttle_identity, client_ip
                         )
                     raise InvalidCredentialsError()
                 password_is_valid = await asyncio.get_running_loop().run_in_executor(
@@ -269,7 +282,7 @@ class IdentityAuthService:
                 if not password_is_valid:
                     if self._account_login_throttle is not None:
                         await self._account_login_throttle.record_failure(
-                            email, client_ip
+                            throttle_identity, client_ip
                         )
                     raise InvalidCredentialsError()
                 if not user.is_active:
@@ -310,7 +323,9 @@ class IdentityAuthService:
 
             if self._account_login_throttle is not None:
                 try:
-                    await self._account_login_throttle.clear(email, client_ip)
+                    await self._account_login_throttle.clear(
+                        throttle_identity, client_ip
+                    )
                 except AccountThrottleUnavailableError:
                     # Compensating revocation: if cleanup fails, revoke the newly created session
                     # to prevent an orphan authenticated session.

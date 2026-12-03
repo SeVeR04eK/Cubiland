@@ -1,8 +1,12 @@
 from datetime import datetime, timedelta
-from typing import Protocol
+from typing import Protocol, TypeAlias
 
+from src.modules.identity.domain.value_objects.email import Email
 from src.modules.identity.domain.value_objects.password_hash import PasswordHash
 from src.modules.identity.domain.value_objects.user_id import UserId
+from src.modules.user_profiles.domain.value_objects.username import Username
+
+LoginIdentifier: TypeAlias = Email | Username
 
 
 class AccessTokenService(Protocol):
@@ -34,9 +38,11 @@ class CompromisedPasswordChecker(Protocol):
 
 
 class AccountLoginThrottle(Protocol):
-    async def is_limited(self, email: str, client_ip: str) -> bool: ...
-    async def record_failure(self, email: str, client_ip: str) -> None: ...
-    async def clear(self, email: str, client_ip: str) -> None: ...
+    async def is_limited(self, identity: LoginIdentifier, client_ip: str) -> bool: ...
+    async def record_failure(
+        self, identity: LoginIdentifier, client_ip: str
+    ) -> None: ...
+    async def clear(self, identity: LoginIdentifier, client_ip: str) -> None: ...
 
 
 class EmailProvider(Protocol):

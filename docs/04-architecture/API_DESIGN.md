@@ -179,7 +179,7 @@ The registration request contains:
 
 The login request contains:
 
-- `email`
+- `identifier` (email address or username)
 - `password`
 
 Registration returns the created account's public profile and does not establish an authentication session. Login returns `access_token`, `token_type`, and `expires_in`, and establishes a session using the token transport defined in `AUTHENTICATION_AND_SECURITY.md`.

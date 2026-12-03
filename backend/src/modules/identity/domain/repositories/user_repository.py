@@ -4,12 +4,15 @@ from src.modules.identity.domain.entities.user import User
 from src.modules.identity.domain.value_objects.email import Email
 from src.modules.identity.domain.value_objects.role import Role
 from src.modules.identity.domain.value_objects.user_id import UserId
+from src.modules.user_profiles.domain.value_objects.username import Username
 
 
 class UserRepository(Protocol):
     async def get_by_id(self, user_id: UserId) -> User | None: ...
 
     async def get_by_email(self, email: Email) -> User | None: ...
+
+    async def get_by_username(self, username: Username) -> User | None: ...
 
     async def add(self, user: User) -> None: ...
 
