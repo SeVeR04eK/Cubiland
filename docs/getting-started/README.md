@@ -39,8 +39,10 @@ Copy-Item .env.example .env
 ```
 
 Edit `.env` before starting services. Keep the Compose service hostnames in
-the connection URLs when using Docker Compose. Replace the example database
-and RabbitMQ passwords with local-only values; do not commit `.env`. The
+the connection URLs when using Docker Compose. When changing the database
+password, update `POSTGRES_PASSWORD`, `DATABASE_URL`, and `TEST_DATABASE_URL`
+together so both database URLs use the same password. Replace the example
+RabbitMQ password with a local-only value; do not commit `.env`. The
 development email provider is already explicitly set to `console`. Its output
 contains a sensitive, single-use verification token.
 

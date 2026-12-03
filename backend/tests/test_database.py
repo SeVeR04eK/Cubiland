@@ -610,14 +610,32 @@ async def test_concurrent_refresh_requests_serialize_and_revoke_token_family(
         )
 
     lock_holder = asyncio.create_task(hold_session_row_lock())
-    await lock_acquired.wait()
-    refresh_requests = [
-        asyncio.create_task(refresh()),
-        asyncio.create_task(refresh()),
-    ]
+    readiness = asyncio.create_task(lock_acquired.wait())
+    refresh_requests: list[asyncio.Task[AuthenticationResult]] = []
     try:
+        done, _ = await asyncio.wait(
+            {readiness, lock_holder},
+            timeout=10,
+            return_when=asyncio.FIRST_COMPLETED,
+        )
+        if readiness not in done:
+            if lock_holder in done:
+                await lock_holder
+            raise TimeoutError("The refresh lock holder did not signal readiness.")
+        refresh_requests = [
+            asyncio.create_task(refresh()),
+            asyncio.create_task(refresh()),
+        ]
         await wait_for_refresh_lock_waiters()
+    except BaseException:
+        for request in refresh_requests:
+            request.cancel()
+        if refresh_requests:
+            await asyncio.gather(*refresh_requests, return_exceptions=True)
+        raise
     finally:
+        readiness.cancel()
+        await asyncio.gather(readiness, return_exceptions=True)
         release_lock.set()
         await lock_holder
 
@@ -645,6 +663,128 @@ async def test_concurrent_refresh_requests_serialize_and_revoke_token_family(
         record for record in family_sessions if record.id != session_id
     )
     assert original_session.replaced_by_session_id == replacement_session.id
+
+
+@pytest.mark.anyio
+async def test_family_sweep_racing_rotation_revokes_the_successor(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    now = datetime.now(UTC)
+    user_id = uuid4()
+    session_id = uuid4()
+    successor_id = uuid4()
+    token_family_id = uuid4()
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            session.add(
+                UserModel(
+                    id=user_id,
+                    email="family-sweep-race@example.test",
+                    password_hash="not-used",
+                    is_active=True,
+                    is_verified=True,
+                    created_at=now,
+                    updated_at=now,
+                )
+            )
+            await session.flush()
+            session.add(
+                RefreshSessionModel(
+                    id=session_id,
+                    user_id=user_id,
+                    token_hash="original-session-hash",
+                    token_family_id=token_family_id,
+                    created_at=now,
+                    expires_at=now + timedelta(days=1),
+                )
+            )
+
+    rotation_locked = asyncio.Event()
+    release_rotation = asyncio.Event()
+    sweep_task: asyncio.Task[None] | None = None
+
+    async def rotate() -> None:
+        async with isolated_session_factory() as session:
+            async with session.begin():
+                work = SqlAlchemyIdentityUnitOfWork(
+                    session,
+                    SqlAlchemyUserProfileRepository(session),
+                )
+                presented = await work.sessions.get_by_token_hash_for_update(
+                    "original-session-hash"
+                )
+                assert presented is not None
+                session.add(
+                    RefreshSessionModel(
+                        id=successor_id,
+                        user_id=user_id,
+                        token_hash="successor-session-hash",
+                        token_family_id=token_family_id,
+                        created_at=now,
+                        expires_at=now + timedelta(days=1),
+                    )
+                )
+                await session.flush()
+                assert await work.sessions.revoke(
+                    session_id,
+                    replaced_by_session_id=successor_id,
+                )
+                rotation_locked.set()
+                await release_rotation.wait()
+
+    async def sweep() -> None:
+        async with isolated_session_factory() as session:
+            async with session.begin():
+                work = SqlAlchemyIdentityUnitOfWork(
+                    session,
+                    SqlAlchemyUserProfileRepository(session),
+                )
+                await work.sessions.revoke_family(token_family_id)
+
+    async def wait_for_sweep_lock_waiter() -> None:
+        deadline = asyncio.get_running_loop().time() + 10
+        while asyncio.get_running_loop().time() < deadline:
+            async with isolated_session_factory() as monitor:
+                waiting = await monitor.scalar(
+                    text(
+                        """
+                        SELECT count(*)
+                        FROM pg_stat_activity AS activity
+                        WHERE activity.datname = current_database()
+                          AND activity.wait_event_type = 'Lock'
+                          AND cardinality(pg_blocking_pids(activity.pid)) > 0
+                          AND activity.query ILIKE '%identity_refresh_sessions%'
+                        """
+                    )
+                )
+            if waiting:
+                return
+            await asyncio.sleep(0.01)
+        raise AssertionError(
+            "The family sweep did not wait for the in-flight rotation."
+        )
+
+    rotation_task = asyncio.create_task(rotate())
+    try:
+        await asyncio.wait_for(rotation_locked.wait(), timeout=10)
+        sweep_task = asyncio.create_task(sweep())
+        await wait_for_sweep_lock_waiter()
+    finally:
+        release_rotation.set()
+        await rotation_task
+        if sweep_task is not None:
+            await sweep_task
+
+    async with isolated_session_factory() as session:
+        family_sessions = (
+            await session.scalars(
+                select(RefreshSessionModel).where(
+                    RefreshSessionModel.token_family_id == token_family_id
+                )
+            )
+        ).all()
+    assert len(family_sessions) == 2
+    assert all(record.revoked_at is not None for record in family_sessions)
 
 
 @pytest.mark.anyio
@@ -982,12 +1122,18 @@ async def test_registration_rolls_back_after_user_flush_failure(
             session,
             SqlAlchemyUserProfileRepository(session),
         )
+        real_outbox_add = unit_of_work.email_outbox.add
+        inserted_user_id = None
 
         async def fail_outbox_add(_message) -> None:
+            nonlocal inserted_user_id
             persisted_user = await session.scalar(
                 select(UserModel).where(UserModel.email == email)
             )
             assert persisted_user is not None
+            inserted_user_id = persisted_user.id
+            await real_outbox_add(_message)
+            await session.flush()
             raise RuntimeError("Simulated failure before transaction commit.")
 
         unit_of_work.email_outbox.add = fail_outbox_add
@@ -1013,51 +1159,46 @@ async def test_registration_rolls_back_after_user_flush_failure(
                 None,
             )
 
-        assert (
-            await session.scalar(select(UserModel).where(UserModel.email == email))
-            is None
-        )
-        assert (
-            await session.scalar(
-                select(UserProfileModel).where(
-                    UserProfileModel.username == "rollback_player",
+        assert inserted_user_id is not None
+        async with isolated_session_factory() as verification_session:
+            assert (
+                await verification_session.scalar(
+                    select(UserModel).where(UserModel.email == email)
                 )
+                is None
             )
-            is None
-        )
-        assert (
-            await session.scalar(
-                select(UserRoleModel).where(
-                    UserRoleModel.user_id
-                    == select(UserModel.id)
-                    .where(UserModel.email == email)
-                    .scalar_subquery(),
+            assert (
+                await verification_session.scalar(
+                    select(UserProfileModel).where(
+                        UserProfileModel.user_id == inserted_user_id,
+                    )
                 )
+                is None
             )
-            is None
-        )
-        assert (
-            await session.scalar(
-                select(EmailVerificationTokenModel).where(
-                    EmailVerificationTokenModel.user_id
-                    == select(UserModel.id)
-                    .where(UserModel.email == email)
-                    .scalar_subquery(),
+            assert (
+                await verification_session.scalar(
+                    select(UserRoleModel).where(
+                        UserRoleModel.user_id == inserted_user_id,
+                    )
                 )
+                is None
             )
-            is None
-        )
-        assert (
-            await session.scalar(
-                select(EmailOutboxModel).where(
-                    EmailOutboxModel.user_id
-                    == select(UserModel.id)
-                    .where(UserModel.email == email)
-                    .scalar_subquery(),
+            assert (
+                await verification_session.scalar(
+                    select(EmailVerificationTokenModel).where(
+                        EmailVerificationTokenModel.user_id == inserted_user_id,
+                    )
                 )
+                is None
             )
-            is None
-        )
+            assert (
+                await verification_session.scalar(
+                    select(EmailOutboxModel).where(
+                        EmailOutboxModel.user_id == inserted_user_id,
+                    )
+                )
+                is None
+            )
 
 
 @pytest.mark.anyio
@@ -1150,8 +1291,9 @@ async def test_failed_email_delivery_is_recoverable_and_verification_is_single_u
             == hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
         )
 
+        outbox.last_attempt_at = datetime.now(UTC) - timedelta(minutes=2)
         await session.commit()
-        clock.value += timedelta(minutes=2)
+        clock.value = datetime.now(UTC)
         provider.fail = False
         dispatcher = EmailOutboxDispatcher(
             SqlAlchemyIdentityUnitOfWork(

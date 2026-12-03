@@ -16,13 +16,18 @@ class EmailDeliveryMessage:
 class EmailOutboxRepository(Protocol):
     async def add(self, message: EmailDeliveryMessage) -> None: ...
 
-    async def list_pending_ids(self, limit: int) -> list[UUID]: ...
+    async def list_pending_ids(
+        self,
+        limit: int,
+        *,
+        at: datetime,
+        lease: timedelta,
+    ) -> list[UUID]: ...
 
     async def claim(
         self,
         message_id: UUID,
         *,
-        at: datetime,
         lease: timedelta,
     ) -> EmailDeliveryMessage | None: ...
 

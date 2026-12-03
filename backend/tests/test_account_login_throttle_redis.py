@@ -1,8 +1,12 @@
 import pytest
 import redis.asyncio as redis_async
-from src.core.config import settings
-from src.modules.identity.infrastructure.account_login_throttle import RedisAccountLoginThrottle
 from pydantic import SecretStr
+
+from src.core.config import settings
+from src.modules.identity.infrastructure.account_login_throttle import (
+    RedisAccountLoginThrottle,
+)
+
 
 @pytest.fixture
 async def redis_client():
@@ -16,12 +20,18 @@ async def redis_client():
     await client.flushdb()
     await client.aclose()
 
+
 @pytest.fixture
 def throttle(redis_client, monkeypatch):
-    monkeypatch.setattr(settings, "login_abuse_hmac_key", SecretStr("test-key-at-least-32-bytes-long-for-security"))
+    monkeypatch.setattr(
+        settings,
+        "login_abuse_hmac_key",
+        SecretStr("test-key-at-least-32-bytes-long-for-security"),
+    )
     monkeypatch.setattr(settings, "login_abuse_limit", 5)
     monkeypatch.setattr(settings, "login_abuse_window_seconds", 60)
     return RedisAccountLoginThrottle(redis_client)
+
 
 @pytest.mark.anyio
 async def test_redis_throttle_atomic_record_failure(throttle, redis_client):
@@ -45,6 +55,7 @@ async def test_redis_throttle_atomic_record_failure(throttle, redis_client):
     new_ttl = await redis_client.ttl(key)
     assert new_ttl <= ttl
 
+
 @pytest.mark.anyio
 async def test_redis_throttle_is_limited(throttle):
     email = "limit@example.com"
@@ -56,6 +67,7 @@ async def test_redis_throttle_is_limited(throttle):
 
     await throttle.record_failure(email, ip)
     assert await throttle.is_limited(email, ip) is True
+
 
 @pytest.mark.anyio
 async def test_redis_throttle_clear(throttle, redis_client):

@@ -10,17 +10,23 @@ from uuid import uuid4
 
 import jwt
 import pytest
-from fastapi import HTTPException
+from cryptography.fernet import Fernet
+from fastapi import HTTPException, Response
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.exc import IntegrityError
+from structlog.testing import capture_logs
 
-from src.core.config import PROJECT_ROOT
+from src.core.paths import BACKEND_ROOT
 from src.modules.identity.application.auth_service import (
     AuthenticationResult,
     IdentityAuthService,
 )
+from src.modules.identity.application.email_delivery import EmailOutboxDispatcher
 from src.modules.identity.application.email_outbox import EmailDeliveryMessage
-from src.modules.identity.application.exceptions import EmailDeliveryError
+from src.modules.identity.application.exceptions import (
+    EmailDeliveryError,
+    EmailOutboxPayloadDecryptionError,
+)
 from src.modules.identity.domain.entities.email_verification_token import (
     EmailVerificationToken,
 )
@@ -41,7 +47,11 @@ from src.modules.identity.domain.value_objects.email import Email
 from src.modules.identity.domain.value_objects.password_hash import PasswordHash
 from src.modules.identity.domain.value_objects.role import Role
 from src.modules.identity.domain.value_objects.user_id import UserId
+from src.modules.identity.infrastructure.email_outbox_repository import (
+    SqlAlchemyEmailOutboxRepository,
+)
 from src.modules.identity.infrastructure.models import (
+    EmailOutboxModel,
     RefreshSessionModel,
     RoleModel,
     UserModel,
@@ -62,7 +72,12 @@ from src.modules.identity.presentation.dependencies import (
     require_role,
     session_is_valid,
 )
-from src.modules.user_profiles.domain.exceptions import UsernameAlreadyExistsError
+from src.modules.identity.presentation.router import logout_all
+from src.modules.user_profiles.domain import Username, UserProfile
+from src.modules.user_profiles.domain.exceptions import (
+    InvalidUserProfileError,
+    UsernameAlreadyExistsError,
+)
 from src.modules.user_profiles.infrastructure.models import UserProfileModel
 from src.modules.user_profiles.infrastructure.repositories import (
     SqlAlchemyUserProfileRepository,
@@ -167,17 +182,22 @@ class FakeEmailOutbox:
             "sent_at": None,
         }
 
-    async def list_pending_ids(self, limit: int):
+    async def list_pending_ids(self, limit: int, *, at, lease):
         return [
             message_id
             for message_id, record in list(self.records.items())[:limit]
             if record["sent_at"] is None
+            and (
+                record["last_attempt_at"] is None
+                or record["last_attempt_at"] <= at - lease
+            )
         ]
 
-    async def claim(self, message_id, *, at, lease):
+    async def claim(self, message_id, *, lease):
         record = self.records.get(message_id)
         if record is None or record["sent_at"] is not None:
             return None
+        at = NOW
         last_attempt_at = record["last_attempt_at"]
         if last_attempt_at is not None and last_attempt_at > at - lease:
             return None
@@ -255,6 +275,14 @@ class FakeSessions:
         self.records[record.token_hash] = revoked
         return True
 
+    async def revoke_active_descendant(self, session_id):
+        record = self.by_id.get(session_id)
+        while record is not None and record.replaced_by_session_id is not None:
+            record = self.by_id.get(record.replaced_by_session_id)
+            if record is not None and record.revoked_at is None:
+                return await self.revoke(record.id)
+        return False
+
     async def revoke_family(self, family_id):
         for record in list(self.by_id.values()):
             if record.token_family_id == family_id and record.revoked_at is None:
@@ -279,6 +307,7 @@ class FakeUnitOfWork:
         self.lock = asyncio.Lock()
         self.commits = 0
         self.flushes = 0
+        self.transaction_number = 0
 
     async def flush(self) -> None:
         self.flushes += 1
@@ -286,6 +315,7 @@ class FakeUnitOfWork:
     @asynccontextmanager
     async def transaction(self):
         async with self.lock:
+            self.transaction_number += 1
             yield self
             self.commits += 1
 
@@ -397,6 +427,43 @@ def test_logout_without_valid_session_reports_no_revocation() -> None:
     assert work.commits == 1
 
 
+def test_logout_of_replaced_session_revokes_only_its_active_descendant() -> None:
+    active_session = _session("new-token")
+    replaced_session = RefreshSession(
+        uuid4(),
+        USER_ID,
+        "hash:old-token",
+        FAMILY_ID,
+        NOW + timedelta(days=1),
+        created_at=NOW - timedelta(days=1),
+        revoked_at=NOW,
+        replaced_by_session_id=active_session.id,
+    )
+    other_device = RefreshSession(
+        uuid4(),
+        USER_ID,
+        "hash:other-device",
+        uuid4(),
+        NOW + timedelta(days=1),
+        created_at=NOW,
+    )
+    service, work = _service([replaced_session, active_session, other_device])
+
+    revoked = asyncio.run(service.logout("old-token"))
+
+    assert revoked is True
+    assert work.sessions.by_id[active_session.id].revoked_at == NOW
+    assert work.sessions.by_id[other_device.id].revoked_at is None
+
+
+@pytest.mark.parametrize("display_name", ["x" * 129, "invalid\x00name"])
+def test_profile_rejects_invalid_display_name_before_persistence(
+    display_name: str,
+) -> None:
+    with pytest.raises(InvalidUserProfileError):
+        UserProfile.create(USER_ID, Username("profile_user"), display_name)
+
+
 def test_logout_all_revokes_only_authenticated_users_sessions() -> None:
     own = _session("own")
     other_user_id = UserId.new()
@@ -418,6 +485,37 @@ def test_logout_all_revokes_only_authenticated_users_sessions() -> None:
     assert work.sessions.by_id[other.id].revoked_at is None
 
 
+def test_logout_all_finishes_authorization_transaction_before_revoking() -> None:
+    events: list[str] = []
+
+    class ReadSession:
+        async def commit(self) -> None:
+            events.append("commit")
+
+    class AuthService:
+        async def logout_all(self, _user_id: UserId) -> int:
+            events.append("revoke")
+            return 0
+
+    response = Response()
+    result = asyncio.run(
+        logout_all(
+            response,
+            ReadSession(),
+            AuthenticatedUser(USER_ID, (Role.USER,)),
+            AuthService(),
+            None,
+        )
+    )
+
+    assert events == ["commit", "revoke"]
+    assert result.status_code == 204
+    cookie_headers = result.headers.getlist("set-cookie")
+    assert len(cookie_headers) == 2
+    assert any("cubiland_refresh" in value for value in cookie_headers)
+    assert any("cubiland_csrf" in value for value in cookie_headers)
+
+
 def test_registration_creates_account_and_profile_in_one_transaction() -> None:
     users = RegistrationUsers()
     profiles = FakeProfiles()
@@ -434,6 +532,38 @@ def test_registration_creates_account_and_profile_in_one_transaction() -> None:
         clock=FakeClock(),
         email_provider=CapturingEmailProvider(),
     )
+    writes: list[tuple[int, str]] = []
+    add_user = users.add
+    add_profile = profiles.add
+    assign_role = users.assign_role
+    add_token = work.email_verification_tokens.add
+    add_outbox = work.email_outbox.add
+
+    async def track_user(user) -> None:
+        writes.append((work.transaction_number, "user"))
+        await add_user(user)
+
+    async def track_profile(profile) -> None:
+        writes.append((work.transaction_number, "profile"))
+        await add_profile(profile)
+
+    async def track_role(user_id, role) -> None:
+        writes.append((work.transaction_number, "role"))
+        await assign_role(user_id, role)
+
+    async def track_token(token) -> None:
+        writes.append((work.transaction_number, "verification_token"))
+        await add_token(token)
+
+    async def track_outbox(message) -> None:
+        writes.append((work.transaction_number, "outbox"))
+        await add_outbox(message)
+
+    users.add = track_user
+    profiles.add = track_profile
+    users.assign_role = track_role
+    work.email_verification_tokens.add = track_token
+    work.email_outbox.add = track_outbox
 
     user, profile = asyncio.run(
         service.register(
@@ -444,13 +574,147 @@ def test_registration_creates_account_and_profile_in_one_transaction() -> None:
         )
     )
 
-    assert work.commits == 3
     assert work.flushes == 1
     assert users.added == [user]
     assert profiles.added == [profile]
     assert users.assigned == [(user.id, Role.USER)]
     assert len(work.email_verification_tokens.records) == 1
     assert len(work.email_outbox.records) == 1
+    assert [operation for _, operation in writes] == [
+        "user",
+        "profile",
+        "role",
+        "verification_token",
+        "outbox",
+    ]
+    assert len({transaction for transaction, _ in writes}) == 1
+
+
+def test_resending_verification_creates_a_fresh_token_without_an_account() -> None:
+    existing_user = User.create(
+        Email("player@example.com"),
+        PasswordHash("hash"),
+        user_id=USER_ID,
+        created_at=NOW,
+    )
+    users = RegistrationUsers()
+    users.user = existing_user
+    work = FakeUnitOfWork(users, FakeSessions([]))
+    original_token = EmailVerificationToken(
+        hashlib.sha256(b"original-token").hexdigest(),
+        USER_ID,
+        NOW + timedelta(hours=8),
+    )
+    work.email_verification_tokens.records[original_token.token_hash] = original_token
+    provider = CapturingEmailProvider()
+    service = IdentityAuthService(
+        unit_of_work=work,
+        password_hasher=FakePasswordHasher(),
+        token_service=FakeAccessTokens(),
+        refresh_token_service=FakeRefreshTokens(),
+        config=SimpleNamespace(
+            access_token_lifetime=timedelta(minutes=15),
+            refresh_token_lifetime=timedelta(days=30),
+        ),
+        clock=FakeClock(),
+        email_provider=provider,
+    )
+
+    asyncio.run(service.resend_verification("player@example.com"))
+
+    assert users.added == []
+    assert len(work.email_verification_tokens.records) == 2
+    assert work.email_verification_tokens.records[
+        original_token.token_hash
+    ].expires_at == NOW + timedelta(hours=8)
+    fresh_token = next(
+        token
+        for token_hash, token in work.email_verification_tokens.records.items()
+        if token_hash != original_token.token_hash
+    )
+    assert fresh_token.expires_at == NOW + timedelta(hours=24)
+    assert len(provider.emails) == 1
+
+
+def test_email_batch_continues_after_payload_decryption_failure() -> None:
+    first_id = uuid4()
+    second_id = uuid4()
+    third_id = uuid4()
+
+    class DecryptionFailureOutbox(FakeEmailOutbox):
+        async def list_pending_ids(self, limit: int, *, at, lease):
+            return [first_id, second_id, third_id][:limit]
+
+        async def claim(self, message_id, *, lease):
+            if message_id == first_id:
+                raise EmailOutboxPayloadDecryptionError()
+            return await super().claim(message_id, lease=lease)
+
+    work = FakeUnitOfWork(RegistrationUsers(), FakeSessions([]))
+    outbox = DecryptionFailureOutbox()
+    work.email_outbox = outbox
+
+    def message_record(message_id, recipient):
+        return {
+            "message": EmailDeliveryMessage(
+                id=message_id,
+                user_id=USER_ID.value,
+                recipient=recipient,
+                subject="Verify",
+                body="token",
+            ),
+            "last_attempt_at": None,
+            "sent_at": None,
+        }
+
+    outbox.records[second_id] = message_record(second_id, "failed@example.com")
+    outbox.records[third_id] = message_record(third_id, "healthy@example.com")
+
+    class PartialProvider:
+        def __init__(self) -> None:
+            self.attempted: list[str] = []
+            self.delivered: list[str] = []
+
+        async def send(self, recipient: str, subject: str, body: str) -> None:
+            self.attempted.append(recipient)
+            if recipient == "failed@example.com":
+                raise EmailDeliveryError()
+            self.delivered.append(recipient)
+
+    provider = PartialProvider()
+    dispatcher = EmailOutboxDispatcher(work, provider, FakeClock())
+
+    with capture_logs() as events:
+        with pytest.raises(EmailDeliveryError):
+            asyncio.run(dispatcher.deliver_pending())
+
+    assert provider.attempted == ["failed@example.com", "healthy@example.com"]
+    assert provider.delivered == ["healthy@example.com"]
+    assert outbox.records[second_id]["sent_at"] is None
+    assert outbox.records[second_id]["last_attempt_at"] == NOW
+    assert outbox.records[third_id]["sent_at"] == NOW
+    assert outbox.records[third_id]["last_attempt_at"] == NOW
+    assert any(
+        event["event"] == "email_outbox_payload_decryption_failed"
+        and event["outbox_id"] == str(first_id)
+        for event in events
+    )
+
+
+def test_email_outbox_malformed_decrypted_payload_raises_specific_error() -> None:
+    cipher = Fernet(Fernet.generate_key())
+    repository = SqlAlchemyEmailOutboxRepository(SimpleNamespace())
+    repository._fernet = cipher
+    model = EmailOutboxModel(
+        id=uuid4(),
+        user_id=USER_ID.value,
+        encrypted_payload=cipher.encrypt(
+            b'{"recipient":42,"subject":"Verify","body":"token"}'
+        ).decode("ascii"),
+    )
+
+    with pytest.raises(EmailOutboxPayloadDecryptionError):
+        repository._decrypt(model)
 
 
 def test_failed_email_delivery_preserves_outbox_for_retry() -> None:
@@ -718,10 +982,12 @@ def test_registration_fails_closed_when_compromise_provider_is_unavailable() -> 
 
 
 def test_identity_application_has_no_infrastructure_or_framework_imports() -> None:
-    application = PROJECT_ROOT / "src" / "modules" / "identity" / "application"
+    application = BACKEND_ROOT / "src" / "modules" / "identity" / "application"
     forbidden = ("sqlalchemy", "src.infrastructure", "src.core.config")
+    python_files = list(application.glob("*.py"))
+    assert python_files
 
-    for path in application.glob("*.py"):
+    for path in python_files:
         tree = ast.parse(path.read_text(encoding="utf-8"))
         imports = [
             node.module or ""
@@ -754,16 +1020,25 @@ def test_access_token_has_documented_claims_and_rejects_malformed_claim_types() 
     assert {"sub", "sid", "iss", "aud", "iat", "exp", "jti"} <= claims.keys()
     assert "roles" not in claims
 
+    now = datetime.now(UTC)
+    valid_claims = {
+        "sub": str(USER_ID.value),
+        "sid": str(uuid4()),
+        "iss": "cubiland",
+        "aud": "cubiland-api",
+        "iat": int(now.timestamp()),
+        "exp": int((now + timedelta(minutes=15)).timestamp()),
+        "jti": str(uuid4()),
+    }
+    valid = jwt.encode(
+        valid_claims,
+        "test-secret-that-is-at-least-thirty-two-bytes",
+        algorithm="HS256",
+    )
+    assert token_service.decode_access_token(valid)["sid"] == valid_claims["sid"]
+
     malformed = jwt.encode(
-        {
-            "sub": str(USER_ID.value),
-            "sid": 42,
-            "iss": "cubiland",
-            "aud": "cubiland-api",
-            "iat": int(NOW.timestamp()),
-            "exp": int((NOW + timedelta(minutes=15)).timestamp()),
-            "jti": str(uuid4()),
-        },
+        {**valid_claims, "sid": 42},
         "test-secret-that-is-at-least-thirty-two-bytes",
         algorithm="HS256",
     )
@@ -894,7 +1169,15 @@ def test_refresh_lookup_uses_a_database_row_lock() -> None:
 
 class _DbError:
     def __init__(self, constraint_name: str) -> None:
-        self.diag = SimpleNamespace(constraint_name=constraint_name)
+        self.driver_exception = SimpleNamespace(
+            constraint_name=constraint_name,
+            detail="Key already exists.",
+            pgcode="23505",
+            sqlstate="23505",
+        )
+        self.detail = self.driver_exception.detail
+        self.pgcode = self.driver_exception.pgcode
+        self.sqlstate = self.driver_exception.sqlstate
 
 
 class _BrokenTransaction:
@@ -974,6 +1257,31 @@ def test_registration_unique_race_rolls_back_account_and_profile_together() -> N
     assert any(isinstance(item, UserModel) for item in database_session.added)
     assert any(isinstance(item, UserRoleModel) for item in database_session.added)
     assert any(isinstance(item, UserProfileModel) for item in database_session.added)
+
+
+@pytest.mark.parametrize(
+    ("constraint", "expected_error"),
+    [
+        ("uq_identity_users_email", EmailAlreadyExistsError),
+        ("uq_user_profile_profiles_username", UsernameAlreadyExistsError),
+    ],
+)
+def test_asyncpg_constraint_errors_map_to_duplicate_conflicts(
+    constraint: str,
+    expected_error: type[Exception],
+) -> None:
+    database_session = _BrokenSession(constraint)
+    unit_of_work = SqlAlchemyIdentityUnitOfWork(
+        database_session,
+        SimpleNamespace(),
+    )
+
+    async def run_transaction() -> None:
+        async with unit_of_work.transaction():
+            pass
+
+    with pytest.raises(expected_error):
+        asyncio.run(run_transaction())
 
 
 @pytest.mark.parametrize(

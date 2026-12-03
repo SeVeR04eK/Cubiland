@@ -1,5 +1,7 @@
+import asyncio
 import hashlib
 import secrets
+from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from uuid import UUID, uuid4
 
@@ -46,6 +48,10 @@ from src.modules.user_profiles.domain import (
 )
 
 security_logger = structlog.get_logger("security")
+_PASSWORD_WORKERS = ThreadPoolExecutor(
+    max_workers=2,
+    thread_name_prefix="identity-password",
+)
 
 
 class AuthenticationResult:
@@ -120,6 +126,11 @@ class IdentityAuthService:
                     "Password has appeared in a known password breach."
                 )
 
+        password_hash = await asyncio.get_running_loop().run_in_executor(
+            _PASSWORD_WORKERS,
+            self._password_hasher.hash,
+            password,
+        )
         delivery: EmailDeliveryMessage | None = None
         async with self._unit_of_work.transaction() as work:
             if await work.users.get_by_email(account_email) is not None:
@@ -129,7 +140,7 @@ class IdentityAuthService:
 
             user = User.create(
                 account_email,
-                self._password_hasher.hash(password),
+                password_hash,
             )
             await work.users.add(user)
             await work.flush()
@@ -167,6 +178,41 @@ class IdentityAuthService:
         assert delivery is not None
         await self._email_dispatcher.deliver(delivery.id)
         return user, profile
+
+    async def resend_verification(self, email: str) -> None:
+        if self._email_dispatcher is None:
+            raise RuntimeError("Email dispatcher is required for verification email.")
+        account_email = Email(email)
+        delivery: EmailDeliveryMessage | None = None
+        async with self._unit_of_work.transaction() as work:
+            user = await work.users.get_by_email(account_email)
+            if user is None or user.is_verified or not user.is_active:
+                return
+
+            raw_token = secrets.token_urlsafe(32)
+            verification_token = EmailVerificationToken(
+                hashlib.sha256(raw_token.encode("utf-8")).hexdigest(),
+                user.id,
+                self._clock() + timedelta(hours=24),
+            )
+            await work.email_verification_tokens.add(verification_token)
+            delivery = EmailDeliveryMessage(
+                id=uuid4(),
+                user_id=user.id.value,
+                recipient=account_email.value,
+                subject="Verify your Cubiland email address",
+                body=(
+                    "Complete email verification by sending this token to the "
+                    "verification endpoint.\n\n"
+                    f"POST {self._api_base_url}/api/v1/auth/verify-email\n"
+                    f'JSON body: {{"token": "{raw_token}"}}\n'
+                    "This token expires in 24 hours and can be used once."
+                ),
+            )
+            await work.email_outbox.add(delivery)
+
+        assert delivery is not None
+        await self._email_dispatcher.deliver(delivery.id)
 
     async def verify_email(self, raw_token: str) -> None:
         if not raw_token:
@@ -209,7 +255,13 @@ class IdentityAuthService:
                             email, client_ip
                         )
                     raise InvalidCredentialsError()
-                if not self._password_hasher.verify(password, user.password_hash):
+                password_is_valid = await asyncio.get_running_loop().run_in_executor(
+                    _PASSWORD_WORKERS,
+                    self._password_hasher.verify,
+                    password,
+                    user.password_hash,
+                )
+                if not password_is_valid:
                     if self._account_login_throttle is not None:
                         await self._account_login_throttle.record_failure(
                             email, client_ip
@@ -221,9 +273,12 @@ class IdentityAuthService:
                     raise UnverifiedUserError()
 
                 if self._password_hasher.needs_rehash(user.password_hash):
-                    changed = user.change_password_hash(
-                        self._password_hasher.hash(password)
+                    replacement_hash = await asyncio.get_running_loop().run_in_executor(
+                        _PASSWORD_WORKERS,
+                        self._password_hasher.hash,
+                        password,
                     )
+                    changed = user.change_password_hash(replacement_hash)
                     if changed:
                         await work.users.update(user)
 
@@ -350,6 +405,8 @@ class IdentityAuthService:
             presented = await work.sessions.get_by_token_hash_for_update(token_hash)
             if presented is not None:
                 revoked = await work.sessions.revoke(presented.id)
+                if not revoked and presented.replaced_by_session_id is not None:
+                    revoked = await work.sessions.revoke_active_descendant(presented.id)
         if revoked:
             security_logger.info("security_event_refresh_session_revoked")
         return revoked

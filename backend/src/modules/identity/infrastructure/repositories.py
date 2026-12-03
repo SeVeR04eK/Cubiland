@@ -195,26 +195,64 @@ class SqlAlchemyRefreshSessionRepository:
         )
         return bool(getattr(result, "rowcount", 0))
 
+    async def revoke_active_descendant(self, session_id: UUID) -> bool:
+        ancestor = await self._session.get(RefreshSessionModel, session_id)
+        if ancestor is None:
+            return False
+        family_id = ancestor.token_family_id
+        successor_id = ancestor.replaced_by_session_id
+        while successor_id is not None:
+            successor = await self._session.scalar(
+                select(RefreshSessionModel)
+                .where(
+                    RefreshSessionModel.id == successor_id,
+                    RefreshSessionModel.token_family_id == family_id,
+                )
+                .with_for_update()
+            )
+            if successor is None:
+                return False
+            if successor.revoked_at is None:
+                return await self.revoke(successor.id)
+            successor_id = successor.replaced_by_session_id
+        return False
+
     async def revoke_family(self, token_family_id: UUID) -> None:
         await self._session.execute(
-            update(RefreshSessionModel)
-            .where(
-                RefreshSessionModel.token_family_id == token_family_id,
-                RefreshSessionModel.revoked_at.is_(None),
-            )
-            .values(revoked_at=datetime.now(UTC))
+            select(RefreshSessionModel.id)
+            .where(RefreshSessionModel.token_family_id == token_family_id)
+            .order_by(RefreshSessionModel.id)
+            .with_for_update()
         )
+        for _ in range(2):
+            await self._session.execute(
+                update(RefreshSessionModel)
+                .where(
+                    RefreshSessionModel.token_family_id == token_family_id,
+                    RefreshSessionModel.revoked_at.is_(None),
+                )
+                .values(revoked_at=datetime.now(UTC))
+            )
 
     async def revoke_user_sessions(self, user_id: UserId) -> int:
-        result = await self._session.execute(
-            update(RefreshSessionModel)
-            .where(
-                RefreshSessionModel.user_id == user_id.value,
-                RefreshSessionModel.revoked_at.is_(None),
-            )
-            .values(revoked_at=datetime.now(UTC))
+        revoked_count = 0
+        await self._session.execute(
+            select(RefreshSessionModel.id)
+            .where(RefreshSessionModel.user_id == user_id.value)
+            .order_by(RefreshSessionModel.id)
+            .with_for_update()
         )
-        return int(getattr(result, "rowcount", 0))
+        for _ in range(2):
+            result = await self._session.execute(
+                update(RefreshSessionModel)
+                .where(
+                    RefreshSessionModel.user_id == user_id.value,
+                    RefreshSessionModel.revoked_at.is_(None),
+                )
+                .values(revoked_at=datetime.now(UTC))
+            )
+            revoked_count += int(getattr(result, "rowcount", 0))
+        return revoked_count
 
 
 def _user_from_model(model: UserModel) -> User:

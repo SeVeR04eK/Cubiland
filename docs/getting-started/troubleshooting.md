@@ -81,8 +81,14 @@ If dependency versions change, rebuild the API image with
 ## Development verification message is not visible
 
 Follow `docker compose logs -f api` while registering. Check that the local
-`.env` has `ENVIRONMENT=development` and `EMAIL_PROVIDER=console`, then restart
-the API after changing `.env`. Copy the token only from the marked sensitive
+`.env` has `ENVIRONMENT=development` and `EMAIL_PROVIDER=console`, then recreate
+the API container after changing `.env`:
+
+```powershell
+docker compose up -d --force-recreate api
+```
+
+Copy the token only from the marked sensitive
 development email and submit it in the request body to
 `POST /api/v1/auth/verify-email`.
 

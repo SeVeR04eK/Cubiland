@@ -1,6 +1,7 @@
 import httpx
 import pytest
 from pydantic import SecretStr
+from structlog.testing import capture_logs
 
 from src.core.config import Settings
 from src.modules.identity.application.exceptions import EmailDeliveryError
@@ -31,24 +32,29 @@ async def test_console_provider_prints_sensitive_development_email(
 
 @pytest.mark.anyio
 async def test_console_provider_reports_output_failure_without_sensitive_details(
-    caplog,
     monkeypatch,
 ) -> None:
     def fail_write(*_args, **_kwargs) -> None:
         raise OSError("recipient@example.test raw-token")
 
-    monkeypatch.setattr("builtins.print", fail_write)
+    monkeypatch.setattr(ConsoleEmailProvider, "_write_email", fail_write)
 
-    with pytest.raises(EmailDeliveryError) as error:
-        await ConsoleEmailProvider().send(
-            "recipient@example.test",
-            "Verify",
-            '{"token": "raw-token"}',
-        )
+    with capture_logs() as events:
+        with pytest.raises(EmailDeliveryError) as error:
+            await ConsoleEmailProvider().send(
+                "recipient@example.test",
+                "Verify",
+                '{"token": "raw-token"}',
+            )
 
     assert str(error.value) == ""
-    assert "recipient@example.test" not in caplog.text
-    assert "raw-token" not in caplog.text
+    event = next(
+        event for event in events if event["event"] == "email_provider_delivery_failed"
+    )
+    assert event["provider"] == "console"
+    assert event["error_type"] == "OSError"
+    assert "recipient@example.test" not in str(event)
+    assert "raw-token" not in str(event)
 
 
 def test_provider_factory_rejects_console_in_production() -> None:
@@ -128,9 +134,7 @@ async def test_resend_provider_sends_configured_email(monkeypatch) -> None:
 
 
 @pytest.mark.anyio
-async def test_resend_provider_hides_provider_error_details(
-    caplog, monkeypatch
-) -> None:
+async def test_resend_provider_hides_provider_error_details(monkeypatch) -> None:
     class FakeResponse:
         def raise_for_status(self) -> None:
             request = httpx.Request("POST", "https://api.resend.com/emails")
@@ -167,10 +171,16 @@ async def test_resend_provider_hides_provider_error_details(
         "noreply@example.test",
     )
 
-    with pytest.raises(EmailDeliveryError) as error:
-        await provider.send("recipient@example.test", "Verify", "raw-token")
+    with capture_logs() as events:
+        with pytest.raises(EmailDeliveryError) as error:
+            await provider.send("recipient@example.test", "Verify", "raw-token")
 
     assert str(error.value) == ""
-    assert "sensitive provider response" not in caplog.text
-    assert "recipient@example.test" not in caplog.text
-    assert "raw-token" not in caplog.text
+    event = next(
+        event for event in events if event["event"] == "email_provider_delivery_failed"
+    )
+    assert event["provider"] == "resend"
+    assert event["error_type"] == "HTTPStatusError"
+    assert "recipient" not in event
+    assert "raw-token" not in str(event)
+    assert "sensitive provider response" not in str(event)

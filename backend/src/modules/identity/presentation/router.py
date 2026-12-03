@@ -3,10 +3,12 @@ from typing import Annotated
 
 import structlog
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.config import settings
 from src.core.rate_limiting import client_ip as resolve_client_ip
 from src.core.rate_limiting import limiter
+from src.infrastructure.database.session import get_session
 from src.modules.identity.application.auth_service import (
     IdentityAuthService,
 )
@@ -35,6 +37,7 @@ from src.modules.identity.presentation.schemas import (
     LoginRequest,
     LoginResponse,
     RegisterRequest,
+    ResendVerificationRequest,
     VerifyEmailRequest,
 )
 from src.modules.user_profiles.domain.exceptions import (
@@ -144,6 +147,22 @@ async def verify_email(
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
+@router.post("/resend-verification", status_code=status.HTTP_204_NO_CONTENT)
+@limiter.limit(settings.register_rate_limit)
+async def resend_verification(
+    request: Request,
+    body: ResendVerificationRequest,
+    auth: Annotated[IdentityAuthService, Depends(get_auth_service)],
+) -> Response:
+    try:
+        await auth.resend_verification(body.email)
+    except InvalidEmailError:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY) from None
+    except EmailDeliveryError:
+        security_logger.error("email_delivery_unavailable")
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
 @router.post("/login", status_code=status.HTTP_200_OK)
 @limiter.limit(settings.login_rate_limit)
 async def login(
@@ -170,6 +189,8 @@ async def login(
     except AccountThrottleUnavailableError:
         security_logger.error("security_event_login_throttle_unavailable")
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE) from None
+    except InvalidEmailError:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY) from None
 
     _set_auth_cookies(response, result.refresh_token)
     security_logger.info("security_event_login_success")
@@ -179,14 +200,18 @@ async def login(
     )
 
 
-@router.post("/refresh", status_code=status.HTTP_200_OK)
+@router.post(
+    "/refresh",
+    status_code=status.HTTP_200_OK,
+    response_model=LoginResponse,
+)
 @limiter.limit(settings.refresh_rate_limit)
 async def refresh(
     request: Request,
     response: Response,
     auth: Annotated[IdentityAuthService, Depends(get_auth_service)],
     _csrf: Annotated[None, Depends(validate_cookie_request)],
-) -> LoginResponse:
+) -> Response | LoginResponse:
     refresh_token = request.cookies.get(settings.refresh_cookie_name)
     if refresh_token is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
@@ -196,7 +221,8 @@ async def refresh(
     except InvalidRefreshSessionError:
         _clear_auth_cookies(response)
         security_logger.warning("security_event_refresh_rejected")
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED) from None
+        response.status_code = status.HTTP_401_UNAUTHORIZED
+        return response
 
     _set_auth_cookies(response, result.refresh_token)
     security_logger.info("security_event_refresh_session_created")
@@ -224,16 +250,19 @@ async def logout(
         security_logger.info("security_event_logout_no_refresh_cookie")
 
     _clear_auth_cookies(response)
+    response.status_code = status.HTTP_204_NO_CONTENT
     return response
 
 
 @router.post("/logout-all", status_code=status.HTTP_204_NO_CONTENT)
 async def logout_all(
     response: Response,
+    session: Annotated[AsyncSession, Depends(get_session)],
     user: Annotated[AuthenticatedUser, Depends(get_current_user)],
     auth: Annotated[IdentityAuthService, Depends(get_auth_service)],
     _csrf: Annotated[None, Depends(validate_cookie_request)],
 ) -> Response:
+    await session.commit()
     revoked_count = await auth.logout_all(user.id)
     if revoked_count:
         security_logger.info(
@@ -243,4 +272,5 @@ async def logout_all(
     else:
         security_logger.info("security_event_logout_all_no_valid_sessions")
     _clear_auth_cookies(response)
+    response.status_code = status.HTTP_204_NO_CONTENT
     return response

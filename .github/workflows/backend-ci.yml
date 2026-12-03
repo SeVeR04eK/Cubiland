@@ -21,6 +21,7 @@ jobs:
       DATABASE_URL: postgresql+asyncpg://postgres@localhost:5432/cubiland_ci
       TEST_DATABASE_URL: postgresql+asyncpg://postgres@localhost:5432/cubiland_test
       REDIS_URL: redis://127.0.0.1:6379/14
+      JWT_SECRET_KEY: test-only-jwt-secret-key-for-backend-ci-tests
       LOGIN_ABUSE_HMAC_KEY: test-hmac-key-for-ci-only-not-for-production
     services:
       postgres:

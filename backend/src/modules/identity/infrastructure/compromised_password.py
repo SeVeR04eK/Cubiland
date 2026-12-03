@@ -39,7 +39,8 @@ class PwnedPasswordsChecker:
                         "Add-Padding": "true",
                     },
                 )
-        except (httpx.TimeoutException, httpx.NetworkError) as error:
+                response_text = response.text
+        except httpx.RequestError as error:
             raise CompromisedPasswordCheckUnavailableError(
                 "Compromised-password service is unavailable."
             ) from error
@@ -49,18 +50,44 @@ class PwnedPasswordsChecker:
                 "Compromised-password service returned an error."
             )
 
-        for line in response.text.splitlines():
+        lines = response_text.splitlines()
+        if not lines:
+            raise CompromisedPasswordCheckUnavailableError(
+                "Compromised-password service returned malformed data."
+            )
+        for line in lines:
             parts = line.strip().split(":")
             if len(parts) != 2:
                 raise CompromisedPasswordCheckUnavailableError(
                     "Compromised-password service returned malformed data."
                 )
             candidate, count = parts
+            if len(candidate) != 35 or any(
+                character not in "0123456789ABCDEFabcdef" for character in candidate
+            ):
+                raise CompromisedPasswordCheckUnavailableError(
+                    "Compromised-password service returned malformed data."
+                )
             if candidate.upper() == suffix:
                 try:
-                    return int(count) > 0
+                    parsed_count = int(count)
                 except ValueError as error:
                     raise CompromisedPasswordCheckUnavailableError(
                         "Compromised-password service returned malformed data."
                     ) from error
+                if parsed_count < 0:
+                    raise CompromisedPasswordCheckUnavailableError(
+                        "Compromised-password service returned malformed data."
+                    )
+                return parsed_count > 0
+            try:
+                parsed_count = int(count)
+            except ValueError as error:
+                raise CompromisedPasswordCheckUnavailableError(
+                    "Compromised-password service returned malformed data."
+                ) from error
+            if parsed_count < 0:
+                raise CompromisedPasswordCheckUnavailableError(
+                    "Compromised-password service returned malformed data."
+                )
         return False

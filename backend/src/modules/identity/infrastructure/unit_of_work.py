@@ -58,11 +58,10 @@ class SqlAlchemyIdentityUnitOfWork:
             async with self._session.begin():
                 yield self
         except IntegrityError as error:
-            constraint = getattr(
-                getattr(error.orig, "diag", None),
-                "constraint_name",
-                None,
-            )
+            driver_exception = getattr(error.orig, "driver_exception", None)
+            if driver_exception is None and error.orig is not None:
+                driver_exception = error.orig.__cause__
+            constraint = getattr(driver_exception, "constraint_name", None)
             if constraint == "uq_identity_users_email":
                 raise EmailAlreadyExistsError() from error
             if constraint == "uq_user_profile_profiles_username":

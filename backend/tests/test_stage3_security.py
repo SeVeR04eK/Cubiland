@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from pydantic import SecretStr
 from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
-from slowapi.middleware import SlowAPIMiddleware
+from slowapi.middleware import SlowAPIASGIMiddleware
 from starlette.requests import Request
 
 from src.core.logging import configure_logging
@@ -125,7 +125,7 @@ def test_endpoint_returns_429_with_redis_storage() -> None:
     )
     app = FastAPI()
     app.state.limiter = limiter
-    app.add_middleware(SlowAPIMiddleware)
+    app.add_middleware(SlowAPIASGIMiddleware)
     app.add_exception_handler(RateLimitExceeded, rate_limit_exceeded_handler)
 
     @app.get("/redis-limited")
@@ -146,7 +146,7 @@ def test_endpoint_returns_documented_429_error() -> None:
     limiter = Limiter(key_func=lambda request: "429-test", storage_uri="memory://")
     app = FastAPI()
     app.state.limiter = limiter
-    app.add_middleware(SlowAPIMiddleware)
+    app.add_middleware(SlowAPIASGIMiddleware)
     app.add_exception_handler(RateLimitExceeded, rate_limit_exceeded_handler)
 
     @app.get("/limited")
@@ -287,6 +287,28 @@ async def test_pwned_password_absent_result() -> None:
 
 @pytest.mark.anyio
 @pytest.mark.parametrize(
+    "body",
+    [
+        "",
+        "not-a-hex-suffix:1",
+        f"{'A' * 35}:not-a-count",
+        f"{'A' * 35}:-1",
+    ],
+)
+async def test_pwned_password_malformed_body_fails_closed(body: str) -> None:
+    async def handler(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, text=body)
+
+    checker = PwnedPasswordsChecker(
+        base_url="https://example.test/range/",
+        transport=httpx.MockTransport(handler),
+    )
+    with pytest.raises(CompromisedPasswordCheckUnavailableError):
+        await checker.is_compromised("any-password")
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
     ("status", "text"),
     [
         (429, "rate limited"),
@@ -306,6 +328,18 @@ async def test_pwned_password_provider_error(status: int, text: str) -> None:
 
 
 @pytest.mark.anyio
+async def test_pwned_password_zero_count_padding_match_is_not_compromised() -> None:
+    async def handler(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, text=f"{'F' * 35}:0")
+
+    checker = PwnedPasswordsChecker(
+        base_url="https://example.test/range/",
+        transport=httpx.MockTransport(handler),
+    )
+    assert await checker.is_compromised("any-password") is False
+
+
+@pytest.mark.anyio
 async def test_pwned_password_timeout_fails_closed() -> None:
     async def handler(_request: httpx.Request) -> httpx.Response:
         raise httpx.ReadTimeout("timed out")
@@ -315,6 +349,50 @@ async def test_pwned_password_timeout_fails_closed() -> None:
         timeout_seconds=0.1,
         transport=httpx.MockTransport(handler),
     )
+    with pytest.raises(CompromisedPasswordCheckUnavailableError):
+        await checker.is_compromised("any-password")
+
+
+@pytest.mark.anyio
+async def test_pwned_password_protocol_error_fails_closed() -> None:
+    async def handler(_request: httpx.Request) -> httpx.Response:
+        raise httpx.RemoteProtocolError("malformed response")
+
+    checker = PwnedPasswordsChecker(
+        base_url="https://example.test/range/",
+        transport=httpx.MockTransport(handler),
+    )
+    with pytest.raises(CompromisedPasswordCheckUnavailableError):
+        await checker.is_compromised("any-password")
+
+
+@pytest.mark.anyio
+async def test_pwned_password_response_decode_error_fails_closed(monkeypatch) -> None:
+    class FakeResponse:
+        status_code = 200
+
+        @property
+        def text(self) -> str:
+            raise httpx.DecodingError("malformed response")
+
+    class FakeClient:
+        def __init__(self, **_kwargs) -> None:
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_args) -> None:
+            return None
+
+        async def get(self, *_args, **_kwargs):
+            return FakeResponse()
+
+    monkeypatch.setattr(
+        "src.modules.identity.infrastructure.compromised_password.httpx.AsyncClient",
+        FakeClient,
+    )
+    checker = PwnedPasswordsChecker(base_url="https://example.test/range/")
     with pytest.raises(CompromisedPasswordCheckUnavailableError):
         await checker.is_compromised("any-password")
 

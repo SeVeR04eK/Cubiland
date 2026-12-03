@@ -20,6 +20,10 @@ class VerifyEmailRequest(BaseModel):
     token: str = Field(min_length=1, max_length=256)
 
 
+class ResendVerificationRequest(BaseModel):
+    email: str
+
+
 class AccountProfileResponse(BaseModel):
     id: UUID
     email: str

@@ -1,4 +1,7 @@
+import inspect
 import ipaddress
+import math
+import time
 
 import structlog
 from fastapi import Request
@@ -78,18 +81,50 @@ limiter = Limiter(
     key_func=client_ip,
     default_limits=[settings.default_api_rate_limit],
     storage_uri=_redis_storage_uri(),
+    # Redis needs numeric values although SlowAPI types its options as strings.
+    storage_options={
+        "socket_connect_timeout": 2,  # type: ignore[dict-item]
+        "socket_timeout": 2,  # type: ignore[dict-item]
+    },
     swallow_errors=settings.environment != "production",
 )
 
 
 async def rate_limit_exceeded_handler(
-    _request: Request,
+    request: Request,
     _exc: Exception,
 ) -> JSONResponse:
     if not isinstance(_exc, RateLimitExceeded):
         raise TypeError("Unexpected rate limit exception type.")
     logger.warning("security_event_rate_limit_violation")
-    retry_after = getattr(_exc, "retry_after", None)
+    retry_after = None
+    limit = _exc.limit
+    if limit is not None:
+        endpoint = request.scope.get("endpoint")
+        endpoint_key = (
+            request.scope.get("path", "")
+            if limiter._key_style == "url"
+            else f"{endpoint.__module__}.{endpoint.__name__}"
+            if endpoint is not None
+            else request.scope.get("path", "")
+        )
+        scope = limit.scope or endpoint_key
+        if limit.per_method:
+            scope += f":{request.method}"
+        key = (
+            limit.key_func(request)
+            if "request" in inspect.signature(limit.key_func).parameters
+            else limit.key_func()
+        )
+        keys = [key, scope]
+        if limiter._key_prefix:
+            keys.insert(0, limiter._key_prefix)
+        window_stats = limiter.limiter.get_window_stats(limit.limit, *keys)
+        if window_stats is not None:
+            retry_after = max(
+                1,
+                math.ceil(window_stats[0] + 1 - time.time()),
+            )
     return JSONResponse(
         status_code=429,
         content={

@@ -10,6 +10,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.config import Settings, settings
 from src.modules.identity.application.email_outbox import EmailDeliveryMessage
+from src.modules.identity.application.exceptions import (
+    EmailOutboxPayloadDecryptionError,
+)
 from src.modules.identity.infrastructure.models import EmailOutboxModel
 
 
@@ -34,10 +37,22 @@ class SqlAlchemyEmailOutboxRepository:
             )
         )
 
-    async def list_pending_ids(self, limit: int) -> list[UUID]:
+    async def list_pending_ids(
+        self,
+        limit: int,
+        *,
+        at: datetime,
+        lease: timedelta,
+    ) -> list[UUID]:
         statement = (
             select(EmailOutboxModel.id)
-            .where(EmailOutboxModel.sent_at.is_(None))
+            .where(
+                EmailOutboxModel.sent_at.is_(None),
+                (
+                    EmailOutboxModel.last_attempt_at.is_(None)
+                    | (EmailOutboxModel.last_attempt_at <= at - lease)
+                ),
+            )
             .order_by(EmailOutboxModel.created_at)
             .limit(limit)
         )
@@ -47,7 +62,6 @@ class SqlAlchemyEmailOutboxRepository:
         self,
         message_id: UUID,
         *,
-        at: datetime,
         lease: timedelta,
     ) -> EmailDeliveryMessage | None:
         model = await self._session.scalar(
@@ -57,6 +71,7 @@ class SqlAlchemyEmailOutboxRepository:
         )
         if model is None or model.sent_at is not None:
             return None
+        at = datetime.now(UTC)
         if model.last_attempt_at is not None and model.last_attempt_at > at - lease:
             return None
 
@@ -99,6 +114,11 @@ class SqlAlchemyEmailOutboxRepository:
             payload = json.loads(
                 self._cipher().decrypt(model.encrypted_payload.encode("ascii"))
             )
+            if not isinstance(payload, dict) or not all(
+                isinstance(payload.get(field), str)
+                for field in ("recipient", "subject", "body")
+            ):
+                raise EmailOutboxPayloadDecryptionError()
             return EmailDeliveryMessage(
                 id=model.id,
                 user_id=model.user_id,
@@ -106,5 +126,11 @@ class SqlAlchemyEmailOutboxRepository:
                 subject=payload["subject"],
                 body=payload["body"],
             )
-        except InvalidToken, UnicodeDecodeError, json.JSONDecodeError, KeyError:
-            raise RuntimeError("Email outbox payload could not be decrypted.") from None
+        except (
+            InvalidToken,
+            UnicodeDecodeError,
+            json.JSONDecodeError,
+            KeyError,
+            TypeError,
+        ):
+            raise EmailOutboxPayloadDecryptionError() from None

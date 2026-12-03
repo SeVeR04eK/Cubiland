@@ -3,6 +3,7 @@ from src.modules.identity.domain.exceptions import (
     DomainError,
     EmailAlreadyExistsError,
     InactiveUserError,
+    InvalidAccessTokenError,
     InvalidCredentialsError,
     InvalidCsrfTokenError,
     InvalidEmailError,

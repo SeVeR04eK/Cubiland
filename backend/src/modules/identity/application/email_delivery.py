@@ -4,7 +4,10 @@ from uuid import UUID
 import structlog
 
 from src.modules.identity.application.contracts import EmailProvider, IdentityClock
-from src.modules.identity.application.exceptions import EmailDeliveryError
+from src.modules.identity.application.exceptions import (
+    EmailDeliveryError,
+    EmailOutboxPayloadDecryptionError,
+)
 from src.modules.identity.application.unit_of_work import IdentityUnitOfWork
 
 logger = structlog.get_logger("identity.email")
@@ -23,12 +26,18 @@ class EmailOutboxDispatcher:
         self._clock = clock
 
     async def deliver(self, message_id: UUID) -> bool:
-        async with self._unit_of_work.transaction() as work:
-            message = await work.email_outbox.claim(
-                message_id,
-                at=self._clock.now(),
-                lease=_DELIVERY_LEASE,
+        try:
+            async with self._unit_of_work.transaction() as work:
+                message = await work.email_outbox.claim(
+                    message_id,
+                    lease=_DELIVERY_LEASE,
+                )
+        except EmailOutboxPayloadDecryptionError:
+            logger.error(
+                "email_outbox_payload_decryption_failed",
+                outbox_id=str(message_id),
             )
+            raise
         if message is None:
             return False
 
@@ -51,9 +60,19 @@ class EmailOutboxDispatcher:
 
     async def deliver_pending(self, *, limit: int = 100) -> int:
         async with self._unit_of_work.transaction() as work:
-            message_ids = await work.email_outbox.list_pending_ids(limit)
+            message_ids = await work.email_outbox.list_pending_ids(
+                limit,
+                at=self._clock.now(),
+                lease=_DELIVERY_LEASE,
+            )
 
         delivered = 0
+        failures = 0
         for message_id in message_ids:
-            delivered += await self.deliver(message_id)
+            try:
+                delivered += await self.deliver(message_id)
+            except EmailDeliveryError:
+                failures += 1
+        if failures:
+            raise EmailDeliveryError()
         return delivered

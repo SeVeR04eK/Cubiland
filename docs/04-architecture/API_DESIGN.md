@@ -161,6 +161,8 @@ Authentication uses JWT Access Tokens and Refresh Tokens.
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
 | POST | `/auth/register` | Register an account | Public |
+| POST | `/auth/verify-email` | Verify an account using its emailed token | Public |
+| POST | `/auth/resend-verification` | Request another verification email | Public |
 | POST | `/auth/login` | Authenticate a user | Public |
 | POST | `/auth/refresh` | Rotate and refresh authentication tokens | Valid refresh session |
 | POST | `/auth/logout` | Revoke the current session | Authenticated session |
@@ -180,7 +182,18 @@ The login request contains:
 - `email`
 - `password`
 
-The API returns the authenticated user's public account/profile representation and establishes the authentication session using the token transport defined in `AUTHENTICATION_AND_SECURITY.md`.
+Registration returns the created account's public profile and does not establish an authentication session. Login returns the authenticated user's public profile and establishes a session using the token transport defined in `AUTHENTICATION_AND_SECURITY.md`.
+
+Email verification accepts the single-use token in the request body:
+
+```json
+{
+  "token": "<verification-token>"
+}
+```
+
+Resending a verification email accepts the account email in the request body.
+The response does not disclose whether the account exists or is already verified.
 
 The API must not return password hashes or stored refresh-token hashes.
 
@@ -192,9 +205,10 @@ Refresh-token records are persisted in PostgreSQL. Only token hashes are stored.
 
 The exact cookie/header transport and token lifetime values are specified in `AUTHENTICATION_AND_SECURITY.md`.
 
-The authentication endpoints are rate-limited: registration at 3 requests per
-hour per client IP, login at 5 requests per minute, and refresh at 10 requests
-per minute. Other API endpoints use the default 100 requests per minute limit.
+The authentication endpoints are rate-limited: registration and verification
+email resend at 3 requests per hour per client IP, login at 5 requests per
+minute, and refresh at 10 requests per minute. Other API endpoints use the
+default 100 requests per minute limit.
 When a limit is exceeded, the API returns `429 Too Many Requests` using the
 standard `error` envelope and may include `Retry-After`.
 

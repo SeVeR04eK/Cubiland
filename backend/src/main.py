@@ -5,7 +5,7 @@ import redis.asyncio as redis_async
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi.errors import RateLimitExceeded
-from slowapi.middleware import SlowAPIMiddleware
+from slowapi.middleware import SlowAPIASGIMiddleware
 
 from src.core.config import settings
 from src.core.exceptions import register_exception_handlers
@@ -68,7 +68,7 @@ api_app.add_exception_handler(
     RateLimitExceeded,
     rate_limit_exceeded_handler,
 )
-api_app.add_middleware(SlowAPIMiddleware)
+api_app.add_middleware(SlowAPIASGIMiddleware)
 register_exception_handlers(api_app)
 app = CORSMiddleware(
     app=api_app,
