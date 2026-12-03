@@ -1,0 +1,69 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from src.modules.identity.application.email_outbox import EmailOutboxRepository
+from src.modules.identity.application.unit_of_work import IdentityUnitOfWork
+from src.modules.identity.domain.exceptions import EmailAlreadyExistsError
+from src.modules.identity.domain.repositories.email_verification_token_repository import (
+    EmailVerificationTokenRepository,
+)
+from src.modules.identity.domain.repositories.refresh_session_repository import (
+    RefreshSessionRepository,
+)
+from src.modules.identity.domain.repositories.user_repository import UserRepository
+from src.modules.identity.infrastructure.email_outbox_repository import (
+    SqlAlchemyEmailOutboxRepository,
+)
+from src.modules.identity.infrastructure.repositories import (
+    SqlAlchemyEmailVerificationTokenRepository,
+    SqlAlchemyRefreshSessionRepository,
+    SqlAlchemyUserRepository,
+)
+from src.modules.user_profiles.domain import (
+    UsernameAlreadyExistsError,
+    UserProfileRepository,
+)
+
+
+class SqlAlchemyIdentityUnitOfWork:
+    users: UserRepository
+    profiles: UserProfileRepository
+    sessions: RefreshSessionRepository
+    email_verification_tokens: EmailVerificationTokenRepository
+    email_outbox: EmailOutboxRepository
+
+    def __init__(
+        self,
+        session: AsyncSession,
+        profiles: UserProfileRepository,
+    ) -> None:
+        self.users = SqlAlchemyUserRepository(session)
+        self.profiles = profiles
+        self.sessions = SqlAlchemyRefreshSessionRepository(session)
+        self.email_verification_tokens = SqlAlchemyEmailVerificationTokenRepository(
+            session
+        )
+        self.email_outbox = SqlAlchemyEmailOutboxRepository(session)
+        self._session = session
+
+    async def flush(self) -> None:
+        await self._session.flush()
+
+    @asynccontextmanager
+    async def transaction(self) -> AsyncIterator[IdentityUnitOfWork]:
+        try:
+            async with self._session.begin():
+                yield self
+        except IntegrityError as error:
+            driver_exception = getattr(error.orig, "driver_exception", None)
+            if driver_exception is None and error.orig is not None:
+                driver_exception = error.orig.__cause__
+            constraint = getattr(driver_exception, "constraint_name", None)
+            if constraint == "uq_identity_users_email":
+                raise EmailAlreadyExistsError() from error
+            if constraint == "uq_user_profile_profiles_username":
+                raise UsernameAlreadyExistsError() from error
+            raise

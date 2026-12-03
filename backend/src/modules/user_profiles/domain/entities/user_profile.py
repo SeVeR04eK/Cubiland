@@ -182,6 +182,8 @@ def _validate_profile_fields(
 ) -> None:
     if not isinstance(display_name, str):
         raise InvalidUserProfileError("Profile display name must be a string.")
+    if len(display_name) > 128 or "\x00" in display_name:
+        raise InvalidUserProfileError("Profile display name is invalid.")
     if avatar_media_id is not None and (
         not isinstance(avatar_media_id, UUID) or avatar_media_id.version != 4
     ):

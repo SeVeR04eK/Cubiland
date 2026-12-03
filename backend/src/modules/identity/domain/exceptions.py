@@ -18,6 +18,10 @@ class InvalidUserStateError(DomainError):
     """Raised when a User is constructed or changed to an invalid state."""
 
 
+class InvalidEmailVerificationTokenError(DomainError):
+    """Raised when an email verification token is invalid, expired or consumed."""
+
+
 class UserNotFoundError(DomainError):
     """Raised when a requested user does not exist."""
 
@@ -30,3 +34,43 @@ class EmailAlreadyExistsError(DomainError):
 
     def __init__(self, message: str = "Email address is already in use.") -> None:
         super().__init__(message)
+
+
+class InvalidCredentialsError(DomainError):
+    """Raised when authentication credentials are invalid."""
+
+
+class InactiveUserError(DomainError):
+    """Raised when an existing account is inactive."""
+
+
+class UnverifiedUserError(DomainError):
+    """Raised when an existing account is not verified."""
+
+
+class InvalidRefreshSessionError(DomainError):
+    """Raised when a refresh session is missing, invalid or expired."""
+
+
+class InvalidAccessTokenError(DomainError):
+    """Raised when an access token is missing or invalid."""
+
+
+class InvalidCsrfTokenError(DomainError):
+    """Raised when a CSRF token or Origin is invalid."""
+
+
+class InvalidPasswordError(DomainError):
+    """Raised when a plaintext password violates the account password policy."""
+
+
+class CompromisedPasswordCheckUnavailableError(DomainError):
+    """Raised when known-compromised-password validation is unavailable."""
+
+
+class LoginRateLimitExceededError(DomainError):
+    """Raised when account-aware login throttling rejects a request."""
+
+
+class AccountThrottleUnavailableError(DomainError):
+    """Raised when account-aware login throttling cannot access Redis."""

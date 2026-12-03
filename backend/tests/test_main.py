@@ -35,6 +35,21 @@ def test_application_metadata_and_routes_are_initialized() -> None:
     assert response.headers["access-control-allow-origin"] == "http://localhost:3000"
 
 
+def test_openapi_contains_all_identity_authentication_routes() -> None:
+    paths = api_app.openapi()["paths"]
+    authentication_routes = {
+        "/api/v1/auth/register",
+        "/api/v1/auth/verify-email",
+        "/api/v1/auth/login",
+        "/api/v1/auth/refresh",
+        "/api/v1/auth/logout",
+        "/api/v1/auth/logout-all",
+    }
+
+    assert authentication_routes <= paths.keys()
+    assert all("post" in paths[path] for path in authentication_routes)
+
+
 def test_application_registers_centralized_exception_handlers() -> None:
     assert api_app.exception_handlers[StarletteHTTPException] is http_exception_handler
     assert (

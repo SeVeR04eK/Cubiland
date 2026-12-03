@@ -3,6 +3,10 @@
 This document describes how to set up and run the Cubiland development
 environment.
 
+> **Current end-to-end startup instructions:** [Backend Getting Started](../getting-started/README.md).
+> This file is retained for existing setup notes; the linked guide is the
+> maintained entry point.
+
 ## Prerequisites
 
 -   Docker and Docker Compose V2
@@ -55,8 +59,8 @@ This starts:
 - Redis 7 (port 6379) 
 - RabbitMQ with Management Plugin (ports 5672, 15672) 
 - FastAPI Backend (port 8000) 
-- Celery Worker (port 8001) 
-- Celery Beat (port 8002)
+- Celery Worker (no published host port)
+- Celery Beat (no published host port)
 
 ### 4. Verify Services
 
@@ -126,14 +130,14 @@ variable. This only applies when the data directory is initially empty.
 ### Celery Worker
 
 -   Built from `./backend/Dockerfile`
--   Executes background tasks
+-   The current Celery app is a stub and does not register application tasks
 -   Source code mounted from `./backend`
 -   Depends on db, redis, rabbitmq
 
 ### Celery Beat
 
 -   Built from `./backend/Dockerfile`
--   Schedules periodic tasks
+-   The current Celery app is a stub and does not register scheduled tasks
 -   Schedule persisted in Docker volume `celery_beat_data`
 -   Depends on rabbitmq
 
@@ -268,6 +272,20 @@ variables:
     `DATABASE_POOL_RECYCLE`, `DATABASE_ECHO`: SQLAlchemy connection pool and
     SQL logging controls
 -   `REDIS_URL`: Redis connection string
+-   `TRUSTED_PROXY_IPS`: comma-separated direct proxy IP addresses or CIDR
+    networks allowed to supply forwarding headers. Development defaults to
+    loopback addresses; production must explicitly set the actual trusted proxy
+    IP addresses or CIDR networks.
+-   `LOGIN_RATE_LIMIT`: SlowAPI login limit, default `5/minute`
+-   `REGISTER_RATE_LIMIT`: SlowAPI registration limit, default `3/hour`
+-   `REFRESH_RATE_LIMIT`: SlowAPI refresh limit, default `10/minute`
+-   `DEFAULT_API_RATE_LIMIT`: default API limit, default `100/minute`
+-   `LOGIN_ABUSE_LIMIT`: failed login count that triggers account throttling
+-   `LOGIN_ABUSE_WINDOW_SECONDS`: account-throttle TTL
+-   `LOGIN_ABUSE_HMAC_KEY`: production HMAC secret used to derive Redis account keys
+-   `COMPROMISED_PASSWORD_CHECK_ENABLED`: enable Pwned Passwords screening
+-   `COMPROMISED_PASSWORD_API_URL`: k-anonymity provider range endpoint
+-   `COMPROMISED_PASSWORD_TIMEOUT_SECONDS`: provider timeout
 -   `CELERY_BROKER_URL`: RabbitMQ connection string for Celery
 -   `JWT_SECRET_KEY`: Secret for JWT signing
 -   `RESEND_API_KEY`: Resend email API key (placeholder for development)

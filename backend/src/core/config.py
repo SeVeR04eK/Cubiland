@@ -1,3 +1,4 @@
+import ipaddress
 from typing import Literal
 from urllib.parse import urlsplit
 
@@ -21,16 +22,43 @@ class Settings(BaseSettings):
     database_echo: bool = False
 
     redis_url: SecretStr | None = None
+    trusted_proxy_ips: str = "127.0.0.1,::1"
+    login_rate_limit: str = "5/minute"
+    register_rate_limit: str = "3/hour"
+    refresh_rate_limit: str = "10/minute"
+    default_api_rate_limit: str = "100/minute"
+    login_abuse_limit: int = Field(default=5, ge=2)
+    login_abuse_window_seconds: int = Field(default=900, ge=60)
+    login_abuse_hmac_key: SecretStr | None = None
     celery_broker_url: SecretStr | None = None
     celery_task_default_queue: str = "cubiland"
 
     jwt_secret_key: SecretStr | None = None
     jwt_issuer: str = "cubiland"
     jwt_audience: str = "cubiland-api"
+    access_token_minutes: int = Field(default=15, ge=1)
+    refresh_token_days: int = Field(default=30, ge=1)
+    argon2_time_cost: int = Field(default=3, ge=1)
+    argon2_memory_cost: int = Field(default=65536, ge=1024)
+    argon2_parallelism: int = Field(default=4, ge=1)
+    refresh_cookie_name: str = "cubiland_refresh"
+    csrf_cookie_name: str = "cubiland_csrf"
+    csrf_header_name: str = "X-CSRF-Token"
+    refresh_cookie_path: str = "/api/v1/auth"
 
     resend_api_key: SecretStr | None = None
     email_from: str | None = None
+    email_provider: Literal["console", "resend"] = "console"
+    email_outbox_encryption_key: SecretStr | None = None
     frontend_url: str = "http://localhost:3000"
+    api_base_url: str = "http://localhost:8000"
+
+    compromised_password_check_enabled: bool = True
+    compromised_password_api_url: str = "https://api.pwnedpasswords.com/range/"
+    compromised_password_timeout_seconds: float = Field(
+        default=3.0,
+        gt=0,
+    )
 
     s3_endpoint: str | None = None
     s3_access_key_id: SecretStr | None = None
@@ -101,6 +129,67 @@ class Settings(BaseSettings):
                 raise ValueError("CORS_ORIGINS must contain valid HTTP origins.")
         return value
 
+    @field_validator("compromised_password_api_url")
+    @classmethod
+    def validate_compromised_password_api_url(cls, value: str) -> str:
+        parsed = urlsplit(value)
+        if (
+            parsed.scheme != "https"
+            or not parsed.netloc
+            or parsed.username
+            or parsed.password
+            or parsed.query
+            or parsed.fragment
+        ):
+            raise ValueError(
+                "COMPROMISED_PASSWORD_API_URL must be an HTTPS provider range URL."
+            )
+        if not value.endswith("/"):
+            raise ValueError("COMPROMISED_PASSWORD_API_URL must end with '/'.")
+        return value
+
+    @field_validator("api_base_url")
+    @classmethod
+    def validate_api_base_url(cls, value: str) -> str:
+        try:
+            parsed = urlsplit(value)
+            _ = parsed.port
+        except ValueError:
+            raise ValueError("API_BASE_URL must be a valid HTTP(S) origin.") from None
+        if (
+            parsed.scheme not in {"http", "https"}
+            or not parsed.netloc
+            or not parsed.hostname
+            or parsed.username is not None
+            or parsed.password is not None
+            or parsed.path not in {"", "/"}
+            or parsed.query
+            or parsed.fragment
+            or "?" in value
+            or "#" in value
+        ):
+            raise ValueError("API_BASE_URL must be a valid HTTP(S) origin.")
+        return value.rstrip("/")
+
+    @field_validator("trusted_proxy_ips")
+    @classmethod
+    def validate_trusted_proxy_ips(cls, value: str) -> str:
+        """Require every trusted proxy entry to be an IP address or CIDR network."""
+        entries = [entry.strip() for entry in value.split(",")]
+        if not value.strip() or any(not entry for entry in entries):
+            raise ValueError(
+                "TRUSTED_PROXY_IPS must contain only IP addresses or CIDR networks."
+            )
+        for entry in entries:
+            try:
+                ipaddress.ip_network(entry, strict=False)
+            except ValueError:
+                raise ValueError(
+                    "TRUSTED_PROXY_IPS must contain only valid IP addresses "
+                    "or CIDR networks."
+                ) from None
+        return value
+
     @model_validator(mode="after")
     def validate_test_database_target(self) -> "Settings":
         if self.test_database_url is not None:
@@ -113,7 +202,42 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_production_secrets(self) -> "Settings":
+        if self.email_provider == "console" and self.environment != "development":
+            raise ValueError("EMAIL_PROVIDER=console is available only in development.")
+        if self.email_provider == "resend":
+            if self.resend_api_key is None:
+                raise ValueError(
+                    "RESEND_API_KEY is required for EMAIL_PROVIDER=resend."
+                )
+            api_key = self.resend_api_key.get_secret_value().strip().lower()
+            if not api_key or api_key.startswith(("re_your", "change_this")):
+                raise ValueError(
+                    "RESEND_API_KEY must contain a configured provider credential."
+                )
+            if not self.email_from:
+                raise ValueError("EMAIL_FROM is required for EMAIL_PROVIDER=resend.")
         if self.environment == "production":
+            if (
+                "api_base_url" not in self.model_fields_set
+                or urlsplit(self.api_base_url).scheme != "https"
+            ):
+                raise ValueError(
+                    "API_BASE_URL must be explicitly configured with HTTPS in production."
+                )
+            outbox_key = (
+                self.email_outbox_encryption_key.get_secret_value()
+                if self.email_outbox_encryption_key is not None
+                else ""
+            )
+            if len(outbox_key) < 32 or outbox_key.lower().startswith("change_this"):
+                raise ValueError(
+                    "EMAIL_OUTBOX_ENCRYPTION_KEY must be configured with a secure "
+                    "production value of at least 32 characters."
+                )
+            if "trusted_proxy_ips" not in self.model_fields_set:
+                raise ValueError(
+                    "TRUSTED_PROXY_IPS must be explicitly configured in production."
+                )
             secret = (
                 self.jwt_secret_key.get_secret_value()
                 if self.jwt_secret_key is not None
@@ -122,6 +246,14 @@ class Settings(BaseSettings):
             if len(secret) < 32 or secret.lower().startswith("change_this"):
                 raise ValueError(
                     "JWT_SECRET_KEY must be configured with a secure production value."
+                )
+            if self.redis_url is None:
+                raise ValueError(
+                    "REDIS_URL must be configured in production for rate limiting."
+                )
+            if self.login_abuse_hmac_key is None:
+                raise ValueError(
+                    "LOGIN_ABUSE_HMAC_KEY must be configured in production."
                 )
         return self
 

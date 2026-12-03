@@ -1,0 +1,196 @@
+import secrets
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from typing import Annotated
+from uuid import UUID
+
+import structlog
+from fastapi import Depends, HTTPException, Request, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from src.core.config import settings
+from src.infrastructure.database.session import get_session
+from src.infrastructure.redis import get_redis_client
+from src.modules.identity.application.auth_service import IdentityAuthService
+from src.modules.identity.domain.entities.refresh_session import RefreshSession
+from src.modules.identity.domain.exceptions import (
+    InvalidAccessTokenError,
+    InvalidUserIdError,
+)
+from src.modules.identity.domain.value_objects.role import Role
+from src.modules.identity.domain.value_objects.user_id import UserId
+from src.modules.identity.infrastructure.account_login_throttle import (
+    RedisAccountLoginThrottle,
+)
+from src.modules.identity.infrastructure.compromised_password import (
+    PwnedPasswordsChecker,
+)
+from src.modules.identity.infrastructure.config import (
+    build_access_token_service,
+    load_identity_config,
+)
+from src.modules.identity.infrastructure.email_provider import build_email_provider
+from src.modules.identity.infrastructure.password_hasher import (
+    Argon2IdPasswordHasher,
+)
+from src.modules.identity.infrastructure.refresh_token import SecureRefreshTokenService
+from src.modules.identity.infrastructure.repositories import (
+    SqlAlchemyRefreshSessionRepository,
+    SqlAlchemyUserRepository,
+)
+from src.modules.identity.infrastructure.runtime import SystemClock
+from src.modules.identity.infrastructure.unit_of_work import (
+    SqlAlchemyIdentityUnitOfWork,
+)
+from src.modules.user_profiles.infrastructure.repositories import (
+    SqlAlchemyUserProfileRepository,
+)
+
+bearer_scheme = HTTPBearer(auto_error=False)
+security_logger = structlog.get_logger("security")
+
+
+@dataclass(frozen=True, slots=True)
+class AuthenticatedUser:
+    id: UserId
+    roles: tuple[Role, ...]
+
+
+async def get_auth_service(
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> IdentityAuthService:
+    redis_client = get_redis_client()
+    return IdentityAuthService(
+        unit_of_work=SqlAlchemyIdentityUnitOfWork(
+            session,
+            SqlAlchemyUserProfileRepository(session),
+        ),
+        password_hasher=Argon2IdPasswordHasher(),
+        token_service=build_access_token_service(),
+        refresh_token_service=SecureRefreshTokenService(),
+        config=load_identity_config(),
+        clock=SystemClock(),
+        compromised_password_checker=(
+            PwnedPasswordsChecker()
+            if settings.compromised_password_check_enabled
+            else None
+        ),
+        account_login_throttle=(
+            RedisAccountLoginThrottle(redis_client)
+            if redis_client is not None
+            else None
+        ),
+        email_provider=build_email_provider(),
+        api_base_url=settings.api_base_url,
+    )
+
+
+async def validate_cookie_request(request: Request) -> None:
+    origin = request.headers.get("origin")
+    allowed = set(settings.cors_origin_list)
+    if origin not in allowed:
+        security_logger.warning("security_event_authorization_failure", reason="origin")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
+
+    csrf_header = request.headers.get(settings.csrf_header_name.lower())
+    csrf_cookie = request.cookies.get(settings.csrf_cookie_name)
+    if (
+        not csrf_header
+        or not csrf_cookie
+        or not secrets.compare_digest(csrf_header, csrf_cookie)
+    ):
+        security_logger.warning("security_event_authorization_failure", reason="csrf")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
+
+
+async def get_current_user(
+    credentials: Annotated[
+        HTTPAuthorizationCredentials | None,
+        Depends(bearer_scheme),
+    ],
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> AuthenticatedUser:
+    if credentials is None:
+        security_logger.warning(
+            "security_event_authorization_failure",
+            reason="missing_access_token",
+        )
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
+
+    token_service = build_access_token_service()
+    try:
+        payload = token_service.decode_access_token(credentials.credentials)
+        user_id = UserId.parse(str(payload["sub"]))
+        session_id = str(payload["sid"])
+    except InvalidAccessTokenError, InvalidUserIdError, KeyError, ValueError:
+        security_logger.warning(
+            "security_event_authorization_failure",
+            reason="invalid_access_token",
+        )
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED) from None
+
+    user_repository = SqlAlchemyUserRepository(session)
+    session_repository = SqlAlchemyRefreshSessionRepository(session)
+    user = await user_repository.get_by_id(user_id)
+    if user is None or not user.is_active:
+        security_logger.warning(
+            "security_event_authorization_failure",
+            reason="inactive_or_missing_user",
+        )
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
+    if not user.is_verified:
+        security_logger.warning(
+            "security_event_authorization_failure",
+            reason="unverified_user",
+        )
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
+
+    try:
+        session_uuid = UUID(session_id)
+    except ValueError, TypeError:
+        security_logger.warning(
+            "security_event_authorization_failure",
+            reason="invalid_session_id",
+        )
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED) from None
+
+    session_record = await session_repository.get_by_id(session_uuid)
+    if not session_is_valid(session_record, user_id, datetime.now(UTC)):
+        security_logger.warning(
+            "security_event_authorization_failure",
+            reason="invalid_or_revoked_session",
+        )
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
+
+    roles = await user_repository.get_roles(user_id)
+    return AuthenticatedUser(id=user_id, roles=roles)
+
+
+def require_role(*allowed_roles: Role):
+    async def dependency(
+        user: Annotated[AuthenticatedUser, Depends(get_current_user)],
+    ) -> AuthenticatedUser:
+        if not any(role in allowed_roles for role in user.roles):
+            security_logger.warning(
+                "security_event_authorization_failure",
+                reason="role",
+            )
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
+        return user
+
+    return dependency
+
+
+def session_is_valid(
+    session_record: RefreshSession | None,
+    user_id: UserId,
+    now: datetime,
+) -> bool:
+    if session_record is None:
+        return False
+    return (
+        session_record.user_id == user_id
+        and session_record.revoked_at is None
+        and session_record.expires_at > now
+    )

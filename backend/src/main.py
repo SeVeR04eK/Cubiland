@@ -1,26 +1,60 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import APIRouter, FastAPI
+import redis.asyncio as redis_async
+from fastapi import APIRouter, Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from slowapi.errors import RateLimitExceeded
 
 from src.core.config import settings
 from src.core.exceptions import register_exception_handlers
 from src.core.logging import configure_logging
+from src.core.rate_limiting import (
+    enforce_default_rate_limit,
+    limiter,
+    rate_limit_exceeded_handler,
+)
 from src.infrastructure.database.engine import engine
+from src.infrastructure.redis import close_redis_client, initialize_redis_client
+from src.modules.identity.presentation.router import router as identity_router
 
 configure_logging()
 
 api_router = APIRouter(prefix="/api/v1")
 
 
+async def validate_production_redis() -> None:
+    if settings.environment != "production":
+        return
+    if settings.redis_url is None:
+        raise RuntimeError(
+            "REDIS_URL must be configured in production for rate limiting."
+        )
+    redis = redis_async.from_url(
+        settings.redis_url.get_secret_value(),
+        socket_connect_timeout=2,
+        socket_timeout=2,
+    )
+    try:
+        await redis.ping()
+    except Exception as error:
+        raise RuntimeError(
+            "Redis must be reachable in production for rate limiting."
+        ) from error
+    finally:
+        await redis.aclose()
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-    """Release database connections when the application shuts down."""
+    """Release database connections and Redis client when the application shuts down."""
     try:
+        await validate_production_redis()
+        await initialize_redis_client()
         yield
     finally:
         await engine.dispose()
+        await close_redis_client()
 
 
 api_app = FastAPI(
@@ -28,22 +62,31 @@ api_app = FastAPI(
     description="REST API for the Cubiland platform.",
     version="0.1.0",
     lifespan=lifespan,
+    dependencies=[Depends(enforce_default_rate_limit)],
 )
 
+api_router.include_router(identity_router)
 api_app.include_router(api_router)
+api_app.state.limiter = limiter
+api_app.add_exception_handler(
+    RateLimitExceeded,
+    rate_limit_exceeded_handler,
+)
 register_exception_handlers(api_app)
+app = CORSMiddleware(
+    app=api_app,
+    allow_origins=settings.cors_origin_list,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=[
+        "Authorization",
+        "Content-Type",
+        settings.csrf_header_name,
+    ],
+)
 
 
 @api_app.get("/health", tags=["health"])
 async def health_check() -> dict[str, str]:
     """Return the application process health."""
     return {"status": "ok"}
-
-
-app = CORSMiddleware(
-    app=api_app,
-    allow_origins=settings.cors_origin_list,
-    allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type"],
-)

@@ -93,6 +93,7 @@ The user's current role and account status must be enforced by backend authoriza
 - When an Access Token expires, the frontend requests a new token using the Refresh Token flow.
 - Access Tokens are held in application memory and are not persisted in `localStorage` or `sessionStorage`.
 - On application startup, the frontend may use the Refresh flow to establish a new in-memory Access Token.
+- Each Access Token's `sid` identifies the individual persisted refresh-token session record that issued it. Refresh rotation revokes that record and creates a replacement with a new session ID, so Access Tokens issued for the previous session become invalid immediately, before their normal 15-minute expiry. Clients must replace the in-memory Access Token with the one returned by the refresh response.
 
 ## 4. Refresh Tokens and Session Persistence
 
@@ -483,6 +484,51 @@ The exact account deletion and data-retention policy remains a separate product/
 | CSRF | Origin validation + CSRF token |
 | CORS | Explicit origin allowlist |
 | Rate limiting | SlowAPI + Redis |
+
+## Stage 3 Implementation Notes
+
+The implemented MVP authentication surface is registration, login, refresh,
+logout, and logout-all. Password reset, email verification, password change,
+and account-management operations are not implemented.
+
+SlowAPI is attached to FastAPI and uses Redis in production. Development uses
+isolated in-memory counters. Production configuration requires `REDIS_URL`;
+Redis failures at startup or during application operation are not silently
+treated as disabled rate limiting.
+
+The configured limits are:
+
+- `POST /auth/register`: 3 requests per hour per client IP.
+- `POST /auth/login`: 5 requests per minute.
+- `POST /auth/refresh`: 10 requests per minute.
+- Other API endpoints: 100 requests per minute.
+
+Login additionally records failed credentials in a Redis account throttle. The
+account identifier is normalized and HMAC-SHA256 keyed; raw email addresses are
+not used as Redis keys or logs. The counter expires after
+`LOGIN_ABUSE_WINDOW_SECONDS`. Successful login clears the counter. Redis
+unavailability fails login closed with HTTP 503 rather than silently disabling
+the control.
+
+Client-IP extraction only accepts forwarding data when the direct peer belongs
+to `TRUSTED_PROXY_IPS`. Forwarded chains are parsed as IP addresses and walked
+from the trusted side. Malformed chains are ignored and the direct peer address
+is used.
+
+Security events use the existing `structlog` pipeline. Authentication,
+authorization, session rotation/revocation, reuse detection, logout, and
+rate-limit violations emit structured event names without passwords, tokens,
+cookies, CSRF values, or secrets.
+
+Compromised-password screening uses the Pwned Passwords k-anonymity range API.
+The backend SHA-1 hashes the password locally and sends only the first five
+hexadecimal characters of the hash. The raw password and full hash are never
+sent to or logged by the provider integration.
+
+If the provider is unavailable, times out, returns an error status, or returns
+malformed data, registration fails closed with HTTP 503. Password registration
+is not silently accepted when the configured security check cannot complete.
+The common-password list remains an additional local policy check.
 
 ## 16. Remaining Decisions
 

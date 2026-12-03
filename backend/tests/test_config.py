@@ -16,7 +16,15 @@ def test_environment_variables_override_defaults() -> None:
     environment = {
         "DATABASE_URL": ("postgresql+asyncpg://user:password@localhost:5432/cubiland"),
         "ENVIRONMENT": "production",
+        "EMAIL_PROVIDER": "resend",
+        "RESEND_API_KEY": "test-resend-key",
+        "EMAIL_FROM": "noreply@cubiland.example",
+        "EMAIL_OUTBOX_ENCRYPTION_KEY": "test-outbox-encryption-key-" * 2,
+        "API_BASE_URL": "https://api.cubiland.example",
         "JWT_SECRET_KEY": "s" * 32,
+        "REDIS_URL": "redis://redis:6379/0",
+        "TRUSTED_PROXY_IPS": "127.0.0.1",
+        "LOGIN_ABUSE_HMAC_KEY": "test-login-abuse-hmac-key",
         "CORS_ORIGINS": "https://cubiland.example",
     }
     with patch.dict(os.environ, environment, clear=True):
@@ -59,6 +67,59 @@ def test_database_url_is_required() -> None:
             _settings_from_env_file(None)
 
 
+def test_console_email_provider_is_development_only() -> None:
+    settings = Settings.model_validate(
+        {
+            "database_url": "postgresql+asyncpg://localhost:5432/cubiland",
+            "environment": "development",
+            "email_provider": "console",
+        }
+    )
+    assert settings.email_provider == "console"
+
+    with pytest.raises(ValidationError, match="available only in development"):
+        Settings.model_validate(
+            {
+                "database_url": "postgresql+asyncpg://localhost:5432/cubiland",
+                "environment": "production",
+                "email_provider": "console",
+                "email_outbox_encryption_key": "test-outbox-encryption-key-" * 2,
+                "jwt_secret_key": "s" * 32,
+                "redis_url": "redis://localhost:6379/0",
+                "trusted_proxy_ips": "127.0.0.1",
+                "login_abuse_hmac_key": "production-secret",
+            }
+        )
+
+
+def test_resend_provider_requires_explicit_credentials() -> None:
+    environment = {
+        "DATABASE_URL": "postgresql+asyncpg://localhost:5432/cubiland",
+        "ENVIRONMENT": "production",
+        "EMAIL_PROVIDER": "resend",
+        "EMAIL_FROM": "noreply@cubiland.example",
+        "EMAIL_OUTBOX_ENCRYPTION_KEY": "test-outbox-encryption-key-" * 2,
+        "API_BASE_URL": "https://api.cubiland.example",
+        "JWT_SECRET_KEY": "s" * 32,
+        "REDIS_URL": "redis://localhost:6379/0",
+        "TRUSTED_PROXY_IPS": "127.0.0.1",
+        "LOGIN_ABUSE_HMAC_KEY": "production-secret",
+    }
+    with patch.dict(os.environ, environment, clear=True):
+        with pytest.raises(ValidationError, match="RESEND_API_KEY"):
+            _settings_from_env_file(None)
+
+
+def test_invalid_email_provider_is_rejected() -> None:
+    with pytest.raises(ValidationError):
+        Settings.model_validate(
+            {
+                "database_url": "postgresql+asyncpg://localhost:5432/cubiland",
+                "email_provider": "smtp",
+            }
+        )
+
+
 def test_database_url_requires_async_postgresql() -> None:
     with patch.dict(
         os.environ,
@@ -79,6 +140,87 @@ def test_production_requires_a_configured_jwt_secret() -> None:
             _settings_from_env_file(None)
 
 
+def test_production_requires_explicit_trusted_proxy_ips() -> None:
+    environment = {
+        "DATABASE_URL": "postgresql+asyncpg://localhost:5432/cubiland",
+        "ENVIRONMENT": "production",
+        "JWT_SECRET_KEY": "s" * 32,
+        "REDIS_URL": "redis://redis:6379/0",
+        "EMAIL_PROVIDER": "resend",
+        "RESEND_API_KEY": "test-resend-key",
+        "EMAIL_FROM": "noreply@cubiland.example",
+        "EMAIL_OUTBOX_ENCRYPTION_KEY": "test-outbox-encryption-key-" * 2,
+        "API_BASE_URL": "https://api.cubiland.example",
+    }
+    with patch.dict(os.environ, environment, clear=True):
+        with pytest.raises(
+            ValidationError,
+            match="TRUSTED_PROXY_IPS must be explicitly configured",
+        ):
+            _settings_from_env_file(None)
+
+
+def test_api_base_url_accepts_and_normalizes_development_http_origin() -> None:
+    config = Settings(
+        _env_file=None,
+        database_url="postgresql+asyncpg://localhost:5432/cubiland",
+        api_base_url="http://api.cubiland.test/",
+    )
+
+    assert config.api_base_url == "http://api.cubiland.test"
+
+
+@pytest.mark.parametrize(
+    ("api_base_url", "expected"),
+    [
+        ("https://api.cubiland.example", "https://api.cubiland.example"),
+        ("https://api.cubiland.example/", "https://api.cubiland.example"),
+    ],
+)
+def test_api_base_url_accepts_production_https_origin(
+    api_base_url: str,
+    expected: str,
+) -> None:
+    config = Settings(
+        _env_file=None,
+        database_url="postgresql+asyncpg://localhost:5432/cubiland",
+        environment="production",
+        email_provider="resend",
+        resend_api_key="test-resend-key",
+        email_from="noreply@cubiland.example",
+        email_outbox_encryption_key="test-outbox-encryption-key-" * 2,
+        api_base_url=api_base_url,
+        jwt_secret_key="s" * 32,
+        redis_url="redis://localhost:6379/0",
+        trusted_proxy_ips="127.0.0.1",
+        login_abuse_hmac_key="test-login-abuse-hmac-key",
+    )
+
+    assert config.api_base_url == expected
+
+
+@pytest.mark.parametrize(
+    "api_base_url",
+    [
+        "ftp://api.cubiland.example",
+        "https://api.cubiland.example/v1",
+        "https://api.cubiland.example?query=1",
+        "https://api.cubiland.example?",
+        "https://api.cubiland.example#fragment",
+        "https://api.cubiland.example#",
+        "https://user:password@api.cubiland.example",
+        "https://api.cubiland.example:99999",
+    ],
+)
+def test_api_base_url_rejects_non_origin_values(api_base_url: str) -> None:
+    with pytest.raises(ValidationError, match="API_BASE_URL"):
+        Settings(
+            _env_file=None,
+            database_url="postgresql+asyncpg://localhost:5432/cubiland",
+            api_base_url=api_base_url,
+        )
+
+
 def test_empty_cors_origins_disable_cors() -> None:
     environment = {
         "DATABASE_URL": ("postgresql+asyncpg://user:password@localhost:5432/cubiland"),
@@ -88,6 +230,59 @@ def test_empty_cors_origins_disable_cors() -> None:
         settings = _settings_from_env_file(None)
 
     assert settings.cors_origin_list == []
+
+
+@pytest.mark.parametrize(
+    "trusted_proxy_ips",
+    [
+        "not-an-ip",
+        "127.0.0.1,",
+        "127.0.0.1,example.com",
+    ],
+)
+def test_trusted_proxy_ips_reject_invalid_values(trusted_proxy_ips: str) -> None:
+    environment = {
+        "DATABASE_URL": "postgresql+asyncpg://localhost:5432/cubiland",
+        "TRUSTED_PROXY_IPS": trusted_proxy_ips,
+    }
+    with patch.dict(os.environ, environment, clear=True):
+        with pytest.raises(ValidationError, match="TRUSTED_PROXY_IPS"):
+            _settings_from_env_file(None)
+
+
+def test_trusted_proxy_ips_accept_explicit_networks() -> None:
+    environment = {
+        "DATABASE_URL": "postgresql+asyncpg://localhost:5432/cubiland",
+        "TRUSTED_PROXY_IPS": "127.0.0.1,10.0.0.0/8",
+    }
+    with patch.dict(os.environ, environment, clear=True):
+        settings = _settings_from_env_file(None)
+
+    assert settings.trusted_proxy_ips == "127.0.0.1,10.0.0.0/8"
+
+
+@pytest.mark.parametrize(
+    "provider_url",
+    [
+        "http://api.pwnedpasswords.com/range/",
+        "https://user@example.com/range/",
+        "https://example.com/range/?query=1",
+        "https://example.com/range",
+    ],
+)
+def test_compromised_password_provider_url_is_restricted(
+    provider_url: str,
+) -> None:
+    environment = {
+        "DATABASE_URL": "postgresql+asyncpg://localhost:5432/cubiland",
+        "COMPROMISED_PASSWORD_API_URL": provider_url,
+    }
+    with patch.dict(os.environ, environment, clear=True):
+        with pytest.raises(
+            ValidationError,
+            match="COMPROMISED_PASSWORD_API_URL",
+        ):
+            _settings_from_env_file(None)
 
 
 @pytest.mark.parametrize(

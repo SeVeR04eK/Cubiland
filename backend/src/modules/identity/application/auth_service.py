@@ -1,0 +1,421 @@
+import asyncio
+import hashlib
+import secrets
+from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
+from uuid import UUID, uuid4
+
+import structlog
+
+from src.modules.identity.application.contracts import (
+    AccessTokenService,
+    AccountLoginThrottle,
+    CompromisedPasswordChecker,
+    EmailProvider,
+    IdentityClock,
+    IdentityConfig,
+    PasswordHasher,
+    RefreshTokenService,
+)
+from src.modules.identity.application.email_delivery import EmailOutboxDispatcher
+from src.modules.identity.application.email_outbox import EmailDeliveryMessage
+from src.modules.identity.application.password_policy import validate_password
+from src.modules.identity.application.unit_of_work import IdentityUnitOfWork
+from src.modules.identity.domain.entities.email_verification_token import (
+    EmailVerificationToken,
+)
+from src.modules.identity.domain.entities.refresh_session import RefreshSession
+from src.modules.identity.domain.entities.user import User
+from src.modules.identity.domain.exceptions import (
+    AccountThrottleUnavailableError,
+    CompromisedPasswordCheckUnavailableError,
+    EmailAlreadyExistsError,
+    InactiveUserError,
+    InvalidCredentialsError,
+    InvalidEmailVerificationTokenError,
+    InvalidPasswordError,
+    InvalidRefreshSessionError,
+    LoginRateLimitExceededError,
+    UnverifiedUserError,
+)
+from src.modules.identity.domain.value_objects.email import Email
+from src.modules.identity.domain.value_objects.role import Role
+from src.modules.identity.domain.value_objects.user_id import UserId
+from src.modules.user_profiles.domain import (
+    Username,
+    UsernameAlreadyExistsError,
+    UserProfile,
+)
+
+security_logger = structlog.get_logger("security")
+_PASSWORD_WORKERS = ThreadPoolExecutor(
+    max_workers=2,
+    thread_name_prefix="identity-password",
+)
+
+
+class AuthenticationResult:
+    __slots__ = ("access_token", "access_token_expires_in", "refresh_token")
+
+    def __init__(
+        self,
+        access_token: str,
+        refresh_token: str,
+        access_token_expires_in: int,
+    ) -> None:
+        self.access_token = access_token
+        self.refresh_token = refresh_token
+        self.access_token_expires_in = access_token_expires_in
+
+
+class IdentityAuthService:
+    def __init__(
+        self,
+        unit_of_work: IdentityUnitOfWork,
+        password_hasher: PasswordHasher,
+        token_service: AccessTokenService,
+        refresh_token_service: RefreshTokenService,
+        config: IdentityConfig,
+        clock: IdentityClock,
+        compromised_password_checker: CompromisedPasswordChecker | None = None,
+        account_login_throttle: AccountLoginThrottle | None = None,
+        email_provider: EmailProvider | None = None,
+        api_base_url: str = "http://localhost:8000",
+    ) -> None:
+        self._unit_of_work = unit_of_work
+        self._password_hasher = password_hasher
+        self._token_service = token_service
+        self._refresh_token_service = refresh_token_service
+        self._config = config
+        self._clock = clock.now
+        self._compromised_password_checker = compromised_password_checker
+        self._account_login_throttle = account_login_throttle
+        self._email_provider = email_provider
+        self._api_base_url = api_base_url.rstrip("/")
+        self._email_dispatcher = (
+            EmailOutboxDispatcher(unit_of_work, email_provider, clock)
+            if email_provider is not None
+            else None
+        )
+
+    async def register(
+        self,
+        email: str,
+        password: str,
+        username: str,
+        display_name: str | None,
+    ) -> tuple[User, UserProfile]:
+        if self._email_provider is None:
+            raise RuntimeError("Email provider is required for user registration.")
+        if self._email_dispatcher is None:
+            raise RuntimeError("Email dispatcher is required for user registration.")
+        account_email = Email(email)
+        username_value = Username(username)
+        validate_password(password)
+        if self._compromised_password_checker is not None:
+            try:
+                compromised = await self._compromised_password_checker.is_compromised(
+                    password
+                )
+            except CompromisedPasswordCheckUnavailableError as error:
+                raise CompromisedPasswordCheckUnavailableError(
+                    "Password security check is temporarily unavailable."
+                ) from error
+            if compromised:
+                raise InvalidPasswordError(
+                    "Password has appeared in a known password breach."
+                )
+
+        password_hash = await asyncio.get_running_loop().run_in_executor(
+            _PASSWORD_WORKERS,
+            self._password_hasher.hash,
+            password,
+        )
+        delivery: EmailDeliveryMessage | None = None
+        async with self._unit_of_work.transaction() as work:
+            if await work.users.get_by_email(account_email) is not None:
+                raise EmailAlreadyExistsError()
+            if await work.profiles.get_by_username(username_value) is not None:
+                raise UsernameAlreadyExistsError()
+
+            user = User.create(
+                account_email,
+                password_hash,
+            )
+            await work.users.add(user)
+            await work.flush()
+            profile = UserProfile.create(
+                user.id,
+                username_value,
+                display_name or str(username_value),
+            )
+            await work.profiles.add(profile)
+            await work.users.assign_role(user.id, Role.USER)
+
+            raw_token = secrets.token_urlsafe(32)
+            verification_token = EmailVerificationToken(
+                hashlib.sha256(raw_token.encode("utf-8")).hexdigest(),
+                user.id,
+                self._clock() + timedelta(hours=24),
+            )
+            await work.email_verification_tokens.add(verification_token)
+            verification_endpoint = f"{self._api_base_url}/api/v1/auth/verify-email"
+            delivery = EmailDeliveryMessage(
+                id=uuid4(),
+                user_id=user.id.value,
+                recipient=account_email.value,
+                subject="Verify your Cubiland email address",
+                body=(
+                    "Complete email verification by sending this token to the "
+                    "verification endpoint.\n\n"
+                    f"POST {verification_endpoint}\n"
+                    f'JSON body: {{"token": "{raw_token}"}}\n'
+                    "This token expires in 24 hours and can be used once."
+                ),
+            )
+            await work.email_outbox.add(delivery)
+
+        assert delivery is not None
+        await self._email_dispatcher.deliver(delivery.id)
+        return user, profile
+
+    async def resend_verification(self, email: str) -> UUID | None:
+        if self._email_dispatcher is None:
+            raise RuntimeError("Email dispatcher is required for verification email.")
+        account_email = Email(email)
+        delivery: EmailDeliveryMessage | None = None
+        async with self._unit_of_work.transaction() as work:
+            user = await work.users.get_by_email(account_email)
+            if user is None or user.is_verified or not user.is_active:
+                return None
+
+            raw_token = secrets.token_urlsafe(32)
+            verification_token = EmailVerificationToken(
+                hashlib.sha256(raw_token.encode("utf-8")).hexdigest(),
+                user.id,
+                self._clock() + timedelta(hours=24),
+            )
+            await work.email_verification_tokens.add(verification_token)
+            delivery = EmailDeliveryMessage(
+                id=uuid4(),
+                user_id=user.id.value,
+                recipient=account_email.value,
+                subject="Verify your Cubiland email address",
+                body=(
+                    "Complete email verification by sending this token to the "
+                    "verification endpoint.\n\n"
+                    f"POST {self._api_base_url}/api/v1/auth/verify-email\n"
+                    f'JSON body: {{"token": "{raw_token}"}}\n'
+                    "This token expires in 24 hours and can be used once."
+                ),
+            )
+            await work.email_outbox.add(delivery)
+
+        assert delivery is not None
+        return delivery.id
+
+    async def deliver_verification_email(self, message_id: UUID) -> None:
+        if self._email_dispatcher is None:
+            raise RuntimeError("Email dispatcher is required for verification email.")
+        await self._email_dispatcher.deliver(message_id)
+
+    async def verify_email(self, raw_token: str) -> None:
+        if not raw_token:
+            raise InvalidEmailVerificationTokenError()
+        token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+        async with self._unit_of_work.transaction() as work:
+            token = await work.email_verification_tokens.get_by_token_hash_for_update(
+                token_hash
+            )
+            if token is None:
+                raise InvalidEmailVerificationTokenError()
+            token.consume(at=self._clock())
+            user = await work.users.get_by_id(token.user_id)
+            if user is None:
+                raise InvalidEmailVerificationTokenError()
+            user.verify_email(at=self._clock())
+            await work.users.update(user)
+            await work.email_verification_tokens.update(token)
+
+    async def login(
+        self, email: str, password: str, client_ip: str
+    ) -> AuthenticationResult:
+        account_email = Email(email)
+        if self._account_login_throttle is not None:
+            try:
+                if await self._account_login_throttle.is_limited(email, client_ip):
+                    raise LoginRateLimitExceededError()
+            except AccountThrottleUnavailableError:
+                raise AccountThrottleUnavailableError(
+                    "Login throttling is temporarily unavailable."
+                ) from None
+
+        created_session_id: UUID | None = None
+        try:
+            async with self._unit_of_work.transaction() as work:
+                user = await work.users.get_by_email(account_email)
+                if user is None:
+                    if self._account_login_throttle is not None:
+                        await self._account_login_throttle.record_failure(
+                            email, client_ip
+                        )
+                    raise InvalidCredentialsError()
+                password_is_valid = await asyncio.get_running_loop().run_in_executor(
+                    _PASSWORD_WORKERS,
+                    self._password_hasher.verify,
+                    password,
+                    user.password_hash,
+                )
+                if not password_is_valid:
+                    if self._account_login_throttle is not None:
+                        await self._account_login_throttle.record_failure(
+                            email, client_ip
+                        )
+                    raise InvalidCredentialsError()
+                if not user.is_active:
+                    raise InactiveUserError()
+                if not user.is_verified:
+                    raise UnverifiedUserError()
+
+                if self._password_hasher.needs_rehash(user.password_hash):
+                    replacement_hash = await asyncio.get_running_loop().run_in_executor(
+                        _PASSWORD_WORKERS,
+                        self._password_hasher.hash,
+                        password,
+                    )
+                    changed = user.change_password_hash(replacement_hash)
+                    if changed:
+                        await work.users.update(user)
+
+                roles = await work.users.get_roles(user.id)
+                if not roles:
+                    raise InvalidCredentialsError()
+
+                refresh_token = self._refresh_token_service.generate()
+                session_id = uuid4()
+                created_session_id = session_id
+                session_record = RefreshSession.create(
+                    user.id,
+                    self._refresh_token_service.hash(refresh_token),
+                    uuid4(),
+                    self._clock() + self._config.refresh_token_lifetime,
+                    session_id=session_id,
+                )
+                await work.sessions.add(session_record)
+
+                access_token = self._token_service.create_access_token(
+                    user.id,
+                    str(session_id),
+                )
+
+            if self._account_login_throttle is not None:
+                try:
+                    await self._account_login_throttle.clear(email, client_ip)
+                except AccountThrottleUnavailableError:
+                    # Compensating revocation: if cleanup fails, revoke the newly created session
+                    # to prevent an orphan authenticated session.
+                    if created_session_id is not None:
+                        async with self._unit_of_work.transaction() as work:
+                            await work.sessions.revoke(
+                                created_session_id,
+                            )
+                    raise
+
+        except AccountThrottleUnavailableError:
+            raise
+
+        return AuthenticationResult(
+            access_token,
+            refresh_token,
+            int(self._config.access_token_lifetime.total_seconds()),
+        )
+
+    async def refresh(self, refresh_token: str) -> AuthenticationResult:
+        token_hash = self._refresh_token_service.hash(refresh_token)
+        failure = False
+        result: AuthenticationResult | None = None
+        reuse_detected = False
+        expired = False
+        inactive_or_unverified = False
+        family_revoked = False
+
+        async with self._unit_of_work.transaction() as work:
+            presented = await work.sessions.get_by_token_hash_for_update(token_hash)
+            now = self._clock()
+            if presented is None:
+                failure = True
+            elif presented.revoked_at is not None:
+                await work.sessions.revoke_family(presented.token_family_id)
+                reuse_detected = True
+                family_revoked = True
+                failure = True
+            elif presented.expires_at <= now:
+                await work.sessions.revoke(presented.id)
+                expired = True
+                failure = True
+            else:
+                user = await work.users.get_by_id(presented.user_id)
+                if user is None or not user.is_active or not user.is_verified:
+                    await work.sessions.revoke_family(presented.token_family_id)
+                    inactive_or_unverified = True
+                    family_revoked = True
+                    failure = True
+                else:
+                    replacement_refresh_token = self._refresh_token_service.generate()
+                    replacement_id = uuid4()
+                    replacement = RefreshSession.create(
+                        user.id,
+                        self._refresh_token_service.hash(replacement_refresh_token),
+                        presented.token_family_id,
+                        now + self._config.refresh_token_lifetime,
+                        session_id=replacement_id,
+                    )
+                    await work.sessions.add(replacement)
+
+                    revoked = await work.sessions.revoke(
+                        presented.id,
+                        replaced_by_session_id=replacement_id,
+                    )
+                    if not revoked:
+                        await work.sessions.revoke_family(presented.token_family_id)
+                        family_revoked = True
+                        failure = True
+                    else:
+                        access_token = self._token_service.create_access_token(
+                            user.id,
+                            str(replacement_id),
+                        )
+                        result = AuthenticationResult(
+                            access_token,
+                            replacement_refresh_token,
+                            int(self._config.access_token_lifetime.total_seconds()),
+                        )
+
+        if reuse_detected:
+            security_logger.warning("security_event_refresh_token_reuse_detected")
+        elif expired:
+            security_logger.info("security_event_refresh_session_expired")
+        elif inactive_or_unverified:
+            security_logger.warning("security_event_refresh_family_revoked")
+        elif family_revoked:
+            security_logger.warning("security_event_refresh_family_revoked")
+        if failure or result is None:
+            raise InvalidRefreshSessionError()
+        return result
+
+    async def logout(self, refresh_token: str) -> bool:
+        token_hash = self._refresh_token_service.hash(refresh_token)
+        revoked = False
+        async with self._unit_of_work.transaction() as work:
+            presented = await work.sessions.get_by_token_hash_for_update(token_hash)
+            if presented is not None:
+                revoked = await work.sessions.revoke(presented.id)
+                if not revoked and presented.replaced_by_session_id is not None:
+                    revoked = await work.sessions.revoke_active_descendant(presented.id)
+        if revoked:
+            security_logger.info("security_event_refresh_session_revoked")
+        return revoked
+
+    async def logout_all(self, user_id: UserId) -> int:
+        async with self._unit_of_work.transaction() as work:
+            return await work.sessions.revoke_user_sessions(user_id)

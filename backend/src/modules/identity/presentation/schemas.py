@@ -1,0 +1,41 @@
+from datetime import datetime
+from uuid import UUID
+
+from pydantic import BaseModel, Field
+
+
+class RegisterRequest(BaseModel):
+    email: str
+    password: str = Field(min_length=8, max_length=128)
+    username: str = Field(min_length=3, max_length=30)
+    display_name: str | None = Field(default=None, max_length=128)
+
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str = Field(max_length=128)
+
+
+class VerifyEmailRequest(BaseModel):
+    token: str = Field(min_length=1, max_length=256)
+
+
+class ResendVerificationRequest(BaseModel):
+    email: str
+
+
+class AccountProfileResponse(BaseModel):
+    id: UUID
+    email: str
+    is_active: bool
+    is_verified: bool
+    username: str
+    display_name: str
+    created_at: datetime
+    updated_at: datetime
+
+
+class LoginResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    expires_in: int

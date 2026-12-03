@@ -6,5 +6,23 @@ until those modules are implemented.
 """
 
 from src.infrastructure.database.base import Base
+from src.modules.identity.infrastructure.models import (
+    EmailOutboxModel,
+    EmailVerificationTokenModel,
+    RefreshSessionModel,
+    RoleModel,
+    UserModel,
+    UserRoleModel,
+)
+from src.modules.user_profiles.infrastructure.models import UserProfileModel
 
-__all__ = ["Base"]
+__all__ = [
+    "Base",
+    "EmailOutboxModel",
+    "EmailVerificationTokenModel",
+    "RefreshSessionModel",
+    "RoleModel",
+    "UserModel",
+    "UserProfileModel",
+    "UserRoleModel",
+]

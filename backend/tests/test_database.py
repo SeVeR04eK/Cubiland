@@ -1,12 +1,18 @@
+import asyncio
+import hashlib
+import re
 import sys
 from collections.abc import AsyncIterator
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
+from uuid import uuid4
 
 import pytest
 from dotenv import load_dotenv
 from fastapi import FastAPI
+from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy import Integer, PrimaryKeyConstraint, select, text
 from sqlalchemy.engine import URL
 from sqlalchemy.ext.asyncio import (
@@ -27,6 +33,43 @@ from src.infrastructure.database import session as session_module
 from src.infrastructure.database.base import Base
 from src.infrastructure.database.engine import SessionFactory, engine
 from src.main import lifespan
+from src.modules.identity.application.auth_service import (
+    AuthenticationResult,
+    IdentityAuthService,
+)
+from src.modules.identity.application.email_delivery import EmailOutboxDispatcher
+from src.modules.identity.application.exceptions import EmailDeliveryError
+from src.modules.identity.domain.exceptions import (
+    AccountThrottleUnavailableError,
+    InvalidCredentialsError,
+    InvalidEmailVerificationTokenError,
+    InvalidRefreshSessionError,
+    UnverifiedUserError,
+)
+from src.modules.identity.domain.value_objects.password_hash import PasswordHash
+from src.modules.identity.domain.value_objects.role import Role
+from src.modules.identity.infrastructure.config import (
+    IdentityRuntimeConfig,
+    build_access_token_service,
+)
+from src.modules.identity.infrastructure.models import (
+    RefreshSessionModel,
+    RoleModel,
+    UserModel,
+    UserRoleModel,
+)
+from src.modules.identity.infrastructure.password_hasher import (
+    Argon2IdPasswordHasher,
+)
+from src.modules.identity.infrastructure.refresh_token import SecureRefreshTokenService
+from src.modules.identity.infrastructure.token_service import JwtAccessTokenService
+from src.modules.identity.infrastructure.unit_of_work import (
+    SqlAlchemyIdentityUnitOfWork,
+)
+from src.modules.user_profiles.infrastructure.models import UserProfileModel
+from src.modules.user_profiles.infrastructure.repositories import (
+    SqlAlchemyUserProfileRepository,
+)
 
 
 class DatabaseTestRecord(Base):
@@ -34,6 +77,14 @@ class DatabaseTestRecord(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     value: Mapped[int] = mapped_column(Integer, nullable=False)
+
+
+class CapturingEmailProvider:
+    def __init__(self) -> None:
+        self.emails: list[tuple[str, str, str]] = []
+
+    async def send(self, recipient: str, subject: str, body: str) -> None:
+        self.emails.append((recipient, subject, body))
 
 
 class RecordingAsyncSession(AsyncSession):
@@ -264,6 +315,8 @@ async def test_application_lifespan_disposes_database_engine(
 ) -> None:
     dispose = AsyncMock()
     monkeypatch.setattr("src.main.engine", SimpleNamespace(dispose=dispose))
+    # Disable Redis initialization for this test
+    monkeypatch.setattr("src.core.config.settings.redis_url", None)
 
     async with lifespan(FastAPI()):
         pass
@@ -280,6 +333,458 @@ async def test_database_connection_and_session_creation(
         scalar: int = result.scalar_one()
 
     assert scalar == 1
+
+
+@pytest.mark.anyio
+async def test_login_rehashes_outdated_argon2_hash_in_database(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    from argon2 import PasswordHasher as Argon2PasswordHasher
+    from argon2.low_level import Type
+
+    password = "a sufficiently long passphrase"
+    outdated = Argon2PasswordHasher(
+        time_cost=1,
+        memory_cost=1024,
+        parallelism=1,
+        hash_len=32,
+        salt_len=16,
+        type=Type.ID,
+    )
+    old_hash = outdated.hash(password)
+    now = datetime.now(UTC)
+    user_id = uuid4()
+
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            role = RoleModel(name=Role.USER.value)
+            session.add(
+                UserModel(
+                    id=user_id,
+                    email="rehash-success@example.test",
+                    password_hash=old_hash,
+                    is_active=True,
+                    is_verified=True,
+                    created_at=now,
+                    updated_at=now,
+                )
+            )
+            session.add(role)
+            await session.flush()
+            session.add(UserRoleModel(user_id=user_id, role_id=role.id))
+
+    async with isolated_session_factory() as session:
+        current_hasher = Argon2IdPasswordHasher()
+        service = IdentityAuthService(
+            SqlAlchemyIdentityUnitOfWork(
+                session,
+                SqlAlchemyUserProfileRepository(session),
+            ),
+            current_hasher,
+            JwtAccessTokenService(
+                secret="test-secret-that-is-not-used-outside-this-test",
+                issuer="cubiland-test",
+                audience="cubiland-test",
+                lifetime=timedelta(minutes=15),
+            ),
+            SecureRefreshTokenService(),
+            IdentityRuntimeConfig(
+                access_token_lifetime=timedelta(minutes=15),
+                refresh_token_lifetime=timedelta(days=30),
+            ),
+            SimpleNamespace(now=lambda: datetime.now(UTC)),
+        )
+
+        result = await service.login(
+            "rehash-success@example.test", password, client_ip="127.0.0.1"
+        )
+        await session.commit()
+
+    async with isolated_session_factory() as independent_session:
+        stored = await independent_session.get(UserModel, user_id)
+        assert stored is not None
+        assert stored.password_hash != old_hash
+        assert current_hasher.verify(password, PasswordHash(stored.password_hash))
+        assert current_hasher.needs_rehash(PasswordHash(stored.password_hash)) is False
+        assert result.access_token
+        assert result.refresh_token
+
+        sessions = (
+            await independent_session.scalars(
+                select(RefreshSessionModel).where(
+                    RefreshSessionModel.user_id == user_id
+                )
+            )
+        ).all()
+        assert len(sessions) == 1
+
+
+@pytest.mark.anyio
+async def test_failed_login_with_outdated_hash_does_not_rehash_or_create_session(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    from argon2 import PasswordHasher as Argon2PasswordHasher
+    from argon2.low_level import Type
+
+    password = "a sufficiently long passphrase"
+    outdated = Argon2PasswordHasher(
+        time_cost=1,
+        memory_cost=1024,
+        parallelism=1,
+        hash_len=32,
+        salt_len=16,
+        type=Type.ID,
+    )
+    old_hash = outdated.hash(password)
+    now = datetime.now(UTC)
+    user_id = uuid4()
+
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            role = RoleModel(name=Role.USER.value)
+            session.add(
+                UserModel(
+                    id=user_id,
+                    email="rehash-failure@example.test",
+                    password_hash=old_hash,
+                    is_active=True,
+                    is_verified=True,
+                    created_at=now,
+                    updated_at=now,
+                )
+            )
+            session.add(role)
+            await session.flush()
+            session.add(UserRoleModel(user_id=user_id, role_id=role.id))
+
+    async with isolated_session_factory() as session:
+        hasher = Argon2IdPasswordHasher()
+        service = IdentityAuthService(
+            SqlAlchemyIdentityUnitOfWork(
+                session,
+                SqlAlchemyUserProfileRepository(session),
+            ),
+            hasher,
+            JwtAccessTokenService(
+                secret="test-secret-that-is-not-used-outside-this-test",
+                issuer="cubiland-test",
+                audience="cubiland-test",
+                lifetime=timedelta(minutes=15),
+            ),
+            SecureRefreshTokenService(),
+            IdentityRuntimeConfig(
+                access_token_lifetime=timedelta(minutes=15),
+                refresh_token_lifetime=timedelta(days=30),
+            ),
+            SimpleNamespace(now=lambda: datetime.now(UTC)),
+        )
+
+        with pytest.raises(InvalidCredentialsError):
+            await service.login(
+                "rehash-failure@example.test", "wrong password", client_ip="127.0.0.1"
+            )
+
+    async with isolated_session_factory() as independent_session:
+        stored = await independent_session.get(UserModel, user_id)
+        assert stored is not None
+        assert stored.password_hash == old_hash
+
+        sessions = (
+            await independent_session.scalars(
+                select(RefreshSessionModel).where(
+                    RefreshSessionModel.user_id == user_id
+                )
+            )
+        ).all()
+        assert sessions == []
+
+
+@pytest.mark.anyio
+async def test_concurrent_refresh_requests_serialize_and_revoke_token_family(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    now = datetime.now(UTC)
+    user_id = uuid4()
+    session_id = uuid4()
+    token_family_id = uuid4()
+    refresh_tokens = SecureRefreshTokenService()
+    original_refresh_token = refresh_tokens.generate()
+
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            role = RoleModel(name=Role.USER.value)
+            session.add(
+                UserModel(
+                    id=user_id,
+                    email="refresh-concurrency@example.test",
+                    password_hash="not-used-by-refresh",
+                    is_active=True,
+                    is_verified=True,
+                    created_at=now,
+                    updated_at=now,
+                )
+            )
+            session.add(role)
+            await session.flush()
+            session.add(
+                UserRoleModel(
+                    user_id=user_id,
+                    role_id=role.id,
+                )
+            )
+            session.add(
+                RefreshSessionModel(
+                    id=session_id,
+                    user_id=user_id,
+                    token_hash=refresh_tokens.hash(original_refresh_token),
+                    token_family_id=token_family_id,
+                    created_at=now,
+                    expires_at=now + timedelta(days=1),
+                )
+            )
+
+    access_tokens = JwtAccessTokenService(
+        secret="test-secret-that-is-not-used-outside-this-test",
+        issuer="cubiland-test",
+        audience="cubiland-test",
+        lifetime=timedelta(minutes=15),
+    )
+    identity_config = IdentityRuntimeConfig(
+        access_token_lifetime=timedelta(minutes=15),
+        refresh_token_lifetime=timedelta(days=1),
+    )
+
+    async def refresh() -> AuthenticationResult:
+        async with isolated_session_factory() as session:
+            service = IdentityAuthService(
+                SqlAlchemyIdentityUnitOfWork(
+                    session,
+                    SqlAlchemyUserProfileRepository(session),
+                ),
+                Mock(),
+                access_tokens,
+                refresh_tokens,
+                identity_config,
+                SimpleNamespace(now=lambda: datetime.now(UTC)),
+            )
+            return await service.refresh(original_refresh_token)
+
+    lock_acquired = asyncio.Event()
+    release_lock = asyncio.Event()
+
+    async def hold_session_row_lock() -> None:
+        async with isolated_session_factory() as session:
+            async with session.begin():
+                await session.execute(
+                    select(RefreshSessionModel.id)
+                    .where(RefreshSessionModel.id == session_id)
+                    .with_for_update()
+                )
+                lock_acquired.set()
+                await release_lock.wait()
+
+    async def wait_for_refresh_lock_waiters() -> None:
+        deadline = asyncio.get_running_loop().time() + 10
+        last_waiting_requests = 0
+        while asyncio.get_running_loop().time() < deadline:
+            async with isolated_session_factory() as monitor:
+                waiting_requests = await monitor.scalar(
+                    text(
+                        """
+                        SELECT count(*)
+                        FROM pg_stat_activity AS activity
+                        WHERE activity.datname = current_database()
+                          AND activity.wait_event_type = 'Lock'
+                          AND cardinality(pg_blocking_pids(activity.pid)) > 0
+                          AND activity.query ILIKE '%identity_refresh_sessions%'
+                        """
+                    )
+                )
+            last_waiting_requests = waiting_requests or 0
+            if waiting_requests == 2:
+                return
+            await asyncio.sleep(0.01)
+        raise AssertionError(
+            "Expected two refresh requests to block on the PostgreSQL row lock; "
+            f"observed {last_waiting_requests}."
+        )
+
+    lock_holder = asyncio.create_task(hold_session_row_lock())
+    readiness = asyncio.create_task(lock_acquired.wait())
+    refresh_requests: list[asyncio.Task[AuthenticationResult]] = []
+    try:
+        done, _ = await asyncio.wait(
+            {readiness, lock_holder},
+            timeout=10,
+            return_when=asyncio.FIRST_COMPLETED,
+        )
+        if readiness not in done:
+            if lock_holder in done:
+                await lock_holder
+            raise TimeoutError("The refresh lock holder did not signal readiness.")
+        refresh_requests = [
+            asyncio.create_task(refresh()),
+            asyncio.create_task(refresh()),
+        ]
+        await wait_for_refresh_lock_waiters()
+    except BaseException:
+        for request in refresh_requests:
+            request.cancel()
+        if refresh_requests:
+            await asyncio.gather(*refresh_requests, return_exceptions=True)
+        raise
+    finally:
+        readiness.cancel()
+        await asyncio.gather(readiness, return_exceptions=True)
+        release_lock.set()
+        await lock_holder
+
+    results = await asyncio.gather(*refresh_requests, return_exceptions=True)
+    assert sum(not isinstance(result, BaseException) for result in results) == 1
+    assert (
+        sum(isinstance(result, InvalidRefreshSessionError) for result in results) == 1
+    )
+
+    async with isolated_session_factory() as session:
+        family_sessions = (
+            await session.scalars(
+                select(RefreshSessionModel).where(
+                    RefreshSessionModel.token_family_id == token_family_id
+                )
+            )
+        ).all()
+
+    assert len(family_sessions) == 2
+    assert all(record.revoked_at is not None for record in family_sessions)
+    original_session = next(
+        record for record in family_sessions if record.id == session_id
+    )
+    replacement_session = next(
+        record for record in family_sessions if record.id != session_id
+    )
+    assert original_session.replaced_by_session_id == replacement_session.id
+
+
+@pytest.mark.anyio
+async def test_family_sweep_racing_rotation_revokes_the_successor(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    now = datetime.now(UTC)
+    user_id = uuid4()
+    session_id = uuid4()
+    successor_id = uuid4()
+    token_family_id = uuid4()
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            session.add(
+                UserModel(
+                    id=user_id,
+                    email="family-sweep-race@example.test",
+                    password_hash="not-used",
+                    is_active=True,
+                    is_verified=True,
+                    created_at=now,
+                    updated_at=now,
+                )
+            )
+            await session.flush()
+            session.add(
+                RefreshSessionModel(
+                    id=session_id,
+                    user_id=user_id,
+                    token_hash="original-session-hash",
+                    token_family_id=token_family_id,
+                    created_at=now,
+                    expires_at=now + timedelta(days=1),
+                )
+            )
+
+    rotation_locked = asyncio.Event()
+    release_rotation = asyncio.Event()
+    sweep_task: asyncio.Task[None] | None = None
+
+    async def rotate() -> None:
+        async with isolated_session_factory() as session:
+            async with session.begin():
+                work = SqlAlchemyIdentityUnitOfWork(
+                    session,
+                    SqlAlchemyUserProfileRepository(session),
+                )
+                presented = await work.sessions.get_by_token_hash_for_update(
+                    "original-session-hash"
+                )
+                assert presented is not None
+                session.add(
+                    RefreshSessionModel(
+                        id=successor_id,
+                        user_id=user_id,
+                        token_hash="successor-session-hash",
+                        token_family_id=token_family_id,
+                        created_at=now,
+                        expires_at=now + timedelta(days=1),
+                    )
+                )
+                await session.flush()
+                assert await work.sessions.revoke(
+                    session_id,
+                    replaced_by_session_id=successor_id,
+                )
+                rotation_locked.set()
+                await release_rotation.wait()
+
+    async def sweep() -> None:
+        async with isolated_session_factory() as session:
+            async with session.begin():
+                work = SqlAlchemyIdentityUnitOfWork(
+                    session,
+                    SqlAlchemyUserProfileRepository(session),
+                )
+                await work.sessions.revoke_family(token_family_id)
+
+    async def wait_for_sweep_lock_waiter() -> None:
+        deadline = asyncio.get_running_loop().time() + 10
+        while asyncio.get_running_loop().time() < deadline:
+            async with isolated_session_factory() as monitor:
+                waiting = await monitor.scalar(
+                    text(
+                        """
+                        SELECT count(*)
+                        FROM pg_stat_activity AS activity
+                        WHERE activity.datname = current_database()
+                          AND activity.wait_event_type = 'Lock'
+                          AND cardinality(pg_blocking_pids(activity.pid)) > 0
+                          AND activity.query ILIKE '%identity_refresh_sessions%'
+                        """
+                    )
+                )
+            if waiting:
+                return
+            await asyncio.sleep(0.01)
+        raise AssertionError(
+            "The family sweep did not wait for the in-flight rotation."
+        )
+
+    rotation_task = asyncio.create_task(rotate())
+    try:
+        await asyncio.wait_for(rotation_locked.wait(), timeout=10)
+        sweep_task = asyncio.create_task(sweep())
+        await wait_for_sweep_lock_waiter()
+    finally:
+        release_rotation.set()
+        await rotation_task
+        if sweep_task is not None:
+            await sweep_task
+
+    async with isolated_session_factory() as session:
+        family_sessions = (
+            await session.scalars(
+                select(RefreshSessionModel).where(
+                    RefreshSessionModel.token_family_id == token_family_id
+                )
+            )
+        ).all()
+    assert len(family_sessions) == 2
+    assert all(record.revoked_at is not None for record in family_sessions)
 
 
 @pytest.mark.anyio
@@ -373,3 +878,459 @@ def test_alembic_configuration_has_a_migration_directory() -> None:
 
     assert script.dir.endswith("alembic")
     assert Path(script.versions).is_dir()
+
+
+class FailingCleanupThrottle:
+    """Test throttle that raises AccountThrottleUnavailableError on clear()."""
+
+    async def is_limited(self, _email: str, _client_ip: str) -> bool:
+        return False
+
+    async def record_failure(self, _email: str, _client_ip: str) -> None:
+        pass
+
+    async def clear(self, _email: str, _client_ip: str) -> None:
+        raise AccountThrottleUnavailableError(
+            "Login throttling is temporarily unavailable."
+        )
+
+
+@pytest.mark.anyio
+async def test_login_cleanup_failure_revokes_new_database_session(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    """Test that Redis cleanup failure after successful login compensatingly revokes the new session."""
+    password = "a sufficiently long passphrase"
+    hasher = Argon2IdPasswordHasher()
+    password_hash = hasher.hash(password).value
+    now = datetime.now(UTC)
+    user_id = uuid4()
+    email = "cleanup-failure@example.test"
+    client_ip = "198.51.100.5"
+
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            role = RoleModel(name=Role.USER.value)
+            session.add(
+                UserModel(
+                    id=user_id,
+                    email=email,
+                    password_hash=password_hash,
+                    is_active=True,
+                    is_verified=True,
+                    created_at=now,
+                    updated_at=now,
+                )
+            )
+            session.add(role)
+            await session.flush()
+            session.add(UserRoleModel(user_id=user_id, role_id=role.id))
+
+    async with isolated_session_factory() as session:
+        service = IdentityAuthService(
+            SqlAlchemyIdentityUnitOfWork(
+                session,
+                SqlAlchemyUserProfileRepository(session),
+            ),
+            hasher,
+            JwtAccessTokenService(
+                secret="test-secret-that-is-not-used-outside-this-test",
+                issuer="cubiland-test",
+                audience="cubiland-test",
+                lifetime=timedelta(minutes=15),
+            ),
+            SecureRefreshTokenService(),
+            IdentityRuntimeConfig(
+                access_token_lifetime=timedelta(minutes=15),
+                refresh_token_lifetime=timedelta(days=30),
+            ),
+            SimpleNamespace(now=lambda: datetime.now(UTC)),
+            account_login_throttle=FailingCleanupThrottle(),
+        )
+
+        with pytest.raises(AccountThrottleUnavailableError):
+            await service.login(email, password, client_ip=client_ip)
+
+    async with isolated_session_factory() as independent_session:
+        sessions = (
+            await independent_session.scalars(
+                select(RefreshSessionModel).where(
+                    RefreshSessionModel.user_id == user_id
+                )
+            )
+        ).all()
+
+        assert len(sessions) == 1
+        refresh_session = sessions[0]
+        assert refresh_session.revoked_at is not None
+        assert refresh_session.revoked_at >= now
+
+        session_is_valid = (
+            await independent_session.scalar(
+                select(RefreshSessionModel).where(
+                    RefreshSessionModel.id == refresh_session.id,
+                    RefreshSessionModel.revoked_at.is_(None),
+                    RefreshSessionModel.expires_at > datetime.now(UTC),
+                )
+            )
+        ) is not None
+
+        assert session_is_valid is False
+
+
+@pytest.mark.anyio
+async def test_registration_verification_login_and_protected_access(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    from src.modules.identity.infrastructure.models import (
+        EmailOutboxModel,
+        EmailVerificationTokenModel,
+    )
+    from src.modules.identity.presentation.dependencies import get_current_user
+
+    email_provider = CapturingEmailProvider()
+    hasher = Argon2IdPasswordHasher()
+    token_service = build_access_token_service()
+    config = IdentityRuntimeConfig(
+        access_token_lifetime=timedelta(minutes=15),
+        refresh_token_lifetime=timedelta(days=30),
+    )
+    user_id = None
+
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            session.add(RoleModel(name=Role.USER.value))
+
+    async with isolated_session_factory() as session:
+        service = IdentityAuthService(
+            SqlAlchemyIdentityUnitOfWork(
+                session,
+                SqlAlchemyUserProfileRepository(session),
+            ),
+            hasher,
+            token_service,
+            SecureRefreshTokenService(),
+            config,
+            SimpleNamespace(now=lambda: datetime.now(UTC)),
+            email_provider=email_provider,
+            api_base_url="http://testserver",
+        )
+        user, _profile = await service.register(
+            "verification-flow@example.test",
+            "a sufficiently long passphrase",
+            "verification_player",
+            None,
+        )
+        user_id = user.id.value
+        assert not user.is_verified
+        with pytest.raises(UnverifiedUserError):
+            await service.login(
+                "verification-flow@example.test",
+                "a sufficiently long passphrase",
+                client_ip="127.0.0.1",
+            )
+        with pytest.raises(InvalidEmailVerificationTokenError):
+            await service.verify_email("not-a-valid-token")
+
+        assert len(email_provider.emails) == 1
+        assert (
+            "POST http://testserver/api/v1/auth/verify-email"
+            in (email_provider.emails[0][2])
+        )
+        raw_token = re.search(
+            r'"token": "([^"]+)"',
+            email_provider.emails[0][2],
+        )
+        assert raw_token is not None
+        outbox_message = await session.scalar(
+            select(EmailOutboxModel).where(
+                EmailOutboxModel.user_id == user_id,
+            )
+        )
+        assert outbox_message is not None
+        assert outbox_message.user_id == user.id.value
+        assert outbox_message.sent_at is not None
+        assert raw_token.group(1) not in outbox_message.encrypted_payload
+        profile_record = await session.scalar(
+            select(UserProfileModel).where(UserProfileModel.user_id == user_id)
+        )
+        role_record = await session.scalar(
+            select(UserRoleModel).where(UserRoleModel.user_id == user_id)
+        )
+        verification_token_record = await session.scalar(
+            select(EmailVerificationTokenModel).where(
+                EmailVerificationTokenModel.user_id == user_id,
+            )
+        )
+        assert profile_record is not None
+        assert role_record is not None
+        assert verification_token_record is not None
+        await session.commit()
+        await service.verify_email(raw_token.group(1))
+
+        with pytest.raises(InvalidEmailVerificationTokenError):
+            await service.verify_email(raw_token.group(1))
+
+        verified = await service.login(
+            "verification-flow@example.test",
+            "a sufficiently long passphrase",
+            client_ip="127.0.0.1",
+        )
+        assert verified.access_token
+        assert verified.refresh_token
+
+        authenticated = await get_current_user(
+            HTTPAuthorizationCredentials(
+                scheme="Bearer",
+                credentials=verified.access_token,
+            ),
+            session,
+        )
+        assert authenticated.id.value == user_id
+
+        expired_raw_token = "expired-verification-token"
+        session.add(
+            EmailVerificationTokenModel(
+                token_hash=hashlib.sha256(
+                    expired_raw_token.encode("utf-8")
+                ).hexdigest(),
+                user_id=user_id,
+                expires_at=datetime.now(UTC) - timedelta(seconds=1),
+            )
+        )
+        await session.commit()
+        with pytest.raises(InvalidEmailVerificationTokenError):
+            await service.verify_email(expired_raw_token)
+
+
+@pytest.mark.anyio
+async def test_registration_rolls_back_after_user_flush_failure(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    from src.modules.identity.infrastructure.models import (
+        EmailOutboxModel,
+        EmailVerificationTokenModel,
+    )
+
+    email = "rollback-after-flush@example.test"
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            session.add(RoleModel(name=Role.USER.value))
+
+    async with isolated_session_factory() as session:
+        unit_of_work = SqlAlchemyIdentityUnitOfWork(
+            session,
+            SqlAlchemyUserProfileRepository(session),
+        )
+        real_outbox_add = unit_of_work.email_outbox.add
+        inserted_user_id = None
+
+        async def fail_outbox_add(_message) -> None:
+            nonlocal inserted_user_id
+            persisted_user = await session.scalar(
+                select(UserModel).where(UserModel.email == email)
+            )
+            assert persisted_user is not None
+            inserted_user_id = persisted_user.id
+            await real_outbox_add(_message)
+            await session.flush()
+            raise RuntimeError("Simulated failure before transaction commit.")
+
+        unit_of_work.email_outbox.add = fail_outbox_add
+        service = IdentityAuthService(
+            unit_of_work,
+            Argon2IdPasswordHasher(),
+            build_access_token_service(),
+            SecureRefreshTokenService(),
+            IdentityRuntimeConfig(
+                access_token_lifetime=timedelta(minutes=15),
+                refresh_token_lifetime=timedelta(days=30),
+            ),
+            SimpleNamespace(now=lambda: datetime.now(UTC)),
+            email_provider=CapturingEmailProvider(),
+            api_base_url="http://testserver",
+        )
+
+        with pytest.raises(RuntimeError, match="Simulated failure"):
+            await service.register(
+                email,
+                "a sufficiently long passphrase",
+                "rollback_player",
+                None,
+            )
+
+        assert inserted_user_id is not None
+        async with isolated_session_factory() as verification_session:
+            assert (
+                await verification_session.scalar(
+                    select(UserModel).where(UserModel.email == email)
+                )
+                is None
+            )
+            assert (
+                await verification_session.scalar(
+                    select(UserProfileModel).where(
+                        UserProfileModel.user_id == inserted_user_id,
+                    )
+                )
+                is None
+            )
+            assert (
+                await verification_session.scalar(
+                    select(UserRoleModel).where(
+                        UserRoleModel.user_id == inserted_user_id,
+                    )
+                )
+                is None
+            )
+            assert (
+                await verification_session.scalar(
+                    select(EmailVerificationTokenModel).where(
+                        EmailVerificationTokenModel.user_id == inserted_user_id,
+                    )
+                )
+                is None
+            )
+            assert (
+                await verification_session.scalar(
+                    select(EmailOutboxModel).where(
+                        EmailOutboxModel.user_id == inserted_user_id,
+                    )
+                )
+                is None
+            )
+
+
+@pytest.mark.anyio
+async def test_failed_email_delivery_is_recoverable_and_verification_is_single_use(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    from src.modules.identity.infrastructure.models import (
+        EmailOutboxModel,
+        EmailVerificationTokenModel,
+    )
+
+    class FlakyProvider:
+        def __init__(self) -> None:
+            self.fail = True
+            self.attempts: list[tuple[str, str, str]] = []
+            self.delivered: list[tuple[str, str, str]] = []
+
+        async def send(self, recipient: str, subject: str, body: str) -> None:
+            self.attempts.append((recipient, subject, body))
+            if self.fail:
+                raise EmailDeliveryError("private provider response")
+            self.delivered.append((recipient, subject, body))
+
+    class MutableClock:
+        def __init__(self) -> None:
+            self.value = datetime.now(UTC)
+
+        def now(self) -> datetime:
+            return self.value
+
+    provider = FlakyProvider()
+    clock = MutableClock()
+    hasher = Argon2IdPasswordHasher()
+    token_service = build_access_token_service()
+    config = IdentityRuntimeConfig(
+        access_token_lifetime=timedelta(minutes=15),
+        refresh_token_lifetime=timedelta(days=30),
+    )
+
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            session.add(RoleModel(name=Role.USER.value))
+
+    async with isolated_session_factory() as session:
+        service = IdentityAuthService(
+            SqlAlchemyIdentityUnitOfWork(
+                session,
+                SqlAlchemyUserProfileRepository(session),
+            ),
+            hasher,
+            token_service,
+            SecureRefreshTokenService(),
+            config,
+            clock,
+            email_provider=provider,
+        )
+        with pytest.raises(EmailDeliveryError):
+            await service.register(
+                "retry-flow@example.test",
+                "a sufficiently long passphrase",
+                "retry_flow_player",
+                None,
+            )
+
+        assert len(provider.attempts) == 1
+        token_match = re.search(r'"token": "([^"]+)"', provider.attempts[0][2])
+        assert token_match is not None
+        raw_token = token_match.group(1)
+        outbox = await session.scalar(
+            select(EmailOutboxModel).where(
+                EmailOutboxModel.user_id
+                == await session.scalar(
+                    select(UserModel.id).where(
+                        UserModel.email == "retry-flow@example.test",
+                    )
+                )
+            )
+        )
+        assert outbox is not None
+        assert outbox.sent_at is None
+        assert raw_token not in outbox.encrypted_payload
+        persisted_token = await session.scalar(
+            select(EmailVerificationTokenModel).where(
+                EmailVerificationTokenModel.user_id == outbox.user_id,
+            )
+        )
+        assert persisted_token is not None
+        assert (
+            persisted_token.token_hash
+            == hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+        )
+
+        outbox.last_attempt_at = datetime.now(UTC) - timedelta(minutes=2)
+        await session.commit()
+        clock.value = datetime.now(UTC)
+        provider.fail = False
+        dispatcher = EmailOutboxDispatcher(
+            SqlAlchemyIdentityUnitOfWork(
+                session,
+                SqlAlchemyUserProfileRepository(session),
+            ),
+            provider,
+            clock,
+        )
+        assert await dispatcher.deliver_pending() == 1
+        assert provider.delivered[0] == provider.attempts[0]
+
+    async def verify_with_separate_session():
+        async with isolated_session_factory() as session:
+            service = IdentityAuthService(
+                SqlAlchemyIdentityUnitOfWork(
+                    session,
+                    SqlAlchemyUserProfileRepository(session),
+                ),
+                hasher,
+                token_service,
+                SecureRefreshTokenService(),
+                config,
+                clock,
+                email_provider=provider,
+            )
+            await service.verify_email(raw_token)
+
+    results = await asyncio.gather(
+        verify_with_separate_session(),
+        verify_with_separate_session(),
+        return_exceptions=True,
+    )
+    assert sum(result is None for result in results) == 1
+    assert (
+        sum(
+            isinstance(result, InvalidEmailVerificationTokenError) for result in results
+        )
+        == 1
+    )

@@ -1,0 +1,67 @@
+import hashlib
+import hmac
+
+import redis.asyncio as redis_async
+
+from src.core.config import settings
+from src.modules.identity.domain.exceptions import AccountThrottleUnavailableError
+from src.modules.identity.domain.value_objects.email import Email
+
+
+class RedisAccountLoginThrottle:
+    def __init__(self, redis: redis_async.Redis) -> None:
+        if settings.login_abuse_hmac_key is None:
+            raise AccountThrottleUnavailableError(
+                "Login abuse HMAC key is not configured."
+            )
+        self._redis = redis
+
+    def _key(self, email: str, client_ip: str) -> str:
+        normalized_email = Email(email).value
+        hmac_key = settings.login_abuse_hmac_key
+        if hmac_key is None:
+            raise AccountThrottleUnavailableError(
+                "Login abuse HMAC key is not configured."
+            )
+        combined = f"{normalized_email}:{client_ip}"
+        digest = hmac.new(
+            hmac_key.get_secret_value().encode("utf-8"),
+            combined.encode("utf-8"),
+            hashlib.sha256,
+        ).hexdigest()
+        return f"login-abuse:{digest}"
+
+    async def is_limited(self, email: str, client_ip: str) -> bool:
+        try:
+            count = await self._redis.get(self._key(email, client_ip))
+            return count is not None and int(count) >= settings.login_abuse_limit
+        except (redis_async.RedisError, ValueError) as error:
+            raise AccountThrottleUnavailableError(
+                "Account-aware login throttle is unavailable."
+            ) from error
+
+    async def record_failure(self, email: str, client_ip: str) -> None:
+        key = self._key(email, client_ip)
+        try:
+            # Atomic INCR and EXPIRE using Lua script
+            # Ensure TTL is set only on the first increment
+            script = self._redis.register_script("""
+            local count = redis.call('INCR', KEYS[1])
+            if tonumber(count) == 1 then
+                redis.call('EXPIRE', KEYS[1], ARGV[1])
+            end
+            return count
+            """)
+            await script(keys=[key], args=[str(settings.login_abuse_window_seconds)])
+        except redis_async.RedisError as error:
+            raise AccountThrottleUnavailableError(
+                "Account-aware login throttle is unavailable."
+            ) from error
+
+    async def clear(self, email: str, client_ip: str) -> None:
+        try:
+            await self._redis.delete(self._key(email, client_ip))
+        except redis_async.RedisError as error:
+            raise AccountThrottleUnavailableError(
+                "Account-aware login throttle is unavailable."
+            ) from error

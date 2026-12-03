@@ -1,0 +1,296 @@
+import secrets
+from typing import Annotated
+from uuid import UUID
+
+import structlog
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    HTTPException,
+    Request,
+    Response,
+    status,
+)
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from src.core.config import settings
+from src.core.rate_limiting import client_ip as resolve_client_ip
+from src.core.rate_limiting import limiter
+from src.infrastructure.database.session import get_session
+from src.modules.identity.application.auth_service import (
+    IdentityAuthService,
+)
+from src.modules.identity.application.exceptions import EmailDeliveryError
+from src.modules.identity.domain.exceptions import (
+    AccountThrottleUnavailableError,
+    CompromisedPasswordCheckUnavailableError,
+    EmailAlreadyExistsError,
+    InactiveUserError,
+    InvalidCredentialsError,
+    InvalidEmailError,
+    InvalidEmailVerificationTokenError,
+    InvalidPasswordError,
+    InvalidRefreshSessionError,
+    LoginRateLimitExceededError,
+    UnverifiedUserError,
+)
+from src.modules.identity.presentation.dependencies import (
+    AuthenticatedUser,
+    get_auth_service,
+    get_current_user,
+    validate_cookie_request,
+)
+from src.modules.identity.presentation.schemas import (
+    AccountProfileResponse,
+    LoginRequest,
+    LoginResponse,
+    RegisterRequest,
+    ResendVerificationRequest,
+    VerifyEmailRequest,
+)
+from src.modules.user_profiles.domain.exceptions import (
+    InvalidUsernameError,
+    InvalidUserProfileError,
+    UsernameAlreadyExistsError,
+)
+
+router = APIRouter(prefix="/auth", tags=["auth"])
+security_logger = structlog.get_logger("security")
+
+
+def _set_auth_cookies(response: Response, refresh_token: str) -> str:
+    csrf_token = secrets.token_urlsafe(32)
+    response.set_cookie(
+        settings.refresh_cookie_name,
+        refresh_token,
+        httponly=True,
+        secure=settings.environment == "production",
+        samesite="lax",
+        max_age=settings.refresh_token_days * 24 * 60 * 60,
+        expires=settings.refresh_token_days * 24 * 60 * 60,
+        path=settings.refresh_cookie_path,
+    )
+    response.set_cookie(
+        settings.csrf_cookie_name,
+        csrf_token,
+        httponly=False,
+        secure=settings.environment == "production",
+        samesite="lax",
+        max_age=settings.refresh_token_days * 24 * 60 * 60,
+        expires=settings.refresh_token_days * 24 * 60 * 60,
+        path="/",
+    )
+    return csrf_token
+
+
+def _clear_auth_cookies(response: Response) -> None:
+    response.delete_cookie(
+        settings.refresh_cookie_name,
+        path=settings.refresh_cookie_path,
+        secure=settings.environment == "production",
+        samesite="lax",
+    )
+    response.delete_cookie(
+        settings.csrf_cookie_name,
+        path="/",
+        secure=settings.environment == "production",
+        samesite="lax",
+    )
+
+
+@router.post("/register", status_code=status.HTTP_201_CREATED)
+@limiter.limit(settings.register_rate_limit)
+async def register(
+    request: Request,
+    body: RegisterRequest,
+    auth: Annotated[IdentityAuthService, Depends(get_auth_service)],
+) -> AccountProfileResponse:
+    try:
+        user, profile = await auth.register(
+            str(body.email),
+            body.password,
+            body.username,
+            body.display_name,
+        )
+    except EmailAlreadyExistsError, UsernameAlreadyExistsError:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT) from None
+    except InvalidUsernameError, InvalidUserProfileError, InvalidEmailError:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY) from None
+    except InvalidPasswordError as error:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(error),
+        ) from None
+    except CompromisedPasswordCheckUnavailableError:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        ) from None
+    except EmailDeliveryError:
+        security_logger.error("email_delivery_unavailable")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        ) from None
+
+    return AccountProfileResponse(
+        id=user.id.value,
+        email=user.email.value,
+        is_active=user.is_active,
+        is_verified=user.is_verified,
+        username=profile.username.value,
+        display_name=profile.display_name,
+        created_at=user.created_at,
+        updated_at=user.updated_at,
+    )
+
+
+@router.post("/verify-email", status_code=status.HTTP_204_NO_CONTENT)
+async def verify_email(
+    body: VerifyEmailRequest,
+    auth: Annotated[IdentityAuthService, Depends(get_auth_service)],
+) -> Response:
+    try:
+        await auth.verify_email(body.token)
+    except InvalidEmailVerificationTokenError:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST) from None
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/resend-verification", status_code=status.HTTP_204_NO_CONTENT)
+@limiter.limit(settings.register_rate_limit)
+async def resend_verification(
+    request: Request,
+    body: ResendVerificationRequest,
+    auth: Annotated[IdentityAuthService, Depends(get_auth_service)],
+    background_tasks: BackgroundTasks,
+) -> Response:
+    try:
+        message_id = await auth.resend_verification(body.email)
+    except InvalidEmailError:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY) from None
+    if message_id is not None:
+        background_tasks.add_task(_deliver_resend_verification, auth, message_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+async def _deliver_resend_verification(
+    auth: IdentityAuthService,
+    message_id: UUID,
+) -> None:
+    try:
+        await auth.deliver_verification_email(message_id)
+    except EmailDeliveryError:
+        security_logger.error("email_delivery_unavailable")
+
+
+@router.post("/login", status_code=status.HTTP_200_OK)
+@limiter.limit(settings.login_rate_limit)
+async def login(
+    request: Request,
+    body: LoginRequest,
+    response: Response,
+    auth: Annotated[IdentityAuthService, Depends(get_auth_service)],
+) -> LoginResponse:
+    try:
+        ip = resolve_client_ip(request)
+        result = await auth.login(str(body.email), body.password, ip)
+    except InvalidCredentialsError:
+        security_logger.warning("security_event_failed_login")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED) from None
+    except InactiveUserError:
+        security_logger.warning("security_event_failed_login", reason="inactive")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN) from None
+    except UnverifiedUserError:
+        security_logger.warning("security_event_failed_login", reason="unverified")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN) from None
+    except LoginRateLimitExceededError:
+        security_logger.warning("security_event_login_account_throttled")
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS) from None
+    except AccountThrottleUnavailableError:
+        security_logger.error("security_event_login_throttle_unavailable")
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE) from None
+    except InvalidEmailError:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY) from None
+
+    _set_auth_cookies(response, result.refresh_token)
+    security_logger.info("security_event_login_success")
+    return LoginResponse(
+        access_token=result.access_token,
+        expires_in=result.access_token_expires_in,
+    )
+
+
+@router.post(
+    "/refresh",
+    status_code=status.HTTP_200_OK,
+    response_model=LoginResponse,
+)
+@limiter.limit(settings.refresh_rate_limit)
+async def refresh(
+    request: Request,
+    response: Response,
+    auth: Annotated[IdentityAuthService, Depends(get_auth_service)],
+    _csrf: Annotated[None, Depends(validate_cookie_request)],
+) -> Response | LoginResponse:
+    refresh_token = request.cookies.get(settings.refresh_cookie_name)
+    if refresh_token is None:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
+
+    try:
+        result = await auth.refresh(refresh_token)
+    except InvalidRefreshSessionError:
+        _clear_auth_cookies(response)
+        security_logger.warning("security_event_refresh_rejected")
+        response.status_code = status.HTTP_401_UNAUTHORIZED
+        return response
+
+    _set_auth_cookies(response, result.refresh_token)
+    security_logger.info("security_event_refresh_session_created")
+    return LoginResponse(
+        access_token=result.access_token,
+        expires_in=result.access_token_expires_in,
+    )
+
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+async def logout(
+    request: Request,
+    response: Response,
+    auth: Annotated[IdentityAuthService, Depends(get_auth_service)],
+    _csrf: Annotated[None, Depends(validate_cookie_request)],
+) -> Response:
+    refresh_token = request.cookies.get(settings.refresh_cookie_name)
+    if refresh_token is not None:
+        revoked = await auth.logout(refresh_token)
+        if revoked:
+            security_logger.info("security_event_logout_success")
+        else:
+            security_logger.info("security_event_logout_no_valid_session")
+    else:
+        security_logger.info("security_event_logout_no_refresh_cookie")
+
+    _clear_auth_cookies(response)
+    response.status_code = status.HTTP_204_NO_CONTENT
+    return response
+
+
+@router.post("/logout-all", status_code=status.HTTP_204_NO_CONTENT)
+async def logout_all(
+    response: Response,
+    session: Annotated[AsyncSession, Depends(get_session)],
+    user: Annotated[AuthenticatedUser, Depends(get_current_user)],
+    auth: Annotated[IdentityAuthService, Depends(get_auth_service)],
+    _csrf: Annotated[None, Depends(validate_cookie_request)],
+) -> Response:
+    await session.commit()
+    revoked_count = await auth.logout_all(user.id)
+    if revoked_count:
+        security_logger.info(
+            "security_event_logout_all_success",
+            revoked_session_count=revoked_count,
+        )
+    else:
+        security_logger.info("security_event_logout_all_no_valid_sessions")
+    _clear_auth_cookies(response)
+    response.status_code = status.HTTP_204_NO_CONTENT
+    return response
