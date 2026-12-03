@@ -179,7 +179,7 @@ class IdentityAuthService:
         await self._email_dispatcher.deliver(delivery.id)
         return user, profile
 
-    async def resend_verification(self, email: str) -> None:
+    async def resend_verification(self, email: str) -> UUID | None:
         if self._email_dispatcher is None:
             raise RuntimeError("Email dispatcher is required for verification email.")
         account_email = Email(email)
@@ -187,7 +187,7 @@ class IdentityAuthService:
         async with self._unit_of_work.transaction() as work:
             user = await work.users.get_by_email(account_email)
             if user is None or user.is_verified or not user.is_active:
-                return
+                return None
 
             raw_token = secrets.token_urlsafe(32)
             verification_token = EmailVerificationToken(
@@ -212,7 +212,12 @@ class IdentityAuthService:
             await work.email_outbox.add(delivery)
 
         assert delivery is not None
-        await self._email_dispatcher.deliver(delivery.id)
+        return delivery.id
+
+    async def deliver_verification_email(self, message_id: UUID) -> None:
+        if self._email_dispatcher is None:
+            raise RuntimeError("Email dispatcher is required for verification email.")
+        await self._email_dispatcher.deliver(message_id)
 
     async def verify_email(self, raw_token: str) -> None:
         if not raw_token:

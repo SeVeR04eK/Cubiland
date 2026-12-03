@@ -88,6 +88,22 @@ the API container after changing `.env`:
 docker compose up -d --force-recreate api
 ```
 
+Recreating the API container does not resend a verification email. Request a
+fresh email with the address used to register:
+
+```powershell
+Invoke-RestMethod -Method Post `
+  -Uri http://localhost:8000/api/v1/auth/resend-verification `
+  -ContentType "application/json" `
+  -Body '{"email":"registered@example.test"}'
+```
+
+Then check the API logs for the new development email:
+
+```powershell
+docker compose logs -f api
+```
+
 Copy the token only from the marked sensitive
 development email and submit it in the request body to
 `POST /api/v1/auth/verify-email`.

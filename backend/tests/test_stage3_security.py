@@ -5,7 +5,7 @@ from io import StringIO
 
 import httpx
 import pytest
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import Depends, FastAPI, HTTPException, Response
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 from slowapi import Limiter
@@ -18,8 +18,10 @@ from src.core.rate_limiting import (
     _redis_storage_uri,
     _trusted_proxy_networks,
     client_ip,
+    enforce_default_rate_limit,
     rate_limit_exceeded_handler,
 )
+from src.main import api_router
 from src.modules.identity.application.password_policy import validate_password
 from src.modules.identity.domain.exceptions import (
     CompromisedPasswordCheckUnavailableError,
@@ -29,7 +31,10 @@ from src.modules.identity.domain.exceptions import (
 from src.modules.identity.infrastructure.compromised_password import (
     PwnedPasswordsChecker,
 )
-from src.modules.identity.presentation.dependencies import validate_cookie_request
+from src.modules.identity.presentation.dependencies import (
+    get_auth_service,
+    validate_cookie_request,
+)
 from src.modules.identity.presentation.router import login
 from src.modules.identity.presentation.schemas import LoginRequest
 
@@ -167,6 +172,49 @@ def test_endpoint_returns_documented_429_error() -> None:
         "message",
         "details",
     }
+
+
+def test_default_rate_limit_covers_nested_router_and_survives_window_lookup_failure(
+    monkeypatch,
+) -> None:
+    class FakeAuthService:
+        async def verify_email(self, _token: str) -> None:
+            return None
+
+    request_limiter = Limiter(
+        key_func=lambda request: "nested-router-rate-limit-test",
+        default_limits=["1/minute"],
+        storage_uri="memory://",
+    )
+    app = FastAPI(dependencies=[Depends(enforce_default_rate_limit)])
+    app.state.limiter = request_limiter
+    app.include_router(api_router)
+    app.add_exception_handler(RateLimitExceeded, rate_limit_exceeded_handler)
+    app.dependency_overrides[get_auth_service] = FakeAuthService
+    client = TestClient(app)
+
+    response = client.post(
+        "/api/v1/auth/verify-email",
+        json={"token": "test-token"},
+    )
+    assert response.status_code == 204
+
+    def fail_window_lookup(*_args, **_kwargs):
+        raise RuntimeError("storage unavailable")
+
+    monkeypatch.setattr(
+        request_limiter.limiter,
+        "get_window_stats",
+        fail_window_lookup,
+    )
+    limited_response = client.post(
+        "/api/v1/auth/verify-email",
+        json={"token": "test-token"},
+    )
+
+    assert limited_response.status_code == 429
+    assert limited_response.headers["retry-after"] == "60"
+    assert limited_response.json()["error"]["code"] == "TOO_MANY_REQUESTS"
 
 
 @pytest.mark.parametrize(

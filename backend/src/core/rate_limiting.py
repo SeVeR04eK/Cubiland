@@ -90,6 +90,16 @@ limiter = Limiter(
 )
 
 
+async def enforce_default_rate_limit(request: Request) -> None:
+    request_limiter = request.app.state.limiter
+    endpoint = request.scope.get("endpoint")
+    request_limiter._check_request_limit(
+        request,
+        endpoint,
+        in_middleware=True,
+    )
+
+
 async def rate_limit_exceeded_handler(
     request: Request,
     _exc: Exception,
@@ -100,10 +110,11 @@ async def rate_limit_exceeded_handler(
     retry_after = None
     limit = _exc.limit
     if limit is not None:
+        request_limiter = request.app.state.limiter
         endpoint = request.scope.get("endpoint")
         endpoint_key = (
             request.scope.get("path", "")
-            if limiter._key_style == "url"
+            if request_limiter._key_style == "url"
             else f"{endpoint.__module__}.{endpoint.__name__}"
             if endpoint is not None
             else request.scope.get("path", "")
@@ -117,9 +128,19 @@ async def rate_limit_exceeded_handler(
             else limit.key_func()
         )
         keys = [key, scope]
-        if limiter._key_prefix:
-            keys.insert(0, limiter._key_prefix)
-        window_stats = limiter.limiter.get_window_stats(limit.limit, *keys)
+        if request_limiter._key_prefix:
+            keys.insert(0, request_limiter._key_prefix)
+        try:
+            window_stats = request_limiter.limiter.get_window_stats(
+                limit.limit,
+                *keys,
+            )
+        except Exception as error:
+            logger.warning(
+                "rate_limit_window_stats_unavailable",
+                error_type=type(error).__name__,
+            )
+            window_stats = None
         if window_stats is not None:
             retry_after = max(
                 1,

@@ -2,15 +2,18 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 import redis.asyncio as redis_async
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi.errors import RateLimitExceeded
-from slowapi.middleware import SlowAPIASGIMiddleware
 
 from src.core.config import settings
 from src.core.exceptions import register_exception_handlers
 from src.core.logging import configure_logging
-from src.core.rate_limiting import limiter, rate_limit_exceeded_handler
+from src.core.rate_limiting import (
+    enforce_default_rate_limit,
+    limiter,
+    rate_limit_exceeded_handler,
+)
 from src.infrastructure.database.engine import engine
 from src.infrastructure.redis import close_redis_client, initialize_redis_client
 from src.modules.identity.presentation.router import router as identity_router
@@ -59,6 +62,7 @@ api_app = FastAPI(
     description="REST API for the Cubiland platform.",
     version="0.1.0",
     lifespan=lifespan,
+    dependencies=[Depends(enforce_default_rate_limit)],
 )
 
 api_router.include_router(identity_router)
@@ -68,7 +72,6 @@ api_app.add_exception_handler(
     RateLimitExceeded,
     rate_limit_exceeded_handler,
 )
-api_app.add_middleware(SlowAPIASGIMiddleware)
 register_exception_handlers(api_app)
 app = CORSMiddleware(
     app=api_app,

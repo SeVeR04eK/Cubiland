@@ -620,9 +620,10 @@ def test_resending_verification_creates_a_fresh_token_without_an_account() -> No
         email_provider=provider,
     )
 
-    asyncio.run(service.resend_verification("player@example.com"))
+    message_id = asyncio.run(service.resend_verification("player@example.com"))
 
     assert users.added == []
+    assert message_id is not None
     assert len(work.email_verification_tokens.records) == 2
     assert work.email_verification_tokens.records[
         original_token.token_hash
@@ -633,6 +634,10 @@ def test_resending_verification_creates_a_fresh_token_without_an_account() -> No
         if token_hash != original_token.token_hash
     )
     assert fresh_token.expires_at == NOW + timedelta(hours=24)
+    assert provider.emails == []
+
+    asyncio.run(service.deliver_verification_email(message_id))
+
     assert len(provider.emails) == 1
 
 

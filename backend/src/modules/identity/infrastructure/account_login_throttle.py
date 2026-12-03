@@ -45,14 +45,14 @@ class RedisAccountLoginThrottle:
         try:
             # Atomic INCR and EXPIRE using Lua script
             # Ensure TTL is set only on the first increment
-            script = """
+            script = self._redis.register_script("""
             local count = redis.call('INCR', KEYS[1])
             if tonumber(count) == 1 then
                 redis.call('EXPIRE', KEYS[1], ARGV[1])
             end
             return count
-            """
-            await self._redis.eval(script, 1, key, settings.login_abuse_window_seconds)
+            """)
+            await script(keys=[key], args=[str(settings.login_abuse_window_seconds)])
         except redis_async.RedisError as error:
             raise AccountThrottleUnavailableError(
                 "Account-aware login throttle is unavailable."

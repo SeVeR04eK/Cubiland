@@ -182,7 +182,7 @@ The login request contains:
 - `email`
 - `password`
 
-Registration returns the created account's public profile and does not establish an authentication session. Login returns the authenticated user's public profile and establishes a session using the token transport defined in `AUTHENTICATION_AND_SECURITY.md`.
+Registration returns the created account's public profile and does not establish an authentication session. Login returns `access_token`, `token_type`, and `expires_in`, and establishes a session using the token transport defined in `AUTHENTICATION_AND_SECURITY.md`.
 
 Email verification accepts the single-use token in the request body:
 
