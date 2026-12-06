@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from dotenv import load_dotenv
@@ -1360,3 +1360,413 @@ async def test_failed_email_delivery_is_recoverable_and_verification_is_single_u
         )
         == 1
     )
+
+
+class CapturingVerificationEmailProvider:
+    def __init__(self) -> None:
+        self.messages: list[tuple[str, str, str]] = []
+
+    async def send(self, recipient: str, subject: str, body: str) -> None:
+        self.messages.append((recipient, subject, body))
+
+
+def _verification_service(
+    session: AsyncSession,
+    provider: CapturingVerificationEmailProvider,
+) -> IdentityAuthService:
+    return IdentityAuthService(
+        SqlAlchemyIdentityUnitOfWork(
+            session,
+            SqlAlchemyUserProfileRepository(session),
+        ),
+        Argon2IdPasswordHasher(),
+        build_access_token_service(),
+        SecureRefreshTokenService(),
+        IdentityRuntimeConfig(
+            access_token_lifetime=timedelta(minutes=15),
+            refresh_token_lifetime=timedelta(days=30),
+        ),
+        SimpleNamespace(now=lambda: datetime.now(UTC)),
+        email_provider=provider,
+    )
+
+
+async def _create_unverified_test_user(
+    session_factory: async_sessionmaker[AsyncSession],
+    email: str,
+) -> UUID:
+    user_id = uuid4()
+    now = datetime.now(UTC)
+    async with session_factory() as session:
+        async with session.begin():
+            session.add(
+                UserModel(
+                    id=user_id,
+                    email=email,
+                    password_hash="$argon2id$test",
+                    is_active=True,
+                    is_verified=False,
+                    created_at=now,
+                    updated_at=now,
+                )
+            )
+    return user_id
+
+
+def _raw_verification_token(body: str) -> str:
+    match = re.search(r'"token": "([^"]+)"', body)
+    assert match is not None
+    return match.group(1)
+
+
+@pytest.mark.anyio
+async def test_resend_invalidates_previous_token_and_preserves_non_enumerating_behavior(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    from src.modules.identity.infrastructure.models import (
+        EmailOutboxModel,
+        EmailVerificationTokenModel,
+    )
+
+    email = "resend-lifecycle@example.test"
+    user_id = await _create_unverified_test_user(isolated_session_factory, email)
+    provider = CapturingVerificationEmailProvider()
+
+    async with isolated_session_factory() as session:
+        first_message_id = await _verification_service(
+            session,
+            provider,
+        ).resend_verification(email)
+    assert first_message_id is not None
+    async with isolated_session_factory() as session:
+        await _verification_service(
+            session,
+            provider,
+        ).deliver_verification_email(first_message_id)
+    first_token = _raw_verification_token(provider.messages[-1][2])
+
+    async with isolated_session_factory() as session:
+        second_message_id = await _verification_service(
+            session,
+            provider,
+        ).resend_verification(email)
+    assert second_message_id is not None
+    async with isolated_session_factory() as session:
+        service = _verification_service(session, provider)
+        await service.deliver_verification_email(second_message_id)
+        with pytest.raises(InvalidEmailVerificationTokenError):
+            await service.verify_email(first_token)
+        second_token = _raw_verification_token(provider.messages[-1][2])
+        await service.verify_email(second_token)
+        assert await service.resend_verification(email) is None
+        assert await service.resend_verification("missing@example.test") is None
+
+    async with isolated_session_factory() as session:
+        tokens = list(
+            (
+                await session.scalars(
+                    select(EmailVerificationTokenModel).where(
+                        EmailVerificationTokenModel.user_id == user_id
+                    )
+                )
+            ).all()
+        )
+        outbox_records = list(
+            (
+                await session.scalars(
+                    select(EmailOutboxModel).where(EmailOutboxModel.user_id == user_id)
+                )
+            ).all()
+        )
+        user = await session.get(UserModel, user_id)
+
+    assert len(tokens) == 2
+    assert all(token.consumed_at is not None for token in tokens)
+    assert len(outbox_records) == 2
+    for recipient, _subject, body in provider.messages:
+        assert recipient == email
+        raw_token = _raw_verification_token(body)
+        assert all(
+            raw_token not in record.encrypted_payload for record in outbox_records
+        )
+        assert hashlib.sha256(raw_token.encode("utf-8")).hexdigest() in {
+            token.token_hash for token in tokens
+        }
+    assert user is not None and user.is_verified
+
+
+@pytest.mark.anyio
+async def test_concurrent_resends_leave_only_the_last_token_usable(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    from src.modules.identity.infrastructure.models import (
+        EmailVerificationTokenModel,
+    )
+
+    email = "parallel-resend@example.test"
+    user_id = await _create_unverified_test_user(isolated_session_factory, email)
+    provider = CapturingVerificationEmailProvider()
+
+    async def resend() -> UUID | None:
+        async with isolated_session_factory() as session:
+            return await _verification_service(
+                session,
+                provider,
+            ).resend_verification(email)
+
+    message_ids = await asyncio.gather(resend(), resend(), resend())
+    assert all(message_id is not None for message_id in message_ids)
+
+    async with isolated_session_factory() as session:
+        tokens = list(
+            (
+                await session.scalars(
+                    select(EmailVerificationTokenModel).where(
+                        EmailVerificationTokenModel.user_id == user_id
+                    )
+                )
+            ).all()
+        )
+    active_tokens = [token for token in tokens if token.consumed_at is None]
+    assert len(tokens) == 3
+    assert len(active_tokens) == 1
+
+    for message_id in message_ids:
+        assert message_id is not None
+        async with isolated_session_factory() as session:
+            await _verification_service(
+                session,
+                provider,
+            ).deliver_verification_email(message_id)
+    raw_tokens = [_raw_verification_token(message[2]) for message in provider.messages]
+    active_hashes = {token.token_hash for token in active_tokens}
+    assert (
+        sum(
+            hashlib.sha256(raw_token.encode("utf-8")).hexdigest() in active_hashes
+            for raw_token in raw_tokens
+        )
+        == 1
+    )
+
+
+@pytest.mark.anyio
+async def test_concurrent_verification_and_resend_are_serialized(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    from src.modules.identity.infrastructure.models import (
+        EmailVerificationTokenModel,
+    )
+
+    email = "verify-resend-race@example.test"
+    user_id = await _create_unverified_test_user(isolated_session_factory, email)
+    raw_token = "concurrent-verification-token"
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            session.add(
+                EmailVerificationTokenModel(
+                    token_hash=hashlib.sha256(raw_token.encode("utf-8")).hexdigest(),
+                    user_id=user_id,
+                    expires_at=datetime.now(UTC) + timedelta(hours=24),
+                )
+            )
+
+    provider = CapturingVerificationEmailProvider()
+
+    async def verify() -> None:
+        async with isolated_session_factory() as session:
+            await _verification_service(session, provider).verify_email(raw_token)
+
+    async def resend() -> UUID | None:
+        async with isolated_session_factory() as session:
+            return await _verification_service(
+                session,
+                provider,
+            ).resend_verification(email)
+
+    verify_result, resend_result = await asyncio.gather(
+        verify(),
+        resend(),
+        return_exceptions=True,
+    )
+    assert verify_result is None or isinstance(
+        verify_result, InvalidEmailVerificationTokenError
+    )
+
+    async with isolated_session_factory() as session:
+        user = await session.get(UserModel, user_id)
+        tokens = list(
+            (
+                await session.scalars(
+                    select(EmailVerificationTokenModel).where(
+                        EmailVerificationTokenModel.user_id == user_id
+                    )
+                )
+            ).all()
+        )
+    assert user is not None
+    active_tokens = [token for token in tokens if token.consumed_at is None]
+    if verify_result is None:
+        assert resend_result is None
+        assert user.is_verified
+        assert not active_tokens
+    else:
+        assert isinstance(resend_result, UUID)
+        assert not user.is_verified
+        assert len(active_tokens) == 1
+
+
+@pytest.mark.anyio
+async def test_outbox_failure_rolls_back_resend_token_invalidation_and_creation(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from src.modules.identity.infrastructure.email_outbox_repository import (
+        SqlAlchemyEmailOutboxRepository,
+    )
+    from src.modules.identity.infrastructure.models import (
+        EmailOutboxModel,
+        EmailVerificationTokenModel,
+    )
+
+    email = "resend-rollback@example.test"
+    user_id = await _create_unverified_test_user(isolated_session_factory, email)
+    provider = CapturingVerificationEmailProvider()
+
+    async with isolated_session_factory() as session:
+        message_id = await _verification_service(
+            session,
+            provider,
+        ).resend_verification(email)
+    assert message_id is not None
+
+    async def fail_outbox_add(_repository, _message) -> None:
+        raise RuntimeError("outbox insert failed")
+
+    monkeypatch.setattr(SqlAlchemyEmailOutboxRepository, "add", fail_outbox_add)
+    with pytest.raises(RuntimeError, match="outbox insert failed"):
+        async with isolated_session_factory() as session:
+            await _verification_service(
+                session,
+                provider,
+            ).resend_verification(email)
+
+    async with isolated_session_factory() as session:
+        tokens = list(
+            (
+                await session.scalars(
+                    select(EmailVerificationTokenModel).where(
+                        EmailVerificationTokenModel.user_id == user_id
+                    )
+                )
+            ).all()
+        )
+        outbox_records = list(
+            (
+                await session.scalars(
+                    select(EmailOutboxModel).where(EmailOutboxModel.user_id == user_id)
+                )
+            ).all()
+        )
+    assert len(tokens) == 1
+    assert tokens[0].consumed_at is None
+    assert len(outbox_records) == 1
+
+
+@pytest.mark.anyio
+async def test_valid_verification_token_for_verified_account_is_consumed(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    from src.modules.identity.infrastructure.models import (
+        EmailVerificationTokenModel,
+    )
+
+    email = "already-verified@example.test"
+    user_id = uuid4()
+    raw_token = "valid-token-for-verified-account"
+    now = datetime.now(UTC)
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            session.add(
+                UserModel(
+                    id=user_id,
+                    email=email,
+                    password_hash="$argon2id$test",
+                    is_active=True,
+                    is_verified=True,
+                    created_at=now,
+                    updated_at=now,
+                )
+            )
+            await session.flush()
+            session.add(
+                EmailVerificationTokenModel(
+                    token_hash=hashlib.sha256(raw_token.encode("utf-8")).hexdigest(),
+                    user_id=user_id,
+                    expires_at=now + timedelta(hours=24),
+                )
+            )
+
+    async with isolated_session_factory() as session:
+        await _verification_service(
+            session,
+            CapturingVerificationEmailProvider(),
+        ).verify_email(raw_token)
+
+    async with isolated_session_factory() as session:
+        user = await session.get(UserModel, user_id)
+        token = await session.get(
+            EmailVerificationTokenModel,
+            hashlib.sha256(raw_token.encode("utf-8")).hexdigest(),
+        )
+    assert user is not None and user.is_verified
+    assert token is not None and token.consumed_at is not None
+
+
+@pytest.mark.anyio
+async def test_verification_failure_rolls_back_account_and_token_updates(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from src.modules.identity.infrastructure.models import (
+        EmailVerificationTokenModel,
+    )
+    from src.modules.identity.infrastructure.repositories import (
+        SqlAlchemyEmailVerificationTokenRepository,
+    )
+
+    email = "verification-rollback@example.test"
+    user_id = await _create_unverified_test_user(isolated_session_factory, email)
+    raw_token = "verification-rollback-token"
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            session.add(
+                EmailVerificationTokenModel(
+                    token_hash=hashlib.sha256(raw_token.encode("utf-8")).hexdigest(),
+                    user_id=user_id,
+                    expires_at=datetime.now(UTC) + timedelta(hours=24),
+                )
+            )
+
+    async def fail_token_update(_repository, _token) -> None:
+        raise RuntimeError("token update failed")
+
+    monkeypatch.setattr(
+        SqlAlchemyEmailVerificationTokenRepository,
+        "update",
+        fail_token_update,
+    )
+    with pytest.raises(RuntimeError, match="token update failed"):
+        async with isolated_session_factory() as session:
+            await _verification_service(
+                session,
+                CapturingVerificationEmailProvider(),
+            ).verify_email(raw_token)
+
+    async with isolated_session_factory() as session:
+        user = await session.get(UserModel, user_id)
+        token = await session.get(
+            EmailVerificationTokenModel,
+            hashlib.sha256(raw_token.encode("utf-8")).hexdigest(),
+        )
+    assert user is not None and not user.is_verified
+    assert token is not None and token.consumed_at is None

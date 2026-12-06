@@ -186,15 +186,20 @@ class IdentityAuthService:
         account_email = Email(email)
         delivery: EmailDeliveryMessage | None = None
         async with self._unit_of_work.transaction() as work:
-            user = await work.users.get_by_email(account_email)
+            user = await work.users.get_by_email_for_update(account_email)
             if user is None or user.is_verified or not user.is_active:
                 return None
 
+            now = self._clock()
+            await work.email_verification_tokens.invalidate_unused_for_user(
+                user.id,
+                at=now,
+            )
             raw_token = secrets.token_urlsafe(32)
             verification_token = EmailVerificationToken(
                 hashlib.sha256(raw_token.encode("utf-8")).hexdigest(),
                 user.id,
-                self._clock() + timedelta(hours=24),
+                now + timedelta(hours=24),
             )
             await work.email_verification_tokens.add(verification_token)
             delivery = EmailDeliveryMessage(
@@ -225,16 +230,22 @@ class IdentityAuthService:
             raise InvalidEmailVerificationTokenError()
         token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
         async with self._unit_of_work.transaction() as work:
+            token_user_id = (
+                await work.email_verification_tokens.get_user_id_by_token_hash(
+                    token_hash
+                )
+            )
+            if token_user_id is None:
+                raise InvalidEmailVerificationTokenError()
+            user = await work.users.get_by_id_for_update(token_user_id)
             token = await work.email_verification_tokens.get_by_token_hash_for_update(
                 token_hash
             )
-            if token is None:
+            if token is None or token.user_id != token_user_id or user is None:
                 raise InvalidEmailVerificationTokenError()
-            token.consume(at=self._clock())
-            user = await work.users.get_by_id(token.user_id)
-            if user is None:
-                raise InvalidEmailVerificationTokenError()
-            user.verify_email(at=self._clock())
+            now = self._clock()
+            token.consume(at=now)
+            user.verify_email(at=now)
             await work.users.update(user)
             await work.email_verification_tokens.update(token)
 

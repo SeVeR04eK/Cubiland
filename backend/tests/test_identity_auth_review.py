@@ -53,6 +53,7 @@ from src.modules.identity.infrastructure.email_outbox_repository import (
 )
 from src.modules.identity.infrastructure.models import (
     EmailOutboxModel,
+    EmailVerificationTokenModel,
     RefreshSessionModel,
     RoleModel,
     UserModel,
@@ -130,9 +131,15 @@ class FakeUsers:
     async def get_by_id(self, _user_id: UserId) -> User | None:
         return self.user
 
+    async def get_by_id_for_update(self, user_id: UserId) -> User | None:
+        return await self.get_by_id(user_id)
+
     async def get_by_email(self, email: Email) -> User | None:
         self.email_lookups.append(email)
         return self.user
+
+    async def get_by_email_for_update(self, email: Email) -> User | None:
+        return await self.get_by_email(email)
 
     async def get_by_username(self, username: Username) -> User | None:
         self.username_lookups.append(username)
@@ -171,6 +178,20 @@ class FakeEmailVerificationTokens:
 
     async def get_by_token_hash_for_update(self, token_hash: str):
         return self.records.get(token_hash)
+
+    async def get_user_id_by_token_hash(self, token_hash: str) -> UserId | None:
+        token = self.records.get(token_hash)
+        return token.user_id if token is not None else None
+
+    async def invalidate_unused_for_user(
+        self,
+        user_id: UserId,
+        *,
+        at: datetime,
+    ) -> None:
+        for token in self.records.values():
+            if token.user_id == user_id and token.consumed_at is None:
+                token.invalidate(at=at)
 
     async def add(self, token: EmailVerificationToken) -> None:
         self.records[token.token_hash] = token
@@ -639,6 +660,10 @@ def test_resending_verification_creates_a_fresh_token_without_an_account() -> No
     assert users.added == []
     assert message_id is not None
     assert len(work.email_verification_tokens.records) == 2
+    assert (
+        work.email_verification_tokens.records[original_token.token_hash].consumed_at
+        == NOW
+    )
     assert work.email_verification_tokens.records[
         original_token.token_hash
     ].expires_at == NOW + timedelta(hours=8)
@@ -1400,3 +1425,14 @@ def test_identity_tables_keep_uniqueness_at_database_boundary() -> None:
     assert "uq_identity_users_email" in user_uniques
     assert "uq_user_profile_profiles_username" in profile_uniques
     assert "uq_identity_refresh_sessions_token_hash" in refresh_uniques
+
+    verification_indexes = {
+        index.name: index for index in EmailVerificationTokenModel.__table__.indexes
+    }
+    active_token_index = verification_indexes[
+        "uq_identity_email_verification_tokens_one_unused_per_user"
+    ]
+    assert active_token_index.unique is True
+    assert str(active_token_index.dialect_options["postgresql"]["where"]) == (
+        "consumed_at IS NULL"
+    )

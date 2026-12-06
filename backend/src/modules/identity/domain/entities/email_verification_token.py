@@ -51,3 +51,9 @@ class EmailVerificationToken:
         if self._consumed_at is not None or self._expires_at <= timestamp:
             raise InvalidEmailVerificationTokenError()
         self._consumed_at = timestamp
+
+    def invalidate(self, *, at: datetime) -> None:
+        if at.utcoffset() is None:
+            raise InvalidEmailVerificationTokenError()
+        if self._consumed_at is None:
+            self._consumed_at = at.astimezone(UTC)
