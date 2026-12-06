@@ -5,11 +5,14 @@ from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 from cryptography.fernet import Fernet, InvalidToken
-from sqlalchemy import or_, select
+from sqlalchemy import or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.config import Settings, settings
-from src.modules.identity.application.email_outbox import EmailDeliveryMessage
+from src.modules.identity.application.email_outbox import (
+    MAX_EMAIL_DELIVERY_ATTEMPTS,
+    EmailDeliveryMessage,
+)
 from src.modules.identity.application.exceptions import (
     EmailOutboxPayloadDecryptionError,
 )
@@ -46,6 +49,7 @@ class SqlAlchemyEmailOutboxRepository:
         *,
         at: datetime,
     ) -> list[UUID]:
+        await self._fail_exhausted_expired_leases(at)
         statement = (
             select(EmailOutboxModel.id)
             .where(
@@ -69,6 +73,7 @@ class SqlAlchemyEmailOutboxRepository:
         lease: timedelta,
         lease_token: UUID,
     ) -> EmailDeliveryMessage | None:
+        await self._fail_exhausted_expired_leases(at)
         model = await self._session.scalar(
             select(EmailOutboxModel)
             .where(
@@ -92,6 +97,23 @@ class SqlAlchemyEmailOutboxRepository:
         model.lease_expires_at = at + lease
         await self._session.flush()
         return self._decrypt(model)
+
+    async def _fail_exhausted_expired_leases(self, at: datetime) -> None:
+        await self._session.execute(
+            update(EmailOutboxModel)
+            .where(
+                EmailOutboxModel.status == "processing",
+                EmailOutboxModel.lease_expires_at <= at,
+                EmailOutboxModel.attempt_count >= MAX_EMAIL_DELIVERY_ATTEMPTS,
+            )
+            .values(
+                status="failed",
+                failed_at=at,
+                last_error_code="delivery_attempts_exhausted",
+                lease_token=None,
+                lease_expires_at=None,
+            )
+        )
 
     async def mark_sent(
         self, message_id: UUID, *, at: datetime, lease_token: UUID

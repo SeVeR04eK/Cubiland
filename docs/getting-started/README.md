@@ -110,6 +110,13 @@ The migration creates the identity, profile, and email-verification tables
 and seeds the initial roles. Database migrations must be applied before
 registering accounts.
 
+Start the email delivery worker and recovery scanner after migrations and
+before registering an account:
+
+```powershell
+docker compose up -d --build celery_worker celery_beat
+```
+
 ## 8. Start and check the API
 
 The previous command starts the API with the existing Compose development
@@ -160,9 +167,12 @@ Invoke-RestMethod -Method Post `
 
 Registration creates an **unverified** account and sends a verification
 message through the selected provider. With `EMAIL_PROVIDER=console`, inspect
-the API console (`docker compose logs -f api` for Compose) and copy the token
-from the clearly marked **SENSITIVE** development email. Submit it to the
-verification endpoint:
+the worker output (`docker compose logs -f celery_worker` for Compose) and copy
+the token from the clearly marked **SENSITIVE** development email. For a
+host-run backend, configure `CELERY_BROKER_URL` with a host-accessible
+RabbitMQ address and start a Celery worker from `backend/` with
+`poetry run celery -A src.infrastructure.celery_app.celery.app worker --loglevel=info`;
+that worker process delivers the email. Submit the token to the verification endpoint:
 
 ```powershell
 $verification = @{ token = "<copied-token>" } | ConvertTo-Json

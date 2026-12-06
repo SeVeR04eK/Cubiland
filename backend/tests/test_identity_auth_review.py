@@ -4,6 +4,7 @@ import hashlib
 import re
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
+from threading import get_ident
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 from uuid import uuid4
@@ -612,12 +613,15 @@ def test_registration_creates_account_and_profile_in_one_transaction() -> None:
         def __init__(self) -> None:
             self.scheduled_ids = []
             self.commits_at_schedule = 0
+            self.thread_id = None
 
         def schedule(self, message_id) -> None:
             self.scheduled_ids.append(message_id)
             self.commits_at_schedule = work.commits
+            self.thread_id = get_ident()
 
     scheduler = RecordingScheduler()
+    event_loop_thread_id = get_ident()
     service = IdentityAuthService(
         unit_of_work=work,
         password_hasher=FakePasswordHasher(),
@@ -681,6 +685,7 @@ def test_registration_creates_account_and_profile_in_one_transaction() -> None:
     assert len(work.email_outbox.records) == 1
     assert scheduler.scheduled_ids == list(work.email_outbox.records)
     assert scheduler.commits_at_schedule == 1
+    assert scheduler.thread_id != event_loop_thread_id
     assert [operation for _, operation in writes] == [
         "user",
         "profile",

@@ -134,7 +134,6 @@ async def test_resend_provider_sends_configured_email(monkeypatch) -> None:
 
     assert calls["url"] == "https://api.resend.com/emails"
     assert calls["headers"]["Authorization"] == "Bearer " + api_key
-    assert calls["headers"]["Authorization"] == "Bearer resend-secret"
     assert calls["json"] == {
         "from": "Cubiland <noreply@example.test>",
         "to": ["player@example.test"],
@@ -195,19 +194,20 @@ async def test_resend_provider_hides_provider_error_details(monkeypatch) -> None
 
 @pytest.mark.anyio
 @pytest.mark.parametrize(
-    ("status_code", "error_class"),
+    ("status_code", "error_class", "retryable"),
     [
-        (400, PermanentEmailDeliveryError),
-        (401, PermanentEmailDeliveryError),
-        (408, EmailDeliveryError),
-        (429, EmailDeliveryError),
-        (503, EmailDeliveryError),
+        (400, PermanentEmailDeliveryError, False),
+        (401, PermanentEmailDeliveryError, False),
+        (408, EmailDeliveryError, True),
+        (429, EmailDeliveryError, True),
+        (503, EmailDeliveryError, True),
     ],
 )
 async def test_resend_provider_classifies_status_errors(
     monkeypatch,
     status_code: int,
     error_class: type[EmailDeliveryError],
+    retryable: bool,
 ) -> None:
     class FakeResponse:
         def raise_for_status(self) -> None:
@@ -235,10 +235,11 @@ async def test_resend_provider_classifies_status_errors(
         FakeClient,
     )
 
-    with pytest.raises(error_class):
+    with pytest.raises(error_class) as error:
         await ResendEmailProvider(
             SecretStr("resend-secret"), "noreply@example.test"
         ).send("player@example.test", "Verify", "raw-token")
+    assert error.value.retryable is retryable
 
 
 @pytest.mark.anyio

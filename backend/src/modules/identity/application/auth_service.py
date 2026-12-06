@@ -185,7 +185,7 @@ class IdentityAuthService:
         if self._email_delivery_scheduler is None:
             await self._email_dispatcher.deliver(delivery.id)
         else:
-            self._schedule_delivery(delivery.id)
+            await self._schedule_delivery(delivery.id)
         return user, profile
 
     async def resend_verification(self, email: str) -> UUID | None:
@@ -227,13 +227,16 @@ class IdentityAuthService:
 
         assert delivery is not None
         if self._email_delivery_scheduler is not None:
-            self._schedule_delivery(delivery.id)
+            await self._schedule_delivery(delivery.id)
         return delivery.id
 
-    def _schedule_delivery(self, message_id: UUID) -> None:
+    async def _schedule_delivery(self, message_id: UUID) -> None:
         assert self._email_delivery_scheduler is not None
         try:
-            self._email_delivery_scheduler.schedule(message_id)
+            await asyncio.to_thread(
+                self._email_delivery_scheduler.schedule,
+                message_id,
+            )
         except Exception as error:
             security_logger.error(
                 "email_outbox_task_publication_failed",

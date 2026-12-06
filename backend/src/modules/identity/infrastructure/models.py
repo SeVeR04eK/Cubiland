@@ -161,9 +161,16 @@ class EmailOutboxModel(Base):
         DateTime(timezone=True), nullable=False
     )
     attempt_count: Mapped[int] = mapped_column(nullable=False, default=0)
-    status: Mapped[str] = mapped_column(String(16), nullable=False, default="pending")
+    status: Mapped[str] = mapped_column(
+        String(16),
+        nullable=False,
+        default="pending",
+        server_default=text("'pending'"),
+    )
     available_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=text("CURRENT_TIMESTAMP"),
     )
     lease_token: Mapped[UUID | None] = mapped_column(
         PGUUID(as_uuid=True), nullable=True

@@ -4,7 +4,10 @@ from uuid import UUID, uuid4
 import structlog
 
 from src.modules.identity.application.contracts import EmailProvider, IdentityClock
-from src.modules.identity.application.email_outbox import EmailDeliveryMessage
+from src.modules.identity.application.email_outbox import (
+    MAX_EMAIL_DELIVERY_ATTEMPTS,
+    EmailDeliveryMessage,
+)
 from src.modules.identity.application.exceptions import (
     EmailDeliveryError,
     EmailOutboxPayloadDecryptionError,
@@ -13,7 +16,6 @@ from src.modules.identity.application.unit_of_work import IdentityUnitOfWork
 
 logger = structlog.get_logger("identity.email")
 _DELIVERY_LEASE = timedelta(minutes=2)
-_MAX_ATTEMPTS = 5
 _RETRY_BASE = timedelta(seconds=30)
 _RETRY_MAX = timedelta(hours=1)
 
@@ -105,7 +107,7 @@ class EmailOutboxDispatcher:
     ) -> None:
         now = self._clock.now()
         next_attempt_at = None
-        if error.retryable and message.attempt_count < _MAX_ATTEMPTS:
+        if error.retryable and message.attempt_count < MAX_EMAIL_DELIVERY_ATTEMPTS:
             delay = min(
                 _RETRY_BASE * 2 ** (message.attempt_count - 1),
                 _RETRY_MAX,

@@ -20,11 +20,21 @@ depends_on: str | Sequence[str] | None = None
 def upgrade() -> None:
     op.add_column(
         "identity_email_outbox",
-        sa.Column("status", sa.String(length=16), nullable=True),
+        sa.Column(
+            "status",
+            sa.String(length=16),
+            nullable=True,
+            server_default=sa.text("'pending'"),
+        ),
     )
     op.add_column(
         "identity_email_outbox",
-        sa.Column("available_at", sa.DateTime(timezone=True), nullable=True),
+        sa.Column(
+            "available_at",
+            sa.DateTime(timezone=True),
+            nullable=True,
+            server_default=sa.func.now(),
+        ),
     )
     op.add_column(
         "identity_email_outbox",

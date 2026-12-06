@@ -1254,11 +1254,10 @@ async def test_failed_email_delivery_is_recoverable_and_verification_is_single_u
             self.value = datetime.now(UTC)
 
         def now(self) -> datetime:
-            return self.value
+            return max(self.value, datetime.now(UTC))
 
     provider = FlakyProvider()
     clock = MutableClock()
-    clock.value += timedelta(seconds=1)
     hasher = Argon2IdPasswordHasher()
     token_service = build_access_token_service()
     config = IdentityRuntimeConfig(
@@ -1319,7 +1318,7 @@ async def test_failed_email_delivery_is_recoverable_and_verification_is_single_u
             == hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
         )
 
-        clock.value += timedelta(seconds=31)
+        clock.value = outbox.available_at + timedelta(seconds=1)
         await session.commit()
         provider.fail = False
         dispatcher = EmailOutboxDispatcher(
@@ -1792,7 +1791,6 @@ async def test_outbox_claim_is_exclusive_and_expired_lease_can_be_reclaimed(
     message_id = uuid4()
     first_lease_token = uuid4()
     second_lease_token = uuid4()
-    now = datetime.now(UTC)
     lease = timedelta(minutes=1)
     message = EmailDeliveryMessage(
         message_id,
@@ -1805,6 +1803,11 @@ async def test_outbox_claim_is_exclusive_and_expired_lease_can_be_reclaimed(
     async with isolated_session_factory() as session:
         async with session.begin():
             await SqlAlchemyEmailOutboxRepository(session).add(message)
+
+    async with isolated_session_factory() as session:
+        inserted = await session.get(EmailOutboxModel, message_id)
+        assert inserted is not None
+        now = max(datetime.now(UTC), inserted.available_at)
 
     async with isolated_session_factory() as first_session:
         async with first_session.begin():
@@ -1886,7 +1889,6 @@ async def test_concurrent_outbox_worker_claims_are_exclusive(
         "concurrent-outbox-claim@example.test",
     )
     message_id = uuid4()
-    now = datetime.now(UTC)
     async with isolated_session_factory() as session:
         async with session.begin():
             await SqlAlchemyEmailOutboxRepository(session).add(
@@ -1898,6 +1900,13 @@ async def test_concurrent_outbox_worker_claims_are_exclusive(
                     "payload",
                 )
             )
+
+    from src.modules.identity.infrastructure.models import EmailOutboxModel
+
+    async with isolated_session_factory() as session:
+        inserted = await session.get(EmailOutboxModel, message_id)
+        assert inserted is not None
+        now = max(datetime.now(UTC), inserted.available_at)
 
     first_claimed = asyncio.Event()
     release_first = asyncio.Event()
@@ -1929,6 +1938,76 @@ async def test_concurrent_outbox_worker_claims_are_exclusive(
 
     assert first_result is not None
     assert second_result is None
+
+
+@pytest.mark.anyio
+async def test_expired_outbox_lease_at_attempt_limit_is_terminal(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    from sqlalchemy import update
+
+    from src.modules.identity.application.email_outbox import (
+        MAX_EMAIL_DELIVERY_ATTEMPTS,
+        EmailDeliveryMessage,
+    )
+    from src.modules.identity.infrastructure.email_outbox_repository import (
+        SqlAlchemyEmailOutboxRepository,
+    )
+    from src.modules.identity.infrastructure.models import EmailOutboxModel
+
+    user_id = await _create_unverified_test_user(
+        isolated_session_factory,
+        "exhausted-outbox-lease@example.test",
+    )
+    message_id = uuid4()
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            await SqlAlchemyEmailOutboxRepository(session).add(
+                EmailDeliveryMessage(
+                    message_id,
+                    user_id,
+                    "exhausted-outbox-lease@example.test",
+                    "Verify",
+                    "payload",
+                )
+            )
+
+    now = datetime.now(UTC)
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            await session.execute(
+                update(EmailOutboxModel)
+                .where(EmailOutboxModel.id == message_id)
+                .values(
+                    status="processing",
+                    attempt_count=MAX_EMAIL_DELIVERY_ATTEMPTS,
+                    lease_token=uuid4(),
+                    lease_expires_at=now - timedelta(seconds=1),
+                )
+            )
+
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            repository = SqlAlchemyEmailOutboxRepository(session)
+            assert await repository.list_pending_ids(10, at=now) == []
+            assert (
+                await repository.claim(
+                    message_id,
+                    at=now,
+                    lease=timedelta(minutes=1),
+                    lease_token=uuid4(),
+                )
+                is None
+            )
+
+    async with isolated_session_factory() as session:
+        record = await session.get(EmailOutboxModel, message_id)
+    assert record is not None
+    assert record.status == "failed"
+    assert record.failed_at == now
+    assert record.last_error_code == "delivery_attempts_exhausted"
+    assert record.lease_token is None
+    assert record.lease_expires_at is None
 
 
 @pytest.mark.anyio

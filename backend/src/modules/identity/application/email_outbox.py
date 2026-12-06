@@ -3,6 +3,8 @@ from datetime import datetime, timedelta
 from typing import Protocol
 from uuid import UUID
 
+MAX_EMAIL_DELIVERY_ATTEMPTS = 5
+
 
 @dataclass(frozen=True, slots=True)
 class EmailDeliveryMessage:
