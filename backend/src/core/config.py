@@ -31,7 +31,7 @@ class Settings(BaseSettings):
     login_abuse_window_seconds: int = Field(default=900, ge=60)
     login_abuse_hmac_key: SecretStr | None = None
     celery_broker_url: SecretStr | None = None
-    celery_task_default_queue: str = "cubiland"
+    celery_task_default_queue: str = Field(default="cubiland", min_length=1)
 
     jwt_secret_key: SecretStr | None = None
     jwt_issuer: str = "cubiland"
@@ -255,6 +255,8 @@ class Settings(BaseSettings):
                 raise ValueError(
                     "LOGIN_ABUSE_HMAC_KEY must be configured in production."
                 )
+            if self.celery_broker_url is None:
+                raise ValueError("CELERY_BROKER_URL must be configured in production.")
         return self
 
     @property

@@ -10,6 +10,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.config import settings
+from src.infrastructure.celery_app.email_scheduler import CeleryEmailDeliveryScheduler
 from src.infrastructure.database.session import get_session
 from src.infrastructure.redis import get_redis_client
 from src.modules.identity.application.auth_service import IdentityAuthService
@@ -83,6 +84,7 @@ async def get_auth_service(
         ),
         email_provider=build_email_provider(),
         api_base_url=settings.api_base_url,
+        email_delivery_scheduler=CeleryEmailDeliveryScheduler(),
     )
 
 

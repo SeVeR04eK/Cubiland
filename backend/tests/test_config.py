@@ -16,6 +16,7 @@ def test_environment_variables_override_defaults() -> None:
     environment = {
         "DATABASE_URL": ("postgresql+asyncpg://user:password@localhost:5432/cubiland"),
         "ENVIRONMENT": "production",
+        "CELERY_BROKER_URL": "amqp://cubiland:secret@localhost:5672//",
         "EMAIL_PROVIDER": "resend",
         "RESEND_API_KEY": "test-resend-key",
         "EMAIL_FROM": "noreply@cubiland.example",
@@ -185,6 +186,7 @@ def test_api_base_url_accepts_production_https_origin(
         _env_file=None,
         database_url="postgresql+asyncpg://localhost:5432/cubiland",
         environment="production",
+        celery_broker_url="amqp://cubiland:secret@localhost:5672//",
         email_provider="resend",
         resend_api_key="test-resend-key",
         email_from="noreply@cubiland.example",

@@ -43,7 +43,7 @@ async def main() -> int:
         return 0
     except EmailDeliveryError:
         print(
-            "Email delivery failed; queued messages remain available for retry.",
+            "Email delivery failed; retryable messages are scheduled and permanent failures are marked.",
             file=sys.stderr,
         )
         return 1

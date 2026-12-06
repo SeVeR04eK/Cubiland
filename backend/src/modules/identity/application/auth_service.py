@@ -19,7 +19,10 @@ from src.modules.identity.application.contracts import (
     RefreshTokenService,
 )
 from src.modules.identity.application.email_delivery import EmailOutboxDispatcher
-from src.modules.identity.application.email_outbox import EmailDeliveryMessage
+from src.modules.identity.application.email_outbox import (
+    EmailDeliveryMessage,
+    EmailDeliveryScheduler,
+)
 from src.modules.identity.application.password_policy import validate_password
 from src.modules.identity.application.unit_of_work import IdentityUnitOfWork
 from src.modules.identity.domain.entities.email_verification_token import (
@@ -82,6 +85,7 @@ class IdentityAuthService:
         account_login_throttle: AccountLoginThrottle | None = None,
         email_provider: EmailProvider | None = None,
         api_base_url: str = "http://localhost:8000",
+        email_delivery_scheduler: EmailDeliveryScheduler | None = None,
     ) -> None:
         self._unit_of_work = unit_of_work
         self._password_hasher = password_hasher
@@ -92,6 +96,7 @@ class IdentityAuthService:
         self._compromised_password_checker = compromised_password_checker
         self._account_login_throttle = account_login_throttle
         self._email_provider = email_provider
+        self._email_delivery_scheduler = email_delivery_scheduler
         self._api_base_url = api_base_url.rstrip("/")
         self._email_dispatcher = (
             EmailOutboxDispatcher(unit_of_work, email_provider, clock)
@@ -177,7 +182,10 @@ class IdentityAuthService:
             await work.email_outbox.add(delivery)
 
         assert delivery is not None
-        await self._email_dispatcher.deliver(delivery.id)
+        if self._email_delivery_scheduler is None:
+            await self._email_dispatcher.deliver(delivery.id)
+        else:
+            self._schedule_delivery(delivery.id)
         return user, profile
 
     async def resend_verification(self, email: str) -> UUID | None:
@@ -218,7 +226,20 @@ class IdentityAuthService:
             await work.email_outbox.add(delivery)
 
         assert delivery is not None
+        if self._email_delivery_scheduler is not None:
+            self._schedule_delivery(delivery.id)
         return delivery.id
+
+    def _schedule_delivery(self, message_id: UUID) -> None:
+        assert self._email_delivery_scheduler is not None
+        try:
+            self._email_delivery_scheduler.schedule(message_id)
+        except Exception as error:
+            security_logger.error(
+                "email_outbox_task_publication_failed",
+                outbox_id=str(message_id),
+                error_type=type(error).__name__,
+            )
 
     async def deliver_verification_email(self, message_id: UUID) -> None:
         if self._email_dispatcher is None:

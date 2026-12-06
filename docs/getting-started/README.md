@@ -173,10 +173,16 @@ Invoke-RestMethod -Method Post `
 
 The token expires after 24 hours, is stored only as a SHA-256 hash, and is
 single-use. The delivery outbox is written atomically with the account and
-verification token; its email payload is encrypted at rest. The provider sends
-immediately after the transaction commits. If delivery fails, registration
-returns HTTP 503 while the account and original token remain queued for retry.
-Retry queued messages after the one-minute delivery lease expires:
+verification token; its email payload is encrypted at rest. After the
+transaction commits, the API publishes only the outbox message ID to Celery.
+If the broker is unavailable, the persisted message is recovered by the
+periodic outbox scan. Delivery uses a two-minute ownership lease and at most
+five provider attempts, with 30-second exponential backoff; permanent provider
+rejections and exhausted retries are marked failed. Delivery is at-least-once:
+a provider acceptance followed by a worker crash before recording success can
+result in a duplicate email.
+
+Retry due or expired messages manually with:
 
 ```powershell
 docker compose exec api python scripts/retry_email_outbox.py
@@ -197,13 +203,13 @@ secrets in the deployment environment.
 
 ## 10. Celery and background tasks
 
-Compose defines `celery_worker` and `celery_beat`, but
-`src/infrastructure/celery_app/celery.py` is currently only a Celery stub. It
-does not load the configured broker or register application tasks. These
-containers are not required for API startup or verification and are not a
-working background-email delivery workflow. Email delivery is attempted by
-the API after the registration transaction commits; the CLI above retries
-persisted failures without relying on Celery.
+Compose runs a Celery worker for delivery by stable outbox ID and Beat scans
+the database every 30 seconds to recover messages whose task publication was
+lost. The database lease and retry state are authoritative; Celery does not
+apply a second retry policy. The API writes business data and encrypted outbox
+payloads in one transaction, then publishes after commit. If publication fails,
+the periodic scan recovers the persisted message. Ensure `CELERY_BROKER_URL`
+points to the configured RabbitMQ service.
 
 ## 11. Run tests and code checks
 

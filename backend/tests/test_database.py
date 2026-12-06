@@ -38,6 +38,7 @@ from src.modules.identity.application.auth_service import (
     IdentityAuthService,
 )
 from src.modules.identity.application.email_delivery import EmailOutboxDispatcher
+from src.modules.identity.application.email_outbox import EmailDeliveryScheduler
 from src.modules.identity.application.exceptions import EmailDeliveryError
 from src.modules.identity.domain.exceptions import (
     AccountThrottleUnavailableError,
@@ -1257,6 +1258,7 @@ async def test_failed_email_delivery_is_recoverable_and_verification_is_single_u
 
     provider = FlakyProvider()
     clock = MutableClock()
+    clock.value += timedelta(seconds=1)
     hasher = Argon2IdPasswordHasher()
     token_service = build_access_token_service()
     config = IdentityRuntimeConfig(
@@ -1317,9 +1319,8 @@ async def test_failed_email_delivery_is_recoverable_and_verification_is_single_u
             == hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
         )
 
-        outbox.last_attempt_at = datetime.now(UTC) - timedelta(minutes=2)
+        clock.value += timedelta(seconds=31)
         await session.commit()
-        clock.value = datetime.now(UTC)
         provider.fail = False
         dispatcher = EmailOutboxDispatcher(
             SqlAlchemyIdentityUnitOfWork(
@@ -1373,6 +1374,7 @@ class CapturingVerificationEmailProvider:
 def _verification_service(
     session: AsyncSession,
     provider: CapturingVerificationEmailProvider,
+    email_delivery_scheduler: EmailDeliveryScheduler | None = None,
 ) -> IdentityAuthService:
     return IdentityAuthService(
         SqlAlchemyIdentityUnitOfWork(
@@ -1388,6 +1390,7 @@ def _verification_service(
         ),
         SimpleNamespace(now=lambda: datetime.now(UTC)),
         email_provider=provider,
+        email_delivery_scheduler=email_delivery_scheduler,
     )
 
 
@@ -1770,3 +1773,270 @@ async def test_verification_failure_rolls_back_account_and_token_updates(
         )
     assert user is not None and not user.is_verified
     assert token is not None and token.consumed_at is None
+
+
+@pytest.mark.anyio
+async def test_outbox_claim_is_exclusive_and_expired_lease_can_be_reclaimed(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    from src.modules.identity.application.email_outbox import EmailDeliveryMessage
+    from src.modules.identity.infrastructure.email_outbox_repository import (
+        SqlAlchemyEmailOutboxRepository,
+    )
+    from src.modules.identity.infrastructure.models import EmailOutboxModel
+
+    user_id = await _create_unverified_test_user(
+        isolated_session_factory,
+        "email-outbox-lease@example.test",
+    )
+    message_id = uuid4()
+    first_lease_token = uuid4()
+    second_lease_token = uuid4()
+    now = datetime.now(UTC)
+    lease = timedelta(minutes=1)
+    message = EmailDeliveryMessage(
+        message_id,
+        user_id,
+        "email-outbox-lease@example.test",
+        "Verify",
+        "encrypted token payload",
+    )
+
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            await SqlAlchemyEmailOutboxRepository(session).add(message)
+
+    async with isolated_session_factory() as first_session:
+        async with first_session.begin():
+            claimed = await SqlAlchemyEmailOutboxRepository(first_session).claim(
+                message_id,
+                at=now + timedelta(seconds=1),
+                lease=lease,
+                lease_token=first_lease_token,
+            )
+            assert claimed is not None
+            assert claimed.attempt_count == 1
+
+            async with isolated_session_factory() as competing_session:
+                async with competing_session.begin():
+                    duplicate_claim = await SqlAlchemyEmailOutboxRepository(
+                        competing_session
+                    ).claim(
+                        message_id,
+                        at=now + timedelta(seconds=1),
+                        lease=lease,
+                        lease_token=uuid4(),
+                    )
+            assert duplicate_claim is None
+
+    expired_at = now + lease + timedelta(seconds=2)
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            repository = SqlAlchemyEmailOutboxRepository(session)
+            assert (
+                await repository.mark_sent(
+                    message_id,
+                    at=expired_at,
+                    lease_token=first_lease_token,
+                )
+                is False
+            )
+            assert (
+                await repository.record_failure(
+                    message_id,
+                    at=expired_at,
+                    lease_token=first_lease_token,
+                    next_attempt_at=expired_at + timedelta(minutes=1),
+                    error_code="stale_worker",
+                )
+                is False
+            )
+            reclaimed = await repository.claim(
+                message_id,
+                at=expired_at,
+                lease=lease,
+                lease_token=second_lease_token,
+            )
+            assert reclaimed is not None
+            assert reclaimed.attempt_count == 2
+            assert await repository.mark_sent(
+                message_id,
+                at=expired_at + timedelta(seconds=1),
+                lease_token=second_lease_token,
+            )
+
+    async with isolated_session_factory() as session:
+        record = await session.get(EmailOutboxModel, message_id)
+    assert record is not None
+    assert record.status == "sent"
+    assert record.attempt_count == 2
+
+
+@pytest.mark.anyio
+async def test_concurrent_outbox_worker_claims_are_exclusive(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    from src.modules.identity.application.email_outbox import EmailDeliveryMessage
+    from src.modules.identity.infrastructure.email_outbox_repository import (
+        SqlAlchemyEmailOutboxRepository,
+    )
+
+    user_id = await _create_unverified_test_user(
+        isolated_session_factory,
+        "concurrent-outbox-claim@example.test",
+    )
+    message_id = uuid4()
+    now = datetime.now(UTC)
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            await SqlAlchemyEmailOutboxRepository(session).add(
+                EmailDeliveryMessage(
+                    message_id,
+                    user_id,
+                    "concurrent-outbox-claim@example.test",
+                    "Verify",
+                    "payload",
+                )
+            )
+
+    first_claimed = asyncio.Event()
+    release_first = asyncio.Event()
+
+    async def claim_and_hold(lease_token: UUID, *, hold: bool) -> object:
+        async with isolated_session_factory() as session:
+            async with session.begin():
+                claimed = await SqlAlchemyEmailOutboxRepository(session).claim(
+                    message_id,
+                    at=now + timedelta(seconds=1),
+                    lease=timedelta(minutes=1),
+                    lease_token=lease_token,
+                )
+                if hold:
+                    first_claimed.set()
+                    await release_first.wait()
+                return claimed
+
+    first_task = asyncio.create_task(claim_and_hold(uuid4(), hold=True))
+    try:
+        await asyncio.wait_for(first_claimed.wait(), timeout=5)
+        second_result = await asyncio.wait_for(
+            claim_and_hold(uuid4(), hold=False),
+            timeout=5,
+        )
+    finally:
+        release_first.set()
+    first_result = await first_task
+
+    assert first_result is not None
+    assert second_result is None
+
+
+@pytest.mark.anyio
+async def test_duplicate_outbox_delivery_is_idempotent(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    from src.modules.identity.application.email_outbox import EmailDeliveryMessage
+    from src.modules.identity.infrastructure.email_outbox_repository import (
+        SqlAlchemyEmailOutboxRepository,
+    )
+    from src.modules.identity.infrastructure.models import EmailOutboxModel
+
+    user_id = await _create_unverified_test_user(
+        isolated_session_factory,
+        "duplicate-outbox-delivery@example.test",
+    )
+    message_id = uuid4()
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            await SqlAlchemyEmailOutboxRepository(session).add(
+                EmailDeliveryMessage(
+                    message_id,
+                    user_id,
+                    "duplicate-outbox-delivery@example.test",
+                    "Verify",
+                    "payload",
+                )
+            )
+
+    provider = CapturingVerificationEmailProvider()
+
+    async def deliver() -> bool:
+        async with isolated_session_factory() as session:
+            dispatcher = EmailOutboxDispatcher(
+                SqlAlchemyIdentityUnitOfWork(
+                    session,
+                    SqlAlchemyUserProfileRepository(session),
+                ),
+                provider,
+                SimpleNamespace(now=lambda: datetime.now(UTC)),
+            )
+            return await dispatcher.deliver(message_id)
+
+    assert await deliver()
+    assert not await deliver()
+    assert len(provider.messages) == 1
+    async with isolated_session_factory() as session:
+        record = await session.get(EmailOutboxModel, message_id)
+    assert record is not None and record.status == "sent"
+
+
+@pytest.mark.anyio
+async def test_failed_broker_publication_is_recovered_from_pending_outbox(
+    isolated_engine: AsyncEngine,
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from importlib import import_module
+
+    from sqlalchemy.pool import NullPool
+
+    from src.infrastructure.celery_app import email_tasks
+    from src.modules.identity.infrastructure.models import EmailOutboxModel
+
+    email = "broker-publication-failure@example.test"
+    user_id = await _create_unverified_test_user(isolated_session_factory, email)
+
+    class FailedBrokerPublication:
+        def schedule(self, _message_id: UUID) -> None:
+            raise ConnectionError("broker unavailable")
+
+    async with isolated_session_factory() as session:
+        message_id = await _verification_service(
+            session,
+            CapturingVerificationEmailProvider(),
+            FailedBrokerPublication(),
+        ).resend_verification(email)
+
+    assert message_id is not None
+    async with isolated_session_factory() as session:
+        record = await session.get(EmailOutboxModel, message_id)
+    assert record is not None
+    assert record.user_id == user_id
+    assert record.status == "pending"
+
+    published: list[tuple[str, list[str], str]] = []
+
+    def capture_send_task(task_name: str, *, args: list[str], queue: str) -> None:
+        published.append((task_name, args, queue))
+
+    scan_engine = create_async_engine(isolated_engine.url, poolclass=NullPool)
+    scan_session_factory = async_sessionmaker(
+        scan_engine,
+        class_=AsyncSession,
+        autoflush=False,
+        expire_on_commit=False,
+    )
+    engine_module = import_module("src.infrastructure.database.engine")
+    monkeypatch.setattr(engine_module, "SessionFactory", scan_session_factory)
+    monkeypatch.setattr(engine_module, "engine", SimpleNamespace(dispose=AsyncMock()))
+    monkeypatch.setattr(email_tasks.app, "send_task", capture_send_task)
+
+    assert await asyncio.to_thread(email_tasks.scan_pending_email_outbox.run) == 1
+    assert published == [
+        (
+            "identity.email_outbox.deliver",
+            [str(message_id)],
+            settings.celery_task_default_queue,
+        )
+    ]
+    await scan_engine.dispose()

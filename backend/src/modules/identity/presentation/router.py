@@ -1,11 +1,9 @@
 import secrets
 from typing import Annotated
-from uuid import UUID
 
 import structlog
 from fastapi import (
     APIRouter,
-    BackgroundTasks,
     Depends,
     HTTPException,
     Request,
@@ -162,25 +160,12 @@ async def resend_verification(
     request: Request,
     body: ResendVerificationRequest,
     auth: Annotated[IdentityAuthService, Depends(get_auth_service)],
-    background_tasks: BackgroundTasks,
 ) -> Response:
     try:
-        message_id = await auth.resend_verification(body.email)
+        await auth.resend_verification(body.email)
     except InvalidEmailError:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY) from None
-    if message_id is not None:
-        background_tasks.add_task(_deliver_resend_verification, auth, message_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
-
-
-async def _deliver_resend_verification(
-    auth: IdentityAuthService,
-    message_id: UUID,
-) -> None:
-    try:
-        await auth.deliver_verification_email(message_id)
-    except EmailDeliveryError:
-        security_logger.error("email_delivery_unavailable")
 
 
 @router.post("/login", status_code=status.HTTP_200_OK)

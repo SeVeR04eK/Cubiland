@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 from cryptography.fernet import Fernet, InvalidToken
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.config import Settings, settings
@@ -27,13 +27,16 @@ class SqlAlchemyEmailOutboxRepository:
         self._fernet: Fernet | None = None
 
     async def add(self, message: EmailDeliveryMessage) -> None:
+        now = datetime.now(UTC)
         self._session.add(
             EmailOutboxModel(
                 id=message.id,
                 user_id=message.user_id,
                 encrypted_payload=self._encrypt(message),
-                created_at=datetime.now(UTC),
+                created_at=now,
                 attempt_count=0,
+                status="pending",
+                available_at=now,
             )
         )
 
@@ -42,15 +45,15 @@ class SqlAlchemyEmailOutboxRepository:
         limit: int,
         *,
         at: datetime,
-        lease: timedelta,
     ) -> list[UUID]:
         statement = (
             select(EmailOutboxModel.id)
             .where(
-                EmailOutboxModel.sent_at.is_(None),
-                (
-                    EmailOutboxModel.last_attempt_at.is_(None)
-                    | (EmailOutboxModel.last_attempt_at <= at - lease)
+                or_(
+                    (EmailOutboxModel.status == "pending")
+                    & (EmailOutboxModel.available_at <= at),
+                    (EmailOutboxModel.status == "processing")
+                    & (EmailOutboxModel.lease_expires_at <= at),
                 ),
             )
             .order_by(EmailOutboxModel.created_at)
@@ -62,27 +65,84 @@ class SqlAlchemyEmailOutboxRepository:
         self,
         message_id: UUID,
         *,
+        at: datetime,
         lease: timedelta,
+        lease_token: UUID,
     ) -> EmailDeliveryMessage | None:
         model = await self._session.scalar(
             select(EmailOutboxModel)
-            .where(EmailOutboxModel.id == message_id)
-            .with_for_update()
+            .where(
+                EmailOutboxModel.id == message_id,
+                or_(
+                    (EmailOutboxModel.status == "pending")
+                    & (EmailOutboxModel.available_at <= at),
+                    (EmailOutboxModel.status == "processing")
+                    & (EmailOutboxModel.lease_expires_at <= at),
+                ),
+            )
+            .with_for_update(skip_locked=True)
         )
-        if model is None or model.sent_at is not None:
-            return None
-        at = datetime.now(UTC)
-        if model.last_attempt_at is not None and model.last_attempt_at > at - lease:
+        if model is None:
             return None
 
         model.attempt_count += 1
         model.last_attempt_at = at
+        model.status = "processing"
+        model.lease_token = lease_token
+        model.lease_expires_at = at + lease
+        await self._session.flush()
         return self._decrypt(model)
 
-    async def mark_sent(self, message_id: UUID, *, at: datetime) -> None:
-        model = await self._session.get(EmailOutboxModel, message_id)
-        if model is not None:
-            model.sent_at = at
+    async def mark_sent(
+        self, message_id: UUID, *, at: datetime, lease_token: UUID
+    ) -> bool:
+        model = await self._session.scalar(
+            select(EmailOutboxModel)
+            .where(
+                EmailOutboxModel.id == message_id,
+                EmailOutboxModel.status == "processing",
+                EmailOutboxModel.lease_token == lease_token,
+                EmailOutboxModel.lease_expires_at > at,
+            )
+            .with_for_update()
+        )
+        if model is None:
+            return False
+        model.sent_at = at
+        model.status = "sent"
+        model.lease_token = None
+        model.lease_expires_at = None
+        model.last_error_code = None
+        return True
+
+    async def record_failure(
+        self,
+        message_id: UUID,
+        *,
+        at: datetime,
+        lease_token: UUID,
+        next_attempt_at: datetime | None,
+        error_code: str,
+    ) -> bool:
+        model = await self._session.scalar(
+            select(EmailOutboxModel)
+            .where(
+                EmailOutboxModel.id == message_id,
+                EmailOutboxModel.status == "processing",
+                EmailOutboxModel.lease_token == lease_token,
+                EmailOutboxModel.lease_expires_at > at,
+            )
+            .with_for_update()
+        )
+        if model is None:
+            return False
+        model.status = "pending" if next_attempt_at is not None else "failed"
+        model.available_at = next_attempt_at or at
+        model.failed_at = None if next_attempt_at is not None else at
+        model.last_error_code = error_code[:64]
+        model.lease_token = None
+        model.lease_expires_at = None
+        return True
 
     def _cipher(self) -> Fernet:
         if self._fernet is None:
@@ -125,6 +185,7 @@ class SqlAlchemyEmailOutboxRepository:
                 recipient=payload["recipient"],
                 subject=payload["subject"],
                 body=payload["body"],
+                attempt_count=model.attempt_count,
             )
         except (
             InvalidToken,
