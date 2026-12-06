@@ -36,8 +36,38 @@ class SqlAlchemyEmailVerificationTokenRepository:
             select(EmailVerificationTokenModel)
             .where(EmailVerificationTokenModel.token_hash == token_hash)
             .with_for_update()
+            .execution_options(populate_existing=True)
         )
         return _verification_token_from_model(model) if model is not None else None
+
+    async def get_user_id_by_token_hash(self, token_hash: str) -> UserId | None:
+        user_id = await self._session.scalar(
+            select(EmailVerificationTokenModel.user_id).where(
+                EmailVerificationTokenModel.token_hash == token_hash
+            )
+        )
+        return UserId(user_id) if user_id is not None else None
+
+    async def invalidate_unused_for_user(
+        self,
+        user_id: UserId,
+        *,
+        at: datetime,
+    ) -> None:
+        models = await self._session.scalars(
+            select(EmailVerificationTokenModel)
+            .where(
+                EmailVerificationTokenModel.user_id == user_id.value,
+                EmailVerificationTokenModel.consumed_at.is_(None),
+            )
+            .order_by(EmailVerificationTokenModel.token_hash)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        for model in models:
+            token = _verification_token_from_model(model)
+            token.invalidate(at=at)
+            model.consumed_at = token.consumed_at
 
     async def add(self, token: EmailVerificationToken) -> None:
         self._session.add(
@@ -66,9 +96,27 @@ class SqlAlchemyUserRepository:
         model = await self._session.get(UserModel, user_id.value)
         return _user_from_model(model) if model is not None else None
 
+    async def get_by_id_for_update(self, user_id: UserId) -> User | None:
+        model = await self._session.scalar(
+            select(UserModel)
+            .where(UserModel.id == user_id.value)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        return _user_from_model(model) if model is not None else None
+
     async def get_by_email(self, email: Email) -> User | None:
         model = await self._session.scalar(
             select(UserModel).where(UserModel.email == email.value)
+        )
+        return _user_from_model(model) if model is not None else None
+
+    async def get_by_email_for_update(self, email: Email) -> User | None:
+        model = await self._session.scalar(
+            select(UserModel)
+            .where(UserModel.email == email.value)
+            .with_for_update()
+            .execution_options(populate_existing=True)
         )
         return _user_from_model(model) if model is not None else None
 

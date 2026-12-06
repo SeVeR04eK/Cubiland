@@ -19,7 +19,10 @@ from src.modules.identity.application.contracts import (
     RefreshTokenService,
 )
 from src.modules.identity.application.email_delivery import EmailOutboxDispatcher
-from src.modules.identity.application.email_outbox import EmailDeliveryMessage
+from src.modules.identity.application.email_outbox import (
+    EmailDeliveryMessage,
+    EmailDeliveryScheduler,
+)
 from src.modules.identity.application.password_policy import validate_password
 from src.modules.identity.application.unit_of_work import IdentityUnitOfWork
 from src.modules.identity.domain.entities.email_verification_token import (
@@ -82,6 +85,7 @@ class IdentityAuthService:
         account_login_throttle: AccountLoginThrottle | None = None,
         email_provider: EmailProvider | None = None,
         api_base_url: str = "http://localhost:8000",
+        email_delivery_scheduler: EmailDeliveryScheduler | None = None,
     ) -> None:
         self._unit_of_work = unit_of_work
         self._password_hasher = password_hasher
@@ -92,6 +96,7 @@ class IdentityAuthService:
         self._compromised_password_checker = compromised_password_checker
         self._account_login_throttle = account_login_throttle
         self._email_provider = email_provider
+        self._email_delivery_scheduler = email_delivery_scheduler
         self._api_base_url = api_base_url.rstrip("/")
         self._email_dispatcher = (
             EmailOutboxDispatcher(unit_of_work, email_provider, clock)
@@ -177,7 +182,10 @@ class IdentityAuthService:
             await work.email_outbox.add(delivery)
 
         assert delivery is not None
-        await self._email_dispatcher.deliver(delivery.id)
+        if self._email_delivery_scheduler is None:
+            await self._email_dispatcher.deliver(delivery.id)
+        else:
+            await self._schedule_delivery(delivery.id)
         return user, profile
 
     async def resend_verification(self, email: str) -> UUID | None:
@@ -186,15 +194,20 @@ class IdentityAuthService:
         account_email = Email(email)
         delivery: EmailDeliveryMessage | None = None
         async with self._unit_of_work.transaction() as work:
-            user = await work.users.get_by_email(account_email)
+            user = await work.users.get_by_email_for_update(account_email)
             if user is None or user.is_verified or not user.is_active:
                 return None
 
+            now = self._clock()
+            await work.email_verification_tokens.invalidate_unused_for_user(
+                user.id,
+                at=now,
+            )
             raw_token = secrets.token_urlsafe(32)
             verification_token = EmailVerificationToken(
                 hashlib.sha256(raw_token.encode("utf-8")).hexdigest(),
                 user.id,
-                self._clock() + timedelta(hours=24),
+                now + timedelta(hours=24),
             )
             await work.email_verification_tokens.add(verification_token)
             delivery = EmailDeliveryMessage(
@@ -213,7 +226,23 @@ class IdentityAuthService:
             await work.email_outbox.add(delivery)
 
         assert delivery is not None
+        if self._email_delivery_scheduler is not None:
+            await self._schedule_delivery(delivery.id)
         return delivery.id
+
+    async def _schedule_delivery(self, message_id: UUID) -> None:
+        assert self._email_delivery_scheduler is not None
+        try:
+            await asyncio.to_thread(
+                self._email_delivery_scheduler.schedule,
+                message_id,
+            )
+        except Exception as error:
+            security_logger.error(
+                "email_outbox_task_publication_failed",
+                outbox_id=str(message_id),
+                error_type=type(error).__name__,
+            )
 
     async def deliver_verification_email(self, message_id: UUID) -> None:
         if self._email_dispatcher is None:
@@ -225,16 +254,22 @@ class IdentityAuthService:
             raise InvalidEmailVerificationTokenError()
         token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
         async with self._unit_of_work.transaction() as work:
+            token_user_id = (
+                await work.email_verification_tokens.get_user_id_by_token_hash(
+                    token_hash
+                )
+            )
+            if token_user_id is None:
+                raise InvalidEmailVerificationTokenError()
+            user = await work.users.get_by_id_for_update(token_user_id)
             token = await work.email_verification_tokens.get_by_token_hash_for_update(
                 token_hash
             )
-            if token is None:
+            if token is None or token.user_id != token_user_id or user is None:
                 raise InvalidEmailVerificationTokenError()
-            token.consume(at=self._clock())
-            user = await work.users.get_by_id(token.user_id)
-            if user is None:
-                raise InvalidEmailVerificationTokenError()
-            user.verify_email(at=self._clock())
+            now = self._clock()
+            token.consume(at=now)
+            user.verify_email(at=now)
             await work.users.update(user)
             await work.email_verification_tokens.update(token)
 

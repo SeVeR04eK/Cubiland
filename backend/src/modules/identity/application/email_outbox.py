@@ -3,6 +3,8 @@ from datetime import datetime, timedelta
 from typing import Protocol
 from uuid import UUID
 
+MAX_EMAIL_DELIVERY_ATTEMPTS = 5
+
 
 @dataclass(frozen=True, slots=True)
 class EmailDeliveryMessage:
@@ -11,6 +13,11 @@ class EmailDeliveryMessage:
     recipient: str
     subject: str
     body: str
+    attempt_count: int = 0
+
+
+class EmailDeliveryScheduler(Protocol):
+    def schedule(self, message_id: UUID) -> None: ...
 
 
 class EmailOutboxRepository(Protocol):
@@ -21,14 +28,27 @@ class EmailOutboxRepository(Protocol):
         limit: int,
         *,
         at: datetime,
-        lease: timedelta,
     ) -> list[UUID]: ...
 
     async def claim(
         self,
         message_id: UUID,
         *,
+        at: datetime,
         lease: timedelta,
+        lease_token: UUID,
     ) -> EmailDeliveryMessage | None: ...
 
-    async def mark_sent(self, message_id: UUID, *, at: datetime) -> None: ...
+    async def mark_sent(
+        self, message_id: UUID, *, at: datetime, lease_token: UUID
+    ) -> bool: ...
+
+    async def record_failure(
+        self,
+        message_id: UUID,
+        *,
+        at: datetime,
+        lease_token: UUID,
+        next_attempt_at: datetime | None,
+        error_code: str,
+    ) -> bool: ...

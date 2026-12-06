@@ -4,6 +4,7 @@ import hashlib
 import re
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
+from threading import get_ident
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 from uuid import uuid4
@@ -26,6 +27,7 @@ from src.modules.identity.application.email_outbox import EmailDeliveryMessage
 from src.modules.identity.application.exceptions import (
     EmailDeliveryError,
     EmailOutboxPayloadDecryptionError,
+    PermanentEmailDeliveryError,
 )
 from src.modules.identity.domain.entities.email_verification_token import (
     EmailVerificationToken,
@@ -53,6 +55,7 @@ from src.modules.identity.infrastructure.email_outbox_repository import (
 )
 from src.modules.identity.infrastructure.models import (
     EmailOutboxModel,
+    EmailVerificationTokenModel,
     RefreshSessionModel,
     RoleModel,
     UserModel,
@@ -130,9 +133,15 @@ class FakeUsers:
     async def get_by_id(self, _user_id: UserId) -> User | None:
         return self.user
 
+    async def get_by_id_for_update(self, user_id: UserId) -> User | None:
+        return await self.get_by_id(user_id)
+
     async def get_by_email(self, email: Email) -> User | None:
         self.email_lookups.append(email)
         return self.user
+
+    async def get_by_email_for_update(self, email: Email) -> User | None:
+        return await self.get_by_email(email)
 
     async def get_by_username(self, username: Username) -> User | None:
         self.username_lookups.append(username)
@@ -172,6 +181,20 @@ class FakeEmailVerificationTokens:
     async def get_by_token_hash_for_update(self, token_hash: str):
         return self.records.get(token_hash)
 
+    async def get_user_id_by_token_hash(self, token_hash: str) -> UserId | None:
+        token = self.records.get(token_hash)
+        return token.user_id if token is not None else None
+
+    async def invalidate_unused_for_user(
+        self,
+        user_id: UserId,
+        *,
+        at: datetime,
+    ) -> None:
+        for token in self.records.values():
+            if token.user_id == user_id and token.consumed_at is None:
+                token.invalidate(at=at)
+
     async def add(self, token: EmailVerificationToken) -> None:
         self.records[token.token_hash] = token
 
@@ -188,32 +211,83 @@ class FakeEmailOutbox:
             "message": message,
             "last_attempt_at": None,
             "sent_at": None,
+            "attempt_count": 0,
+            "status": "pending",
+            "available_at": NOW,
+            "lease_token": None,
+            "lease_expires_at": None,
+            "failed_at": None,
         }
 
-    async def list_pending_ids(self, limit: int, *, at, lease):
+    async def list_pending_ids(self, limit: int, *, at):
         return [
             message_id
             for message_id, record in list(self.records.items())[:limit]
-            if record["sent_at"] is None
-            and (
-                record["last_attempt_at"] is None
-                or record["last_attempt_at"] <= at - lease
-            )
+            if (record["status"] == "pending" and record["available_at"] <= at)
+            or (record["status"] == "processing" and record["lease_expires_at"] <= at)
         ]
 
-    async def claim(self, message_id, *, lease):
+    async def claim(self, message_id, *, at, lease, lease_token):
         record = self.records.get(message_id)
-        if record is None or record["sent_at"] is not None:
-            return None
-        at = NOW
-        last_attempt_at = record["last_attempt_at"]
-        if last_attempt_at is not None and last_attempt_at > at - lease:
+        if record is None or not (
+            record["status"] == "pending"
+            and record["available_at"] <= at
+            or record["status"] == "processing"
+            and record["lease_expires_at"] <= at
+        ):
             return None
         record["last_attempt_at"] = at
-        return record["message"]
+        record["attempt_count"] += 1
+        record["status"] = "processing"
+        record["lease_token"] = lease_token
+        record["lease_expires_at"] = at + lease
+        message = record["message"]
+        return EmailDeliveryMessage(
+            message.id,
+            message.user_id,
+            message.recipient,
+            message.subject,
+            message.body,
+            attempt_count=record["attempt_count"],
+        )
 
-    async def mark_sent(self, message_id, *, at) -> None:
-        self.records[message_id]["sent_at"] = at
+    async def mark_sent(self, message_id, *, at, lease_token) -> bool:
+        record = self.records[message_id]
+        if (
+            record["status"] != "processing"
+            or record["lease_token"] != lease_token
+            or record["lease_expires_at"] <= at
+        ):
+            return False
+        record["sent_at"] = at
+        record["status"] = "sent"
+        record["lease_token"] = None
+        record["lease_expires_at"] = None
+        return True
+
+    async def record_failure(
+        self,
+        message_id,
+        *,
+        at,
+        lease_token,
+        next_attempt_at,
+        error_code,
+    ) -> bool:
+        record = self.records[message_id]
+        if (
+            record["status"] != "processing"
+            or record["lease_token"] != lease_token
+            or record["lease_expires_at"] <= at
+        ):
+            return False
+        record["status"] = "pending" if next_attempt_at is not None else "failed"
+        record["available_at"] = next_attempt_at or at
+        record["failed_at"] = None if next_attempt_at is not None else at
+        record["last_error_code"] = error_code
+        record["lease_token"] = None
+        record["lease_expires_at"] = None
+        return True
 
 
 class CapturingEmailProvider:
@@ -534,6 +608,20 @@ def test_registration_creates_account_and_profile_in_one_transaction() -> None:
     users = RegistrationUsers()
     profiles = FakeProfiles()
     work = FakeUnitOfWork(users, FakeSessions([]), profiles)
+
+    class RecordingScheduler:
+        def __init__(self) -> None:
+            self.scheduled_ids = []
+            self.commits_at_schedule = 0
+            self.thread_id = None
+
+        def schedule(self, message_id) -> None:
+            self.scheduled_ids.append(message_id)
+            self.commits_at_schedule = work.commits
+            self.thread_id = get_ident()
+
+    scheduler = RecordingScheduler()
+    event_loop_thread_id = get_ident()
     service = IdentityAuthService(
         unit_of_work=work,
         password_hasher=FakePasswordHasher(),
@@ -545,6 +633,7 @@ def test_registration_creates_account_and_profile_in_one_transaction() -> None:
         ),
         clock=FakeClock(),
         email_provider=CapturingEmailProvider(),
+        email_delivery_scheduler=scheduler,
     )
     writes: list[tuple[int, str]] = []
     add_user = users.add
@@ -594,6 +683,9 @@ def test_registration_creates_account_and_profile_in_one_transaction() -> None:
     assert users.assigned == [(user.id, Role.USER)]
     assert len(work.email_verification_tokens.records) == 1
     assert len(work.email_outbox.records) == 1
+    assert scheduler.scheduled_ids == list(work.email_outbox.records)
+    assert scheduler.commits_at_schedule == 1
+    assert scheduler.thread_id != event_loop_thread_id
     assert [operation for _, operation in writes] == [
         "user",
         "profile",
@@ -639,6 +731,10 @@ def test_resending_verification_creates_a_fresh_token_without_an_account() -> No
     assert users.added == []
     assert message_id is not None
     assert len(work.email_verification_tokens.records) == 2
+    assert (
+        work.email_verification_tokens.records[original_token.token_hash].consumed_at
+        == NOW
+    )
     assert work.email_verification_tokens.records[
         original_token.token_hash
     ].expires_at == NOW + timedelta(hours=8)
@@ -661,13 +757,23 @@ def test_email_batch_continues_after_payload_decryption_failure() -> None:
     third_id = uuid4()
 
     class DecryptionFailureOutbox(FakeEmailOutbox):
-        async def list_pending_ids(self, limit: int, *, at, lease):
+        async def list_pending_ids(self, limit: int, *, at):
             return [first_id, second_id, third_id][:limit]
 
-        async def claim(self, message_id, *, lease):
+        async def claim(self, message_id, *, at, lease, lease_token):
             if message_id == first_id:
+                record = self.records[message_id]
+                record["status"] = "processing"
+                record["lease_token"] = lease_token
+                record["lease_expires_at"] = at + lease
+                record["attempt_count"] += 1
                 raise EmailOutboxPayloadDecryptionError()
-            return await super().claim(message_id, lease=lease)
+            return await super().claim(
+                message_id,
+                at=at,
+                lease=lease,
+                lease_token=lease_token,
+            )
 
     work = FakeUnitOfWork(RegistrationUsers(), FakeSessions([]))
     outbox = DecryptionFailureOutbox()
@@ -684,8 +790,15 @@ def test_email_batch_continues_after_payload_decryption_failure() -> None:
             ),
             "last_attempt_at": None,
             "sent_at": None,
+            "attempt_count": 0,
+            "status": "pending",
+            "available_at": NOW,
+            "lease_token": None,
+            "lease_expires_at": None,
+            "failed_at": None,
         }
 
+    outbox.records[first_id] = message_record(first_id, "corrupt@example.com")
     outbox.records[second_id] = message_record(second_id, "failed@example.com")
     outbox.records[third_id] = message_record(third_id, "healthy@example.com")
 
@@ -781,6 +894,7 @@ def test_failed_email_delivery_preserves_outbox_for_retry() -> None:
     assert outbox_record["sent_at"] is None
 
     outbox_record["last_attempt_at"] = None
+    outbox_record["available_at"] = NOW
     emails.fail = False
     delivered = asyncio.run(service._email_dispatcher.deliver(outbox_id))
 
@@ -793,6 +907,107 @@ def test_failed_email_delivery_preserves_outbox_for_retry() -> None:
         )
     ]
     assert outbox_record["sent_at"] is not None
+
+
+def test_email_outbox_persists_bounded_exponential_retries() -> None:
+    message_id = uuid4()
+    work = FakeUnitOfWork(RegistrationUsers(), FakeSessions([]))
+    message = EmailDeliveryMessage(
+        message_id,
+        USER_ID.value,
+        "retry@example.test",
+        "Verify",
+        "encrypted token payload",
+    )
+    asyncio.run(work.email_outbox.add(message))
+    current_time = [NOW]
+
+    class AlwaysFailingProvider:
+        async def send(self, recipient: str, subject: str, body: str) -> None:
+            raise EmailDeliveryError()
+
+    clock = SimpleNamespace(now=lambda: current_time[0])
+    dispatcher = EmailOutboxDispatcher(work, AlwaysFailingProvider(), clock)
+    observed_delays = []
+
+    for expected_attempt in range(1, 6):
+        with pytest.raises(EmailDeliveryError):
+            asyncio.run(dispatcher.deliver(message_id))
+        record = work.email_outbox.records[message_id]
+        assert record["attempt_count"] == expected_attempt
+        if expected_attempt < 5:
+            next_attempt_at = record["available_at"]
+            observed_delays.append(next_attempt_at - current_time[0])
+            current_time[0] = next_attempt_at
+
+    record = work.email_outbox.records[message_id]
+    assert record["status"] == "failed"
+    assert record["failed_at"] == current_time[0]
+    assert observed_delays == [
+        timedelta(seconds=30),
+        timedelta(minutes=1),
+        timedelta(minutes=2),
+        timedelta(minutes=4),
+    ]
+
+
+def test_permanent_email_failure_is_not_retried() -> None:
+    message_id = uuid4()
+    work = FakeUnitOfWork(RegistrationUsers(), FakeSessions([]))
+    asyncio.run(
+        work.email_outbox.add(
+            EmailDeliveryMessage(
+                message_id,
+                USER_ID.value,
+                "permanent@example.test",
+                "Verify",
+                "encrypted token payload",
+            )
+        )
+    )
+
+    class RejectedProvider:
+        async def send(self, recipient: str, subject: str, body: str) -> None:
+            raise PermanentEmailDeliveryError(error_code="provider_http_400")
+
+    dispatcher = EmailOutboxDispatcher(work, RejectedProvider(), FakeClock())
+    with pytest.raises(PermanentEmailDeliveryError):
+        asyncio.run(dispatcher.deliver(message_id))
+
+    record = work.email_outbox.records[message_id]
+    assert record["status"] == "failed"
+    assert record["attempt_count"] == 1
+    assert record["last_error_code"] == "provider_http_400"
+
+
+def test_unexpected_provider_exception_is_persisted_for_retry() -> None:
+    message_id = uuid4()
+    work = FakeUnitOfWork(RegistrationUsers(), FakeSessions([]))
+    asyncio.run(
+        work.email_outbox.add(
+            EmailDeliveryMessage(
+                message_id,
+                USER_ID.value,
+                "unexpected@example.test",
+                "Verify",
+                "encrypted token payload",
+            )
+        )
+    )
+
+    class UnexpectedProvider:
+        async def send(self, recipient: str, subject: str, body: str) -> None:
+            raise RuntimeError("provider response included secret data")
+
+    dispatcher = EmailOutboxDispatcher(work, UnexpectedProvider(), FakeClock())
+    with pytest.raises(EmailDeliveryError) as error:
+        asyncio.run(dispatcher.deliver(message_id))
+
+    assert error.value.error_code == "unexpected_provider_error"
+    record = work.email_outbox.records[message_id]
+    assert record["status"] == "pending"
+    assert record["attempt_count"] == 1
+    assert record["last_error_code"] == "unexpected_provider_error"
 
 
 def test_registration_token_verifies_account_and_cannot_be_reused() -> None:
@@ -1400,3 +1615,14 @@ def test_identity_tables_keep_uniqueness_at_database_boundary() -> None:
     assert "uq_identity_users_email" in user_uniques
     assert "uq_user_profile_profiles_username" in profile_uniques
     assert "uq_identity_refresh_sessions_token_hash" in refresh_uniques
+
+    verification_indexes = {
+        index.name: index for index in EmailVerificationTokenModel.__table__.indexes
+    }
+    active_token_index = verification_indexes[
+        "uq_identity_email_verification_tokens_one_unused_per_user"
+    ]
+    assert active_token_index.unique is True
+    assert str(active_token_index.dialect_options["postgresql"]["where"]) == (
+        "consumed_at IS NULL"
+    )

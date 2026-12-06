@@ -4,7 +4,10 @@ from pydantic import SecretStr
 
 from src.core.config import Settings, settings
 from src.modules.identity.application.contracts import EmailProvider
-from src.modules.identity.application.exceptions import EmailDeliveryError
+from src.modules.identity.application.exceptions import (
+    EmailDeliveryError,
+    PermanentEmailDeliveryError,
+)
 
 logger = structlog.get_logger("identity.email")
 
@@ -48,13 +51,26 @@ class ResendEmailProvider:
     async def send(self, recipient: str, subject: str, body: str) -> None:
         try:
             await self._send(recipient, subject, body)
+        except httpx.HTTPStatusError as error:
+            status_code = error.response.status_code
+            logger.error(
+                "email_provider_delivery_failed",
+                provider="resend",
+                error_type=type(error).__name__,
+            )
+            error_type = (
+                EmailDeliveryError
+                if status_code in (408, 425, 429) or status_code >= 500
+                else PermanentEmailDeliveryError
+            )
+            raise error_type(error_code=f"provider_http_{status_code}") from None
         except (httpx.HTTPError, OSError) as error:
             logger.error(
                 "email_provider_delivery_failed",
                 provider="resend",
                 error_type=type(error).__name__,
             )
-            raise EmailDeliveryError() from None
+            raise EmailDeliveryError(error_code="provider_transport_error") from None
 
     async def _send(self, recipient: str, subject: str, body: str) -> None:
         async with httpx.AsyncClient(timeout=10.0) as client:
@@ -72,6 +88,18 @@ class ResendEmailProvider:
                 },
             )
             response.raise_for_status()
+            try:
+                payload = response.json()
+            except ValueError:
+                raise EmailDeliveryError(
+                    error_code="invalid_provider_response"
+                ) from None
+            if (
+                not isinstance(payload, dict)
+                or not isinstance(payload.get("id"), str)
+                or not payload["id"]
+            ):
+                raise EmailDeliveryError(error_code="invalid_provider_response")
 
 
 def build_email_provider(config: Settings = settings) -> EmailProvider:

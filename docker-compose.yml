@@ -84,7 +84,7 @@ services:
       dockerfile: Dockerfile
     container_name: cubiland-celery-worker
     restart: unless-stopped
-    command: celery -A src.infrastructure.celery_app.celery.app worker --loglevel=info
+    command: celery -A src.infrastructure.celery_app.celery.app worker --loglevel=info --concurrency=2 --prefetch-multiplier=1
     env_file:
       - .env
     volumes:
