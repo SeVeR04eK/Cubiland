@@ -27,6 +27,11 @@ class RegistrationAuthStub:
             raise EmailDeliveryError("sensitive provider details")
         raise AssertionError("Unexpected registration request.")
 
+    async def resend_verification(self, email: str) -> None:
+        if email == "delivery@example.test":
+            raise EmailDeliveryError("sensitive provider details")
+        return None
+
 
 def test_email_verification_and_registration_http_statuses() -> None:
     auth = RegistrationAuthStub()
@@ -65,6 +70,10 @@ def test_email_verification_and_registration_http_statuses() -> None:
                 "username": "valid_name",
             },
         )
+        resend_delivery_failure = client.post(
+            "/api/v1/auth/resend-verification",
+            json={"email": "delivery@example.test"},
+        )
     finally:
         client.close()
         api_app.dependency_overrides.pop(get_auth_service, None)
@@ -75,3 +84,5 @@ def test_email_verification_and_registration_http_statuses() -> None:
     assert duplicate_email.status_code == 409
     assert delivery_failure.status_code == 503
     assert "sensitive provider details" not in delivery_failure.text
+    assert resend_delivery_failure.status_code == 503
+    assert "sensitive provider details" not in resend_delivery_failure.text

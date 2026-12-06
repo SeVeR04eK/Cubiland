@@ -110,8 +110,9 @@ The migration creates the identity, profile, and email-verification tables
 and seeds the initial roles. Database migrations must be applied before
 registering accounts.
 
-Start the email delivery worker and recovery scanner after migrations and
-before registering an account:
+Start the email delivery worker and recovery scanner after migrations. They
+process retries and recover pending messages; the API makes the initial
+verification delivery attempt itself:
 
 ```powershell
 docker compose up -d --build celery_worker celery_beat
@@ -165,14 +166,14 @@ Invoke-RestMethod -Method Post `
   -ContentType "application/json" -Body $registration
 ```
 
-Registration creates an **unverified** account and sends a verification
-message through the selected provider. With `EMAIL_PROVIDER=console`, inspect
-the worker output (`docker compose logs -f celery_worker` for Compose) and copy
-the token from the clearly marked **SENSITIVE** development email. For a
-host-run backend, configure `CELERY_BROKER_URL` with a host-accessible
-RabbitMQ address and start a Celery worker from `backend/` with
-`poetry run celery -A src.infrastructure.celery_app.celery.app worker --loglevel=info`;
-that worker process delivers the email. Submit the token to the verification endpoint:
+Registration creates an **unverified** account and awaits an initial
+verification delivery attempt from the API through the selected provider.
+With `EMAIL_PROVIDER=console`, inspect the API output
+(`docker compose logs -f api` for Compose) and copy the token from the clearly
+marked **SENSITIVE** development email. For a host-run backend, the API process
+prints the development email directly. The Celery worker handles due retries
+and the recovery scanner republishes pending outbox IDs. Submit the token to
+the verification endpoint:
 
 ```powershell
 $verification = @{ token = "<copied-token>" } | ConvertTo-Json
@@ -184,13 +185,14 @@ Invoke-RestMethod -Method Post `
 The token expires after 24 hours, is stored only as a SHA-256 hash, and is
 single-use. The delivery outbox is written atomically with the account and
 verification token; its email payload is encrypted at rest. After the
-transaction commits, the API publishes only the outbox message ID to Celery.
-If the broker is unavailable, the persisted message is recovered by the
-periodic outbox scan. Delivery uses a two-minute ownership lease and at most
-five provider attempts, with 30-second exponential backoff; permanent provider
-rejections and exhausted retries are marked failed. Delivery is at-least-once:
-a provider acceptance followed by a worker crash before recording success can
-result in a duplicate email.
+transaction commits, the API invokes the shared outbox dispatcher and waits
+for its delivery attempt. Provider failures are returned as service
+unavailable, while the message remains available for the database-owned retry
+policy. The Celery recovery scan republishes due outbox IDs. Delivery uses a
+two-minute ownership lease and at most five provider attempts, with 30-second
+exponential backoff; permanent provider rejections and exhausted retries are
+marked failed. Delivery is at-least-once: a provider acceptance followed by a
+process crash before recording success can result in a duplicate email.
 
 Retry due or expired messages manually with:
 
@@ -213,13 +215,13 @@ secrets in the deployment environment.
 
 ## 10. Celery and background tasks
 
-Compose runs a Celery worker for delivery by stable outbox ID and Beat scans
-the database every 30 seconds to recover messages whose task publication was
-lost. The database lease and retry state are authoritative; Celery does not
-apply a second retry policy. The API writes business data and encrypted outbox
-payloads in one transaction, then publishes after commit. If publication fails,
-the periodic scan recovers the persisted message. Ensure `CELERY_BROKER_URL`
-points to the configured RabbitMQ service.
+Compose runs a Celery worker to process due retries by stable outbox ID and
+Beat scans the database every 30 seconds to recover pending messages. The
+database lease and retry state are authoritative; Celery does not apply a
+second retry policy. The API writes business data and encrypted outbox payloads
+in one transaction, then makes the initial delivery attempt after commit. The
+periodic scan republishes due messages, including when a prior task publication
+was lost. Ensure `CELERY_BROKER_URL` points to the configured RabbitMQ service.
 
 ## 11. Run tests and code checks
 

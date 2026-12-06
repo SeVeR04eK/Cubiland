@@ -165,6 +165,11 @@ async def resend_verification(
         await auth.resend_verification(body.email)
     except InvalidEmailError:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY) from None
+    except EmailDeliveryError:
+        security_logger.error("email_delivery_unavailable")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        ) from None
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

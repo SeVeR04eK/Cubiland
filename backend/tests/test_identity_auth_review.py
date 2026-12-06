@@ -4,7 +4,6 @@ import hashlib
 import re
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
-from threading import get_ident
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 from uuid import uuid4
@@ -609,19 +608,16 @@ def test_registration_creates_account_and_profile_in_one_transaction() -> None:
     profiles = FakeProfiles()
     work = FakeUnitOfWork(users, FakeSessions([]), profiles)
 
-    class RecordingScheduler:
+    class RecordingProvider(CapturingEmailProvider):
         def __init__(self) -> None:
-            self.scheduled_ids = []
-            self.commits_at_schedule = 0
-            self.thread_id = None
+            super().__init__()
+            self.commits_at_send = 0
 
-        def schedule(self, message_id) -> None:
-            self.scheduled_ids.append(message_id)
-            self.commits_at_schedule = work.commits
-            self.thread_id = get_ident()
+        async def send(self, recipient: str, subject: str, body: str) -> None:
+            self.commits_at_send = work.commits
+            await super().send(recipient, subject, body)
 
-    scheduler = RecordingScheduler()
-    event_loop_thread_id = get_ident()
+    provider = RecordingProvider()
     service = IdentityAuthService(
         unit_of_work=work,
         password_hasher=FakePasswordHasher(),
@@ -632,8 +628,7 @@ def test_registration_creates_account_and_profile_in_one_transaction() -> None:
             refresh_token_lifetime=timedelta(days=30),
         ),
         clock=FakeClock(),
-        email_provider=CapturingEmailProvider(),
-        email_delivery_scheduler=scheduler,
+        email_provider=provider,
     )
     writes: list[tuple[int, str]] = []
     add_user = users.add
@@ -683,9 +678,9 @@ def test_registration_creates_account_and_profile_in_one_transaction() -> None:
     assert users.assigned == [(user.id, Role.USER)]
     assert len(work.email_verification_tokens.records) == 1
     assert len(work.email_outbox.records) == 1
-    assert scheduler.scheduled_ids == list(work.email_outbox.records)
-    assert scheduler.commits_at_schedule == 1
-    assert scheduler.thread_id != event_loop_thread_id
+    assert provider.commits_at_send == 2
+    assert len(provider.emails) == 1
+    assert next(iter(work.email_outbox.records.values()))["status"] == "sent"
     assert [operation for _, operation in writes] == [
         "user",
         "profile",
@@ -696,7 +691,12 @@ def test_registration_creates_account_and_profile_in_one_transaction() -> None:
     assert len({transaction for transaction, _ in writes}) == 1
 
 
-def test_resending_verification_creates_a_fresh_token_without_an_account() -> None:
+@pytest.mark.anyio
+async def test_resending_verification_delivers_synchronously_without_celery(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from src.infrastructure.celery_app import email_scheduler
+
     existing_user = User.create(
         Email("player@example.com"),
         PasswordHash("hash"),
@@ -712,7 +712,28 @@ def test_resending_verification_creates_a_fresh_token_without_an_account() -> No
         NOW + timedelta(hours=8),
     )
     work.email_verification_tokens.records[original_token.token_hash] = original_token
-    provider = CapturingEmailProvider()
+
+    class BlockingProvider(CapturingEmailProvider):
+        def __init__(self) -> None:
+            super().__init__()
+            self.started = asyncio.Event()
+            self.release = asyncio.Event()
+            self.completed = False
+            self.commits_at_send = 0
+
+        async def send(self, recipient: str, subject: str, body: str) -> None:
+            self.commits_at_send = work.commits
+            self.started.set()
+            await self.release.wait()
+            await super().send(recipient, subject, body)
+            self.completed = True
+
+    provider = BlockingProvider()
+
+    def fail_if_scheduled(*_args, **_kwargs) -> None:
+        raise AssertionError("Resend must deliver directly, not schedule a task.")
+
+    monkeypatch.setattr(email_scheduler.app, "send_task", fail_if_scheduled)
     service = IdentityAuthService(
         unit_of_work=work,
         password_hasher=FakePasswordHasher(),
@@ -726,7 +747,12 @@ def test_resending_verification_creates_a_fresh_token_without_an_account() -> No
         email_provider=provider,
     )
 
-    message_id = asyncio.run(service.resend_verification("player@example.com"))
+    operation = asyncio.create_task(service.resend_verification("player@example.com"))
+    await provider.started.wait()
+    assert not operation.done()
+    assert provider.emails == []
+    provider.release.set()
+    message_id = await operation
 
     assert users.added == []
     assert message_id is not None
@@ -744,11 +770,48 @@ def test_resending_verification_creates_a_fresh_token_without_an_account() -> No
         if token_hash != original_token.token_hash
     )
     assert fresh_token.expires_at == NOW + timedelta(hours=24)
-    assert provider.emails == []
-
-    asyncio.run(service.deliver_verification_email(message_id))
-
     assert len(provider.emails) == 1
+    assert provider.completed
+    assert provider.commits_at_send == 2
+    assert work.email_outbox.records[message_id]["status"] == "sent"
+
+
+@pytest.mark.anyio
+async def test_resend_provider_failure_persists_retryable_outbox_state() -> None:
+    existing_user = User.create(
+        Email("player@example.com"),
+        PasswordHash("hash"),
+        user_id=USER_ID,
+        created_at=NOW,
+    )
+    users = RegistrationUsers()
+    users.user = existing_user
+    work = FakeUnitOfWork(users, FakeSessions([]))
+
+    class FailingProvider:
+        async def send(self, _recipient: str, _subject: str, _body: str) -> None:
+            raise EmailDeliveryError(error_code="provider_unavailable")
+
+    service = IdentityAuthService(
+        unit_of_work=work,
+        password_hasher=FakePasswordHasher(),
+        token_service=FakeAccessTokens(),
+        refresh_token_service=FakeRefreshTokens(),
+        config=SimpleNamespace(
+            access_token_lifetime=timedelta(minutes=15),
+            refresh_token_lifetime=timedelta(days=30),
+        ),
+        clock=FakeClock(),
+        email_provider=FailingProvider(),
+    )
+
+    with pytest.raises(EmailDeliveryError):
+        await service.resend_verification("player@example.com")
+
+    assert len(work.email_verification_tokens.records) == 1
+    record = next(iter(work.email_outbox.records.values()))
+    assert record["status"] == "pending"
+    assert record["attempt_count"] == 1
 
 
 def test_email_batch_continues_after_payload_decryption_failure() -> None:

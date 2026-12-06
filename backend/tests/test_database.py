@@ -38,7 +38,6 @@ from src.modules.identity.application.auth_service import (
     IdentityAuthService,
 )
 from src.modules.identity.application.email_delivery import EmailOutboxDispatcher
-from src.modules.identity.application.email_outbox import EmailDeliveryScheduler
 from src.modules.identity.application.exceptions import EmailDeliveryError
 from src.modules.identity.domain.exceptions import (
     AccountThrottleUnavailableError,
@@ -1373,7 +1372,6 @@ class CapturingVerificationEmailProvider:
 def _verification_service(
     session: AsyncSession,
     provider: CapturingVerificationEmailProvider,
-    email_delivery_scheduler: EmailDeliveryScheduler | None = None,
 ) -> IdentityAuthService:
     return IdentityAuthService(
         SqlAlchemyIdentityUnitOfWork(
@@ -1389,7 +1387,6 @@ def _verification_service(
         ),
         SimpleNamespace(now=lambda: datetime.now(UTC)),
         email_provider=provider,
-        email_delivery_scheduler=email_delivery_scheduler,
     )
 
 
@@ -1440,11 +1437,6 @@ async def test_resend_invalidates_previous_token_and_preserves_non_enumerating_b
             provider,
         ).resend_verification(email)
     assert first_message_id is not None
-    async with isolated_session_factory() as session:
-        await _verification_service(
-            session,
-            provider,
-        ).deliver_verification_email(first_message_id)
     first_token = _raw_verification_token(provider.messages[-1][2])
 
     async with isolated_session_factory() as session:
@@ -1455,7 +1447,6 @@ async def test_resend_invalidates_previous_token_and_preserves_non_enumerating_b
     assert second_message_id is not None
     async with isolated_session_factory() as session:
         service = _verification_service(session, provider)
-        await service.deliver_verification_email(second_message_id)
         with pytest.raises(InvalidEmailVerificationTokenError):
             await service.verify_email(first_token)
         second_token = _raw_verification_token(provider.messages[-1][2])
@@ -1485,6 +1476,7 @@ async def test_resend_invalidates_previous_token_and_preserves_non_enumerating_b
     assert len(tokens) == 2
     assert all(token.consumed_at is not None for token in tokens)
     assert len(outbox_records) == 2
+    assert all(record.status == "sent" for record in outbox_records)
     for recipient, _subject, body in provider.messages:
         assert recipient == email
         raw_token = _raw_verification_token(body)
@@ -1533,13 +1525,6 @@ async def test_concurrent_resends_leave_only_the_last_token_usable(
     assert len(tokens) == 3
     assert len(active_tokens) == 1
 
-    for message_id in message_ids:
-        assert message_id is not None
-        async with isolated_session_factory() as session:
-            await _verification_service(
-                session,
-                provider,
-            ).deliver_verification_email(message_id)
     raw_tokens = [_raw_verification_token(message[2]) for message in provider.messages]
     active_hashes = {token.token_hash for token in active_tokens}
     assert (
@@ -2060,7 +2045,7 @@ async def test_duplicate_outbox_delivery_is_idempotent(
 
 
 @pytest.mark.anyio
-async def test_failed_broker_publication_is_recovered_from_pending_outbox(
+async def test_pending_outbox_recovery_scan_publishes_message_ids(
     isolated_engine: AsyncEngine,
     isolated_session_factory: async_sessionmaker[AsyncSession],
     monkeypatch: pytest.MonkeyPatch,
@@ -2070,28 +2055,25 @@ async def test_failed_broker_publication_is_recovered_from_pending_outbox(
     from sqlalchemy.pool import NullPool
 
     from src.infrastructure.celery_app import email_tasks
-    from src.modules.identity.infrastructure.models import EmailOutboxModel
+    from src.modules.identity.application.email_outbox import EmailDeliveryMessage
+    from src.modules.identity.infrastructure.email_outbox_repository import (
+        SqlAlchemyEmailOutboxRepository,
+    )
 
-    email = "broker-publication-failure@example.test"
+    email = "outbox-recovery@example.test"
     user_id = await _create_unverified_test_user(isolated_session_factory, email)
-
-    class FailedBrokerPublication:
-        def schedule(self, _message_id: UUID) -> None:
-            raise ConnectionError("broker unavailable")
-
+    message_id = uuid4()
     async with isolated_session_factory() as session:
-        message_id = await _verification_service(
-            session,
-            CapturingVerificationEmailProvider(),
-            FailedBrokerPublication(),
-        ).resend_verification(email)
-
-    assert message_id is not None
-    async with isolated_session_factory() as session:
-        record = await session.get(EmailOutboxModel, message_id)
-    assert record is not None
-    assert record.user_id == user_id
-    assert record.status == "pending"
+        async with session.begin():
+            await SqlAlchemyEmailOutboxRepository(session).add(
+                EmailDeliveryMessage(
+                    message_id,
+                    user_id,
+                    email,
+                    "Verify",
+                    "verification payload",
+                )
+            )
 
     published: list[tuple[str, list[str], str]] = []
 
