@@ -23,11 +23,11 @@ environment, change to `backend/` and run the same commands with
 `DATABASE_URL` with `127.0.0.1:5433` rather than the Compose-only hostname
 `db`.
 
-The existing identity/profile revision creates the account schema;
-`20261201_01` adds persistent email-verification tokens, and `20261201_02`
-adds the encrypted email-delivery outbox. Apply migrations before registering
-accounts. Do not autogenerate a migration while the database is unreachable;
-Alembic uses the configured database metadata.
+The current five revisions create the identity/profile schema, persistent
+email-verification tokens, the encrypted email-delivery Outbox, enforce one
+active verification token per user, and add Outbox delivery leases. Apply
+migrations before registering accounts. Do not autogenerate a migration while
+the database is unreachable; Alembic uses the configured database metadata.
 
 Expired verification tokens and sent outbox records are retained for now.
 Their cleanup is a future maintenance task; no Celery cleanup task is active.
@@ -38,6 +38,7 @@ From `backend/`, run `poetry run python scripts/provision_database.py` once to
 create `cubiland_test`; `TEST_DATABASE_URL` must be a local URL targeting that
 exact database. Set it in the process environment to use the host-published
 PostgreSQL port (5433). Host-side tests also need `REDIS_URL=redis://127.0.0.1:6379/0`
-for Redis-backed tests. `poetry run pytest tests/test_database.py` exercises
-database integration behavior. The fixture serializes runs and resets the
-test schema; do not run unrelated database operations against it concurrently.
+for Redis-backed tests. Run
+`poetry run pytest tests/integration/database/test_database.py` for database
+integration behavior. The fixture serializes runs and resets the test schema;
+do not run unrelated database operations against it concurrently.

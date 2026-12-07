@@ -187,8 +187,9 @@ single-use. The delivery outbox is written atomically with the account and
 verification token; its email payload is encrypted at rest. After the
 transaction commits, the API invokes the shared outbox dispatcher and waits
 for its delivery attempt. Provider failures are returned as service
-unavailable, while the message remains available for the database-owned retry
-policy. The Celery recovery scan republishes due outbox IDs. Delivery uses a
+unavailable; retryable failures remain available for the database-owned retry
+policy, while permanent or exhausted failures are marked failed. The Celery
+recovery scan republishes due outbox IDs. Delivery uses a
 two-minute ownership lease and at most five provider attempts, with 30-second
 exponential backoff; permanent provider rejections and exhausted retries are
 marked failed. Delivery is at-least-once: a provider acceptance followed by a
@@ -234,7 +235,7 @@ are resolvable inside containers, not from host processes:
 $env:TEST_DATABASE_URL = "postgresql+asyncpg://cubiland:<local-password>@127.0.0.1:5433/cubiland_test"
 $env:REDIS_URL = "redis://127.0.0.1:6379/0"
 poetry run pytest
-poetry run pytest tests/test_email_provider.py tests/test_config.py
+poetry run pytest tests/unit/infrastructure/test_email_provider.py tests/unit/core/test_config.py
 poetry run ruff check src tests alembic scripts
 poetry run ruff format --check src tests alembic scripts
 poetry run mypy src alembic scripts

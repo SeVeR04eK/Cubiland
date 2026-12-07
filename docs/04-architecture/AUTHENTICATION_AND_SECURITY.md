@@ -9,7 +9,9 @@
 
 This document defines authentication, session management, authorization and application security requirements for Cubiland.
 
-The backend is responsible for credential verification, token issuance, session lifecycle, email verification, password recovery and access control.
+The backend currently implements credential verification, token issuance,
+session lifecycle, email verification, and access control. Password recovery
+is specified as a future capability and is not implemented.
 
 ### 1.1 Security Principles
 
@@ -209,7 +211,12 @@ If the frontend and API use separate origins, the deployment must explicitly con
 
 **Resend** is the selected transactional email provider for the MVP.
 
-Email delivery is performed asynchronously through Celery to avoid blocking HTTP requests. The backend uses an EmailService abstraction to decouple business logic from the Resend provider.
+Registration and resend commit the account/token changes and encrypted Outbox
+message in one database transaction, then await the shared application
+dispatcher for the initial delivery attempt. Celery workers process due
+retries by Outbox ID, and Beat periodically republishes pending IDs for
+recovery. The Outbox database state owns delivery attempts, leases, and
+backoff; Celery does not apply a second retry policy.
 
 The Resend API key is stored in environment configuration and must never be committed to source control or exposed to the frontend.
 
@@ -220,33 +227,44 @@ The free plan may be used during MVP development within the provider's current l
 1. The user registers with an email address and password.
 2. The backend creates the account in an unverified state.
 3. The backend generates a cryptographically random, single-use verification token.
-4. The backend stores only the token hash and its expiration in PostgreSQL.
-5. The application queues an email delivery task through Celery.
-6. RabbitMQ receives the task message.
-7. A Celery worker picks up the task and calls the EmailService.
-8. The EmailService uses the Resend provider to deliver the verification link.
-9. The user opens the link.
-10. The backend validates the token, marks the email as verified and invalidates the token.
+4. The backend stores only the token hash and its expiration in PostgreSQL;
+   the raw token is included in the encrypted Outbox payload.
+5. After commit, the API awaits the shared Outbox dispatcher for an initial
+   delivery attempt through the configured provider.
+6. If delivery fails, the committed Outbox record is updated: retryable
+   failures remain eligible under the database-owned retry policy, while
+   permanent or exhausted failures are marked failed. Celery workers and Beat
+   provide retry and recovery execution.
+7. The email contains instructions to submit the token in the JSON body to
+   `POST /api/v1/auth/verify-email`; it is not currently a frontend link flow.
+8. The backend validates the token and atomically verifies the account and
+   consumes the token.
 
-Verification token lifetime: **15 minutes**.
+Verification token lifetime: **24 hours**.
 
 ### 6.3 Verification Requirements
 
 - Verification tokens are single-use.
 - Only token hashes are stored.
 - Expired or previously used tokens are rejected.
-- A resend-verification endpoint is provided.
-- Resend requests are rate-limited.
+- `POST /api/v1/auth/resend-verification` issues a replacement token and
+  invalidates previous unused tokens in the same transaction.
+- Registration and resend await the initial delivery attempt. Their delivery
+  failures map to HTTP 503 after the account/token/Outbox transaction has
+  committed.
+- Resend requests are rate-limited. Successful responses do not disclose
+  whether an account is missing, inactive, or already verified; a delivery
+  failure for an eligible account can return HTTP 503.
 - Protected application functionality requires a verified email.
 - Registration and verification responses must not expose sensitive account data.
 
-Suggested endpoint:
-
-`POST /auth/email/verification/resend`
-
-The verification link is handled by a frontend route that submits the token to the backend verification endpoint. The token must not be written to application logs or analytics.
+Invalid, expired, and consumed tokens receive the same HTTP 400 response. The
+token must not be written to application logs or analytics.
 
 ## 7. Password Reset
+
+**Status: Planned; not implemented.** The following describes the intended
+future flow, not a currently available API.
 
 ### 7.1 Endpoints
 
@@ -261,15 +279,12 @@ The verification link is handled by a frontend route that submits the token to t
 2. The backend returns a generic response regardless of whether the account exists.
 3. If an eligible account exists, the backend generates a cryptographically random, single-use reset token.
 4. Only the token hash is stored in PostgreSQL.
-5. The application queues an email delivery task through Celery.
-6. RabbitMQ receives the task message.
-7. A Celery worker picks up the task and calls the EmailService.
-8. The EmailService uses the Resend provider to deliver the reset link.
-9. The user submits the token and new password.
-10. The backend validates the token and password policy.
-11. The password is hashed using Argon2id and updated.
-12. The reset token is invalidated.
-13. All active Refresh Sessions for that user are revoked.
+5. The future delivery implementation uses the transactional email pipeline.
+6. The user submits the token and new password.
+7. The backend validates the token and password policy.
+8. The password is hashed using Argon2id and updated.
+9. The reset token is invalidated.
+10. All active Refresh Sessions for that user are revoked.
 
 Reset token lifetime: **15 minutes**.
 
@@ -477,8 +492,8 @@ The exact account deletion and data-retention policy remains a separate product/
 | Refresh Token transport | HttpOnly, Secure, SameSite=Lax Cookie |
 | Access Token transport | Bearer header; frontend memory only |
 | Email provider | Resend |
-| Email verification token lifetime | 15 minutes |
-| Password reset token lifetime | 15 minutes |
+| Email verification token lifetime | 24 hours |
+| Password reset token lifetime | 15 minutes (planned; not implemented) |
 | Session model | Multiple concurrent sessions |
 | Roles | USER, ADMIN |
 | CSRF | Origin validation + CSRF token |
@@ -488,8 +503,11 @@ The exact account deletion and data-retention policy remains a separate product/
 ## Stage 3 Implementation Notes
 
 The implemented MVP authentication surface is registration, login, refresh,
-logout, and logout-all. Password reset, email verification, password change,
-and account-management operations are not implemented.
+logout, logout-all, email verification, and resend verification. Password
+reset, password change, and account-management operations are not implemented.
+Registration and resend persist an encrypted Outbox message with their
+business changes, commit, and await the initial delivery attempt. Celery
+workers and Beat handle due retries and pending-message recovery.
 
 SlowAPI is attached to FastAPI and uses Redis in production. Development uses
 isolated in-memory counters. Production configuration requires `REDIS_URL`;
@@ -499,6 +517,7 @@ treated as disabled rate limiting.
 The configured limits are:
 
 - `POST /auth/register`: 3 requests per hour per client IP.
+- `POST /auth/resend-verification`: 3 requests per hour per client IP.
 - `POST /auth/login`: 5 requests per minute.
 - `POST /auth/refresh`: 10 requests per minute.
 - Other API endpoints: 100 requests per minute.

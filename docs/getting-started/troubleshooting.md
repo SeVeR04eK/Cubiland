@@ -42,10 +42,12 @@ Inspect Redis with `docker compose logs redis`.
 
 RabbitMQ is exposed at port 5672 and its management UI defaults to
 <http://127.0.0.1:15672>. Check `docker compose logs rabbitmq` and verify
-`RABBITMQ_USER`, `RABBITMQ_PASSWORD`, and `CELERY_BROKER_URL`. The current
-Celery module is a stub and does not consume `CELERY_BROKER_URL` or define
-tasks; worker/Beat connection failures do not block the API or email
-verification workflow.
+`RABBITMQ_USER`, `RABBITMQ_PASSWORD`, and `CELERY_BROKER_URL`. Celery workers
+deliver due Outbox messages by stable ID, and Beat scans for pending messages
+every 30 seconds. Registration and resend make their initial delivery attempt
+through the API after the database transaction commits; the database owns
+retry state and backoff. Worker/Beat availability is therefore needed for
+recovery and retries, not for that initial attempt.
 
 ## Missing or invalid environment settings
 
@@ -80,12 +82,13 @@ If dependency versions change, rebuild the API image with
 
 ## Development verification message is not visible
 
-Follow `docker compose logs -f api` while registering. Check that the local
-`.env` has `ENVIRONMENT=development` and `EMAIL_PROVIDER=console`, then recreate
-the API container after changing `.env`:
+Follow `docker compose logs -f api celery_worker` while registering. Check
+that the local `.env` has `ENVIRONMENT=development` and
+`EMAIL_PROVIDER=console`, then recreate the API, worker, and Beat containers
+after changing `.env`:
 
 ```powershell
-docker compose up -d --force-recreate api
+docker compose up -d --force-recreate api celery_worker celery_beat
 ```
 
 Recreating the API container does not resend a verification email. Request a
@@ -98,22 +101,27 @@ Invoke-RestMethod -Method Post `
   -Body '{"email":"registered@example.test"}'
 ```
 
-Then check the API logs for the new development email:
+The initial delivery attempt runs in the API request, so check the API logs
+for this message. Worker logs apply to later retry attempts:
 
 ```powershell
-docker compose logs -f api
+docker compose logs -f api celery_worker
 ```
 
 Copy the token only from the marked sensitive
 development email and submit it in the request body to
 `POST /api/v1/auth/verify-email`.
+For a host-run backend, the API process handles the initial delivery and prints
+the development email; Celery worker and Beat processes handle retries and
+recovery scans.
 
 ## Registration returns 503 while sending verification email
 
 The account and one-time verification token remain persisted with an encrypted
 outbox message. Check the sanitized provider failure event in the API logs,
-fix the provider or console-output issue, wait one minute for the delivery
-lease to expire, then retry from `backend/`:
+fix the provider or console-output issue, then retry from `backend/` when the
+message is due. Transient failures use a 30-second initial backoff; the
+two-minute lease applies to a message abandoned while processing:
 
 ```powershell
 poetry run python scripts/retry_email_outbox.py

@@ -10,7 +10,11 @@ Cubiland requires asynchronous background task execution for operations that sho
 
 ## Decision
 
-Use **Celery** as the background task processing framework for the MVP. Celery workers execute tasks asynchronously, decoupling time-consuming operations from HTTP request handling.
+Use **Celery** as the background task processing framework for work executed
+independently of HTTP requests. The current verification-email flow makes its
+initial delivery attempt synchronously through the application dispatcher
+after the Outbox transaction commits; Celery handles due retries and recovery
+scanning.
 
 ## Alternatives Considered
 
@@ -21,9 +25,12 @@ Use **Celery** as the background task processing framework for the MVP. Celery w
 ## Consequences
 
 **Benefits**
-- Asynchronous task execution prevents HTTP request blocking.
+- Independent tasks can execute without tying all work to HTTP request
+  handling. Initial verification-email delivery intentionally remains part of
+  the registration/resend request.
 - Independent worker processes can be scaled separately from the API.
-- Built-in retry mechanisms with exponential backoff.
+- Worker execution and scheduling; email retry timing is owned by the
+  transactional Outbox rather than Celery retries.
 - Celery Beat supports scheduled periodic tasks.
 - Clean separation between application logic and task execution.
 
@@ -39,31 +46,37 @@ Use **Celery** as the background task processing framework for the MVP. Celery w
 - **Broker:** RabbitMQ (not Redis).
 - **Serialization:** JSON (not pickle for security).
 - **Task acknowledgement:** Enabled.
-- **Retry policy:** Bounded retries with exponential backoff for transient failures.
+- **Email retry policy:** Bounded attempts and exponential backoff persisted
+  in the Outbox database state; Celery does not apply a second retry policy.
 - **Worker concurrency:** Configurable based on available resources.
 - **Result backend:** Not required for email tasks; results are ignored where not needed.
 
-### Architecture
+### Current Implementation
 
 - Celery application initialization belongs in the infrastructure layer.
-- Task definitions are organized by domain module.
-- Application layer queues tasks through Celery.
-- Workers execute tasks and call appropriate services (e.g., EmailService).
+- Email Outbox task definitions are registered in the infrastructure layer.
+- Tasks receive stable Outbox message IDs, not raw email payloads.
+- Registration and resend write business changes and encrypted Outbox payloads
+  atomically, then call the same application dispatcher after commit.
+- Workers use that dispatcher; PostgreSQL owns leasing, attempts, and retry
+  backoff. Beat scans pending messages every 30 seconds.
 - Celery-specific code must not leak into domain logic.
 
-### Task Reliability
+### Delivery Retry Policy
 
-- Temporary Resend API failures: Retry with exponential backoff.
-- Network timeouts: Retry with bounded attempts.
+- Retryable provider failures and timeouts use bounded exponential backoff
+  persisted in the Outbox.
 - RabbitMQ connection failures: Workers reconnect automatically.
-- Worker restarts: Tasks are re-queued from RabbitMQ.
-- Retry exhaustion: Failed tasks are logged for investigation.
+- Pending-message scans recover due Outbox records even if task publication
+  failed or was lost.
+- Retry exhaustion: the Outbox message enters its failed terminal state.
 - Email tasks should be idempotent where practical.
 - A Dead Letter Queue is not required for the MVP.
 
 ### Primary Use Cases
 
-- Email delivery (verification, password reset, security notifications).
+- Current: verification email retries and pending-Outbox recovery.
+- Planned: password reset and other transactional email workflows.
 - Future scheduled maintenance tasks.
 - Future expensive background calculations.
 

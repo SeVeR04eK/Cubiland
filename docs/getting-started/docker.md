@@ -8,13 +8,14 @@ The repository-root `docker-compose.yml` currently defines six services:
 | `redis` | `redis:7-alpine` | `127.0.0.1:6379` → 6379 | Redis used for rate limiting and account login throttling. `redis-cli ping` health check. |
 | `rabbitmq` | `rabbitmq:3-management-alpine` | `127.0.0.1:5672` → 5672; management port defaults to 15672 | Message broker foundation. `rabbitmq-diagnostics ping` health check. |
 | `api` | `backend/Dockerfile` | `127.0.0.1:8000` → 8000 | FastAPI development server with reload; waits for database, Redis, and RabbitMQ health. |
-| `celery_worker` | `backend/Dockerfile` | None | Celery worker stub; waits for the three infrastructure health checks. |
-| `celery_beat` | `backend/Dockerfile` | None | Celery Beat stub; has a persistent schedule volume and waits for RabbitMQ health. |
+| `celery_worker` | `backend/Dockerfile` | None | Processes email Outbox delivery tasks; waits for database, RabbitMQ, and Redis health. |
+| `celery_beat` | `backend/Dockerfile` | None | Publishes the pending-Outbox recovery scan every 30 seconds; has a persistent schedule volume and waits for RabbitMQ health. |
 
 PostgreSQL, Redis, and RabbitMQ persist data in named volumes. The API and
-Celery containers mount `./backend` at `/app`. The worker and Beat are
-currently scaffolding only: the Celery app does not load broker configuration
-or register tasks, so neither is required for current API functionality.
+Celery containers mount `./backend` at `/app`. The API makes the initial email
+delivery attempt after committing the business transaction; the worker handles
+due retries and Beat republishes pending message IDs for recovery. Start both
+services after applying database migrations and before registering accounts.
 
 ## Start the API and infrastructure
 
@@ -27,8 +28,14 @@ docker compose ps
 
 Compose starts the API's declared dependencies. Apply database migrations with
 `docker compose exec api alembic -c alembic.ini upgrade head`.
+Then start the email delivery worker and recovery scanner:
 
-To start every Compose service, including the current Celery stubs, use:
+```powershell
+docker compose up -d --build celery_worker celery_beat
+```
+
+To start every Compose service, including the email delivery worker and
+recovery scanner, use:
 
 ```powershell
 docker compose up -d --build

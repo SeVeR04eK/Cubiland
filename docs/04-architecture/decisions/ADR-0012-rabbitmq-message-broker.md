@@ -6,11 +6,16 @@
 
 ## Context
 
-Cubiland requires a reliable message broker to queue and route background tasks between the FastAPI application and Celery workers. The broker must support task persistence, retry behavior, and reliable delivery to prevent task loss during worker restarts or temporary failures.
+Cubiland requires a reliable message broker to queue and route background
+tasks between the FastAPI application and Celery workers. The broker supports
+task persistence and redelivery after worker failures; email retry state and
+timing are owned by the transactional Outbox.
 
 ## Decision
 
-Use **RabbitMQ** as the message broker for Celery background tasks. RabbitMQ queues and routes task messages, ensuring reliable delivery and supporting retry behavior for failed tasks.
+Use **RabbitMQ** as the message broker for Celery background tasks. RabbitMQ
+queues and routes task messages; it is not the source of truth for email
+delivery status or retry scheduling.
 
 ## Alternatives Considered
 
@@ -22,7 +27,7 @@ Use **RabbitMQ** as the message broker for Celery background tasks. RabbitMQ que
 
 **Benefits**
 - Reliable task persistence survives broker restarts.
-- Built-in retry and dead-letter queue capabilities.
+- Durable task queues and redelivery of unacknowledged tasks.
 - Mature, battle-tested message broker.
 - Clear separation of concerns: Redis for caching, RabbitMQ for messaging.
 - Supports task routing and prioritization if needed later.
@@ -52,8 +57,11 @@ Use **RabbitMQ** as the message broker for Celery background tasks. RabbitMQ que
 
 - Tasks are persisted until acknowledged by a worker.
 - Unacknowledged tasks are re-queued on worker failure.
-- Supports retry policies configured in Celery.
-- No Dead Letter Queue required for MVP; failed tasks are logged.
+- Celery tasks can be redelivered after worker failure. The pending-Outbox
+  scanner also recovers messages when task publication was lost.
+- Email provider retries and exhausted states are recorded in PostgreSQL,
+  not delegated to Celery or RabbitMQ.
+- No Dead Letter Queue is required for the current email workflow.
 
 ### Integration with Celery
 

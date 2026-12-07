@@ -39,6 +39,15 @@ from src.modules.identity.presentation.router import login
 from src.modules.identity.presentation.schemas import LoginRequest
 
 
+@pytest.fixture(autouse=True)
+def restore_structlog_defaults():
+    import structlog
+
+    structlog.reset_defaults()
+    yield
+    structlog.reset_defaults()
+
+
 def _request(
     peer: str,
     forwarded_for: str | None = None,

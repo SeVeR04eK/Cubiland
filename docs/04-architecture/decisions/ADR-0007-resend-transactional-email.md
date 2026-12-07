@@ -10,7 +10,11 @@ Cubiland requires transactional email for account verification and password reco
 
 ## Decision
 
-Use **Resend** as the transactional email provider for the MVP. Email delivery is performed asynchronously through Celery to avoid blocking HTTP requests. The backend uses an EmailService abstraction to decouple business logic from the Resend provider.
+Use **Resend** as the production transactional email provider for the MVP.
+The backend decouples delivery through an `EmailProvider` contract and a
+transactional Outbox. The initial verification-email attempt runs through the
+application dispatcher after the database commit; Celery handles due retries
+and recovery scanning. Password reset email is planned but not implemented.
 
 ## Alternatives Considered
 
@@ -20,10 +24,11 @@ Use **Resend** as the transactional email provider for the MVP. Email delivery i
 ## Consequences
 
 **Benefits**
-- Simple API integration through Celery background tasks.
-- Asynchronous email delivery avoids blocking HTTP requests.
-- EmailService abstraction allows provider replacement.
-- One provider can handle verification and password-reset messages.
+- A provider contract allows delivery-provider replacement.
+- The Outbox supports durable retries and recovery independent of the API
+  process.
+- Celery workers can scale independently for due delivery attempts.
+- The same provider may support future password-reset messages.
 
 **Trade-offs**
 - Delivery depends on an external provider and its current plan limits.
@@ -31,7 +36,19 @@ Use **Resend** as the transactional email provider for the MVP. Email delivery i
 
 ## Implementation Notes
 
-Store the Resend API key only in backend environment/secrets configuration. Use Resend for email verification, password reset and approved transactional notifications. Configure domain verification and DNS records, including SPF and DKIM, before production use. Recheck current provider limits before relying on a free plan.
+Store the Resend API key only in backend environment/secrets configuration.
+Resend currently delivers verification email; password reset and other
+transactional notifications remain planned. Configure domain verification and
+DNS records, including SPF and DKIM, before production use. Recheck current
+provider limits before relying on a free plan.
+
+## Current Implementation Note
+
+The Outbox stores encrypted email payloads and owns delivery state, lease,
+attempt counting, and retry backoff. Registration and resend await an initial
+delivery attempt after committing the account/token/Outbox transaction. Celery
+tasks receive stable Outbox IDs; Celery does not apply a separate retry policy.
+Delivery is at-least-once, not exactly-once.
 
 ## Related Documents
 

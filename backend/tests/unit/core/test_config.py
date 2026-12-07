@@ -38,11 +38,12 @@ def test_environment_variables_override_defaults() -> None:
 
 
 def test_project_root_resolves_from_the_moved_core_module() -> None:
-    repository_root = Path(__file__).resolve().parents[2]
+    backend_root = Path(__file__).resolve().parents[3]
+    repository_root = backend_root.parent
     expected_root = (
         repository_root
         if (repository_root / ".env.example").is_file()
-        else repository_root / "backend"
+        else backend_root
     )
 
     assert PROJECT_ROOT == expected_root

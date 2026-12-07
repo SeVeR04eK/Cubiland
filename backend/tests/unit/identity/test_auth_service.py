@@ -10,6 +10,7 @@ from uuid import uuid4
 
 import jwt
 import pytest
+import structlog
 from cryptography.fernet import Fernet
 from fastapi import HTTPException, Response
 from sqlalchemy.dialects import postgresql
@@ -17,6 +18,7 @@ from sqlalchemy.exc import IntegrityError
 from structlog.testing import capture_logs
 
 from src.core.paths import BACKEND_ROOT
+from src.modules.identity.application import email_delivery as email_delivery_module
 from src.modules.identity.application.auth_service import (
     AuthenticationResult,
     IdentityAuthService,
@@ -814,7 +816,9 @@ async def test_resend_provider_failure_persists_retryable_outbox_state() -> None
     assert record["attempt_count"] == 1
 
 
-def test_email_batch_continues_after_payload_decryption_failure() -> None:
+def test_email_batch_continues_after_payload_decryption_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     first_id = uuid4()
     second_id = uuid4()
     third_id = uuid4()
@@ -880,6 +884,11 @@ def test_email_batch_continues_after_payload_decryption_failure() -> None:
     dispatcher = EmailOutboxDispatcher(work, provider, FakeClock())
 
     with capture_logs() as events:
+        monkeypatch.setattr(
+            email_delivery_module,
+            "logger",
+            structlog.get_logger("identity.email"),
+        )
         with pytest.raises(EmailDeliveryError):
             asyncio.run(dispatcher.deliver_pending())
 

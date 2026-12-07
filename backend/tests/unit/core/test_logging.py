@@ -2,9 +2,17 @@ import json
 import logging
 from io import StringIO
 
+import pytest
 import structlog
 
 from src.core.logging import configure_logging
+
+
+@pytest.fixture(autouse=True)
+def restore_structlog_defaults():
+    structlog.reset_defaults()
+    yield
+    structlog.reset_defaults()
 
 
 def test_development_logging_is_readable_and_integrates_structlog_and_stdlib() -> None:
