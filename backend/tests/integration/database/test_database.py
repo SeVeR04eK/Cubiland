@@ -2490,3 +2490,212 @@ async def test_password_reset_email_uses_shared_outbox_scan_and_dispatch(
     assert f"{frontend_url}/reset-password?token=" in delivered_body
     assert "expires in 37 minutes" in delivered_body
     await scan_engine.dispose()
+
+
+@pytest.mark.anyio
+async def test_concurrent_password_reset_requests_maintain_one_active_token(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import asyncio
+    import json
+    from contextlib import asynccontextmanager
+    from types import SimpleNamespace
+    from urllib.parse import parse_qs, urlparse
+
+    from cryptography.fernet import Fernet
+    from pydantic import SecretStr
+    from sqlalchemy import select
+
+    from src.modules.identity.application.auth_service import IdentityAuthService
+    from src.modules.identity.domain.value_objects.password_hash import PasswordHash
+    from src.modules.identity.infrastructure.email_outbox_repository import (
+        SqlAlchemyEmailOutboxRepository,
+    )
+    from src.modules.identity.infrastructure.models import (
+        EmailOutboxModel,
+        PasswordResetTokenModel,
+    )
+    from src.modules.identity.infrastructure.repositories import (
+        SqlAlchemyUserRepository,
+    )
+    from src.modules.identity.infrastructure.unit_of_work import (
+        SqlAlchemyIdentityUnitOfWork,
+    )
+
+    email = "concurrent-reset@example.test"
+    user_id = await _create_unverified_test_user(isolated_session_factory, email)
+    monkeypatch.setattr(
+        settings,
+        "email_outbox_encryption_key",
+        SecretStr(Fernet.generate_key().decode("ascii")),
+    )
+
+    class TestPasswordHasher:
+        def hash(self, password: str) -> PasswordHash:
+            return PasswordHash(f"hashed:{password}")
+
+        def verify(self, _password: str, _password_hash: PasswordHash) -> bool:
+            return False
+
+        def needs_rehash(self, _password_hash: PasswordHash) -> bool:
+            return False
+
+    first_time = datetime.now(UTC)
+    clock_calls: list[tuple[str, datetime]] = []
+    lock_acquisitions: list[str] = []
+    execution_events: list[tuple[str, str]] = []
+    second_before_lock = asyncio.Event()
+    release_second_lock = asyncio.Event()
+    first_account_lock_acquired = asyncio.Event()
+    session_ids: set[int] = set()
+    production_calls: list[str] = []
+
+    class ControlledClock:
+        def now(self, request_name: str) -> datetime:
+            timestamp = first_time + timedelta(seconds=len(clock_calls))
+            clock_calls.append((request_name, timestamp))
+            execution_events.append(("clock_sampled", request_name))
+            return timestamp
+
+    clock = ControlledClock()
+
+    class SynchronizedUserRepository(SqlAlchemyUserRepository):
+        def __init__(
+            self,
+            session: AsyncSession,
+            request_name: str,
+        ) -> None:
+            super().__init__(session)
+            self._request_name = request_name
+
+        async def get_by_email_for_update(self, account_email):
+            if self._request_name == "second":
+                execution_events.append(("before_lock_query", "second"))
+                second_before_lock.set()
+                await release_second_lock.wait()
+            user = await super().get_by_email_for_update(account_email)
+            lock_acquisitions.append(self._request_name)
+            execution_events.append(("lock_acquired", self._request_name))
+            if self._request_name == "first":
+                first_account_lock_acquired.set()
+            return user
+
+    class SynchronizedUnitOfWork(SqlAlchemyIdentityUnitOfWork):
+        def __init__(
+            self,
+            session: AsyncSession,
+            request_name: str,
+        ) -> None:
+            super().__init__(
+                session,
+                SqlAlchemyUserProfileRepository(session),
+            )
+            # SqlAlchemyIdentityUnitOfWork.users is a writable attribute, not a
+            # read-only property; replace it with a repository that observes locks.
+            self.users = SynchronizedUserRepository(session, request_name)
+            self._request_name = request_name
+
+        @asynccontextmanager
+        async def transaction(self):
+            async with super().transaction() as work:
+                yield work
+            if self._request_name == "first":
+                execution_events.append(("transaction_committed", "first"))
+
+    async def request_reset(request_name: str) -> None:
+        async with isolated_session_factory() as session:
+            session_ids.add(id(session))
+            service = IdentityAuthService(
+                SynchronizedUnitOfWork(session, request_name),
+                TestPasswordHasher(),
+                SimpleNamespace(),
+                SimpleNamespace(),
+                SimpleNamespace(password_reset_token_lifetime=timedelta(minutes=15)),
+                SimpleNamespace(now=lambda: clock.now(request_name)),
+                email_provider=CapturingEmailProvider(),
+            )
+            assert (
+                service.request_password_reset.__func__
+                is IdentityAuthService.request_password_reset
+            )
+            production_calls.append(request_name)
+            await service.request_password_reset(email)
+
+    task_second = asyncio.create_task(request_reset("second"))
+    await second_before_lock.wait()
+    task_first = asyncio.create_task(request_reset("first"))
+    await first_account_lock_acquired.wait()
+    await task_first
+    release_second_lock.set()
+    await task_second
+
+    async with isolated_session_factory() as session:
+        tokens = (
+            await session.scalars(
+                select(PasswordResetTokenModel).where(
+                    PasswordResetTokenModel.user_id == user_id
+                )
+            )
+        ).all()
+        current_time = datetime.now(UTC)
+        active_tokens = [
+            token
+            for token in tokens
+            if token.consumed_at is None and token.expires_at > current_time
+        ]
+        outbox_messages = (
+            await session.scalars(
+                select(EmailOutboxModel).where(EmailOutboxModel.user_id == user_id)
+            )
+        ).all()
+        cipher = SqlAlchemyEmailOutboxRepository(session)._cipher()
+
+    assert len(tokens) == 2
+    assert len(active_tokens) == 1
+    tokens_by_created_at = sorted(tokens, key=lambda token: token.created_at)
+    assert tokens_by_created_at[0].consumed_at is not None
+    assert tokens_by_created_at[1].consumed_at is None
+    assert len(session_ids) == 2
+    assert production_calls == ["second", "first"]
+    assert lock_acquisitions == ["first", "second"]
+    assert [name for name, _ in clock_calls] == ["first", "second"]
+    assert clock_calls[0][1] < clock_calls[1][1]
+    assert execution_events == [
+        ("before_lock_query", "second"),
+        ("lock_acquired", "first"),
+        ("clock_sampled", "first"),
+        ("transaction_committed", "first"),
+        ("lock_acquired", "second"),
+        ("clock_sampled", "second"),
+    ]
+    assert sum(token.consumed_at is not None for token in tokens) == 1
+    assert len(outbox_messages) == 2
+    plaintext_messages = [
+        cipher.decrypt(message.encrypted_payload.encode("ascii")).decode("utf-8")
+        for message in outbox_messages
+    ]
+    raw_tokens: set[str] = set()
+    for plaintext in plaintext_messages:
+        body = json.loads(plaintext)["body"]
+        reset_url = next(
+            line.strip()
+            for line in body.splitlines()
+            if "/reset-password?token=" in line
+        )
+        raw_token = parse_qs(urlparse(reset_url).query)["token"][0]
+        raw_tokens.add(raw_token)
+    assert len(raw_tokens) == 2
+    assert {token.token_hash for token in tokens} == {
+        hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+        for raw_token in raw_tokens
+    }
+    for message in outbox_messages:
+        plaintext = cipher.decrypt(message.encrypted_payload.encode("ascii")).decode(
+            "utf-8"
+        )
+        assert email in plaintext
+        assert plaintext not in message.encrypted_payload
+        assert all(
+            raw_token not in message.encrypted_payload for raw_token in raw_tokens
+        )

@@ -244,10 +244,12 @@ class IdentityAuthService:
 
     async def request_password_reset(self, email: str) -> None:
         account_email = Email(email)
-        now = self._clock()
         async with self._unit_of_work.transaction() as work:
             # Serializes reset issuance for this account, including concurrent requests.
             user = await work.users.get_by_email_for_update(account_email)
+            # Sample clock after acquiring user lock to ensure timestamp reflects
+            # post-lock state for one-active-token requirement
+            now = self._clock()
             if user is None or not user.is_active:
                 return
 
@@ -298,7 +300,6 @@ class IdentityAuthService:
             self._password_hasher.hash,
             new_password,
         )
-        now = self._clock()
 
         async with self._unit_of_work.transaction() as work:
             token = await work.password_reset_tokens.get_by_token_hash(token_hash)
@@ -313,6 +314,9 @@ class IdentityAuthService:
             if user is None or not user.is_active:
                 return False
 
+            # Sample clock after acquiring user lock to ensure timestamp reflects
+            # post-lock state for expiry validation and password change
+            now = self._clock()
             try:
                 consumed = await work.password_reset_tokens.consume(token, at=now)
             except InvalidPasswordResetTokenError:
@@ -482,7 +486,9 @@ class IdentityAuthService:
                 expired = True
                 failure = True
             else:
-                user = await work.users.get_by_id(presented.user_id)
+                # Lock user before session to maintain consistent lock order
+                # and avoid deadlock with reset_password (which locks user then sessions)
+                user = await work.users.get_by_id_for_update(presented.user_id)
                 if user is None or not user.is_active or not user.is_verified:
                     await work.sessions.revoke_family(presented.token_family_id)
                     inactive_or_unverified = True

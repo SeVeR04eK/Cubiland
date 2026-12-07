@@ -1,3 +1,4 @@
+import asyncio
 import secrets
 from typing import Annotated
 
@@ -179,10 +180,18 @@ async def request_password_reset(
     body: PasswordResetRequest,
     auth: Annotated[IdentityAuthService, Depends(get_auth_service)],
 ) -> Response:
+    import time
+
+    start = time.perf_counter()
     try:
         await auth.request_password_reset(body.email)
     except InvalidEmailError:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY) from None
+    # Normalize response time to prevent timing attacks on account existence
+    # Minimum 100ms to mask differences between existing/non-existing accounts
+    elapsed = time.perf_counter() - start
+    if elapsed < 0.1:
+        await asyncio.sleep(0.1 - elapsed)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
