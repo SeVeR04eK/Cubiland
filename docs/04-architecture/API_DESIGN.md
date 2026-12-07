@@ -60,6 +60,7 @@ The production domain is deployment-specific and is not part of the API contract
 | 409 Conflict | Request conflicts with the current resource state |
 | 422 Unprocessable Entity | Request schema or field validation failed |
 | 429 Too Many Requests | Rate limit exceeded |
+| 503 Service Unavailable | A required security check or initial email delivery attempt is unavailable |
 | 500 Internal Server Error | Unexpected server error |
 
 ### 2.3 Naming Conventions
@@ -193,7 +194,18 @@ Email verification accepts the single-use token in the request body:
 ```
 
 Resending a verification email accepts the account email in the request body.
-The response does not disclose whether the account exists or is already verified.
+Resend returns `204 No Content` without disclosing whether the account exists,
+is active, is already verified, or whether delivery succeeded. Registration
+and resend commit the Outbox record before attempting delivery. If the request
+claims the record and its initial provider attempt fails, registration returns
+`503 Service Unavailable` while the account and Outbox record remain committed;
+resend still returns `204`. A scheduled worker may claim the record first, in
+which case the request-side attempt does not wait for the worker and the API
+response may precede its delivery outcome. Retryable failures remain pending
+for retry; permanent or exhausted failures are marked failed.
+
+Verification returns `204 No Content` on success. Invalid, expired, and
+consumed tokens all return `400 Bad Request`.
 
 The API must not return password hashes or stored refresh-token hashes.
 
@@ -213,6 +225,11 @@ When a limit is exceeded, the API returns `429 Too Many Requests` using the
 standard `error` envelope and may include `Retry-After`.
 
 ## 5. User Profiles and Settings
+
+The endpoints in this section are part of the target API design but are not
+currently exposed by the backend. The implemented profile functionality
+creates a profile during registration; standalone profile and settings routes
+remain future work.
 
 ### 5.1 Profile Endpoints
 

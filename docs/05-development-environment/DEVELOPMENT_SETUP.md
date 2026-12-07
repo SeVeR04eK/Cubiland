@@ -130,16 +130,20 @@ variable. This only applies when the data directory is initially empty.
 ### Celery Worker
 
 -   Built from `./backend/Dockerfile`
--   The current Celery app is a stub and does not register application tasks
+-   Processes email Outbox delivery tasks by stable message ID
 -   Source code mounted from `./backend`
 -   Depends on db, redis, rabbitmq
 
 ### Celery Beat
 
 -   Built from `./backend/Dockerfile`
--   The current Celery app is a stub and does not register scheduled tasks
+-   Scans for pending Outbox messages every 30 seconds and republishes their IDs
 -   Schedule persisted in Docker volume `celery_beat_data`
 -   Depends on rabbitmq
+
+The API makes the initial verification-email delivery attempt after committing
+the account, token, and encrypted Outbox record. The worker and Beat are used
+for due retries and pending-message recovery.
 
 ## Local Development (Without Docker)
 
@@ -166,7 +170,7 @@ Use verbose output or run an individual test file:
 
 ``` bash
 poetry run pytest -v
-poetry run pytest tests/test_config.py
+poetry run pytest tests/unit/core/test_config.py
 ```
 
 Database integration tests require the dedicated local PostgreSQL database
@@ -239,7 +243,7 @@ poetry run alembic -c alembic.ini history
 poetry run alembic -c alembic.ini revision --autogenerate -m "describe schema change"
 poetry run alembic -c alembic.ini upgrade head
 poetry run alembic -c alembic.ini downgrade -1
-poetry run pytest tests/test_database.py
+poetry run pytest tests/integration/database/test_database.py
 ```
 
 Review generated migrations before applying them. The request-scoped session

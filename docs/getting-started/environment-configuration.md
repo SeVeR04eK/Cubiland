@@ -43,13 +43,24 @@ credentials, or an insecure/missing production API origin fails configuration
 validation. API base URLs accept an optional trailing slash and normalize it;
 paths, query strings, fragments, and embedded credentials are rejected.
 
-If delivery fails, the registration request returns 503, but the account,
-token hash, and encrypted delivery message remain committed atomically. Retry
-with `poetry run python scripts/retry_email_outbox.py` from `backend/` (or
-`docker compose exec api python scripts/retry_email_outbox.py`). Retry claims
-use a one-minute lease to avoid concurrent duplicate delivery. The outbox
-provides at-least-once delivery: a process crash after provider acceptance but
-before marking the record sent may result in a duplicate email.
+If the initial delivery attempt fails, registration may return 503, but the
+account, token hash, and encrypted delivery message remain committed atomically.
+Resend returns 204 regardless of delivery outcome to avoid revealing account
+status. Retryable messages remain pending for retry; permanent provider
+rejections and exhausted attempts are marked failed. The retry script only
+processes retryable messages it selects; it does not recover messages already
+marked failed. For a permanent rejection or exhausted attempts, an unverified
+account can request a fresh verification email through
+`POST /api/v1/auth/resend-verification`.
+
+Run `poetry run python scripts/retry_email_outbox.py` from `backend/` (or
+`docker compose exec api python scripts/retry_email_outbox.py`) to process
+retryable messages selected by the script. Delivery uses a two-minute
+ownership lease and a database-owned policy of at most five provider attempts,
+with a 30-second initial exponential backoff. Celery does not apply a second
+retry policy. The outbox provides at-least-once delivery: a process crash after
+provider acceptance but before marking the record sent may result in a
+duplicate email.
 
 ## Application and Compose URLs
 

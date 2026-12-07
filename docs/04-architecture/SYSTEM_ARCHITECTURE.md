@@ -13,11 +13,19 @@ The MVP follows a **Modular Monolith architecture** with **Clean Architecture pr
 
 The application is deployed on a single VPS using Docker Compose, with Nginx acting as the reverse proxy and frontend web server.
 
+This document describes the approved target architecture, not a claim that
+every listed product capability is implemented. Identity API/application
+flows are implemented; User Profiles currently provides domain and persistence
+types used during registration but no standalone profile routes. Learning,
+Content Management, Solving, Statistics, and object-storage integration remain
+planned. Email verification and its Outbox/Celery delivery pipeline are
+implemented.
+
 ## 2. High-Level Architecture
 
 The system consists of the following components:
 
-| Component | Technology | Responsibility |
+| Component | Technology | Responsibility / current status |
 |---|---|---|
 | Frontend | React, TypeScript, Vite | User interface and client-side interactions |
 | Admin Panel | React | Course and lesson content management |
@@ -31,7 +39,7 @@ The system consists of the following components:
 | Celery Workers | Celery | Execute queued background tasks |
 | Celery Beat | Celery Beat | Scheduled periodic tasks |
 | Email Provider | Resend | Transactional email delivery |
-| Object Storage | S3-compatible storage | Images and learning materials |
+| Object Storage | S3-compatible storage | Planned integration for images and learning materials |
 | Web Server / Reverse Proxy | Nginx | Static file serving, HTTPS and API routing |
 | Containerization | Docker | Application containerization |
 | Orchestration | Docker Compose | Container lifecycle management |
@@ -67,14 +75,14 @@ Dependencies should point inward, keeping business logic independent of external
 
 The backend is organized into business-oriented modules.
 
-| Module | Responsibility |
+| Module | Responsibility / implementation status |
 |---|---|
-| Identity & Access | Authentication, authorization and account management |
-| User Profiles | User profile information |
-| Learning | Courses, sections, lessons and learning progress |
-| Content Management | Administrative course and lesson management |
-| Solving | Timer-related solve records and solve history |
-| Statistics | Performance metrics and solving statistics |
+| Identity & Access | Implemented authentication, registration, sessions, and email verification |
+| User Profiles | Domain and persistence types used during registration; no standalone profile routes yet |
+| Learning | Planned: courses, sections, lessons and learning progress |
+| Content Management | Planned: administrative course and lesson management |
+| Solving | Planned: timer-related solve records and solve history |
+| Statistics | Planned: performance metrics and solving statistics |
 
 Modules should maintain clear boundaries and communicate through well-defined interfaces.
 
@@ -124,32 +132,30 @@ It is not the authoritative storage for user accounts, course content or solve r
 
 RabbitMQ is the message broker for Celery background tasks.
 
-It queues and routes task messages between the FastAPI application and Celery workers. RabbitMQ ensures reliable task delivery and supports retry behavior for failed tasks.
+It queues and routes task messages between the FastAPI application and Celery
+workers. PostgreSQL Outbox state, rather than RabbitMQ, is authoritative for
+email delivery status and retry scheduling.
 
 RabbitMQ is not used as a cache or for persistent application data.
 
 ### 6.4 Celery Background Tasks
 
-Celery executes asynchronous background tasks for operations that should not block HTTP requests.
+Celery currently handles email Outbox retries and pending-message recovery.
+Password reset, security notifications, maintenance tasks, and expensive
+background calculations are future use cases, not currently implemented.
 
-Primary use cases:
-- Email delivery (verification, password reset, security notifications)
-- Future scheduled maintenance tasks
-- Future expensive background calculations
-
-Celery workers run independently of the FastAPI HTTP server. Tasks are queued through RabbitMQ and executed by workers. Celery Beat handles scheduled periodic tasks when required.
+Verification registration and resend make their initial delivery attempt
+through the shared dispatcher after the database transaction commits. Celery
+tasks carry stable Outbox IDs; Beat scans for pending messages every 30
+seconds. The Outbox owns leases, attempt limits, and backoff, so Celery does
+not apply a separate retry policy.
 
 ### 6.5 Resend Email
 
-Resend is the transactional email provider for the MVP.
-
-It delivers:
-- Email verification messages
-- Password reset emails
-- Security-related notifications
-- Other transactional emails when needed
-
-Email delivery is performed asynchronously through Celery tasks to avoid blocking HTTP requests.
+Resend is the configured production transactional email provider. The
+development console provider is also available. Email verification is the
+currently implemented delivery use case; password reset, security
+notifications, and other transactional email types are future capabilities.
 
 ### 6.6 Object Storage
 
@@ -242,6 +248,10 @@ Object Storage is accessed as an external service.
 
 ## 12. High-Level Request Flow
 
+The following describes the intended architecture. The email verification
+flow is implemented; solve recording and course content management remain
+planned.
+
 ### 12.1 Standard API Request
 
 1. The user interacts with the React frontend.
@@ -268,16 +278,18 @@ Object Storage is accessed as an external service.
 5. Uploaded media files are stored in Object Storage.
 6. Published content becomes available to users through the learning interface.
 
-### 12.4 Email Delivery (Background Task)
+### 12.4 Verification Email Delivery
 
-1. The user performs an action requiring email (registration, password reset).
-2. FastAPI processes the request and generates the necessary token.
-3. The application queues a Celery task with the email payload.
-4. RabbitMQ receives and stores the task message.
-5. A Celery worker picks up the task.
-6. The worker calls the EmailService abstraction.
-7. The EmailService uses the Resend provider to send the email.
-8. The task completes with success or is retried on transient failures.
+1. Registration or resend creates the token and encrypted Outbox message in
+   the same database transaction as the account-related changes.
+2. After commit, the API awaits the shared dispatcher for the initial attempt.
+3. If delivery fails transiently, the Outbox stores the next due time and
+   attempt state; permanent or exhausted failures become terminal.
+4. Celery tasks carry the Outbox message ID and use the same dispatcher.
+5. Celery Beat scans for due messages every 30 seconds and republishes their
+   IDs so pending messages can recover after a lost task publication.
+6. Delivery is at-least-once; provider acceptance followed by a worker crash
+   before the success state is committed can result in a duplicate email.
 
 ## 13. Architectural Principles
 

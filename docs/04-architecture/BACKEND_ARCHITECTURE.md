@@ -19,7 +19,10 @@ The architecture aims to provide:
 - Independent development of business capabilities.
 - Extensibility for future functionality.
 
-The backend is responsible for business logic, authentication, authorization, data persistence, course management, solve recording and statistics.
+Identity is the currently implemented API/application module. User Profiles
+provides domain and persistence types used during registration, but does not
+yet expose standalone profile use cases or routes. Course management, solve
+recording, and statistics are target capabilities, not implemented features.
 
 ## 2. Technology Stack
 
@@ -165,7 +168,10 @@ Background task infrastructure is organized separately to maintain clean boundar
 
 ## 5. Backend Business Modules
 
-The backend is divided into the following modules.
+The following describes the target module responsibilities. At present,
+Identity and User Profiles contain application implementations; the Learning,
+Content Management, Solving, and Statistics directories are scaffolding and
+their described features are not yet implemented.
 
 ### 5.1 Identity & Access
 
@@ -177,12 +183,16 @@ Main responsibilities:
 - User authentication.
 - Access Token generation.
 - Refresh Token handling.
-- Password management.
+- Password registration and authentication; password reset and password
+  change are planned, not implemented.
 - Role-based authorization.
 - Account-related operations.
-- Email verification token generation and validation.
-- Password reset token generation and validation.
-- Scheduling email delivery tasks through Celery.
+- Email verification token generation, validation, and resend.
+- Creating encrypted Outbox messages transactionally with account changes.
+- Awaiting the initial Outbox delivery attempt after commit; Celery handles
+  due retries and pending-message recovery by stable Outbox ID.
+
+Password reset token generation and validation are planned, not implemented.
 
 ### 5.2 User Profiles
 
@@ -383,27 +393,35 @@ Celery and RabbitMQ are part of the MVP infrastructure for asynchronous task exe
 - Broker: RabbitMQ (not Redis).
 - Serialization: JSON (not pickle).
 - Task acknowledgement: Enabled.
-- Retry policy: Bounded retries with exponential backoff for transient failures.
+- Email retry policy: Bounded attempts and exponential backoff persisted in
+  the Outbox; Celery does not apply a second retry policy.
 - Worker concurrency: Configurable based on available resources.
 - Result backend: Not required for email tasks; results are ignored where not needed.
 
-### 12.2 Email Service Architecture
+### 12.2 Email Delivery Architecture
 
-The backend uses an EmailService abstraction to decouple business logic from the email provider.
+The current verification-email flow uses an application-level Outbox
+dispatcher and an `EmailProvider` abstraction.
 
 **Architecture:**
 
-- Application layer queues email tasks through Celery.
-- Celery workers execute email tasks.
-- Workers call the EmailService abstraction.
-- EmailService implementation uses the Resend provider.
-- Email templates are separated from business logic.
+- The account, verification token, and encrypted Outbox message are committed
+  in one transaction.
+- Registration and resend invoke the same dispatcher after commit and await
+  its initial delivery attempt.
+- Celery tasks receive stable Outbox message IDs; workers retrieve and deliver
+  messages through the application service.
+- PostgreSQL owns delivery state, leases, attempt limits, and retry backoff.
+  Celery is the execution/recovery mechanism, not a second retry policy.
+- The configured provider is either the development console provider or
+  Resend in production.
 
 **Requirements:**
 
 - Support HTML and plain-text email content.
 - Handle provider errors and temporary delivery failures.
-- Implement retry behavior through Celery.
+- Keep retry/attempt state in the Outbox delivery policy; do not add a second
+  Celery retry policy.
 - Never log passwords, reset tokens, verification tokens, or API keys.
 - The backend must not depend directly on Resend throughout the application.
 
@@ -411,11 +429,11 @@ The backend uses an EmailService abstraction to decouple business logic from the
 
 **Error Handling:**
 
-- Temporary Resend API failures: Retry with exponential backoff.
-- Network timeouts: Retry with bounded attempts.
+- Retryable provider and network failures: retry with bounded,
+  database-persisted exponential backoff.
 - RabbitMQ connection failures: Workers reconnect automatically.
 - Worker restarts: Tasks are re-queued from RabbitMQ.
-- Retry exhaustion: Failed tasks are logged for investigation.
+- Retry exhaustion: The Outbox message is marked failed in PostgreSQL.
 
 **Idempotency:**
 
@@ -426,7 +444,11 @@ The backend uses an EmailService abstraction to decouple business logic from the
 **Dead Letter Queue:**
 
 - A Dead Letter Queue is not required for the MVP.
-- Failed tasks are logged and monitored through Celery/worker logs.
+- Delivery failure state is persisted in the Outbox; Celery logs report task
+  execution. Providers do not log message content or raw tokens, except the
+  development console provider, which prints the full email body, including
+  raw verification tokens, to stdout for both API and worker deliveries.
+  Treat this output as sensitive.
 
 ## 13. Error Handling and Logging
 
