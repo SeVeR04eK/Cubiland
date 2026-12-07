@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Protocol
 from uuid import UUID
@@ -12,7 +12,7 @@ class EmailDeliveryMessage:
     user_id: UUID
     recipient: str
     subject: str
-    body: str
+    body: str = field(repr=False)
     attempt_count: int = 0
 
 

@@ -148,6 +148,9 @@ class FakeUsers:
         self.username_lookups.append(username)
         return self.user
 
+    async def get_by_username_for_update(self, username: Username) -> User | None:
+        return await self.get_by_username(username)
+
     async def add(self, _user: User) -> None:
         return None
 
@@ -1521,6 +1524,21 @@ def test_refresh_lookup_uses_a_database_row_lock() -> None:
 
     query = database_session.scalar.await_args.args[0]
     assert "FOR UPDATE" in str(query.compile(dialect=postgresql.dialect()))
+
+
+def test_username_login_lookup_locks_only_the_identity_account_row() -> None:
+    from src.modules.identity.infrastructure.repositories import (
+        SqlAlchemyUserRepository,
+    )
+
+    database_session = SimpleNamespace(scalar=AsyncMock(return_value=None))
+    repository = SqlAlchemyUserRepository(database_session)
+
+    asyncio.run(repository.get_by_username_for_update(Username("player_one")))
+
+    query = database_session.scalar.await_args.args[0]
+    sql = str(query.compile(dialect=postgresql.dialect()))
+    assert "FOR UPDATE OF identity_users" in sql
 
 
 class _DbError:

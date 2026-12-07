@@ -116,6 +116,7 @@ async def isolated_engine() -> AsyncIterator[AsyncEngine]:
         lock_acquired = True
         async with test_engine.begin() as connection:
             await connection.run_sync(Base.metadata.drop_all)
+            await connection.execute(text("DROP TABLE IF EXISTS alembic_version"))
             await connection.run_sync(Base.metadata.create_all)
         yield test_engine
     finally:
@@ -124,6 +125,9 @@ async def isolated_engine() -> AsyncIterator[AsyncEngine]:
                 try:
                     async with test_engine.begin() as connection:
                         await connection.run_sync(Base.metadata.drop_all)
+                        await connection.execute(
+                            text("DROP TABLE IF EXISTS alembic_version")
+                        )
                 finally:
                     if lock_connection is not None:
                         await lock_connection.execute(
@@ -2292,3 +2296,197 @@ async def test_password_reset_token_database_constraints_and_account_cascade(
             await session.execute(delete(UserModel).where(UserModel.id == user_id))
     async with isolated_session_factory() as session:
         assert await session.get(PasswordResetTokenModel, token_hash) is None
+
+
+@pytest.mark.anyio
+async def test_concurrent_password_reset_requests_leave_one_active_token(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import asyncio
+
+    from cryptography.fernet import Fernet
+    from pydantic import SecretStr
+    from sqlalchemy import select
+
+    from src.modules.identity.application.auth_service import IdentityAuthService
+    from src.modules.identity.domain.value_objects.password_hash import PasswordHash
+    from src.modules.identity.infrastructure.email_outbox_repository import (
+        SqlAlchemyEmailOutboxRepository,
+    )
+    from src.modules.identity.infrastructure.models import (
+        EmailOutboxModel,
+        PasswordResetTokenModel,
+    )
+
+    class TestPasswordHasher:
+        def hash(self, password: str) -> PasswordHash:
+            return PasswordHash(f"hashed:{password}")
+
+        def verify(self, _password: str, _password_hash: PasswordHash) -> bool:
+            return False
+
+        def needs_rehash(self, _password_hash: PasswordHash) -> bool:
+            return False
+
+    user_id = await _create_unverified_test_user(
+        isolated_session_factory,
+        "concurrent-reset-request@example.test",
+    )
+    encryption_key = Fernet.generate_key()
+    monkeypatch.setattr(
+        settings,
+        "email_outbox_encryption_key",
+        SecretStr(encryption_key.decode("ascii")),
+    )
+
+    async def request_reset() -> None:
+        async with isolated_session_factory() as session:
+            service = IdentityAuthService(
+                SqlAlchemyIdentityUnitOfWork(
+                    session,
+                    SqlAlchemyUserProfileRepository(session),
+                ),
+                TestPasswordHasher(),
+                SimpleNamespace(),
+                SimpleNamespace(),
+                SimpleNamespace(password_reset_token_lifetime=timedelta(minutes=15)),
+                SimpleNamespace(now=lambda: datetime.now(UTC)),
+                email_provider=CapturingEmailProvider(),
+            )
+            await service.request_password_reset(
+                "concurrent-reset-request@example.test"
+            )
+
+    await asyncio.gather(request_reset(), request_reset())
+
+    async with isolated_session_factory() as session:
+        tokens = (
+            await session.scalars(
+                select(PasswordResetTokenModel).where(
+                    PasswordResetTokenModel.user_id == user_id
+                )
+            )
+        ).all()
+        messages = (
+            await session.scalars(
+                select(EmailOutboxModel).where(EmailOutboxModel.user_id == user_id)
+            )
+        ).all()
+
+    now = datetime.now(UTC)
+    active = [
+        token
+        for token in tokens
+        if token.consumed_at is None and token.expires_at > now
+    ]
+    assert len(tokens) == 2
+    assert len(active) == 1
+    assert len(messages) == 2
+    cipher = SqlAlchemyEmailOutboxRepository(session)._cipher()
+    for message in messages:
+        plaintext = cipher.decrypt(message.encrypted_payload.encode("ascii")).decode(
+            "utf-8"
+        )
+        assert "concurrent-reset-request@example.test" in plaintext
+        assert plaintext not in message.encrypted_payload
+
+
+@pytest.mark.anyio
+async def test_password_reset_email_uses_shared_outbox_scan_and_dispatch(
+    isolated_engine: AsyncEngine,
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from importlib import import_module
+
+    from cryptography.fernet import Fernet
+    from pydantic import SecretStr
+    from sqlalchemy.pool import NullPool
+
+    from src.infrastructure.celery_app import email_tasks
+    from src.modules.identity.infrastructure.models import EmailOutboxModel
+
+    email = "password-reset-outbox@example.test"
+    user_id = await _create_unverified_test_user(isolated_session_factory, email)
+    monkeypatch.setattr(
+        settings,
+        "email_outbox_encryption_key",
+        SecretStr(Fernet.generate_key().decode("ascii")),
+    )
+    frontend_url = "https://frontend.cubiland.example"
+
+    class TestPasswordHasher:
+        def hash(self, password: str) -> PasswordHash:
+            return PasswordHash(f"hashed:{password}")
+
+        def verify(self, _password: str, _password_hash: PasswordHash) -> bool:
+            return False
+
+        def needs_rehash(self, _password_hash: PasswordHash) -> bool:
+            return False
+
+    async with isolated_session_factory() as session:
+        service = IdentityAuthService(
+            SqlAlchemyIdentityUnitOfWork(
+                session,
+                SqlAlchemyUserProfileRepository(session),
+            ),
+            TestPasswordHasher(),
+            SimpleNamespace(),
+            SimpleNamespace(),
+            SimpleNamespace(password_reset_token_lifetime=timedelta(minutes=37)),
+            SimpleNamespace(now=lambda: datetime.now(UTC)),
+            frontend_url=frontend_url,
+        )
+        await service.request_password_reset(email)
+
+    async with isolated_session_factory() as session:
+        message = await session.scalar(
+            select(EmailOutboxModel).where(EmailOutboxModel.user_id == user_id)
+        )
+    assert message is not None
+
+    published: list[tuple[str, list[str], str]] = []
+
+    def capture_send_task(task_name: str, *, args: list[str], queue: str) -> None:
+        published.append((task_name, args, queue))
+
+    scan_engine = create_async_engine(isolated_engine.url, poolclass=NullPool)
+    scan_session_factory = async_sessionmaker(
+        scan_engine,
+        class_=AsyncSession,
+        autoflush=False,
+        expire_on_commit=False,
+    )
+    engine_module = import_module("src.infrastructure.database.engine")
+    monkeypatch.setattr(engine_module, "SessionFactory", scan_session_factory)
+    monkeypatch.setattr(engine_module, "engine", SimpleNamespace(dispose=AsyncMock()))
+    monkeypatch.setattr(email_tasks.app, "send_task", capture_send_task)
+
+    assert await asyncio.to_thread(email_tasks.scan_pending_email_outbox.run) == 1
+    assert published == [
+        (
+            "identity.email_outbox.deliver",
+            [str(message.id)],
+            settings.celery_task_default_queue,
+        )
+    ]
+
+    provider = CapturingEmailProvider()
+    async with isolated_session_factory() as session:
+        dispatcher = EmailOutboxDispatcher(
+            SqlAlchemyIdentityUnitOfWork(
+                session,
+                SqlAlchemyUserProfileRepository(session),
+            ),
+            provider,
+            SimpleNamespace(now=lambda: datetime.now(UTC)),
+        )
+        assert await dispatcher.deliver(message.id)
+
+    assert len(provider.emails) == 1
+    delivered_body = provider.emails[0][2]
+    assert f"{frontend_url}/reset-password?token=" in delivered_body
+    assert "expires in 37 minutes" in delivered_body
+    await scan_engine.dispose()

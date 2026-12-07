@@ -115,6 +115,24 @@ class SqlAlchemyPasswordResetTokenRepository:
             )
         )
 
+    async def invalidate_active_for_user(
+        self,
+        user_id: UserId,
+        *,
+        at: datetime,
+    ) -> None:
+        await self._session.execute(
+            update(PasswordResetTokenModel)
+            .where(
+                PasswordResetTokenModel.user_id == user_id.value,
+                PasswordResetTokenModel.consumed_at.is_(None),
+                PasswordResetTokenModel.created_at <= at,
+                PasswordResetTokenModel.expires_at > at,
+            )
+            .values(consumed_at=at)
+            .execution_options(synchronize_session="fetch")
+        )
+
     async def consume(self, token: PasswordResetToken, *, at: datetime) -> bool:
         consumed_at = token.validate_consumption(at=at)
 
@@ -174,6 +192,16 @@ class SqlAlchemyUserRepository:
             select(UserModel)
             .join(UserProfileModel, UserProfileModel.user_id == UserModel.id)
             .where(UserProfileModel.username == username.value)
+        )
+        return _user_from_model(model) if model is not None else None
+
+    async def get_by_username_for_update(self, username: Username) -> User | None:
+        model = await self._session.scalar(
+            select(UserModel)
+            .join(UserProfileModel, UserProfileModel.user_id == UserModel.id)
+            .where(UserProfileModel.username == username.value)
+            .with_for_update(of=UserModel)
+            .execution_options(populate_existing=True)
         )
         return _user_from_model(model) if model is not None else None
 

@@ -3,6 +3,7 @@ import hashlib
 import secrets
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
+from urllib.parse import urlencode
 from uuid import UUID, uuid4
 
 import structlog
@@ -23,9 +24,15 @@ from src.modules.identity.application.email_outbox import (
     EmailDeliveryMessage,
 )
 from src.modules.identity.application.password_policy import validate_password
+from src.modules.identity.application.password_reset_email import (
+    render_password_reset_email,
+)
 from src.modules.identity.application.unit_of_work import IdentityUnitOfWork
 from src.modules.identity.domain.entities.email_verification_token import (
     EmailVerificationToken,
+)
+from src.modules.identity.domain.entities.password_reset_token import (
+    PasswordResetToken,
 )
 from src.modules.identity.domain.entities.refresh_session import RefreshSession
 from src.modules.identity.domain.entities.user import User
@@ -37,6 +44,7 @@ from src.modules.identity.domain.exceptions import (
     InvalidCredentialsError,
     InvalidEmailVerificationTokenError,
     InvalidPasswordError,
+    InvalidPasswordResetTokenError,
     InvalidRefreshSessionError,
     LoginRateLimitExceededError,
     UnverifiedUserError,
@@ -84,6 +92,7 @@ class IdentityAuthService:
         account_login_throttle: AccountLoginThrottle | None = None,
         email_provider: EmailProvider | None = None,
         api_base_url: str = "http://localhost:8000",
+        frontend_url: str = "http://localhost:3000",
     ) -> None:
         self._unit_of_work = unit_of_work
         self._password_hasher = password_hasher
@@ -95,11 +104,29 @@ class IdentityAuthService:
         self._account_login_throttle = account_login_throttle
         self._email_provider = email_provider
         self._api_base_url = api_base_url.rstrip("/")
+        self._frontend_url = frontend_url.rstrip("/")
         self._email_dispatcher = (
             EmailOutboxDispatcher(unit_of_work, email_provider, clock)
             if email_provider is not None
             else None
         )
+
+    async def _validate_new_password(self, password: str) -> None:
+        validate_password(password)
+        if self._compromised_password_checker is None:
+            return
+        try:
+            compromised = await self._compromised_password_checker.is_compromised(
+                password
+            )
+        except CompromisedPasswordCheckUnavailableError as error:
+            raise CompromisedPasswordCheckUnavailableError(
+                "Password security check is temporarily unavailable."
+            ) from error
+        if compromised:
+            raise InvalidPasswordError(
+                "Password has appeared in a known password breach."
+            )
 
     async def register(
         self,
@@ -114,20 +141,7 @@ class IdentityAuthService:
             raise RuntimeError("Email dispatcher is required for user registration.")
         account_email = Email(email)
         username_value = Username(username)
-        validate_password(password)
-        if self._compromised_password_checker is not None:
-            try:
-                compromised = await self._compromised_password_checker.is_compromised(
-                    password
-                )
-            except CompromisedPasswordCheckUnavailableError as error:
-                raise CompromisedPasswordCheckUnavailableError(
-                    "Password security check is temporarily unavailable."
-                ) from error
-            if compromised:
-                raise InvalidPasswordError(
-                    "Password has appeared in a known password breach."
-                )
+        await self._validate_new_password(password)
 
         password_hash = await asyncio.get_running_loop().run_in_executor(
             _PASSWORD_WORKERS,
@@ -228,6 +242,91 @@ class IdentityAuthService:
             raise RuntimeError("Email dispatcher is required for verification email.")
         await self._email_dispatcher.deliver(message_id)
 
+    async def request_password_reset(self, email: str) -> None:
+        account_email = Email(email)
+        now = self._clock()
+        async with self._unit_of_work.transaction() as work:
+            # Serializes reset issuance for this account, including concurrent requests.
+            user = await work.users.get_by_email_for_update(account_email)
+            if user is None or not user.is_active:
+                return
+
+            await work.password_reset_tokens.invalidate_active_for_user(
+                user.id,
+                at=now,
+            )
+            raw_token = secrets.token_urlsafe(32)
+            token = PasswordResetToken.create(
+                hashlib.sha256(raw_token.encode("utf-8")).hexdigest(),
+                user.id,
+                now + self._config.password_reset_token_lifetime,
+                created_at=now,
+            )
+            await work.password_reset_tokens.add(token)
+            reset_url = (
+                f"{self._frontend_url}/reset-password?{urlencode({'token': raw_token})}"
+            )
+            await work.email_outbox.add(
+                EmailDeliveryMessage(
+                    id=uuid4(),
+                    user_id=user.id.value,
+                    recipient=account_email.value,
+                    subject="Reset your Cubiland password",
+                    body=render_password_reset_email(
+                        reset_url,
+                        self._config.password_reset_token_lifetime,
+                    ),
+                )
+            )
+
+    async def reset_password(self, raw_token: str, new_password: str) -> bool:
+        token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+        now = self._clock()
+
+        async with self._unit_of_work.transaction() as work:
+            token = await work.password_reset_tokens.get_by_token_hash(token_hash)
+            if token is None:
+                return False
+            try:
+                token.validate_consumption(at=now)
+            except InvalidPasswordResetTokenError:
+                return False
+
+        await self._validate_new_password(new_password)
+        password_hash = await asyncio.get_running_loop().run_in_executor(
+            _PASSWORD_WORKERS,
+            self._password_hasher.hash,
+            new_password,
+        )
+        now = self._clock()
+
+        async with self._unit_of_work.transaction() as work:
+            token = await work.password_reset_tokens.get_by_token_hash(token_hash)
+            if token is None:
+                return False
+            try:
+                token.validate_consumption(at=now)
+            except InvalidPasswordResetTokenError:
+                return False
+
+            user = await work.users.get_by_id_for_update(token.user_id)
+            if user is None or not user.is_active:
+                return False
+
+            try:
+                consumed = await work.password_reset_tokens.consume(token, at=now)
+            except InvalidPasswordResetTokenError:
+                return False
+            if not consumed:
+                return False
+
+            user.change_password_hash(password_hash, at=now)
+            await work.users.update(user)
+            await work.sessions.revoke_user_sessions(user.id)
+
+        security_logger.info("security_event_password_reset_completed")
+        return True
+
     async def verify_email(self, raw_token: str) -> None:
         if not raw_token:
             raise InvalidEmailVerificationTokenError()
@@ -264,9 +363,9 @@ class IdentityAuthService:
         try:
             async with self._unit_of_work.transaction() as work:
                 if isinstance(login_identifier, Email):
-                    user = await work.users.get_by_email(login_identifier)
+                    user = await work.users.get_by_email_for_update(login_identifier)
                 else:
-                    user = await work.users.get_by_username(login_identifier)
+                    user = await work.users.get_by_username_for_update(login_identifier)
                 throttle_identity: LoginIdentifier = (
                     user.email if user is not None else login_identifier
                 )

@@ -43,6 +43,8 @@ from src.modules.identity.presentation.schemas import (
     AccountProfileResponse,
     LoginRequest,
     LoginResponse,
+    PasswordResetConfirmRequest,
+    PasswordResetRequest,
     RegisterRequest,
     ResendVerificationRequest,
     VerifyEmailRequest,
@@ -170,6 +172,38 @@ async def resend_verification(
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
+@router.post("/password/forgot", status_code=status.HTTP_204_NO_CONTENT)
+@limiter.limit(settings.password_reset_rate_limit)
+async def request_password_reset(
+    request: Request,
+    body: PasswordResetRequest,
+    auth: Annotated[IdentityAuthService, Depends(get_auth_service)],
+) -> Response:
+    try:
+        await auth.request_password_reset(body.email)
+    except InvalidEmailError:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY) from None
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/password/reset", status_code=status.HTTP_204_NO_CONTENT)
+@limiter.limit(settings.password_reset_rate_limit)
+async def reset_password(
+    request: Request,
+    body: PasswordResetConfirmRequest,
+    auth: Annotated[IdentityAuthService, Depends(get_auth_service)],
+) -> Response:
+    try:
+        reset = await auth.reset_password(body.token, body.new_password)
+    except InvalidPasswordError:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY) from None
+    except CompromisedPasswordCheckUnavailableError:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE) from None
+    if not reset:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST) from None
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
 @router.post("/login", status_code=status.HTTP_200_OK)
 @limiter.limit(settings.login_rate_limit)
 async def login(
@@ -186,10 +220,10 @@ async def login(
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED) from None
     except InactiveUserError:
         security_logger.warning("security_event_failed_login", reason="inactive")
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN) from None
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED) from None
     except UnverifiedUserError:
         security_logger.warning("security_event_failed_login", reason="unverified")
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN) from None
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED) from None
     except LoginRateLimitExceededError:
         security_logger.warning("security_event_login_account_throttled")
         raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS) from None

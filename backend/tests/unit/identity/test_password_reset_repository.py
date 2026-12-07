@@ -73,3 +73,20 @@ async def test_successful_consume_updates_domain_token() -> None:
 
     assert consumed is True
     assert token.consumed_at == _CONSUMED_AT
+
+
+@pytest.mark.anyio
+async def test_invalidate_active_tokens_filters_out_expired_records() -> None:
+    from sqlalchemy.dialects import postgresql
+
+    session = AsyncMock(spec=AsyncSession)
+    repository = SqlAlchemyPasswordResetTokenRepository(session)
+
+    await repository.invalidate_active_for_user(_USER_ID, at=_CONSUMED_AT)
+
+    statement = session.execute.await_args.args[0]
+    sql = str(statement.compile(dialect=postgresql.dialect()))
+    assert "consumed_at IS NULL" in sql
+    assert "created_at <=" in sql
+    assert "expires_at >" in sql
+    assert "UPDATE identity_password_reset_tokens" in sql

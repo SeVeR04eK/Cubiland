@@ -27,6 +27,7 @@ def test_environment_variables_override_defaults() -> None:
         "TRUSTED_PROXY_IPS": "127.0.0.1",
         "LOGIN_ABUSE_HMAC_KEY": "test-login-abuse-hmac-key",
         "CORS_ORIGINS": "https://cubiland.example",
+        "FRONTEND_URL": "https://cubiland.example",
     }
     with patch.dict(os.environ, environment, clear=True):
         settings = _settings_from_env_file(None)
@@ -102,6 +103,7 @@ def test_resend_provider_requires_explicit_credentials() -> None:
         "EMAIL_FROM": "noreply@cubiland.example",
         "EMAIL_OUTBOX_ENCRYPTION_KEY": "test-outbox-encryption-key-" * 2,
         "API_BASE_URL": "https://api.cubiland.example",
+        "FRONTEND_URL": "https://cubiland.example",
         "JWT_SECRET_KEY": "s" * 32,
         "REDIS_URL": "redis://localhost:6379/0",
         "TRUSTED_PROXY_IPS": "127.0.0.1",
@@ -153,6 +155,7 @@ def test_production_requires_explicit_trusted_proxy_ips() -> None:
         "EMAIL_FROM": "noreply@cubiland.example",
         "EMAIL_OUTBOX_ENCRYPTION_KEY": "test-outbox-encryption-key-" * 2,
         "API_BASE_URL": "https://api.cubiland.example",
+        "FRONTEND_URL": "https://cubiland.example",
     }
     with patch.dict(os.environ, environment, clear=True):
         with pytest.raises(
@@ -193,6 +196,7 @@ def test_api_base_url_accepts_production_https_origin(
         email_from="noreply@cubiland.example",
         email_outbox_encryption_key="test-outbox-encryption-key-" * 2,
         api_base_url=api_base_url,
+        frontend_url="https://cubiland.example",
         jwt_secret_key="s" * 32,
         redis_url="redis://localhost:6379/0",
         trusted_proxy_ips="127.0.0.1",
@@ -222,6 +226,54 @@ def test_api_base_url_rejects_non_origin_values(api_base_url: str) -> None:
             database_url="postgresql+asyncpg://localhost:5432/cubiland",
             api_base_url=api_base_url,
         )
+
+
+def test_frontend_url_accepts_and_normalizes_http_origin() -> None:
+    config = Settings(
+        _env_file=None,
+        database_url="postgresql+asyncpg://localhost:5432/cubiland",
+        frontend_url="http://cubiland.test/",
+    )
+
+    assert config.frontend_url == "http://cubiland.test"
+
+
+@pytest.mark.parametrize(
+    "frontend_url",
+    [
+        "ftp://cubiland.example",
+        "https://cubiland.example/reset",
+        "https://cubiland.example?query=1",
+        "https://user@cubiland.example",
+        "https://cubiland.example:99999",
+    ],
+)
+def test_frontend_url_rejects_non_origin_values(frontend_url: str) -> None:
+    with pytest.raises(ValidationError, match="FRONTEND_URL"):
+        Settings(
+            _env_file=None,
+            database_url="postgresql+asyncpg://localhost:5432/cubiland",
+            frontend_url=frontend_url,
+        )
+
+
+def test_production_requires_an_explicit_https_frontend_url() -> None:
+    environment = {
+        "DATABASE_URL": "postgresql+asyncpg://localhost:5432/cubiland",
+        "ENVIRONMENT": "production",
+        "EMAIL_PROVIDER": "resend",
+        "RESEND_API_KEY": "test-resend-key",
+        "EMAIL_FROM": "noreply@cubiland.example",
+        "EMAIL_OUTBOX_ENCRYPTION_KEY": "test-outbox-encryption-key-" * 2,
+        "API_BASE_URL": "https://api.cubiland.example",
+        "JWT_SECRET_KEY": "s" * 32,
+        "REDIS_URL": "redis://redis:6379/0",
+        "TRUSTED_PROXY_IPS": "127.0.0.1",
+        "LOGIN_ABUSE_HMAC_KEY": "test-login-abuse-hmac-key",
+    }
+    with patch.dict(os.environ, environment, clear=True):
+        with pytest.raises(ValidationError, match="FRONTEND_URL"):
+            _settings_from_env_file(None)
 
 
 def test_empty_cors_origins_disable_cors() -> None:
