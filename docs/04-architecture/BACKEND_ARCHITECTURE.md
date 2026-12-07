@@ -445,7 +445,10 @@ dispatcher and an `EmailProvider` abstraction.
 
 - A Dead Letter Queue is not required for the MVP.
 - Delivery failure state is persisted in the Outbox; Celery logs report task
-  execution, while provider content and raw tokens are not logged.
+  execution. Providers do not log message content or raw tokens, except the
+  development console provider, which prints the full email body, including
+  raw verification tokens, to stdout for both API and worker deliveries.
+  Treat this output as sensitive.
 
 ## 13. Error Handling and Logging
 

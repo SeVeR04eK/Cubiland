@@ -194,12 +194,15 @@ Email verification accepts the single-use token in the request body:
 ```
 
 Resending a verification email accepts the account email in the request body.
-The successful response does not disclose whether the account exists, is active,
-or is already verified. Registration and resend await the initial email
-delivery attempt after committing the Outbox record; a provider failure may
-return `503` while the account and Outbox record remain committed. Retryable
-failures remain pending for retry; permanent or exhausted failures are marked
-failed.
+Resend returns `204 No Content` without disclosing whether the account exists,
+is active, is already verified, or whether delivery succeeded. Registration
+and resend commit the Outbox record before attempting delivery. If the request
+claims the record and its initial provider attempt fails, registration returns
+`503 Service Unavailable` while the account and Outbox record remain committed;
+resend still returns `204`. A scheduled worker may claim the record first, in
+which case the request-side attempt does not wait for the worker and the API
+response may precede its delivery outcome. Retryable failures remain pending
+for retry; permanent or exhausted failures are marked failed.
 
 Verification returns `204 No Content` on success. Invalid, expired, and
 consumed tokens all return `400 Bad Request`.

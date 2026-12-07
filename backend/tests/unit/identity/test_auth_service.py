@@ -791,7 +791,7 @@ async def test_resend_provider_failure_persists_retryable_outbox_state() -> None
     work = FakeUnitOfWork(users, FakeSessions([]))
 
     class FailingProvider:
-        async def send(self, _recipient: str, _subject: str, _body: str) -> None:
+        async def send(self, recipient: str, subject: str, body: str) -> None:
             raise EmailDeliveryError(error_code="provider_unavailable")
 
     service = IdentityAuthService(
@@ -807,9 +807,10 @@ async def test_resend_provider_failure_persists_retryable_outbox_state() -> None
         email_provider=FailingProvider(),
     )
 
-    with pytest.raises(EmailDeliveryError):
+    with pytest.raises(EmailDeliveryError) as error:
         await service.resend_verification("player@example.com")
 
+    assert error.value.error_code == "provider_unavailable"
     assert len(work.email_verification_tokens.records) == 1
     record = next(iter(work.email_outbox.records.values()))
     assert record["status"] == "pending"

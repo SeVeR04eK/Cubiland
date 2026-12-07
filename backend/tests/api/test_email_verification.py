@@ -84,5 +84,5 @@ def test_email_verification_and_registration_http_statuses() -> None:
     assert duplicate_email.status_code == 409
     assert delivery_failure.status_code == 503
     assert "sensitive provider details" not in delivery_failure.text
-    assert resend_delivery_failure.status_code == 503
+    assert resend_delivery_failure.status_code == 204
     assert "sensitive provider details" not in resend_delivery_failure.text

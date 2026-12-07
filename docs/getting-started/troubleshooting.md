@@ -118,9 +118,9 @@ recovery scans.
 ## Registration returns 503 while sending verification email
 
 The account and one-time verification token remain persisted with an encrypted
-outbox message. Check the sanitized provider failure event in the API logs,
-fix the provider or console-output issue, then retry from `backend/` when the
-message is due. Transient failures use a 30-second initial backoff; the
+outbox message. Check the sanitized provider failure event in the API logs and
+fix the provider or console-output issue. The retry script processes retryable
+messages selected by the script, after the 30-second initial backoff; the
 two-minute lease applies to a message abandoned while processing:
 
 ```powershell
@@ -128,8 +128,11 @@ poetry run python scripts/retry_email_outbox.py
 ```
 
 For a Compose API, use
-`docker compose exec api python scripts/retry_email_outbox.py`. Keep
+`docker compose exec api python scripts/retry_email_outbox.py`. The command
+does not recover messages marked failed after a permanent provider rejection
+or exhausted attempts. While the account remains unverified, request a fresh
+verification email with `POST /api/v1/auth/resend-verification`. Keep
 `EMAIL_OUTBOX_ENCRYPTION_KEY` (or the development JWT secret used as its
-fallback) stable until all queued messages are delivered. The retry command
-does not reveal message payloads; the console provider still prints the
-sensitive verification email in development.
+fallback) stable until queued messages are delivered. The retry command does
+not reveal message payloads; the development console provider still prints the
+sensitive verification email to stdout.
