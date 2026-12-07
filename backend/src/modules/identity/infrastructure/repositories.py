@@ -7,6 +7,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.modules.identity.domain.entities.email_verification_token import (
     EmailVerificationToken,
 )
+from src.modules.identity.domain.entities.password_reset_token import (
+    PasswordResetToken,
+)
 from src.modules.identity.domain.entities.refresh_session import RefreshSession
 from src.modules.identity.domain.entities.user import User
 from src.modules.identity.domain.value_objects.email import Email
@@ -15,6 +18,7 @@ from src.modules.identity.domain.value_objects.role import Role
 from src.modules.identity.domain.value_objects.user_id import UserId
 from src.modules.identity.infrastructure.models import (
     EmailVerificationTokenModel,
+    PasswordResetTokenModel,
     RefreshSessionModel,
     RoleModel,
     UserModel,
@@ -86,6 +90,51 @@ class SqlAlchemyEmailVerificationTokenRepository:
         )
         if model is not None:
             model.consumed_at = token.consumed_at
+
+
+class SqlAlchemyPasswordResetTokenRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def get_by_token_hash(self, token_hash: str) -> PasswordResetToken | None:
+        model = await self._session.scalar(
+            select(PasswordResetTokenModel)
+            .where(PasswordResetTokenModel.token_hash == token_hash)
+            .execution_options(populate_existing=True)
+        )
+        return _password_reset_token_from_model(model) if model is not None else None
+
+    async def add(self, token: PasswordResetToken) -> None:
+        self._session.add(
+            PasswordResetTokenModel(
+                token_hash=token.token_hash,
+                user_id=token.user_id.value,
+                created_at=token.created_at,
+                expires_at=token.expires_at,
+                consumed_at=token.consumed_at,
+            )
+        )
+
+    async def consume(self, token: PasswordResetToken, *, at: datetime) -> bool:
+        consumed_at = token.validate_consumption(at=at)
+
+        result = await self._session.execute(
+            update(PasswordResetTokenModel)
+            .where(
+                PasswordResetTokenModel.token_hash == token.token_hash,
+                PasswordResetTokenModel.user_id == token.user_id.value,
+                PasswordResetTokenModel.consumed_at.is_(None),
+                PasswordResetTokenModel.created_at <= consumed_at,
+                PasswordResetTokenModel.expires_at > consumed_at,
+            )
+            .values(consumed_at=consumed_at)
+            .execution_options(synchronize_session="fetch")
+        )
+        if int(getattr(result, "rowcount", 0)) != 1:
+            return False
+
+        token.consume(at=consumed_at)
+        return True
 
 
 class SqlAlchemyUserRepository:
@@ -331,6 +380,18 @@ def _verification_token_from_model(
     return EmailVerificationToken(
         model.token_hash,
         UserId(model.user_id),
+        model.expires_at,
+        consumed_at=model.consumed_at,
+    )
+
+
+def _password_reset_token_from_model(
+    model: PasswordResetTokenModel,
+) -> PasswordResetToken:
+    return PasswordResetToken(
+        model.token_hash,
+        UserId(model.user_id),
+        model.created_at,
         model.expires_at,
         consumed_at=model.consumed_at,
     )

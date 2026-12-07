@@ -22,6 +22,10 @@ class InvalidEmailVerificationTokenError(DomainError):
     """Raised when an email verification token is invalid, expired or consumed."""
 
 
+class InvalidPasswordResetTokenError(DomainError):
+    """Raised when a password reset token is invalid, expired or consumed."""
+
+
 class UserNotFoundError(DomainError):
     """Raised when a requested user does not exist."""
 

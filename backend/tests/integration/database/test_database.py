@@ -2101,3 +2101,194 @@ async def test_pending_outbox_recovery_scan_publishes_message_ids(
         )
     ]
     await scan_engine.dispose()
+
+
+@pytest.mark.anyio
+async def test_password_reset_token_repository_round_trips_and_consumes_atomically(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    import hashlib
+
+    from src.modules.identity.domain import PasswordResetToken, UserId
+    from src.modules.identity.infrastructure.models import PasswordResetTokenModel
+    from src.modules.identity.infrastructure.repositories import (
+        SqlAlchemyPasswordResetTokenRepository,
+    )
+
+    raw_token = "raw-password-reset-token-for-persistence-test"
+    token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+    user_id = await _create_unverified_test_user(
+        isolated_session_factory,
+        "password-reset-persistence@example.test",
+    )
+    created_at = datetime.now(UTC)
+    expires_at = created_at + timedelta(minutes=15)
+    consumed_at = created_at + timedelta(minutes=1)
+    token = PasswordResetToken.create(
+        token_hash,
+        UserId(user_id),
+        expires_at,
+        created_at=created_at,
+    )
+
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            await SqlAlchemyPasswordResetTokenRepository(session).add(token)
+
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            repository = SqlAlchemyPasswordResetTokenRepository(session)
+            persisted = await repository.get_by_token_hash(token_hash)
+
+            assert persisted is not None
+            assert persisted.user_id == UserId(user_id)
+            assert persisted.created_at == created_at
+            assert persisted.expires_at == expires_at
+            assert persisted.consumed_at is None
+            assert raw_token not in persisted.token_hash
+            assert await repository.consume(persisted, at=consumed_at)
+
+    async with isolated_session_factory() as session:
+        record = await session.get(PasswordResetTokenModel, token_hash)
+
+    assert record is not None
+    assert record.created_at == created_at
+    assert record.expires_at == expires_at
+    assert record.consumed_at == consumed_at
+
+
+@pytest.mark.anyio
+async def test_password_reset_token_consumption_allows_only_one_concurrent_winner(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    import hashlib
+
+    from src.modules.identity.domain import PasswordResetToken, UserId
+    from src.modules.identity.infrastructure.repositories import (
+        SqlAlchemyPasswordResetTokenRepository,
+    )
+
+    token_hash = hashlib.sha256(b"concurrent-password-reset").hexdigest()
+    user_id = await _create_unverified_test_user(
+        isolated_session_factory,
+        "password-reset-concurrency@example.test",
+    )
+    created_at = datetime.now(UTC)
+    expires_at = created_at + timedelta(minutes=15)
+    at = created_at + timedelta(minutes=1)
+    token = PasswordResetToken.create(
+        token_hash,
+        UserId(user_id),
+        expires_at,
+        created_at=created_at,
+    )
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            await SqlAlchemyPasswordResetTokenRepository(session).add(token)
+
+    ready = asyncio.Event()
+    loaded_count = 0
+
+    async def consume_once() -> tuple[bool, datetime | None]:
+        nonlocal loaded_count
+        async with isolated_session_factory() as session:
+            async with session.begin():
+                repository = SqlAlchemyPasswordResetTokenRepository(session)
+                persisted = await repository.get_by_token_hash(token_hash)
+                assert persisted is not None
+                loaded_count += 1
+                if loaded_count == 2:
+                    ready.set()
+                await asyncio.wait_for(ready.wait(), timeout=5)
+                consumed = await repository.consume(persisted, at=at)
+                return consumed, persisted.consumed_at
+
+    results = await asyncio.gather(consume_once(), consume_once())
+
+    assert sorted(consumed for consumed, _ in results) == [False, True]
+    assert all(consumed_at is None for consumed, consumed_at in results if not consumed)
+    assert all(consumed_at == at for consumed, consumed_at in results if consumed)
+
+
+@pytest.mark.anyio
+async def test_password_reset_token_database_constraints_and_account_cascade(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    import hashlib
+
+    from sqlalchemy import delete
+    from sqlalchemy.exc import IntegrityError
+
+    from src.modules.identity.domain import PasswordResetToken, UserId
+    from src.modules.identity.infrastructure.models import PasswordResetTokenModel
+    from src.modules.identity.infrastructure.repositories import (
+        SqlAlchemyPasswordResetTokenRepository,
+    )
+
+    now = datetime.now(UTC)
+    orphan = PasswordResetToken.create(
+        hashlib.sha256(b"orphan-password-reset").hexdigest(),
+        UserId(uuid4()),
+        now + timedelta(minutes=15),
+        created_at=now,
+    )
+    async with isolated_session_factory() as session:
+        with pytest.raises(IntegrityError):
+            async with session.begin():
+                await SqlAlchemyPasswordResetTokenRepository(session).add(orphan)
+                await session.flush()
+
+    user_id = await _create_unverified_test_user(
+        isolated_session_factory,
+        "password-reset-constraint@example.test",
+    )
+    async with isolated_session_factory() as session:
+        with pytest.raises(IntegrityError):
+            async with session.begin():
+                session.add(
+                    PasswordResetTokenModel(
+                        token_hash="g" * 64,
+                        user_id=user_id,
+                        created_at=now,
+                        expires_at=now + timedelta(minutes=15),
+                    )
+                )
+                await session.flush()
+
+    invalid_timestamps = (
+        (now, now),
+        (now, now + timedelta(minutes=15), now + timedelta(minutes=15)),
+    )
+    for index, timestamps in enumerate(invalid_timestamps):
+        created_at, expires_at, *consumed_at = timestamps
+        async with isolated_session_factory() as session:
+            with pytest.raises(IntegrityError):
+                async with session.begin():
+                    session.add(
+                        PasswordResetTokenModel(
+                            token_hash=hashlib.sha256(
+                                f"invalid-timestamp-{index}".encode("utf-8")
+                            ).hexdigest(),
+                            user_id=user_id,
+                            created_at=created_at,
+                            expires_at=expires_at,
+                            consumed_at=consumed_at[0] if consumed_at else None,
+                        )
+                    )
+                    await session.flush()
+
+    token_hash = hashlib.sha256(b"cascade-password-reset").hexdigest()
+    token = PasswordResetToken.create(
+        token_hash,
+        UserId(user_id),
+        now + timedelta(minutes=15),
+        created_at=now,
+    )
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            await SqlAlchemyPasswordResetTokenRepository(session).add(token)
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            await session.execute(delete(UserModel).where(UserModel.id == user_id))
+    async with isolated_session_factory() as session:
+        assert await session.get(PasswordResetTokenModel, token_hash) is None

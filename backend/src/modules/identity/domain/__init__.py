@@ -1,4 +1,8 @@
-from src.modules.identity.domain.entities import RefreshSession, User
+from src.modules.identity.domain.entities import (
+    PasswordResetToken,
+    RefreshSession,
+    User,
+)
 from src.modules.identity.domain.exceptions import (
     DomainError,
     EmailAlreadyExistsError,
@@ -8,6 +12,7 @@ from src.modules.identity.domain.exceptions import (
     InvalidCsrfTokenError,
     InvalidEmailError,
     InvalidPasswordHashError,
+    InvalidPasswordResetTokenError,
     InvalidRefreshSessionError,
     InvalidUserIdError,
     InvalidUserStateError,
@@ -15,6 +20,7 @@ from src.modules.identity.domain.exceptions import (
     UserNotFoundError,
 )
 from src.modules.identity.domain.repositories import (
+    PasswordResetTokenRepository,
     RefreshSessionRepository,
     UserRepository,
 )
@@ -34,11 +40,14 @@ __all__ = [
     "InvalidCredentialsError",
     "InvalidCsrfTokenError",
     "InvalidEmailError",
+    "InvalidPasswordResetTokenError",
     "InvalidPasswordHashError",
     "InvalidRefreshSessionError",
     "InvalidUserIdError",
     "InvalidUserStateError",
     "PasswordHash",
+    "PasswordResetToken",
+    "PasswordResetTokenRepository",
     "RefreshSession",
     "RefreshSessionRepository",
     "Role",

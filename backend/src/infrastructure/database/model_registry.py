@@ -9,6 +9,7 @@ from src.infrastructure.database.base import Base
 from src.modules.identity.infrastructure.models import (
     EmailOutboxModel,
     EmailVerificationTokenModel,
+    PasswordResetTokenModel,
     RefreshSessionModel,
     RoleModel,
     UserModel,
@@ -20,6 +21,7 @@ __all__ = [
     "Base",
     "EmailOutboxModel",
     "EmailVerificationTokenModel",
+    "PasswordResetTokenModel",
     "RefreshSessionModel",
     "RoleModel",
     "UserModel",

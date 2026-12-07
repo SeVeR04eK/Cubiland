@@ -134,6 +134,43 @@ class EmailVerificationTokenModel(Base):
     )
 
 
+class PasswordResetTokenModel(Base):
+    __tablename__ = "identity_password_reset_tokens"
+    __table_args__ = (
+        CheckConstraint(
+            "token_hash ~ '^[0-9a-f]{64}$'",
+            name="token_hash_sha256",
+        ),
+        CheckConstraint(
+            "expires_at > created_at",
+            name="expires_after_creation",
+        ),
+        CheckConstraint(
+            "consumed_at IS NULL OR "
+            "(consumed_at >= created_at AND consumed_at < expires_at)",
+            name="consumption_within_lifetime",
+        ),
+    )
+
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[UUID] = mapped_column(
+        PGUUID(as_uuid=True),
+        ForeignKey("identity_users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+    expires_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+    consumed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+
+
 class EmailOutboxModel(Base):
     __tablename__ = "identity_email_outbox"
     __table_args__ = (

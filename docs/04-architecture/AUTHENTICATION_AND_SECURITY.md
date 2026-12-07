@@ -263,8 +263,11 @@ token must not be written to application logs or analytics.
 
 ## 7. Password Reset
 
-**Status: Planned; not implemented.** The following describes the intended
-future flow, not a currently available API.
+**Status: Domain and persistence foundation implemented; application/API flow
+not implemented.** The following describes the intended future flow, not a
+currently available API. Reset-token digests are persisted against the owning
+Identity account with creation, expiry, and consumption timestamps. Consumption
+uses a conditional database update so concurrent attempts cannot both succeed.
 
 ### 7.1 Endpoints
 
@@ -504,7 +507,9 @@ The exact account deletion and data-retention policy remains a separate product/
 
 The implemented MVP authentication surface is registration, login, refresh,
 logout, logout-all, email verification, and resend verification. Password
-reset, password change, and account-management operations are not implemented.
+reset use cases, endpoints, and delivery are not implemented. The password-reset
+domain entity and hashed-token persistence foundation exist; password change
+and account-management operations are also not implemented.
 Registration and resend persist an encrypted Outbox message with their
 business changes, commit, and await the initial delivery attempt. Celery
 workers and Beat handle due retries and pending-message recovery.
