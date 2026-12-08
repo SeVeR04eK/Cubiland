@@ -147,6 +147,26 @@ Requirements:
 - Never bake secrets into Docker images or frontend builds.
 - Rotate credentials when compromise is suspected.
 
+### 7.1 Production Settings
+
+The following environment variables must be explicitly configured in production:
+
+| Variable | Requirement |
+|---|---|
+| `ENVIRONMENT` | Must be set to `production` |
+| `DATABASE_URL` | PostgreSQL connection string with `postgresql+asyncpg` scheme |
+| `API_BASE_URL` | Must be explicitly configured with HTTPS |
+| `FRONTEND_URL` | Must be explicitly configured with HTTPS to the deployed frontend origin |
+| `EMAIL_OUTBOX_ENCRYPTION_KEY` | Must be at least 32 characters and not a placeholder |
+| `JWT_SECRET_KEY` | Must be at least 32 characters and not a placeholder |
+| `TRUSTED_PROXY_IPS` | Must be explicitly configured |
+| `REDIS_URL` | Must be configured for rate limiting |
+| `LOGIN_ABUSE_HMAC_KEY` | Must be configured |
+| `CELERY_BROKER_URL` | Must be configured |
+| `EMAIL_PROVIDER` | Must be `resend` (not `console`) |
+| `RESEND_API_KEY` | Must contain a configured provider credential |
+| `EMAIL_FROM` | Required when `EMAIL_PROVIDER=resend` |
+
 Secrets include, at minimum:
 
 - PostgreSQL credentials.
@@ -155,6 +175,8 @@ Secrets include, at minimum:
 - JWT signing secret.
 - Resend API key.
 - Object Storage credentials.
+- Email outbox encryption key.
+- Login abuse HMAC key.
 
 The frontend must receive only public configuration values. Backend secrets must never be included in frontend environment variables or static assets.
 
@@ -205,10 +227,11 @@ The initial production release uses a controlled manual deployment process:
 2. Select the release commit.
 3. Build the production images.
 4. Back up the production database if an existing production database is being upgraded.
-5. Apply reviewed database migrations.
-6. Start or update services with the production Compose configuration.
-7. Verify container health and application endpoints.
-8. Review application and Nginx logs.
+5. Set production environment variables, including `FRONTEND_URL` with the deployed HTTPS frontend origin.
+6. Apply reviewed database migrations.
+7. Start or update services with the production Compose configuration.
+8. Verify container health and application endpoints.
+9. Review application and Nginx logs.
 
 Do not deploy unreviewed code directly to production.
 

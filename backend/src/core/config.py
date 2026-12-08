@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     login_rate_limit: str = "5/minute"
     register_rate_limit: str = "3/hour"
     refresh_rate_limit: str = "10/minute"
+    password_reset_rate_limit: str = "3/hour"
     default_api_rate_limit: str = "100/minute"
     login_abuse_limit: int = Field(default=5, ge=2)
     login_abuse_window_seconds: int = Field(default=900, ge=60)
@@ -38,6 +39,7 @@ class Settings(BaseSettings):
     jwt_audience: str = "cubiland-api"
     access_token_minutes: int = Field(default=15, ge=1)
     refresh_token_days: int = Field(default=30, ge=1)
+    password_reset_token_minutes: int = Field(default=15, ge=1)
     argon2_time_cost: int = Field(default=3, ge=1)
     argon2_memory_cost: int = Field(default=65536, ge=1024)
     argon2_parallelism: int = Field(default=4, ge=1)
@@ -171,6 +173,29 @@ class Settings(BaseSettings):
             raise ValueError("API_BASE_URL must be a valid HTTP(S) origin.")
         return value.rstrip("/")
 
+    @field_validator("frontend_url")
+    @classmethod
+    def validate_frontend_url(cls, value: str) -> str:
+        try:
+            parsed = urlsplit(value)
+            _ = parsed.port
+        except ValueError:
+            raise ValueError("FRONTEND_URL must be a valid HTTP(S) origin.") from None
+        if (
+            parsed.scheme not in {"http", "https"}
+            or not parsed.netloc
+            or not parsed.hostname
+            or parsed.username is not None
+            or parsed.password is not None
+            or parsed.path not in {"", "/"}
+            or parsed.query
+            or parsed.fragment
+            or "?" in value
+            or "#" in value
+        ):
+            raise ValueError("FRONTEND_URL must be a valid HTTP(S) origin.")
+        return value.rstrip("/")
+
     @field_validator("trusted_proxy_ips")
     @classmethod
     def validate_trusted_proxy_ips(cls, value: str) -> str:
@@ -223,6 +248,13 @@ class Settings(BaseSettings):
             ):
                 raise ValueError(
                     "API_BASE_URL must be explicitly configured with HTTPS in production."
+                )
+            if (
+                "frontend_url" not in self.model_fields_set
+                or urlsplit(self.frontend_url).scheme != "https"
+            ):
+                raise ValueError(
+                    "FRONTEND_URL must be explicitly configured with HTTPS in production."
                 )
             outbox_key = (
                 self.email_outbox_encryption_key.get_secret_value()

@@ -9,12 +9,16 @@ from src.modules.identity.infrastructure.token_service import JwtAccessTokenServ
 class IdentityRuntimeConfig:
     access_token_lifetime: timedelta
     refresh_token_lifetime: timedelta
+    password_reset_token_lifetime: timedelta = timedelta(minutes=15)
 
 
 def load_identity_config() -> IdentityRuntimeConfig:
     return IdentityRuntimeConfig(
         access_token_lifetime=timedelta(minutes=settings.access_token_minutes),
         refresh_token_lifetime=timedelta(days=settings.refresh_token_days),
+        password_reset_token_lifetime=timedelta(
+            minutes=settings.password_reset_token_minutes
+        ),
     )
 
 

@@ -59,3 +59,6 @@ class IdentityConfig(Protocol):
 
     @property
     def refresh_token_lifetime(self) -> timedelta: ...
+
+    @property
+    def password_reset_token_lifetime(self) -> timedelta: ...

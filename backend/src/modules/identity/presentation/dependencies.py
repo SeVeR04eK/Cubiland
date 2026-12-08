@@ -83,6 +83,7 @@ async def get_auth_service(
         ),
         email_provider=build_email_provider(),
         api_base_url=settings.api_base_url,
+        frontend_url=settings.frontend_url,
     )
 
 

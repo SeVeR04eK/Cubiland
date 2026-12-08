@@ -9,9 +9,8 @@
 
 This document defines authentication, session management, authorization and application security requirements for Cubiland.
 
-The backend currently implements credential verification, token issuance,
-session lifecycle, email verification, and access control. Password recovery
-is specified as a future capability and is not implemented.
+The backend implements credential verification, token issuance, session
+lifecycle, email verification, password recovery, and access control.
 
 ### 1.1 Security Principles
 
@@ -263,30 +262,29 @@ token must not be written to application logs or analytics.
 
 ## 7. Password Reset
 
-**Status: Planned; not implemented.** The following describes the intended
-future flow, not a currently available API.
+**Status: Implemented.** Reset-token digests are persisted against the owning
+Identity account with creation, expiry, and consumption timestamps. Consumption
+uses a conditional database update so concurrent attempts cannot both succeed.
 
 ### 7.1 Endpoints
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/auth/password/forgot` | Request a password-reset email |
-| POST | `/auth/password/reset` | Set a new password using a reset token |
+| POST | `/api/v1/auth/password/forgot` | Request a password-reset email |
+| POST | `/api/v1/auth/password/reset` | Set a new password using a reset token |
 
 ### 7.2 Reset Flow
 
-1. The user submits an email address.
-2. The backend returns a generic response regardless of whether the account exists.
-3. If an eligible account exists, the backend generates a cryptographically random, single-use reset token.
-4. Only the token hash is stored in PostgreSQL.
-5. The future delivery implementation uses the transactional email pipeline.
-6. The user submits the token and new password.
-7. The backend validates the token and password policy.
-8. The password is hashed using Argon2id and updated.
-9. The reset token is invalidated.
-10. All active Refresh Sessions for that user are revoked.
+1. The user submits `{"email": "..."}`. The endpoint returns HTTP 204 with an empty body whether or not an active account exists.
+2. For an active account, the backend locks the account row, invalidates its active reset tokens, and creates a cryptographically random, single-use token in one transaction. Concurrent requests for the same account serialize on this row lock, so only the newest token remains usable.
+3. Only the SHA-256 digest is stored in PostgreSQL. The raw token is included only in the encrypted Email Outbox payload. The plain-text email links to the frontend at `{FRONTEND_URL}/reset-password?token=...`; this repository does not yet implement that frontend route, so the frontend must provide it and read the `token` query parameter.
+4. The reset email is queued in the same transaction as the token. The shared Celery Beat Outbox scanner discovers pending messages every 30 seconds and dispatches them through the configured email provider. Retryable delivery failures use the Outbox's bounded retry policy; permanent failures and exhausted attempts are marked failed. The forgot-password request does not synchronously send email, keeping its response independent of account existence and provider availability.
+5. The frontend submits `{"token": "...", "new_password": "..."}` to the reset API. The backend checks that the token is usable before calling the compromised-password checker or hashing the new password; it rechecks and conditionally consumes the token in the transaction that updates the password and revokes all active Refresh Sessions. Password checks and hashing happen outside database locks.
+6. Invalid, expired, and consumed tokens receive the same generic HTTP 400 response. Invalid passwords receive HTTP 422. Reset requests and confirmations are rate-limited.
 
-Reset token lifetime: **15 minutes**.
+Reset token lifetime defaults to **15 minutes** and is configured by `PASSWORD_RESET_TOKEN_MINUTES`.
+
+The current email provider contract supports plain-text messages only; reset emails therefore contain a user-facing clickable URL as plain text rather than a multipart HTML version.
 
 The API must not reveal whether an email address is registered. Reset requests and attempts must be rate-limited.
 
@@ -391,6 +389,13 @@ Additional requirements:
 - Avoid relying only on IP-based limits where account- or token-based controls are also practical.
 - Redis is used for transient rate-limit state, not as the source of truth for sessions or token revocation.
 
+Failed login responses use the same HTTP 401 response for missing accounts,
+incorrect passwords, inactive accounts, and unverified accounts. Internal
+security events retain the reason without exposing account state to the caller.
+Login locks the account row while validating credentials and creating a session,
+so a concurrent password reset either revokes that session or causes stale
+credentials to be checked against the new password hash.
+
 ## 13. Application Security
 
 ### 13.1 Input Validation and Injection
@@ -493,7 +498,7 @@ The exact account deletion and data-retention policy remains a separate product/
 | Access Token transport | Bearer header; frontend memory only |
 | Email provider | Resend |
 | Email verification token lifetime | 24 hours |
-| Password reset token lifetime | 15 minutes (planned; not implemented) |
+| Password reset token lifetime | 15 minutes |
 | Session model | Multiple concurrent sessions |
 | Roles | USER, ADMIN |
 | CSRF | Origin validation + CSRF token |
@@ -503,8 +508,11 @@ The exact account deletion and data-retention policy remains a separate product/
 ## Stage 3 Implementation Notes
 
 The implemented MVP authentication surface is registration, login, refresh,
-logout, logout-all, email verification, and resend verification. Password
-reset, password change, and account-management operations are not implemented.
+logout, logout-all, email verification, resend verification, and password
+reset. Password reset requests persist the token and encrypted Outbox payload
+atomically, then rely on the shared Celery Beat scanner for delivery. Password
+confirmation consumes the token, changes the password, and revokes sessions in
+one transaction.
 Registration and resend persist an encrypted Outbox message with their
 business changes, commit, and await the initial delivery attempt. Celery
 workers and Beat handle due retries and pending-message recovery.
@@ -518,6 +526,7 @@ The configured limits are:
 
 - `POST /auth/register`: 3 requests per hour per client IP.
 - `POST /auth/resend-verification`: 3 requests per hour per client IP.
+- `POST /auth/password/forgot` and `/auth/password/reset`: 3 requests per hour per client IP each.
 - `POST /auth/login`: 5 requests per minute.
 - `POST /auth/refresh`: 10 requests per minute.
 - Other API endpoints: 100 requests per minute.
@@ -535,9 +544,9 @@ from the trusted side. Malformed chains are ignored and the direct peer address
 is used.
 
 Security events use the existing `structlog` pipeline. Authentication,
-authorization, session rotation/revocation, reuse detection, logout, and
-rate-limit violations emit structured event names without passwords, tokens,
-cookies, CSRF values, or secrets.
+authorization, password-reset completion, session rotation/revocation, reuse
+detection, logout, and rate-limit violations emit structured event names
+without passwords, tokens, cookies, CSRF values, or secrets.
 
 Compromised-password screening uses the Pwned Passwords k-anonymity range API.
 The backend SHA-1 hashes the password locally and sends only the first five

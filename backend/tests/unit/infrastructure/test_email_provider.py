@@ -85,6 +85,7 @@ def test_provider_factory_selects_resend_for_production() -> None:
         email_from="Cubiland <noreply@example.test>",
         email_outbox_encryption_key="test-outbox-encryption-key-" * 2,
         api_base_url="https://api.example.test",
+        frontend_url="https://frontend.example.test",
         jwt_secret_key="s" * 32,
         redis_url="redis://localhost:6379/0",
         trusted_proxy_ips="127.0.0.1",

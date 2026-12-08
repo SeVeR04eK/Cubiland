@@ -44,6 +44,8 @@ def test_openapi_contains_all_identity_authentication_routes() -> None:
         "/api/v1/auth/refresh",
         "/api/v1/auth/logout",
         "/api/v1/auth/logout-all",
+        "/api/v1/auth/password/forgot",
+        "/api/v1/auth/password/reset",
     }
 
     assert authentication_routes <= paths.keys()

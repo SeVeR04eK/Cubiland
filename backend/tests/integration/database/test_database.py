@@ -116,6 +116,7 @@ async def isolated_engine() -> AsyncIterator[AsyncEngine]:
         lock_acquired = True
         async with test_engine.begin() as connection:
             await connection.run_sync(Base.metadata.drop_all)
+            await connection.execute(text("DROP TABLE IF EXISTS alembic_version"))
             await connection.run_sync(Base.metadata.create_all)
         yield test_engine
     finally:
@@ -124,6 +125,9 @@ async def isolated_engine() -> AsyncIterator[AsyncEngine]:
                 try:
                     async with test_engine.begin() as connection:
                         await connection.run_sync(Base.metadata.drop_all)
+                        await connection.execute(
+                            text("DROP TABLE IF EXISTS alembic_version")
+                        )
                 finally:
                     if lock_connection is not None:
                         await lock_connection.execute(
@@ -420,6 +424,198 @@ async def test_login_rehashes_outdated_argon2_hash_in_database(
 
 
 @pytest.mark.anyio
+async def test_username_login_rehash_cannot_overwrite_concurrent_password_reset(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    import hashlib
+
+    from src.modules.identity.domain import PasswordResetToken, UserId
+    from src.modules.identity.infrastructure.models import PasswordResetTokenModel
+    from src.modules.identity.infrastructure.repositories import (
+        SqlAlchemyPasswordResetTokenRepository,
+        SqlAlchemyUserRepository,
+    )
+    from src.modules.identity.infrastructure.unit_of_work import (
+        SqlAlchemyIdentityUnitOfWork,
+    )
+
+    now = datetime.now(UTC)
+    user_id = uuid4()
+    raw_reset_token = "username-login-race-reset-token"
+    login_password = "old password phrase"
+    password_hash = "legacy-hash"
+
+    login_lock_acquired = asyncio.Event()
+    release_login_lock = asyncio.Event()
+
+    class GatedUserRepository(SqlAlchemyUserRepository):
+        async def get_by_username_for_update(self, username):
+            user = await super().get_by_username_for_update(username)
+            if user is not None:
+                login_lock_acquired.set()
+                await release_login_lock.wait()
+            return user
+
+    class GatedUnitOfWork(SqlAlchemyIdentityUnitOfWork):
+        def __init__(self, session: AsyncSession) -> None:
+            super().__init__(session, SqlAlchemyUserProfileRepository(session))
+            self.users = GatedUserRepository(session)
+
+    class TestPasswordHasher:
+        def verify(self, password: str, stored_hash: PasswordHash) -> bool:
+            return password == login_password and stored_hash.value == password_hash
+
+        def needs_rehash(self, stored_hash: PasswordHash) -> bool:
+            return stored_hash.value == password_hash
+
+        def hash(self, password: str) -> PasswordHash:
+            return PasswordHash(f"rehash:{password}")
+
+    hasher = TestPasswordHasher()
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            role = RoleModel(name=Role.USER.value)
+            session.add(
+                UserModel(
+                    id=user_id,
+                    email="username-rehash-race@example.test",
+                    password_hash=password_hash,
+                    is_active=True,
+                    is_verified=True,
+                    created_at=now,
+                    updated_at=now,
+                )
+            )
+            session.add(
+                UserProfileModel(
+                    id=uuid4(),
+                    user_id=user_id,
+                    username="username_rehash_race",
+                    display_name="Username Rehash Race",
+                    created_at=now,
+                    updated_at=now,
+                )
+            )
+            session.add(role)
+            await session.flush()
+            session.add(UserRoleModel(user_id=user_id, role_id=role.id))
+            await SqlAlchemyPasswordResetTokenRepository(session).add(
+                PasswordResetToken.create(
+                    hashlib.sha256(raw_reset_token.encode("utf-8")).hexdigest(),
+                    UserId(user_id),
+                    now + timedelta(minutes=15),
+                    created_at=now,
+                )
+            )
+
+    identity_config = IdentityRuntimeConfig(
+        access_token_lifetime=timedelta(minutes=15),
+        refresh_token_lifetime=timedelta(days=30),
+        password_reset_token_lifetime=timedelta(minutes=15),
+    )
+    access_tokens = JwtAccessTokenService(
+        secret="test-secret-that-is-not-used-outside-this-test",
+        issuer="cubiland-test",
+        audience="cubiland-test",
+        lifetime=timedelta(minutes=15),
+    )
+    refresh_tokens = SecureRefreshTokenService()
+
+    def create_service(session: AsyncSession, *, gated: bool) -> IdentityAuthService:
+        return IdentityAuthService(
+            GatedUnitOfWork(session)
+            if gated
+            else SqlAlchemyIdentityUnitOfWork(
+                session,
+                SqlAlchemyUserProfileRepository(session),
+            ),
+            hasher,
+            access_tokens,
+            refresh_tokens,
+            identity_config,
+            SimpleNamespace(now=lambda: datetime.now(UTC)),
+        )
+
+    async def login() -> AuthenticationResult:
+        async with isolated_session_factory() as session:
+            return await create_service(session, gated=True).login(
+                "username_rehash_race",
+                login_password,
+                client_ip="127.0.0.1",
+            )
+
+    async def reset() -> bool:
+        async with isolated_session_factory() as session:
+            return await create_service(session, gated=False).reset_password(
+                raw_reset_token,
+                "new reset password phrase",
+            )
+
+    async def wait_for_user_lock_waiter(task: asyncio.Task[bool]) -> None:
+        deadline = asyncio.get_running_loop().time() + 10
+        last_waiting_requests = 0
+        while asyncio.get_running_loop().time() < deadline:
+            if task.done():
+                task.result()
+                raise AssertionError(
+                    "Password reset completed before waiting for the login's user lock."
+                )
+            async with isolated_session_factory() as monitor:
+                waiting_requests = await monitor.scalar(
+                    text(
+                        """
+                        SELECT count(*)
+                        FROM pg_stat_activity AS activity
+                        WHERE activity.datname = current_database()
+                          AND activity.wait_event_type = 'Lock'
+                          AND cardinality(pg_blocking_pids(activity.pid)) > 0
+                          AND activity.query ILIKE '%identity_users%'
+                        """
+                    )
+                )
+            last_waiting_requests = waiting_requests or 0
+            if last_waiting_requests:
+                return
+            await asyncio.sleep(0.01)
+        raise AssertionError(
+            "Password reset did not wait for the user row lock; "
+            f"observed {last_waiting_requests} waiters."
+        )
+
+    login_task = asyncio.create_task(login())
+    reset_task: asyncio.Task[bool] | None = None
+    login_result: AuthenticationResult | None = None
+    reset_result: bool | None = None
+    try:
+        await asyncio.wait_for(login_lock_acquired.wait(), timeout=10)
+        reset_task = asyncio.create_task(reset())
+        await wait_for_user_lock_waiter(reset_task)
+        release_login_lock.set()
+        login_result = await asyncio.wait_for(login_task, timeout=10)
+        reset_result = await asyncio.wait_for(reset_task, timeout=10)
+    finally:
+        release_login_lock.set()
+        pending = [task for task in (login_task, reset_task) if task is not None]
+        for task in pending:
+            if not task.done():
+                task.cancel()
+        await asyncio.gather(*pending, return_exceptions=True)
+
+    assert login_result is not None and login_result.access_token
+    assert reset_result is True
+    async with isolated_session_factory() as session:
+        stored_user = await session.get(UserModel, user_id)
+        stored_reset_token = await session.get(
+            PasswordResetTokenModel,
+            hashlib.sha256(raw_reset_token.encode("utf-8")).hexdigest(),
+        )
+    assert stored_user is not None
+    assert stored_user.password_hash == "rehash:new reset password phrase"
+    assert stored_reset_token is not None
+    assert stored_reset_token.consumed_at is not None
+
+
+@pytest.mark.anyio
 async def test_failed_login_with_outdated_hash_does_not_rehash_or_create_session(
     isolated_session_factory: async_sessionmaker[AsyncSession],
 ) -> None:
@@ -572,12 +768,12 @@ async def test_concurrent_refresh_requests_serialize_and_revoke_token_family(
     lock_acquired = asyncio.Event()
     release_lock = asyncio.Event()
 
-    async def hold_session_row_lock() -> None:
+    async def hold_user_row_lock() -> None:
         async with isolated_session_factory() as session:
             async with session.begin():
                 await session.execute(
-                    select(RefreshSessionModel.id)
-                    .where(RefreshSessionModel.id == session_id)
+                    select(UserModel.id)
+                    .where(UserModel.id == user_id)
                     .with_for_update()
                 )
                 lock_acquired.set()
@@ -596,7 +792,7 @@ async def test_concurrent_refresh_requests_serialize_and_revoke_token_family(
                         WHERE activity.datname = current_database()
                           AND activity.wait_event_type = 'Lock'
                           AND cardinality(pg_blocking_pids(activity.pid)) > 0
-                          AND activity.query ILIKE '%identity_refresh_sessions%'
+                          AND activity.query ILIKE '%identity_users%'
                         """
                     )
                 )
@@ -605,11 +801,11 @@ async def test_concurrent_refresh_requests_serialize_and_revoke_token_family(
                 return
             await asyncio.sleep(0.01)
         raise AssertionError(
-            "Expected two refresh requests to block on the PostgreSQL row lock; "
+            "Expected two refresh requests to block on the user row lock; "
             f"observed {last_waiting_requests}."
         )
 
-    lock_holder = asyncio.create_task(hold_session_row_lock())
+    lock_holder = asyncio.create_task(hold_user_row_lock())
     readiness = asyncio.create_task(lock_acquired.wait())
     refresh_requests: list[asyncio.Task[AuthenticationResult]] = []
     try:
@@ -663,6 +859,195 @@ async def test_concurrent_refresh_requests_serialize_and_revoke_token_family(
         record for record in family_sessions if record.id != session_id
     )
     assert original_session.replaced_by_session_id == replacement_session.id
+
+
+@pytest.mark.anyio
+async def test_refresh_and_password_reset_follow_user_then_session_lock_order(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    import hashlib
+
+    from src.modules.identity.application.auth_service import IdentityAuthService
+    from src.modules.identity.domain import PasswordResetToken, UserId
+    from src.modules.identity.infrastructure.models import PasswordResetTokenModel
+    from src.modules.identity.infrastructure.repositories import (
+        SqlAlchemyPasswordResetTokenRepository,
+        SqlAlchemyRefreshSessionRepository,
+    )
+    from src.modules.identity.infrastructure.unit_of_work import (
+        SqlAlchemyIdentityUnitOfWork,
+    )
+
+    now = datetime.now(UTC)
+    user_id = uuid4()
+    session_id = uuid4()
+    token_family_id = uuid4()
+    refresh_tokens = SecureRefreshTokenService()
+    raw_refresh_token = refresh_tokens.generate()
+    raw_reset_token = "refresh-reset-lock-order-token"
+    reset_hash = hashlib.sha256(raw_reset_token.encode("utf-8")).hexdigest()
+
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            role = RoleModel(name=Role.USER.value)
+            session.add(
+                UserModel(
+                    id=user_id,
+                    email="refresh-reset-lock-order@example.test",
+                    password_hash="not-used",
+                    is_active=True,
+                    is_verified=True,
+                    created_at=now,
+                    updated_at=now,
+                )
+            )
+            session.add(role)
+            await session.flush()
+            session.add(UserRoleModel(user_id=user_id, role_id=role.id))
+            session.add(
+                RefreshSessionModel(
+                    id=session_id,
+                    user_id=user_id,
+                    token_hash=refresh_tokens.hash(raw_refresh_token),
+                    token_family_id=token_family_id,
+                    created_at=now,
+                    expires_at=now + timedelta(days=1),
+                )
+            )
+            await SqlAlchemyPasswordResetTokenRepository(session).add(
+                PasswordResetToken.create(
+                    reset_hash,
+                    UserId(user_id),
+                    now + timedelta(minutes=15),
+                    created_at=now,
+                )
+            )
+
+    reset_revoke_started = asyncio.Event()
+    release_reset_revoke = asyncio.Event()
+
+    class GatedRefreshSessionRepository(SqlAlchemyRefreshSessionRepository):
+        async def revoke_user_sessions(self, locked_user_id: UserId) -> int:
+            reset_revoke_started.set()
+            await release_reset_revoke.wait()
+            return await super().revoke_user_sessions(locked_user_id)
+
+    class GatedUnitOfWork(SqlAlchemyIdentityUnitOfWork):
+        def __init__(self, session: AsyncSession, *, reset_flow: bool) -> None:
+            super().__init__(session, SqlAlchemyUserProfileRepository(session))
+            self.sessions = (
+                GatedRefreshSessionRepository(session)
+                if reset_flow
+                else SqlAlchemyRefreshSessionRepository(session)
+            )
+
+    class TestPasswordHasher:
+        def hash(self, password: str) -> PasswordHash:
+            return PasswordHash(f"reset:{password}")
+
+        def verify(self, _password: str, _password_hash: PasswordHash) -> bool:
+            return False
+
+        def needs_rehash(self, _password_hash: PasswordHash) -> bool:
+            return False
+
+    def create_service(
+        session: AsyncSession, *, reset_flow: bool
+    ) -> IdentityAuthService:
+        return IdentityAuthService(
+            GatedUnitOfWork(session, reset_flow=reset_flow),
+            TestPasswordHasher(),
+            JwtAccessTokenService(
+                secret="test-secret-that-is-not-used-outside-this-test",
+                issuer="cubiland-test",
+                audience="cubiland-test",
+                lifetime=timedelta(minutes=15),
+            ),
+            refresh_tokens,
+            SimpleNamespace(
+                access_token_lifetime=timedelta(minutes=15),
+                refresh_token_lifetime=timedelta(days=30),
+                password_reset_token_lifetime=timedelta(minutes=15),
+            ),
+            SimpleNamespace(now=lambda: datetime.now(UTC)),
+        )
+
+    async def reset_password() -> bool:
+        async with isolated_session_factory() as session:
+            return await create_service(session, reset_flow=True).reset_password(
+                raw_reset_token,
+                "new reset password phrase",
+            )
+
+    async def refresh_session():
+        async with isolated_session_factory() as session:
+            return await create_service(session, reset_flow=False).refresh(
+                raw_refresh_token
+            )
+
+    async def wait_for_user_lock_waiter(task: asyncio.Task) -> None:
+        deadline = asyncio.get_running_loop().time() + 10
+        last_waiting_requests = 0
+        while asyncio.get_running_loop().time() < deadline:
+            if task.done():
+                task.result()
+                raise AssertionError(
+                    "Refresh completed before contending on the password-reset user lock."
+                )
+            async with isolated_session_factory() as monitor:
+                waiting_requests = await monitor.scalar(
+                    text(
+                        """
+                        SELECT count(*)
+                        FROM pg_stat_activity AS activity
+                        WHERE activity.datname = current_database()
+                          AND activity.wait_event_type = 'Lock'
+                          AND cardinality(pg_blocking_pids(activity.pid)) > 0
+                          AND activity.query ILIKE '%identity_users%'
+                        """
+                    )
+                )
+            last_waiting_requests = waiting_requests or 0
+            if last_waiting_requests:
+                return
+            await asyncio.sleep(0.01)
+        raise AssertionError(
+            "Refresh did not wait for the user lock held by password reset; "
+            f"observed {last_waiting_requests} waiters."
+        )
+
+    reset_task = asyncio.create_task(reset_password())
+    refresh_task: asyncio.Task | None = None
+    try:
+        await asyncio.wait_for(reset_revoke_started.wait(), timeout=10)
+        refresh_task = asyncio.create_task(refresh_session())
+        await wait_for_user_lock_waiter(refresh_task)
+        release_reset_revoke.set()
+        assert await asyncio.wait_for(reset_task, timeout=10) is True
+        with pytest.raises(InvalidRefreshSessionError):
+            await asyncio.wait_for(refresh_task, timeout=10)
+    finally:
+        release_reset_revoke.set()
+        tasks = [reset_task]
+        if refresh_task is not None:
+            tasks.append(refresh_task)
+        for task in tasks:
+            if not task.done():
+                task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+
+    async with isolated_session_factory() as session:
+        records = (
+            await session.scalars(
+                select(RefreshSessionModel).where(
+                    RefreshSessionModel.user_id == user_id
+                )
+            )
+        ).all()
+        reset_record = await session.get(PasswordResetTokenModel, reset_hash)
+    assert records
+    assert all(record.revoked_at is not None for record in records)
+    assert reset_record is not None and reset_record.consumed_at is not None
 
 
 @pytest.mark.anyio
@@ -2101,3 +2486,705 @@ async def test_pending_outbox_recovery_scan_publishes_message_ids(
         )
     ]
     await scan_engine.dispose()
+
+
+@pytest.mark.anyio
+async def test_password_reset_token_repository_round_trips_and_consumes_atomically(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    import hashlib
+
+    from src.modules.identity.domain import PasswordResetToken, UserId
+    from src.modules.identity.infrastructure.models import PasswordResetTokenModel
+    from src.modules.identity.infrastructure.repositories import (
+        SqlAlchemyPasswordResetTokenRepository,
+    )
+
+    raw_token = "raw-password-reset-token-for-persistence-test"
+    token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+    user_id = await _create_unverified_test_user(
+        isolated_session_factory,
+        "password-reset-persistence@example.test",
+    )
+    created_at = datetime.now(UTC)
+    expires_at = created_at + timedelta(minutes=15)
+    consumed_at = created_at + timedelta(minutes=1)
+    token = PasswordResetToken.create(
+        token_hash,
+        UserId(user_id),
+        expires_at,
+        created_at=created_at,
+    )
+
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            await SqlAlchemyPasswordResetTokenRepository(session).add(token)
+
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            repository = SqlAlchemyPasswordResetTokenRepository(session)
+            persisted = await repository.get_by_token_hash(token_hash)
+
+            assert persisted is not None
+            assert persisted.user_id == UserId(user_id)
+            assert persisted.created_at == created_at
+            assert persisted.expires_at == expires_at
+            assert persisted.consumed_at is None
+            assert raw_token not in persisted.token_hash
+            assert await repository.consume(persisted, at=consumed_at)
+
+    async with isolated_session_factory() as session:
+        record = await session.get(PasswordResetTokenModel, token_hash)
+
+    assert record is not None
+    assert record.created_at == created_at
+    assert record.expires_at == expires_at
+    assert record.consumed_at == consumed_at
+
+
+@pytest.mark.anyio
+async def test_password_reset_token_consumption_allows_only_one_concurrent_winner(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    import hashlib
+
+    from src.modules.identity.domain import PasswordResetToken, UserId
+    from src.modules.identity.infrastructure.repositories import (
+        SqlAlchemyPasswordResetTokenRepository,
+    )
+
+    token_hash = hashlib.sha256(b"concurrent-password-reset").hexdigest()
+    user_id = await _create_unverified_test_user(
+        isolated_session_factory,
+        "password-reset-concurrency@example.test",
+    )
+    created_at = datetime.now(UTC)
+    expires_at = created_at + timedelta(minutes=15)
+    at = created_at + timedelta(minutes=1)
+    token = PasswordResetToken.create(
+        token_hash,
+        UserId(user_id),
+        expires_at,
+        created_at=created_at,
+    )
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            await SqlAlchemyPasswordResetTokenRepository(session).add(token)
+
+    ready = asyncio.Event()
+    loaded_count = 0
+
+    async def consume_once() -> tuple[bool, datetime | None]:
+        nonlocal loaded_count
+        async with isolated_session_factory() as session:
+            async with session.begin():
+                repository = SqlAlchemyPasswordResetTokenRepository(session)
+                persisted = await repository.get_by_token_hash(token_hash)
+                assert persisted is not None
+                loaded_count += 1
+                if loaded_count == 2:
+                    ready.set()
+                await asyncio.wait_for(ready.wait(), timeout=5)
+                consumed = await repository.consume(persisted, at=at)
+                return consumed, persisted.consumed_at
+
+    results = await asyncio.gather(consume_once(), consume_once())
+
+    assert sorted(consumed for consumed, _ in results) == [False, True]
+    assert all(consumed_at is None for consumed, consumed_at in results if not consumed)
+    assert all(consumed_at == at for consumed, consumed_at in results if consumed)
+
+
+@pytest.mark.anyio
+async def test_password_reset_token_database_constraints_and_account_cascade(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    import hashlib
+
+    from sqlalchemy import delete
+    from sqlalchemy.exc import IntegrityError
+
+    from src.modules.identity.domain import PasswordResetToken, UserId
+    from src.modules.identity.infrastructure.models import PasswordResetTokenModel
+    from src.modules.identity.infrastructure.repositories import (
+        SqlAlchemyPasswordResetTokenRepository,
+    )
+
+    now = datetime.now(UTC)
+    orphan = PasswordResetToken.create(
+        hashlib.sha256(b"orphan-password-reset").hexdigest(),
+        UserId(uuid4()),
+        now + timedelta(minutes=15),
+        created_at=now,
+    )
+    async with isolated_session_factory() as session:
+        with pytest.raises(IntegrityError):
+            async with session.begin():
+                await SqlAlchemyPasswordResetTokenRepository(session).add(orphan)
+                await session.flush()
+
+    user_id = await _create_unverified_test_user(
+        isolated_session_factory,
+        "password-reset-constraint@example.test",
+    )
+    async with isolated_session_factory() as session:
+        with pytest.raises(IntegrityError):
+            async with session.begin():
+                session.add(
+                    PasswordResetTokenModel(
+                        token_hash="g" * 64,
+                        user_id=user_id,
+                        created_at=now,
+                        expires_at=now + timedelta(minutes=15),
+                    )
+                )
+                await session.flush()
+
+    invalid_timestamps = (
+        (now, now),
+        (now, now + timedelta(minutes=15), now + timedelta(minutes=15)),
+    )
+    for index, timestamps in enumerate(invalid_timestamps):
+        created_at, expires_at, *consumed_at = timestamps
+        async with isolated_session_factory() as session:
+            with pytest.raises(IntegrityError):
+                async with session.begin():
+                    session.add(
+                        PasswordResetTokenModel(
+                            token_hash=hashlib.sha256(
+                                f"invalid-timestamp-{index}".encode("utf-8")
+                            ).hexdigest(),
+                            user_id=user_id,
+                            created_at=created_at,
+                            expires_at=expires_at,
+                            consumed_at=consumed_at[0] if consumed_at else None,
+                        )
+                    )
+                    await session.flush()
+
+    token_hash = hashlib.sha256(b"cascade-password-reset").hexdigest()
+    token = PasswordResetToken.create(
+        token_hash,
+        UserId(user_id),
+        now + timedelta(minutes=15),
+        created_at=now,
+    )
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            await SqlAlchemyPasswordResetTokenRepository(session).add(token)
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            await session.execute(delete(UserModel).where(UserModel.id == user_id))
+    async with isolated_session_factory() as session:
+        assert await session.get(PasswordResetTokenModel, token_hash) is None
+
+
+@pytest.mark.anyio
+async def test_concurrent_password_reset_requests_leave_one_active_token(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import asyncio
+
+    from cryptography.fernet import Fernet
+    from pydantic import SecretStr
+    from sqlalchemy import select
+
+    from src.modules.identity.application.auth_service import IdentityAuthService
+    from src.modules.identity.domain.value_objects.password_hash import PasswordHash
+    from src.modules.identity.infrastructure.email_outbox_repository import (
+        SqlAlchemyEmailOutboxRepository,
+    )
+    from src.modules.identity.infrastructure.models import (
+        EmailOutboxModel,
+        PasswordResetTokenModel,
+    )
+
+    class TestPasswordHasher:
+        def hash(self, password: str) -> PasswordHash:
+            return PasswordHash(f"hashed:{password}")
+
+        def verify(self, _password: str, _password_hash: PasswordHash) -> bool:
+            return False
+
+        def needs_rehash(self, _password_hash: PasswordHash) -> bool:
+            return False
+
+    user_id = await _create_unverified_test_user(
+        isolated_session_factory,
+        "concurrent-reset-request@example.test",
+    )
+    encryption_key = Fernet.generate_key()
+    monkeypatch.setattr(
+        settings,
+        "email_outbox_encryption_key",
+        SecretStr(encryption_key.decode("ascii")),
+    )
+
+    async def request_reset() -> None:
+        async with isolated_session_factory() as session:
+            service = IdentityAuthService(
+                SqlAlchemyIdentityUnitOfWork(
+                    session,
+                    SqlAlchemyUserProfileRepository(session),
+                ),
+                TestPasswordHasher(),
+                SimpleNamespace(),
+                SimpleNamespace(),
+                SimpleNamespace(password_reset_token_lifetime=timedelta(minutes=15)),
+                SimpleNamespace(now=lambda: datetime.now(UTC)),
+                email_provider=CapturingEmailProvider(),
+            )
+            await service.request_password_reset(
+                "concurrent-reset-request@example.test"
+            )
+
+    await asyncio.gather(request_reset(), request_reset())
+
+    async with isolated_session_factory() as session:
+        tokens = (
+            await session.scalars(
+                select(PasswordResetTokenModel).where(
+                    PasswordResetTokenModel.user_id == user_id
+                )
+            )
+        ).all()
+        messages = (
+            await session.scalars(
+                select(EmailOutboxModel).where(EmailOutboxModel.user_id == user_id)
+            )
+        ).all()
+
+    now = datetime.now(UTC)
+    active = [
+        token
+        for token in tokens
+        if token.consumed_at is None and token.expires_at > now
+    ]
+    assert len(tokens) == 2
+    assert len(active) == 1
+    assert len(messages) == 2
+    cipher = SqlAlchemyEmailOutboxRepository(session)._cipher()
+    for message in messages:
+        plaintext = cipher.decrypt(message.encrypted_payload.encode("ascii")).decode(
+            "utf-8"
+        )
+        assert "concurrent-reset-request@example.test" in plaintext
+        assert plaintext not in message.encrypted_payload
+
+
+@pytest.mark.anyio
+async def test_password_reset_outbox_persistence_failure_rolls_back_token(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    from src.modules.identity.application.exceptions import (
+        PasswordResetOutboxPersistenceError,
+    )
+    from src.modules.identity.infrastructure.models import PasswordResetTokenModel
+    from src.modules.identity.infrastructure.unit_of_work import (
+        SqlAlchemyIdentityUnitOfWork,
+    )
+
+    email = "password-reset-outbox-failure@example.test"
+    user_id = await _create_unverified_test_user(isolated_session_factory, email)
+
+    class FailingOutbox:
+        async def add(self, _message) -> None:
+            return None
+
+    class FailingOutboxUnitOfWork(SqlAlchemyIdentityUnitOfWork):
+        def __init__(self, session: AsyncSession) -> None:
+            super().__init__(session, SqlAlchemyUserProfileRepository(session))
+            self.email_outbox = FailingOutbox()
+
+        async def flush(self) -> None:
+            raise RuntimeError("sensitive database failure detail")
+
+    class TestPasswordHasher:
+        def hash(self, password: str) -> PasswordHash:
+            return PasswordHash(f"hashed:{password}")
+
+        def verify(self, _password: str, _password_hash: PasswordHash) -> bool:
+            return False
+
+        def needs_rehash(self, _password_hash: PasswordHash) -> bool:
+            return False
+
+    async with isolated_session_factory() as session:
+        service = IdentityAuthService(
+            FailingOutboxUnitOfWork(session),
+            TestPasswordHasher(),
+            SimpleNamespace(),
+            SimpleNamespace(),
+            SimpleNamespace(password_reset_token_lifetime=timedelta(minutes=15)),
+            SimpleNamespace(now=lambda: datetime.now(UTC)),
+        )
+        with pytest.raises(PasswordResetOutboxPersistenceError) as error:
+            await service.request_password_reset(email)
+        assert str(error.value) == ""
+
+    async with isolated_session_factory() as session:
+        tokens = (
+            await session.scalars(
+                select(PasswordResetTokenModel).where(
+                    PasswordResetTokenModel.user_id == user_id
+                )
+            )
+        ).all()
+    assert tokens == []
+
+
+@pytest.mark.anyio
+async def test_password_reset_email_uses_shared_outbox_scan_and_dispatch(
+    isolated_engine: AsyncEngine,
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from importlib import import_module
+
+    from cryptography.fernet import Fernet
+    from pydantic import SecretStr
+    from sqlalchemy.pool import NullPool
+
+    from src.infrastructure.celery_app import email_tasks
+    from src.modules.identity.infrastructure.models import EmailOutboxModel
+
+    email = "password-reset-outbox@example.test"
+    user_id = await _create_unverified_test_user(isolated_session_factory, email)
+    monkeypatch.setattr(
+        settings,
+        "email_outbox_encryption_key",
+        SecretStr(Fernet.generate_key().decode("ascii")),
+    )
+    frontend_url = "https://frontend.cubiland.example"
+
+    class TestPasswordHasher:
+        def hash(self, password: str) -> PasswordHash:
+            return PasswordHash(f"hashed:{password}")
+
+        def verify(self, _password: str, _password_hash: PasswordHash) -> bool:
+            return False
+
+        def needs_rehash(self, _password_hash: PasswordHash) -> bool:
+            return False
+
+    async with isolated_session_factory() as session:
+        service = IdentityAuthService(
+            SqlAlchemyIdentityUnitOfWork(
+                session,
+                SqlAlchemyUserProfileRepository(session),
+            ),
+            TestPasswordHasher(),
+            SimpleNamespace(),
+            SimpleNamespace(),
+            SimpleNamespace(password_reset_token_lifetime=timedelta(minutes=37)),
+            SimpleNamespace(now=lambda: datetime.now(UTC)),
+            frontend_url=frontend_url,
+        )
+        await service.request_password_reset(email)
+
+    async with isolated_session_factory() as session:
+        message = await session.scalar(
+            select(EmailOutboxModel).where(EmailOutboxModel.user_id == user_id)
+        )
+    assert message is not None
+
+    published: list[tuple[str, list[str], str]] = []
+
+    def capture_send_task(task_name: str, *, args: list[str], queue: str) -> None:
+        published.append((task_name, args, queue))
+
+    scan_engine = create_async_engine(isolated_engine.url, poolclass=NullPool)
+    scan_session_factory = async_sessionmaker(
+        scan_engine,
+        class_=AsyncSession,
+        autoflush=False,
+        expire_on_commit=False,
+    )
+    engine_module = import_module("src.infrastructure.database.engine")
+    monkeypatch.setattr(engine_module, "SessionFactory", scan_session_factory)
+    monkeypatch.setattr(engine_module, "engine", SimpleNamespace(dispose=AsyncMock()))
+    monkeypatch.setattr(email_tasks.app, "send_task", capture_send_task)
+
+    assert await asyncio.to_thread(email_tasks.scan_pending_email_outbox.run) == 1
+    assert published == [
+        (
+            "identity.email_outbox.deliver",
+            [str(message.id)],
+            settings.celery_task_default_queue,
+        )
+    ]
+
+    provider = CapturingEmailProvider()
+    async with isolated_session_factory() as session:
+        dispatcher = EmailOutboxDispatcher(
+            SqlAlchemyIdentityUnitOfWork(
+                session,
+                SqlAlchemyUserProfileRepository(session),
+            ),
+            provider,
+            SimpleNamespace(now=lambda: datetime.now(UTC)),
+        )
+        assert await dispatcher.deliver(message.id)
+
+    assert len(provider.emails) == 1
+    delivered_body = provider.emails[0][2]
+    assert f"{frontend_url}/reset-password?token=" in delivered_body
+    assert "expires in 37 minutes" in delivered_body
+    await scan_engine.dispose()
+
+
+@pytest.mark.anyio
+async def test_concurrent_password_reset_requests_maintain_one_active_token(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import asyncio
+    import json
+    from contextlib import asynccontextmanager
+    from types import SimpleNamespace
+    from urllib.parse import parse_qs, urlparse
+
+    from cryptography.fernet import Fernet
+    from pydantic import SecretStr
+    from sqlalchemy import select
+
+    from src.modules.identity.application.auth_service import IdentityAuthService
+    from src.modules.identity.domain.value_objects.password_hash import PasswordHash
+    from src.modules.identity.infrastructure.email_outbox_repository import (
+        SqlAlchemyEmailOutboxRepository,
+    )
+    from src.modules.identity.infrastructure.models import (
+        EmailOutboxModel,
+        PasswordResetTokenModel,
+    )
+    from src.modules.identity.infrastructure.repositories import (
+        SqlAlchemyUserRepository,
+    )
+    from src.modules.identity.infrastructure.unit_of_work import (
+        SqlAlchemyIdentityUnitOfWork,
+    )
+
+    email = "concurrent-reset@example.test"
+    user_id = await _create_unverified_test_user(isolated_session_factory, email)
+    monkeypatch.setattr(
+        settings,
+        "email_outbox_encryption_key",
+        SecretStr(Fernet.generate_key().decode("ascii")),
+    )
+
+    class TestPasswordHasher:
+        def hash(self, password: str) -> PasswordHash:
+            return PasswordHash(f"hashed:{password}")
+
+        def verify(self, _password: str, _password_hash: PasswordHash) -> bool:
+            return False
+
+        def needs_rehash(self, _password_hash: PasswordHash) -> bool:
+            return False
+
+    first_time = datetime.now(UTC)
+    clock_calls: list[tuple[str, datetime]] = []
+    lock_acquisitions: list[str] = []
+    execution_events: list[tuple[str, str]] = []
+    second_before_lock = asyncio.Event()
+    release_second_lock = asyncio.Event()
+    first_account_lock_acquired = asyncio.Event()
+    session_ids: set[int] = set()
+    production_calls: list[str] = []
+    tasks: list[asyncio.Task[None]] = []
+
+    async def wait_for_event_or_task(
+        event: asyncio.Event,
+        task: asyncio.Task[None],
+        event_name: str,
+    ) -> None:
+        event_task = asyncio.create_task(event.wait())
+        try:
+            done, _ = await asyncio.wait(
+                (event_task, task),
+                timeout=10,
+                return_when=asyncio.FIRST_COMPLETED,
+            )
+            if task in done:
+                result = task.result()
+                if isinstance(result, BaseException):
+                    raise result
+                if not event.is_set():
+                    raise AssertionError(
+                        f"Password-reset request completed before signaling {event_name}."
+                    )
+            if not done:
+                raise AssertionError(
+                    f"Timed out waiting for {event_name}; request task is still running."
+                )
+        finally:
+            if not event_task.done():
+                event_task.cancel()
+            await asyncio.gather(event_task, return_exceptions=True)
+
+    class ControlledClock:
+        def now(self, request_name: str) -> datetime:
+            timestamp = first_time + timedelta(seconds=len(clock_calls))
+            clock_calls.append((request_name, timestamp))
+            execution_events.append(("clock_sampled", request_name))
+            return timestamp
+
+    clock = ControlledClock()
+
+    class SynchronizedUserRepository(SqlAlchemyUserRepository):
+        def __init__(
+            self,
+            session: AsyncSession,
+            request_name: str,
+        ) -> None:
+            super().__init__(session)
+            self._request_name = request_name
+
+        async def get_by_email_for_update(self, account_email):
+            if self._request_name == "second":
+                execution_events.append(("before_lock_query", "second"))
+                second_before_lock.set()
+                await release_second_lock.wait()
+            user = await super().get_by_email_for_update(account_email)
+            lock_acquisitions.append(self._request_name)
+            execution_events.append(("lock_acquired", self._request_name))
+            if self._request_name == "first":
+                first_account_lock_acquired.set()
+            return user
+
+    class SynchronizedUnitOfWork(SqlAlchemyIdentityUnitOfWork):
+        def __init__(
+            self,
+            session: AsyncSession,
+            request_name: str,
+        ) -> None:
+            super().__init__(
+                session,
+                SqlAlchemyUserProfileRepository(session),
+            )
+            # SqlAlchemyIdentityUnitOfWork.users is a writable attribute, not a
+            # read-only property; replace it with a repository that observes locks.
+            self.users = SynchronizedUserRepository(session, request_name)
+            self._request_name = request_name
+
+        @asynccontextmanager
+        async def transaction(self):
+            async with super().transaction() as work:
+                yield work
+            if self._request_name == "first":
+                execution_events.append(("transaction_committed", "first"))
+
+    async def request_reset(request_name: str) -> None:
+        async with isolated_session_factory() as session:
+            session_ids.add(id(session))
+            service = IdentityAuthService(
+                SynchronizedUnitOfWork(session, request_name),
+                TestPasswordHasher(),
+                SimpleNamespace(),
+                SimpleNamespace(),
+                SimpleNamespace(password_reset_token_lifetime=timedelta(minutes=15)),
+                SimpleNamespace(now=lambda: clock.now(request_name)),
+                email_provider=CapturingEmailProvider(),
+            )
+            assert (
+                service.request_password_reset.__func__
+                is IdentityAuthService.request_password_reset
+            )
+            production_calls.append(request_name)
+            await service.request_password_reset(email)
+
+    task_second = asyncio.create_task(request_reset("second"))
+    tasks.append(task_second)
+    try:
+        await wait_for_event_or_task(
+            second_before_lock,
+            task_second,
+            "Request B's pre-lock synchronization event",
+        )
+        task_first = asyncio.create_task(request_reset("first"))
+        tasks.append(task_first)
+        await wait_for_event_or_task(
+            first_account_lock_acquired,
+            task_first,
+            "Request A's account-lock acquisition",
+        )
+        await asyncio.wait_for(task_first, timeout=10)
+        release_second_lock.set()
+        await asyncio.wait_for(task_second, timeout=10)
+    finally:
+        release_second_lock.set()
+        for task in tasks:
+            if not task.done():
+                task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+
+    async with isolated_session_factory() as session:
+        tokens = (
+            await session.scalars(
+                select(PasswordResetTokenModel).where(
+                    PasswordResetTokenModel.user_id == user_id
+                )
+            )
+        ).all()
+        current_time = datetime.now(UTC)
+        active_tokens = [
+            token
+            for token in tokens
+            if token.consumed_at is None and token.expires_at > current_time
+        ]
+        outbox_messages = (
+            await session.scalars(
+                select(EmailOutboxModel).where(EmailOutboxModel.user_id == user_id)
+            )
+        ).all()
+        cipher = SqlAlchemyEmailOutboxRepository(session)._cipher()
+
+    assert len(tokens) == 2
+    assert len(active_tokens) == 1
+    tokens_by_created_at = sorted(tokens, key=lambda token: token.created_at)
+    assert tokens_by_created_at[0].consumed_at is not None
+    assert tokens_by_created_at[1].consumed_at is None
+    assert len(session_ids) == 2
+    assert production_calls == ["second", "first"]
+    assert lock_acquisitions == ["first", "second"]
+    assert [name for name, _ in clock_calls] == ["first", "second"]
+    assert clock_calls[0][1] < clock_calls[1][1]
+    assert execution_events == [
+        ("before_lock_query", "second"),
+        ("lock_acquired", "first"),
+        ("clock_sampled", "first"),
+        ("transaction_committed", "first"),
+        ("lock_acquired", "second"),
+        ("clock_sampled", "second"),
+    ]
+    assert sum(token.consumed_at is not None for token in tokens) == 1
+    assert len(outbox_messages) == 2
+    plaintext_messages = [
+        cipher.decrypt(message.encrypted_payload.encode("ascii")).decode("utf-8")
+        for message in outbox_messages
+    ]
+    raw_tokens: set[str] = set()
+    for plaintext in plaintext_messages:
+        body = json.loads(plaintext)["body"]
+        reset_url = next(
+            line.strip()
+            for line in body.splitlines()
+            if "/reset-password?token=" in line
+        )
+        raw_token = parse_qs(urlparse(reset_url).query)["token"][0]
+        raw_tokens.add(raw_token)
+    assert len(raw_tokens) == 2
+    assert {token.token_hash for token in tokens} == {
+        hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+        for raw_token in raw_tokens
+    }
+    for message in outbox_messages:
+        plaintext = cipher.decrypt(message.encrypted_payload.encode("ascii")).decode(
+            "utf-8"
+        )
+        assert email in plaintext
+        assert plaintext not in message.encrypted_payload
+        assert all(
+            raw_token not in message.encrypted_payload for raw_token in raw_tokens
+        )

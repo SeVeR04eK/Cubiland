@@ -20,3 +20,7 @@ class EmailOutboxPayloadDecryptionError(EmailDeliveryError):
     """Raised when an outbox message cannot be safely decrypted."""
 
     retryable = False
+
+
+class PasswordResetOutboxPersistenceError(Exception):
+    """Raised when a password reset email cannot be persisted to the outbox."""

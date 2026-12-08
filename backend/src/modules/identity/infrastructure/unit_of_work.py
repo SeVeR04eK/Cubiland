@@ -10,6 +10,9 @@ from src.modules.identity.domain.exceptions import EmailAlreadyExistsError
 from src.modules.identity.domain.repositories.email_verification_token_repository import (
     EmailVerificationTokenRepository,
 )
+from src.modules.identity.domain.repositories.password_reset_token_repository import (
+    PasswordResetTokenRepository,
+)
 from src.modules.identity.domain.repositories.refresh_session_repository import (
     RefreshSessionRepository,
 )
@@ -19,6 +22,7 @@ from src.modules.identity.infrastructure.email_outbox_repository import (
 )
 from src.modules.identity.infrastructure.repositories import (
     SqlAlchemyEmailVerificationTokenRepository,
+    SqlAlchemyPasswordResetTokenRepository,
     SqlAlchemyRefreshSessionRepository,
     SqlAlchemyUserRepository,
 )
@@ -33,6 +37,7 @@ class SqlAlchemyIdentityUnitOfWork:
     profiles: UserProfileRepository
     sessions: RefreshSessionRepository
     email_verification_tokens: EmailVerificationTokenRepository
+    password_reset_tokens: PasswordResetTokenRepository
     email_outbox: EmailOutboxRepository
 
     def __init__(
@@ -46,6 +51,7 @@ class SqlAlchemyIdentityUnitOfWork:
         self.email_verification_tokens = SqlAlchemyEmailVerificationTokenRepository(
             session
         )
+        self.password_reset_tokens = SqlAlchemyPasswordResetTokenRepository(session)
         self.email_outbox = SqlAlchemyEmailOutboxRepository(session)
         self._session = session
 
