@@ -292,6 +292,7 @@ class SqlAlchemyRefreshSessionRepository:
             select(RefreshSessionModel)
             .where(RefreshSessionModel.token_hash == token_hash)
             .with_for_update()
+            .execution_options(populate_existing=True)
         )
         return _session_from_model(model) if model is not None else None
 

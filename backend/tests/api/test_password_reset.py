@@ -1,6 +1,9 @@
 from fastapi.testclient import TestClient
 
 from src.main import api_app
+from src.modules.identity.application.exceptions import (
+    PasswordResetOutboxPersistenceError,
+)
 from src.modules.identity.domain.exceptions import InvalidPasswordError
 from src.modules.identity.presentation.dependencies import get_auth_service
 
@@ -11,6 +14,8 @@ class PasswordResetAuthStub:
 
     async def request_password_reset(self, email: str) -> None:
         self.requested_emails.append(email)
+        if email == "existing@example.test":
+            raise PasswordResetOutboxPersistenceError()
 
     async def reset_password(self, token: str, password: str) -> bool:
         if token == "valid-token":

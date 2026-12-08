@@ -10,6 +10,9 @@ import pytest
 
 from src.modules.identity.application.auth_service import IdentityAuthService
 from src.modules.identity.application.email_outbox import EmailDeliveryMessage
+from src.modules.identity.application.exceptions import (
+    PasswordResetOutboxPersistenceError,
+)
 from src.modules.identity.domain.entities.password_reset_token import (
     PasswordResetToken,
 )
@@ -135,6 +138,11 @@ class FakeUnitOfWork:
         self.email_outbox = FakeEmailOutbox()
         self.sessions = FakeSessions()
         self.transaction_active = False
+        self.flush_failure: Exception | None = None
+
+    async def flush(self) -> None:
+        if self.flush_failure is not None:
+            raise self.flush_failure
 
     @asynccontextmanager
     async def transaction(self):
@@ -224,6 +232,19 @@ async def test_unknown_email_creates_no_reset_token_or_outbox_message() -> None:
 
     assert work.password_reset_tokens.records == {}
     assert work.email_outbox.messages == []
+
+
+@pytest.mark.anyio
+async def test_outbox_persistence_failure_raises_generic_application_error() -> None:
+    user = create_user()
+    service, work = create_service(user)
+    work.flush_failure = RuntimeError("database detail")
+
+    with pytest.raises(PasswordResetOutboxPersistenceError) as error:
+        await service.request_password_reset(user.email.value)
+
+    assert str(error.value) == ""
+    assert isinstance(error.value.__cause__, RuntimeError)
 
 
 @pytest.mark.anyio

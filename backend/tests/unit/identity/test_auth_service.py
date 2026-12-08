@@ -103,6 +103,9 @@ class FakeRefreshTokens:
 
 
 class FakePasswordHasher:
+    def __init__(self) -> None:
+        self.rehash_required = False
+
     def hash(self, password: str) -> PasswordHash:
         return PasswordHash(f"hashed:{password}")
 
@@ -110,9 +113,8 @@ class FakePasswordHasher:
     def verify(password: str, password_hash: PasswordHash) -> bool:
         return password_hash.value == f"hashed:{password}"
 
-    @staticmethod
-    def needs_rehash(_password_hash: PasswordHash) -> bool:
-        return False
+    def needs_rehash(self, _password_hash: PasswordHash) -> bool:
+        return self.rehash_required
 
 
 class FakeAccessTokens:
@@ -130,11 +132,14 @@ class FakeUsers:
         self.user = user
         self.email_lookups: list[Email] = []
         self.username_lookups: list[Username] = []
+        self.locked_username_lookups: list[Username] = []
+        self.locked_id_lookups: list[UserId] = []
 
     async def get_by_id(self, _user_id: UserId) -> User | None:
         return self.user
 
     async def get_by_id_for_update(self, user_id: UserId) -> User | None:
+        self.locked_id_lookups.append(user_id)
         return await self.get_by_id(user_id)
 
     async def get_by_email(self, email: Email) -> User | None:
@@ -146,10 +151,19 @@ class FakeUsers:
 
     async def get_by_username(self, username: Username) -> User | None:
         self.username_lookups.append(username)
+        if self.user is None or self.user_profile_username != username:
+            return None
         return self.user
 
     async def get_by_username_for_update(self, username: Username) -> User | None:
-        return await self.get_by_username(username)
+        self.locked_username_lookups.append(username)
+        if self.user is None or self.user_profile_username != username:
+            return None
+        return self.user
+
+    @property
+    def user_profile_username(self) -> Username:
+        return Username("player_one")
 
     async def add(self, _user: User) -> None:
         return None
@@ -308,6 +322,8 @@ class RegistrationUsers(FakeUsers):
         self.assigned = []
         self.email_lookups = []
         self.username_lookups = []
+        self.locked_username_lookups = []
+        self.locked_id_lookups = []
         self.user = None
 
     async def get_by_email(self, email: Email) -> User | None:
@@ -335,14 +351,17 @@ class FakeSessions:
     def __init__(self, sessions: list[RefreshSession]) -> None:
         self.records = {record.token_hash: record for record in sessions}
         self.by_id = {record.id: record for record in sessions}
+        self.lookup_events: list[str] = []
 
     async def get_by_id(self, session_id):
         return self.by_id.get(session_id)
 
     async def get_by_token_hash(self, token_hash):
+        self.lookup_events.append("unlocked")
         return self.records.get(token_hash)
 
     async def get_by_token_hash_for_update(self, token_hash):
+        self.lookup_events.append("locked")
         return self.records.get(token_hash)
 
     async def add(self, session):
@@ -497,6 +516,37 @@ def test_expired_refresh_revocation_is_committed_before_rejection() -> None:
 
     assert work.commits == 1
     assert work.sessions.by_id[expired.id].revoked_at == NOW
+
+
+def test_refresh_rechecks_expiry_after_waiting_for_user_lock() -> None:
+    session = _session("expires-while-waiting", expires_at=NOW + timedelta(seconds=1))
+    service, work = _service([session])
+    clock_value = [NOW]
+    service._clock = lambda: clock_value[0]
+
+    async def exercise() -> None:
+        lock_requested = asyncio.Event()
+        release_user_lock = asyncio.Event()
+        original_lock = work.users.get_by_id_for_update
+
+        async def hold_user_lock(user_id: UserId):
+            lock_requested.set()
+            await release_user_lock.wait()
+            return await original_lock(user_id)
+
+        work.users.get_by_id_for_update = hold_user_lock
+        refresh_task = asyncio.create_task(service.refresh("expires-while-waiting"))
+        await asyncio.wait_for(lock_requested.wait(), timeout=5)
+        clock_value[0] = NOW + timedelta(seconds=2)
+        release_user_lock.set()
+        with pytest.raises(InvalidRefreshSessionError):
+            await refresh_task
+
+    asyncio.run(exercise())
+
+    assert work.sessions.lookup_events == ["unlocked", "locked"]
+    assert len(work.sessions.by_id) == 1
+    assert work.sessions.by_id[session.id].revoked_at is not None
 
 
 def test_logout_revokes_valid_session_and_reports_result() -> None:
@@ -1275,8 +1325,32 @@ def test_login_accepts_normalized_email_and_username_and_creates_sessions() -> N
     assert username_result.access_token
     assert username_result.refresh_token
     assert work.users.email_lookups == [Email("player@example.com")]
-    assert work.users.username_lookups == [Username("player_one")]
+    assert work.users.username_lookups == []
+    assert work.users.locked_username_lookups == [Username("player_one")]
     assert len(work.sessions.by_id) == 2
+
+
+def test_username_login_rehash_uses_the_locked_user_lookup() -> None:
+    service, work = _service([])
+    work.users.user.change_password_hash(PasswordHash("legacy-hash"))
+
+    class RehashingHasher:
+        def verify(self, _password: str, _password_hash: PasswordHash) -> bool:
+            return True
+
+        def needs_rehash(self, _password_hash: PasswordHash) -> bool:
+            return True
+
+        def hash(self, password: str) -> PasswordHash:
+            return PasswordHash(f"rehash:{password}")
+
+    service._password_hasher = RehashingHasher()
+
+    asyncio.run(service.login("player_one", "secret", client_ip="127.0.0.1"))
+
+    assert work.users.locked_username_lookups == [Username("player_one")]
+    assert work.users.username_lookups == []
+    assert work.users.user.password_hash == PasswordHash("rehash:secret")
 
 
 def test_login_uses_generic_credentials_error_for_wrong_password_or_missing_user() -> (
@@ -1524,6 +1598,7 @@ def test_refresh_lookup_uses_a_database_row_lock() -> None:
 
     query = database_session.scalar.await_args.args[0]
     assert "FOR UPDATE" in str(query.compile(dialect=postgresql.dialect()))
+    assert query._execution_options["populate_existing"] is True
 
 
 def test_username_login_lookup_locks_only_the_identity_account_row() -> None:

@@ -23,6 +23,9 @@ from src.modules.identity.application.email_delivery import EmailOutboxDispatche
 from src.modules.identity.application.email_outbox import (
     EmailDeliveryMessage,
 )
+from src.modules.identity.application.exceptions import (
+    PasswordResetOutboxPersistenceError,
+)
 from src.modules.identity.application.password_policy import validate_password
 from src.modules.identity.application.password_reset_email import (
     render_password_reset_email,
@@ -268,18 +271,22 @@ class IdentityAuthService:
             reset_url = (
                 f"{self._frontend_url}/reset-password?{urlencode({'token': raw_token})}"
             )
-            await work.email_outbox.add(
-                EmailDeliveryMessage(
-                    id=uuid4(),
-                    user_id=user.id.value,
-                    recipient=account_email.value,
-                    subject="Reset your Cubiland password",
-                    body=render_password_reset_email(
-                        reset_url,
-                        self._config.password_reset_token_lifetime,
-                    ),
-                )
+            email_body = render_password_reset_email(
+                reset_url,
+                self._config.password_reset_token_lifetime,
             )
+            delivery = EmailDeliveryMessage(
+                id=uuid4(),
+                user_id=user.id.value,
+                recipient=account_email.value,
+                subject="Reset your Cubiland password",
+                body=email_body,
+            )
+            try:
+                await work.email_outbox.add(delivery)
+                await work.flush()
+            except Exception as error:
+                raise PasswordResetOutboxPersistenceError() from error
 
     async def reset_password(self, raw_token: str, new_password: str) -> bool:
         token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
@@ -472,24 +479,25 @@ class IdentityAuthService:
         family_revoked = False
 
         async with self._unit_of_work.transaction() as work:
-            presented = await work.sessions.get_by_token_hash_for_update(token_hash)
-            now = self._clock()
-            if presented is None:
-                failure = True
-            elif presented.revoked_at is not None:
-                await work.sessions.revoke_family(presented.token_family_id)
-                reuse_detected = True
-                family_revoked = True
-                failure = True
-            elif presented.expires_at <= now:
-                await work.sessions.revoke(presented.id)
-                expired = True
+            candidate = await work.sessions.get_by_token_hash(token_hash)
+            if candidate is None:
                 failure = True
             else:
-                # Lock user before session to maintain consistent lock order
-                # and avoid deadlock with reset_password (which locks user then sessions)
-                user = await work.users.get_by_id_for_update(presented.user_id)
-                if user is None or not user.is_active or not user.is_verified:
+                user = await work.users.get_by_id_for_update(candidate.user_id)
+                presented = await work.sessions.get_by_token_hash_for_update(token_hash)
+                now = self._clock()
+                if presented is None:
+                    failure = True
+                elif presented.revoked_at is not None:
+                    await work.sessions.revoke_family(presented.token_family_id)
+                    reuse_detected = True
+                    family_revoked = True
+                    failure = True
+                elif presented.expires_at <= now:
+                    await work.sessions.revoke(presented.id)
+                    expired = True
+                    failure = True
+                elif user is None or not user.is_active or not user.is_verified:
                     await work.sessions.revoke_family(presented.token_family_id)
                     inactive_or_unverified = True
                     family_revoked = True

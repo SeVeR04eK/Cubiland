@@ -20,7 +20,10 @@ from src.infrastructure.database.session import get_session
 from src.modules.identity.application.auth_service import (
     IdentityAuthService,
 )
-from src.modules.identity.application.exceptions import EmailDeliveryError
+from src.modules.identity.application.exceptions import (
+    EmailDeliveryError,
+    PasswordResetOutboxPersistenceError,
+)
 from src.modules.identity.domain.exceptions import (
     AccountThrottleUnavailableError,
     CompromisedPasswordCheckUnavailableError,
@@ -187,8 +190,10 @@ async def request_password_reset(
         await auth.request_password_reset(body.email)
     except InvalidEmailError:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY) from None
-    # Normalize response time to prevent timing attacks on account existence
-    # Minimum 100ms to mask differences between existing/non-existing accounts
+    except PasswordResetOutboxPersistenceError:
+        security_logger.error("password_reset_outbox_persistence_failed")
+    # A minimum response-time floor reduces simple timing signals but is not
+    # equivalent to constant-time processing.
     elapsed = time.perf_counter() - start
     if elapsed < 0.1:
         await asyncio.sleep(0.1 - elapsed)

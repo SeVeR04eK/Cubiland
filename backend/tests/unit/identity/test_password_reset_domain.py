@@ -33,6 +33,8 @@ def test_password_reset_token_creation_normalizes_timestamps_to_utc() -> None:
     assert token.user_id == _USER_ID
     assert token.created_at == datetime(2026, 1, 1, 10, tzinfo=UTC)
     assert token.expires_at == datetime(2026, 1, 1, 10, 15, tzinfo=UTC)
+    assert token.created_at.utcoffset() == timedelta(0)
+    assert token.expires_at.utcoffset() == timedelta(0)
     assert token.consumed_at is None
     assert token.is_consumed is False
     assert token.is_usable(at=datetime(2026, 1, 1, 10, tzinfo=UTC))
