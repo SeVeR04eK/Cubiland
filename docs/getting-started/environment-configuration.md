@@ -23,9 +23,10 @@ never paste real credentials into docs, source control, or logs.
 | `EMAIL_OUTBOX_ENCRYPTION_KEY` | Optional; if unset, outbox encryption derives from `JWT_SECRET_KEY`. | Required, unique, stable, and at least 32 characters. |
 | `API_BASE_URL` | Defaults to `http://localhost:8000`; set to the host-visible API origin if changed. | Must be explicitly set to an HTTPS origin. |
 
-Console email output contains a raw, single-use account-verification token. It
-is intentionally marked sensitive and is available only in development. It
-does not mark accounts as verified by itself; the token must be submitted to
+Console email output contains a raw, single-use account-verification token
+embedded in the `{FRONTEND_URL}/verify-email?token=...` link. It is
+intentionally marked sensitive and is available only in development. It does
+not mark accounts as verified by itself; the token must be submitted to
 `POST /api/v1/auth/verify-email`.
 
 The registration transaction stores an encrypted email delivery payload in

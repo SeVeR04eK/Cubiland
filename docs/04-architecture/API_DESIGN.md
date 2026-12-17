@@ -162,8 +162,10 @@ Authentication uses JWT Access Tokens and Refresh Tokens.
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
 | POST | `/auth/register` | Register an account | Public |
-| POST | `/auth/verify-email` | Verify an account using its emailed token | Public |
+| POST | `/auth/verify-email` | Verify an account using the token from the emailed `{FRONTEND_URL}/verify-email?token=...` link | Public |
 | POST | `/auth/resend-verification` | Request another verification email | Public |
+| POST | `/auth/password/forgot` | Request a password-reset email | Public |
+| POST | `/auth/password/reset` | Set a new password using a single-use reset token | Public |
 | POST | `/auth/login` | Authenticate a user | Public |
 | POST | `/auth/refresh` | Rotate and refresh authentication tokens | Valid refresh session |
 | POST | `/auth/logout` | Revoke the current session | Authenticated session |
@@ -185,7 +187,7 @@ The login request contains:
 
 Registration returns the created account's public profile and does not establish an authentication session. Login returns `access_token`, `token_type`, and `expires_in`, and establishes a session using the token transport defined in `AUTHENTICATION_AND_SECURITY.md`.
 
-Email verification accepts the single-use token in the request body:
+The verification email links to the frontend at `{FRONTEND_URL}/verify-email?token=<url-encoded-token>`. The frontend extracts the token and submits it to the API; the backend never consumes a token from a `GET` request. Email verification accepts the single-use token in the request body:
 
 ```json
 {

@@ -115,7 +115,17 @@ Implemented backend foundations include:
 - A Poetry-managed backend with Ruff linting and formatting, mypy type checking, and pytest configuration.
 - A GitHub Actions backend CI workflow covering code quality checks, type checking, tests, migration validation, and Docker image builds.
 
-The Celery integration, frontend application, and core product functionality are still under development.
+Implemented Identity functionality includes:
+
+- Registration.
+- Email verification through a frontend link, and resending the verification email.
+- Login by email or username.
+- Access-token and refresh-token management.
+- Logout and logout-all.
+- Forgot-password and reset-password.
+- A transactional email Outbox with Celery-based retry and recovery.
+
+The frontend application and the Solving, Learning, Statistics, and Content Management functionality are still under development.
 
 ## Getting Started
 

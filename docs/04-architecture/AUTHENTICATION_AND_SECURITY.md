@@ -234,8 +234,10 @@ The free plan may be used during MVP development within the provider's current l
    failures remain eligible under the database-owned retry policy, while
    permanent or exhausted failures are marked failed. Celery workers and Beat
    provide retry and recovery execution.
-7. The email contains instructions to submit the token in the JSON body to
-   `POST /api/v1/auth/verify-email`; it is not currently a frontend link flow.
+7. The email contains a "Verify my email" link to
+   `{FRONTEND_URL}/verify-email?token=<url-encoded-token>`. The frontend
+   extracts the token and submits it in the JSON body to
+   `POST /api/v1/auth/verify-email`; `GET` requests never consume tokens.
 8. The backend validates the token and atomically verifies the account and
    consumes the token.
 

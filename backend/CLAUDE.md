@@ -1,0 +1,58 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Cubiland is a speedcubing platform (3×3×3, CFOP). This directory is the FastAPI backend; the git root is the parent directory, which also holds `docker-compose.yml`, `.env`/`.env.example`, `frontend/`, and `docs/` (architecture docs and ADRs live in `../docs/04-architecture/`, setup in `../docs/getting-started/`).
+
+## Commands
+
+Run from `backend/` (Python 3.14, Poetry 2.x). These mirror CI (`../.github/workflows/backend-ci.yml`):
+
+```bash
+poetry install --with dev --no-root
+poetry run ruff check src tests alembic scripts
+poetry run ruff format --check src tests alembic scripts
+poetry run mypy src alembic scripts
+poetry run pytest
+poetry run pytest tests/unit/identity/test_auth_service.py::test_name   # single test
+poetry run alembic -c alembic.ini upgrade head
+poetry run uvicorn src.main:app --reload
+```
+
+Infrastructure (from repo root): `docker compose up -d db redis rabbitmq`. Postgres is exposed on host port **5433**, Redis on 6379.
+
+`.env` (repo root, loaded via `src/core/paths.py`) uses Compose service hostnames (`db`, `redis`), which don't resolve from the host. For host-run tests/app, override in the shell:
+
+```powershell
+$env:TEST_DATABASE_URL = "postgresql+asyncpg://cubiland:<pw>@127.0.0.1:5433/cubiland_test"
+$env:REDIS_URL = "redis://127.0.0.1:6379/0"
+```
+
+The test database must be created once with `poetry run python scripts/provision_database.py`. `TEST_DATABASE_URL` is validated (`src/core/database_url.py`) to be a local DB named `cubiland_test` distinct from `DATABASE_URL`; integration tests drop and recreate all tables in it under a Postgres advisory lock. Redis integration tests skip if Redis is unreachable.
+
+Other scripts: `scripts/retry_email_outbox.py` (manually retry due outbox emails).
+
+## Architecture
+
+**Modular monolith + Clean Architecture.** Each module in `src/modules/<name>/` has `domain/` (entities, value objects, repository Protocols, domain exceptions — no FastAPI/SQLAlchemy imports), `application/` (use cases/services, Protocol contracts, unit-of-work Protocol), `infrastructure/` (SQLAlchemy models, repository implementations, external integrations), and `presentation/` (router, Pydantic schemas, FastAPI dependencies). Only `identity` and `user_profiles` are implemented; `learning`, `solving`, `statistics`, `content_management` are empty scaffolds.
+
+Key patterns in the identity module (the template for new modules):
+
+- **Ports as Protocols**: `application/contracts.py` and `application/unit_of_work.py` define `typing.Protocol` interfaces (password hasher, token services, clock, email provider, throttle, UoW). `IdentityAuthService` depends only on these.
+- **Composition in presentation**: `presentation/dependencies.py::get_auth_service` wires concrete infrastructure into the service per request. API tests swap the service via `api_app.dependency_overrides[get_auth_service]` with a stub.
+- **Unit of work**: `SqlAlchemyIdentityUnitOfWork` wraps one `AsyncSession` and exposes repositories (including `user_profiles`' repository, injected); transactions are opened via `uow.transaction()`. Sessions from `get_session` never commit implicitly.
+- **Error mapping**: domain/application exceptions are caught in `presentation/router.py` and turned into `HTTPException`s; `src/core/exceptions.py` renders every error as `{"error": {"code", "message", "details"}}`. Login failures intentionally return identical responses regardless of account state.
+- **Transactional email outbox**: registration/verification/password-reset write the user/token rows and an encrypted outbox record in one transaction; after commit the API calls `EmailOutboxDispatcher.deliver` directly. Celery (`src/infrastructure/celery_app/`, RabbitMQ broker) handles retries, and Beat runs `identity.email_outbox.scan_pending` every 30s. The DB lease/attempt counters are the source of truth — Celery has no retry policy of its own. Delivery is at-least-once.
+- Tokens (refresh, email verification, password reset) are stored only as hashes. Refresh token goes in an HttpOnly cookie scoped to `/api/v1/auth`; cookie-authenticated endpoints require Origin + double-submit CSRF (`validate_cookie_request`).
+
+**App entry** (`src/main.py`): `app` is `CORSMiddleware` wrapping `api_app` (the actual `FastAPI` instance — use `api_app` in tests). Routers mount under `/api/v1`. A global slowapi default rate limit applies; per-route limits come from settings. `/health` is process-only.
+
+**Config** (`src/core/config.py`): a single `Settings` instance with heavy validation; `environment="production"` enforces secrets, HTTPS URLs, Redis, etc., and `EMAIL_PROVIDER=console` is rejected outside development. Importing `src.core.config` requires `DATABASE_URL` to be set.
+
+**Database/migrations**: one async engine in `src/infrastructure/database/engine.py`. New ORM models must be imported in `src/infrastructure/database/model_registry.py` for Alembic to see them. Migration files are named `YYYYMMDD_NN_slug.py` with matching revision IDs (e.g. `20261207_02`), chained linearly via `down_revision`.
+
+## Conventions
+
+- Python 3.14 syntax is used, including unparenthesized multi-exception `except A, B:` (PEP 758) — this is valid, not a bug.
+- Ruff: line length 88, rules `E4,E7,E9,F,I`. mypy checks `src` with `check_untyped_defs`.
+- Branch from `develop` (`feature/`, `fix/`, `docs/`, `refactor/`); PRs target `develop` and squash-merge. Conventional commit messages, scoped by module (e.g. `feat(identity): ...`).

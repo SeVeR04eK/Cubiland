@@ -1425,11 +1425,11 @@ async def test_registration_verification_login_and_protected_access(
 
         assert len(email_provider.emails) == 1
         assert (
-            "POST http://testserver/api/v1/auth/verify-email"
-            in (email_provider.emails[0][2])
+            "http://localhost:3000/verify-email?token=" in (email_provider.emails[0][2])
         )
+        assert "POST " not in email_provider.emails[0][2]
         raw_token = re.search(
-            r'"token": "([^"]+)"',
+            r"/verify-email\?token=([^\s&]+)",
             email_provider.emails[0][2],
         )
         assert raw_token is not None
@@ -1675,7 +1675,10 @@ async def test_failed_email_delivery_is_recoverable_and_verification_is_single_u
             )
 
         assert len(provider.attempts) == 1
-        token_match = re.search(r'"token": "([^"]+)"', provider.attempts[0][2])
+        token_match = re.search(
+            r"/verify-email\?token=([^\s&]+)",
+            provider.attempts[0][2],
+        )
         assert token_match is not None
         raw_token = token_match.group(1)
         outbox = await session.scalar(
@@ -1798,7 +1801,7 @@ async def _create_unverified_test_user(
 
 
 def _raw_verification_token(body: str) -> str:
-    match = re.search(r'"token": "([^"]+)"', body)
+    match = re.search(r"/verify-email\?token=([^\s&]+)", body)
     assert match is not None
     return match.group(1)
 

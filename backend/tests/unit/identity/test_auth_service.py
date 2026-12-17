@@ -25,6 +25,10 @@ from src.modules.identity.application.auth_service import (
 )
 from src.modules.identity.application.email_delivery import EmailOutboxDispatcher
 from src.modules.identity.application.email_outbox import EmailDeliveryMessage
+from src.modules.identity.application.email_verification_email import (
+    build_email_verification_url,
+    render_email_verification_email,
+)
 from src.modules.identity.application.exceptions import (
     EmailDeliveryError,
     EmailOutboxPayloadDecryptionError,
@@ -826,6 +830,17 @@ async def test_resending_verification_delivers_synchronously_without_celery(
     )
     assert fresh_token.expires_at == NOW + timedelta(hours=24)
     assert len(provider.emails) == 1
+    resend_body = provider.emails[0][2]
+    resend_match = re.search(r"/verify-email\?token=([^\s&]+)", resend_body)
+    assert resend_match is not None
+    assert resend_body == render_email_verification_email(
+        build_email_verification_url("http://localhost:3000", resend_match.group(1))
+    )
+    assert (
+        fresh_token.token_hash
+        == hashlib.sha256(resend_match.group(1).encode()).hexdigest()
+    )
+    assert "POST " not in resend_body
     assert provider.completed
     assert provider.commits_at_send == 2
     assert work.email_outbox.records[message_id]["status"] == "sent"
@@ -1015,7 +1030,7 @@ def test_failed_email_delivery_preserves_outbox_for_retry() -> None:
     assert len(work.email_verification_tokens.records) == 1
     outbox_id, outbox_record = next(iter(work.email_outbox.records.items()))
     original_message = outbox_record["message"]
-    original_token = re.search(r'"token": "([^"]+)"', original_message.body)
+    original_token = re.search(r"/verify-email\?token=([^\s&]+)", original_message.body)
     assert original_token is not None
     assert outbox_record["sent_at"] is None
 
@@ -1166,8 +1181,11 @@ def test_registration_token_verifies_account_and_cannot_be_reused() -> None:
         asyncio.run(service.login("player@example.com", "long passphrase", "127.0.0.1"))
 
     body = emails.emails[0][2]
-    assert "POST http://localhost:8000/api/v1/auth/verify-email" in body
-    token_match = re.search(r'"token": "([^"]+)"', body)
+    assert "http://localhost:3000/verify-email?token=" in body
+    assert "Verify my email" in body
+    assert "POST " not in body
+    assert "JSON body" not in body
+    token_match = re.search(r"/verify-email\?token=([^\s&]+)", body)
     assert token_match is not None
     token = token_match.group(1)
     asyncio.run(service.verify_email(token))
