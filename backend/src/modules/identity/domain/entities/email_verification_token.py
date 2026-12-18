@@ -53,6 +53,10 @@ class EmailVerificationToken:
         self._consumed_at = timestamp
 
     def invalidate(self, *, at: datetime) -> None:
+        """Retire a superseded token.
+
+        Unlike consume(), this does not fail if the token expired or was used.
+        """
         if at.utcoffset() is None:
             raise InvalidEmailVerificationTokenError()
         if self._consumed_at is None:

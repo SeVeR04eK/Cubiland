@@ -16,6 +16,9 @@ def get_redis_client() -> redis_async.Redis | None:
 async def initialize_redis_client() -> None:
     """Initialize the shared Redis client if configuration is available."""
     global _redis_client
+    # Without both settings account throttling stays disabled (dev/tests). When
+    # they are set, an unreachable Redis aborts startup instead of silently
+    # running unthrottled.
     if settings.redis_url is not None and settings.login_abuse_hmac_key is not None:
         _redis_client = redis_async.from_url(
             settings.redis_url.get_secret_value(),

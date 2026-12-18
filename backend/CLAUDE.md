@@ -55,4 +55,11 @@ Key patterns in the identity module (the template for new modules):
 
 - Python 3.14 syntax is used, including unparenthesized multi-exception `except A, B:` (PEP 758) — this is valid, not a bug.
 - Ruff: line length 88, rules `E4,E7,E9,F,I`. mypy checks `src` with `check_untyped_defs`.
+- **Comments are required where the code alone doesn't explain itself.** When writing or changing code, add or update comments in the same change. Comment the *why*, not the *what*:
+  - concurrency and locking: lock order, `FOR UPDATE`/`skip_locked`, conditional UPDATEs used as race guards, steps that only make sense under concurrency;
+  - security choices: anti-enumeration (identical responses, swallowed errors), timing floors, fail-closed behaviour, what a secret or hash protects against;
+  - transaction boundaries: why work runs before/after commit, why an error is deferred so a write isn't rolled back, explicit `flush()`/`commit()` calls;
+  - coupling to constants, constraints or library internals elsewhere (e.g. lease vs. Celery time limit, CHECK constraints the code must satisfy, private slowapi APIs);
+  - workarounds and anything a reviewer would likely "simplify" into a bug.
+  Use a docstring for a class/function whose contract or lifecycle isn't obvious from its name and signature. Don't comment self-explanatory code, restate the line below, or reference tickets/PRs/history (that belongs in commit messages). Keep comments accurate: when behaviour changes, fix or remove the comment it invalidates. Comment lines also respect the 88-char limit.
 - Branch from `develop` (`feature/`, `fix/`, `docs/`, `refactor/`); PRs target `develop` and squash-merge. Conventional commit messages, scoped by module (e.g. `feat(identity): ...`).

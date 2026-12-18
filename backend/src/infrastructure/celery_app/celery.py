@@ -16,6 +16,9 @@ app.conf.update(
     task_serializer="json",
     accept_content=["json"],
     result_serializer="json",
+    # Ack after the task finishes and requeue it if the worker dies, so a crash
+    # does not drop a delivery. Running a task twice is safe because delivery
+    # is guarded by the outbox lease.
     task_acks_late=True,
     task_acks_on_failure_or_timeout=False,
     task_reject_on_worker_lost=True,
@@ -28,6 +31,8 @@ app.conf.update(
         "interval_max": 1,
     },
     broker_connection_retry_on_startup=True,
+    # Keep the hard limit below the outbox delivery lease (2 min, in
+    # email_delivery.py) so a killed task's lease expires and it is retried.
     task_soft_time_limit=45,
     task_time_limit=60,
     beat_schedule={

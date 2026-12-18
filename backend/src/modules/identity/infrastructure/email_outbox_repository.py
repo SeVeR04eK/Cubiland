@@ -20,6 +20,14 @@ from src.modules.identity.infrastructure.models import EmailOutboxModel
 
 
 class SqlAlchemyEmailOutboxRepository:
+    """Outbox storage with lease-based claiming.
+
+    Status lifecycle: pending -> processing (leased) -> sent | pending (retry
+    scheduled) | failed. A ``processing`` row whose lease expired belongs to a
+    crashed worker and may be claimed again. Payloads are encrypted because
+    email bodies contain raw verification and password-reset tokens.
+    """
+
     def __init__(
         self,
         session: AsyncSession,
@@ -50,6 +58,7 @@ class SqlAlchemyEmailOutboxRepository:
         at: datetime,
     ) -> list[UUID]:
         await self._fail_exhausted_expired_leases(at)
+        # Due retries, plus messages abandoned by a crashed worker.
         statement = (
             select(EmailOutboxModel.id)
             .where(
@@ -85,11 +94,15 @@ class SqlAlchemyEmailOutboxRepository:
                     & (EmailOutboxModel.lease_expires_at <= at),
                 ),
             )
+            # skip_locked: a concurrent claimer gets None right away instead of
+            # queueing behind the first one.
             .with_for_update(skip_locked=True)
         )
         if model is None:
             return None
 
+        # Counted at claim time, so an attempt that crashes mid-send still
+        # uses up one of MAX_EMAIL_DELIVERY_ATTEMPTS.
         model.attempt_count += 1
         model.last_attempt_at = at
         model.status = "processing"
@@ -99,6 +112,11 @@ class SqlAlchemyEmailOutboxRepository:
         return self._decrypt(model)
 
     async def _fail_exhausted_expired_leases(self, at: datetime) -> None:
+        """Fail abandoned messages that have no attempts left.
+
+        Otherwise an expired lease would make them claimable again, past the
+        attempt limit.
+        """
         await self._session.execute(
             update(EmailOutboxModel)
             .where(
@@ -118,6 +136,8 @@ class SqlAlchemyEmailOutboxRepository:
     async def mark_sent(
         self, message_id: UUID, *, at: datetime, lease_token: UUID
     ) -> bool:
+        # Like record_failure: only the holder of the current, unexpired lease
+        # may finish the message. False means the lease was lost.
         model = await self._session.scalar(
             select(EmailOutboxModel)
             .where(
@@ -169,11 +189,17 @@ class SqlAlchemyEmailOutboxRepository:
     def _cipher(self) -> Fernet:
         if self._fernet is None:
             configured_key = self._config.email_outbox_encryption_key
+            # Development fallback only: production settings require a
+            # dedicated EMAIL_OUTBOX_ENCRYPTION_KEY.
             if configured_key is None:
                 configured_key = self._config.jwt_secret_key
             if configured_key is None:
                 raise RuntimeError("An email outbox encryption key must be configured.")
             key_material = configured_key.get_secret_value().encode("utf-8")
+            # The domain-separation prefix gives a key distinct from any other
+            # use of the same secret. Changing the prefix or the secret makes
+            # stored payloads undecryptable (they fail as
+            # payload_decryption_failed).
             derived_key = hashlib.sha256(
                 b"cubiland-email-outbox-encryption-v1\0" + key_material
             ).digest()

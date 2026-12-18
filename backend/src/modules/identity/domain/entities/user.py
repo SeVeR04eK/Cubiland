@@ -66,6 +66,9 @@ class User:
         object.__setattr__(self, "_created_at", created)
         object.__setattr__(self, "_updated_at", updated)
 
+    # Plain assignment is blocked so state changes go through the domain
+    # methods below, which also maintain updated_at; those methods (and
+    # __init__) write through object.__setattr__.
     def __setattr__(self, name: str, value: object) -> None:
         raise AttributeError("User state can only be changed through domain methods.")
 

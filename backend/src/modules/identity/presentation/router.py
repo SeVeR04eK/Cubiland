@@ -64,6 +64,13 @@ security_logger = structlog.get_logger("security")
 
 
 def _set_auth_cookies(response: Response, refresh_token: str) -> str:
+    """Set the refresh cookie and a fresh double-submit CSRF cookie.
+
+    The refresh cookie is HttpOnly and scoped to the auth path, so browsers
+    send it only to these endpoints. The CSRF cookie is deliberately readable
+    by JavaScript on every path, so the frontend can echo it in the CSRF header
+    (checked by ``validate_cookie_request``).
+    """
     csrf_token = secrets.token_urlsafe(32)
     response.set_cookie(
         settings.refresh_cookie_name,
@@ -174,6 +181,8 @@ async def resend_verification(
     except InvalidEmailError:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY) from None
     except EmailDeliveryError:
+        # Still 204: the response must not differ by account state, and the
+        # committed outbox row is retried by the Celery worker.
         security_logger.error("email_delivery_unavailable")
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
@@ -193,6 +202,8 @@ async def request_password_reset(
     except InvalidEmailError:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY) from None
     except PasswordResetOutboxPersistenceError:
+        # Swallowed: an error only for existing accounts would reveal which
+        # emails are registered.
         security_logger.error("password_reset_outbox_persistence_failed")
     # A minimum response-time floor reduces simple timing signals but is not
     # equivalent to constant-time processing.
@@ -228,6 +239,8 @@ async def login(
     response: Response,
     auth: Annotated[IdentityAuthService, Depends(get_auth_service)],
 ) -> LoginResponse:
+    # Bad credentials, inactive and unverified accounts all return the same 401,
+    # so a caller cannot learn account state; only the logs tell them apart.
     try:
         ip = resolve_client_ip(request)
         result = await auth.login(body.identifier, body.password, ip)
@@ -276,6 +289,8 @@ async def refresh(
     try:
         result = await auth.refresh(refresh_token)
     except InvalidRefreshSessionError:
+        # Return the response instead of raising HTTPException: raising would
+        # discard the Set-Cookie headers that clear the dead session's cookies.
         _clear_auth_cookies(response)
         security_logger.warning("security_event_refresh_rejected")
         response.status_code = status.HTTP_401_UNAUTHORIZED
@@ -319,6 +334,9 @@ async def logout_all(
     auth: Annotated[IdentityAuthService, Depends(get_auth_service)],
     _csrf: Annotated[None, Depends(validate_cookie_request)],
 ) -> Response:
+    # get_current_user's reads auto-began a transaction on this request's
+    # shared session. End it so the unit of work can open its own with
+    # session.begin(), which fails if a transaction is already in progress.
     await session.commit()
     revoked_count = await auth.logout_all(user.id)
     if revoked_count:

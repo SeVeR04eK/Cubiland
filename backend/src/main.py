@@ -73,6 +73,10 @@ api_app.add_exception_handler(
     rate_limit_exceeded_handler,
 )
 register_exception_handlers(api_app)
+# CORS wraps the whole FastAPI app instead of using add_middleware(). The 500
+# responses from the catch-all Exception handler are rendered by Starlette's
+# outermost ServerErrorMiddleware, which add_middleware() middleware never
+# sees. Tests should use api_app.
 app = CORSMiddleware(
     app=api_app,
     allow_origins=settings.cors_origin_list,

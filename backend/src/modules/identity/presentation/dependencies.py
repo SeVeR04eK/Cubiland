@@ -60,6 +60,9 @@ class AuthenticatedUser:
 async def get_auth_service(
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> IdentityAuthService:
+    """Composition root: wire concrete adapters into the service per request."""
+    # None when Redis/LOGIN_ABUSE_HMAC_KEY are not configured (allowed outside
+    # production), which turns account-aware login throttling off.
     redis_client = get_redis_client()
     return IdentityAuthService(
         unit_of_work=SqlAlchemyIdentityUnitOfWork(
@@ -88,6 +91,11 @@ async def get_auth_service(
 
 
 async def validate_cookie_request(request: Request) -> None:
+    """CSRF guard for endpoints authenticated by the refresh cookie.
+
+    Requires an allowed Origin header and a CSRF header equal to the CSRF
+    cookie (double-submit); a cross-site page can do neither.
+    """
     origin = request.headers.get("origin")
     allowed = set(settings.cors_origin_list)
     if origin not in allowed:
@@ -112,6 +120,13 @@ async def get_current_user(
     ],
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> AuthenticatedUser:
+    """Authenticate the bearer token against current DB state.
+
+    A valid JWT signature is not enough: the user must still be active and
+    verified, and the refresh session named by the ``sid`` claim must be live.
+    This makes logout and revocation take effect immediately instead of at
+    access-token expiry.
+    """
     if credentials is None:
         security_logger.warning(
             "security_event_authorization_failure",
