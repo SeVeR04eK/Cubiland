@@ -1051,6 +1051,69 @@ async def test_refresh_and_password_reset_follow_user_then_session_lock_order(
 
 
 @pytest.mark.anyio
+async def test_rotation_records_last_used_at_but_logout_does_not(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    now = datetime.now(UTC)
+    user_id = uuid4()
+    rotated_id = uuid4()
+    successor_id = uuid4()
+    logged_out_id = uuid4()
+    token_family_id = uuid4()
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            session.add(
+                UserModel(
+                    id=user_id,
+                    email="last-used@example.test",
+                    password_hash="not-used",
+                    is_active=True,
+                    is_verified=True,
+                    created_at=now,
+                    updated_at=now,
+                )
+            )
+            await session.flush()
+            for record_id, token_hash in (
+                (rotated_id, "rotated-session-hash"),
+                (successor_id, "successor-session-hash"),
+                (logged_out_id, "logged-out-session-hash"),
+            ):
+                session.add(
+                    RefreshSessionModel(
+                        id=record_id,
+                        user_id=user_id,
+                        token_hash=token_hash,
+                        token_family_id=token_family_id,
+                        created_at=now,
+                        expires_at=now + timedelta(days=1),
+                    )
+                )
+
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            work = SqlAlchemyIdentityUnitOfWork(
+                session,
+                SqlAlchemyUserProfileRepository(session),
+            )
+            assert await work.sessions.revoke(
+                rotated_id,
+                replaced_by_session_id=successor_id,
+            )
+            assert await work.sessions.revoke(logged_out_id)
+
+    async with isolated_session_factory() as session:
+        rotated = await session.get(RefreshSessionModel, rotated_id)
+        logged_out = await session.get(RefreshSessionModel, logged_out_id)
+
+    assert rotated is not None and logged_out is not None
+    assert rotated.revoked_at is not None
+    assert rotated.last_used_at == rotated.revoked_at
+    assert logged_out.revoked_at is not None
+    assert logged_out.last_used_at is None
+
+
+@pytest.mark.anyio
 async def test_family_sweep_racing_rotation_revokes_the_successor(
     isolated_session_factory: async_sessionmaker[AsyncSession],
 ) -> None:

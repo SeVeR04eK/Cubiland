@@ -114,6 +114,60 @@ def test_resend_provider_requires_explicit_credentials() -> None:
             _settings_from_env_file(None)
 
 
+_VALID_PRODUCTION_SETTINGS = {
+    "database_url": "postgresql+asyncpg://localhost:5432/cubiland",
+    "environment": "production",
+    "email_provider": "resend",
+    "resend_api_key": "re_configured_key",
+    "email_from": "noreply@cubiland.example",
+    "email_outbox_encryption_key": "test-outbox-encryption-key-" * 2,
+    "api_base_url": "https://api.cubiland.example",
+    "frontend_url": "https://cubiland.example",
+    "jwt_secret_key": "s" * 32,
+    "redis_url": "redis://localhost:6379/0",
+    "trusted_proxy_ips": "127.0.0.1",
+    "login_abuse_hmac_key": "production-secret",
+    "celery_broker_url": "amqp://cubiland:secret@localhost:5672//",
+}
+
+
+def test_valid_production_settings_baseline_is_accepted() -> None:
+    settings = Settings.model_validate(_VALID_PRODUCTION_SETTINGS)
+
+    assert settings.environment == "production"
+
+
+@pytest.mark.parametrize(
+    ("field", "env_name"),
+    [
+        ("login_abuse_hmac_key", "LOGIN_ABUSE_HMAC_KEY"),
+        ("redis_url", "REDIS_URL"),
+        ("celery_broker_url", "CELERY_BROKER_URL"),
+    ],
+)
+@pytest.mark.parametrize("blank_value", ["", "   "])
+def test_production_rejects_blank_required_secrets(
+    field: str,
+    env_name: str,
+    blank_value: str,
+) -> None:
+    with pytest.raises(ValidationError, match=env_name):
+        Settings.model_validate(
+            {**_VALID_PRODUCTION_SETTINGS, field: blank_value},
+        )
+
+
+def test_development_allows_blank_login_abuse_hmac_key() -> None:
+    settings = Settings.model_validate(
+        {
+            "database_url": "postgresql+asyncpg://localhost:5432/cubiland",
+            "login_abuse_hmac_key": "",
+        }
+    )
+
+    assert settings.environment == "development"
+
+
 def test_invalid_email_provider_is_rejected() -> None:
     with pytest.raises(ValidationError):
         Settings.model_validate(
