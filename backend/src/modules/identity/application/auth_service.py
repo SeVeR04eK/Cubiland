@@ -23,6 +23,11 @@ from src.modules.identity.application.email_delivery import EmailOutboxDispatche
 from src.modules.identity.application.email_outbox import (
     EmailDeliveryMessage,
 )
+from src.modules.identity.application.email_verification_email import (
+    EMAIL_VERIFICATION_SUBJECT,
+    build_email_verification_url,
+    render_email_verification_email,
+)
 from src.modules.identity.application.exceptions import (
     PasswordResetOutboxPersistenceError,
 )
@@ -179,25 +184,34 @@ class IdentityAuthService:
                 self._clock() + timedelta(hours=24),
             )
             await work.email_verification_tokens.add(verification_token)
-            verification_endpoint = f"{self._api_base_url}/api/v1/auth/verify-email"
-            delivery = EmailDeliveryMessage(
-                id=uuid4(),
-                user_id=user.id.value,
-                recipient=account_email.value,
-                subject="Verify your Cubiland email address",
-                body=(
-                    "Complete email verification by sending this token to the "
-                    "verification endpoint.\n\n"
-                    f"POST {verification_endpoint}\n"
-                    f'JSON body: {{"token": "{raw_token}"}}\n'
-                    "This token expires in 24 hours and can be used once."
-                ),
+            delivery = self._build_verification_delivery(
+                user.id.value,
+                account_email.value,
+                raw_token,
             )
             await work.email_outbox.add(delivery)
 
         assert delivery is not None
         await self.deliver_verification_email(delivery.id)
         return user, profile
+
+    def _build_verification_delivery(
+        self,
+        user_id: UUID,
+        recipient: str,
+        raw_token: str,
+    ) -> EmailDeliveryMessage:
+        verification_url = build_email_verification_url(
+            self._frontend_url,
+            raw_token,
+        )
+        return EmailDeliveryMessage(
+            id=uuid4(),
+            user_id=user_id,
+            recipient=recipient,
+            subject=EMAIL_VERIFICATION_SUBJECT,
+            body=render_email_verification_email(verification_url),
+        )
 
     async def resend_verification(self, email: str) -> UUID | None:
         if self._email_dispatcher is None:
@@ -221,18 +235,10 @@ class IdentityAuthService:
                 now + timedelta(hours=24),
             )
             await work.email_verification_tokens.add(verification_token)
-            delivery = EmailDeliveryMessage(
-                id=uuid4(),
-                user_id=user.id.value,
-                recipient=account_email.value,
-                subject="Verify your Cubiland email address",
-                body=(
-                    "Complete email verification by sending this token to the "
-                    "verification endpoint.\n\n"
-                    f"POST {self._api_base_url}/api/v1/auth/verify-email\n"
-                    f'JSON body: {{"token": "{raw_token}"}}\n'
-                    "This token expires in 24 hours and can be used once."
-                ),
+            delivery = self._build_verification_delivery(
+                user.id.value,
+                account_email.value,
+                raw_token,
             )
             await work.email_outbox.add(delivery)
 

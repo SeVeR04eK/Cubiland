@@ -108,8 +108,8 @@ for this message. Worker logs apply to later retry attempts:
 docker compose logs -f api celery_worker
 ```
 
-Copy the token only from the marked sensitive
-development email and submit it in the request body to
+Copy the token only from the verification link in the marked sensitive
+development email (`?token=...`) and submit it in the request body to
 `POST /api/v1/auth/verify-email`.
 For a host-run backend, the API process handles the initial delivery and prints
 the development email; Celery worker and Beat processes handle retries and
