@@ -29,7 +29,7 @@ Persist refresh-session/token records in **PostgreSQL**. Store only a cryptograp
 
 ## Implementation Notes
 
-Use the `UserSession`/session model described in `../DOMAIN_AND_DATABASE.md`. Associate records with a user and token family. Track expiration and revocation state. Never log token values or hashes.
+Use the `RefreshSession` model (`identity_refresh_sessions` table) described in `../DOMAIN_AND_DATABASE.md`. Associate records with a user and token family. Track expiration and revocation state. Never log token values or hashes.
 
 ## Related Documents
 

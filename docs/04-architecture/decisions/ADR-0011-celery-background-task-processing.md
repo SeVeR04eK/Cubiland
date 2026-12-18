@@ -58,6 +58,8 @@ scanning.
 - Tasks receive stable Outbox message IDs, not raw email payloads.
 - Registration and resend write business changes and encrypted Outbox payloads
   atomically, then call the same application dispatcher after commit.
+- Forgot-password writes the reset token and encrypted Outbox payload
+  atomically and leaves delivery to the Beat scan and workers.
 - Workers use that dispatcher; PostgreSQL owns leasing, attempts, and retry
   backoff. Beat scans pending messages every 30 seconds.
 - Celery-specific code must not leak into domain logic.
@@ -75,8 +77,9 @@ scanning.
 
 ### Primary Use Cases
 
-- Current: verification email retries and pending-Outbox recovery.
-- Planned: password reset and other transactional email workflows.
+- Current: verification email retries, password-reset email delivery, and
+  pending-Outbox recovery.
+- Planned: other transactional email workflows.
 - Future scheduled maintenance tasks.
 - Future expensive background calculations.
 

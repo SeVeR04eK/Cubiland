@@ -183,16 +183,17 @@ Main responsibilities:
 - User authentication.
 - Access Token generation.
 - Refresh Token handling.
-- Password registration and authentication; password reset and password
-  change are planned, not implemented.
+- Password registration, authentication, and password reset; authenticated
+  password change is planned, not implemented.
 - Role-based authorization.
 - Account-related operations.
 - Email verification token generation, validation, and resend.
 - Creating encrypted Outbox messages transactionally with account changes.
-- Awaiting the initial Outbox delivery attempt after commit; Celery handles
-  due retries and pending-message recovery by stable Outbox ID.
-
-Password reset token generation and validation are planned, not implemented.
+- Awaiting the initial Outbox delivery attempt after commit for registration
+  and resend; Celery handles due retries and pending-message recovery by
+  stable Outbox ID.
+- Password reset token generation, validation, and single-use consumption;
+  reset emails are delivered only by the Celery Outbox scan.
 
 ### 5.2 User Profiles
 
@@ -400,15 +401,18 @@ Celery and RabbitMQ are part of the MVP infrastructure for asynchronous task exe
 
 ### 12.2 Email Delivery Architecture
 
-The current verification-email flow uses an application-level Outbox
+Verification and password-reset emails use an application-level Outbox
 dispatcher and an `EmailProvider` abstraction.
 
 **Architecture:**
 
-- The account, verification token, and encrypted Outbox message are committed
-  in one transaction.
-- Registration and resend invoke the same dispatcher after commit and await
-  its initial delivery attempt.
+- The business change (account and verification token, or password-reset
+  token) and the encrypted Outbox message are committed in one transaction.
+- Registration and resend invoke the dispatcher after commit and await its
+  initial delivery attempt.
+- Forgot-password does not attempt delivery in the request, so its response
+  does not depend on account existence or provider availability. Celery Beat
+  discovers the pending message within 30 seconds and a worker delivers it.
 - Celery tasks receive stable Outbox message IDs; workers retrieve and deliver
   messages through the application service.
 - PostgreSQL owns delivery state, leases, attempt limits, and retry backoff.
@@ -418,7 +422,8 @@ dispatcher and an `EmailProvider` abstraction.
 
 **Requirements:**
 
-- Support HTML and plain-text email content.
+- Send plain-text email content; the provider contract does not yet support
+  HTML or multipart messages.
 - Handle provider errors and temporary delivery failures.
 - Keep retry/attempt state in the Outbox delivery policy; do not add a second
   Celery retry policy.

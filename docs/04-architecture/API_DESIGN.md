@@ -219,9 +219,10 @@ Refresh-token records are persisted in PostgreSQL. Only token hashes are stored.
 
 The exact cookie/header transport and token lifetime values are specified in `AUTHENTICATION_AND_SECURITY.md`.
 
-The authentication endpoints are rate-limited: registration and verification
-email resend at 3 requests per hour per client IP, login at 5 requests per
-minute, and refresh at 10 requests per minute. Other API endpoints use the
+The authentication endpoints are rate-limited per client IP: registration,
+verification email resend, forgot-password and reset-password at 3 requests
+per hour each, email verification at 5 requests per hour, login at 5 requests
+per minute, and refresh at 10 requests per minute. Other API endpoints use the
 default 100 requests per minute limit.
 When a limit is exceeded, the API returns `429 Too Many Requests` using the
 standard `error` envelope and may include `Retry-After`.

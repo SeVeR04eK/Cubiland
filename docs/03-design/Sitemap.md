@@ -73,7 +73,9 @@ It describes the platform's main sections, pages, and navigation relationships.
 
 - Login
 - Registration
-- Password Recovery
+- Email Verification (`/verify-email?token=...`, opened from the verification email)
+- Password Recovery (request a reset email)
+- Reset Password (`/reset-password?token=...`, opened from the reset email)
 
 ## 4. Navigation Structure
 

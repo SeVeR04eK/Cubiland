@@ -281,12 +281,14 @@ variables:
     loopback addresses; production must explicitly set the actual trusted proxy
     IP addresses or CIDR networks.
 -   `LOGIN_RATE_LIMIT`: SlowAPI login limit, default `5/minute`
--   `REGISTER_RATE_LIMIT`: SlowAPI registration limit, default `3/hour`
+-   `REGISTER_RATE_LIMIT`: SlowAPI registration and resend-verification limit, default `3/hour`
+-   `EMAIL_VERIFICATION_RATE_LIMIT`: SlowAPI email-verification limit, default `5/hour`
+-   `PASSWORD_RESET_RATE_LIMIT`: SlowAPI forgot/reset-password limit, default `3/hour`
 -   `REFRESH_RATE_LIMIT`: SlowAPI refresh limit, default `10/minute`
 -   `DEFAULT_API_RATE_LIMIT`: default API limit, default `100/minute`
 -   `LOGIN_ABUSE_LIMIT`: failed login count that triggers account throttling
 -   `LOGIN_ABUSE_WINDOW_SECONDS`: account-throttle TTL
--   `LOGIN_ABUSE_HMAC_KEY`: production HMAC secret used to derive Redis account keys
+-   `LOGIN_ABUSE_HMAC_KEY`: production HMAC secret used to derive Redis account keys; must be non-empty in production
 -   `COMPROMISED_PASSWORD_CHECK_ENABLED`: enable Pwned Passwords screening
 -   `COMPROMISED_PASSWORD_API_URL`: k-anonymity provider range endpoint
 -   `COMPROMISED_PASSWORD_TIMEOUT_SECONDS`: provider timeout

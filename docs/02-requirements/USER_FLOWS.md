@@ -34,7 +34,7 @@ Flows are conceptual. Screen layouts, exact navigation patterns, validation copy
 3. Visitor chooses registration.
 4. Visitor provides the required registration information.
 5. System validates the input and checks account-creation constraints.
-6. If valid, the system creates the account and establishes an authenticated session.
+6. If valid, the system creates an unverified account and sends a verification email; no authenticated session is established yet.
 7. System presents the initial profile or onboarding experience.
 8. User proceeds to select a learning path or explore available content.
 
@@ -42,7 +42,7 @@ Flows are conceptual. Screen layouts, exact navigation patterns, validation copy
 - Invalid input: show field-level validation and allow correction.
 - Account already exists: offer sign-in or account-recovery route.
 - Registration service unavailable: preserve recoverable input where safe and explain that registration could not be completed.
-- Email verification or other verification requirement: exact policy TBD.
+- Email verification: the user opens the emailed `/verify-email` link, the account is verified, and the user then signs in. Sign-in is rejected until the email is verified.
 
 ## 5. Flow: Sign-In and Account Recovery
 
@@ -60,7 +60,7 @@ Flows are conceptual. Screen layouts, exact navigation patterns, validation copy
 4. User completes the verification and reset process.
 5. System confirms the result.
 
-Supported authentication methods, verification requirements, session policy, and recovery details are TBD.
+Sign-in uses email or username with a password; verification, session policy, and the emailed `/reset-password` recovery link are decided in `../04-architecture/AUTHENTICATION_AND_SECURITY.md`. External identity providers remain TBD.
 
 ## 6. Flow: Select a Learning Path
 
@@ -114,11 +114,11 @@ Algorithm notation conventions, practice modes, attempt scoring, and mastery rul
 
 **Alternative paths**
 - User cancels or abandons a solve: exact handling TBD.
-- User records a penalty or invalid solve: penalty model and data representation TBD.
+- User records a penalty: stored as `NONE`, `PLUS_TWO`, or `DNF` alongside the raw duration. Invalid-solve handling is TBD.
 - Save fails: system informs the user and provides a safe retry path; avoid silently losing the result.
 - User edits or deletes a solve: statistics must be recalculated or updated consistently.
 
-Timer input methods, inspection rules, penalties, scramble handling, precision, offline behaviour, and solve validation are TBD.
+Penalties, inspection settings, and millisecond precision are decided in the architecture documents. Timer input methods, scramble handling, offline behaviour, and solve validation remain TBD.
 
 ## 10. Flow: Review Solve History and Statistics
 
@@ -236,11 +236,11 @@ The following journey-related policies are tracked as TBD.
 
 | # | Flow Area | Decision | Status |
 |---|---|---|---|
-| 1 | Authentication | Registration fields and verification policy | Open |
+| 1 | Authentication | Registration fields and verification policy | **Decided** — see `../04-architecture/AUTHENTICATION_AND_SECURITY.md` |
 | 2 | Onboarding | Onboarding questions and learning-path selection logic | Open |
 | 3 | Learning | Lesson completion and course progression rules | Open |
 | 4 | Practice | Algorithm practice modes and mastery criteria | Open |
-| 5 | Timer | Timer controls, penalties, scramble source, and offline support | Open |
+| 5 | Timer | Timer controls, scramble source, and offline support (penalties decided in `../04-architecture/DOMAIN_AND_DATABASE.md`) | Open |
 | 6 | History | Solve edit/delete policy and statistical recalculation | Open |
 | 7 | Progression | Stars, levels, achievement, and currency calculation | **Decided 2026-11-22** | Excluded from MVP; retained for future phase. |
 | 8 | Shop | Shop catalogue, purchase confirmation, and refund policy | **Decided 2026-11-22** | Excluded from MVP; retained for future phase. |

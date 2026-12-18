@@ -23,9 +23,10 @@ environment, change to `backend/` and run the same commands with
 `DATABASE_URL` with `127.0.0.1:5433` rather than the Compose-only hostname
 `db`.
 
-The current five revisions create the identity/profile schema, persistent
+The current six revisions create the identity/profile schema, persistent
 email-verification tokens, the encrypted email-delivery Outbox, enforce one
-active verification token per user, and add Outbox delivery leases. Apply
+active verification token per user, add Outbox delivery leases, and add
+persistent password-reset tokens. Apply
 migrations before registering accounts. Do not autogenerate a migration while
 the database is unreachable; Alembic uses the configured database metadata.
 

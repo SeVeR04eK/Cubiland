@@ -160,9 +160,9 @@ The following environment variables must be explicitly configured in production:
 | `EMAIL_OUTBOX_ENCRYPTION_KEY` | Must be at least 32 characters and not a placeholder |
 | `JWT_SECRET_KEY` | Must be at least 32 characters and not a placeholder |
 | `TRUSTED_PROXY_IPS` | Must be explicitly configured |
-| `REDIS_URL` | Must be configured for rate limiting |
-| `LOGIN_ABUSE_HMAC_KEY` | Must be configured |
-| `CELERY_BROKER_URL` | Must be configured |
+| `REDIS_URL` | Must be configured (non-empty) for rate limiting |
+| `LOGIN_ABUSE_HMAC_KEY` | Must be configured (non-empty) |
+| `CELERY_BROKER_URL` | Must be configured (non-empty) |
 | `EMAIL_PROVIDER` | Must be `resend` (not `console`) |
 | `RESEND_API_KEY` | Must contain a configured provider credential |
 | `EMAIL_FROM` | Required when `EMAIL_PROVIDER=resend` |
@@ -197,7 +197,7 @@ The implemented backend workflow performs:
 5. Alembic history and upgrade validation against a disposable PostgreSQL service.
 6. Backend Docker image build validation.
 
-Frontend CI is not implemented. The backend has five Alembic revisions, and
+Frontend CI is not implemented. The backend has six Alembic revisions, and
 the CI workflow validates their history and upgrades against disposable
 PostgreSQL.
 

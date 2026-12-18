@@ -31,7 +31,7 @@ The product scope and interface are being developed alongside the technical impl
 - **asyncpg** — asynchronous PostgreSQL driver
 - **Pydantic Settings** — application configuration
 - **Celery** — background task processing foundation
-- **Redis** — caching and task-result backend foundation
+- **Redis** — rate-limit counters, login-abuse throttling, and caching foundation
 - **RabbitMQ** — message broker
 
 ### Frontend
