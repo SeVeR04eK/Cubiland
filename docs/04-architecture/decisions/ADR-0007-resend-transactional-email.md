@@ -46,8 +46,11 @@ provider limits before relying on a free plan.
 ## Current Implementation Note
 
 The Outbox stores encrypted email payloads and owns delivery state, lease,
-attempt counting, and retry backoff. Registration and resend await an initial
-delivery attempt after committing the account/token/Outbox transaction.
+attempt counting, and retry backoff. Registration and resend await the request-side
+dispatcher's delivery attempt after committing the account/token/Outbox
+transaction; if a worker has already claimed the message, the dispatcher
+returns without waiting for the worker's provider attempt, so the response may
+precede the delivery outcome.
 Forgot-password only commits the token and Outbox message; the Celery scan
 delivers it. Celery
 tasks receive stable Outbox IDs; Celery does not apply a separate retry policy.

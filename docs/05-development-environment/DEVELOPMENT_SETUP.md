@@ -233,6 +233,17 @@ docker compose exec api alembic -c alembic.ini upgrade head
 docker compose exec api alembic -c alembic.ini downgrade -1
 ```
 
+The backend image runs as the unprivileged `cubiland` user (UID 1000) and the
+Compose services bind-mount `./backend` at `/app`. Docker Desktop (Windows and
+macOS) bind mounts are writable regardless of UID. On a Linux host where the
+checkout is owned by a different UID, run commands that write into the
+checkout, such as `revision --autogenerate`, as the checkout owner so the
+generated migration is writable and owned by you:
+
+```bash
+docker compose exec --user "$(id -u):$(id -g)" api alembic -c alembic.ini revision --autogenerate -m "describe schema change"
+```
+
 For local backend development, run the equivalent commands from `backend/`
 with Poetry. The application loads `DATABASE_URL` from the repository `.env`
 file or the process environment. The example URL uses Compose's `db:5432`
@@ -330,6 +341,16 @@ After changes to `./backend/Dockerfile` or dependencies:
 
 ``` bash
 docker compose build api celery_worker celery_beat
+```
+
+The image runs Beat as the unprivileged `cubiland` user (UID 1000). An existing
+`celery_beat_data` volume created by an older image that ran Beat as root keeps
+its root-owned schedule files, and Beat cannot write them. Before starting Beat
+on the new image, transfer ownership of that volume once (other volumes are not
+touched):
+
+``` bash
+docker compose run --rm --no-deps --user root celery_beat chown -R 1000:1000 /celery
 docker compose up -d
 ```
 

@@ -35,14 +35,15 @@ Flows are conceptual. Screen layouts, exact navigation patterns, validation copy
 4. Visitor provides the required registration information.
 5. System validates the input and checks account-creation constraints.
 6. If valid, the system creates an unverified account and sends a verification email; no authenticated session is established yet.
-7. System presents the initial profile or onboarding experience.
-8. User proceeds to select a learning path or explore available content.
+7. User opens the emailed `/verify-email` link and the system verifies the account.
+8. User signs in (see Section 5); sign-in is rejected until the email is verified.
+9. System presents the initial profile or onboarding experience.
+10. User proceeds to select a learning path or explore available content.
 
 **Alternative paths**
 - Invalid input: show field-level validation and allow correction.
 - Account already exists: offer sign-in or account-recovery route.
 - Registration service unavailable: preserve recoverable input where safe and explain that registration could not be completed.
-- Email verification: the user opens the emailed `/verify-email` link, the account is verified, and the user then signs in. Sign-in is rejected until the email is verified.
 
 ## 5. Flow: Sign-In and Account Recovery
 

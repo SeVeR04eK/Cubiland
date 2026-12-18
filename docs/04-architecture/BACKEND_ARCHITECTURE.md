@@ -189,9 +189,10 @@ Main responsibilities:
 - Account-related operations.
 - Email verification token generation, validation, and resend.
 - Creating encrypted Outbox messages transactionally with account changes.
-- Awaiting the initial Outbox delivery attempt after commit for registration
-  and resend; Celery handles due retries and pending-message recovery by
-  stable Outbox ID.
+- Awaiting the request-side Outbox dispatcher's delivery attempt after commit
+  for registration and resend (if a worker has already claimed the message,
+  the dispatcher returns without waiting for the worker's attempt); Celery
+  handles due retries and pending-message recovery by stable Outbox ID.
 - Password reset token generation, validation, and single-use consumption;
   reset emails are delivered only by the Celery Outbox scan.
 
@@ -409,10 +410,15 @@ dispatcher and an `EmailProvider` abstraction.
 - The business change (account and verification token, or password-reset
   token) and the encrypted Outbox message are committed in one transaction.
 - Registration and resend invoke the dispatcher after commit and await its
-  initial delivery attempt.
+  delivery attempt. If a worker has already claimed the message, the
+  dispatcher returns without waiting for the worker's provider attempt, so the
+  API response may precede the delivery outcome.
 - Forgot-password does not attempt delivery in the request, so its response
   does not depend on account existence or provider availability. Celery Beat
-  discovers the pending message within 30 seconds and a worker delivers it.
+  schedules a scan every 30 seconds; each scan selects at most 100 due pending
+  messages, oldest first, and publishes them to workers. A backlog ahead of the
+  message or delayed or unavailable workers can postpone its discovery and
+  delivery.
 - Celery tasks receive stable Outbox message IDs; workers retrieve and deliver
   messages through the application service.
 - PostgreSQL owns delivery state, leases, attempt limits, and retry backoff.

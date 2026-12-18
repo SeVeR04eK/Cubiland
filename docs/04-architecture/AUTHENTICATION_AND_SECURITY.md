@@ -251,10 +251,16 @@ Verification token lifetime: **24 hours**.
 - Expired or previously used tokens are rejected.
 - `POST /api/v1/auth/resend-verification` issues a replacement token and
   invalidates previous unused tokens in the same transaction.
-- Registration and resend await the initial delivery attempt after the
-  account/token/Outbox transaction has committed. A registration delivery
-  failure maps to HTTP 503; the committed Outbox record remains eligible for
-  retry.
+- Registration and resend await the request-side dispatcher's delivery
+  attempt after the account/token/Outbox transaction has committed. If a
+  Celery worker has already claimed the message, the dispatcher returns
+  without waiting for the worker's provider attempt, so the response may
+  precede the delivery outcome.
+- A registration delivery failure maps to HTTP 503. The committed Outbox
+  record stays pending for a scheduled retry only if the failure is retryable
+  and attempts remain; permanent provider rejections and exhausted attempts
+  are recorded as failed and are not retried automatically, so a 503 does not
+  guarantee a retry.
 - Resend requests are rate-limited and always return HTTP 204. Responses do
   not disclose whether an account is missing, inactive, or already verified,
   or whether the initial delivery attempt failed; a failed attempt is logged

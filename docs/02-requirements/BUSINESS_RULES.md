@@ -165,7 +165,7 @@ A rule marked **TBD** is intentionally unresolved. It must not be implemented ba
 | DEC-008 | Free/Premium feature matrix | **Decided 2026-11-22** | Premium excluded from MVP. |
 | DEC-009 | Statistics included in Free and Premium | TBD |
 | DEC-010 | Shop catalogue and prices | **Decided 2026-11-22** | Excluded from MVP. |
-| DEC-011 | Solve penalties and DNF treatment | TBD |
+| DEC-011 | Solve penalties and DNF treatment | **Storage decided; statistics TBD** | Storage representation decided per BR-SLV-003: `NONE`, `PLUS_TWO`, `DNF` enum with the raw measured duration preserved. Statistics treatment of +2 and DNF remains open. |
 | DEC-012 | Competition and leaderboard rules | **Decided 2026-11-22** | Excluded from MVP. |
 | DEC-013 | Challenge formats and rewards | TBD |
 | DEC-014 | Community moderation policy | TBD |

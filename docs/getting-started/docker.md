@@ -60,6 +60,16 @@ Rebuild after dependency or Dockerfile changes:
 
 ```powershell
 docker compose build api celery_worker celery_beat
+```
+
+The image runs Beat as the unprivileged `cubiland` user (UID 1000). An existing
+`celery_beat_data` volume created by an older image that ran Beat as root keeps
+its root-owned schedule files, and Beat cannot write them. Before starting Beat
+on the new image, transfer ownership of that volume once (other volumes are not
+touched):
+
+```powershell
+docker compose run --rm --no-deps --user root celery_beat chown -R 1000:1000 /celery
 docker compose up -d --force-recreate api celery_worker celery_beat
 ```
 
