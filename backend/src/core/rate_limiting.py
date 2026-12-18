@@ -32,6 +32,12 @@ def _trusted_proxy_networks() -> tuple[
 
 
 def client_ip(request: Request) -> str:
+    """Return the client IP used for rate limiting and login throttling.
+
+    X-Forwarded-For is honoured only if the direct peer is a trusted proxy.
+    The chain is then walked from the right, skipping trusted proxies, and the
+    first untrusted hop wins. Entries left of it can be forged by the client.
+    """
     peer = request.client.host if request.client is not None else "unknown"
     try:
         peer_address = ipaddress.ip_address(peer)
@@ -72,6 +78,8 @@ def client_ip(request: Request) -> str:
 
 
 def _redis_storage_uri() -> str:
+    # In-memory limits are per process, which is acceptable only outside
+    # production.
     if settings.environment == "production" and settings.redis_url is not None:
         return settings.redis_url.get_secret_value()
     return "memory://"
@@ -86,11 +94,20 @@ limiter = Limiter(
         "socket_connect_timeout": 2,  # type: ignore[dict-item]
         "socket_timeout": 2,  # type: ignore[dict-item]
     },
+    # Production fails closed when Redis is unreachable; elsewhere limiter
+    # errors are ignored.
     swallow_errors=settings.environment != "production",
 )
 
 
 async def enforce_default_rate_limit(request: Request) -> None:
+    """App-wide dependency applying the default limit to every route.
+
+    in_middleware=True checks the application and default limits, as
+    SlowAPIMiddleware would. A route's own @limiter.limit is checked by its
+    decorator in addition. This calls a private slowapi method, so recheck it
+    when upgrading slowapi.
+    """
     request_limiter = request.app.state.limiter
     endpoint = request.scope.get("endpoint")
     request_limiter._check_request_limit(
@@ -107,6 +124,9 @@ async def rate_limit_exceeded_handler(
     if not isinstance(_exc, RateLimitExceeded):
         raise TypeError("Unexpected rate limit exception type.")
     logger.warning("security_event_rate_limit_violation")
+    # Rebuild slowapi's internal storage key for this limit to read the window
+    # reset time for Retry-After. This mirrors slowapi internals, so fall back
+    # to 60 s if anything goes wrong.
     retry_after = None
     limit = _exc.limit
     if limit is not None:

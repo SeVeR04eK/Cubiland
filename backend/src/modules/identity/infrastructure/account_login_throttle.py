@@ -10,6 +10,13 @@ from src.modules.identity.domain.value_objects.email import Email
 
 
 class RedisAccountLoginThrottle:
+    """Count failed logins per (account, client IP) pair in Redis.
+
+    This complements the per-IP slowapi limits by limiting attempts on one
+    account. Redis errors raise AccountThrottleUnavailableError (fail closed,
+    login returns 503) rather than letting attempts through unthrottled.
+    """
+
     def __init__(self, redis: redis_async.Redis) -> None:
         if settings.login_abuse_hmac_key is None:
             raise AccountThrottleUnavailableError(
@@ -29,6 +36,7 @@ class RedisAccountLoginThrottle:
             else f"username:{identity.value}"
         )
         combined = f"{normalized_identity}:{client_ip}"
+        # HMAC the key so Redis never stores emails or IPs in readable form.
         digest = hmac.new(
             hmac_key.get_secret_value().encode("utf-8"),
             combined.encode("utf-8"),

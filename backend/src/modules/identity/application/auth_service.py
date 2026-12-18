@@ -67,6 +67,9 @@ from src.modules.user_profiles.domain import (
 )
 
 security_logger = structlog.get_logger("security")
+# Argon2 hashing is CPU- and memory-heavy and would block the event loop, so it
+# runs in threads. The small pool bounds how many hashes (each allocating
+# ARGON2_MEMORY_COST KiB) run at once, which caps memory under a login flood.
 _PASSWORD_WORKERS = ThreadPoolExecutor(
     max_workers=2,
     thread_name_prefix="identity-password",
@@ -88,6 +91,12 @@ class AuthenticationResult:
 
 
 class IdentityAuthService:
+    """Account, credential and session use cases for the identity module.
+
+    Depends only on the Protocols in ``contracts`` and ``unit_of_work``; concrete
+    adapters are wired in ``presentation.dependencies.get_auth_service``.
+    """
+
     def __init__(
         self,
         unit_of_work: IdentityUnitOfWork,
@@ -151,6 +160,8 @@ class IdentityAuthService:
         username_value = Username(username)
         await self._validate_new_password(password)
 
+        # Hash before opening the transaction so no connection or lock is held
+        # during the slow Argon2 computation.
         password_hash = await asyncio.get_running_loop().run_in_executor(
             _PASSWORD_WORKERS,
             self._password_hasher.hash,
@@ -158,6 +169,9 @@ class IdentityAuthService:
         )
         delivery: EmailDeliveryMessage | None = None
         async with self._unit_of_work.transaction() as work:
+            # Fast-path checks only: concurrent registrations can both pass them,
+            # so the unique constraints (mapped to these same errors in
+            # SqlAlchemyIdentityUnitOfWork.transaction) are the real guard.
             if await work.users.get_by_email(account_email) is not None:
                 raise EmailAlreadyExistsError()
             if await work.profiles.get_by_username(username_value) is not None:
@@ -168,6 +182,8 @@ class IdentityAuthService:
                 password_hash,
             )
             await work.users.add(user)
+            # Sessions use autoflush=False: insert the user row before the
+            # profile and role rows that reference it.
             await work.flush()
             profile = UserProfile.create(
                 user.id,
@@ -191,6 +207,8 @@ class IdentityAuthService:
             )
             await work.email_outbox.add(delivery)
 
+        # Deliver only after commit, so a rolled-back registration never sends
+        # an email. If this fails the outbox row remains for the Celery worker.
         assert delivery is not None
         await self.deliver_verification_email(delivery.id)
         return user, profile
@@ -219,11 +237,16 @@ class IdentityAuthService:
         account_email = Email(email)
         delivery: EmailDeliveryMessage | None = None
         async with self._unit_of_work.transaction() as work:
+            # The row lock serializes concurrent resends for one account.
             user = await work.users.get_by_email_for_update(account_email)
+            # Silently do nothing: the endpoint always answers 204 so it cannot
+            # be used to discover which emails have (unverified) accounts.
             if user is None or user.is_verified or not user.is_active:
                 return None
 
             now = self._clock()
+            # A partial unique index allows one unused token per user, so the
+            # previous token must be retired before the new one is inserted.
             await work.email_verification_tokens.invalidate_unused_for_user(
                 user.id,
                 at=now,
@@ -288,6 +311,10 @@ class IdentityAuthService:
                 subject="Reset your Cubiland password",
                 body=email_body,
             )
+            # Unlike registration, the reset email is not delivered inline: a
+            # provider call only for existing accounts would make response
+            # timing reveal whether the email is registered. The Celery Beat
+            # outbox scan sends it instead.
             try:
                 await work.email_outbox.add(delivery)
                 await work.flush()
@@ -298,6 +325,8 @@ class IdentityAuthService:
         token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
         now = self._clock()
 
+        # Phase 1: cheap read-only check, so an invalid token never costs a
+        # breach-API call or an Argon2 hash, and no lock is held while hashing.
         async with self._unit_of_work.transaction() as work:
             token = await work.password_reset_tokens.get_by_token_hash(token_hash)
             if token is None:
@@ -314,6 +343,8 @@ class IdentityAuthService:
             new_password,
         )
 
+        # Phase 2: re-validate, since the token may have been used or replaced
+        # while the password was being hashed, then consume it under the lock.
         async with self._unit_of_work.transaction() as work:
             token = await work.password_reset_tokens.get_by_token_hash(token_hash)
             if token is None:
@@ -334,11 +365,14 @@ class IdentityAuthService:
                 consumed = await work.password_reset_tokens.consume(token, at=now)
             except InvalidPasswordResetTokenError:
                 return False
+            # consume() is a conditional UPDATE; False means a concurrent reset
+            # already used this token.
             if not consumed:
                 return False
 
             user.change_password_hash(password_hash, at=now)
             await work.users.update(user)
+            # Log out every device: whoever knew the old password loses access.
             await work.sessions.revoke_user_sessions(user.id)
 
         security_logger.info("security_event_password_reset_completed")
@@ -349,6 +383,9 @@ class IdentityAuthService:
             raise InvalidEmailVerificationTokenError()
         token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
         async with self._unit_of_work.transaction() as work:
+            # The unlocked lookup only finds which user to lock. Locks are then
+            # taken user row first, token second, the same order as
+            # resend_verification, so the two flows cannot deadlock.
             token_user_id = (
                 await work.email_verification_tokens.get_user_id_by_token_hash(
                     token_hash
@@ -360,6 +397,7 @@ class IdentityAuthService:
             token = await work.email_verification_tokens.get_by_token_hash_for_update(
                 token_hash
             )
+            # Re-check after locking: the token may have changed in between.
             if token is None or token.user_id != token_user_id or user is None:
                 raise InvalidEmailVerificationTokenError()
             now = self._clock()
@@ -383,6 +421,8 @@ class IdentityAuthService:
                     user = await work.users.get_by_email_for_update(login_identifier)
                 else:
                     user = await work.users.get_by_username_for_update(login_identifier)
+                # Key the throttle on the account's email when it exists, so
+                # attempts by email and by username share one counter.
                 throttle_identity: LoginIdentifier = (
                     user.email if user is not None else login_identifier
                 )
@@ -397,6 +437,8 @@ class IdentityAuthService:
                             "Login throttling is temporarily unavailable."
                         ) from None
 
+                # Failures for unknown accounts are counted too, so throttling
+                # behaves the same whether or not the account exists.
                 if user is None:
                     if self._account_login_throttle is not None:
                         await self._account_login_throttle.record_failure(
@@ -415,11 +457,15 @@ class IdentityAuthService:
                             throttle_identity, client_ip
                         )
                     raise InvalidCredentialsError()
+                # Account state is checked only after the password, so it is
+                # never revealed to someone without the right credentials.
                 if not user.is_active:
                     raise InactiveUserError()
                 if not user.is_verified:
                     raise UnverifiedUserError()
 
+                # Upgrade hashes made with older Argon2 parameters while the
+                # plaintext password is available.
                 if self._password_hasher.needs_rehash(user.password_hash):
                     replacement_hash = await asyncio.get_running_loop().run_in_executor(
                         _PASSWORD_WORKERS,
@@ -451,6 +497,7 @@ class IdentityAuthService:
                     str(session_id),
                 )
 
+            # The failure counter is reset only after the session has committed.
             if self._account_login_throttle is not None:
                 try:
                     await self._account_login_throttle.clear(
@@ -476,6 +523,12 @@ class IdentityAuthService:
         )
 
     async def refresh(self, refresh_token: str) -> AuthenticationResult:
+        """Rotate a refresh token, detecting reuse of an already-rotated one.
+
+        Failures are recorded in flags and raised only after the transaction
+        commits: raising inside it would roll back the family revocation that
+        reuse detection depends on.
+        """
         token_hash = self._refresh_token_service.hash(refresh_token)
         failure = False
         result: AuthenticationResult | None = None
@@ -485,6 +538,8 @@ class IdentityAuthService:
         family_revoked = False
 
         async with self._unit_of_work.transaction() as work:
+            # Unlocked lookup to learn the owner, then lock user row before the
+            # session row, the same lock order as login and password reset.
             candidate = await work.sessions.get_by_token_hash(token_hash)
             if candidate is None:
                 failure = True
@@ -495,6 +550,8 @@ class IdentityAuthService:
                 if presented is None:
                     failure = True
                 elif presented.revoked_at is not None:
+                    # A revoked token was presented again: it was probably
+                    # stolen, so end every session descended from the login.
                     await work.sessions.revoke_family(presented.token_family_id)
                     reuse_detected = True
                     family_revoked = True
@@ -524,6 +581,8 @@ class IdentityAuthService:
                         presented.id,
                         replaced_by_session_id=replacement_id,
                     )
+                    # A concurrent request already rotated this token: two
+                    # holders used it, so treat it as reuse.
                     if not revoked:
                         await work.sessions.revoke_family(presented.token_family_id)
                         family_revoked = True
@@ -558,6 +617,8 @@ class IdentityAuthService:
             presented = await work.sessions.get_by_token_hash_for_update(token_hash)
             if presented is not None:
                 revoked = await work.sessions.revoke(presented.id)
+                # The cookie may hold a token that was already rotated (e.g. a
+                # refresh raced the logout); end its live successor instead.
                 if not revoked and presented.replaced_by_session_id is not None:
                     revoked = await work.sessions.revoke_active_descendant(presented.id)
         if revoked:

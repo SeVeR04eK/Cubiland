@@ -59,6 +59,14 @@ class UserRoleModel(Base):
 
 
 class RefreshSessionModel(Base):
+    """One refresh token; rotation replaces it with a new row.
+
+    All rows rotated from one login share ``token_family_id``, and
+    ``replaced_by_session_id`` links each row to its successor. A row is the
+    live end of its chain while ``revoked_at`` is NULL. Access tokens carry the
+    row id as their ``sid`` claim.
+    """
+
     __tablename__ = "identity_refresh_sessions"
 
     id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True)
@@ -99,6 +107,7 @@ class RefreshSessionModel(Base):
 
     __table_args__ = (
         UniqueConstraint("token_hash", name="uq_identity_refresh_sessions_token_hash"),
+        # A session can be rotated into at most one successor.
         UniqueConstraint(
             "replaced_by_session_id",
             name="uq_identity_refresh_sessions_replaced_by",
@@ -125,6 +134,8 @@ class EmailVerificationTokenModel(Base):
     )
 
     __table_args__ = (
+        # At most one unused token per user. Superseded tokens are marked
+        # consumed rather than deleted.
         Index(
             "uq_identity_email_verification_tokens_one_unused_per_user",
             "user_id",
@@ -136,6 +147,8 @@ class EmailVerificationTokenModel(Base):
 
 class PasswordResetTokenModel(Base):
     __tablename__ = "identity_password_reset_tokens"
+    # These CHECKs mirror the PasswordResetToken entity invariants, and the
+    # repository's UPDATE filters are written so they always hold.
     __table_args__ = (
         CheckConstraint(
             "token_hash ~ '^[0-9a-f]{64}$'",
@@ -193,6 +206,8 @@ class EmailOutboxModel(Base):
         nullable=False,
         index=True,
     )
+    # Fernet-encrypted JSON {recipient, subject, body}; see
+    # SqlAlchemyEmailOutboxRepository.
     encrypted_payload: Mapped[str] = mapped_column(Text(), nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False
@@ -209,6 +224,8 @@ class EmailOutboxModel(Base):
         nullable=False,
         server_default=text("CURRENT_TIMESTAMP"),
     )
+    # Set while status='processing'. Identifies the worker currently delivering
+    # the message; cleared when the outcome is recorded.
     lease_token: Mapped[UUID | None] = mapped_column(
         PGUUID(as_uuid=True), nullable=True
     )

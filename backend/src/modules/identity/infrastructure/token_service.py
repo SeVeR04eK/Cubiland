@@ -52,6 +52,8 @@ class JwtAccessTokenService:
             )
         except InvalidTokenError as error:
             raise InvalidAccessTokenError("Access token is invalid.") from error
+        # PyJWT checks signature, expiry, issuer and audience but not claim
+        # types; this service only issues UUIDv4 strings and integer timestamps.
         if (
             type(payload.get("sub")) is not str
             or type(payload.get("sid")) is not str

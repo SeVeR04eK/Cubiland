@@ -9,6 +9,12 @@ _TOKEN_HASH_PATTERN = re.compile(r"[0-9a-f]{64}\Z")
 
 
 class PasswordResetToken:
+    """Single-use reset token, stored only as the SHA-256 hex of the raw token.
+
+    Usable while unconsumed and ``created_at <= now < expires_at``. The same
+    rules are enforced by CHECK constraints on identity_password_reset_tokens.
+    """
+
     __slots__ = (
         "_consumed_at",
         "_created_at",

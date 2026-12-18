@@ -9,6 +9,14 @@ from src.modules.identity.domain.exceptions import (
 
 
 class PwnedPasswordsChecker:
+    """Check passwords against the Pwned Passwords range API (k-anonymity).
+
+    Only the first 5 hex characters of the SHA-1 digest are sent. The service
+    answers with every matching suffix, and the comparison happens locally.
+    Any transport or format problem raises CompromisedPasswordCheckUnavailable
+    rather than treating the password as safe.
+    """
+
     def __init__(
         self,
         *,
@@ -36,6 +44,8 @@ class PwnedPasswordsChecker:
                     headers={
                         "Accept": "text/plain",
                         "User-Agent": "Cubiland-Backend",
+                        # Pads the response with fake zero-count entries, so
+                        # its size does not reveal the prefix's match count.
                         "Add-Padding": "true",
                     },
                 )
@@ -79,7 +89,10 @@ class PwnedPasswordsChecker:
                     raise CompromisedPasswordCheckUnavailableError(
                         "Compromised-password service returned malformed data."
                     )
+                # Padding entries have count 0 and do not count as a breach.
                 return parsed_count > 0
+            # Non-matching lines are validated too, so a malformed or spoofed
+            # response is rejected instead of passing as "not found".
             try:
                 parsed_count = int(count)
             except ValueError as error:

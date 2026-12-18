@@ -27,6 +27,16 @@ from src.modules.identity.infrastructure.models import (
 from src.modules.user_profiles.domain.value_objects.username import Username
 from src.modules.user_profiles.infrastructure.models import UserProfileModel
 
+# Conventions in this module:
+# - ``*_for_update`` methods use SELECT ... FOR UPDATE with populate_existing=True.
+#   The session may already hold the row from an earlier unlocked read, and
+#   without populate_existing the identity map would return that stale copy
+#   instead of the state read under the lock.
+# - Where several rows are locked, they are locked in a fixed order (ORDER BY a
+#   key) so concurrent transactions cannot deadlock on each other.
+# - State-changing writes that must happen at most once are conditional UPDATEs
+#   whose rowcount says whether this transaction won the race.
+
 
 class SqlAlchemyEmailVerificationTokenRepository:
     def __init__(self, session: AsyncSession) -> None:
@@ -121,6 +131,9 @@ class SqlAlchemyPasswordResetTokenRepository:
         *,
         at: datetime,
     ) -> None:
+        # The lifetime bounds match the consumption_within_lifetime CHECK
+        # constraint, so setting consumed_at=at never violates it. Expired tokens
+        # are already unusable and are left alone.
         await self._session.execute(
             update(PasswordResetTokenModel)
             .where(
@@ -148,6 +161,7 @@ class SqlAlchemyPasswordResetTokenRepository:
             .values(consumed_at=consumed_at)
             .execution_options(synchronize_session="fetch")
         )
+        # 0 rows: another transaction consumed or invalidated the token first.
         if int(getattr(result, "rowcount", 0)) != 1:
             return False
 
@@ -200,6 +214,7 @@ class SqlAlchemyUserRepository:
             select(UserModel)
             .join(UserProfileModel, UserProfileModel.user_id == UserModel.id)
             .where(UserProfileModel.username == username.value)
+            # Lock only the user row; the joined profile row stays unlocked.
             .with_for_update(of=UserModel)
             .execution_options(populate_existing=True)
         )
@@ -310,6 +325,9 @@ class SqlAlchemyRefreshSessionRepository:
                 replaced_by_session_id=session.replaced_by_session_id,
             )
         )
+        # Flush now: revoke() runs a direct UPDATE that sets the predecessor's
+        # replaced_by_session_id FK to this row, and that bypasses the ORM's
+        # insert ordering.
         await self._session.flush()
 
     async def revoke(
@@ -334,9 +352,11 @@ class SqlAlchemyRefreshSessionRepository:
             )
             .values(**values)
         )
+        # False: the session was already revoked, e.g. by a concurrent rotation.
         return bool(getattr(result, "rowcount", 0))
 
     async def revoke_active_descendant(self, session_id: UUID) -> bool:
+        """Follow the rotation chain from ``session_id`` and revoke its live end."""
         ancestor = await self._session.get(RefreshSessionModel, session_id)
         if ancestor is None:
             return False
@@ -359,12 +379,17 @@ class SqlAlchemyRefreshSessionRepository:
         return False
 
     async def revoke_family(self, token_family_id: UUID) -> None:
+        # Lock the whole family in id order first, so concurrent revocations
+        # and rotations in this family cannot deadlock.
         await self._session.execute(
             select(RefreshSessionModel.id)
             .where(RefreshSessionModel.token_family_id == token_family_id)
             .order_by(RefreshSessionModel.id)
             .with_for_update()
         )
+        # Each UPDATE gets a fresh READ COMMITTED snapshot. The second pass
+        # catches a session that a concurrent rotation committed after the
+        # first pass's snapshot was taken.
         for _ in range(2):
             await self._session.execute(
                 update(RefreshSessionModel)
@@ -376,6 +401,7 @@ class SqlAlchemyRefreshSessionRepository:
             )
 
     async def revoke_user_sessions(self, user_id: UserId) -> int:
+        # Same lock-then-double-sweep approach as revoke_family.
         revoked_count = 0
         await self._session.execute(
             select(RefreshSessionModel.id)
