@@ -34,7 +34,7 @@ Requirement priority:
 | FR-ACC-009 | The system MUST support account/profile updates for approved editable fields. | MUST |
 | FR-ACC-010 | The system MUST define and implement an account deletion process before public launch. | TBD |
 
-Registration fields, verification, authentication providers, session duration, and recovery policy are TBD.
+Registration fields (email, password, username, optional display name), mandatory email verification, email-or-username sign-in, session duration, and password-reset recovery are decided for the MVP in `../04-architecture/AUTHENTICATION_AND_SECURITY.md` and `../04-architecture/API_DESIGN.md`. External identity providers remain TBD.
 
 ## 4. Profile and Settings
 
@@ -95,7 +95,7 @@ Supported notation, algorithm metadata, practice modes, and mastery calculation 
 | FR-TMR-010 | The system MUST ensure that changes to solve records are reflected in dependent statistics. | MUST |
 | FR-TMR-011 | The system MUST provide a recoverable response when saving a solve fails. | MUST |
 
-Timer input methods, timing precision, inspection, penalties, DNF handling, scramble generation/source, offline mode, and metadata are TBD.
+Timing precision (integer milliseconds), penalties (`NONE`, `PLUS_TWO`, `DNF`), inspection settings, and optional scramble/method metadata are decided in `../04-architecture/DOMAIN_AND_DATABASE.md` and `../04-architecture/API_DESIGN.md`. Timer input methods, scramble generation/source, and offline mode remain TBD.
 
 ## 8. Statistics and Analysis
 

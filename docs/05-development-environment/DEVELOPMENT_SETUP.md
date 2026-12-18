@@ -233,6 +233,17 @@ docker compose exec api alembic -c alembic.ini upgrade head
 docker compose exec api alembic -c alembic.ini downgrade -1
 ```
 
+The backend image runs as the unprivileged `cubiland` user (UID 1000) and the
+Compose services bind-mount `./backend` at `/app`. Docker Desktop (Windows and
+macOS) bind mounts are writable regardless of UID. On a Linux host where the
+checkout is owned by a different UID, run commands that write into the
+checkout, such as `revision --autogenerate`, as the checkout owner so the
+generated migration is writable and owned by you:
+
+```bash
+docker compose exec --user "$(id -u):$(id -g)" api alembic -c alembic.ini revision --autogenerate -m "describe schema change"
+```
+
 For local backend development, run the equivalent commands from `backend/`
 with Poetry. The application loads `DATABASE_URL` from the repository `.env`
 file or the process environment. The example URL uses Compose's `db:5432`
@@ -281,12 +292,14 @@ variables:
     loopback addresses; production must explicitly set the actual trusted proxy
     IP addresses or CIDR networks.
 -   `LOGIN_RATE_LIMIT`: SlowAPI login limit, default `5/minute`
--   `REGISTER_RATE_LIMIT`: SlowAPI registration limit, default `3/hour`
+-   `REGISTER_RATE_LIMIT`: SlowAPI registration and resend-verification limit, default `3/hour`
+-   `EMAIL_VERIFICATION_RATE_LIMIT`: SlowAPI email-verification limit, default `5/hour`
+-   `PASSWORD_RESET_RATE_LIMIT`: SlowAPI forgot/reset-password limit, default `3/hour`
 -   `REFRESH_RATE_LIMIT`: SlowAPI refresh limit, default `10/minute`
 -   `DEFAULT_API_RATE_LIMIT`: default API limit, default `100/minute`
 -   `LOGIN_ABUSE_LIMIT`: failed login count that triggers account throttling
 -   `LOGIN_ABUSE_WINDOW_SECONDS`: account-throttle TTL
--   `LOGIN_ABUSE_HMAC_KEY`: production HMAC secret used to derive Redis account keys
+-   `LOGIN_ABUSE_HMAC_KEY`: production HMAC secret used to derive Redis account keys; must be non-empty in production
 -   `COMPROMISED_PASSWORD_CHECK_ENABLED`: enable Pwned Passwords screening
 -   `COMPROMISED_PASSWORD_API_URL`: k-anonymity provider range endpoint
 -   `COMPROMISED_PASSWORD_TIMEOUT_SECONDS`: provider timeout
@@ -328,6 +341,16 @@ After changes to `./backend/Dockerfile` or dependencies:
 
 ``` bash
 docker compose build api celery_worker celery_beat
+```
+
+The image runs Beat as the unprivileged `cubiland` user (UID 1000). An existing
+`celery_beat_data` volume created by an older image that ran Beat as root keeps
+its root-owned schedule files, and Beat cannot write them. Before starting Beat
+on the new image, transfer ownership of that volume once (other volumes are not
+touched):
+
+``` bash
+docker compose run --rm --no-deps --user root celery_beat chown -R 1000:1000 /celery
 docker compose up -d
 ```
 

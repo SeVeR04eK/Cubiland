@@ -53,8 +53,8 @@ A rule marked **TBD** is intentionally unresolved. It must not be implemented ba
 |---|---|
 | BR-SLV-001 | A saved solve record must belong to exactly one user account. |
 | BR-SLV-002 | A solve record must contain a duration and the timestamp required for history and analysis. |
-| BR-SLV-003 | Additional metadata such as scramble, penalty, session, device, or method is **TBD**. |
-| BR-SLV-004 | The system must define how invalid, cancelled, penalised, or DNF attempts are represented before statistics are finalised. **TBD** |
+| BR-SLV-003 | Penalty (`NONE`, `PLUS_TWO`, `DNF`), optional scramble, optional solving method, and optional solve session are decided (see `../04-architecture/DOMAIN_AND_DATABASE.md`). Device metadata is not part of the MVP. |
+| BR-SLV-004 | Penalised and DNF attempts keep their raw duration and carry a penalty value; a DNF is never stored as a fabricated duration. Handling of cancelled or invalid attempts is **TBD**. |
 | BR-SLV-005 | Statistics must be calculated using explicitly defined inclusion and exclusion rules. |
 | BR-SLV-006 | When an eligible solve is edited or deleted, dependent statistics must reflect the updated dataset. |
 | BR-SLV-007 | Exact statistical formulas, sample sizes, rounding, and time-window definitions are **TBD**. |
@@ -165,7 +165,7 @@ A rule marked **TBD** is intentionally unresolved. It must not be implemented ba
 | DEC-008 | Free/Premium feature matrix | **Decided 2026-11-22** | Premium excluded from MVP. |
 | DEC-009 | Statistics included in Free and Premium | TBD |
 | DEC-010 | Shop catalogue and prices | **Decided 2026-11-22** | Excluded from MVP. |
-| DEC-011 | Solve penalties and DNF treatment | TBD |
+| DEC-011 | Solve penalties and DNF treatment | **Storage decided; statistics TBD** | Storage representation decided per BR-SLV-003: `NONE`, `PLUS_TWO`, `DNF` enum with the raw measured duration preserved. Statistics treatment of +2 and DNF remains open. |
 | DEC-012 | Competition and leaderboard rules | **Decided 2026-11-22** | Excluded from MVP. |
 | DEC-013 | Challenge formats and rewards | TBD |
 | DEC-014 | Community moderation policy | TBD |

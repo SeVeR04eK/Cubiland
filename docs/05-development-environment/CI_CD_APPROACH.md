@@ -28,14 +28,14 @@ The Backend CI workflow runs on:
 
 **Implemented checks:**
 - Ruff linting and formatting checks using the backend configuration.
-- mypy static type checking for `backend/src`.
+- mypy static type checking for `backend/src`, `backend/alembic` and `backend/scripts`.
 - pytest using the backend's configured test suite.
 - Alembic history, heads and upgrade validation against a disposable PostgreSQL service.
 - Docker build validation using `backend/Dockerfile` and `backend/` as the build context.
 
-The backend currently has five Alembic revisions covering identity,
-verification tokens, the email Outbox, single-active verification tokens, and
-Outbox delivery leases. CI validates migration history and upgrades against
+The backend currently has six Alembic revisions covering identity,
+verification tokens, the email Outbox, single-active verification tokens,
+Outbox delivery leases, and password-reset tokens. CI validates migration history and upgrades against
 its disposable PostgreSQL service.
 
 ### Frontend CI Workflow

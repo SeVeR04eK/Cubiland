@@ -149,7 +149,9 @@ async def register(
 
 
 @router.post("/verify-email", status_code=status.HTTP_204_NO_CONTENT)
+@limiter.limit(settings.email_verification_rate_limit)
 async def verify_email(
+    request: Request,
     body: VerifyEmailRequest,
     auth: Annotated[IdentityAuthService, Depends(get_auth_service)],
 ) -> Response:

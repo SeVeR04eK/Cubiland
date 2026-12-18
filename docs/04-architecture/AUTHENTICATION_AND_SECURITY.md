@@ -100,7 +100,7 @@ The user's current role and account status must be enforced by backend authoriza
 
 ### 4.1 Storage
 
-Refresh Tokens are persisted through the `UserSession` entity/table in PostgreSQL.
+Refresh Tokens are persisted through the `RefreshSession` entity (`identity_refresh_sessions` table) in PostgreSQL.
 
 The database stores a cryptographic hash of each Refresh Token, never the plaintext token.
 
@@ -113,6 +113,7 @@ A session record includes, at minimum:
 - `expires_at` — expiration timestamp.
 - `revoked_at` — nullable revocation timestamp.
 - `created_at` — creation timestamp.
+- `last_used_at` — nullable timestamp of the rotation that used the token.
 - `replaced_by_session_id` — nullable reference to the replacement session/token record, if modeled as a separate record.
 
 The exact relational representation must remain consistent with `DOMAIN_AND_DATABASE.md`. If token rotation is modeled as multiple token records within a session family, the schema must preserve the ability to identify and revoke the entire family.
@@ -250,12 +251,20 @@ Verification token lifetime: **24 hours**.
 - Expired or previously used tokens are rejected.
 - `POST /api/v1/auth/resend-verification` issues a replacement token and
   invalidates previous unused tokens in the same transaction.
-- Registration and resend await the initial delivery attempt. Their delivery
-  failures map to HTTP 503 after the account/token/Outbox transaction has
-  committed.
-- Resend requests are rate-limited. Successful responses do not disclose
-  whether an account is missing, inactive, or already verified; a delivery
-  failure for an eligible account can return HTTP 503.
+- Registration and resend await the request-side dispatcher's delivery
+  attempt after the account/token/Outbox transaction has committed. If a
+  Celery worker has already claimed the message, the dispatcher returns
+  without waiting for the worker's provider attempt, so the response may
+  precede the delivery outcome.
+- A registration delivery failure maps to HTTP 503. The committed Outbox
+  record stays pending for a scheduled retry only if the failure is retryable
+  and attempts remain; permanent provider rejections and exhausted attempts
+  are recorded as failed and are not retried automatically, so a 503 does not
+  guarantee a retry.
+- Resend requests are rate-limited and always return HTTP 204. Responses do
+  not disclose whether an account is missing, inactive, or already verified,
+  or whether the initial delivery attempt failed; a failed attempt is logged
+  and left to the Outbox retry policy.
 - Protected application functionality requires a verified email.
 - Registration and verification responses must not expose sensitive account data.
 
@@ -343,7 +352,7 @@ MVP requirements:
 - Set the Refresh Token Cookie with `SameSite=Lax`.
 - Set `HttpOnly` and `Secure` in production.
 - Validate the `Origin` header against the configured trusted frontend origin for state-changing requests.
-- Require a CSRF token in a dedicated request header for `/auth/refresh` and `/auth/logout`.
+- Require a CSRF token in a dedicated request header for `/auth/refresh`, `/auth/logout` and `/auth/logout-all`.
 - Use a secure double-submit CSRF pattern: the CSRF value is available to the frontend separately from the HttpOnly Refresh Token Cookie, and the backend verifies that the submitted header matches the expected CSRF cookie/token.
 - Rotate or invalidate CSRF state as appropriate when the authentication session changes.
 - Never place the Refresh Token itself in a readable Cookie or CSRF header.
@@ -377,7 +386,9 @@ Initial MVP limits:
 | Login | 5 requests / minute |
 | Register | 3 requests / hour per IP |
 | Forgot Password | 3 requests / hour per IP |
+| Reset Password | 3 requests / hour per IP |
 | Email Verification | 5 requests / hour per IP |
+| Resend Verification | 3 requests / hour per IP |
 | Refresh | 10 requests / minute |
 | Other API endpoints | 100 requests / minute |
 
@@ -520,13 +531,16 @@ business changes, commit, and await the initial delivery attempt. Celery
 workers and Beat handle due retries and pending-message recovery.
 
 SlowAPI is attached to FastAPI and uses Redis in production. Development uses
-isolated in-memory counters. Production configuration requires `REDIS_URL`;
+isolated in-memory counters. Production configuration requires non-empty
+`REDIS_URL`, `LOGIN_ABUSE_HMAC_KEY` and `CELERY_BROKER_URL` values;
 Redis failures at startup or during application operation are not silently
 treated as disabled rate limiting.
 
 The configured limits are:
 
 - `POST /auth/register`: 3 requests per hour per client IP.
+- `POST /auth/verify-email`: 5 requests per hour per client IP
+  (`EMAIL_VERIFICATION_RATE_LIMIT`).
 - `POST /auth/resend-verification`: 3 requests per hour per client IP.
 - `POST /auth/password/forgot` and `/auth/password/reset`: 3 requests per hour per client IP each.
 - `POST /auth/login`: 5 requests per minute.

@@ -318,16 +318,21 @@ class SqlAlchemyRefreshSessionRepository:
         *,
         replaced_by_session_id: UUID | None = None,
     ) -> bool:
+        now = datetime.now(UTC)
+        values: dict[str, object] = {
+            "revoked_at": now,
+            "replaced_by_session_id": replaced_by_session_id,
+        }
+        if replaced_by_session_id is not None:
+            # Rotation is the only use of a refresh token, so record it as such.
+            values["last_used_at"] = now
         result = await self._session.execute(
             update(RefreshSessionModel)
             .where(
                 RefreshSessionModel.id == session_id,
                 RefreshSessionModel.revoked_at.is_(None),
             )
-            .values(
-                revoked_at=datetime.now(UTC),
-                replaced_by_session_id=replaced_by_session_id,
-            )
+            .values(**values)
         )
         return bool(getattr(result, "rowcount", 0))
 

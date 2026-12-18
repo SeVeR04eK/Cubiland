@@ -86,3 +86,27 @@ def test_email_verification_and_registration_http_statuses() -> None:
     assert "sensitive provider details" not in delivery_failure.text
     assert resend_delivery_failure.status_code == 204
     assert "sensitive provider details" not in resend_delivery_failure.text
+
+
+def test_email_verification_is_rate_limited_per_client_ip() -> None:
+    from src.core.config import settings
+    from src.core.rate_limiting import limiter
+
+    auth = RegistrationAuthStub()
+    api_app.dependency_overrides[get_auth_service] = lambda: auth
+    client = TestClient(api_app)
+    allowed = int(settings.email_verification_rate_limit.split("/")[0])
+    limiter.reset()
+    try:
+        responses = [
+            client.post("/api/v1/auth/verify-email", json={"token": "invalid-token"})
+            for _ in range(allowed + 1)
+        ]
+    finally:
+        limiter.reset()
+        client.close()
+        api_app.dependency_overrides.pop(get_auth_service, None)
+
+    assert [response.status_code for response in responses[:allowed]] == [400] * allowed
+    assert responses[-1].status_code == 429
+    assert responses[-1].json()["error"]["code"] == "TOO_MANY_REQUESTS"

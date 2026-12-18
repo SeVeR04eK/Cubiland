@@ -9,6 +9,11 @@ from src.core.database_url import validate_test_database_url
 from src.core.paths import PROJECT_ROOT
 
 
+def _is_blank_secret(value: SecretStr | None) -> bool:
+    """Treat missing, empty, and whitespace-only secrets as not configured."""
+    return value is None or not value.get_secret_value().strip()
+
+
 class Settings(BaseSettings):
     """Application settings loaded from the environment and the project .env file."""
 
@@ -25,6 +30,7 @@ class Settings(BaseSettings):
     trusted_proxy_ips: str = "127.0.0.1,::1"
     login_rate_limit: str = "5/minute"
     register_rate_limit: str = "3/hour"
+    email_verification_rate_limit: str = "5/hour"
     refresh_rate_limit: str = "10/minute"
     password_reset_rate_limit: str = "3/hour"
     default_api_rate_limit: str = "100/minute"
@@ -279,15 +285,15 @@ class Settings(BaseSettings):
                 raise ValueError(
                     "JWT_SECRET_KEY must be configured with a secure production value."
                 )
-            if self.redis_url is None:
+            if _is_blank_secret(self.redis_url):
                 raise ValueError(
                     "REDIS_URL must be configured in production for rate limiting."
                 )
-            if self.login_abuse_hmac_key is None:
+            if _is_blank_secret(self.login_abuse_hmac_key):
                 raise ValueError(
                     "LOGIN_ABUSE_HMAC_KEY must be configured in production."
                 )
-            if self.celery_broker_url is None:
+            if _is_blank_secret(self.celery_broker_url):
                 raise ValueError("CELERY_BROKER_URL must be configured in production.")
         return self
 

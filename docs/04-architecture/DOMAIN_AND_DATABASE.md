@@ -46,7 +46,8 @@ The reusable SQLAlchemy foundation lives in `backend/src/infrastructure/database
 
 The FastAPI lifespan disposes the engine at shutdown. Application operations
 own transaction boundaries and should commit or roll back explicitly. Database
-tests use a dedicated local PostgreSQL database whose name ends in `_test`;
+tests use a dedicated PostgreSQL database that must be named `cubiland_test`
+on a local host;
 CI creates a separate test database alongside its disposable migration
 database. No domain tables are introduced by this shared foundation.
 
@@ -56,7 +57,7 @@ The core domain is divided into the following areas:
 
 | Domain | Main Entities |
 |---|---|
-| Identity & Access | User, Role, UserSession |
+| Identity & Access | User, Role, RefreshSession, EmailVerificationToken, PasswordResetToken, Email Outbox message |
 | User Profiles | UserProfile, UserSettings |
 | Learning | Course, CourseSection, Lesson, UserLessonProgress |
 | Content Management | Course, CourseSection, Lesson, MediaAsset |
@@ -173,7 +174,7 @@ Settings are limited to the features approved for the MVP.
 
 MVP settings are stored as structured JSONB in `settings_data`, validated by the backend against a defined settings schema. The initial settings cover:
 
-- Timer inspection: `OFF`, `15_SECONDS`, or `17_SECONDS`.
+- Timer inspection: `OFF`, `15S`, or `17S` (the values used by the settings API).
 - Inspection alerts: enabled or disabled.
 - Timer sound: enabled or disabled.
 - Theme preference.
@@ -348,21 +349,21 @@ Candidate attributes:
 
 A session belongs to exactly one user and may contain multiple solves. A solve may reference a session optionally.
 
-### 4.12 UserSession
+### 4.12 RefreshSession
 
-Represents an authenticated login session and supports refresh-token rotation and revocation.
+Represents an authenticated login session and supports refresh-token rotation and revocation. It is implemented as the `RefreshSession` entity and the `identity_refresh_sessions` table.
 
-Candidate attributes:
+Attributes:
 
 - `id`
 - `user_id`
-- `refresh_token_hash`
+- `token_hash` (unique SHA-256 hash of the refresh token)
 - `token_family_id`
 - `created_at`
 - `expires_at`
-- `last_used_at`
+- `last_used_at` (nullable; set when the token is used for a successful rotation)
 - `revoked_at`
-- `replaced_by_session_token_id` (nullable, where applicable)
+- `replaced_by_session_id` (nullable, unique reference to the replacement session record)
 
 Refresh tokens are never stored in plaintext. Only a cryptographic hash is persisted in PostgreSQL. Each successful refresh rotates the token: the presented token is invalidated and a new token hash is stored. Reuse of a previously rotated token is treated as a potential compromise and causes the associated token family/session chain to be revoked.
 
@@ -370,7 +371,17 @@ Logout revokes the current session. The database update and token rotation must 
 
 ### 4.13 Authentication Token Persistence
 
-The `UserSession` records are persisted in PostgreSQL and indexed by user, token family, expiry, and revocation state as appropriate. Expired/revoked records may be cleaned up according to a retention policy, while retaining sufficient information for refresh-token reuse detection.
+The `RefreshSession` records are persisted in PostgreSQL and indexed by user, token family, expiry, and revocation state as appropriate. Expired/revoked records may be cleaned up according to a retention policy, while retaining sufficient information for refresh-token reuse detection.
+
+### 4.14 Identity Tokens and Email Outbox
+
+The Identity module also persists:
+
+- **EmailVerificationToken** (`identity_email_verification_tokens`): SHA-256 `token_hash` (primary key), `user_id`, `expires_at`, nullable `consumed_at`. A partial unique index allows at most one unconsumed token per user.
+- **PasswordResetToken** (`identity_password_reset_tokens`): SHA-256 `token_hash` (primary key), `user_id`, `created_at`, `expires_at`, nullable `consumed_at`. Check constraints enforce the hash format, expiry after creation, and consumption within the token lifetime.
+- **Email Outbox message** (`identity_email_outbox`): `id`, `user_id`, `encrypted_payload`, delivery `status` (`pending`, `processing`, `sent`, `failed`), `attempt_count`, `available_at`, lease fields, and failure/sent timestamps. Raw tokens exist only inside the encrypted payload.
+
+All three reference `identity_users` with `ON DELETE CASCADE`. Raw verification and reset tokens are never stored in plaintext columns.
 
 ## 5. Entity Relationships
 
@@ -381,7 +392,9 @@ The main relationships are:
 | User → UserProfile | One-to-One |
 | User → UserSettings | One-to-One |
 | User → Roles | Many-to-Many |
-| User → UserSession | One-to-Many |
+| User → RefreshSession | One-to-Many |
+| User → EmailVerificationToken | One-to-Many (at most one unconsumed) |
+| User → PasswordResetToken | One-to-Many |
 | User → Solve | One-to-Many |
 | User → SolveSession | One-to-Many |
 | SolveSession → Solve | One-to-Many (optional from Solve) |
@@ -422,7 +435,9 @@ The database must enforce data integrity wherever possible.
 
 Every persistent entity must have a primary key.
 
-All persistent entities use UUID v4 primary keys. UUIDs are generated by the application or database using a cryptographically secure UUID implementation. Foreign keys use the same UUID type.
+Persistent entities use UUID v4 primary keys. UUIDs are generated by the application or database using a cryptographically secure UUID implementation. Foreign keys use the same UUID type.
+
+Exceptions: the seeded `identity_roles` lookup table uses an integer primary key (with a unique role name), and single-use token tables use the token's SHA-256 hash as their primary key.
 
 ### 6.2 Foreign Keys
 
@@ -609,7 +624,7 @@ The following decisions are resolved at the domain-design level. Remaining imple
 | Data deletion and retention policies | Account deletion workflow, retention periods and anonymization requirements — open |
 | Exact role and permission model | `USER` and `ADMIN`; backend RBAC, no separate permission entity for MVP — decided |
 | Refresh-token persistence and lifecycle | PostgreSQL hashed-token records, rotation and revocation — decided |
-| Refresh-token transport | Secure transport mechanism (cookie/header) — to be finalized in Authentication and Security design |
+| Refresh-token transport | HttpOnly, `SameSite=Lax` cookie scoped to `/api/v1/auth`; `Secure` in production — decided in `AUTHENTICATION_AND_SECURITY.md` |
 
 ## 14. Related Documents
 
