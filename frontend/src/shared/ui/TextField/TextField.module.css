@@ -1,0 +1,107 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.label {
+  font: var(--text-body);
+  color: var(--color-text-primary);
+}
+
+.control {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface-base);
+  box-shadow: inset 0 0 0 1px var(--color-border-control);
+  transition: box-shadow var(--duration-feedback) var(--easing-out);
+}
+
+.control:hover {
+  box-shadow: inset 0 0 0 1px var(--color-border-control-hover);
+}
+
+/* The ring is drawn on the control, so the input itself needs no outline. */
+.control:focus-within {
+  box-shadow: inset 0 0 0 2px var(--color-focus-ring);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-3) 0;
+  border: 0;
+  background: transparent;
+  font: var(--text-body);
+  color: var(--color-text-primary);
+}
+
+.input:focus,
+.input:focus-visible {
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.error,
+.error:hover {
+  box-shadow: inset 0 0 0 1px var(--color-danger);
+}
+
+.success,
+.success:hover {
+  box-shadow: inset 0 0 0 1px var(--color-success);
+}
+
+.error:focus-within,
+.success:focus-within {
+  box-shadow: inset 0 0 0 2px var(--color-focus-ring);
+}
+
+.disabled,
+.disabled:hover {
+  background-color: var(--color-surface-interactive);
+  box-shadow: inset 0 0 0 1px var(--color-border-control);
+}
+
+.disabled .input {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+.statusIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.statusIconError {
+  color: var(--color-error-text);
+}
+
+.statusIconSuccess {
+  color: var(--color-success);
+}
+
+.statusIconValidating {
+  color: var(--color-text-muted);
+}
+
+.message {
+  font: var(--text-caption);
+  color: var(--color-text-muted);
+}
+
+.messageError {
+  color: var(--color-error-text);
+}
+
+.messageSuccess {
+  color: var(--color-success);
+}
