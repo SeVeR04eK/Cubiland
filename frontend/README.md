@@ -89,13 +89,56 @@ The proxy target uses `127.0.0.1` rather than `localhost` because Node may
 resolve `localhost` to `::1`, while Docker Compose publishes the API on IPv4
 only.
 
+## Authentication
+
+The identity feature (`src/features/identity`) and the API client
+(`src/services/api`) implement sign-in against the backend's `/auth`
+endpoints.
+
+**Tokens.** The access token is kept in memory only
+(`services/api/accessToken.ts`), never in `localStorage`, `sessionStorage`
+or a readable cookie. The refresh token is an HttpOnly cookie scoped to
+`/api/v1/auth`, so script never sees it. Next to it the backend sets the
+readable `cubiland_csrf` cookie, which the app echoes in the `X-CSRF-Token`
+header on `/auth/refresh` and `/auth/logout` (double-submit CSRF).
+
+**API calls.** Use `apiRequest` from `@/services/api`. It sends the bearer
+token, parses the backend's error envelope into `ApiError` (with
+`fieldError(field)` for validation details), and on a 401 refreshes the
+token and retries once. Concurrent 401s share one refresh, and refreshes
+are serialized across tabs with a Web Lock: the backend rotates the refresh
+token on every use and revokes the whole session if an old one is sent
+again.
+
+**Session.** `useAuthStore` holds the session status (`unknown`,
+`authenticated`, `anonymous` or `error`) and the current user from
+`GET /users/me`. On load, `SessionGate` restores the session from the
+refresh cookie before the router renders, so a reload keeps the user signed
+in without flashing the sign-in page. When a session cannot be refreshed,
+the tab is signed out and the sign-in page says why. Signing in or out in
+one tab is mirrored in the others through a `BroadcastChannel`, and the
+TanStack Query cache is cleared on every sign-out.
+
+**Routes.** Wrap signed-in pages in the `RequireAuth` layout route; it sends
+visitors to `/login` and back to the page afterwards. `RequireGuest` keeps
+signed-in users off `/login` and `/register`. Route guards only shape the
+UI; the API enforces authorization on every request.
+
+New accounts must verify their email before they can sign in. The emailed
+`/verify-email` and `/reset-password` links have no frontend screens yet;
+until they do, with the backend's `EMAIL_PROVIDER=console` the link is
+printed in the API logs and its token can be posted to
+`/api/v1/auth/verify-email`. See
+[Authentication and Security](../docs/04-architecture/AUTHENTICATION_AND_SECURITY.md)
+for the backend side.
+
 ## Project structure
 
 ```text
 src/
 ├── app/         # App root, providers, routes and app-level pages
-├── features/    # Feature modules (identity, learning, solving, admin)
-├── services/    # API client and other integrations
+├── features/    # Feature modules (identity: auth API, store, guards, screens)
+├── services/    # API client (tokens, refresh, CSRF) and other integrations
 ├── shared/
 │   ├── config/  # Environment configuration
 │   ├── lib/     # Small utilities
