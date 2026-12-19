@@ -192,8 +192,9 @@ npm run dev
 ```
 
 The app runs on http://localhost:3000 and proxies `/api` to the backend on
-port 8000. See the [frontend README](frontend/README.md) for scripts,
-configuration and the Docker image.
+port 8000. Docker Compose can run the same dev server instead: see
+[Infrastructure](#infrastructure) and the [frontend README](frontend/README.md)
+for scripts, configuration and the Docker image.
 
 ### Infrastructure
 

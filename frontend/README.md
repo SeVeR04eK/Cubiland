@@ -33,6 +33,26 @@ The dev server runs on <http://localhost:3000>. Port 3000 is fixed
 expect it. If you run the frontend on another port, update both backend
 variables.
 
+### With Docker Compose
+
+The root `docker-compose.yml` also runs the dev server, as the `frontend`
+service, so `docker compose up -d` starts the whole stack. From the
+repository root:
+
+```bash
+docker compose up -d frontend
+docker compose logs -f frontend
+```
+
+The service mounts this folder for hot reload and proxies `/api` to the `api`
+container. It runs `npm ci` on every start, so it picks up lockfile changes
+after a restart; its Linux `node_modules` stay in a named volume and never
+touch the host folder. File changes are detected by polling
+(`DEV_SERVER_POLLING=true`), because Docker Desktop does not forward file
+events from Windows or macOS, so hot reload is a little slower than running
+`npm run dev` directly. Stop the Compose service before running
+`npm run dev` on the host: both use port 3000.
+
 ## Scripts
 
 | Script                                    | Purpose                                                 |
@@ -58,10 +78,11 @@ cookie, exactly as in production.
 
 Copy `.env.example` to `.env.local` to override the defaults:
 
-| Variable            | Default                 | Purpose                                                                                               |
-| ------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------- |
-| `VITE_API_BASE_URL` | `/api/v1`               | API base URL used by browser code. Embedded in the bundle, so never put secrets in `VITE_` variables. |
-| `API_PROXY_TARGET`  | `http://127.0.0.1:8000` | Where the dev and preview servers send `/api` requests. Not exposed to the browser.                   |
+| Variable             | Default                 | Purpose                                                                                               |
+| -------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------- |
+| `VITE_API_BASE_URL`  | `/api/v1`               | API base URL used by browser code. Embedded in the bundle, so never put secrets in `VITE_` variables. |
+| `API_PROXY_TARGET`   | `http://127.0.0.1:8000` | Where the dev and preview servers send `/api` requests. Not exposed to the browser.                   |
+| `DEV_SERVER_POLLING` | unset                   | Set to `true` to detect file changes by polling, for bind mounts that do not forward file events.     |
 
 The proxy target uses `127.0.0.1` rather than `localhost` because Node may
 resolve `localhost` to `::1`, while Docker Compose publishes the API on IPv4

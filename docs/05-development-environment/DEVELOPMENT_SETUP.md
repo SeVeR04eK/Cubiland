@@ -277,8 +277,10 @@ npm run dev
 The Vite dev server runs on http://localhost:3000, the backend's default
 `FRONTEND_URL`, and proxies `/api` to the backend at
 `http://127.0.0.1:8000`. Set `API_PROXY_TARGET` in `frontend/.env.local`
-to use another backend address. Scripts, configuration and the Docker
-image are described in the [frontend README](../../frontend/README.md).
+to use another backend address. Alternatively, `docker compose up -d
+frontend` runs the same dev server in Docker. Scripts, configuration and
+the Docker image are described in the
+[frontend README](../../frontend/README.md).
 
 ### External Services
 
