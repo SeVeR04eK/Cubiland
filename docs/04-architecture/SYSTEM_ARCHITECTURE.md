@@ -15,8 +15,9 @@ The application is deployed on a single VPS using Docker Compose, with Nginx act
 
 This document describes the approved target architecture, not a claim that
 every listed product capability is implemented. Identity API/application
-flows are implemented; User Profiles currently provides domain and persistence
-types used during registration but no standalone profile routes. Learning,
+flows are implemented; User Profiles creates the profile during registration
+and exposes the authenticated user's own profile (`GET`/`PATCH /users/me`);
+profile settings routes remain planned. Learning,
 Content Management, Solving, Statistics, and object-storage integration remain
 planned. Email verification and its Outbox/Celery delivery pipeline are
 implemented.
@@ -78,7 +79,7 @@ The backend is organized into business-oriented modules.
 | Module | Responsibility / implementation status |
 |---|---|
 | Identity & Access | Implemented authentication, registration, sessions, and email verification |
-| User Profiles | Domain and persistence types used during registration; no standalone profile routes yet |
+| User Profiles | Implemented profile creation at registration and the current user's profile (`GET`/`PATCH /users/me`); settings planned |
 | Learning | Planned: courses, sections, lessons and learning progress |
 | Content Management | Planned: administrative course and lesson management |
 | Solving | Planned: timer-related solve records and solve history |

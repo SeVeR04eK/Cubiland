@@ -160,11 +160,15 @@ The profile is private by default. Public profile visibility and additional prof
 The User Profiles module owns `Username` and its domain validation. Usernames
 are trimmed, normalized to lowercase, and limited to 3–30 ASCII letters, digits,
 or underscores. Username comparisons are case-insensitive, and usernames must
-be unique after normalization. `UserProfile.user_id` identifies the owning
-UUID v4 `User`; a profile cannot be created without its owner. The database
-design permits at most one profile per user. Profile deletion and account
-deletion/cascade behavior are not defined by the current architecture and must
-be resolved before lifecycle behavior is introduced.
+be unique after normalization. Display names are at most 128 characters and
+bios at most 500 characters; neither may contain NUL characters, which
+PostgreSQL text columns cannot store. The owner can change their username,
+display name and bio. `avatar_media_id` is not client-editable until media
+assets exist to validate the reference against. `UserProfile.user_id`
+identifies the owning UUID v4 `User`; a profile cannot be created without its
+owner. The database design permits at most one profile per user. Profile
+deletion and account deletion/cascade behavior are not defined by the current
+architecture and must be resolved before lifecycle behavior is introduced.
 
 ### 4.4 UserSettings
 
