@@ -1,0 +1,2416 @@
+{
+  "svg": [
+    {
+      "path": "svg/connector--27-74.svg",
+      "nodeId": "27:74",
+      "name": "Connector",
+      "width": 180,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector--27-75.svg",
+      "nodeId": "27:75",
+      "name": "Connector",
+      "width": 180,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector-yes--27-76.svg",
+      "nodeId": "27:76",
+      "name": "Connector / Yes",
+      "width": 180,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector--27-78.svg",
+      "nodeId": "27:78",
+      "name": "Connector",
+      "width": 180,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector-no--27-82.svg",
+      "nodeId": "27:82",
+      "name": "Connector / No",
+      "width": 13.424,
+      "height": 60
+    },
+    {
+      "path": "svg/connector--27-103.svg",
+      "nodeId": "27:103",
+      "name": "Connector",
+      "width": 180,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector--27-104.svg",
+      "nodeId": "27:104",
+      "name": "Connector",
+      "width": 180,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector-yes--27-105.svg",
+      "nodeId": "27:105",
+      "name": "Connector / Yes",
+      "width": 180,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector--27-107.svg",
+      "nodeId": "27:107",
+      "name": "Connector",
+      "width": 180,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector-no--27-111.svg",
+      "nodeId": "27:111",
+      "name": "Connector / No",
+      "width": 13.424,
+      "height": 60
+    },
+    {
+      "path": "svg/connector--27-128.svg",
+      "nodeId": "27:128",
+      "name": "Connector",
+      "width": 180,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector-success--27-129.svg",
+      "nodeId": "27:129",
+      "name": "Connector / Success",
+      "width": 180,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector--27-158.svg",
+      "nodeId": "27:158",
+      "name": "Connector / ",
+      "width": 110,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector--27-159.svg",
+      "nodeId": "27:159",
+      "name": "Connector / ",
+      "width": 110,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector-yes--27-160.svg",
+      "nodeId": "27:160",
+      "name": "Connector / Yes",
+      "width": 110,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector--27-162.svg",
+      "nodeId": "27:162",
+      "name": "Connector / ",
+      "width": 110,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector-yes--27-163.svg",
+      "nodeId": "27:163",
+      "name": "Connector / Yes",
+      "width": 110,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector-no--27-168.svg",
+      "nodeId": "27:168",
+      "name": "Connector / No",
+      "width": 13.424,
+      "height": 70
+    },
+    {
+      "path": "svg/connector-not-yet--27-173.svg",
+      "nodeId": "27:173",
+      "name": "Connector / Not yet",
+      "width": 13.424,
+      "height": 70
+    },
+    {
+      "path": "svg/connector-failure--27-180.svg",
+      "nodeId": "27:180",
+      "name": "Connector / Failure",
+      "width": 13.424,
+      "height": 70
+    },
+    {
+      "path": "svg/connector--27-199.svg",
+      "nodeId": "27:199",
+      "name": "Connector / ",
+      "width": 180,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector--27-200.svg",
+      "nodeId": "27:200",
+      "name": "Connector / ",
+      "width": 180,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector--27-201.svg",
+      "nodeId": "27:201",
+      "name": "Connector / ",
+      "width": 180,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector--27-202.svg",
+      "nodeId": "27:202",
+      "name": "Connector / ",
+      "width": 180,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector--27-227.svg",
+      "nodeId": "27:227",
+      "name": "Connector / ",
+      "width": 110,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector--27-228.svg",
+      "nodeId": "27:228",
+      "name": "Connector / ",
+      "width": 110,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector--27-229.svg",
+      "nodeId": "27:229",
+      "name": "Connector / ",
+      "width": 110,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector--27-230.svg",
+      "nodeId": "27:230",
+      "name": "Connector / ",
+      "width": 110,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector-yes--27-231.svg",
+      "nodeId": "27:231",
+      "name": "Connector / Yes",
+      "width": 110,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector-no--27-236.svg",
+      "nodeId": "27:236",
+      "name": "Connector / No",
+      "width": 13.424,
+      "height": 70
+    },
+    {
+      "path": "svg/connector--27-270.svg",
+      "nodeId": "27:270",
+      "name": "Connector / ",
+      "width": 110,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector--27-271.svg",
+      "nodeId": "27:271",
+      "name": "Connector / ",
+      "width": 110,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector-yes--27-272.svg",
+      "nodeId": "27:272",
+      "name": "Connector / Yes",
+      "width": 110,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector--27-275.svg",
+      "nodeId": "27:275",
+      "name": "Connector / ",
+      "width": 110,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector-no--27-279.svg",
+      "nodeId": "27:279",
+      "name": "Connector / No",
+      "width": 13.424,
+      "height": 70
+    },
+    {
+      "path": "svg/connector--27-300.svg",
+      "nodeId": "27:300",
+      "name": "Connector / ",
+      "width": 180,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector-yes--27-301.svg",
+      "nodeId": "27:301",
+      "name": "Connector / Yes",
+      "width": 180,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector--27-303.svg",
+      "nodeId": "27:303",
+      "name": "Connector / ",
+      "width": 180,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector--27-325.svg",
+      "nodeId": "27:325",
+      "name": "Connector / ",
+      "width": 180,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector--27-326.svg",
+      "nodeId": "27:326",
+      "name": "Connector / ",
+      "width": 180,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector-yes--27-327.svg",
+      "nodeId": "27:327",
+      "name": "Connector / Yes",
+      "width": 180,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector--27-329.svg",
+      "nodeId": "27:329",
+      "name": "Connector / ",
+      "width": 180,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector-no--27-333.svg",
+      "nodeId": "27:333",
+      "name": "Connector / No",
+      "width": 13.424,
+      "height": 70
+    },
+    {
+      "path": "svg/connector-failure--27-340.svg",
+      "nodeId": "27:340",
+      "name": "Connector / Failure",
+      "width": 13.424,
+      "height": 70
+    },
+    {
+      "path": "svg/connector--27-353.svg",
+      "nodeId": "27:353",
+      "name": "Connector / ",
+      "width": 180,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector--27-354.svg",
+      "nodeId": "27:354",
+      "name": "Connector / ",
+      "width": 180,
+      "height": 13.424
+    },
+    {
+      "path": "svg/connector--27-376.svg",
+      "nodeId": "27:376",
+      "name": "Connector / ",
+      "width": 110,
+      "height": 11.506
+    },
+    {
+      "path": "svg/connector-yes--27-377.svg",
+      "nodeId": "27:377",
+      "name": "Connector / Yes",
+      "width": 110,
+      "height": 11.506
+    },
+    {
+      "path": "svg/connector--27-395.svg",
+      "nodeId": "27:395",
+      "name": "Connector / ",
+      "width": 110,
+      "height": 11.506
+    },
+    {
+      "path": "svg/connector-yes--27-396.svg",
+      "nodeId": "27:396",
+      "name": "Connector / Yes",
+      "width": 110,
+      "height": 11.506
+    },
+    {
+      "path": "svg/connector--27-414.svg",
+      "nodeId": "27:414",
+      "name": "Connector / ",
+      "width": 110,
+      "height": 11.506
+    },
+    {
+      "path": "svg/connector-yes--27-415.svg",
+      "nodeId": "27:415",
+      "name": "Connector / Yes",
+      "width": 110,
+      "height": 11.506
+    },
+    {
+      "path": "svg/connector--27-433.svg",
+      "nodeId": "27:433",
+      "name": "Connector / ",
+      "width": 110,
+      "height": 11.506
+    },
+    {
+      "path": "svg/connector-yes--27-434.svg",
+      "nodeId": "27:434",
+      "name": "Connector / Yes",
+      "width": 110,
+      "height": 11.506
+    },
+    {
+      "path": "svg/connector--27-451.svg",
+      "nodeId": "27:451",
+      "name": "Connector / ",
+      "width": 110,
+      "height": 11.506
+    },
+    {
+      "path": "svg/connector--27-452.svg",
+      "nodeId": "27:452",
+      "name": "Connector / ",
+      "width": 110,
+      "height": 11.506
+    },
+    {
+      "path": "svg/connector--27-468.svg",
+      "nodeId": "27:468",
+      "name": "Connector / ",
+      "width": 110,
+      "height": 11.506
+    },
+    {
+      "path": "svg/connector--27-469.svg",
+      "nodeId": "27:469",
+      "name": "Connector / ",
+      "width": 110,
+      "height": 11.506
+    },
+    {
+      "path": "svg/connector--27-485.svg",
+      "nodeId": "27:485",
+      "name": "Connector / ",
+      "width": 110,
+      "height": 11.506
+    },
+    {
+      "path": "svg/connector--27-486.svg",
+      "nodeId": "27:486",
+      "name": "Connector / ",
+      "width": 110,
+      "height": 11.506
+    },
+    {
+      "path": "svg/connector--27-502.svg",
+      "nodeId": "27:502",
+      "name": "Connector / ",
+      "width": 110,
+      "height": 11.506
+    },
+    {
+      "path": "svg/connector--27-503.svg",
+      "nodeId": "27:503",
+      "name": "Connector / ",
+      "width": 110,
+      "height": 11.506
+    },
+    {
+      "path": "svg/connector--27-520.svg",
+      "nodeId": "27:520",
+      "name": "Connector / ",
+      "width": 110,
+      "height": 11.506
+    },
+    {
+      "path": "svg/connector-yes--27-521.svg",
+      "nodeId": "27:521",
+      "name": "Connector / Yes",
+      "width": 110,
+      "height": 11.506
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-2441.svg",
+      "nodeId": "39:2441",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-2478.svg",
+      "nodeId": "39:2478",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-2511.svg",
+      "nodeId": "39:2511",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-2565.svg",
+      "nodeId": "39:2565",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-2609.svg",
+      "nodeId": "39:2609",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-2645.svg",
+      "nodeId": "39:2645",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-2680.svg",
+      "nodeId": "39:2680",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-2723.svg",
+      "nodeId": "39:2723",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-2767.svg",
+      "nodeId": "39:2767",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-2797.svg",
+      "nodeId": "39:2797",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-2823.svg",
+      "nodeId": "39:2823",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-2854.svg",
+      "nodeId": "39:2854",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-2909.svg",
+      "nodeId": "39:2909",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-2945.svg",
+      "nodeId": "39:2945",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-2996.svg",
+      "nodeId": "39:2996",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-3030.svg",
+      "nodeId": "39:3030",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-3072.svg",
+      "nodeId": "39:3072",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-3097.svg",
+      "nodeId": "39:3097",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-3118.svg",
+      "nodeId": "39:3118",
+      "name": "User avatar placeholder",
+      "width": 72,
+      "height": 72
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-3141.svg",
+      "nodeId": "39:3141",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-3165.svg",
+      "nodeId": "39:3165",
+      "name": "User avatar placeholder",
+      "width": 72,
+      "height": 72
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-3188.svg",
+      "nodeId": "39:3188",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-3204.svg",
+      "nodeId": "39:3204",
+      "name": "User avatar placeholder",
+      "width": 72,
+      "height": 72
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-3227.svg",
+      "nodeId": "39:3227",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-3243.svg",
+      "nodeId": "39:3243",
+      "name": "User avatar placeholder",
+      "width": 72,
+      "height": 72
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-3270.svg",
+      "nodeId": "39:3270",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-3306.svg",
+      "nodeId": "39:3306",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-3336.svg",
+      "nodeId": "39:3336",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-3371.svg",
+      "nodeId": "39:3371",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-3420.svg",
+      "nodeId": "39:3420",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-3460.svg",
+      "nodeId": "39:3460",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-3498.svg",
+      "nodeId": "39:3498",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-3530.svg",
+      "nodeId": "39:3530",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-3572.svg",
+      "nodeId": "39:3572",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-4523.svg",
+      "nodeId": "39:4523",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--39-4581.svg",
+      "nodeId": "39:4581",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/cubiland-icon-home--65-12626.svg",
+      "nodeId": "65:12626",
+      "name": "Cubiland/Icon/Home",
+      "componentId": "65:12626",
+      "width": 24,
+      "height": 24
+    },
+    {
+      "path": "svg/cubiland-icon-timer--65-12632.svg",
+      "nodeId": "65:12632",
+      "name": "Cubiland/Icon/Timer",
+      "componentId": "65:12632",
+      "width": 24,
+      "height": 24
+    },
+    {
+      "path": "svg/cubiland-icon-graduation-cap--65-12639.svg",
+      "nodeId": "65:12639",
+      "name": "Cubiland/Icon/Graduation Cap",
+      "componentId": "65:12639",
+      "width": 24,
+      "height": 24
+    },
+    {
+      "path": "svg/cubiland-icon-trophy--65-12646.svg",
+      "nodeId": "65:12646",
+      "name": "Cubiland/Icon/Trophy",
+      "componentId": "65:12646",
+      "width": 24,
+      "height": 24
+    },
+    {
+      "path": "svg/cubiland-icon-settings--65-12656.svg",
+      "nodeId": "65:12656",
+      "name": "Cubiland/Icon/Settings",
+      "componentId": "65:12656",
+      "width": 24,
+      "height": 24
+    },
+    {
+      "path": "svg/cubiland-icon-check--65-12663.svg",
+      "nodeId": "65:12663",
+      "name": "Cubiland/Icon/Check",
+      "componentId": "65:12663",
+      "width": 24,
+      "height": 24
+    },
+    {
+      "path": "svg/cubiland-icon-close--65-12668.svg",
+      "nodeId": "65:12668",
+      "name": "Cubiland/Icon/Close",
+      "componentId": "65:12668",
+      "width": 24,
+      "height": 24
+    },
+    {
+      "path": "svg/cubiland-icon-chevron-down--65-12673.svg",
+      "nodeId": "65:12673",
+      "name": "Cubiland/Icon/Chevron down",
+      "componentId": "65:12673",
+      "width": 24,
+      "height": 24
+    },
+    {
+      "path": "svg/cubiland-icon-loading--65-12678.svg",
+      "nodeId": "65:12678",
+      "name": "Cubiland/Icon/Loading",
+      "componentId": "65:12678",
+      "width": 24,
+      "height": 24
+    },
+    {
+      "path": "svg/cubiland-icon-alert--65-12683.svg",
+      "nodeId": "65:12683",
+      "name": "Cubiland/Icon/Alert",
+      "componentId": "65:12683",
+      "width": 24,
+      "height": 24
+    },
+    {
+      "path": "svg/cubiland-icon-algorithms--65-12690.svg",
+      "nodeId": "65:12690",
+      "name": "Cubiland/Icon/Algorithms",
+      "componentId": "65:12690",
+      "width": 24,
+      "height": 24
+    },
+    {
+      "path": "svg/cubiland-icon-practice--65-12695.svg",
+      "nodeId": "65:12695",
+      "name": "Cubiland/Icon/Practice",
+      "componentId": "65:12695",
+      "width": 24,
+      "height": 24
+    },
+    {
+      "path": "svg/cubiland-icon-statistics--65-12700.svg",
+      "nodeId": "65:12700",
+      "name": "Cubiland/Icon/Statistics",
+      "componentId": "65:12700",
+      "width": 24,
+      "height": 24
+    },
+    {
+      "path": "svg/cubiland-icon-shop--65-12707.svg",
+      "nodeId": "65:12707",
+      "name": "Cubiland/Icon/Shop",
+      "componentId": "65:12707",
+      "width": 24,
+      "height": 24
+    },
+    {
+      "path": "svg/cubiland-icon-premium--65-12714.svg",
+      "nodeId": "65:12714",
+      "name": "Cubiland/Icon/Premium",
+      "componentId": "65:12714",
+      "width": 24,
+      "height": 24
+    },
+    {
+      "path": "svg/cubiland-icon-button-state-default--65-12792.svg",
+      "nodeId": "65:12792",
+      "name": "Cubiland/Icon button State=Default",
+      "componentId": "65:12792",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/cubiland-icon-button-state-hover--65-12794.svg",
+      "nodeId": "65:12794",
+      "name": "Cubiland/Icon button State=Hover",
+      "componentId": "65:12794",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/cubiland-icon-button-state-active--65-12796.svg",
+      "nodeId": "65:12796",
+      "name": "Cubiland/Icon button State=Active",
+      "componentId": "65:12796",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/cubiland-icon-button-state-focus--65-12798.svg",
+      "nodeId": "65:12798",
+      "name": "Cubiland/Icon button State=Focus",
+      "componentId": "65:12798",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/cubiland-icon-button-state-disabled--65-12800.svg",
+      "nodeId": "65:12800",
+      "name": "Cubiland/Icon button State=Disabled",
+      "componentId": "65:12800",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/checkbox-indicator--65-12857.svg",
+      "nodeId": "65:12857",
+      "name": "Checkbox indicator",
+      "width": 20,
+      "height": 20
+    },
+    {
+      "path": "svg/checkbox-indicator--65-12861.svg",
+      "nodeId": "65:12861",
+      "name": "Checkbox indicator",
+      "width": 20,
+      "height": 20
+    },
+    {
+      "path": "svg/radio-indicator--65-12871.svg",
+      "nodeId": "65:12871",
+      "name": "Radio indicator",
+      "width": 20,
+      "height": 20
+    },
+    {
+      "path": "svg/radio-indicator--65-12874.svg",
+      "nodeId": "65:12874",
+      "name": "Radio indicator",
+      "width": 20,
+      "height": 20
+    },
+    {
+      "path": "svg/selected--65-12875.svg",
+      "nodeId": "65:12875",
+      "name": "Selected",
+      "width": 8,
+      "height": 8
+    },
+    {
+      "path": "svg/radio-indicator--65-12878.svg",
+      "nodeId": "65:12878",
+      "name": "Radio indicator",
+      "width": 20,
+      "height": 20
+    },
+    {
+      "path": "svg/selected--65-12879.svg",
+      "nodeId": "65:12879",
+      "name": "Selected",
+      "width": 8,
+      "height": 8
+    },
+    {
+      "path": "svg/radio-indicator--65-12882.svg",
+      "nodeId": "65:12882",
+      "name": "Radio indicator",
+      "width": 20,
+      "height": 20
+    },
+    {
+      "path": "svg/switch-track--65-12888.svg",
+      "nodeId": "65:12888",
+      "name": "Switch track",
+      "width": 40,
+      "height": 24
+    },
+    {
+      "path": "svg/switch-track--65-12892.svg",
+      "nodeId": "65:12892",
+      "name": "Switch track",
+      "width": 40,
+      "height": 24
+    },
+    {
+      "path": "svg/switch-track--65-12896.svg",
+      "nodeId": "65:12896",
+      "name": "Switch track",
+      "width": 40,
+      "height": 24
+    },
+    {
+      "path": "svg/switch-track--65-12900.svg",
+      "nodeId": "65:12900",
+      "name": "Switch track",
+      "width": 40,
+      "height": 24
+    },
+    {
+      "path": "svg/close-button--65-13020.svg",
+      "nodeId": "65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--65-13029.svg",
+      "nodeId": "65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--65-13038.svg",
+      "nodeId": "65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--65-13050.svg",
+      "nodeId": "65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/navigation-destinations--65-13149.svg",
+      "nodeId": "65:13149",
+      "name": "Navigation destinations",
+      "width": 46,
+      "height": 252
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-13423.svg",
+      "nodeId": "65:13423",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-13462.svg",
+      "nodeId": "65:13462",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-13496.svg",
+      "nodeId": "65:13496",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-13547.svg",
+      "nodeId": "65:13547",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-13592.svg",
+      "nodeId": "65:13592",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-13629.svg",
+      "nodeId": "65:13629",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-13666.svg",
+      "nodeId": "65:13666",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-13710.svg",
+      "nodeId": "65:13710",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-13755.svg",
+      "nodeId": "65:13755",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-13786.svg",
+      "nodeId": "65:13786",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-13808.svg",
+      "nodeId": "65:13808",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-13834.svg",
+      "nodeId": "65:13834",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-13891.svg",
+      "nodeId": "65:13891",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-13928.svg",
+      "nodeId": "65:13928",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-13981.svg",
+      "nodeId": "65:13981",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-14039.svg",
+      "nodeId": "65:14039",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-14088.svg",
+      "nodeId": "65:14088",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-14136.svg",
+      "nodeId": "65:14136",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-14189.svg",
+      "nodeId": "65:14189",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--81-5696.svg",
+      "nodeId": "81:5696",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-14234.svg",
+      "nodeId": "65:14234",
+      "name": "User avatar placeholder",
+      "width": 72,
+      "height": 72
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-14265.svg",
+      "nodeId": "65:14265",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-14290.svg",
+      "nodeId": "65:14290",
+      "name": "User avatar placeholder",
+      "width": 72,
+      "height": 72
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-14321.svg",
+      "nodeId": "65:14321",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-14338.svg",
+      "nodeId": "65:14338",
+      "name": "User avatar placeholder",
+      "width": 72,
+      "height": 72
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-14369.svg",
+      "nodeId": "65:14369",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-14386.svg",
+      "nodeId": "65:14386",
+      "name": "User avatar placeholder",
+      "width": 72,
+      "height": 72
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-14417.svg",
+      "nodeId": "65:14417",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--67-21344.svg",
+      "nodeId": "67:21344",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-14480.svg",
+      "nodeId": "65:14480",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/switch-track--I65-14491-65-15092-65-12892.svg",
+      "nodeId": "I65:14491;65:15092;65:12892",
+      "name": "Switch track",
+      "width": 40,
+      "height": 24
+    },
+    {
+      "path": "svg/switch-track--I65-14492-65-15097-65-12892.svg",
+      "nodeId": "I65:14492;65:15097;65:12892",
+      "name": "Switch track",
+      "width": 40,
+      "height": 24
+    },
+    {
+      "path": "svg/switch-track--I65-14493-65-15102-65-12892.svg",
+      "nodeId": "I65:14493;65:15102;65:12892",
+      "name": "Switch track",
+      "width": 40,
+      "height": 24
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-14524.svg",
+      "nodeId": "65:14524",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-14574.svg",
+      "nodeId": "65:14574",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-14615.svg",
+      "nodeId": "65:14615",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-14650.svg",
+      "nodeId": "65:14650",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-14678.svg",
+      "nodeId": "65:14678",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-14704.svg",
+      "nodeId": "65:14704",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/close-button--I65-14715-65-13020.svg",
+      "nodeId": "I65:14715;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14717-65-13029.svg",
+      "nodeId": "I65:14717;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14719-65-13038.svg",
+      "nodeId": "I65:14719;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14721-65-13050.svg",
+      "nodeId": "I65:14721;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14723-65-13020.svg",
+      "nodeId": "I65:14723;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14725-65-13029.svg",
+      "nodeId": "I65:14725;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14727-65-13038.svg",
+      "nodeId": "I65:14727;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14729-65-13050.svg",
+      "nodeId": "I65:14729;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14731-65-13020.svg",
+      "nodeId": "I65:14731;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14733-65-13029.svg",
+      "nodeId": "I65:14733;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14735-65-13038.svg",
+      "nodeId": "I65:14735;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14737-65-13050.svg",
+      "nodeId": "I65:14737;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14739-65-13020.svg",
+      "nodeId": "I65:14739;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14741-65-13029.svg",
+      "nodeId": "I65:14741;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14743-65-13038.svg",
+      "nodeId": "I65:14743;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14745-65-13050.svg",
+      "nodeId": "I65:14745;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14747-65-13020.svg",
+      "nodeId": "I65:14747;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14749-65-13029.svg",
+      "nodeId": "I65:14749;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14751-65-13038.svg",
+      "nodeId": "I65:14751;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14753-65-13050.svg",
+      "nodeId": "I65:14753;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14755-65-13020.svg",
+      "nodeId": "I65:14755;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14757-65-13029.svg",
+      "nodeId": "I65:14757;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14759-65-13038.svg",
+      "nodeId": "I65:14759;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14761-65-13050.svg",
+      "nodeId": "I65:14761;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14763-65-13020.svg",
+      "nodeId": "I65:14763;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14765-65-13029.svg",
+      "nodeId": "I65:14765;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14767-65-13038.svg",
+      "nodeId": "I65:14767;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14769-65-13050.svg",
+      "nodeId": "I65:14769;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14771-65-13020.svg",
+      "nodeId": "I65:14771;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14773-65-13029.svg",
+      "nodeId": "I65:14773;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14775-65-13038.svg",
+      "nodeId": "I65:14775;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14777-65-13050.svg",
+      "nodeId": "I65:14777;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14779-65-13020.svg",
+      "nodeId": "I65:14779;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14781-65-13029.svg",
+      "nodeId": "I65:14781;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14783-65-13038.svg",
+      "nodeId": "I65:14783;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14785-65-13050.svg",
+      "nodeId": "I65:14785;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14787-65-13020.svg",
+      "nodeId": "I65:14787;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14789-65-13029.svg",
+      "nodeId": "I65:14789;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14791-65-13038.svg",
+      "nodeId": "I65:14791;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14793-65-13050.svg",
+      "nodeId": "I65:14793;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14795-65-13020.svg",
+      "nodeId": "I65:14795;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14797-65-13029.svg",
+      "nodeId": "I65:14797;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14799-65-13038.svg",
+      "nodeId": "I65:14799;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14801-65-13050.svg",
+      "nodeId": "I65:14801;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14803-65-13020.svg",
+      "nodeId": "I65:14803;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14805-65-13029.svg",
+      "nodeId": "I65:14805;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14807-65-13038.svg",
+      "nodeId": "I65:14807;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14809-65-13050.svg",
+      "nodeId": "I65:14809;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14811-65-13020.svg",
+      "nodeId": "I65:14811;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14813-65-13029.svg",
+      "nodeId": "I65:14813;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14815-65-13038.svg",
+      "nodeId": "I65:14815;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14817-65-13050.svg",
+      "nodeId": "I65:14817;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14819-65-13020.svg",
+      "nodeId": "I65:14819;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14821-65-13029.svg",
+      "nodeId": "I65:14821;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14823-65-13038.svg",
+      "nodeId": "I65:14823;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14825-65-13050.svg",
+      "nodeId": "I65:14825;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14827-65-13020.svg",
+      "nodeId": "I65:14827;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14829-65-13029.svg",
+      "nodeId": "I65:14829;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14831-65-13038.svg",
+      "nodeId": "I65:14831;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14833-65-13050.svg",
+      "nodeId": "I65:14833;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14835-65-13020.svg",
+      "nodeId": "I65:14835;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14837-65-13029.svg",
+      "nodeId": "I65:14837;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14839-65-13038.svg",
+      "nodeId": "I65:14839;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14841-65-13050.svg",
+      "nodeId": "I65:14841;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14843-65-13020.svg",
+      "nodeId": "I65:14843;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14845-65-13029.svg",
+      "nodeId": "I65:14845;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14847-65-13038.svg",
+      "nodeId": "I65:14847;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14849-65-13050.svg",
+      "nodeId": "I65:14849;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14851-65-13020.svg",
+      "nodeId": "I65:14851;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14853-65-13029.svg",
+      "nodeId": "I65:14853;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14855-65-13038.svg",
+      "nodeId": "I65:14855;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14857-65-13050.svg",
+      "nodeId": "I65:14857;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14859-65-13020.svg",
+      "nodeId": "I65:14859;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14861-65-13029.svg",
+      "nodeId": "I65:14861;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14863-65-13038.svg",
+      "nodeId": "I65:14863;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14865-65-13050.svg",
+      "nodeId": "I65:14865;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14867-65-13020.svg",
+      "nodeId": "I65:14867;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14869-65-13029.svg",
+      "nodeId": "I65:14869;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14871-65-13038.svg",
+      "nodeId": "I65:14871;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14873-65-13050.svg",
+      "nodeId": "I65:14873;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14875-65-13020.svg",
+      "nodeId": "I65:14875;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14877-65-13029.svg",
+      "nodeId": "I65:14877;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14879-65-13038.svg",
+      "nodeId": "I65:14879;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14881-65-13050.svg",
+      "nodeId": "I65:14881;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14883-65-13020.svg",
+      "nodeId": "I65:14883;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14885-65-13029.svg",
+      "nodeId": "I65:14885;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14887-65-13038.svg",
+      "nodeId": "I65:14887;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14889-65-13050.svg",
+      "nodeId": "I65:14889;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14891-65-13020.svg",
+      "nodeId": "I65:14891;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14893-65-13029.svg",
+      "nodeId": "I65:14893;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14895-65-13038.svg",
+      "nodeId": "I65:14895;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14897-65-13050.svg",
+      "nodeId": "I65:14897;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14899-65-13020.svg",
+      "nodeId": "I65:14899;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14901-65-13029.svg",
+      "nodeId": "I65:14901;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14903-65-13038.svg",
+      "nodeId": "I65:14903;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14905-65-13050.svg",
+      "nodeId": "I65:14905;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14907-65-13020.svg",
+      "nodeId": "I65:14907;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14909-65-13029.svg",
+      "nodeId": "I65:14909;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14911-65-13038.svg",
+      "nodeId": "I65:14911;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14913-65-13050.svg",
+      "nodeId": "I65:14913;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14915-65-13020.svg",
+      "nodeId": "I65:14915;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14917-65-13029.svg",
+      "nodeId": "I65:14917;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14919-65-13038.svg",
+      "nodeId": "I65:14919;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14921-65-13050.svg",
+      "nodeId": "I65:14921;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14923-65-13020.svg",
+      "nodeId": "I65:14923;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14925-65-13029.svg",
+      "nodeId": "I65:14925;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14927-65-13038.svg",
+      "nodeId": "I65:14927;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14929-65-13050.svg",
+      "nodeId": "I65:14929;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14931-65-13020.svg",
+      "nodeId": "I65:14931;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14933-65-13029.svg",
+      "nodeId": "I65:14933;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14935-65-13038.svg",
+      "nodeId": "I65:14935;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14937-65-13050.svg",
+      "nodeId": "I65:14937;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14939-65-13020.svg",
+      "nodeId": "I65:14939;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14941-65-13029.svg",
+      "nodeId": "I65:14941;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14943-65-13038.svg",
+      "nodeId": "I65:14943;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14945-65-13050.svg",
+      "nodeId": "I65:14945;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14947-65-13020.svg",
+      "nodeId": "I65:14947;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14949-65-13029.svg",
+      "nodeId": "I65:14949;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14951-65-13038.svg",
+      "nodeId": "I65:14951;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14953-65-13050.svg",
+      "nodeId": "I65:14953;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14955-65-13020.svg",
+      "nodeId": "I65:14955;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14957-65-13029.svg",
+      "nodeId": "I65:14957;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14959-65-13038.svg",
+      "nodeId": "I65:14959;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14961-65-13050.svg",
+      "nodeId": "I65:14961;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14963-65-13020.svg",
+      "nodeId": "I65:14963;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14965-65-13029.svg",
+      "nodeId": "I65:14965;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14967-65-13038.svg",
+      "nodeId": "I65:14967;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14969-65-13050.svg",
+      "nodeId": "I65:14969;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14971-65-13020.svg",
+      "nodeId": "I65:14971;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14973-65-13029.svg",
+      "nodeId": "I65:14973;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14975-65-13038.svg",
+      "nodeId": "I65:14975;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14977-65-13050.svg",
+      "nodeId": "I65:14977;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14979-65-13020.svg",
+      "nodeId": "I65:14979;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14981-65-13029.svg",
+      "nodeId": "I65:14981;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14983-65-13038.svg",
+      "nodeId": "I65:14983;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14985-65-13050.svg",
+      "nodeId": "I65:14985;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14987-65-13020.svg",
+      "nodeId": "I65:14987;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14989-65-13029.svg",
+      "nodeId": "I65:14989;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14991-65-13038.svg",
+      "nodeId": "I65:14991;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14993-65-13050.svg",
+      "nodeId": "I65:14993;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14995-65-13020.svg",
+      "nodeId": "I65:14995;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14997-65-13029.svg",
+      "nodeId": "I65:14997;65:13029",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-14999-65-13038.svg",
+      "nodeId": "I65:14999;65:13038",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-15001-65-13050.svg",
+      "nodeId": "I65:15001;65:13050",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-15004-65-13020.svg",
+      "nodeId": "I65:15004;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-15006-65-13020.svg",
+      "nodeId": "I65:15006;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-15008-65-13020.svg",
+      "nodeId": "I65:15008;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-15010-65-13020.svg",
+      "nodeId": "I65:15010;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-15012-65-13020.svg",
+      "nodeId": "I65:15012;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-15014-65-13020.svg",
+      "nodeId": "I65:15014;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/close-button--I65-15016-65-13020.svg",
+      "nodeId": "I65:15016;65:13020",
+      "name": "Close button",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-15084.svg",
+      "nodeId": "65:15084",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/switch-track--I65-15092-65-12892.svg",
+      "nodeId": "I65:15092;65:12892",
+      "name": "Switch track",
+      "width": 40,
+      "height": 24
+    },
+    {
+      "path": "svg/switch-track--I65-15094-65-12888.svg",
+      "nodeId": "I65:15094;65:12888",
+      "name": "Switch track",
+      "width": 40,
+      "height": 24
+    },
+    {
+      "path": "svg/switch-track--I65-15097-65-12892.svg",
+      "nodeId": "I65:15097;65:12892",
+      "name": "Switch track",
+      "width": 40,
+      "height": 24
+    },
+    {
+      "path": "svg/switch-track--I65-15099-65-12888.svg",
+      "nodeId": "I65:15099;65:12888",
+      "name": "Switch track",
+      "width": 40,
+      "height": 24
+    },
+    {
+      "path": "svg/switch-track--I65-15102-65-12892.svg",
+      "nodeId": "I65:15102;65:12892",
+      "name": "Switch track",
+      "width": 40,
+      "height": 24
+    },
+    {
+      "path": "svg/switch-track--I65-15104-65-12888.svg",
+      "nodeId": "I65:15104;65:12888",
+      "name": "Switch track",
+      "width": 40,
+      "height": 24
+    },
+    {
+      "path": "svg/user-avatar-placeholder--65-15467.svg",
+      "nodeId": "65:15467",
+      "name": "User avatar placeholder",
+      "width": 36,
+      "height": 36
+    },
+    {
+      "path": "svg/verification-icon--117-4713.svg",
+      "nodeId": "117:4713",
+      "name": "Verification icon",
+      "width": 48,
+      "height": 48
+    },
+    {
+      "path": "svg/verification-icon--117-4727.svg",
+      "nodeId": "117:4727",
+      "name": "Verification icon",
+      "width": 48,
+      "height": 48
+    },
+    {
+      "path": "svg/verification-icon--117-4741.svg",
+      "nodeId": "117:4741",
+      "name": "Verification icon",
+      "width": 48,
+      "height": 48
+    },
+    {
+      "path": "svg/verification-icon--117-4755.svg",
+      "nodeId": "117:4755",
+      "name": "Verification icon",
+      "width": 48,
+      "height": 48
+    },
+    {
+      "path": "svg/verification-icon--117-4769.svg",
+      "nodeId": "117:4769",
+      "name": "Verification icon",
+      "width": 48,
+      "height": 48
+    }
+  ],
+  "images": [
+    {
+      "hash": "be6a6d025eb8a506b649d767ccca2cb538b183f7",
+      "path": "images/be6a6d025eb8a506b649d767ccca2cb538b183f7.png",
+      "format": "png"
+    },
+    {
+      "hash": "72f9ac5f3a68ff94d8eeb0b2cc179e570e57abfb",
+      "path": "images/72f9ac5f3a68ff94d8eeb0b2cc179e570e57abfb.jpg",
+      "format": "jpg"
+    }
+  ]
+}

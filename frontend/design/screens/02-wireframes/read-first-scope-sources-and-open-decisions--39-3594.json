@@ -1,0 +1,605 @@
+{
+  "id": "39:3594",
+  "name": "Read first — scope, sources and open decisions",
+  "type": "FRAME",
+  "x": 40,
+  "y": 80,
+  "width": 1440,
+  "height": 1100,
+  "absoluteBoundingBox": {
+    "x": -5184,
+    "y": -11505,
+    "width": 1440,
+    "height": 1100
+  },
+  "clipsContent": false,
+  "fills": [
+    {
+      "type": "SOLID",
+      "visible": true,
+      "opacity": 1,
+      "blendMode": "NORMAL",
+      "color": {
+        "r": 1,
+        "g": 1,
+        "b": 1,
+        "hex": "#FFFFFF"
+      },
+      "boundVariables": {}
+    }
+  ],
+  "children": [
+    {
+      "id": "39:3595",
+      "name": "CUBILAND / UX REVIEW",
+      "type": "TEXT",
+      "x": 48,
+      "y": 40,
+      "width": 1300,
+      "height": 24,
+      "absoluteBoundingBox": {
+        "x": -5136,
+        "y": -11465,
+        "width": 1300,
+        "height": 24
+      },
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.16,
+            "g": 0.16,
+            "b": 0.16,
+            "hex": "#292929"
+          },
+          "boundVariables": {}
+        }
+      ],
+      "characters": "CUBILAND / UX REVIEW",
+      "fontName": {
+        "family": "Inter",
+        "style": "Semi Bold",
+        "variationSettings": {
+          "slnt": 0,
+          "wght": 600
+        }
+      },
+      "fontSize": 16,
+      "fontWeight": 600,
+      "textAlignHorizontal": "LEFT",
+      "textAlignVertical": "TOP",
+      "textAutoResize": "HEIGHT",
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 24
+      }
+    },
+    {
+      "id": "39:3596",
+      "name": "Desktop wireframes · review register",
+      "type": "TEXT",
+      "x": 48,
+      "y": 84,
+      "width": 1300,
+      "height": 54,
+      "absoluteBoundingBox": {
+        "x": -5136,
+        "y": -11421,
+        "width": 1300,
+        "height": 54
+      },
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.16,
+            "g": 0.16,
+            "b": 0.16,
+            "hex": "#292929"
+          },
+          "boundVariables": {}
+        }
+      ],
+      "characters": "Desktop wireframes · review register",
+      "fontName": {
+        "family": "Inter",
+        "style": "Semi Bold",
+        "variationSettings": {
+          "slnt": 0,
+          "wght": 600
+        }
+      },
+      "fontSize": 36,
+      "fontWeight": 600,
+      "textAlignHorizontal": "LEFT",
+      "textAlignVertical": "TOP",
+      "textAutoResize": "HEIGHT",
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 54
+      }
+    },
+    {
+      "id": "39:3597",
+      "name": "36 existing desktop screens retained and revised in place. Grayscale low-fidelity only. Sitemap and User Flows on 01 - Architecture are protected and unchanged.",
+      "type": "TEXT",
+      "x": 48,
+      "y": 160,
+      "width": 1300,
+      "height": 60,
+      "absoluteBoundingBox": {
+        "x": -5136,
+        "y": -11345,
+        "width": 1300,
+        "height": 60
+      },
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.16,
+            "g": 0.16,
+            "b": 0.16,
+            "hex": "#292929"
+          },
+          "boundVariables": {}
+        }
+      ],
+      "characters": "36 existing desktop screens retained and revised in place. Grayscale low-fidelity only. Sitemap and User Flows on 01 - Architecture are protected and unchanged.",
+      "fontName": {
+        "family": "Inter",
+        "style": "Regular",
+        "variationSettings": {
+          "slnt": 0,
+          "wght": 400
+        }
+      },
+      "fontSize": 20,
+      "fontWeight": 400,
+      "textAlignHorizontal": "LEFT",
+      "textAlignVertical": "TOP",
+      "textAutoResize": "HEIGHT",
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 30
+      }
+    },
+    {
+      "id": "39:3598",
+      "name": "Reference hierarchy",
+      "type": "TEXT",
+      "x": 48,
+      "y": 268,
+      "width": 620,
+      "height": 33,
+      "absoluteBoundingBox": {
+        "x": -5136,
+        "y": -11237,
+        "width": 620,
+        "height": 33
+      },
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.16,
+            "g": 0.16,
+            "b": 0.16,
+            "hex": "#292929"
+          },
+          "boundVariables": {}
+        }
+      ],
+      "characters": "Reference hierarchy",
+      "fontName": {
+        "family": "Inter",
+        "style": "Semi Bold",
+        "variationSettings": {
+          "slnt": 0,
+          "wght": 600
+        }
+      },
+      "fontSize": 22,
+      "fontWeight": 600,
+      "textAlignHorizontal": "LEFT",
+      "textAlignVertical": "TOP",
+      "textAutoResize": "HEIGHT",
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 33
+      }
+    },
+    {
+      "id": "39:3599",
+      "name": "Primary: current Cubiland — Sitemap (14:1288) and Cubiland — User Flows (14:1678). Supporting: PRD, FUNCTIONAL_REQUIREMENTS, NON_FUNCTIONAL_REQUIREMENTS, USER_STORIES, ACCEPTANCE_CRITERIA, BUSINESS_RULES, PRODUCT_ROADMAP and attached USER_FLOWS. Supplied documents are v0.1 Initial Draft; dated 11 Nov 2026 where given.",
+      "type": "TEXT",
+      "x": 48,
+      "y": 316,
+      "width": 620,
+      "height": 120,
+      "absoluteBoundingBox": {
+        "x": -5136,
+        "y": -11189,
+        "width": 620,
+        "height": 120
+      },
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.16,
+            "g": 0.16,
+            "b": 0.16,
+            "hex": "#292929"
+          },
+          "boundVariables": {}
+        }
+      ],
+      "characters": "Primary: current Cubiland — Sitemap (14:1288) and Cubiland — User Flows (14:1678). Supporting: PRD, FUNCTIONAL_REQUIREMENTS, NON_FUNCTIONAL_REQUIREMENTS, USER_STORIES, ACCEPTANCE_CRITERIA, BUSINESS_RULES, PRODUCT_ROADMAP and attached USER_FLOWS. Supplied documents are v0.1 Initial Draft; dated 11 Nov 2026 where given.",
+      "fontName": {
+        "family": "Inter",
+        "style": "Regular",
+        "variationSettings": {
+          "slnt": 0,
+          "wght": 400
+        }
+      },
+      "fontSize": 16,
+      "fontWeight": 400,
+      "textAlignHorizontal": "LEFT",
+      "textAlignVertical": "TOP",
+      "textAutoResize": "HEIGHT",
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 24
+      }
+    },
+    {
+      "id": "39:3600",
+      "name": "Release boundaries",
+      "type": "TEXT",
+      "x": 760,
+      "y": 268,
+      "width": 620,
+      "height": 33,
+      "absoluteBoundingBox": {
+        "x": -4424,
+        "y": -11237,
+        "width": 620,
+        "height": 33
+      },
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.16,
+            "g": 0.16,
+            "b": 0.16,
+            "hex": "#292929"
+          },
+          "boundVariables": {}
+        }
+      ],
+      "characters": "Release boundaries",
+      "fontName": {
+        "family": "Inter",
+        "style": "Semi Bold",
+        "variationSettings": {
+          "slnt": 0,
+          "wght": 600
+        }
+      },
+      "fontSize": 22,
+      "fontWeight": 600,
+      "textAlignHorizontal": "LEFT",
+      "textAlignVertical": "TOP",
+      "textAutoResize": "HEIGHT",
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 33
+      }
+    },
+    {
+      "id": "39:3601",
+      "name": "B — Core MVP candidates: authentication, beginner course, timer, history, basic statistics, profile and essential settings. C — Progression, rewards and cosmetic Shop concepts. D — Expanded learning, Algorithms and Premium concepts. Future — Community, competitions and discovery. TBD — Dashboard placement, onboarding, recovery, training and exact settings. No release commitment inferred.",
+      "type": "TEXT",
+      "x": 760,
+      "y": 316,
+      "width": 620,
+      "height": 168,
+      "absoluteBoundingBox": {
+        "x": -4424,
+        "y": -11189,
+        "width": 620,
+        "height": 168
+      },
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.16,
+            "g": 0.16,
+            "b": 0.16,
+            "hex": "#292929"
+          },
+          "boundVariables": {}
+        }
+      ],
+      "characters": "B — Core MVP candidates: authentication, beginner course, timer, history, basic statistics, profile and essential settings.\nC — Progression, rewards and cosmetic Shop concepts.\nD — Expanded learning, Algorithms and Premium concepts.\nFuture — Community, competitions and discovery.\nTBD — Dashboard placement, onboarding, recovery, training and exact settings. No release commitment inferred.",
+      "fontName": {
+        "family": "Inter",
+        "style": "Regular",
+        "variationSettings": {
+          "slnt": 0,
+          "wght": 400
+        }
+      },
+      "fontSize": 16,
+      "fontWeight": 400,
+      "textAlignHorizontal": "LEFT",
+      "textAlignVertical": "TOP",
+      "textAutoResize": "HEIGHT",
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 24
+      }
+    },
+    {
+      "id": "39:3602",
+      "name": "Unresolved decisions remain unresolved",
+      "type": "TEXT",
+      "x": 48,
+      "y": 570,
+      "width": 1300,
+      "height": 33,
+      "absoluteBoundingBox": {
+        "x": -5136,
+        "y": -10935,
+        "width": 1300,
+        "height": 33
+      },
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.16,
+            "g": 0.16,
+            "b": 0.16,
+            "hex": "#292929"
+          },
+          "boundVariables": {}
+        }
+      ],
+      "characters": "Unresolved decisions remain unresolved",
+      "fontName": {
+        "family": "Inter",
+        "style": "Semi Bold",
+        "variationSettings": {
+          "slnt": 0,
+          "wght": 600
+        }
+      },
+      "fontSize": 22,
+      "fontWeight": 600,
+      "textAlignHorizontal": "LEFT",
+      "textAlignVertical": "TOP",
+      "textAutoResize": "HEIGHT",
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 33
+      }
+    },
+    {
+      "id": "39:3603",
+      "name": "Authentication methods / fields / verification; onboarding questions and routing; profile fields; syllabus and completion; timer controls / precision / scrambles / penalties / DNF; statistics formulas and inclusion; solve editing / deletion; essential settings and privacy / deletion / export obligations; stars, levels, XP and reward amounts; currency policy; shop catalogue / prices / equip rules; Free/Premium matrix, billing provider and subscription lifecycle. The Sitemap records a PRD ↔ Roadmap currency conflict. The requested Phase C grouping is used here without approving the currency release decision. CFOP and Full CFOP remain separate unresolved entries. “50/50” statistics is not a quota. “Clean Reminder” in the old settings is unconfirmed; documented Lesson Reminders cadence, channels and release remain TBD.",
+      "type": "TEXT",
+      "x": 48,
+      "y": 620,
+      "width": 1300,
+      "height": 168,
+      "absoluteBoundingBox": {
+        "x": -5136,
+        "y": -10885,
+        "width": 1300,
+        "height": 168
+      },
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.16,
+            "g": 0.16,
+            "b": 0.16,
+            "hex": "#292929"
+          },
+          "boundVariables": {}
+        }
+      ],
+      "characters": "Authentication methods / fields / verification; onboarding questions and routing; profile fields; syllabus and completion; timer controls / precision / scrambles / penalties / DNF; statistics formulas and inclusion; solve editing / deletion; essential settings and privacy / deletion / export obligations; stars, levels, XP and reward amounts; currency policy; shop catalogue / prices / equip rules; Free/Premium matrix, billing provider and subscription lifecycle.\n\nThe Sitemap records a PRD ↔ Roadmap currency conflict. The requested Phase C grouping is used here without approving the currency release decision. CFOP and Full CFOP remain separate unresolved entries. “50/50” statistics is not a quota. “Clean Reminder” in the old settings is unconfirmed; documented Lesson Reminders cadence, channels and release remain TBD.",
+      "fontName": {
+        "family": "Inter",
+        "style": "Regular",
+        "variationSettings": {
+          "slnt": 0,
+          "wght": 400
+        }
+      },
+      "fontSize": 16,
+      "fontWeight": 400,
+      "textAlignHorizontal": "LEFT",
+      "textAlignVertical": "TOP",
+      "textAutoResize": "HEIGHT",
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 24
+      }
+    },
+    {
+      "id": "39:3604",
+      "name": "How to read the deliverables",
+      "type": "TEXT",
+      "x": 48,
+      "y": 930,
+      "width": 1300,
+      "height": 33,
+      "absoluteBoundingBox": {
+        "x": -5136,
+        "y": -10575,
+        "width": 1300,
+        "height": 33
+      },
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.16,
+            "g": 0.16,
+            "b": 0.16,
+            "hex": "#292929"
+          },
+          "boundVariables": {}
+        }
+      ],
+      "characters": "How to read the deliverables",
+      "fontName": {
+        "family": "Inter",
+        "style": "Semi Bold",
+        "variationSettings": {
+          "slnt": 0,
+          "wght": 600
+        }
+      },
+      "fontSize": 22,
+      "fontWeight": 600,
+      "textAlignHorizontal": "LEFT",
+      "textAlignVertical": "TOP",
+      "textAutoResize": "HEIGHT",
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 33
+      }
+    },
+    {
+      "id": "39:3605",
+      "name": "Wireframes contain user-facing content only. Each screen has a separate decision record below and a State component set with Empty / Loading / Error / Success variants: replacement panels, never four simultaneous UI messages. Sample solves and lesson statuses are retained illustrations, not production data or approved formulas. Disabled schematic controls do not approve missing policy.",
+      "type": "TEXT",
+      "x": 48,
+      "y": 974,
+      "width": 1300,
+      "height": 72,
+      "absoluteBoundingBox": {
+        "x": -5136,
+        "y": -10531,
+        "width": 1300,
+        "height": 72
+      },
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.16,
+            "g": 0.16,
+            "b": 0.16,
+            "hex": "#292929"
+          },
+          "boundVariables": {}
+        }
+      ],
+      "characters": "Wireframes contain user-facing content only. Each screen has a separate decision record below and a State component set with Empty / Loading / Error / Success variants: replacement panels, never four simultaneous UI messages. Sample solves and lesson statuses are retained illustrations, not production data or approved formulas. Disabled schematic controls do not approve missing policy.",
+      "fontName": {
+        "family": "Inter",
+        "style": "Regular",
+        "variationSettings": {
+          "slnt": 0,
+          "wght": 400
+        }
+      },
+      "fontSize": 16,
+      "fontWeight": 400,
+      "textAlignHorizontal": "LEFT",
+      "textAlignVertical": "TOP",
+      "textAutoResize": "HEIGHT",
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 24
+      }
+    }
+  ]
+}
