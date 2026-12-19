@@ -12,6 +12,8 @@ from src.modules.user_profiles.domain.value_objects.user_profile_id import (
 from src.modules.user_profiles.domain.value_objects.username import Username
 from src.modules.user_profiles.infrastructure.models import UserProfileModel
 
+_USERNAME_CONSTRAINT = "uq_user_profile_profiles_username"
+
 
 class SqlAlchemyUserProfileRepository:
     def __init__(self, session: AsyncSession) -> None:
@@ -27,6 +29,18 @@ class SqlAlchemyUserProfileRepository:
     async def get_by_user_id(self, user_id: UserId) -> UserProfile | None:
         model = await self._session.scalar(
             select(UserProfileModel).where(UserProfileModel.user_id == user_id.value)
+        )
+        return _profile_from_model(model) if model is not None else None
+
+    async def get_by_user_id_for_update(self, user_id: UserId) -> UserProfile | None:
+        # populate_existing: the session may already hold this row from an
+        # earlier unlocked read, and without it the identity map would return
+        # that stale copy instead of the state read under the lock.
+        model = await self._session.scalar(
+            select(UserProfileModel)
+            .where(UserProfileModel.user_id == user_id.value)
+            .with_for_update()
+            .execution_options(populate_existing=True)
         )
         return _profile_from_model(model) if model is not None else None
 
@@ -49,18 +63,7 @@ class SqlAlchemyUserProfileRepository:
                 updated_at=profile.updated_at,
             )
         )
-        # Flush now so a username taken by a concurrent writer is reported here
-        # as a domain error, instead of as an IntegrityError at commit that the
-        # caller's unit of work (possibly another module's) would have to know
-        # this table's constraint names to interpret. The constraint is not
-        # deferrable, so the violation is raised by this INSERT. The failed
-        # flush leaves the transaction unusable; raising out of it rolls it back.
-        try:
-            await self._session.flush()
-        except IntegrityError as error:
-            if violated_constraint_name(error) == "uq_user_profile_profiles_username":
-                raise UsernameAlreadyExistsError() from error
-            raise
+        await self._flush_reporting_username_conflict()
 
     async def update(self, profile: UserProfile) -> None:
         model = await self._session.get(UserProfileModel, profile.id.value)
@@ -71,6 +74,22 @@ class SqlAlchemyUserProfileRepository:
         model.avatar_media_id = profile.avatar_media_id
         model.bio = profile.bio
         model.updated_at = profile.updated_at
+        await self._flush_reporting_username_conflict()
+
+    async def _flush_reporting_username_conflict(self) -> None:
+        # Flush now so a username taken by a concurrent writer is reported here
+        # as a domain error, instead of as an IntegrityError at commit that the
+        # caller's unit of work (possibly another module's) would have to know
+        # this table's constraint names to interpret. The constraint is not
+        # deferrable, so the violation is raised by this INSERT/UPDATE. The
+        # failed flush leaves the transaction unusable; raising out of it rolls
+        # it back.
+        try:
+            await self._session.flush()
+        except IntegrityError as error:
+            if violated_constraint_name(error) == _USERNAME_CONSTRAINT:
+                raise UsernameAlreadyExistsError() from error
+            raise
 
 
 def _profile_from_model(model: UserProfileModel) -> UserProfile:
