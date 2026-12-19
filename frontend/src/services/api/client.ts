@@ -2,6 +2,7 @@ import { env } from '@/shared/config/env';
 
 import { getAccessToken } from './accessToken';
 import { apiErrorFromResponse, networkError } from './ApiError';
+import { notifySessionExpired, refreshAccessToken } from './session';
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
@@ -63,9 +64,25 @@ export async function parseResponse<T>(response: Response): Promise<T> {
 /**
  * Calls the API and returns the parsed JSON body. Throws ApiError for
  * non-2xx responses and for requests that never reached the server.
+ *
+ * An authenticated request answered with 401 gets one silent retry after
+ * the access token is refreshed from the refresh cookie. If the session
+ * cannot be refreshed, session-expired listeners are told and the 401 is
+ * thrown.
  */
 export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
-  const response = await sendRequest(path, options);
+  let response = await sendRequest(path, options);
+
+  if (response.status === 401 && options.auth !== false) {
+    const hadToken = getAccessToken() !== null;
+    const token = await refreshAccessToken();
+    if (token) {
+      response = await sendRequest(path, options);
+    } else if (hadToken) {
+      notifySessionExpired();
+    }
+  }
+
   if (!response.ok) {
     throw await apiErrorFromResponse(response);
   }
