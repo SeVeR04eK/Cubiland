@@ -47,8 +47,11 @@ const STATUS: Record<
     description: 'Your account is waiting for email verification.',
   },
   resent: {
-    title: 'Email successfully resent',
-    description: 'A new verification link is on its way. Use the most recent email.',
+    // The backend answers 204 alike whether or not it sent an email, so
+    // that responses never reveal an account's state: claim no delivery.
+    title: 'Request received',
+    description:
+      'If your account still needs verification, a new link is on its way. Use the most recent email.',
     tone: 'success',
   },
   failed: {

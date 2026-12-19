@@ -21,9 +21,18 @@ export function loginErrorMessage(error: unknown): string {
   return commonMessage(error) ?? 'Unable to sign in. Check your details and try again.';
 }
 
-/** Message for a failed registration; the account was not created. */
+const REGISTRATION_UNCONFIRMED =
+  'If a verification email from Cubiland arrives, your account was created: follow its link to finish.';
+
+/** Message for a failed registration. */
 export function registrationErrorMessage(error: unknown): string {
   const common = commonMessage(error);
-  if (common) return `${common} Your account was not created.`;
-  return 'Review your details and try again. Already registered? Sign in or recover access.';
+  // The backend saves the account before it sends the verification email,
+  // so a 503 (or a response lost on the way) can follow a successful
+  // registration. Never claim the account was not created in that case.
+  if (common && error instanceof ApiError && (error.isNetworkError || error.status === 503)) {
+    return `${common} ${REGISTRATION_UNCONFIRMED}`;
+  }
+  if (common) return common;
+  return 'Review your details and try again. Already registered? Sign in instead.';
 }

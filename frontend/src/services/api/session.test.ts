@@ -5,7 +5,13 @@ import { setCsrfCookie } from '@/test/cookies';
 import { clearAccessToken, getAccessToken, setAccessToken } from './accessToken';
 import { ApiError } from './ApiError';
 import { apiRequest } from './client';
-import { onSessionExpired, refreshAccessToken } from './session';
+import {
+  onSessionExpired,
+  refreshAccessToken,
+  SHARED_TOKEN_WAIT_MS,
+  shareAccessToken,
+  startTokenSharing,
+} from './session';
 
 function jsonResponse(status: number, body?: unknown): Response {
   return new Response(body === undefined ? null : JSON.stringify(body), { status });
@@ -146,5 +152,152 @@ describe('apiRequest with an expired access token', () => {
     await expect(apiRequest('/auth/login', { auth: false })).rejects.toBeInstanceOf(ApiError);
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('sharing tokens between tabs', () => {
+  const fetchMock = vi.fn<typeof fetch>();
+  let stopSharing: () => void;
+  let otherTab: BroadcastChannel;
+
+  beforeEach(() => {
+    vi.stubGlobal('fetch', fetchMock);
+    setCsrfCookie('csrf-1');
+    stopSharing = startTokenSharing();
+    otherTab = new BroadcastChannel('cubiland-auth-token');
+  });
+
+  afterEach(() => {
+    stopSharing();
+    otherTab.close();
+    fetchMock.mockReset();
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+    clearAccessToken();
+    setCsrfCookie(null);
+  });
+
+  it('hands a new token to the other tabs with the current CSRF cookie', async () => {
+    const received = new Promise<unknown>((resolve) => {
+      otherTab.onmessage = (event: MessageEvent) => resolve(event.data);
+    });
+
+    shareAccessToken('fresh');
+
+    expect(getAccessToken()).toBe('fresh');
+    await expect(received).resolves.toEqual({ token: 'fresh', csrf: 'csrf-1' });
+  });
+
+  it('moves a signed-in tab to the token another tab obtained', async () => {
+    setAccessToken('revoked-by-rotation');
+
+    otherTab.postMessage({ token: 'rotated', csrf: 'csrf-1' });
+
+    await vi.waitFor(() => expect(getAccessToken()).toBe('rotated'));
+  });
+
+  it('ignores a token shared for an older CSRF cookie', async () => {
+    setAccessToken('current');
+
+    otherTab.postMessage({ token: 'old-session', csrf: 'csrf-0' });
+    otherTab.postMessage({ token: 'marker', csrf: 'csrf-1' });
+
+    await vi.waitFor(() => expect(getAccessToken()).toBe('marker'));
+    // Delivered in order, so the older token was seen and dropped first.
+  });
+
+  it('uses a shared token instead of rotating the session again', async () => {
+    const probe = new BroadcastChannel('cubiland-auth-token');
+    const delivered = new Promise<void>((resolve) => {
+      probe.onmessage = () => setTimeout(resolve, 20);
+    });
+
+    otherTab.postMessage({ token: 'shared', csrf: 'csrf-1' });
+    await delivered;
+    probe.close();
+
+    // Signed out, so the token was only kept for the next refresh.
+    expect(getAccessToken()).toBeNull();
+    await expect(refreshAccessToken(null)).resolves.toBe('shared');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('waits for the token of a tab that refreshed while this one queued', async () => {
+    let releaseLock: () => void = () => undefined;
+    const lockFree = new Promise<void>((resolve) => {
+      releaseLock = resolve;
+    });
+    vi.stubGlobal('navigator', {
+      locks: { request: (_name: string, task: () => Promise<unknown>) => lockFree.then(task) },
+    });
+    setAccessToken('expired');
+
+    const pending = refreshAccessToken();
+    // The other tab holds the lock, rotates the session (new CSRF cookie)
+    // and shares its token just after releasing the lock.
+    setCsrfCookie('csrf-2');
+    releaseLock();
+    setTimeout(() => otherTab.postMessage({ token: 'from-other-tab', csrf: 'csrf-2' }), 10);
+
+    await expect(pending).resolves.toBe('from-other-tab');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('refreshes itself when the other tab never shares its token', async () => {
+    vi.useFakeTimers();
+    let releaseLock: () => void = () => undefined;
+    const lockFree = new Promise<void>((resolve) => {
+      releaseLock = resolve;
+    });
+    vi.stubGlobal('navigator', {
+      locks: { request: (_name: string, task: () => Promise<unknown>) => lockFree.then(task) },
+    });
+    fetchMock.mockResolvedValue(tokenResponse('own'));
+
+    const pending = refreshAccessToken();
+    setCsrfCookie('csrf-2');
+    releaseLock();
+    await vi.advanceTimersByTimeAsync(SHARED_TOKEN_WAIT_MS);
+
+    await expect(pending).resolves.toBe('own');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('retries a rejected request with a token another tab shared meanwhile', async () => {
+    setAccessToken('expired');
+    fetchMock.mockImplementation(async (url, init) => {
+      if (isRefresh(url)) throw new Error('must not refresh');
+      const auth = new Headers(init?.headers).get('Authorization');
+      if (auth === 'Bearer expired') {
+        // Another tab rotated the session while this request was in flight.
+        setAccessToken('rotated');
+        return jsonResponse(401);
+      }
+      return jsonResponse(200, { ok: true });
+    });
+
+    await expect(apiRequest('/users/me')).resolves.toEqual({ ok: true });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('retries again when another tab rotates the session before the retry lands', async () => {
+    setAccessToken('expired');
+    let refreshes = 0;
+    fetchMock.mockImplementation(async (url, init) => {
+      if (isRefresh(url)) {
+        refreshes += 1;
+        return tokenResponse('mine');
+      }
+      const auth = new Headers(init?.headers).get('Authorization');
+      if (auth === 'Bearer mine') {
+        // Revoked by the other tab's rotation, whose token has arrived.
+        setAccessToken('theirs');
+        return jsonResponse(401);
+      }
+      return auth === 'Bearer theirs' ? jsonResponse(200, { ok: true }) : jsonResponse(401);
+    });
+
+    await expect(apiRequest('/users/me')).resolves.toEqual({ ok: true });
+    expect(refreshes).toBe(1);
   });
 });

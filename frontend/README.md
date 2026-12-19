@@ -134,9 +134,9 @@ form with its values kept.
 
 New accounts must verify their email before they can sign in. After
 registering, `/check-email` shows the address and lets the user resend the
-link once a minute. The emailed `/verify-email` and `/reset-password` links,
-and the Recover access link (`/forgot-password`), have no frontend screens
-yet; until they do, with the backend's `EMAIL_PROVIDER=console` the link is
+link once a minute. The emailed `/verify-email` and `/reset-password` links
+have no frontend screens yet, and the design's Recover access link is
+hidden until the password recovery screens exist; until they do, with the backend's `EMAIL_PROVIDER=console` the link is
 printed in the API logs and its token can be posted to
 `/api/v1/auth/verify-email`. See
 [Authentication and Security](../docs/04-architecture/AUTHENTICATION_AND_SECURITY.md)
@@ -213,7 +213,9 @@ only the request path, never the query string or referrer, so tokens in
 emailed `/verify-email` and `/reset-password` links stay out of them. The
 image serves static files only; `/api` must be routed to the backend by the
 reverse proxy in front of it. Pass `--build-arg VITE_API_BASE_URL=...` to build against an API
-on another origin.
+on another origin. Such a build can sign in, but it cannot read the CSRF
+cookie the API sets on its own host, so it cannot restore a session after a
+reload or revoke it on sign-out; use it for local experiments only.
 
 ## Design
 

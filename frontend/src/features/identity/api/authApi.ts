@@ -2,7 +2,7 @@ import {
   apiRequest,
   clearAccessToken,
   csrfHeaders,
-  setAccessToken,
+  shareAccessToken,
   type TokenResponse,
 } from '@/services/api';
 
@@ -13,14 +13,18 @@ import type {
   RegistrationDetails,
 } from './types';
 
-/** Signs in and keeps the access token in memory; the refresh cookie is set by the server. */
+/**
+ * Signs in and keeps the access token in memory; the refresh cookie is set
+ * by the server. The token is also handed to the app's other tabs, which
+ * share the new session's cookies.
+ */
 export async function login(credentials: LoginCredentials): Promise<void> {
   const tokens = await apiRequest<TokenResponse>('/auth/login', {
     method: 'POST',
     body: credentials,
     auth: false,
   });
-  setAccessToken(tokens.access_token);
+  shareAccessToken(tokens.access_token);
 }
 
 /** Creates an account. It must verify its email before it can sign in. */
@@ -42,14 +46,16 @@ export function resendVerification(email: string): Promise<void> {
 
 /**
  * Revokes the refresh session and clears its cookies. The in-memory token
- * is cleared even if the request fails, so the tab is signed out either way.
+ * is cleared even if the request fails or is aborted, so the tab is signed
+ * out either way.
  */
-export async function logout(): Promise<void> {
+export async function logout(options: { signal?: AbortSignal } = {}): Promise<void> {
   try {
     await apiRequest<void>('/auth/logout', {
       method: 'POST',
       auth: false,
       headers: csrfHeaders(),
+      signal: options.signal,
     });
   } finally {
     clearAccessToken();

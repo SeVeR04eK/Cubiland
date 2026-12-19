@@ -4,6 +4,13 @@ import { getAccessToken } from './accessToken';
 import { apiErrorFromResponse, networkError } from './ApiError';
 import { notifySessionExpired, refreshAccessToken } from './session';
 
+/**
+ * Sends of one authenticated request at most: the first try and up to two
+ * retries with a new token. A second retry is needed when another tab
+ * rotates the session between this tab's refresh and its retry.
+ */
+const MAX_AUTH_ATTEMPTS = 3;
+
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export interface ApiRequestOptions {
@@ -65,22 +72,28 @@ export async function parseResponse<T>(response: Response): Promise<T> {
  * Calls the API and returns the parsed JSON body. Throws ApiError for
  * non-2xx responses and for requests that never reached the server.
  *
- * An authenticated request answered with 401 gets one silent retry after
- * the access token is refreshed from the refresh cookie. If the session
- * cannot be refreshed, session-expired listeners are told and the 401 is
- * thrown.
+ * An authenticated request answered with 401 is retried silently with a
+ * new access token: one another tab shared, or one refreshed from the
+ * refresh cookie. If the session cannot be refreshed, session-expired
+ * listeners are told and the 401 is thrown.
  */
 export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
+  const authenticated = options.auth !== false;
+  let tokenUsed = authenticated ? getAccessToken() : null;
   let response = await sendRequest(path, options);
 
-  if (response.status === 401 && options.auth !== false) {
-    const hadToken = getAccessToken() !== null;
-    const token = await refreshAccessToken();
-    if (token) {
-      response = await sendRequest(path, options);
-    } else if (hadToken) {
-      notifySessionExpired();
+  for (
+    let attempt = 1;
+    authenticated && response.status === 401 && attempt < MAX_AUTH_ATTEMPTS;
+    attempt += 1
+  ) {
+    const token = await refreshAccessToken(tokenUsed);
+    if (!token) {
+      if (tokenUsed !== null) notifySessionExpired();
+      break;
     }
+    tokenUsed = token;
+    response = await sendRequest(path, options);
   }
 
   if (!response.ok) {

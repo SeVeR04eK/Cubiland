@@ -80,9 +80,11 @@ describe('CheckEmailPage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Resend verification email' }));
 
-    expect(await screen.findByText('Email successfully resent')).toBeInTheDocument();
+    expect(await screen.findByText('Request received')).toBeInTheDocument();
     expect(
-      screen.getByText('A new verification link is on its way. Use the most recent email.'),
+      screen.getByText(
+        'If your account still needs verification, a new link is on its way. Use the most recent email.',
+      ),
     ).toBeInTheDocument();
     expect(screen.getByText(/Open the latest email/)).toBeInTheDocument();
     expect(screen.getByText('You can resend in 01:00')).toBeInTheDocument();

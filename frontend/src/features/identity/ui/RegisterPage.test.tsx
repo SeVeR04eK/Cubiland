@@ -85,10 +85,8 @@ describe('RegisterPage', () => {
       'Email address',
     ]);
     expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
-    expect(screen.getByRole('link', { name: 'recover access' })).toHaveAttribute(
-      'href',
-      '/forgot-password',
-    );
+    // Hidden until the password recovery screens exist.
+    expect(screen.queryByRole('link', { name: /recover access/i })).not.toBeInTheDocument();
   });
 
   it('shows field errors and focuses the first one without calling the API', async () => {
@@ -111,6 +109,18 @@ describe('RegisterPage', () => {
     expect(
       screen.queryByText('Use 3 to 30 letters, digits or underscores.'),
     ).not.toBeInTheDocument();
+  });
+
+  it('keeps focus in the field being corrected', async () => {
+    renderRoutes(routes, '/register');
+    const user = await fillAndSubmit({ Username: 'a', 'Confirm password': 'different-pass' });
+
+    // Clearing the username error leaves the confirmation as the first
+    // error; focus must not jump there while the user is typing.
+    await user.type(screen.getByLabelText('Username'), 'bc');
+
+    expect(screen.getByLabelText('Username')).toHaveFocus();
+    expect(screen.getByLabelText('Username')).toHaveValue('abc');
   });
 
   it('creates the account and goes to the verification screen', async () => {
@@ -161,7 +171,7 @@ describe('RegisterPage', () => {
 
     expect(
       await screen.findByText(
-        'Review your details and try again. Already registered? Sign in or recover access.',
+        'Review your details and try again. Already registered? Sign in instead.',
       ),
     ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Try again' }));
@@ -189,12 +199,19 @@ describe('RegisterPage', () => {
     expect(screen.getByLabelText('Username')).toHaveFocus();
   });
 
-  it('never implies the account exists when the service is down', async () => {
+  it('does not claim the account was not created after a 503', async () => {
+    // The backend can answer 503 after saving the account, when sending the
+    // verification email failed.
     fetchMock.mockResolvedValue(jsonResponse(503));
     renderRoutes(routes, '/register');
 
     await fillAndSubmit();
 
-    expect(await screen.findByText(/Your account was not created\./)).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        /If a verification email from Cubiland arrives, your account was created/,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/not created/)).not.toBeInTheDocument();
   });
 });

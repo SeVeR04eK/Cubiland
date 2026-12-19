@@ -53,10 +53,8 @@ describe('LoginPage', () => {
       'Enter your username or e-mail',
     );
     expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password');
-    expect(screen.getByRole('link', { name: 'Recover access' })).toHaveAttribute(
-      'href',
-      '/forgot-password',
-    );
+    // Hidden until the password recovery screens exist.
+    expect(screen.queryByRole('link', { name: /recover access/i })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Create an account' })).toHaveAttribute(
       'href',
       '/register',
@@ -163,6 +161,7 @@ describe('LoginPage', () => {
 
   it.each([
     ['logout', 'You have signed out.'],
+    ['logout-pending', 'Cubiland will finish signing you out the next time it connects.'],
     ['expired', 'Sign in again to continue.'],
     ['other-tab', 'You signed out in another tab.'],
   ] as const)('explains a %s sign-out', (reason, message) => {

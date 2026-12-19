@@ -21,6 +21,11 @@ type SubmitState =
 
 const SIGN_OUT_NOTICES: Record<SignOutReason, { title: string; description: string }> = {
   logout: { title: 'Signed out', description: 'You have signed out.' },
+  'logout-pending': {
+    title: 'Signed out on this device',
+    description:
+      'The server could not be reached. Cubiland will finish signing you out the next time it connects.',
+  },
   expired: { title: 'Session expired', description: 'Sign in again to continue.' },
   'other-tab': { title: 'Signed out', description: 'You signed out in another tab.' },
 };
@@ -132,7 +137,10 @@ export function LoginPage() {
             autoComplete="current-password"
             placeholder="Enter your password"
             value={password}
-            maxLength={128}
+            // The backend allows 128 code points; maxLength counts UTF-16
+            // units, which is up to twice as many. The backend enforces the
+            // real limit.
+            maxLength={256}
             error={fieldErrors.password}
             onChange={(event) => {
               setPassword(event.target.value);
@@ -145,9 +153,6 @@ export function LoginPage() {
         </form>
 
         <div className={styles.links}>
-          <Link to="/forgot-password" className={styles.link}>
-            Recover access
-          </Link>
           <p>
             <span className={styles.prompt}>New to Cubiland?</span>
             <Link to="/register" className={styles.link}>

@@ -29,9 +29,7 @@ const EMPTY_FORM: RegistrationForm = {
 };
 
 type SubmitState =
-  | { kind: 'editing'; focusFirstError?: boolean }
-  | { kind: 'submitting' }
-  | { kind: 'failed'; message: string };
+  { kind: 'editing' } | { kind: 'submitting' } | { kind: 'failed'; message: string };
 
 /** Field messages the backend returned with a 422, keyed by our field names. */
 function serverFieldErrors(error: unknown): RegistrationErrors {
@@ -49,6 +47,9 @@ export function RegisterPage() {
   const [values, setValues] = useState(EMPTY_FORM);
   const [fieldErrors, setFieldErrors] = useState<RegistrationErrors>({});
   const [submit, setSubmit] = useState<SubmitState>({ kind: 'editing' });
+  // A new object per request, so the effect below focuses once per
+  // validation or return to the form, never while the user is typing.
+  const [focusRequest, setFocusRequest] = useState<{ field: RegistrationField } | null>(null);
 
   const usernameRef = useRef<HTMLInputElement>(null);
   const displayNameRef = useRef<HTMLInputElement>(null);
@@ -59,7 +60,7 @@ export function RegisterPage() {
 
   // Runs once the form is on screen again, e.g. after a server field error.
   useEffect(() => {
-    if (submit.kind !== 'editing' || !submit.focusFirstError) return;
+    if (!focusRequest) return;
     const inputs: Record<RegistrationField, HTMLInputElement | null> = {
       username: usernameRef.current,
       display_name: displayNameRef.current,
@@ -67,9 +68,14 @@ export function RegisterPage() {
       confirm_password: confirmPasswordRef.current,
       email: emailRef.current,
     };
-    const first = REGISTRATION_FIELDS.find((field) => fieldErrors[field]);
-    (first ? inputs[first] : usernameRef.current)?.focus();
-  }, [submit, fieldErrors]);
+    inputs[focusRequest.field]?.focus();
+  }, [focusRequest]);
+
+  function showForm(errors: RegistrationErrors) {
+    setSubmit({ kind: 'editing' });
+    const first = REGISTRATION_FIELDS.find((field) => errors[field]);
+    setFocusRequest({ field: first ?? 'username' });
+  }
 
   function update(field: RegistrationField, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
@@ -82,7 +88,7 @@ export function RegisterPage() {
     const errors = validateRegistration(values);
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) {
-      setSubmit({ kind: 'editing', focusFirstError: true });
+      showForm(errors);
       return;
     }
 
@@ -104,7 +110,7 @@ export function RegisterPage() {
       const serverErrors = serverFieldErrors(error);
       if (Object.keys(serverErrors).length > 0) {
         setFieldErrors(serverErrors);
-        setSubmit({ kind: 'editing', focusFirstError: true });
+        showForm(serverErrors);
       } else {
         setSubmit({ kind: 'failed', message: registrationErrorMessage(error) });
       }
@@ -116,7 +122,7 @@ export function RegisterPage() {
   if (submit.kind === 'submitting') {
     content = <LoadingState headingLevel={2} description="Creating your account…" />;
   } else if (submit.kind === 'failed') {
-    const backToForm = () => setSubmit({ kind: 'editing', focusFirstError: true });
+    const backToForm = () => showForm(fieldErrors);
     content = (
       <ErrorState
         headingLevel={2}
@@ -205,10 +211,6 @@ export function RegisterPage() {
             <span className={styles.prompt}>Already registered?</span>
             <Link to="/login" className={styles.link}>
               Sign in
-            </Link>{' '}
-            or{' '}
-            <Link to="/forgot-password" className={styles.link}>
-              recover access
             </Link>
           </p>
         </div>

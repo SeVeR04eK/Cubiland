@@ -4,7 +4,7 @@ import { clearAccessToken, getAccessToken, setAccessToken } from '@/services/api
 import { setCsrfCookie } from '@/test/cookies';
 
 import { jsonResponse, setAuthState, testUser, tokenResponse } from '../test/fixtures';
-import { useAuthStore } from './authStore';
+import { LOGOUT_TIMEOUT_MS, PENDING_LOGOUT_KEY, useAuthStore } from './authStore';
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -26,8 +26,10 @@ describe('useAuthStore', () => {
   afterEach(() => {
     fetchMock.mockReset();
     vi.unstubAllGlobals();
+    vi.useRealTimers();
     clearAccessToken();
     setCsrfCookie(null);
+    localStorage.clear();
   });
 
   describe('initialize', () => {
@@ -58,6 +60,49 @@ describe('useAuthStore', () => {
       await useAuthStore.getState().initialize();
 
       expect(useAuthStore.getState().status).toBe('anonymous');
+    });
+
+    it('finishes an unfinished sign-out instead of restoring the session', async () => {
+      setCsrfCookie('csrf-1');
+      localStorage.setItem(PENDING_LOGOUT_KEY, '1');
+      route({ '/auth/logout': () => new Response(null, { status: 204 }) });
+
+      await useAuthStore.getState().initialize();
+
+      expect(useAuthStore.getState().status).toBe('anonymous');
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(String(fetchMock.mock.calls[0]?.[0])).toContain('/auth/logout');
+      expect(localStorage.getItem(PENDING_LOGOUT_KEY)).toBeNull();
+    });
+
+    it('stays signed out while the unfinished sign-out still fails', async () => {
+      setCsrfCookie('csrf-1');
+      localStorage.setItem(PENDING_LOGOUT_KEY, '1');
+      fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
+
+      await useAuthStore.getState().initialize();
+
+      expect(useAuthStore.getState().status).toBe('anonymous');
+      expect(localStorage.getItem(PENDING_LOGOUT_KEY)).toBe('1');
+    });
+
+    it('ignores a profile that arrives after another tab signed out', async () => {
+      setCsrfCookie('csrf-1');
+      let sendProfile: (response: Response) => void = () => undefined;
+      fetchMock.mockImplementation(async (url) => {
+        if (String(url).endsWith('/auth/refresh')) return tokenResponse('restored');
+        return new Promise<Response>((resolve) => {
+          sendProfile = resolve;
+        });
+      });
+
+      const restoring = useAuthStore.getState().initialize();
+      await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+      useAuthStore.getState().endSession('other-tab');
+      sendProfile(jsonResponse(200, testUser));
+      await restoring;
+
+      expect(useAuthStore.getState()).toMatchObject({ status: 'anonymous', user: null });
     });
 
     it('reports an error when the server cannot be reached', async () => {
@@ -116,19 +161,49 @@ describe('useAuthStore', () => {
       expect(getAccessToken()).toBeNull();
     });
 
-    it('signs out again when the profile cannot be loaded', async () => {
+    it('clears an unfinished sign-out, whose cookies the new session replaced', async () => {
+      localStorage.setItem(PENDING_LOGOUT_KEY, '1');
       route({
         '/auth/login': () => tokenResponse(),
-        '/users/me': () => jsonResponse(500),
+        '/users/me': () => jsonResponse(200, testUser),
+      });
+
+      await useAuthStore.getState().login({ identifier: 'speedy', password: 'pw' });
+
+      expect(localStorage.getItem(PENDING_LOGOUT_KEY)).toBeNull();
+    });
+
+    it('signs out again when the new session is rejected', async () => {
+      route({
+        '/auth/login': () => tokenResponse(),
+        '/users/me': () => jsonResponse(403),
         '/auth/logout': () => new Response(null, { status: 204 }),
       });
 
       await expect(
         useAuthStore.getState().login({ identifier: 'speedy', password: 'pw' }),
-      ).rejects.toMatchObject({ status: 500 });
+      ).rejects.toMatchObject({ status: 403 });
 
       expect(useAuthStore.getState().status).toBe('anonymous');
       expect(getAccessToken()).toBeNull();
+    });
+
+    it('keeps the session when the profile is temporarily unavailable', async () => {
+      const logout = vi.fn(() => new Response(null, { status: 204 }));
+      route({
+        '/auth/login': () => tokenResponse(),
+        '/users/me': () => jsonResponse(503),
+        '/auth/logout': logout,
+      });
+
+      await expect(
+        useAuthStore.getState().login({ identifier: 'speedy', password: 'pw' }),
+      ).rejects.toMatchObject({ status: 503 });
+
+      // The session screen offers a retry; the password is not needed again.
+      expect(useAuthStore.getState().status).toBe('error');
+      expect(getAccessToken()).not.toBeNull();
+      expect(logout).not.toHaveBeenCalled();
     });
   });
 
@@ -154,13 +229,38 @@ describe('useAuthStore', () => {
       expect(new Headers(init?.headers).get('X-CSRF-Token')).toBe('csrf-1');
     });
 
-    it('signs out locally even when the request fails', async () => {
+    it('signs out locally and blocks restoring when the request fails', async () => {
       fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
 
       await useAuthStore.getState().logout();
 
-      expect(useAuthStore.getState().status).toBe('anonymous');
+      expect(useAuthStore.getState()).toMatchObject({
+        status: 'anonymous',
+        signOutReason: 'logout-pending',
+      });
       expect(getAccessToken()).toBeNull();
+      expect(localStorage.getItem(PENDING_LOGOUT_KEY)).toBe('1');
+    });
+
+    it('gives up waiting for a server that does not answer', async () => {
+      vi.useFakeTimers();
+      fetchMock.mockImplementation(
+        (_url, init) =>
+          new Promise<Response>((_resolve, reject) => {
+            init?.signal?.addEventListener('abort', () =>
+              reject(new DOMException('Aborted', 'AbortError')),
+            );
+          }),
+      );
+
+      const signingOut = useAuthStore.getState().logout();
+      await vi.advanceTimersByTimeAsync(LOGOUT_TIMEOUT_MS);
+      await signingOut;
+
+      expect(useAuthStore.getState()).toMatchObject({
+        status: 'anonymous',
+        signOutReason: 'logout-pending',
+      });
     });
   });
 
