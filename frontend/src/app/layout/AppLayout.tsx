@@ -1,16 +1,14 @@
-import { LogOut } from 'lucide-react';
 import { useState } from 'react';
-import { Link, Outlet, useNavigate } from 'react-router';
+import { Outlet, useNavigate } from 'react-router';
 
 import { useAuthStore } from '@/features/identity';
-import { Button } from '@/shared/ui';
+import { AppHeader, HeaderButton } from '@/shared/ui';
 
 import styles from './AppLayout.module.css';
 
-/** Frame of the signed-in app: header with the brand, the user and sign-out. */
+/** Frame of the signed-in app: the global header with sign-out. */
 export function AppLayout() {
   const navigate = useNavigate();
-  const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
   const [signingOut, setSigningOut] = useState(false);
 
@@ -23,28 +21,15 @@ export function AppLayout() {
 
   return (
     <div className={styles.layout}>
-      <header className={styles.header}>
-        <Link to="/" className={styles.brand}>
-          Cubiland
-        </Link>
-        <div className={styles.account}>
-          {user && (
-            <p className={styles.user}>
-              <span className={styles.displayName}>{user.display_name}</span>
-              <span className={styles.username}>@{user.username}</span>
-            </p>
-          )}
-          <Button
-            kind="secondary"
-            icon={<LogOut size={20} />}
-            loading={signingOut}
-            loadingLabel="Signing out…"
-            onClick={handleSignOut}
-          >
-            Sign out
-          </Button>
-        </div>
-      </header>
+      <AppHeader>
+        <HeaderButton
+          disabled={signingOut}
+          aria-busy={signingOut || undefined}
+          onClick={handleSignOut}
+        >
+          {signingOut ? 'Signing out…' : 'Sign out'}
+        </HeaderButton>
+      </AppHeader>
       <div className={styles.content}>
         <Outlet />
       </div>

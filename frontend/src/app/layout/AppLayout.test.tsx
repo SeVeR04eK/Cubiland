@@ -28,12 +28,11 @@ describe('AppLayout', () => {
     render(<RouterProvider router={router} />);
   }
 
-  it('shows the brand, the signed-in user and the page', () => {
+  it('shows the global header and the page', () => {
     renderLayout();
 
     expect(screen.getByRole('link', { name: 'Cubiland' })).toHaveAttribute('href', '/');
-    expect(screen.getByText('Speedy Cuber')).toBeInTheDocument();
-    expect(screen.getByText('@speedy')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
     expect(screen.getByText('Page')).toBeInTheDocument();
   });
 
@@ -46,15 +45,14 @@ describe('AppLayout', () => {
     expect(await screen.findByText('Sign-in page')).toBeInTheDocument();
   });
 
-  it('shows progress while signing out', async () => {
+  it('shows progress while signing out and ignores further clicks', async () => {
     logout.mockReturnValue(new Promise(() => {}));
     renderLayout();
 
     await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
 
-    expect(screen.getByRole('button', { name: 'Signing out…' })).toHaveAttribute(
-      'aria-busy',
-      'true',
-    );
+    const button = screen.getByRole('button', { name: 'Signing out…' });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('aria-busy', 'true');
   });
 });
