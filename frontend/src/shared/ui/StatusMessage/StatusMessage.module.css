@@ -1,0 +1,18 @@
+.status {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font: var(--text-body);
+}
+
+.icon {
+  flex-shrink: 0;
+}
+
+.error {
+  color: var(--color-error-text);
+}
+
+.success {
+  color: var(--color-success);
+}

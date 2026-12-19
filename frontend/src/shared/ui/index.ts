@@ -3,3 +3,9 @@ export { IconButton, type IconButtonProps } from './IconButton/IconButton';
 export { Spinner } from './Spinner/Spinner';
 export { TextField, type TextFieldProps } from './TextField/TextField';
 export { Card, type CardProps } from './Card/Card';
+export { Dialog, type DialogProps } from './Dialog/Dialog';
+export {
+  StatusMessage,
+  type StatusMessageProps,
+  type StatusTone,
+} from './StatusMessage/StatusMessage';
