@@ -32,6 +32,14 @@ describe('routes', () => {
     expect(screen.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute('href', '/');
   });
 
+  it('serves the design system gallery in development', async () => {
+    renderAt('/design-system');
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Design system' }),
+    ).toBeInTheDocument();
+  });
+
   it('renders the route error page when a screen throws', () => {
     // React Router and React log the thrown error; keep the test output clean.
     vi.spyOn(console, 'error').mockImplementation(() => {});
