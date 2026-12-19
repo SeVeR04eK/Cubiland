@@ -36,10 +36,13 @@ The product scope and interface are being developed alongside the technical impl
 
 ### Frontend
 
-- **React 18**
-- **React DOM**
+- **React 19** with **TypeScript**
+- **Vite** — dev server and production bundler
+- **React Router** — client-side routing
 - **TanStack Query** — server-state management
 - **Zustand** — client-side state management
+- **Vitest** and **React Testing Library** — tests
+- **ESLint** and **Prettier** — linting and formatting
 
 ### Development & Infrastructure
 
@@ -88,13 +91,16 @@ cubiland/
 │   ├── pyproject.toml
 │   └── poetry.lock
 ├── frontend/
+│   ├── design/
 │   ├── src/
 │   │   ├── app/
 │   │   ├── features/
 │   │   ├── services/
 │   │   └── shared/
 │   ├── Dockerfile
-│   └── package.json
+│   ├── nginx.conf
+│   ├── package.json
+│   └── vite.config.ts
 ├── docs/
 ├── nginx/
 │   └── nginx.conf
@@ -125,7 +131,14 @@ Implemented Identity functionality includes:
 - Forgot-password and reset-password.
 - A transactional email Outbox with Celery-based retry and recovery.
 
-The frontend application and the Solving, Learning, Statistics, and Content Management functionality are still under development.
+Implemented frontend foundations include:
+
+- A Vite, React and TypeScript application with routing and a TanStack Query provider.
+- ESLint, Prettier and Vitest with React Testing Library.
+- A development proxy that serves the API from the frontend's origin.
+- A multi-stage Docker image and a GitHub Actions frontend CI workflow.
+
+The frontend screens and the Solving, Learning, Statistics, and Content Management functionality are still under development.
 
 ## Getting Started
 
@@ -138,7 +151,7 @@ verification, and tests—start with the [Backend Getting Started guide](docs/ge
 - Python 3.14.x
 - Poetry 2.x
 - Docker Desktop with Docker Compose
-- Node.js and npm (when starting frontend development)
+- Node.js 24.15+ and npm (for the frontend)
 
 ### Backend
 
@@ -167,6 +180,21 @@ Expected response:
   "status": "ok"
 }
 ```
+
+### Frontend
+
+Open a terminal in the `frontend/` directory, install the dependencies and
+start the dev server:
+
+```bash
+npm install
+npm run dev
+```
+
+The app runs on http://localhost:3000 and proxies `/api` to the backend on
+port 8000. Docker Compose can run the same dev server instead: see
+[Infrastructure](#infrastructure) and the [frontend README](frontend/README.md)
+for scripts, configuration and the Docker image.
 
 ### Infrastructure
 

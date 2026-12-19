@@ -4,7 +4,7 @@ This document describes the CI/CD approach and current implementation status for
 
 ## Current Status
 
-**Backend CI is implemented. Frontend CI is planned and not implemented.**
+**Backend CI and Frontend CI are implemented.**
 
 The backend workflow runs on pushes and Pull Requests targeting `main` or `develop`. It validates the existing backend code, tests, migration setup and Docker image build.
 
@@ -40,7 +40,7 @@ its disposable PostgreSQL service.
 
 ### Frontend CI Workflow
 
-When implemented, the Frontend CI workflow will run on:
+The Frontend CI workflow runs on:
 
 - Pull Requests targeting `main` or `develop`
 - Pushes to `main` or `develop`
@@ -51,8 +51,13 @@ When implemented, the Frontend CI workflow will run on:
 - TypeScript type checking
 - Vitest (unit tests)
 - Production build verification
+- Docker build validation
 
 **Workflow Location:** `.github/workflows/frontend-ci.yml`
+
+The job installs locked dependencies with `npm ci` on the Node version
+pinned in `frontend/.nvmrc`, runs every check from `frontend/`, and builds
+the image from `frontend/Dockerfile`.
 
 ## Branch Protection Rules
 

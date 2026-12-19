@@ -1,6 +1,6 @@
 # Docker and Infrastructure
 
-The repository-root `docker-compose.yml` currently defines six services:
+The repository-root `docker-compose.yml` currently defines seven services:
 
 | Service | Image/build | Host ports | Purpose and health |
 |---|---|---|---|
@@ -10,9 +10,11 @@ The repository-root `docker-compose.yml` currently defines six services:
 | `api` | `backend/Dockerfile` | `127.0.0.1:8000` → 8000 | FastAPI development server with reload; waits for database, Redis, and RabbitMQ health. |
 | `celery_worker` | `backend/Dockerfile` | None | Processes email Outbox delivery tasks; waits for database, RabbitMQ, and Redis health. |
 | `celery_beat` | `backend/Dockerfile` | None | Publishes the pending-Outbox recovery scan every 30 seconds; has a persistent schedule volume and waits for RabbitMQ health. |
+| `frontend` | `node:24-alpine` | `127.0.0.1:3000` → 3000 | Vite dev server with hot reload; runs `npm ci` on start and proxies `/api` to `api`. |
 
 PostgreSQL, Redis, and RabbitMQ persist data in named volumes. The API and
-Celery containers mount `./backend` at `/app`. The API makes the initial email
+Celery containers mount `./backend` at `/app`; the frontend container mounts
+`./frontend` at `/app` and keeps its `node_modules` in a named volume. The API makes the initial email
 delivery attempt after committing the business transaction; the worker handles
 due retries and Beat republishes pending message IDs for recovery. Start both
 services after applying database migrations and before registering accounts.
@@ -34,8 +36,8 @@ Then start the email delivery worker and recovery scanner:
 docker compose up -d --build celery_worker celery_beat
 ```
 
-To start every Compose service, including the email delivery worker and
-recovery scanner, use:
+To start every Compose service, including the email delivery worker, the
+recovery scanner and the frontend dev server on http://localhost:3000, use:
 
 ```powershell
 docker compose up -d --build

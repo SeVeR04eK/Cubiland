@@ -197,7 +197,10 @@ The implemented backend workflow performs:
 5. Alembic history and upgrade validation against a disposable PostgreSQL service.
 6. Backend Docker image build validation.
 
-Frontend CI is not implemented. The backend has six Alembic revisions, and
+Frontend CI runs on the same triggers and performs ESLint, Prettier,
+TypeScript, Vitest, production build and Docker image build checks.
+
+The backend has six Alembic revisions, and
 the CI workflow validates their history and upgrades against disposable
 PostgreSQL.
 
