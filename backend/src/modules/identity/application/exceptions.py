@@ -24,3 +24,14 @@ class EmailOutboxPayloadDecryptionError(EmailDeliveryError):
 
 class PasswordResetOutboxPersistenceError(Exception):
     """Raised when a password reset email cannot be persisted to the outbox."""
+
+
+class InvalidAccountProfileError(Exception):
+    """Raised when the profiles module rejects a username or display name."""
+
+
+class UsernameUnavailableError(Exception):
+    """Raised when a registration's username already belongs to a profile."""
+
+    def __init__(self, message: str = "Username is already in use.") -> None:
+        super().__init__(message)

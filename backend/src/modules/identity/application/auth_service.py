@@ -8,6 +8,7 @@ from uuid import UUID, uuid4
 
 import structlog
 
+from src.modules.identity.application.account_profiles import AccountProfile
 from src.modules.identity.application.contracts import (
     AccessTokenService,
     AccountLoginThrottle,
@@ -30,6 +31,7 @@ from src.modules.identity.application.email_verification_email import (
 )
 from src.modules.identity.application.exceptions import (
     PasswordResetOutboxPersistenceError,
+    UsernameUnavailableError,
 )
 from src.modules.identity.application.password_policy import validate_password
 from src.modules.identity.application.password_reset_email import (
@@ -60,11 +62,6 @@ from src.modules.identity.domain.exceptions import (
 from src.modules.identity.domain.value_objects.email import Email
 from src.modules.identity.domain.value_objects.role import Role
 from src.modules.identity.domain.value_objects.user_id import UserId
-from src.modules.user_profiles.domain import (
-    Username,
-    UsernameAlreadyExistsError,
-    UserProfile,
-)
 
 security_logger = structlog.get_logger("security")
 # Argon2 hashing is CPU- and memory-heavy and would block the event loop, so it
@@ -151,13 +148,13 @@ class IdentityAuthService:
         password: str,
         username: str,
         display_name: str | None,
-    ) -> tuple[User, UserProfile]:
+    ) -> tuple[User, AccountProfile]:
         if self._email_provider is None:
             raise RuntimeError("Email provider is required for user registration.")
         if self._email_dispatcher is None:
             raise RuntimeError("Email dispatcher is required for user registration.")
         account_email = Email(email)
-        username_value = Username(username)
+        username_value = self._unit_of_work.profiles.normalize_username(username)
         await self._validate_new_password(password)
 
         # Hash before opening the transaction so no connection or lock is held
@@ -170,12 +167,13 @@ class IdentityAuthService:
         delivery: EmailDeliveryMessage | None = None
         async with self._unit_of_work.transaction() as work:
             # Fast-path checks only: concurrent registrations can both pass them,
-            # so the unique constraints (mapped to these same errors in
-            # SqlAlchemyIdentityUnitOfWork.transaction) are the real guard.
+            # so the unique constraints are the real guard. They are mapped to
+            # these same errors: email in SqlAlchemyIdentityUnitOfWork.transaction,
+            # username by the profiles adapter inside create_profile.
             if await work.users.get_by_email(account_email) is not None:
                 raise EmailAlreadyExistsError()
-            if await work.profiles.get_by_username(username_value) is not None:
-                raise UsernameAlreadyExistsError()
+            if await work.profiles.is_username_taken(username_value):
+                raise UsernameUnavailableError()
 
             user = User.create(
                 account_email,
@@ -185,12 +183,13 @@ class IdentityAuthService:
             # Sessions use autoflush=False: insert the user row before the
             # profile and role rows that reference it.
             await work.flush()
-            profile = UserProfile.create(
+            # Written on the same session inside this transaction (see
+            # AccountProfiles), so a later failure rolls the profile back too.
+            profile = await work.profiles.create_profile(
                 user.id,
                 username_value,
-                display_name or str(username_value),
+                display_name,
             )
-            await work.profiles.add(profile)
             await work.users.assign_role(user.id, Role.USER)
 
             raw_token = secrets.token_urlsafe(32)
@@ -412,7 +411,9 @@ class IdentityAuthService:
         if "@" in identifier:
             login_identifier: LoginIdentifier = Email(identifier)
         else:
-            login_identifier = Username(identifier)
+            login_identifier = self._unit_of_work.profiles.normalize_username(
+                identifier
+            )
 
         created_session_id: UUID | None = None
         try:
@@ -420,7 +421,20 @@ class IdentityAuthService:
                 if isinstance(login_identifier, Email):
                     user = await work.users.get_by_email_for_update(login_identifier)
                 else:
-                    user = await work.users.get_by_username_for_update(login_identifier)
+                    # Usernames belong to the profiles module: resolve the name
+                    # to an account id there, then lock the account row here.
+                    # The profile row is not locked, so a concurrent rename can
+                    # at most make this login act on the account the name named
+                    # when it was read. Password, state and rehash checks below
+                    # all run on the locked row.
+                    user_id = await work.profiles.find_user_id_by_username(
+                        login_identifier
+                    )
+                    user = (
+                        await work.users.get_by_id_for_update(user_id)
+                        if user_id is not None
+                        else None
+                    )
                 # Key the throttle on the account's email when it exists, so
                 # attempts by email and by username share one counter.
                 throttle_identity: LoginIdentifier = (

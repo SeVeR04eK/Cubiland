@@ -19,6 +19,7 @@ from structlog.testing import capture_logs
 
 from src.core.paths import BACKEND_ROOT
 from src.modules.identity.application import email_delivery as email_delivery_module
+from src.modules.identity.application.account_profiles import AccountProfile
 from src.modules.identity.application.auth_service import (
     AuthenticationResult,
     IdentityAuthService,
@@ -32,6 +33,7 @@ from src.modules.identity.application.email_verification_email import (
 from src.modules.identity.application.exceptions import (
     EmailDeliveryError,
     EmailOutboxPayloadDecryptionError,
+    InvalidAccountProfileError,
     PermanentEmailDeliveryError,
 )
 from src.modules.identity.domain.entities.email_verification_token import (
@@ -62,9 +64,7 @@ from src.modules.identity.infrastructure.models import (
     EmailOutboxModel,
     EmailVerificationTokenModel,
     RefreshSessionModel,
-    RoleModel,
     UserModel,
-    UserRoleModel,
 )
 from src.modules.identity.infrastructure.password_hasher import (
     Argon2IdPasswordHasher,
@@ -82,15 +82,6 @@ from src.modules.identity.presentation.dependencies import (
     session_is_valid,
 )
 from src.modules.identity.presentation.router import logout_all
-from src.modules.user_profiles.domain import Username, UserProfile
-from src.modules.user_profiles.domain.exceptions import (
-    InvalidUserProfileError,
-    UsernameAlreadyExistsError,
-)
-from src.modules.user_profiles.infrastructure.models import UserProfileModel
-from src.modules.user_profiles.infrastructure.repositories import (
-    SqlAlchemyUserProfileRepository,
-)
 
 NOW = datetime(2026, 11, 29, 12, 0, tzinfo=UTC)
 USER_ID = UserId.new()
@@ -135,8 +126,6 @@ class FakeUsers:
     def __init__(self, user: User) -> None:
         self.user = user
         self.email_lookups: list[Email] = []
-        self.username_lookups: list[Username] = []
-        self.locked_username_lookups: list[Username] = []
         self.locked_id_lookups: list[UserId] = []
 
     async def get_by_id(self, _user_id: UserId) -> User | None:
@@ -152,22 +141,6 @@ class FakeUsers:
 
     async def get_by_email_for_update(self, email: Email) -> User | None:
         return await self.get_by_email(email)
-
-    async def get_by_username(self, username: Username) -> User | None:
-        self.username_lookups.append(username)
-        if self.user is None or self.user_profile_username != username:
-            return None
-        return self.user
-
-    async def get_by_username_for_update(self, username: Username) -> User | None:
-        self.locked_username_lookups.append(username)
-        if self.user is None or self.user_profile_username != username:
-            return None
-        return self.user
-
-    @property
-    def user_profile_username(self) -> Username:
-        return Username("player_one")
 
     async def add(self, _user: User) -> None:
         return None
@@ -186,14 +159,36 @@ class FakeUsers:
 
 
 class FakeProfiles:
-    def __init__(self) -> None:
-        self.added = []
+    """In-memory ``AccountProfiles``: Identity's view of the profiles module."""
 
-    async def get_by_username(self, _username: object) -> None:
-        return None
+    def __init__(self, user_ids: dict[str, UserId] | None = None) -> None:
+        self.user_ids = dict(user_ids or {})
+        self.added: list[AccountProfile] = []
+        self.username_lookups: list[str] = []
 
-    async def add(self, profile: object) -> None:
+    def normalize_username(self, username: str) -> str:
+        normalized = username.strip().lower()
+        if not normalized.replace("_", "").isalnum():
+            raise InvalidAccountProfileError("Invalid username.")
+        return normalized
+
+    async def is_username_taken(self, username: str) -> bool:
+        return username in self.user_ids
+
+    async def find_user_id_by_username(self, username: str) -> UserId | None:
+        self.username_lookups.append(username)
+        return self.user_ids.get(username)
+
+    async def create_profile(
+        self,
+        user_id: UserId,
+        username: str,
+        display_name: str | None,
+    ) -> AccountProfile:
+        profile = AccountProfile(username, display_name or username)
+        self.user_ids[username] = user_id
         self.added.append(profile)
+        return profile
 
 
 class FakeEmailVerificationTokens:
@@ -325,8 +320,6 @@ class RegistrationUsers(FakeUsers):
         self.added = []
         self.assigned = []
         self.email_lookups = []
-        self.username_lookups = []
-        self.locked_username_lookups = []
         self.locked_id_lookups = []
         self.user = None
 
@@ -341,10 +334,6 @@ class RegistrationUsers(FakeUsers):
 
     async def get_by_id(self, _user_id: UserId) -> User | None:
         assert self.user is not None
-        return self.user
-
-    async def get_by_username(self, username: Username) -> User | None:
-        self.username_lookups.append(username)
         return self.user
 
     async def assign_role(self, user_id: UserId, role: Role) -> None:
@@ -449,7 +438,11 @@ def _service(sessions: list[RefreshSession]):
         created_at=NOW,
     )
     user.verify_email(at=NOW)
-    work = FakeUnitOfWork(FakeUsers(user), FakeSessions(sessions))
+    work = FakeUnitOfWork(
+        FakeUsers(user),
+        FakeSessions(sessions),
+        FakeProfiles({"player_one": USER_ID}),
+    )
     service = IdentityAuthService(
         unit_of_work=work,
         password_hasher=FakePasswordHasher(),
@@ -602,14 +595,6 @@ def test_logout_of_replaced_session_revokes_only_its_active_descendant() -> None
     assert work.sessions.by_id[other_device.id].revoked_at is None
 
 
-@pytest.mark.parametrize("display_name", ["x" * 129, "invalid\x00name"])
-def test_profile_rejects_invalid_display_name_before_persistence(
-    display_name: str,
-) -> None:
-    with pytest.raises(InvalidUserProfileError):
-        UserProfile.create(USER_ID, Username("profile_user"), display_name)
-
-
 def test_logout_all_revokes_only_authenticated_users_sessions() -> None:
     own = _session("own")
     other_user_id = UserId.new()
@@ -691,7 +676,7 @@ def test_registration_creates_account_and_profile_in_one_transaction() -> None:
     )
     writes: list[tuple[int, str]] = []
     add_user = users.add
-    add_profile = profiles.add
+    create_profile = profiles.create_profile
     assign_role = users.assign_role
     add_token = work.email_verification_tokens.add
     add_outbox = work.email_outbox.add
@@ -700,9 +685,9 @@ def test_registration_creates_account_and_profile_in_one_transaction() -> None:
         writes.append((work.transaction_number, "user"))
         await add_user(user)
 
-    async def track_profile(profile) -> None:
+    async def track_profile(user_id, username, display_name) -> AccountProfile:
         writes.append((work.transaction_number, "profile"))
-        await add_profile(profile)
+        return await create_profile(user_id, username, display_name)
 
     async def track_role(user_id, role) -> None:
         writes.append((work.transaction_number, "role"))
@@ -717,7 +702,7 @@ def test_registration_creates_account_and_profile_in_one_transaction() -> None:
         await add_outbox(message)
 
     users.add = track_user
-    profiles.add = track_profile
+    profiles.create_profile = track_profile
     users.assign_role = track_role
     work.email_verification_tokens.add = track_token
     work.email_outbox.add = track_outbox
@@ -734,6 +719,8 @@ def test_registration_creates_account_and_profile_in_one_transaction() -> None:
     assert work.flushes == 1
     assert users.added == [user]
     assert profiles.added == [profile]
+    assert profile == AccountProfile("player_one", "Player One")
+    assert profiles.user_ids == {"player_one": user.id}
     assert users.assigned == [(user.id, Role.USER)]
     assert len(work.email_verification_tokens.records) == 1
     assert len(work.email_outbox.records) == 1
@@ -1277,8 +1264,7 @@ class FakeLoginThrottle:
 
     @staticmethod
     def _key(identity) -> str:
-        prefix = "" if isinstance(identity, Email) else "username:"
-        return f"{prefix}{identity.value}"
+        return identity.value if isinstance(identity, Email) else f"username:{identity}"
 
     async def is_limited(self, identity, client_ip: str) -> bool:
         return self._key(identity) in self.limited
@@ -1343,8 +1329,10 @@ def test_login_accepts_normalized_email_and_username_and_creates_sessions() -> N
     assert username_result.access_token
     assert username_result.refresh_token
     assert work.users.email_lookups == [Email("player@example.com")]
-    assert work.users.username_lookups == []
-    assert work.users.locked_username_lookups == [Username("player_one")]
+    # The username is resolved by the profiles port, then the account row is
+    # locked by id; there is no unlocked account read.
+    assert work.profiles.username_lookups == ["player_one"]
+    assert work.users.locked_id_lookups == [USER_ID]
     assert len(work.sessions.by_id) == 2
 
 
@@ -1366,8 +1354,8 @@ def test_username_login_rehash_uses_the_locked_user_lookup() -> None:
 
     asyncio.run(service.login("player_one", "secret", client_ip="127.0.0.1"))
 
-    assert work.users.locked_username_lookups == [Username("player_one")]
-    assert work.users.username_lookups == []
+    assert work.profiles.username_lookups == ["player_one"]
+    assert work.users.locked_id_lookups == [USER_ID]
     assert work.users.user.password_hash == PasswordHash("rehash:secret")
 
 
@@ -1619,7 +1607,7 @@ def test_refresh_lookup_uses_a_database_row_lock() -> None:
     assert query._execution_options["populate_existing"] is True
 
 
-def test_username_login_lookup_locks_only_the_identity_account_row() -> None:
+def test_username_login_locks_the_account_row_by_id() -> None:
     from src.modules.identity.infrastructure.repositories import (
         SqlAlchemyUserRepository,
     )
@@ -1627,11 +1615,13 @@ def test_username_login_lookup_locks_only_the_identity_account_row() -> None:
     database_session = SimpleNamespace(scalar=AsyncMock(return_value=None))
     repository = SqlAlchemyUserRepository(database_session)
 
-    asyncio.run(repository.get_by_username_for_update(Username("player_one")))
+    asyncio.run(repository.get_by_id_for_update(USER_ID))
 
     query = database_session.scalar.await_args.args[0]
     sql = str(query.compile(dialect=postgresql.dialect()))
-    assert "FOR UPDATE OF identity_users" in sql
+    assert "FOR UPDATE" in sql
+    assert "user_profile" not in sql
+    assert query._execution_options["populate_existing"] is True
 
 
 class _DbError:
@@ -1672,109 +1662,32 @@ class _BrokenSession:
         return self.transaction
 
 
-class _RegistrationDatabaseSession(_BrokenSession):
-    def __init__(self) -> None:
-        super().__init__("uq_user_profile_profiles_username")
-        self.added = []
-        self.select_count = 0
-
-    async def flush(self) -> None:
-        return None
-
-    def add(self, instance) -> None:
-        self.added.append(instance)
-
-    async def scalar(self, _statement):
-        self.select_count += 1
-        if self.select_count == 3:
-            return RoleModel(id=1, name=Role.USER.value)
-        return None
-
-
-def test_registration_unique_race_rolls_back_account_and_profile_together() -> None:
-    database_session = _RegistrationDatabaseSession()
-    unit_of_work = SqlAlchemyIdentityUnitOfWork(
-        database_session,
-        SqlAlchemyUserProfileRepository(database_session),
-    )
-    service = IdentityAuthService(
-        unit_of_work=unit_of_work,
-        password_hasher=FakePasswordHasher(),
-        token_service=FakeAccessTokens(),
-        refresh_token_service=FakeRefreshTokens(),
-        config=SimpleNamespace(
-            access_token_lifetime=timedelta(minutes=15),
-            refresh_token_lifetime=timedelta(days=30),
-        ),
-        clock=FakeClock(),
-        email_provider=CapturingEmailProvider(),
-    )
-
-    with pytest.raises(UsernameAlreadyExistsError):
-        asyncio.run(
-            service.register(
-                "new-player@example.com",
-                "long passphrase",
-                "new_player",
-                None,
-            )
-        )
-
-    assert database_session.transaction.rolled_back is True
-    assert any(isinstance(item, UserModel) for item in database_session.added)
-    assert any(isinstance(item, UserRoleModel) for item in database_session.added)
-    assert any(isinstance(item, UserProfileModel) for item in database_session.added)
-
-
-@pytest.mark.parametrize(
-    ("constraint", "expected_error"),
-    [
-        ("uq_identity_users_email", EmailAlreadyExistsError),
-        ("uq_user_profile_profiles_username", UsernameAlreadyExistsError),
-    ],
-)
-def test_asyncpg_constraint_errors_map_to_duplicate_conflicts(
-    constraint: str,
-    expected_error: type[Exception],
-) -> None:
-    database_session = _BrokenSession(constraint)
-    unit_of_work = SqlAlchemyIdentityUnitOfWork(
-        database_session,
-        SimpleNamespace(),
-    )
+def test_asyncpg_email_constraint_error_maps_to_duplicate_conflict() -> None:
+    database_session = _BrokenSession("uq_identity_users_email")
+    unit_of_work = SqlAlchemyIdentityUnitOfWork(database_session, FakeProfiles())
 
     async def run_transaction() -> None:
         async with unit_of_work.transaction():
             pass
 
-    with pytest.raises(expected_error):
+    with pytest.raises(EmailAlreadyExistsError):
         asyncio.run(run_transaction())
 
+    assert database_session.transaction.rolled_back is True
 
-@pytest.mark.parametrize(
-    ("constraint", "expected_error"),
-    [
-        ("uq_identity_users_email", EmailAlreadyExistsError),
-        (
-            "uq_user_profile_profiles_username",
-            UsernameAlreadyExistsError,
-        ),
-    ],
-)
-def test_database_unique_constraints_are_mapped_after_atomic_rollback(
-    constraint: str,
-    expected_error: type[Exception],
-) -> None:
-    database_session = _BrokenSession(constraint)
+
+def test_identity_unit_of_work_leaves_foreign_constraints_unmapped() -> None:
+    # Profile constraints are translated by the profiles adapter at the write;
+    # the identity unit of work must not interpret another module's names.
+    database_session = _BrokenSession("uq_user_profile_profiles_username")
     unit_of_work = SqlAlchemyIdentityUnitOfWork(database_session, FakeProfiles())
 
-    with pytest.raises(expected_error):
+    async def run_transaction() -> None:
+        async with unit_of_work.transaction():
+            pass
 
-        async def open_transaction() -> None:
-            async with unit_of_work.transaction():
-                pass
-
-        asyncio.run(open_transaction())
+    with pytest.raises(IntegrityError):
+        asyncio.run(run_transaction())
 
     assert database_session.transaction.rolled_back is True
 
@@ -1785,11 +1698,6 @@ def test_identity_tables_keep_uniqueness_at_database_boundary() -> None:
         for constraint in UserModel.__table__.constraints
         if constraint.__class__.__name__ == "UniqueConstraint"
     }
-    profile_uniques = {
-        constraint.name
-        for constraint in UserProfileModel.__table__.constraints
-        if constraint.__class__.__name__ == "UniqueConstraint"
-    }
     refresh_uniques = {
         constraint.name
         for constraint in RefreshSessionModel.__table__.constraints
@@ -1797,7 +1705,6 @@ def test_identity_tables_keep_uniqueness_at_database_boundary() -> None:
     }
 
     assert "uq_identity_users_email" in user_uniques
-    assert "uq_user_profile_profiles_username" in profile_uniques
     assert "uq_identity_refresh_sessions_token_hash" in refresh_uniques
 
     verification_indexes = {

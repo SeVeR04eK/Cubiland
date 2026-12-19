@@ -1,3 +1,5 @@
+import hashlib
+import hmac
 from unittest.mock import AsyncMock
 
 import pytest
@@ -9,7 +11,6 @@ from src.modules.identity.domain.value_objects.email import Email
 from src.modules.identity.infrastructure.account_login_throttle import (
     RedisAccountLoginThrottle,
 )
-from src.modules.user_profiles.domain.value_objects.username import Username
 
 
 @pytest.fixture
@@ -99,8 +100,15 @@ def test_account_throttle_keys_use_normalized_identifier_and_client_ip(
     assert throttle._key(Email(" USER@Example.COM "), "192.0.2.1") == throttle._key(
         Email("user@example.com"), "192.0.2.1"
     )
-    assert throttle._key(Username(" Player_One "), "192.0.2.1") == throttle._key(
-        Username("player_one"), "192.0.2.1"
+    # Usernames arrive already normalized by the profiles port. The key format
+    # is pinned so counters written before a deploy keep applying after it.
+    expected_username_digest = hmac.new(
+        b"test-key-at-least-32-bytes-long-for-security",
+        b"username:player_one:192.0.2.1",
+        hashlib.sha256,
+    ).hexdigest()
+    assert throttle._key("player_one", "192.0.2.1") == (
+        f"login-abuse:{expected_username_digest}"
     )
     assert throttle._key(Email("user@example.com"), "192.0.2.1") != throttle._key(
         Email("user@example.com"), "192.0.2.2"
