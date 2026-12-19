@@ -72,7 +72,11 @@ export interface LoadingStateProps extends StateDisplayBaseProps {
   busyLabel?: string;
 }
 
-/** Shown while content loads; announced politely and marked busy. */
+/**
+ * Shown while content loads; announced politely. Not marked aria-busy, which
+ * would let screen readers hold the announcement back; set that on the
+ * content being loaded instead.
+ */
 export function LoadingState({
   title = 'Please wait',
   description,
@@ -83,7 +87,6 @@ export function LoadingState({
     <StatePanel
       {...rest}
       role="status"
-      aria-busy="true"
       title={title}
       description={description}
       actions={

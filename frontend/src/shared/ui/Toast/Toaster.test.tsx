@@ -17,30 +17,37 @@ describe('Toaster', () => {
     vi.useRealTimers();
   });
 
-  it('keeps an empty, labelled region mounted', () => {
+  it('keeps a labelled region with empty live regions mounted', () => {
     render(<Toaster />);
 
-    expect(screen.getByRole('region', { name: 'Notifications' })).toBeEmptyDOMElement();
+    const region = screen.getByRole('region', { name: 'Notifications' });
+    const liveRegions = region.querySelectorAll('[aria-live]');
+    expect([...liveRegions].map((item) => item.getAttribute('aria-live'))).toEqual([
+      'assertive',
+      'polite',
+    ]);
+    liveRegions.forEach((item) => expect(item).toBeEmptyDOMElement());
   });
 
-  it('shows a success toast as a status and closes it after the default duration', () => {
+  it('announces a success toast politely and closes it after the default duration', () => {
     render(<Toaster />);
 
     act(() => {
       toast.success('Profile saved', { description: 'Your changes are live.' });
     });
 
-    expect(screen.getByRole('status')).toHaveTextContent('Profile saved');
-    expect(screen.getByRole('status')).toHaveTextContent('Your changes are live.');
+    const live = screen.getByText('Profile saved').closest('[aria-live]');
+    expect(live).toHaveAttribute('aria-live', 'polite');
+    expect(live).toHaveTextContent('Your changes are live.');
 
     act(() => {
       vi.advanceTimersByTime(DEFAULT_TOAST_DURATION);
     });
 
-    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.queryByText('Profile saved')).not.toBeInTheDocument();
   });
 
-  it('shows an error toast as an alert that stays until dismissed', async () => {
+  it('announces an error toast assertively and keeps it until dismissed', async () => {
     render(<Toaster />);
 
     act(() => {
@@ -50,11 +57,14 @@ describe('Toaster', () => {
       vi.advanceTimersByTime(DEFAULT_TOAST_DURATION * 10);
     });
 
-    expect(screen.getByRole('alert')).toHaveTextContent('Could not save your profile');
+    expect(screen.getByText('Could not save your profile').closest('[aria-live]')).toHaveAttribute(
+      'aria-live',
+      'assertive',
+    );
 
     await userEvent.click(screen.getByRole('button', { name: 'Dismiss notification' }));
 
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.queryByText('Could not save your profile')).not.toBeInTheDocument();
   });
 
   it('keeps only the three most recent toasts', () => {
@@ -64,8 +74,27 @@ describe('Toaster', () => {
       ['One', 'Two', 'Three', 'Four'].forEach((title) => toast.info(title));
     });
 
-    const titles = screen.getAllByRole('status').map((item) => item.textContent);
-    expect(titles).toEqual(['Two', 'Three', 'Four']);
+    expect(useToastStore.getState().toasts.map((item) => item.title)).toEqual([
+      'Two',
+      'Three',
+      'Four',
+    ]);
+    expect(screen.queryByText('One')).not.toBeInTheDocument();
+  });
+
+  it('drops older non-error toasts before an error', () => {
+    render(<Toaster />);
+
+    act(() => {
+      toast.error('Upload failed');
+      ['One', 'Two', 'Three'].forEach((title) => toast.info(title));
+    });
+
+    expect(useToastStore.getState().toasts.map((item) => item.title)).toEqual([
+      'Upload failed',
+      'Two',
+      'Three',
+    ]);
   });
 
   it('honours a custom duration', () => {
@@ -78,6 +107,6 @@ describe('Toaster', () => {
       vi.advanceTimersByTime(1000);
     });
 
-    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.queryByText('Copied')).not.toBeInTheDocument();
   });
 });

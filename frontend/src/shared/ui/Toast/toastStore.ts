@@ -26,6 +26,7 @@ interface ToastState {
 
 export const DEFAULT_TOAST_DURATION = 5000;
 // Older toasts are dropped beyond this, so a burst of events stays readable.
+// Errors are dropped last, since they stay until the user dismisses them.
 const MAX_TOASTS = 3;
 
 let nextId = 1;
@@ -51,11 +52,13 @@ export const useToastStore = create<ToastState>()((set, get) => ({
           : DEFAULT_TOAST_DURATION;
     const toast: Toast = { id, tone, title, description: options.description };
 
-    const kept = get().toasts.slice(-(MAX_TOASTS - 1));
-    get()
-      .toasts.filter((existing) => !kept.includes(existing))
-      .forEach((dropped) => clearTimer(dropped.id));
-    set({ toasts: [...kept, toast] });
+    const kept = [...get().toasts, toast];
+    while (kept.length > MAX_TOASTS) {
+      const oldestNonError = kept.findIndex((existing) => existing.tone !== 'error');
+      const [dropped] = kept.splice(Math.max(oldestNonError, 0), 1);
+      if (dropped) clearTimer(dropped.id);
+    }
+    set({ toasts: kept });
 
     if (duration !== null) {
       timers.set(

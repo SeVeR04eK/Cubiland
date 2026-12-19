@@ -31,6 +31,8 @@ export function TextField({
   id,
   className,
   disabled,
+  'aria-invalid': ariaInvalid,
+  'aria-describedby': ariaDescribedBy,
   ...inputProps
 }: TextFieldProps) {
   const generatedId = useId();
@@ -46,6 +48,8 @@ export function TextField({
         : status === 'validating'
           ? validatingLabel
           : hint;
+  // Keep descriptions and invalidity the caller set; add our own on top.
+  const describedBy = [ariaDescribedBy, message ? messageId : undefined].filter(Boolean).join(' ');
 
   return (
     <div className={cx(styles.field, className)}>
@@ -65,8 +69,8 @@ export function TextField({
           id={inputId}
           className={styles.input}
           disabled={disabled}
-          aria-invalid={status === 'error' || undefined}
-          aria-describedby={message ? messageId : undefined}
+          aria-invalid={status === 'error' ? true : ariaInvalid}
+          aria-describedby={describedBy || undefined}
         />
         {status === 'error' && (
           <TriangleAlert
@@ -86,18 +90,22 @@ export function TextField({
           <Spinner className={cx(styles.statusIcon, styles.statusIconValidating)} />
         )}
       </div>
-      {message && (
-        <p
-          id={messageId}
-          className={cx(
-            styles.message,
-            status === 'error' && styles.messageError,
-            status === 'success' && styles.messageSuccess,
-          )}
-        >
-          {message}
-        </p>
-      )}
+      {/* Stays mounted so validation results that arrive after focus has
+          left the field are still announced. */}
+      <div aria-live="polite" className={styles.messageRegion}>
+        {message && (
+          <p
+            id={messageId}
+            className={cx(
+              styles.message,
+              status === 'error' && styles.messageError,
+              status === 'success' && styles.messageSuccess,
+            )}
+          >
+            {message}
+          </p>
+        )}
+      </div>
     </div>
   );
 }

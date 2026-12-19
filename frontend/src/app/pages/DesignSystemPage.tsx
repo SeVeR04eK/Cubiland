@@ -1,5 +1,5 @@
 import { Settings, Timer, Trophy } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import {
   Button,
@@ -51,14 +51,26 @@ export function DesignSystemPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogLoading, setDialogLoading] = useState(false);
   const [toggled, setToggled] = useState(true);
+  const confirmTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => () => clearTimeout(confirmTimer.current), []);
 
   function confirmDialog() {
     setDialogLoading(true);
-    setTimeout(() => {
+    confirmTimer.current = setTimeout(() => {
+      confirmTimer.current = undefined;
       setDialogLoading(false);
       setDialogOpen(false);
       toast.success('Changes saved', { description: 'The dialog closed after confirming.' });
     }, 1200);
+  }
+
+  function closeDialog() {
+    // Closing cancels a pending confirmation, so a reopened dialog starts fresh.
+    clearTimeout(confirmTimer.current);
+    confirmTimer.current = undefined;
+    setDialogLoading(false);
+    setDialogOpen(false);
   }
 
   return (
@@ -180,12 +192,12 @@ export function DesignSystemPage() {
         </div>
         <Dialog
           open={dialogOpen}
-          onClose={() => setDialogOpen(false)}
+          onClose={closeDialog}
           title="Modal title"
           description="A short, clear explanation of this action."
           actions={
             <>
-              <Button kind="secondary" onClick={() => setDialogOpen(false)}>
+              <Button kind="secondary" onClick={closeDialog}>
                 Cancel
               </Button>
               <Button loading={dialogLoading} onClick={confirmDialog}>

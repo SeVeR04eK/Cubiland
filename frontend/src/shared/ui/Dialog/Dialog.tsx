@@ -16,7 +16,10 @@ import styles from './Dialog.module.css';
 
 export interface DialogProps {
   open: boolean;
-  /** Called on the close button, Escape and a click on the backdrop. */
+  /**
+   * Called on the close button, Escape, a click on the backdrop and any
+   * native close while open, such as a form with method="dialog".
+   */
   onClose: () => void;
   title: ReactNode;
   description?: ReactNode;
@@ -49,6 +52,9 @@ export function Dialog({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descriptionId = useId();
+  // Whether the current press began on the backdrop, so a drag that starts
+  // inside the dialog and ends outside it does not close it.
+  const pressOnBackdrop = useRef(false);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -66,18 +72,35 @@ export function Dialog({
     onClose();
   }
 
-  function handleClick(event: MouseEvent<HTMLDialogElement>) {
-    // The dialog's padding is part of the element, so only a click outside
-    // its box, on the backdrop, targets the dialog itself with these
-    // coordinates.
-    if (event.target !== event.currentTarget) return;
+  function isBackdropEvent(event: MouseEvent<HTMLDialogElement>) {
+    // The dialog's padding is part of the element, so only a pointer event
+    // outside its box, on the backdrop, targets the dialog itself with
+    // these coordinates.
+    if (event.target !== event.currentTarget) return false;
     const rect = event.currentTarget.getBoundingClientRect();
-    const outside =
+    return (
       event.clientX < rect.left ||
       event.clientX > rect.right ||
       event.clientY < rect.top ||
-      event.clientY > rect.bottom;
-    if (outside) onClose();
+      event.clientY > rect.bottom
+    );
+  }
+
+  function handleMouseDown(event: MouseEvent<HTMLDialogElement>) {
+    pressOnBackdrop.current = isBackdropEvent(event);
+  }
+
+  function handleClick(event: MouseEvent<HTMLDialogElement>) {
+    const startedOnBackdrop = pressOnBackdrop.current;
+    pressOnBackdrop.current = false;
+    if (startedOnBackdrop && isBackdropEvent(event)) onClose();
+  }
+
+  function handleClose() {
+    // A native close the parent did not ask for, e.g. a method="dialog"
+    // form. The effect's own close() runs once open is false, so it is
+    // skipped here.
+    if (open) onClose();
   }
 
   return (
@@ -87,7 +110,9 @@ export function Dialog({
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       onCancel={handleCancel}
+      onMouseDown={handleMouseDown}
       onClick={handleClick}
+      onClose={handleClose}
     >
       {open && (
         <>

@@ -5,11 +5,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { EmptyState, ErrorState, LoadingState } from './StateDisplay';
 
 describe('LoadingState', () => {
-  it('is a busy status with a default title and busy text', () => {
+  it('is a status, not marked busy, with a default title and busy text', () => {
     render(<LoadingState description="Signing in…" />);
 
     const status = screen.getByRole('status');
-    expect(status).toHaveAttribute('aria-busy', 'true');
+    expect(status).not.toHaveAttribute('aria-busy');
     expect(status).toHaveTextContent('Please wait');
     expect(status).toHaveTextContent('Signing in…');
     expect(status).toHaveTextContent('Loading…');

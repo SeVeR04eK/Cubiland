@@ -50,6 +50,30 @@ describe('TextField', () => {
     expect(screen.getByLabelText('Username')).not.toHaveAttribute('aria-describedby');
   });
 
+  it('keeps caller accessibility attributes alongside its own message', () => {
+    render(
+      <>
+        <p id="email-help">We never share it.</p>
+        <TextField
+          label="Email"
+          hint="Used to sign in."
+          aria-invalid="true"
+          aria-describedby="email-help"
+        />
+      </>,
+    );
+
+    const input = screen.getByLabelText('Email');
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(input).toHaveAccessibleDescription('We never share it. Used to sign in.');
+  });
+
+  it('shows its message inside a polite live region', () => {
+    render(<TextField label="Username" error="Taken." />);
+
+    expect(screen.getByText('Taken.').parentElement).toHaveAttribute('aria-live', 'polite');
+  });
+
   it('forwards the ref to the input', () => {
     const ref = createRef<HTMLInputElement>();
     render(<TextField label="Email" ref={ref} />);

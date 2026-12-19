@@ -76,12 +76,45 @@ describe('Dialog', () => {
     const dialog = screen.getByRole('dialog', { name: 'Settings' });
     dialog.getBoundingClientRect = () => new DOMRect(100, 100, 400, 200);
 
+    fireEvent.mouseDown(dialog, { clientX: 200, clientY: 150 });
     fireEvent.click(dialog, { clientX: 200, clientY: 150 });
+    fireEvent.mouseDown(screen.getByText('Choose.'), { clientX: 200, clientY: 150 });
     fireEvent.click(screen.getByText('Choose.'), { clientX: 200, clientY: 150 });
     expect(onClose).not.toHaveBeenCalled();
 
+    fireEvent.mouseDown(dialog, { clientX: 20, clientY: 20 });
     fireEvent.click(dialog, { clientX: 20, clientY: 20 });
     expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('stays open when a press inside the dialog is released on the backdrop', () => {
+    const onClose = vi.fn();
+    render(<Dialog open onClose={onClose} title="Settings" description="Choose." />);
+    const dialog = screen.getByRole('dialog', { name: 'Settings' });
+    dialog.getBoundingClientRect = () => new DOMRect(100, 100, 400, 200);
+
+    fireEvent.mouseDown(screen.getByText('Choose.'), { clientX: 200, clientY: 150 });
+    fireEvent.click(dialog, { clientX: 20, clientY: 20 });
+
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('asks the parent to close when the dialog closes natively', () => {
+    const onClose = vi.fn();
+    render(<Dialog open onClose={onClose} title="Settings" />);
+
+    screen.getByRole<HTMLDialogElement>('dialog', { name: 'Settings' }).close();
+
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('does not report its own close back to the parent', () => {
+    const onClose = vi.fn();
+    const { rerender } = render(<Dialog open onClose={onClose} title="Settings" />);
+
+    rerender(<Dialog open={false} onClose={onClose} title="Settings" />);
+
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('shows an explicit status', () => {
