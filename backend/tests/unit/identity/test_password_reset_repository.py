@@ -9,11 +9,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.modules.identity.domain import (
     InvalidPasswordResetTokenError,
     PasswordResetToken,
-    UserId,
 )
 from src.modules.identity.infrastructure.repositories import (
     SqlAlchemyPasswordResetTokenRepository,
 )
+from src.shared.domain import UserId
 
 _USER_ID = UserId(UUID("123e4567-e89b-42d3-a456-426614174000"))
 _CREATED_AT = datetime(2026, 1, 1, tzinfo=UTC)

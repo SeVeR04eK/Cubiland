@@ -7,7 +7,7 @@ from jwt import InvalidTokenError
 from src.modules.identity.domain.exceptions import (
     InvalidAccessTokenError,
 )
-from src.modules.identity.domain.value_objects.user_id import UserId
+from src.shared.domain import UserId
 
 
 class JwtAccessTokenService:

@@ -6,7 +6,6 @@ import pytest
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.exc import IntegrityError
 
-from src.modules.identity.domain.value_objects.user_id import UserId
 from src.modules.user_profiles.domain import (
     Username,
     UsernameAlreadyExistsError,
@@ -19,6 +18,7 @@ from src.modules.user_profiles.infrastructure.repositories import (
 from src.modules.user_profiles.infrastructure.unit_of_work import (
     SqlAlchemyUserProfilesUnitOfWork,
 )
+from src.shared.domain import UserId
 
 OWNER = UserId.new()
 CREATED_AT = datetime(2026, 1, 1, tzinfo=UTC)

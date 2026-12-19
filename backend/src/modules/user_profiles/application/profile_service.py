@@ -2,10 +2,10 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Final
 
-from src.modules.identity.domain.value_objects.user_id import UserId
 from src.modules.user_profiles.application.exceptions import UserProfileNotFoundError
 from src.modules.user_profiles.application.unit_of_work import UserProfilesUnitOfWork
 from src.modules.user_profiles.domain import Username, UserProfile
+from src.shared.domain import UserId
 
 
 class Unset(Enum):

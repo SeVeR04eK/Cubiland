@@ -77,7 +77,8 @@ Open a Pull Request targeting `develop`:
 
 - Independent code review is optional for the solo-developer workflow.
 - Merge the PR into `develop` after all required CI checks pass; no approving review or conversation resolution is required.
-- Use "Squash and merge" to keep history clean.
+- Use "Squash and merge" by default, so the PR lands on `develop` as one commit with a Conventional Commit title.
+- Use "Create a merge commit" instead when every commit in the PR is a clean, self-contained Conventional Commit worth keeping in history. Keep GitHub's default merge commit title (`Merge pull request #N from ...`) and summarise the PR in its description.
 
 ### 6. Release to Main
 

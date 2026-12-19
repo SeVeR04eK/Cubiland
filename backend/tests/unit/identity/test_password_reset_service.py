@@ -22,7 +22,7 @@ from src.modules.identity.domain.exceptions import (
 )
 from src.modules.identity.domain.value_objects.email import Email
 from src.modules.identity.domain.value_objects.password_hash import PasswordHash
-from src.modules.identity.domain.value_objects.user_id import UserId
+from src.shared.domain import UserId
 
 NOW = datetime(2026, 12, 8, 12, 0, tzinfo=UTC)
 

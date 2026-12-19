@@ -3,7 +3,7 @@ from datetime import UTC, datetime
 from typing import Self
 
 from src.modules.identity.domain.exceptions import InvalidPasswordResetTokenError
-from src.modules.identity.domain.value_objects.user_id import UserId
+from src.shared.domain import UserId
 
 _TOKEN_HASH_PATTERN = re.compile(r"[0-9a-f]{64}\Z")
 

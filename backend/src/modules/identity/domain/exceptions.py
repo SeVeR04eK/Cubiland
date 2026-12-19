@@ -1,9 +1,7 @@
-class DomainError(Exception):
-    """Base class for Identity domain failures."""
-
-
-class InvalidUserIdError(DomainError):
-    """Raised when a user identifier is not a UUID v4."""
+# Identity's base is the shared kernel's root rather than a class of its own,
+# so ``except DomainError`` also covers errors from the shared types Identity's
+# domain uses (``InvalidUserIdError`` from ``UserId``). See the shared class.
+from src.shared.domain.exceptions import DomainError
 
 
 class InvalidEmailError(DomainError):

@@ -12,14 +12,13 @@ from src.modules.identity.domain import (
     EmailAlreadyExistsError,
     InvalidEmailError,
     InvalidPasswordHashError,
-    InvalidUserIdError,
     InvalidUserStateError,
     PasswordHash,
     User,
-    UserId,
     UserNotFoundError,
     UserRepository,
 )
+from src.shared.domain import UserId
 
 _ARGON2ID_HASH = "$argon2id$v=19$m=65536,t=3,p=4$c2FsdA$aGFzaA"
 _USER_ID = UserId(UUID("123e4567-e89b-42d3-a456-426614174000"))
@@ -53,30 +52,6 @@ def test_email_normalizes_and_compares_case_insensitively() -> None:
     assert first == second
     assert hash(first) == hash(second)
     assert str(first) == first.value
-
-
-def test_user_id_accepts_only_uuid_v4_values() -> None:
-    user_id = UserId.new()
-
-    assert user_id.value.version == 4
-    assert UserId.parse(str(user_id)) == user_id
-    assert hash(user_id) == hash(UserId(user_id.value))
-
-
-@pytest.mark.parametrize(
-    "value",
-    ["not-a-uuid", "123e4567-e89b-12d3-a456-426614174000"],
-)
-def test_user_id_rejects_invalid_or_non_v4_values(value: str) -> None:
-    with pytest.raises(InvalidUserIdError):
-        UserId.parse(value)
-
-
-def test_user_id_is_immutable() -> None:
-    user_id = UserId.new()
-
-    with pytest.raises(FrozenInstanceError):
-        user_id.value = UUID("123e4567-e89b-42d3-a456-426614174000")  # type: ignore[misc]
 
 
 def test_password_hash_accepts_opaque_non_empty_hash_values() -> None:
@@ -335,7 +310,6 @@ def test_identity_repository_contract_uses_domain_types_and_async_operations() -
 
 def test_identity_exceptions_share_a_domain_base() -> None:
     exception_types = (
-        InvalidUserIdError,
         InvalidEmailError,
         InvalidPasswordHashError,
         InvalidUserStateError,
@@ -350,6 +324,11 @@ def test_identity_exceptions_share_a_domain_base() -> None:
     )
     assert str(UserNotFoundError()) == "User was not found."
     assert str(EmailAlreadyExistsError()) == "Email address is already in use."
+
+
+def test_identity_domain_error_covers_shared_kernel_errors() -> None:
+    with pytest.raises(DomainError):
+        UserId.parse("not-a-uuid")
 
 
 def _new_user() -> User:

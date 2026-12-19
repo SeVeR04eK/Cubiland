@@ -8,7 +8,6 @@ from fastapi.testclient import TestClient
 from src.core.rate_limiting import limiter
 from src.main import api_app
 from src.modules.identity.domain.value_objects.role import Role
-from src.modules.identity.domain.value_objects.user_id import UserId
 from src.modules.identity.presentation.dependencies import (
     AuthenticatedUser,
     get_current_user,
@@ -22,6 +21,7 @@ from src.modules.user_profiles.domain import (
 from src.modules.user_profiles.presentation.dependencies import (
     get_user_profile_service,
 )
+from src.shared.domain import UserId
 
 OWNER = UserId.new()
 OTHER_USER = UserId.new()

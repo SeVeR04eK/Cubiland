@@ -15,7 +15,6 @@ from src.modules.identity.domain.entities.user import User
 from src.modules.identity.domain.value_objects.email import Email
 from src.modules.identity.domain.value_objects.password_hash import PasswordHash
 from src.modules.identity.domain.value_objects.role import Role
-from src.modules.identity.domain.value_objects.user_id import UserId
 from src.modules.identity.infrastructure.models import (
     EmailVerificationTokenModel,
     PasswordResetTokenModel,
@@ -24,6 +23,7 @@ from src.modules.identity.infrastructure.models import (
     UserModel,
     UserRoleModel,
 )
+from src.shared.domain import UserId
 
 # Conventions in this module:
 # - ``*_for_update`` methods use SELECT ... FOR UPDATE with populate_existing=True.

@@ -3,7 +3,7 @@ from typing import Self
 from uuid import UUID, uuid4
 
 from src.modules.identity.domain.exceptions import InvalidUserStateError
-from src.modules.identity.domain.value_objects.user_id import UserId
+from src.shared.domain import UserId
 
 
 class RefreshSession:

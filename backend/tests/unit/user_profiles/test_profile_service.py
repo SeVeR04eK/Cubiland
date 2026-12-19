@@ -5,7 +5,6 @@ from datetime import UTC, datetime
 
 import pytest
 
-from src.modules.identity.domain.value_objects.user_id import UserId
 from src.modules.user_profiles.application.exceptions import UserProfileNotFoundError
 from src.modules.user_profiles.application.profile_service import (
     UNSET,
@@ -19,6 +18,7 @@ from src.modules.user_profiles.domain import (
     UsernameAlreadyExistsError,
     UserProfile,
 )
+from src.shared.domain import UserId
 
 OWNER = UserId.new()
 OTHER_USER = UserId.new()

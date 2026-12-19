@@ -61,7 +61,7 @@ from src.modules.identity.domain.exceptions import (
 )
 from src.modules.identity.domain.value_objects.email import Email
 from src.modules.identity.domain.value_objects.role import Role
-from src.modules.identity.domain.value_objects.user_id import UserId
+from src.shared.domain import UserId
 
 security_logger = structlog.get_logger("security")
 # Argon2 hashing is CPU- and memory-heavy and would block the event loop, so it

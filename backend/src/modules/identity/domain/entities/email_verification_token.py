@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 
 from src.modules.identity.domain.exceptions import InvalidEmailVerificationTokenError
-from src.modules.identity.domain.value_objects.user_id import UserId
+from src.shared.domain import UserId
 
 
 class EmailVerificationToken:

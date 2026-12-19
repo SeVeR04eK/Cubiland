@@ -2,10 +2,10 @@ from datetime import UTC, datetime
 from typing import Self
 from uuid import UUID
 
-from src.modules.identity.domain.value_objects.user_id import UserId
 from src.modules.user_profiles.domain.exceptions import InvalidUserProfileError
 from src.modules.user_profiles.domain.value_objects.user_profile_id import UserProfileId
 from src.modules.user_profiles.domain.value_objects.username import Username
+from src.shared.domain import UserId
 
 # Matches the String(128) column of UserProfileModel.display_name.
 MAX_DISPLAY_NAME_LENGTH = 128

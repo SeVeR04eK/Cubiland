@@ -3,7 +3,6 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.infrastructure.database.integrity import violated_constraint_name
-from src.modules.identity.domain.value_objects.user_id import UserId
 from src.modules.user_profiles.domain.entities.user_profile import UserProfile
 from src.modules.user_profiles.domain.exceptions import UsernameAlreadyExistsError
 from src.modules.user_profiles.domain.value_objects.user_profile_id import (
@@ -11,6 +10,7 @@ from src.modules.user_profiles.domain.value_objects.user_profile_id import (
 )
 from src.modules.user_profiles.domain.value_objects.username import Username
 from src.modules.user_profiles.infrastructure.models import UserProfileModel
+from src.shared.domain import UserId
 
 _USERNAME_CONSTRAINT = "uq_user_profile_profiles_username"
 

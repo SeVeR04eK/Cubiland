@@ -9,8 +9,8 @@ from src.modules.identity.domain import (
     InvalidPasswordResetTokenError,
     PasswordResetToken,
     PasswordResetTokenRepository,
-    UserId,
 )
+from src.shared.domain import UserId
 
 _TOKEN_HASH = "a" * 64
 _USER_ID = UserId(UUID("123e4567-e89b-42d3-a456-426614174000"))

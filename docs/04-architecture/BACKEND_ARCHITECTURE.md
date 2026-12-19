@@ -283,13 +283,15 @@ the composition root (`src/composition/`), not inside either module.
 
 Identity and User Profiles follow this rule:
 
-- Identity owns accounts and `UserId`; User Profiles owns profiles and
-  `Username`.
+- Identity owns accounts and issues their `UserId`s; User Profiles owns
+  profiles and `Username`. The `UserId` type itself lives in the shared kernel
+  (`src/shared/domain`), because every module that stores user-owned data
+  refers to the owning account by it.
 - Identity defines the `AccountProfiles` port. Usernames cross it as plain
   normalized strings, and failures as Identity application errors, so Identity
   does not import anything from User Profiles.
-- User Profiles implements the port and may import only Identity's `UserId`
-  and that port with its errors.
+- User Profiles implements the port and may import from Identity only that
+  port with its errors.
 - `src/composition/identity.py` binds the port's implementation to the identity
   unit of work's database session, so account and profile creation commit or
   roll back as one transaction.
@@ -312,7 +314,11 @@ Identity and User Profiles follow this rule:
 `src/composition/` and `src/shared/` have opposite roles. Composition is
 application assembly: it imports concrete implementations from several modules
 and connects them. Shared is reserved for reusable code that modules import; it
-must not import modules or contain wiring.
+must not import modules or contain wiring. Its `domain` package is a small
+shared kernel of framework-free types used by several modules, currently
+`UserId`. A type belongs there only when it is stable and more than one module
+needs it; authentication, wiring and ports stay out (ports belong to the module
+that needs them).
 
 Examples:
 
