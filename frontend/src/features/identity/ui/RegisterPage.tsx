@@ -1,36 +1,43 @@
-import { type FormEvent, useId, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router';
 
 import { ApiError } from '@/services/api';
-import { Button, ButtonLink, Card, StatusMessage, TextField } from '@/shared/ui';
+import { Button, ErrorState, LoadingState, TextField } from '@/shared/ui';
 
 import * as authApi from '../api/authApi';
 import type { RegistrationDetails } from '../api/types';
 import { registrationErrorMessage } from '../lib/authErrors';
-import type { LoginLocationState } from '../lib/redirect';
 import {
   DISPLAY_NAME_MAX_LENGTH,
   PASSWORD_MAX_LENGTH,
+  REGISTRATION_FIELDS,
   type RegistrationErrors,
   type RegistrationField,
+  type RegistrationForm,
   validateRegistration,
 } from '../lib/registrationValidation';
 import styles from './AuthForm.module.css';
+import { AuthPage } from './AuthPage';
+import type { CheckEmailLocationState } from './CheckEmailPage';
 
-const FIELD_ORDER: RegistrationField[] = ['email', 'username', 'display_name', 'password'];
-
-const EMPTY_FORM: Required<RegistrationDetails> = {
-  email: '',
+const EMPTY_FORM: RegistrationForm = {
   username: '',
   display_name: '',
   password: '',
+  confirm_password: '',
+  email: '',
 };
+
+type SubmitState =
+  | { kind: 'editing'; focusFirstError?: boolean }
+  | { kind: 'submitting' }
+  | { kind: 'failed'; message: string };
 
 /** Field messages the backend returned with a 422, keyed by our field names. */
 function serverFieldErrors(error: unknown): RegistrationErrors {
   if (!(error instanceof ApiError)) return {};
   const errors: RegistrationErrors = {};
-  for (const field of FIELD_ORDER) {
+  for (const field of REGISTRATION_FIELDS) {
     const message = error.fieldError(field);
     if (message) errors[field] = message;
   }
@@ -38,43 +45,46 @@ function serverFieldErrors(error: unknown): RegistrationErrors {
 }
 
 export function RegisterPage() {
+  const navigate = useNavigate();
   const [values, setValues] = useState(EMPTY_FORM);
   const [fieldErrors, setFieldErrors] = useState<RegistrationErrors>({});
-  const [formError, setFormError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-  const [registeredEmail, setRegisteredEmail] = useState<string | null>(null);
+  const [submit, setSubmit] = useState<SubmitState>({ kind: 'editing' });
 
-  const emailRef = useRef<HTMLInputElement>(null);
   const usernameRef = useRef<HTMLInputElement>(null);
   const displayNameRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
+  const confirmPasswordRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
   const titleId = useId();
+
+  // Runs once the form is on screen again, e.g. after a server field error.
+  useEffect(() => {
+    if (submit.kind !== 'editing' || !submit.focusFirstError) return;
+    const inputs: Record<RegistrationField, HTMLInputElement | null> = {
+      username: usernameRef.current,
+      display_name: displayNameRef.current,
+      password: passwordRef.current,
+      confirm_password: confirmPasswordRef.current,
+      email: emailRef.current,
+    };
+    const first = REGISTRATION_FIELDS.find((field) => fieldErrors[field]);
+    (first ? inputs[first] : usernameRef.current)?.focus();
+  }, [submit, fieldErrors]);
 
   function update(field: RegistrationField, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
     setFieldErrors((current) => ({ ...current, [field]: undefined }));
   }
 
-  function focusFirstError(errors: RegistrationErrors) {
-    const inputs: Record<RegistrationField, HTMLInputElement | null> = {
-      email: emailRef.current,
-      username: usernameRef.current,
-      display_name: displayNameRef.current,
-      password: passwordRef.current,
-    };
-    const first = FIELD_ORDER.find((field) => errors[field]);
-    if (first) inputs[first]?.focus();
-    return first !== undefined;
-  }
-
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (submitting) return;
 
     const errors = validateRegistration(values);
     setFieldErrors(errors);
-    setFormError(null);
-    if (focusFirstError(errors)) return;
+    if (Object.keys(errors).length > 0) {
+      setSubmit({ kind: 'editing', focusFirstError: true });
+      return;
+    }
 
     const displayName = values.display_name.trim();
     const details: RegistrationDetails = {
@@ -84,50 +94,45 @@ export function RegisterPage() {
       ...(displayName ? { display_name: displayName } : {}),
     };
 
-    setSubmitting(true);
+    setSubmit({ kind: 'submitting' });
     try {
       const account = await authApi.register(details);
-      setRegisteredEmail(account.email);
+      const state: CheckEmailLocationState = { email: account.email };
+      await navigate('/check-email', { state });
     } catch (error) {
       // Everything typed is kept, so the user can correct it and retry.
       const serverErrors = serverFieldErrors(error);
-      setFieldErrors(serverErrors);
-      setFormError(registrationErrorMessage(error));
-      focusFirstError(serverErrors);
-    } finally {
-      setSubmitting(false);
+      if (Object.keys(serverErrors).length > 0) {
+        setFieldErrors(serverErrors);
+        setSubmit({ kind: 'editing', focusFirstError: true });
+      } else {
+        setSubmit({ kind: 'failed', message: registrationErrorMessage(error) });
+      }
     }
   }
 
-  if (registeredEmail) {
-    return <RegistrationSuccess email={registeredEmail} />;
-  }
+  // The design's state panels replace the form, one state at a time.
+  let content;
+  if (submit.kind === 'submitting') {
+    content = <LoadingState headingLevel={2} description="Creating your account…" />;
+  } else if (submit.kind === 'failed') {
+    const backToForm = () => setSubmit({ kind: 'editing', focusFirstError: true });
+    content = (
+      <ErrorState
+        headingLevel={2}
+        description={submit.message}
+        onRetry={backToForm}
+        onDismiss={backToForm}
+      />
+    );
+  } else {
+    content = (
+      <section aria-labelledby={titleId} className={styles.card}>
+        <h2 id={titleId} className={styles.cardTitle}>
+          Your account details
+        </h2>
 
-  return (
-    <Card as="section" aria-labelledby={titleId}>
-      <div className={styles.content}>
-        <div className={styles.heading}>
-          <h1 id={titleId} className={styles.title}>
-            Create an account
-          </h1>
-          <p className={styles.subtitle}>Start learning and keep your progress in one place.</p>
-        </div>
-
-        <form className={styles.form} noValidate onSubmit={handleSubmit} aria-busy={submitting}>
-          <TextField
-            ref={emailRef}
-            label="Email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            autoCapitalize="none"
-            spellCheck={false}
-            placeholder="you@example.com"
-            value={values.email}
-            maxLength={254}
-            error={fieldErrors.email}
-            onChange={(event) => update('email', event.target.value)}
-          />
+        <form className={styles.form} noValidate onSubmit={handleSubmit}>
           <TextField
             ref={usernameRef}
             label="Username"
@@ -135,8 +140,7 @@ export function RegisterPage() {
             autoComplete="username"
             autoCapitalize="none"
             spellCheck={false}
-            placeholder="Choose a username"
-            hint="3 to 30 letters, digits or underscores. You can sign in with it."
+            placeholder="Enter your username"
             value={values.username}
             maxLength={30}
             error={fieldErrors.username}
@@ -144,11 +148,10 @@ export function RegisterPage() {
           />
           <TextField
             ref={displayNameRef}
-            label="Display name (optional)"
+            label="Display username"
             name="display_name"
             autoComplete="nickname"
-            placeholder="How others see you"
-            hint="Defaults to your username."
+            placeholder="Enter your display username"
             value={values.display_name}
             maxLength={DISPLAY_NAME_MAX_LENGTH}
             error={fieldErrors.display_name}
@@ -160,95 +163,65 @@ export function RegisterPage() {
             name="password"
             type="password"
             autoComplete="new-password"
-            placeholder="Choose a password"
-            hint="At least 8 characters. Avoid common passwords."
+            placeholder="Enter your password"
             value={values.password}
             maxLength={PASSWORD_MAX_LENGTH}
             error={fieldErrors.password}
             onChange={(event) => update('password', event.target.value)}
           />
-
-          {formError && <StatusMessage tone="error">{formError}</StatusMessage>}
-
-          <div className={styles.actions}>
-            <Button
-              type="submit"
-              fullWidth
-              loading={submitting}
-              loadingLabel="Creating your account…"
-            >
-              Create account
-            </Button>
-          </div>
+          <TextField
+            ref={confirmPasswordRef}
+            label="Confirm password"
+            name="confirm_password"
+            type="password"
+            autoComplete="new-password"
+            placeholder="Confirm your password"
+            value={values.confirm_password}
+            maxLength={PASSWORD_MAX_LENGTH}
+            error={fieldErrors.confirm_password}
+            onChange={(event) => update('confirm_password', event.target.value)}
+          />
+          <TextField
+            ref={emailRef}
+            label="Email address"
+            name="email"
+            type="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            placeholder="Enter your email address"
+            value={values.email}
+            maxLength={254}
+            error={fieldErrors.email}
+            onChange={(event) => update('email', event.target.value)}
+          />
+          <Button type="submit" fullWidth className={styles.submit}>
+            Create account
+          </Button>
         </form>
 
-        <p className={styles.footer}>
-          Already registered? <Link to="/login">Sign in</Link>
-        </p>
-      </div>
-    </Card>
-  );
-}
-
-type ResendState = 'idle' | 'sending' | 'sent' | 'failed';
-
-/** Replaces the form once the account exists: it must be verified before signing in. */
-function RegistrationSuccess({ email }: { email: string }) {
-  const [resend, setResend] = useState<ResendState>('idle');
-  const titleId = useId();
-
-  async function handleResend() {
-    setResend('sending');
-    try {
-      await authApi.resendVerification(email);
-      setResend('sent');
-    } catch {
-      setResend('failed');
-    }
+        <div className={styles.links}>
+          <p>
+            <span className={styles.prompt}>Already registered?</span>
+            <Link to="/login" className={styles.link}>
+              Sign in
+            </Link>{' '}
+            or{' '}
+            <Link to="/forgot-password" className={styles.link}>
+              recover access
+            </Link>
+          </p>
+        </div>
+      </section>
+    );
   }
 
   return (
-    <Card as="section" aria-labelledby={titleId}>
-      <div className={styles.content}>
-        <div className={styles.heading}>
-          <h1 id={titleId} className={styles.title}>
-            Check your email
-          </h1>
-          <StatusMessage tone="success">Your account has been created.</StatusMessage>
-          <p className={styles.subtitle}>
-            We sent a verification link to <strong>{email}</strong>. Open it to verify your email,
-            then sign in.
-          </p>
-        </div>
-
-        {resend === 'sent' && (
-          <StatusMessage tone="success">We sent a new verification link.</StatusMessage>
-        )}
-        {resend === 'failed' && (
-          <StatusMessage tone="error">
-            The email could not be sent. Wait a moment and try again.
-          </StatusMessage>
-        )}
-
-        <div className={styles.actions}>
-          <ButtonLink
-            to="/login"
-            state={{ identifier: email } satisfies LoginLocationState}
-            fullWidth
-          >
-            Go to sign in
-          </ButtonLink>
-          <Button
-            kind="secondary"
-            fullWidth
-            loading={resend === 'sending'}
-            loadingLabel="Sending…"
-            onClick={handleResend}
-          >
-            Resend verification email
-          </Button>
-        </div>
-      </div>
-    </Card>
+    <AuthPage
+      title="Create an account"
+      subtitle="Start learning and keep your progress in one place."
+    >
+      {content}
+    </AuthPage>
   );
 }

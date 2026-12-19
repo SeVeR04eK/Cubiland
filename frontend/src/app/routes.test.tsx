@@ -35,7 +35,7 @@ describe('routes', () => {
 
     renderAt('/');
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Welcome back' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument();
   });
 
   it('renders the registration page for a signed-out visitor', () => {

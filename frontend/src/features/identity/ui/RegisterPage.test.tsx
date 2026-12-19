@@ -1,17 +1,20 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useLocation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-
-import { setCsrfCookie } from '@/test/cookies';
 
 import { jsonResponse } from '../test/fixtures';
 import { renderRoutes } from '../test/renderRoutes';
-import { LoginPage } from './LoginPage';
 import { RegisterPage } from './RegisterPage';
+
+function CheckEmailProbe() {
+  const location = useLocation();
+  return <p>Check email for {(location.state as { email: string }).email}</p>;
+}
 
 const routes = [
   { path: '/register', element: <RegisterPage /> },
-  { path: '/login', element: <LoginPage /> },
+  { path: '/check-email', element: <CheckEmailProbe /> },
 ];
 
 const account = {
@@ -25,6 +28,14 @@ const account = {
   updated_at: '2026-01-01T00:00:00Z',
 };
 
+const VALID = {
+  Username: 'speedy',
+  'Display username': '',
+  Password: 'correct-horse',
+  'Confirm password': 'correct-horse',
+  'Email address': 'cuber@example.com',
+};
+
 describe('RegisterPage', () => {
   const fetchMock = vi.fn<typeof fetch>();
 
@@ -35,25 +46,15 @@ describe('RegisterPage', () => {
   afterEach(() => {
     fetchMock.mockReset();
     vi.unstubAllGlobals();
-    setCsrfCookie(null);
   });
 
-  async function fillForm(fields: Partial<Record<string, string>> = {}) {
+  async function fillAndSubmit(fields: Partial<typeof VALID> = {}) {
     const user = userEvent.setup();
-    const values = {
-      Email: 'cuber@example.com',
-      Username: 'speedy',
-      Password: 'correct-horse',
-      ...fields,
-    };
-    for (const [label, value] of Object.entries(values)) {
+    for (const [label, value] of Object.entries({ ...VALID, ...fields })) {
       if (value) await user.type(screen.getByLabelText(label), value);
     }
-    return user;
-  }
-
-  async function submit(user = userEvent.setup()) {
     await user.click(screen.getByRole('button', { name: 'Create account' }));
+    return user;
   }
 
   function lastBody() {
@@ -61,33 +62,49 @@ describe('RegisterPage', () => {
     return JSON.parse(String(init?.body)) as unknown;
   }
 
-  it('renders the registration form', () => {
+  it('renders the page heading and the fields in the design order', () => {
     renderRoutes(routes, '/register');
 
     expect(
       screen.getByRole('heading', { level: 1, name: 'Create an account' }),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText('Password')).toHaveAttribute('autocomplete', 'new-password');
+    expect(
+      screen.getByText('Start learning and keep your progress in one place.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Your account details' }),
+    ).toBeInTheDocument();
+    const labels = screen.getAllByRole('textbox').length + 2; // two password inputs
+    expect(labels).toBe(5);
+    const order = [...document.querySelectorAll('label')].map((label) => label.textContent);
+    expect(order).toEqual([
+      'Username',
+      'Display username',
+      'Password',
+      'Confirm password',
+      'Email address',
+    ]);
     expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
+    expect(screen.getByRole('link', { name: 'recover access' })).toHaveAttribute(
+      'href',
+      '/forgot-password',
+    );
   });
 
   it('shows field errors and focuses the first one without calling the API', async () => {
     renderRoutes(routes, '/register');
-    const user = await fillForm({ Email: 'not-an-email', Password: 'short' });
 
-    await submit(user);
+    await fillAndSubmit({ Username: 'a', 'Confirm password': 'different-pass' });
 
-    expect(screen.getByText('Enter a valid email address.')).toBeInTheDocument();
-    expect(screen.getByText('Use at least 8 characters.')).toBeInTheDocument();
-    expect(screen.getByLabelText('Email')).toHaveFocus();
-    expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByText('Use 3 to 30 letters, digits or underscores.')).toBeInTheDocument();
+    expect(screen.getByText('Passwords do not match.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Username')).toHaveFocus();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('clears a field error once the field is edited', async () => {
     renderRoutes(routes, '/register');
-    const user = await fillForm({ Username: 'a' });
-    await submit(user);
+    const user = await fillAndSubmit({ Username: 'a' });
 
     await user.type(screen.getByLabelText('Username'), 'b');
 
@@ -96,18 +113,13 @@ describe('RegisterPage', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('creates the account and asks the user to verify their email', async () => {
+  it('creates the account and goes to the verification screen', async () => {
     fetchMock.mockResolvedValue(jsonResponse(201, account));
     renderRoutes(routes, '/register');
-    const user = await fillForm({ 'Display name (optional)': '  Speedy Cuber ' });
 
-    await submit(user);
+    await fillAndSubmit({ 'Display username': '  Speedy Cuber ' });
 
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Check your email' }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('Your account has been created.');
-    expect(screen.getByText('cuber@example.com')).toBeInTheDocument();
+    expect(await screen.findByText('Check email for cuber@example.com')).toBeInTheDocument();
     const [url] = fetchMock.mock.calls[0] ?? [];
     expect(url).toBe('/api/v1/auth/register');
     expect(lastBody()).toEqual({
@@ -118,83 +130,48 @@ describe('RegisterPage', () => {
     });
   });
 
-  it('leaves out an empty display name', async () => {
+  it('leaves out an empty display name and never sends the confirmation', async () => {
     fetchMock.mockResolvedValue(jsonResponse(201, account));
     renderRoutes(routes, '/register');
-    const user = await fillForm();
 
-    await submit(user);
+    await fillAndSubmit();
 
-    await screen.findByRole('heading', { name: 'Check your email' });
-    expect(lastBody()).not.toHaveProperty('display_name');
+    await screen.findByText('Check email for cuber@example.com');
+    expect(lastBody()).toEqual({
+      email: 'cuber@example.com',
+      username: 'speedy',
+      password: 'correct-horse',
+    });
   });
 
-  it('takes the new user to sign in with their email filled in', async () => {
-    fetchMock.mockResolvedValue(jsonResponse(201, account));
-    renderRoutes(routes, '/register');
-    const user = await fillForm();
-    await submit(user);
-
-    await user.click(await screen.findByRole('link', { name: 'Go to sign in' }));
-
-    expect(screen.getByLabelText('Email or username')).toHaveValue('cuber@example.com');
-  });
-
-  it('resends the verification email', async () => {
-    fetchMock
-      .mockResolvedValueOnce(jsonResponse(201, account))
-      .mockResolvedValueOnce(new Response(null, { status: 204 }));
-    renderRoutes(routes, '/register');
-    const user = await fillForm();
-    await submit(user);
-
-    await user.click(await screen.findByRole('button', { name: 'Resend verification email' }));
-
-    expect(await screen.findByText('We sent a new verification link.')).toBeInTheDocument();
-    expect(lastBody()).toEqual({ email: 'cuber@example.com' });
-  });
-
-  it('reports a failed resend', async () => {
-    fetchMock
-      .mockResolvedValueOnce(jsonResponse(201, account))
-      .mockResolvedValueOnce(jsonResponse(429));
-    renderRoutes(routes, '/register');
-    const user = await fillForm();
-    await submit(user);
-
-    await user.click(await screen.findByRole('button', { name: 'Resend verification email' }));
-
-    expect(await screen.findByRole('alert')).toHaveTextContent('The email could not be sent.');
-  });
-
-  it('shows the loading state while the account is created', async () => {
+  it('replaces the form with the loading panel while the account is created', async () => {
     fetchMock.mockReturnValue(new Promise(() => {}));
     renderRoutes(routes, '/register');
-    const user = await fillForm();
 
-    await submit(user);
+    await fillAndSubmit();
 
-    expect(screen.getByRole('button', { name: 'Creating your account…' })).toHaveAttribute(
-      'aria-busy',
-      'true',
-    );
+    expect(screen.getByRole('heading', { name: 'Please wait' })).toBeInTheDocument();
+    expect(screen.getByText('Creating your account…')).toBeInTheDocument();
   });
 
-  it('explains an existing account and keeps what was typed', async () => {
+  it('shows the error panel for an existing account and keeps what was typed', async () => {
     fetchMock.mockResolvedValue(jsonResponse(409, { error: { code: 'CONFLICT' } }));
     renderRoutes(routes, '/register');
-    const user = await fillForm();
+    const user = await fillAndSubmit();
 
-    await submit(user);
+    expect(
+      await screen.findByText(
+        'Review your details and try again. Already registered? Sign in or recover access.',
+      ),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'An account with this email or username already exists.',
-    );
-    expect(screen.getByLabelText('Email')).toHaveValue('cuber@example.com');
+    expect(screen.getByLabelText('Username')).toHaveValue('speedy');
+    expect(screen.getByLabelText('Email address')).toHaveValue('cuber@example.com');
     expect(screen.getByLabelText('Password')).toHaveValue('correct-horse');
   });
 
-  it('shows field errors returned by the server', async () => {
+  it('shows field errors returned by the server on the form', async () => {
     fetchMock.mockResolvedValue(
       jsonResponse(422, {
         error: {
@@ -205,9 +182,8 @@ describe('RegisterPage', () => {
       }),
     );
     renderRoutes(routes, '/register');
-    const user = await fillForm();
 
-    await submit(user);
+    await fillAndSubmit();
 
     expect(await screen.findByText('Username is reserved.')).toBeInTheDocument();
     expect(screen.getByLabelText('Username')).toHaveFocus();
@@ -216,10 +192,9 @@ describe('RegisterPage', () => {
   it('never implies the account exists when the service is down', async () => {
     fetchMock.mockResolvedValue(jsonResponse(503));
     renderRoutes(routes, '/register');
-    const user = await fillForm();
 
-    await submit(user);
+    await fillAndSubmit();
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Your account was not created.');
+    expect(await screen.findByText(/Your account was not created\./)).toBeInTheDocument();
   });
 });

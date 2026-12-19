@@ -3,22 +3,32 @@ import { describe, expect, it } from 'vitest';
 import { validateRegistration } from './registrationValidation';
 
 const valid = {
-  email: 'cuber@example.com',
   username: 'speedy_01',
-  password: 'correct-horse',
   display_name: '',
+  password: 'correct-horse',
+  confirm_password: 'correct-horse',
+  email: 'cuber@example.com',
 };
 
 describe('validateRegistration', () => {
-  it('accepts valid details', () => {
+  it('accepts valid details with an empty display name', () => {
     expect(validateRegistration(valid)).toEqual({});
   });
 
   it('requires every mandatory field', () => {
-    expect(validateRegistration({ email: '', username: ' ', password: '' })).toEqual({
-      email: 'Enter your email address.',
+    expect(
+      validateRegistration({
+        username: ' ',
+        display_name: '',
+        password: '',
+        confirm_password: '',
+        email: '',
+      }),
+    ).toEqual({
       username: 'Choose a username.',
       password: 'Choose a password.',
+      confirm_password: 'Confirm your password.',
+      email: 'Enter your email address.',
     });
   });
 
@@ -39,12 +49,18 @@ describe('validateRegistration', () => {
   );
 
   it('checks the password length', () => {
-    expect(validateRegistration({ ...valid, password: 'short' }).password).toBe(
-      'Use at least 8 characters.',
-    );
-    expect(validateRegistration({ ...valid, password: 'x'.repeat(129) }).password).toBe(
-      'Use at most 128 characters.',
-    );
+    const short = validateRegistration({ ...valid, password: 'short', confirm_password: 'short' });
+    expect(short.password).toBe('Use at least 8 characters.');
+    const long = 'x'.repeat(129);
+    expect(
+      validateRegistration({ ...valid, password: long, confirm_password: long }).password,
+    ).toBe('Use at most 128 characters.');
+  });
+
+  it('requires the confirmation to match the password', () => {
+    expect(
+      validateRegistration({ ...valid, confirm_password: 'correct-horsE' }).confirm_password,
+    ).toBe('Passwords do not match.');
   });
 
   it('limits the display name', () => {

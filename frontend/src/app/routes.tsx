@@ -2,6 +2,7 @@ import type { RouteObject } from 'react-router';
 
 import {
   AuthLayout,
+  CheckEmailPage,
   LoginPage,
   RegisterPage,
   RequireAuth,
@@ -40,6 +41,7 @@ export const routes: RouteObject[] = [
             children: [
               { path: 'login', element: <LoginPage /> },
               { path: 'register', element: <RegisterPage /> },
+              { path: 'check-email', element: <CheckEmailPage /> },
             ],
           },
         ],

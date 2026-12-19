@@ -1,27 +1,33 @@
-import { type FormEvent, useId, useRef, useState } from 'react';
+import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 
-import { Button, Card, StatusMessage, TextField, toast } from '@/shared/ui';
+import { Button, ErrorState, LoadingState, TextField, toast } from '@/shared/ui';
 
 import { loginErrorMessage } from '../lib/authErrors';
 import { type LoginLocationState, safeRedirectPath } from '../lib/redirect';
 import { type SignOutReason, useAuthStore } from '../model/authStore';
 import styles from './AuthForm.module.css';
+import { AuthPage } from './AuthPage';
 
 interface FieldErrors {
   identifier?: string;
   password?: string;
 }
 
-const SIGN_OUT_NOTICES: Record<SignOutReason, string> = {
-  logout: 'You have signed out.',
-  expired: 'Your session has expired. Sign in again to continue.',
-  'other-tab': 'You signed out in another tab.',
+type SubmitState =
+  | { kind: 'editing'; retry?: boolean }
+  | { kind: 'submitting' }
+  | { kind: 'failed'; message: string };
+
+const SIGN_OUT_NOTICES: Record<SignOutReason, { title: string; description: string }> = {
+  logout: { title: 'Signed out', description: 'You have signed out.' },
+  expired: { title: 'Session expired', description: 'Sign in again to continue.' },
+  'other-tab': { title: 'Signed out', description: 'You signed out in another tab.' },
 };
 
 function validate(identifier: string, password: string): FieldErrors {
   const errors: FieldErrors = {};
-  if (!identifier.trim()) errors.identifier = 'Enter your email or username.';
+  if (!identifier.trim()) errors.identifier = 'Enter your username or e-mail.';
   if (!password) errors.password = 'Enter your password.';
   return errors;
 }
@@ -36,20 +42,22 @@ export function LoginPage() {
   const [identifier, setIdentifier] = useState(prefill);
   const [password, setPassword] = useState('');
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const [formError, setFormError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
+  const [submit, setSubmit] = useState<SubmitState>({ kind: 'editing' });
 
   const identifierRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const titleId = useId();
 
+  // Back from the error panel, the form is new: continue at the password.
+  useEffect(() => {
+    if (submit.kind === 'editing' && submit.retry) passwordRef.current?.focus();
+  }, [submit]);
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (submitting) return;
 
     const errors = validate(identifier, password);
     setFieldErrors(errors);
-    setFormError(null);
     if (errors.identifier) {
       identifierRef.current?.focus();
       return;
@@ -59,45 +67,55 @@ export function LoginPage() {
       return;
     }
 
-    setSubmitting(true);
+    setSubmit({ kind: 'submitting' });
     try {
       await login({ identifier: identifier.trim(), password });
       toast.success('You are signed in.');
       await navigate(safeRedirectPath(location.state), { replace: true });
     } catch (error) {
-      setFormError(loginErrorMessage(error));
-      // Keep the identifier, never the password.
+      // Keep the identifier for the retry, never the password.
       setPassword('');
-      passwordRef.current?.focus();
-      setSubmitting(false);
+      setSubmit({ kind: 'failed', message: loginErrorMessage(error) });
     }
   }
 
-  return (
-    <Card as="section" aria-labelledby={titleId}>
-      <div className={styles.content}>
-        <div className={styles.heading}>
-          <h1 id={titleId} className={styles.title}>
-            Welcome back
-          </h1>
-          <p className={styles.subtitle}>Access your lessons, saved solves and progress.</p>
-        </div>
+  // The design's state panels replace the form, one state at a time.
+  let content;
+  if (submit.kind === 'submitting') {
+    content = <LoadingState headingLevel={2} description="Signing in…" />;
+  } else if (submit.kind === 'failed') {
+    const backToForm = () => setSubmit({ kind: 'editing', retry: true });
+    content = (
+      <ErrorState
+        headingLevel={2}
+        description={submit.message}
+        onRetry={backToForm}
+        onDismiss={backToForm}
+      />
+    );
+  } else {
+    const notice = signOutReason ? SIGN_OUT_NOTICES[signOutReason] : null;
+    content = (
+      <section aria-labelledby={titleId} className={styles.card}>
+        <h2 id={titleId} className={styles.cardTitle}>
+          Welcome back
+        </h2>
 
-        {signOutReason && !formError && (
-          <p role="status" className={styles.notice}>
-            {SIGN_OUT_NOTICES[signOutReason]}
-          </p>
-        )}
-
-        <form className={styles.form} noValidate onSubmit={handleSubmit} aria-busy={submitting}>
+        <form className={styles.form} noValidate onSubmit={handleSubmit}>
+          {notice && (
+            <p role="status" className={styles.notice}>
+              <span className={styles.noticeTitle}>{notice.title}</span>
+              {notice.description}
+            </p>
+          )}
           <TextField
             ref={identifierRef}
-            label="Email or username"
+            label="Account identifier"
             name="identifier"
             autoComplete="username"
             autoCapitalize="none"
             spellCheck={false}
-            placeholder="Enter your email or username"
+            placeholder="Enter your username or e-mail"
             value={identifier}
             maxLength={254}
             error={fieldErrors.identifier}
@@ -121,20 +139,29 @@ export function LoginPage() {
               setFieldErrors((current) => ({ ...current, password: undefined }));
             }}
           />
-
-          {formError && <StatusMessage tone="error">{formError}</StatusMessage>}
-
-          <div className={styles.actions}>
-            <Button type="submit" fullWidth loading={submitting} loadingLabel="Signing in…">
-              Sign in
-            </Button>
-          </div>
+          <Button type="submit" fullWidth className={styles.submit}>
+            Sign in
+          </Button>
         </form>
 
-        <p className={styles.footer}>
-          New to Cubiland? <Link to="/register">Create an account</Link>
-        </p>
-      </div>
-    </Card>
+        <div className={styles.links}>
+          <Link to="/forgot-password" className={styles.link}>
+            Recover access
+          </Link>
+          <p>
+            <span className={styles.prompt}>New to Cubiland?</span>
+            <Link to="/register" className={styles.link}>
+              Create an account
+            </Link>
+          </p>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <AuthPage title="Sign in" subtitle="Access your lessons, saved solves and progress.">
+      {content}
+    </AuthPage>
   );
 }

@@ -19,14 +19,14 @@ const routes = [
   { path: '/register', element: <p>Registration</p> },
 ];
 
+type Login = (credentials: LoginCredentials) => Promise<CurrentUser>;
+
 describe('LoginPage', () => {
-  let login: ReturnType<typeof vi.fn<(credentials: LoginCredentials) => Promise<CurrentUser>>>;
+  let login: ReturnType<typeof vi.fn<Login>>;
 
   beforeEach(() => {
     setAuthState('anonymous');
-    login = vi
-      .fn<(credentials: LoginCredentials) => Promise<CurrentUser>>()
-      .mockResolvedValue(testUser);
+    login = vi.fn<Login>().mockResolvedValue(testUser);
     useAuthStore.setState({ login });
   });
 
@@ -36,17 +36,27 @@ describe('LoginPage', () => {
 
   async function fillAndSubmit(identifier: string, password: string) {
     const user = userEvent.setup();
-    if (identifier) await user.type(screen.getByLabelText('Email or username'), identifier);
+    if (identifier) await user.type(screen.getByLabelText('Account identifier'), identifier);
     if (password) await user.type(screen.getByLabelText('Password'), password);
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
+    return user;
   }
 
-  it('renders the sign-in form', () => {
+  it('renders the page heading, the form card and its links', () => {
     renderRoutes(routes, '/login');
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Welcome back' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Email or username')).toHaveAttribute('autocomplete', 'username');
+    expect(screen.getByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument();
+    expect(screen.getByText('Access your lessons, saved solves and progress.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Welcome back' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Account identifier')).toHaveAttribute(
+      'placeholder',
+      'Enter your username or e-mail',
+    );
     expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password');
+    expect(screen.getByRole('link', { name: 'Recover access' })).toHaveAttribute(
+      'href',
+      '/forgot-password',
+    );
     expect(screen.getByRole('link', { name: 'Create an account' })).toHaveAttribute(
       'href',
       '/register',
@@ -58,9 +68,9 @@ describe('LoginPage', () => {
 
     await fillAndSubmit('', '');
 
-    expect(screen.getByText('Enter your email or username.')).toBeInTheDocument();
+    expect(screen.getByText('Enter your username or e-mail.')).toBeInTheDocument();
     expect(screen.getByText('Enter your password.')).toBeInTheDocument();
-    expect(screen.getByLabelText('Email or username')).toHaveFocus();
+    expect(screen.getByLabelText('Account identifier')).toHaveFocus();
     expect(login).not.toHaveBeenCalled();
   });
 
@@ -90,28 +100,46 @@ describe('LoginPage', () => {
     expect(await screen.findByText('Home')).toBeInTheDocument();
   });
 
-  it('shows the loading state while signing in', async () => {
+  it('replaces the form with the loading panel while signing in', async () => {
     login.mockReturnValue(new Promise(() => {}));
     renderRoutes(routes, '/login');
 
     await fillAndSubmit('speedy', 'correct-horse');
 
-    const button = screen.getByRole('button', { name: 'Signing in…' });
-    expect(button).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByRole('heading', { name: 'Please wait' })).toBeInTheDocument();
+    expect(screen.getByText('Signing in…')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Password')).not.toBeInTheDocument();
   });
 
-  it('explains rejected credentials and clears only the password', async () => {
+  it('shows the error panel and returns to the form with the identifier kept', async () => {
     login.mockRejectedValue(new ApiError(401, 'UNAUTHORIZED', 'Authentication is missing.'));
     renderRoutes(routes, '/login');
 
-    await fillAndSubmit('speedy', 'wrong-password');
+    const user = await fillAndSubmit('speedy', 'wrong-password');
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Unable to sign in. Check your details and try again.',
-    );
-    expect(screen.getByLabelText('Email or username')).toHaveValue('speedy');
+    expect(
+      await screen.findByRole('heading', { name: 'Something went wrong' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Unable to sign in. Check your details and try again.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('This action could not be completed.');
+
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(screen.getByLabelText('Account identifier')).toHaveValue('speedy');
     expect(screen.getByLabelText('Password')).toHaveValue('');
     expect(screen.getByLabelText('Password')).toHaveFocus();
+  });
+
+  it('closes the error panel back to the form', async () => {
+    login.mockRejectedValue(new ApiError(401, 'UNAUTHORIZED', ''));
+    renderRoutes(routes, '/login');
+    const user = await fillAndSubmit('speedy', 'wrong-password');
+
+    await user.click(await screen.findByRole('button', { name: 'Close' }));
+
+    expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
   });
 
   it.each([
@@ -124,18 +152,18 @@ describe('LoginPage', () => {
 
     await fillAndSubmit('speedy', 'pw-123456');
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(message);
+    expect(await screen.findByText(new RegExp(message))).toBeInTheDocument();
   });
 
-  it('prefills the identifier passed by the registration screen', () => {
+  it('prefills the identifier passed by the verification screen', () => {
     renderRoutes(routes, { pathname: '/login', state: { identifier: 'new@example.com' } });
 
-    expect(screen.getByLabelText('Email or username')).toHaveValue('new@example.com');
+    expect(screen.getByLabelText('Account identifier')).toHaveValue('new@example.com');
   });
 
   it.each([
     ['logout', 'You have signed out.'],
-    ['expired', 'Your session has expired.'],
+    ['expired', 'Sign in again to continue.'],
     ['other-tab', 'You signed out in another tab.'],
   ] as const)('explains a %s sign-out', (reason, message) => {
     useAuthStore.setState({ signOutReason: reason });
