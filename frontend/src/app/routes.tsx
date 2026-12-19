@@ -2,14 +2,30 @@ import type { RouteObject } from 'react-router';
 
 import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { PageLoading } from './pages/PageLoading';
 import { RouteErrorPage } from './pages/RouteErrorPage';
 
 export const routes: RouteObject[] = [
   {
     path: '/',
     errorElement: <RouteErrorPage />,
+    // Rendered while the first matched route is still lazy-loading.
+    hydrateFallbackElement: <PageLoading />,
     children: [
       { index: true, element: <HomePage /> },
+      // Component gallery for development. import.meta.env.DEV is false in
+      // production builds, so the route and its lazy chunk are left out.
+      ...(import.meta.env.DEV
+        ? [
+            {
+              path: 'design-system',
+              lazy: async () => {
+                const { DesignSystemPage } = await import('./pages/DesignSystemPage');
+                return { Component: DesignSystemPage };
+              },
+            },
+          ]
+        : []),
       { path: '*', element: <NotFoundPage /> },
     ],
   },

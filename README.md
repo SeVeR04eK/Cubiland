@@ -137,6 +137,7 @@ Implemented frontend foundations include:
 - ESLint, Prettier and Vitest with React Testing Library.
 - A development proxy that serves the API from the frontend's origin.
 - A multi-stage Docker image and a GitHub Actions frontend CI workflow.
+- Design tokens from the Figma design system and shared UI components: buttons, inputs, cards, dialogs, toasts, and loading, empty and error displays.
 
 The frontend screens and the Solving, Learning, Statistics, and Content Management functionality are still under development.
 

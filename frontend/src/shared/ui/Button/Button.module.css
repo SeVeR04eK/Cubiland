@@ -1,0 +1,117 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-control);
+  font: var(--text-body);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-feedback) var(--easing-out),
+    color var(--duration-feedback) var(--easing-out);
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+.primary {
+  background-color: var(--color-action);
+  color: var(--color-text-on-action);
+}
+
+.primary:hover {
+  background-color: var(--color-action-hover);
+}
+
+.primary:active {
+  background-color: var(--color-action-pressed);
+  color: var(--color-text-primary);
+}
+
+.secondary {
+  background-color: var(--color-surface-interactive);
+  color: var(--color-text-primary);
+}
+
+.secondary:hover,
+.secondary:active {
+  background-color: var(--color-surface-interactive-hover);
+}
+
+.achievement {
+  background-color: var(--color-achievement);
+  color: var(--color-text-on-action);
+}
+
+.achievement:hover {
+  background-color: var(--color-achievement-hover);
+}
+
+.achievement:active {
+  background-color: var(--color-achievement-pressed);
+}
+
+.destructive {
+  background-color: var(--color-danger);
+  color: var(--color-text-on-action);
+}
+
+.destructive:hover {
+  background-color: var(--color-danger-hover);
+}
+
+.destructive:active {
+  background-color: var(--color-danger-pressed);
+  color: var(--color-text-primary);
+}
+
+/* A loading button keeps its colours; it only stops reacting. */
+.loading,
+.loading:hover,
+.loading:active {
+  cursor: progress;
+}
+
+.primary.loading:hover,
+.primary.loading:active {
+  background-color: var(--color-action);
+  color: var(--color-text-on-action);
+}
+
+.secondary.loading:hover,
+.secondary.loading:active {
+  background-color: var(--color-surface-interactive);
+}
+
+.achievement.loading:hover,
+.achievement.loading:active {
+  background-color: var(--color-achievement);
+}
+
+.destructive.loading:hover,
+.destructive.loading:active {
+  background-color: var(--color-danger);
+  color: var(--color-text-on-action);
+}
+
+.button:disabled,
+.button:disabled:hover,
+.button:disabled:active {
+  background-color: var(--color-surface-interactive);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+.icon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.link {
+  text-decoration: none;
+}

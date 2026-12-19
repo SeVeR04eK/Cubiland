@@ -1,0 +1,76 @@
+.dialog {
+  width: min(680px, calc(100% - 2 * var(--space-4)));
+  max-height: calc(100% - 2 * var(--space-4));
+  padding: var(--space-6);
+  border: 0;
+  border-radius: var(--radius-surface);
+  background-color: var(--color-surface-base);
+  color: var(--color-text-primary);
+  box-shadow:
+    inset 0 0 0 1px var(--color-border-subtle),
+    var(--shadow-subtle);
+  overflow-y: auto;
+}
+
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  animation: enter var(--duration-transition) var(--easing-out);
+}
+
+.dialog::backdrop {
+  background-color: rgb(9 9 11 / 72%);
+}
+
+/* Keep the page behind an open modal from scrolling. */
+:global(html:has(dialog[open])) {
+  overflow: hidden;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  font: var(--text-h3);
+}
+
+.description {
+  font: var(--text-body);
+  color: var(--color-text-secondary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.actions > * {
+  min-width: 200px;
+}
+
+/* Stack actions on mobile; the primary action, last in source, goes on top. */
+@media (max-width: 767px) {
+  .actions {
+    flex-direction: column-reverse;
+  }
+
+  .actions > * {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

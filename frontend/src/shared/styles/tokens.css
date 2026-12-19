@@ -1,0 +1,146 @@
+/*
+ * Design tokens from the Figma export (frontend/design): the "Cubing Dark"
+ * palette, spacing, radii, elevation, typography and motion of Design System
+ * v1.0. Components use the role tokens; the primitive ramps are kept for
+ * future work, as the design system asks.
+ */
+:root {
+  /* Primitives: neutral */
+  --zinc-950: #09090b;
+  --zinc-900: #111114;
+  --zinc-800: #18181b;
+  --zinc-700: #27272a;
+  --zinc-600: #3f3f46;
+  --zinc-500: #71717a;
+  --zinc-400: #a1a1aa;
+  --zinc-300: #d4d4d8;
+  --zinc-50: #fafafa;
+
+  /* Primitives: brand blue */
+  --blue-50: #eff6ff;
+  --blue-100: #dbeafe;
+  --blue-200: #bfdbfe;
+  --blue-300: #93c5fd;
+  --blue-400: #60a5fa;
+  --blue-500: #3b82f6;
+  --blue-600: #2563eb;
+  --blue-700: #1d4ed8;
+  --blue-800: #1e40af;
+  --blue-900: #1e3a8a;
+
+  /* Primitives: Rubik yellow (achievements and rewards only) */
+  --yellow-50: #fefce8;
+  --yellow-100: #fef9c3;
+  --yellow-200: #fef08a;
+  --yellow-300: #fde047;
+  --yellow-400: #facc15;
+  --yellow-500: #eab308;
+  --yellow-600: #ca8a04;
+  --yellow-700: #a16207;
+
+  /* Primitives: Rubik red */
+  --red-50: #fef2f2;
+  --red-100: #fee2e2;
+  --red-200: #fecaca;
+  --red-300: #fca5a5;
+  --red-400: #f87171;
+  --red-500: #ef4444;
+  --red-600: #dc2626;
+  --red-700: #b91c1c;
+
+  /* Primitives: status */
+  --green-500: #22c55e;
+  --amber-500: #f59e0b;
+
+  /* Roles: surfaces, from darkest to lightest */
+  --color-canvas: var(--zinc-950);
+  --color-surface-base: var(--zinc-900);
+  --color-surface-raised: var(--zinc-800);
+  --color-surface-interactive: var(--zinc-700);
+  --color-surface-interactive-hover: var(--zinc-600);
+
+  /* Roles: borders */
+  --color-border-subtle: var(--zinc-700);
+  --color-border-default: var(--zinc-600);
+  --color-border-control: var(--zinc-500);
+  --color-border-control-hover: var(--zinc-300);
+
+  /* Roles: text */
+  --color-text-primary: var(--zinc-50);
+  --color-text-secondary: var(--zinc-300);
+  --color-text-muted: var(--zinc-400);
+  --color-text-on-action: var(--zinc-950);
+
+  /* Roles: actions, links and focus */
+  --color-action: var(--blue-500);
+  --color-action-hover: var(--blue-400);
+  --color-action-pressed: var(--blue-600);
+  --color-link: var(--blue-400);
+  --color-focus-ring: var(--blue-400);
+  --color-selected-surface: var(--blue-900);
+
+  /* Roles: achievements */
+  --color-achievement: var(--yellow-400);
+  --color-achievement-hover: var(--yellow-300);
+  --color-achievement-pressed: var(--yellow-500);
+
+  /* Roles: feedback. Error text uses red-400 for contrast on dark surfaces. */
+  --color-success: var(--green-500);
+  --color-warning: var(--amber-500);
+  --color-info: var(--blue-500);
+  --color-danger: var(--red-500);
+  --color-danger-hover: var(--red-400);
+  --color-danger-pressed: var(--red-700);
+  --color-error-text: var(--red-400);
+
+  /* Spacing: 4 px base */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+
+  /* Shapes */
+  --radius-control: 8px; /* buttons and inputs */
+  --radius-surface: 12px; /* cards and dialogs */
+  --radius-pill: 999px; /* badges */
+  --control-height: 44px; /* minimum target size */
+  --icon-size: 24px;
+  --icon-size-sm: 20px;
+
+  /* Elevation: reserved for selected surfaces and dialogs */
+  --shadow-subtle: 0 4px 16px 0 rgb(9 9 11 / 24%);
+
+  /* Typography: Inter throughout */
+  --font-sans:
+    'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --text-h1: var(--font-weight-bold) 32px / 40px var(--font-sans);
+  --text-h2: var(--font-weight-semibold) 24px / 32px var(--font-sans);
+  --text-h3: var(--font-weight-semibold) 20px / 28px var(--font-sans);
+  --text-body-large: var(--font-weight-regular) 16px / 24px var(--font-sans);
+  --text-body: var(--font-weight-regular) 14px / 20px var(--font-sans);
+  --text-caption: var(--font-weight-medium) 12px / 16px var(--font-sans);
+  --text-numeric-display: var(--font-weight-bold) 80px / 96px var(--font-sans);
+  --text-numeric-display-sm: var(--font-weight-bold) 64px / 77px var(--font-sans);
+
+  /* Motion: short feedback, ease out */
+  --duration-feedback: 150ms;
+  --duration-transition: 200ms;
+  --easing-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/*
+ * Breakpoints (CSS custom properties cannot be used in media queries):
+ * mobile ≤ 767px, tablet 768–1279px, desktop ≥ 1280px.
+ */

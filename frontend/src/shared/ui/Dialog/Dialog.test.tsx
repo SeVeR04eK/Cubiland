@@ -1,0 +1,132 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+
+import { Button } from '../Button/Button';
+import { Dialog } from './Dialog';
+
+function DeleteDialog({ onConfirm = vi.fn() }: { onConfirm?: () => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Delete solve</Button>
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Delete this solve?"
+        description="This cannot be undone."
+        actions={
+          <>
+            <Button kind="secondary" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button kind="destructive" onClick={onConfirm}>
+              Delete
+            </Button>
+          </>
+        }
+      />
+    </>
+  );
+}
+
+describe('Dialog', () => {
+  it('opens as a modal named by its title and described by its description', async () => {
+    render(<DeleteDialog />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Delete solve' }));
+
+    const dialog = screen.getByRole('dialog', { name: 'Delete this solve?' });
+    expect(dialog).toHaveAttribute('open');
+    expect(dialog).toHaveAccessibleDescription('This cannot be undone.');
+  });
+
+  it('renders nothing inside while closed', () => {
+    render(<DeleteDialog />);
+
+    expect(screen.queryByRole('heading', { name: 'Delete this solve?' })).not.toBeInTheDocument();
+  });
+
+  it('closes from the close button', async () => {
+    render(<DeleteDialog />);
+    await userEvent.click(screen.getByRole('button', { name: 'Delete solve' }));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('asks the parent to close on Escape instead of closing itself', () => {
+    const onClose = vi.fn();
+    render(<Dialog open onClose={onClose} title="Settings" />);
+
+    const dialog = screen.getByRole('dialog', { name: 'Settings' });
+    const cancel = new Event('cancel', { cancelable: true });
+    fireEvent(dialog, cancel);
+
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(cancel.defaultPrevented).toBe(true);
+    expect(dialog).toHaveAttribute('open');
+  });
+
+  it('closes on a click on the backdrop but not inside the dialog', () => {
+    const onClose = vi.fn();
+    render(<Dialog open onClose={onClose} title="Settings" description="Choose." />);
+    const dialog = screen.getByRole('dialog', { name: 'Settings' });
+    dialog.getBoundingClientRect = () => new DOMRect(100, 100, 400, 200);
+
+    fireEvent.mouseDown(dialog, { clientX: 200, clientY: 150 });
+    fireEvent.click(dialog, { clientX: 200, clientY: 150 });
+    fireEvent.mouseDown(screen.getByText('Choose.'), { clientX: 200, clientY: 150 });
+    fireEvent.click(screen.getByText('Choose.'), { clientX: 200, clientY: 150 });
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.mouseDown(dialog, { clientX: 20, clientY: 20 });
+    fireEvent.click(dialog, { clientX: 20, clientY: 20 });
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('stays open when a press inside the dialog is released on the backdrop', () => {
+    const onClose = vi.fn();
+    render(<Dialog open onClose={onClose} title="Settings" description="Choose." />);
+    const dialog = screen.getByRole('dialog', { name: 'Settings' });
+    dialog.getBoundingClientRect = () => new DOMRect(100, 100, 400, 200);
+
+    fireEvent.mouseDown(screen.getByText('Choose.'), { clientX: 200, clientY: 150 });
+    fireEvent.click(dialog, { clientX: 20, clientY: 20 });
+
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('asks the parent to close when the dialog closes natively', () => {
+    const onClose = vi.fn();
+    render(<Dialog open onClose={onClose} title="Settings" />);
+
+    screen.getByRole<HTMLDialogElement>('dialog', { name: 'Settings' }).close();
+
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('does not report its own close back to the parent', () => {
+    const onClose = vi.fn();
+    const { rerender } = render(<Dialog open onClose={onClose} title="Settings" />);
+
+    rerender(<Dialog open={false} onClose={onClose} title="Settings" />);
+
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('shows an explicit status', () => {
+    render(
+      <Dialog
+        open
+        onClose={vi.fn()}
+        title="Delete this solve?"
+        status={{ tone: 'error', message: 'This action could not be completed.' }}
+      />,
+    );
+
+    expect(screen.getByRole('alert')).toHaveTextContent('This action could not be completed.');
+  });
+});
