@@ -113,9 +113,11 @@ docker run --rm -p 8080:8080 cubiland-frontend
 The image builds the bundle on Node 24 and serves it from an unprivileged
 Nginx on port 8080 (see `nginx.conf`). Unknown paths fall back to
 `index.html` for client-side routing, hashed files under `/assets/` are
-cached for a year, and `index.html` is never cached. The image serves static
-files only; `/api` must be routed to the backend by the reverse proxy in
-front of it. Pass `--build-arg VITE_API_BASE_URL=...` to build against an API
+cached for a year, and `index.html` is never cached. Access logs record
+only the request path, never the query string or referrer, so tokens in
+emailed `/verify-email` and `/reset-password` links stay out of them. The
+image serves static files only; `/api` must be routed to the backend by the
+reverse proxy in front of it. Pass `--build-arg VITE_API_BASE_URL=...` to build against an API
 on another origin.
 
 ## Design
