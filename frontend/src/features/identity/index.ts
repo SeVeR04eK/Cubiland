@@ -9,3 +9,4 @@ export { type AuthStatus, type SignOutReason, useAuthStore } from './model/authS
 export { startSessionSync } from './model/sessionSync';
 export { AuthLayout } from './ui/AuthLayout';
 export { LoginPage } from './ui/LoginPage';
+export { RegisterPage } from './ui/RegisterPage';
