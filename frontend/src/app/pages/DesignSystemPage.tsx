@@ -123,12 +123,12 @@ export function DesignSystemPage() {
       <section className={styles.section} aria-labelledby="inputs">
         <h2 id="inputs">Inputs</h2>
         <div className={styles.grid}>
-          <TextField label="Method" defaultValue="PLL" hint="Choose a method." />
+          <TextField label="Algorithm" defaultValue="T-perm" hint="Choose an algorithm." />
           <TextField label="Email" type="email" placeholder="you@example.com" />
-          <TextField label="Method" defaultValue="PLL" error="Check this value." />
-          <TextField label="Method" defaultValue="PLL" success="Value accepted." />
-          <TextField label="Method" defaultValue="PLL" validating />
-          <TextField label="Method" defaultValue="PLL" hint="Choose a method." disabled />
+          <TextField label="Algorithm" defaultValue="T-perm" error="Check this value." />
+          <TextField label="Algorithm" defaultValue="T-perm" success="Value accepted." />
+          <TextField label="Algorithm" defaultValue="T-perm" validating />
+          <TextField label="Algorithm" defaultValue="T-perm" hint="Choose an algorithm." disabled />
         </div>
       </section>
 
