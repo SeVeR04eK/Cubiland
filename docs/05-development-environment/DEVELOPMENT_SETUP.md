@@ -14,8 +14,8 @@ environment.
 -   Python 3.14.x (for local backend development, optional if using
     Docker)
 -   Poetry 2.x
--   Node.js 18+ (for local frontend development, optional if using
-    Docker)
+-   Node.js 24 (pinned in `frontend/.nvmrc`; 22.12+ also works) and npm,
+    for local frontend development
 
 ## Quick Start with Docker
 
@@ -267,9 +267,18 @@ use the centralized logging configuration.
 
 ### Frontend
 
-Frontend development is not yet configured. The package.json has
-dependencies but no build scripts. Frontend setup will be documented
-when development begins.
+From the `frontend/` directory:
+
+``` bash
+npm install
+npm run dev
+```
+
+The Vite dev server runs on http://localhost:3000, the backend's default
+`FRONTEND_URL`, and proxies `/api` to the backend at
+`http://127.0.0.1:8000`. Set `API_PROXY_TARGET` in `frontend/.env.local`
+to use another backend address. Scripts, configuration and the Docker
+image are described in the [frontend README](../../frontend/README.md).
 
 ### External Services
 

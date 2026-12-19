@@ -94,6 +94,7 @@ Modules should maintain clear boundaries and communicate through well-defined in
 - React
 - TypeScript
 - Vite
+- React Router
 
 The frontend is a single application containing both the user-facing platform and the administrative interface.
 
