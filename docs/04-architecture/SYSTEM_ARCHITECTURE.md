@@ -95,6 +95,8 @@ Modules should maintain clear boundaries and communicate through well-defined in
 - TypeScript
 - Vite
 - React Router
+- CSS Modules, with design tokens as CSS custom properties
+- Lucide icons and the Inter font, self-hosted
 
 The frontend is a single application containing both the user-facing platform and the administrative interface.
 

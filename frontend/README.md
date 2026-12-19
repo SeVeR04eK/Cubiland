@@ -96,12 +96,53 @@ src/
 ├── app/         # App root, providers, routes and app-level pages
 ├── features/    # Feature modules (identity, learning, solving, admin)
 ├── services/    # API client and other integrations
-├── shared/      # Code shared across features (config, UI, utilities)
+├── shared/
+│   ├── config/  # Environment configuration
+│   ├── lib/     # Small utilities
+│   ├── styles/  # Design tokens and global styles
+│   └── ui/      # Shared UI components
 └── test/        # Test setup
 ```
 
 Import from `src/` with the `@/` alias, for example
 `import { env } from '@/shared/config/env'`.
+
+## Design system
+
+The UI follows the Figma design system in [`design/`](design/README.md),
+summarised in [Design-System.md](../docs/03-design/Design-System.md). Run the
+dev server and open <http://localhost:3000/design-system> to see every
+shared component and state; the page exists in development only.
+
+**Tokens.** `src/shared/styles/tokens.css` defines the palette, colour
+roles, spacing (`--space-1` = 4 px up to `--space-24` = 96 px), radii,
+elevation, text styles (`font: var(--text-body)`) and motion as CSS custom
+properties. Style components with CSS Modules and role tokens such as
+`--color-surface-base` or `--color-text-secondary`, not raw colours or the
+primitive ramps. Breakpoints are mobile ≤ 767 px, tablet 768–1279 px and
+desktop ≥ 1280 px. Inter is self-hosted from `@fontsource-variable/inter`.
+
+**Icons.** The design's icons are Lucide, so use
+[`lucide-react`](https://lucide.dev/icons/) (24 px, 2 px stroke by default)
+instead of copying SVGs from the export. Mark decorative icons
+`aria-hidden`.
+
+**Components.** Import from `@/shared/ui`:
+
+| Component                                  | Use                                                                                                                                                    |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Button`, `ButtonLink`                     | Actions and navigation styled as buttons: `primary`, `secondary`, `achievement` (rewards only), `destructive`; `loading` keeps focus and blocks clicks |
+| `IconButton`                               | 44 × 44 px icon-only button; `label` is required                                                                                                       |
+| `TextField`                                | Labeled input with `hint`, `error`, `success` and `validating` messages                                                                                |
+| `Card`                                     | Content surface with optional title, description, metadata and loading state                                                                           |
+| `Dialog`                                   | Modal on the native `<dialog>`; controlled by `open` and `onClose`                                                                                     |
+| `toast`, `Toaster`                         | `toast.success()`, `toast.error()`, `toast.info()`; `Toaster` is mounted in `App`                                                                      |
+| `LoadingState`, `EmptyState`, `ErrorState` | The design's loading, empty and error displays                                                                                                         |
+| `StatusMessage`, `Spinner`                 | Explicit error or success line; decorative spinner                                                                                                     |
+
+Toasts render behind an open modal dialog, which sits in the browser's top
+layer. Report the outcome of an action started in a dialog with the
+dialog's `status` prop instead.
 
 ## Docker image
 
