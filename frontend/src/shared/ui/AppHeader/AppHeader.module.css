@@ -1,0 +1,67 @@
+/* Global header from the UI design: 72 px, base surface, logo at the left edge. */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  height: 72px;
+  padding: 0 var(--space-12) 0 var(--space-6);
+  background-color: var(--color-surface-base);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  border-radius: var(--radius-control);
+  font: var(--text-h3);
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.logo {
+  flex-shrink: 0;
+  width: 35px;
+  height: 40px;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.action {
+  font: var(--text-body);
+  color: var(--color-text-primary);
+  text-decoration: none;
+  text-underline-offset: 4px;
+}
+
+.action:hover {
+  text-decoration: underline;
+}
+
+.button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.button:disabled {
+  color: var(--color-text-muted);
+  text-decoration: none;
+  cursor: progress;
+}
+
+.separator {
+  font: var(--text-body);
+  color: var(--color-text-primary);
+}
+
+@media (max-width: 767px) {
+  .header {
+    padding: 0 var(--space-4);
+  }
+}
