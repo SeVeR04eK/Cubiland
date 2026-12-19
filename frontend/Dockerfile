@@ -1,22 +1,20 @@
-# Frontend Dockerfile - DEFERRED
-#
-# This Dockerfile is deferred until the frontend application has:
-# - A valid build script (npm run build)
-# - Vite or another build tool configured
-# - Production build output directory (dist/)
-#
-# Current package.json has dependencies but no build scripts.
-# This file will be updated when frontend development begins.
-#
-# For reference, the intended multi-stage build will be:
-# FROM node:20-slim AS build
-# WORKDIR /app
-# COPY package*.json ./
-# RUN npm install
-# COPY . .
-# RUN npm run build
-#
-# FROM nginx:alpine
-# COPY --from=build /app/dist /usr/share/nginx/html
-# EXPOSE 80
-# CMD ["nginx", "-g", "daemon off;"]
+# syntax=docker/dockerfile:1
+
+# Build stage: install locked dependencies and produce the static bundle.
+FROM node:24-alpine AS build
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+RUN npm ci
+
+COPY . .
+# Embedded into the bundle at build time; must not contain secrets.
+ARG VITE_API_BASE_URL=/api/v1
+ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
+RUN npm run build
+
+# Runtime stage: serve the bundle with Nginx as a non-root user.
+FROM nginxinc/nginx-unprivileged:stable-alpine AS runtime
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/dist /usr/share/nginx/html
+EXPOSE 8080
