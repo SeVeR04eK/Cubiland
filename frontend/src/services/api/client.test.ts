@@ -1,0 +1,110 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { clearAccessToken, setAccessToken } from './accessToken';
+import { ApiError } from './ApiError';
+import { apiRequest } from './client';
+
+function jsonResponse(status: number, body?: unknown): Response {
+  return new Response(body === undefined ? null : JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+describe('apiRequest', () => {
+  const fetchMock = vi.fn<typeof fetch>();
+
+  beforeEach(() => {
+    vi.stubGlobal('fetch', fetchMock);
+  });
+
+  afterEach(() => {
+    fetchMock.mockReset();
+    vi.unstubAllGlobals();
+    clearAccessToken();
+  });
+
+  function lastRequest() {
+    const [url, init] = fetchMock.mock.calls.at(-1) ?? [];
+    return { url, init: init ?? {}, headers: new Headers(init?.headers) };
+  }
+
+  it('sends JSON to the configured base URL with credentials', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(200, { ok: true }));
+
+    const result = await apiRequest<{ ok: boolean }>('/things', {
+      method: 'POST',
+      body: { name: 'cube' },
+    });
+
+    expect(result).toEqual({ ok: true });
+    const { url, init, headers } = lastRequest();
+    expect(url).toBe('/api/v1/things');
+    expect(init.method).toBe('POST');
+    expect(init.body).toBe('{"name":"cube"}');
+    expect(init.credentials).toBe('include');
+    expect(headers.get('Content-Type')).toBe('application/json');
+  });
+
+  it('sends the in-memory access token as a bearer token', async () => {
+    setAccessToken('token-1');
+    fetchMock.mockResolvedValue(jsonResponse(200, {}));
+
+    await apiRequest('/me');
+
+    expect(lastRequest().headers.get('Authorization')).toBe('Bearer token-1');
+  });
+
+  it('leaves the token out when auth is false', async () => {
+    setAccessToken('token-1');
+    fetchMock.mockResolvedValue(jsonResponse(200, {}));
+
+    await apiRequest('/public', { auth: false });
+
+    expect(lastRequest().headers.has('Authorization')).toBe(false);
+  });
+
+  it('returns undefined for 204 responses', async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
+
+    await expect(apiRequest('/logout', { method: 'POST' })).resolves.toBeUndefined();
+  });
+
+  it('throws an ApiError with the backend error envelope', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(422, {
+        error: {
+          code: 'VALIDATION_ERROR',
+          message: 'The request contains invalid data.',
+          details: [{ field: 'username', message: 'Too short' }],
+        },
+      }),
+    );
+
+    const error = await apiRequest('/register', { method: 'POST' }).catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(ApiError);
+    const apiError = error as ApiError;
+    expect(apiError.status).toBe(422);
+    expect(apiError.code).toBe('VALIDATION_ERROR');
+    expect(apiError.fieldError('username')).toBe('Too short');
+  });
+
+  it('throws an ApiError for a body that is not JSON', async () => {
+    fetchMock.mockResolvedValue(new Response('<html>Bad gateway</html>', { status: 502 }));
+
+    const error = (await apiRequest('/x').catch((e: unknown) => e)) as ApiError;
+
+    expect(error.status).toBe(502);
+    expect(error.code).toBe('HTTP_ERROR');
+  });
+
+  it('reports a network failure as a network ApiError', async () => {
+    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
+
+    const error = (await apiRequest('/x').catch((e: unknown) => e)) as ApiError;
+
+    expect(error.isNetworkError).toBe(true);
+    expect(error.code).toBe('NETWORK_ERROR');
+  });
+});

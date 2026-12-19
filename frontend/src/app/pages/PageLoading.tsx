@@ -2,11 +2,15 @@ import { LoadingState } from '@/shared/ui';
 
 import styles from './StatePage.module.css';
 
-/** Full-page loading display, shown while a lazy route's code loads. */
-export function PageLoading() {
+interface PageLoadingProps {
+  description?: string;
+}
+
+/** Full-page loading display, shown while a lazy route's code or the session loads. */
+export function PageLoading({ description = 'Loading the page…' }: PageLoadingProps) {
   return (
     <main className={styles.page}>
-      <LoadingState headingLevel={1} description="Loading the page…" />
+      <LoadingState headingLevel={1} description={description} />
     </main>
   );
 }

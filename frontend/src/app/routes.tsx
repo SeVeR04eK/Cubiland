@@ -1,5 +1,15 @@
 import type { RouteObject } from 'react-router';
 
+import {
+  AuthLayout,
+  CheckEmailPage,
+  LoginPage,
+  RegisterPage,
+  RequireAuth,
+  RequireGuest,
+} from '@/features/identity';
+
+import { AppLayout } from './layout/AppLayout';
 import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { PageLoading } from './pages/PageLoading';
@@ -12,7 +22,30 @@ export const routes: RouteObject[] = [
     // Rendered while the first matched route is still lazy-loading.
     hydrateFallbackElement: <PageLoading />,
     children: [
-      { index: true, element: <HomePage /> },
+      // Signed-in pages.
+      {
+        element: <RequireAuth />,
+        children: [
+          {
+            element: <AppLayout />,
+            children: [{ index: true, element: <HomePage /> }],
+          },
+        ],
+      },
+      // Sign-in and registration, for signed-out visitors only.
+      {
+        element: <RequireGuest />,
+        children: [
+          {
+            element: <AuthLayout />,
+            children: [
+              { path: 'login', element: <LoginPage /> },
+              { path: 'register', element: <RegisterPage /> },
+              { path: 'check-email', element: <CheckEmailPage /> },
+            ],
+          },
+        ],
+      },
       // Component gallery for development. import.meta.env.DEV is false in
       // production builds, so the route and its lazy chunk are left out.
       ...(import.meta.env.DEV

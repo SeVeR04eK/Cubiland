@@ -89,13 +89,66 @@ The proxy target uses `127.0.0.1` rather than `localhost` because Node may
 resolve `localhost` to `::1`, while Docker Compose publishes the API on IPv4
 only.
 
+## Authentication
+
+The identity feature (`src/features/identity`) and the API client
+(`src/services/api`) implement sign-in against the backend's `/auth`
+endpoints.
+
+**Tokens.** The access token is kept in memory only
+(`services/api/accessToken.ts`), never in `localStorage`, `sessionStorage`
+or a readable cookie. The refresh token is an HttpOnly cookie scoped to
+`/api/v1/auth`, so script never sees it. Next to it the backend sets the
+readable `cubiland_csrf` cookie, which the app echoes in the `X-CSRF-Token`
+header on `/auth/refresh` and `/auth/logout` (double-submit CSRF).
+
+**API calls.** Use `apiRequest` from `@/services/api`. It sends the bearer
+token, parses the backend's error envelope into `ApiError` (with
+`fieldError(field)` for validation details), and on a 401 refreshes the
+token and retries once. Concurrent 401s share one refresh, and refreshes
+are serialized across tabs with a Web Lock: the backend rotates the refresh
+token on every use and revokes the whole session if an old one is sent
+again.
+
+**Session.** `useAuthStore` holds the session status (`unknown`,
+`authenticated`, `anonymous` or `error`) and the current user from
+`GET /users/me`. On load, `SessionGate` restores the session from the
+refresh cookie before the router renders, so a reload keeps the user signed
+in without flashing the sign-in page. When a session cannot be refreshed,
+the tab is signed out and the sign-in page says why. Signing in or out in
+one tab is mirrored in the others through a `BroadcastChannel`, and the
+TanStack Query cache is cleared on every sign-out.
+
+**Routes.** Wrap signed-in pages in the `RequireAuth` layout route; it sends
+visitors to `/login` and back to the page afterwards. `RequireGuest` keeps
+signed-in users off `/login`, `/register` and `/check-email`. Route guards
+only shape the UI; the API enforces authorization on every request.
+
+**Screens.** The sign-in, registration and "Check your email" screens are
+built from the hi-fi frames in `design/screens/03-ui-design`
+(`01-01-login`, `01-02-registration` and
+`auth-email-verification-pending-verification`), not from the
+`02-wireframes`. While a request runs or after it fails, the form is
+replaced by the design's loading or error panel; Try again returns to the
+form with its values kept.
+
+New accounts must verify their email before they can sign in. After
+registering, `/check-email` shows the address and lets the user resend the
+link once a minute. The emailed `/verify-email` and `/reset-password` links
+have no frontend screens yet, and the design's Recover access link is
+hidden until the password recovery screens exist; until they do, with the backend's `EMAIL_PROVIDER=console` the link is
+printed in the API logs and its token can be posted to
+`/api/v1/auth/verify-email`. See
+[Authentication and Security](../docs/04-architecture/AUTHENTICATION_AND_SECURITY.md)
+for the backend side.
+
 ## Project structure
 
 ```text
 src/
 ├── app/         # App root, providers, routes and app-level pages
-├── features/    # Feature modules (identity, learning, solving, admin)
-├── services/    # API client and other integrations
+├── features/    # Feature modules (identity: auth API, store, guards, screens)
+├── services/    # API client (tokens, refresh, CSRF) and other integrations
 ├── shared/
 │   ├── config/  # Environment configuration
 │   ├── lib/     # Small utilities
@@ -139,6 +192,7 @@ instead of copying SVGs from the export. Mark decorative icons
 | `toast`, `Toaster`                         | `toast.success()`, `toast.error()`, `toast.info()`; `Toaster` is mounted in `App`                                                                      |
 | `LoadingState`, `EmptyState`, `ErrorState` | The design's loading, empty and error displays                                                                                                         |
 | `StatusMessage`, `Spinner`                 | Explicit error or success line; decorative spinner                                                                                                     |
+| `AppHeader`, `HeaderLink`, `HeaderButton`  | The global header with the logo and wordmark; plain text links or actions on the right, separated by `HeaderSeparator`                                 |
 
 Toasts render behind an open modal dialog, which sits in the browser's top
 layer. Report the outcome of an action started in a dialog with the
@@ -159,7 +213,9 @@ only the request path, never the query string or referrer, so tokens in
 emailed `/verify-email` and `/reset-password` links stay out of them. The
 image serves static files only; `/api` must be routed to the backend by the
 reverse proxy in front of it. Pass `--build-arg VITE_API_BASE_URL=...` to build against an API
-on another origin.
+on another origin. Such a build can sign in, but it cannot read the CSRF
+cookie the API sets on its own host, so it cannot restore a session after a
+reload or revoke it on sign-out; use it for local experiments only.
 
 ## Design
 
