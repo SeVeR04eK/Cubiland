@@ -84,6 +84,14 @@ class UpdateUserProfileRequest(BaseModel):
         description="Send null to clear the bio.",
     )
 
+    @field_validator("username", mode="before")
+    @classmethod
+    def _trim_username(cls, value: object) -> object:
+        # The domain trims a username before checking its 3-30 characters, so
+        # the length constraints must see the trimmed value too. Non-strings
+        # and null pass through unchanged to the checks that reject them.
+        return value.strip() if isinstance(value, str) else value
+
     @field_validator("username", "display_name")
     @classmethod
     def _reject_null(cls, value: str | None) -> str:

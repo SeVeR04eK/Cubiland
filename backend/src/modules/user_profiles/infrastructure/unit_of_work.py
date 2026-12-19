@@ -31,9 +31,12 @@ class SqlAlchemyUserProfilesUnitOfWork:
 
     @asynccontextmanager
     async def transaction(self) -> AsyncIterator[UserProfilesUnitOfWork]:
+        # Like session.begin(), roll back on every way out of the block: a
+        # failed commit (so the session stays usable) and BaseExceptions such
+        # as asyncio.CancelledError, which ``except Exception`` would miss.
         try:
             yield self
-        except Exception:
+            await self._session.commit()
+        except BaseException:
             await self._session.rollback()
             raise
-        await self._session.commit()

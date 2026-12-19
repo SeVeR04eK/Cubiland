@@ -220,6 +220,16 @@ def test_patch_me_normalizes_the_new_username(client: TestClient) -> None:
     assert response.json()["username"] == "new_name"
 
 
+def test_patch_me_checks_username_length_after_trimming(client: TestClient) -> None:
+    longest = "player_" + "x" * 23
+
+    response = client.patch(ME, json={"username": f" {longest} "})
+
+    assert len(longest) == 30
+    assert response.status_code == 200
+    assert response.json()["username"] == longest
+
+
 def test_patch_me_with_no_fields_changes_nothing(client: TestClient) -> None:
     before = client.get(ME).json()
 
@@ -239,6 +249,8 @@ def test_patch_me_with_no_fields_changes_nothing(client: TestClient) -> None:
         ({"bio": "x" * 501}, "bio"),
         ({"username": "ab"}, "username"),
         ({"username": "x" * 31}, "username"),
+        # Too short once trimmed, so the schema rejects it before the domain.
+        ({"username": "  ab  "}, "username"),
         ({"username": 12345}, "username"),
         ({"email": "new-address@example.test"}, "email"),
         (
