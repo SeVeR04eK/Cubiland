@@ -6,6 +6,7 @@ import { Toaster } from '@/shared/ui';
 
 import { createQueryClient } from './queryClient';
 import { routes } from './routes';
+import { SessionGate } from './SessionGate';
 
 const router = createBrowserRouter(routes);
 const queryClient = createQueryClient();
@@ -13,7 +14,9 @@ const queryClient = createQueryClient();
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <SessionGate queryClient={queryClient}>
+        <RouterProvider router={router} />
+      </SessionGate>
       <Toaster />
     </QueryClientProvider>
   );
