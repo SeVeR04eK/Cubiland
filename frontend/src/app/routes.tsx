@@ -1,5 +1,7 @@
 import type { RouteObject } from 'react-router';
 
+import { AuthLayout, LoginPage } from '@/features/identity';
+
 import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { PageLoading } from './pages/PageLoading';
@@ -13,6 +15,10 @@ export const routes: RouteObject[] = [
     hydrateFallbackElement: <PageLoading />,
     children: [
       { index: true, element: <HomePage /> },
+      {
+        element: <AuthLayout />,
+        children: [{ path: 'login', element: <LoginPage /> }],
+      },
       // Component gallery for development. import.meta.env.DEV is false in
       // production builds, so the route and its lazy chunk are left out.
       ...(import.meta.env.DEV

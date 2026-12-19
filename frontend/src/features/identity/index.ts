@@ -7,3 +7,5 @@ export type {
 } from './api/types';
 export { type AuthStatus, type SignOutReason, useAuthStore } from './model/authStore';
 export { startSessionSync } from './model/sessionSync';
+export { AuthLayout } from './ui/AuthLayout';
+export { LoginPage } from './ui/LoginPage';
