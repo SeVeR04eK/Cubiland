@@ -3489,3 +3489,134 @@ async def test_concurrent_profile_updates_serialize_on_the_profile_row_lock(
         "Renamed While Locked",
         "Set concurrently",
     )
+
+
+@pytest.mark.anyio
+async def test_current_user_profile_endpoints_end_to_end(
+    isolated_engine: AsyncEngine,
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import httpx
+
+    from src.core.rate_limiting import limiter
+    from src.main import api_app
+
+    # The application's request sessions now come from the test database,
+    # configured like the production SessionFactory.
+    monkeypatch.setattr(
+        session_module,
+        "SessionFactory",
+        async_sessionmaker(
+            isolated_engine,
+            class_=AsyncSession,
+            autoflush=False,
+            expire_on_commit=False,
+        ),
+    )
+    password = "a sufficiently long passphrase"
+    hasher = Argon2IdPasswordHasher()
+    user_id = await _seed_user_with_profile(
+        isolated_session_factory,
+        email="profile-api@example.test",
+        username="player_one",
+    )
+    other_user_id = await _seed_user_with_profile(
+        isolated_session_factory,
+        email="profile-api-other@example.test",
+        username="taken_name",
+    )
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            user = await session.get(UserModel, user_id)
+            assert user is not None
+            user.password_hash = hasher.hash(password).value
+            # Login refuses accounts without a role.
+            role = RoleModel(name=Role.USER.value)
+            session.add(role)
+            await session.flush()
+            session.add(UserRoleModel(user_id=user_id, role_id=role.id))
+
+    def create_auth_service(session: AsyncSession) -> IdentityAuthService:
+        return IdentityAuthService(
+            build_identity_unit_of_work(session),
+            hasher,
+            build_access_token_service(),
+            SecureRefreshTokenService(),
+            IdentityRuntimeConfig(
+                access_token_lifetime=timedelta(minutes=15),
+                refresh_token_lifetime=timedelta(days=30),
+            ),
+            SimpleNamespace(now=lambda: datetime.now(UTC)),
+        )
+
+    async with isolated_session_factory() as session:
+        login = await create_auth_service(session).login(
+            "player_one", password, client_ip="127.0.0.1"
+        )
+    headers = {"Authorization": f"Bearer {login.access_token}"}
+
+    limiter.reset()
+    try:
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=api_app),
+            base_url="http://testserver",
+        ) as client:
+            anonymous = await client.get("/api/v1/users/me")
+            fetched = await client.get("/api/v1/users/me", headers=headers)
+            patched = await client.patch(
+                "/api/v1/users/me",
+                headers=headers,
+                json={"display_name": "Speedy", "bio": "Sub-15 average"},
+            )
+            conflict = await client.patch(
+                "/api/v1/users/me",
+                headers=headers,
+                json={"username": "Taken_Name", "bio": "Never stored"},
+            )
+            renamed = await client.patch(
+                "/api/v1/users/me",
+                headers=headers,
+                json={"username": " New_Name "},
+            )
+            refetched = await client.get("/api/v1/users/me", headers=headers)
+    finally:
+        limiter.reset()
+
+    assert anonymous.status_code == 401
+    assert fetched.status_code == 200
+    assert fetched.json()["id"] == str(user_id)
+    assert fetched.json()["username"] == "player_one"
+    assert fetched.json()["bio"] is None
+    assert patched.status_code == 200
+    assert conflict.status_code == 409
+    assert renamed.status_code == 200
+    assert refetched.json() == renamed.json()
+    assert refetched.json()["username"] == "new_name"
+    assert refetched.json()["display_name"] == "Speedy"
+    assert refetched.json()["bio"] == "Sub-15 average"
+
+    stored = await _stored_profile(isolated_session_factory, user_id)
+    assert (stored.username, stored.display_name, stored.bio) == (
+        "new_name",
+        "Speedy",
+        "Sub-15 average",
+    )
+    other = await _stored_profile(isolated_session_factory, other_user_id)
+    assert (other.username, other.display_name, other.bio) == (
+        "taken_name",
+        "Player One",
+        None,
+    )
+
+    # Identity resolves usernames through User Profiles, so the new name is
+    # the login identifier from now on and the old one no longer is.
+    async with isolated_session_factory() as session:
+        relogin = await create_auth_service(session).login(
+            "new_name", password, client_ip="127.0.0.1"
+        )
+        assert relogin.access_token
+        with pytest.raises(InvalidCredentialsError):
+            await create_auth_service(session).login(
+                "player_one", password, client_ip="127.0.0.1"
+            )

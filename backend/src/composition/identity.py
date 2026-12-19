@@ -1,7 +1,8 @@
 """Cross-module wiring for the identity module.
 
-This is the only place that knows both Identity and the module implementing
-its ``AccountProfiles`` port, so Identity itself never imports User Profiles.
+Only the composition root (this package) knows both Identity and the module
+implementing its ``AccountProfiles`` port, so Identity itself never imports
+User Profiles.
 """
 
 from sqlalchemy.ext.asyncio import AsyncSession
