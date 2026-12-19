@@ -1,8 +1,11 @@
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.infrastructure.database.integrity import violated_constraint_name
 from src.modules.identity.domain.value_objects.user_id import UserId
 from src.modules.user_profiles.domain.entities.user_profile import UserProfile
+from src.modules.user_profiles.domain.exceptions import UsernameAlreadyExistsError
 from src.modules.user_profiles.domain.value_objects.user_profile_id import (
     UserProfileId,
 )
@@ -46,6 +49,18 @@ class SqlAlchemyUserProfileRepository:
                 updated_at=profile.updated_at,
             )
         )
+        # Flush now so a username taken by a concurrent writer is reported here
+        # as a domain error, instead of as an IntegrityError at commit that the
+        # caller's unit of work (possibly another module's) would have to know
+        # this table's constraint names to interpret. The constraint is not
+        # deferrable, so the violation is raised by this INSERT. The failed
+        # flush leaves the transaction unusable; raising out of it rolls it back.
+        try:
+            await self._session.flush()
+        except IntegrityError as error:
+            if violated_constraint_name(error) == "uq_user_profile_profiles_username":
+                raise UsernameAlreadyExistsError() from error
+            raise
 
     async def update(self, profile: UserProfile) -> None:
         model = await self._session.get(UserProfileModel, profile.id.value)

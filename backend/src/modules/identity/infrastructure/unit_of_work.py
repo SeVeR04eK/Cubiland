@@ -4,6 +4,8 @@ from contextlib import asynccontextmanager
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.infrastructure.database.integrity import violated_constraint_name
+from src.modules.identity.application.account_profiles import AccountProfiles
 from src.modules.identity.application.email_outbox import EmailOutboxRepository
 from src.modules.identity.application.unit_of_work import IdentityUnitOfWork
 from src.modules.identity.domain.exceptions import EmailAlreadyExistsError
@@ -26,15 +28,18 @@ from src.modules.identity.infrastructure.repositories import (
     SqlAlchemyRefreshSessionRepository,
     SqlAlchemyUserRepository,
 )
-from src.modules.user_profiles.domain import (
-    UsernameAlreadyExistsError,
-    UserProfileRepository,
-)
 
 
 class SqlAlchemyIdentityUnitOfWork:
+    """Identity repositories sharing one AsyncSession and its transaction.
+
+    ``profiles`` is supplied by the composition root and must be bound to the
+    same ``session``; otherwise profile writes would commit independently and
+    registration would stop being atomic.
+    """
+
     users: UserRepository
-    profiles: UserProfileRepository
+    profiles: AccountProfiles
     sessions: RefreshSessionRepository
     email_verification_tokens: EmailVerificationTokenRepository
     password_reset_tokens: PasswordResetTokenRepository
@@ -43,7 +48,7 @@ class SqlAlchemyIdentityUnitOfWork:
     def __init__(
         self,
         session: AsyncSession,
-        profiles: UserProfileRepository,
+        profiles: AccountProfiles,
     ) -> None:
         self.users = SqlAlchemyUserRepository(session)
         self.profiles = profiles
@@ -64,12 +69,9 @@ class SqlAlchemyIdentityUnitOfWork:
             async with self._session.begin():
                 yield self
         except IntegrityError as error:
-            driver_exception = getattr(error.orig, "driver_exception", None)
-            if driver_exception is None and error.orig is not None:
-                driver_exception = error.orig.__cause__
-            constraint = getattr(driver_exception, "constraint_name", None)
-            if constraint == "uq_identity_users_email":
+            # Only Identity's own constraints are mapped here. Profile
+            # constraints are translated by the profiles adapter at the point of
+            # the write, so this module never needs to know their names.
+            if violated_constraint_name(error) == "uq_identity_users_email":
                 raise EmailAlreadyExistsError() from error
-            if constraint == "uq_user_profile_profiles_username":
-                raise UsernameAlreadyExistsError() from error
             raise

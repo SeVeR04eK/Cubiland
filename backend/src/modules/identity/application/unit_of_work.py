@@ -1,6 +1,7 @@
 from types import TracebackType
 from typing import Protocol
 
+from src.modules.identity.application.account_profiles import AccountProfiles
 from src.modules.identity.application.email_outbox import EmailOutboxRepository
 from src.modules.identity.domain.repositories.email_verification_token_repository import (
     EmailVerificationTokenRepository,
@@ -12,12 +13,11 @@ from src.modules.identity.domain.repositories.refresh_session_repository import 
     RefreshSessionRepository,
 )
 from src.modules.identity.domain.repositories.user_repository import UserRepository
-from src.modules.user_profiles.domain import UserProfileRepository
 
 
 class IdentityUnitOfWork(Protocol):
     users: UserRepository
-    profiles: UserProfileRepository
+    profiles: AccountProfiles
     sessions: RefreshSessionRepository
     email_verification_tokens: EmailVerificationTokenRepository
     password_reset_tokens: PasswordResetTokenRepository

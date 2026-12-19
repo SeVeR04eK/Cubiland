@@ -4,9 +4,11 @@ from typing import Protocol, TypeAlias
 from src.modules.identity.domain.value_objects.email import Email
 from src.modules.identity.domain.value_objects.password_hash import PasswordHash
 from src.modules.identity.domain.value_objects.user_id import UserId
-from src.modules.user_profiles.domain.value_objects.username import Username
 
-LoginIdentifier: TypeAlias = Email | Username
+# A login is by email or by username. The username is the normalized string
+# returned by ``AccountProfiles.normalize_username``: usernames are owned by the
+# profiles module, so Identity does not use its Username value object.
+LoginIdentifier: TypeAlias = Email | str
 
 
 class AccessTokenService(Protocol):

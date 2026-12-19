@@ -22,7 +22,9 @@ from src.modules.identity.application.auth_service import (
 )
 from src.modules.identity.application.exceptions import (
     EmailDeliveryError,
+    InvalidAccountProfileError,
     PasswordResetOutboxPersistenceError,
+    UsernameUnavailableError,
 )
 from src.modules.identity.domain.exceptions import (
     AccountThrottleUnavailableError,
@@ -52,11 +54,6 @@ from src.modules.identity.presentation.schemas import (
     RegisterRequest,
     ResendVerificationRequest,
     VerifyEmailRequest,
-)
-from src.modules.user_profiles.domain.exceptions import (
-    InvalidUsernameError,
-    InvalidUserProfileError,
-    UsernameAlreadyExistsError,
 )
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -124,9 +121,9 @@ async def register(
             body.username,
             body.display_name,
         )
-    except EmailAlreadyExistsError, UsernameAlreadyExistsError:
+    except EmailAlreadyExistsError, UsernameUnavailableError:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT) from None
-    except InvalidUsernameError, InvalidUserProfileError, InvalidEmailError:
+    except InvalidAccountProfileError, InvalidEmailError:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY) from None
     except InvalidPasswordError as error:
         raise HTTPException(
@@ -148,7 +145,7 @@ async def register(
         email=user.email.value,
         is_active=user.is_active,
         is_verified=user.is_verified,
-        username=profile.username.value,
+        username=profile.username,
         display_name=profile.display_name,
         created_at=user.created_at,
         updated_at=user.updated_at,
@@ -259,7 +256,7 @@ async def login(
     except AccountThrottleUnavailableError:
         security_logger.error("security_event_login_throttle_unavailable")
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE) from None
-    except InvalidEmailError, InvalidUsernameError:
+    except InvalidEmailError, InvalidAccountProfileError:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY) from None
 
     _set_auth_cookies(response, result.refresh_token)

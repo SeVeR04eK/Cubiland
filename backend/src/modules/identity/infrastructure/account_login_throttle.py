@@ -31,9 +31,7 @@ class RedisAccountLoginThrottle:
                 "Login abuse HMAC key is not configured."
             )
         normalized_identity = (
-            identity.value
-            if isinstance(identity, Email)
-            else f"username:{identity.value}"
+            identity.value if isinstance(identity, Email) else f"username:{identity}"
         )
         combined = f"{normalized_identity}:{client_ip}"
         # HMAC the key so Redis never stores emails or IPs in readable form.

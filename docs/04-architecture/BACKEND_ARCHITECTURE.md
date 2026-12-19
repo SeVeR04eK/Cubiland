@@ -20,7 +20,8 @@ The architecture aims to provide:
 - Extensibility for future functionality.
 
 Identity is the currently implemented API/application module. User Profiles
-provides domain and persistence types used during registration, but does not
+implements Identity's `AccountProfiles` port, which Identity uses to create the
+profile during registration and to resolve usernames at login, but it does not
 yet expose standalone profile use cases or routes. Course management, solve
 recording, and statistics are target capabilities, not implemented features.
 
@@ -273,6 +274,38 @@ The following rules apply:
 - Cross-module operations should use defined interfaces or application-level services.
 - Shared functionality should be introduced only when it represents genuinely common behavior.
 - Circular dependencies between modules must be avoided.
+
+The direction of a dependency is fixed per pair of modules. A module that needs
+something from another defines the contract (a `typing.Protocol` port in its
+`application` layer) and the other module implements it; the two are wired in
+the composition root (`src/composition/`), not inside either module.
+
+Identity and User Profiles follow this rule:
+
+- Identity owns accounts and `UserId`; User Profiles owns profiles and
+  `Username`.
+- Identity defines the `AccountProfiles` port. Usernames cross it as plain
+  normalized strings, and failures as Identity application errors, so Identity
+  does not import anything from User Profiles.
+- User Profiles implements the port and may import only Identity's `UserId`
+  and that port with its errors.
+- `src/composition/identity.py` binds the port's implementation to the identity
+  unit of work's database session, so account and profile creation commit or
+  roll back as one transaction.
+- Each module interprets only its own database constraints: a username
+  conflict is reported by the User Profiles repository, never by the Identity
+  unit of work.
+- Production entry points (FastAPI dependencies, Celery tasks, scripts) reuse
+  `build_identity_unit_of_work`; only tests construct the unit of work
+  directly, to inject fakes. Identity's FastAPI dependency `get_auth_service`
+  imports the composition root as an intentional bootstrap dependency. Moving
+  HTTP assembly fully into the application bootstrap is possible later, if
+  dependency management grows more complex.
+
+`src/composition/` and `src/shared/` have opposite roles. Composition is
+application assembly: it imports concrete implementations from several modules
+and connects them. Shared is reserved for reusable code that modules import; it
+must not import modules or contain wiring.
 
 Examples:
 

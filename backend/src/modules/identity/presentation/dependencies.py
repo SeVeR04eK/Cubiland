@@ -9,6 +9,7 @@ from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.composition.identity import build_identity_unit_of_work
 from src.core.config import settings
 from src.infrastructure.database.session import get_session
 from src.infrastructure.redis import get_redis_client
@@ -40,12 +41,6 @@ from src.modules.identity.infrastructure.repositories import (
     SqlAlchemyUserRepository,
 )
 from src.modules.identity.infrastructure.runtime import SystemClock
-from src.modules.identity.infrastructure.unit_of_work import (
-    SqlAlchemyIdentityUnitOfWork,
-)
-from src.modules.user_profiles.infrastructure.repositories import (
-    SqlAlchemyUserProfileRepository,
-)
 
 bearer_scheme = HTTPBearer(auto_error=False)
 security_logger = structlog.get_logger("security")
@@ -60,15 +55,19 @@ class AuthenticatedUser:
 async def get_auth_service(
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> IdentityAuthService:
-    """Composition root: wire concrete adapters into the service per request."""
+    """Wire concrete adapters into the service per request (HTTP bootstrap).
+
+    Identity's own adapters are wired here. The unit of work comes from the
+    composition root because it includes another module's adapter; importing
+    ``src.composition`` is an intentional bootstrap dependency, so this file
+    is the one place in Identity that reaches User Profiles, and only
+    indirectly. Don't inline that wiring here.
+    """
     # None when Redis/LOGIN_ABUSE_HMAC_KEY are not configured (allowed outside
     # production), which turns account-aware login throttling off.
     redis_client = get_redis_client()
     return IdentityAuthService(
-        unit_of_work=SqlAlchemyIdentityUnitOfWork(
-            session,
-            SqlAlchemyUserProfileRepository(session),
-        ),
+        unit_of_work=build_identity_unit_of_work(session),
         password_hasher=Argon2IdPasswordHasher(),
         token_service=build_access_token_service(),
         refresh_token_service=SecureRefreshTokenService(),

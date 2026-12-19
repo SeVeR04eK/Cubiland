@@ -20,7 +20,6 @@ from src.modules.identity.domain import (
     UserNotFoundError,
     UserRepository,
 )
-from src.modules.user_profiles.domain.value_objects.username import Username
 
 _ARGON2ID_HASH = "$argon2id$v=19$m=65536,t=3,p=4$c2FsdA$aGFzaA"
 _USER_ID = UserId(UUID("123e4567-e89b-42d3-a456-426614174000"))
@@ -321,10 +320,6 @@ def test_identity_repository_contract_uses_domain_types_and_async_operations() -
     }
     assert get_type_hints(UserRepository.get_by_email) == {
         "email": Email,
-        "return": User | None,
-    }
-    assert get_type_hints(UserRepository.get_by_username) == {
-        "username": Username,
         "return": User | None,
     }
     assert get_type_hints(UserRepository.add) == {"user": User, "return": type(None)}

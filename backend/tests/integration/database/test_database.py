@@ -24,6 +24,7 @@ from sqlalchemy.ext.asyncio import (
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
+from src.composition.identity import build_identity_unit_of_work
 from src.core.config import PROJECT_ROOT, settings
 from src.core.database_url import (
     normalize_asyncpg_connect_args,
@@ -66,10 +67,17 @@ from src.modules.identity.infrastructure.token_service import JwtAccessTokenServ
 from src.modules.identity.infrastructure.unit_of_work import (
     SqlAlchemyIdentityUnitOfWork,
 )
+from src.modules.user_profiles.application.account_profiles import (
+    UserProfilesAccountProfiles,
+)
 from src.modules.user_profiles.infrastructure.models import UserProfileModel
 from src.modules.user_profiles.infrastructure.repositories import (
     SqlAlchemyUserProfileRepository,
 )
+
+
+def _account_profiles(session: AsyncSession) -> UserProfilesAccountProfiles:
+    return UserProfilesAccountProfiles(SqlAlchemyUserProfileRepository(session))
 
 
 class DatabaseTestRecord(Base):
@@ -380,10 +388,7 @@ async def test_login_rehashes_outdated_argon2_hash_in_database(
     async with isolated_session_factory() as session:
         current_hasher = Argon2IdPasswordHasher()
         service = IdentityAuthService(
-            SqlAlchemyIdentityUnitOfWork(
-                session,
-                SqlAlchemyUserProfileRepository(session),
-            ),
+            build_identity_unit_of_work(session),
             current_hasher,
             JwtAccessTokenService(
                 secret="test-secret-that-is-not-used-outside-this-test",
@@ -435,9 +440,6 @@ async def test_username_login_rehash_cannot_overwrite_concurrent_password_reset(
         SqlAlchemyPasswordResetTokenRepository,
         SqlAlchemyUserRepository,
     )
-    from src.modules.identity.infrastructure.unit_of_work import (
-        SqlAlchemyIdentityUnitOfWork,
-    )
 
     now = datetime.now(UTC)
     user_id = uuid4()
@@ -449,8 +451,10 @@ async def test_username_login_rehash_cannot_overwrite_concurrent_password_reset(
     release_login_lock = asyncio.Event()
 
     class GatedUserRepository(SqlAlchemyUserRepository):
-        async def get_by_username_for_update(self, username):
-            user = await super().get_by_username_for_update(username)
+        # Login by username resolves the account id through the profiles port
+        # and then takes the account row lock with this method.
+        async def get_by_id_for_update(self, user_id):
+            user = await super().get_by_id_for_update(user_id)
             if user is not None:
                 login_lock_acquired.set()
                 await release_login_lock.wait()
@@ -458,7 +462,7 @@ async def test_username_login_rehash_cannot_overwrite_concurrent_password_reset(
 
     class GatedUnitOfWork(SqlAlchemyIdentityUnitOfWork):
         def __init__(self, session: AsyncSession) -> None:
-            super().__init__(session, SqlAlchemyUserProfileRepository(session))
+            super().__init__(session, _account_profiles(session))
             self.users = GatedUserRepository(session)
 
     class TestPasswordHasher:
@@ -523,12 +527,7 @@ async def test_username_login_rehash_cannot_overwrite_concurrent_password_reset(
 
     def create_service(session: AsyncSession, *, gated: bool) -> IdentityAuthService:
         return IdentityAuthService(
-            GatedUnitOfWork(session)
-            if gated
-            else SqlAlchemyIdentityUnitOfWork(
-                session,
-                SqlAlchemyUserProfileRepository(session),
-            ),
+            GatedUnitOfWork(session) if gated else build_identity_unit_of_work(session),
             hasher,
             access_tokens,
             refresh_tokens,
@@ -656,10 +655,7 @@ async def test_failed_login_with_outdated_hash_does_not_rehash_or_create_session
     async with isolated_session_factory() as session:
         hasher = Argon2IdPasswordHasher()
         service = IdentityAuthService(
-            SqlAlchemyIdentityUnitOfWork(
-                session,
-                SqlAlchemyUserProfileRepository(session),
-            ),
+            build_identity_unit_of_work(session),
             hasher,
             JwtAccessTokenService(
                 secret="test-secret-that-is-not-used-outside-this-test",
@@ -753,10 +749,7 @@ async def test_concurrent_refresh_requests_serialize_and_revoke_token_family(
     async def refresh() -> AuthenticationResult:
         async with isolated_session_factory() as session:
             service = IdentityAuthService(
-                SqlAlchemyIdentityUnitOfWork(
-                    session,
-                    SqlAlchemyUserProfileRepository(session),
-                ),
+                build_identity_unit_of_work(session),
                 Mock(),
                 access_tokens,
                 refresh_tokens,
@@ -874,9 +867,6 @@ async def test_refresh_and_password_reset_follow_user_then_session_lock_order(
         SqlAlchemyPasswordResetTokenRepository,
         SqlAlchemyRefreshSessionRepository,
     )
-    from src.modules.identity.infrastructure.unit_of_work import (
-        SqlAlchemyIdentityUnitOfWork,
-    )
 
     now = datetime.now(UTC)
     user_id = uuid4()
@@ -934,7 +924,7 @@ async def test_refresh_and_password_reset_follow_user_then_session_lock_order(
 
     class GatedUnitOfWork(SqlAlchemyIdentityUnitOfWork):
         def __init__(self, session: AsyncSession, *, reset_flow: bool) -> None:
-            super().__init__(session, SqlAlchemyUserProfileRepository(session))
+            super().__init__(session, _account_profiles(session))
             self.sessions = (
                 GatedRefreshSessionRepository(session)
                 if reset_flow
@@ -1092,10 +1082,7 @@ async def test_rotation_records_last_used_at_but_logout_does_not(
 
     async with isolated_session_factory() as session:
         async with session.begin():
-            work = SqlAlchemyIdentityUnitOfWork(
-                session,
-                SqlAlchemyUserProfileRepository(session),
-            )
+            work = build_identity_unit_of_work(session)
             assert await work.sessions.revoke(
                 rotated_id,
                 replaced_by_session_id=successor_id,
@@ -1154,10 +1141,7 @@ async def test_family_sweep_racing_rotation_revokes_the_successor(
     async def rotate() -> None:
         async with isolated_session_factory() as session:
             async with session.begin():
-                work = SqlAlchemyIdentityUnitOfWork(
-                    session,
-                    SqlAlchemyUserProfileRepository(session),
-                )
+                work = build_identity_unit_of_work(session)
                 presented = await work.sessions.get_by_token_hash_for_update(
                     "original-session-hash"
                 )
@@ -1183,10 +1167,7 @@ async def test_family_sweep_racing_rotation_revokes_the_successor(
     async def sweep() -> None:
         async with isolated_session_factory() as session:
             async with session.begin():
-                work = SqlAlchemyIdentityUnitOfWork(
-                    session,
-                    SqlAlchemyUserProfileRepository(session),
-                )
+                work = build_identity_unit_of_work(session)
                 await work.sessions.revoke_family(token_family_id)
 
     async def wait_for_sweep_lock_waiter() -> None:
@@ -1376,10 +1357,7 @@ async def test_login_cleanup_failure_revokes_new_database_session(
 
     async with isolated_session_factory() as session:
         service = IdentityAuthService(
-            SqlAlchemyIdentityUnitOfWork(
-                session,
-                SqlAlchemyUserProfileRepository(session),
-            ),
+            build_identity_unit_of_work(session),
             hasher,
             JwtAccessTokenService(
                 secret="test-secret-that-is-not-used-outside-this-test",
@@ -1451,10 +1429,7 @@ async def test_registration_verification_login_and_protected_access(
 
     async with isolated_session_factory() as session:
         service = IdentityAuthService(
-            SqlAlchemyIdentityUnitOfWork(
-                session,
-                SqlAlchemyUserProfileRepository(session),
-            ),
+            build_identity_unit_of_work(session),
             hasher,
             token_service,
             SecureRefreshTokenService(),
@@ -1578,6 +1553,77 @@ async def test_registration_verification_login_and_protected_access(
 
 
 @pytest.mark.anyio
+async def test_registration_username_race_rolls_back_the_losing_account(
+    isolated_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    from src.modules.identity.application.exceptions import (
+        UsernameUnavailableError,
+    )
+
+    async with isolated_session_factory() as session:
+        async with session.begin():
+            session.add(RoleModel(name=Role.USER.value))
+
+    def create_service(session: AsyncSession) -> IdentityAuthService:
+        return IdentityAuthService(
+            build_identity_unit_of_work(session),
+            Argon2IdPasswordHasher(),
+            build_access_token_service(),
+            SecureRefreshTokenService(),
+            IdentityRuntimeConfig(
+                access_token_lifetime=timedelta(minutes=15),
+                refresh_token_lifetime=timedelta(days=30),
+            ),
+            SimpleNamespace(now=lambda: datetime.now(UTC)),
+            email_provider=CapturingEmailProvider(),
+            api_base_url="http://testserver",
+        )
+
+    async with isolated_session_factory() as session:
+        winner, _ = await create_service(session).register(
+            "race-winner@example.test",
+            "a sufficiently long passphrase",
+            "contested_name",
+            None,
+        )
+
+    async with isolated_session_factory() as session:
+        service = create_service(session)
+
+        # Simulate the loser of a concurrent race: its fast-path check ran
+        # before the winner committed, so only the unique constraint can stop
+        # it, inside the profiles adapter's write.
+        async def username_looked_free(_username: str) -> bool:
+            return False
+
+        service._unit_of_work.profiles.is_username_taken = username_looked_free
+
+        with pytest.raises(UsernameUnavailableError):
+            await service.register(
+                "race-loser@example.test",
+                "a sufficiently long passphrase",
+                " Contested_Name ",
+                None,
+            )
+
+    async with isolated_session_factory() as verification_session:
+        assert (
+            await verification_session.scalar(
+                select(UserModel).where(UserModel.email == "race-loser@example.test")
+            )
+            is None
+        )
+        profiles = (
+            await verification_session.scalars(
+                select(UserProfileModel).where(
+                    UserProfileModel.username == "contested_name"
+                )
+            )
+        ).all()
+        assert [profile.user_id for profile in profiles] == [winner.id.value]
+
+
+@pytest.mark.anyio
 async def test_registration_rolls_back_after_user_flush_failure(
     isolated_session_factory: async_sessionmaker[AsyncSession],
 ) -> None:
@@ -1592,10 +1638,7 @@ async def test_registration_rolls_back_after_user_flush_failure(
             session.add(RoleModel(name=Role.USER.value))
 
     async with isolated_session_factory() as session:
-        unit_of_work = SqlAlchemyIdentityUnitOfWork(
-            session,
-            SqlAlchemyUserProfileRepository(session),
-        )
+        unit_of_work = build_identity_unit_of_work(session)
         real_outbox_add = unit_of_work.email_outbox.add
         inserted_user_id = None
 
@@ -1718,10 +1761,7 @@ async def test_failed_email_delivery_is_recoverable_and_verification_is_single_u
 
     async with isolated_session_factory() as session:
         service = IdentityAuthService(
-            SqlAlchemyIdentityUnitOfWork(
-                session,
-                SqlAlchemyUserProfileRepository(session),
-            ),
+            build_identity_unit_of_work(session),
             hasher,
             token_service,
             SecureRefreshTokenService(),
@@ -1772,10 +1812,7 @@ async def test_failed_email_delivery_is_recoverable_and_verification_is_single_u
         await session.commit()
         provider.fail = False
         dispatcher = EmailOutboxDispatcher(
-            SqlAlchemyIdentityUnitOfWork(
-                session,
-                SqlAlchemyUserProfileRepository(session),
-            ),
+            build_identity_unit_of_work(session),
             provider,
             clock,
         )
@@ -1785,10 +1822,7 @@ async def test_failed_email_delivery_is_recoverable_and_verification_is_single_u
     async def verify_with_separate_session():
         async with isolated_session_factory() as session:
             service = IdentityAuthService(
-                SqlAlchemyIdentityUnitOfWork(
-                    session,
-                    SqlAlchemyUserProfileRepository(session),
-                ),
+                build_identity_unit_of_work(session),
                 hasher,
                 token_service,
                 SecureRefreshTokenService(),
@@ -1825,10 +1859,7 @@ def _verification_service(
     provider: CapturingVerificationEmailProvider,
 ) -> IdentityAuthService:
     return IdentityAuthService(
-        SqlAlchemyIdentityUnitOfWork(
-            session,
-            SqlAlchemyUserProfileRepository(session),
-        ),
+        build_identity_unit_of_work(session),
         Argon2IdPasswordHasher(),
         build_access_token_service(),
         SecureRefreshTokenService(),
@@ -2478,10 +2509,7 @@ async def test_duplicate_outbox_delivery_is_idempotent(
     async def deliver() -> bool:
         async with isolated_session_factory() as session:
             dispatcher = EmailOutboxDispatcher(
-                SqlAlchemyIdentityUnitOfWork(
-                    session,
-                    SqlAlchemyUserProfileRepository(session),
-                ),
+                build_identity_unit_of_work(session),
                 provider,
                 SimpleNamespace(now=lambda: datetime.now(UTC)),
             )
@@ -2790,10 +2818,7 @@ async def test_concurrent_password_reset_requests_leave_one_active_token(
     async def request_reset() -> None:
         async with isolated_session_factory() as session:
             service = IdentityAuthService(
-                SqlAlchemyIdentityUnitOfWork(
-                    session,
-                    SqlAlchemyUserProfileRepository(session),
-                ),
+                build_identity_unit_of_work(session),
                 TestPasswordHasher(),
                 SimpleNamespace(),
                 SimpleNamespace(),
@@ -2847,9 +2872,6 @@ async def test_password_reset_outbox_persistence_failure_rolls_back_token(
         PasswordResetOutboxPersistenceError,
     )
     from src.modules.identity.infrastructure.models import PasswordResetTokenModel
-    from src.modules.identity.infrastructure.unit_of_work import (
-        SqlAlchemyIdentityUnitOfWork,
-    )
 
     email = "password-reset-outbox-failure@example.test"
     user_id = await _create_unverified_test_user(isolated_session_factory, email)
@@ -2860,7 +2882,7 @@ async def test_password_reset_outbox_persistence_failure_rolls_back_token(
 
     class FailingOutboxUnitOfWork(SqlAlchemyIdentityUnitOfWork):
         def __init__(self, session: AsyncSession) -> None:
-            super().__init__(session, SqlAlchemyUserProfileRepository(session))
+            super().__init__(session, _account_profiles(session))
             self.email_outbox = FailingOutbox()
 
         async def flush(self) -> None:
@@ -2936,10 +2958,7 @@ async def test_password_reset_email_uses_shared_outbox_scan_and_dispatch(
 
     async with isolated_session_factory() as session:
         service = IdentityAuthService(
-            SqlAlchemyIdentityUnitOfWork(
-                session,
-                SqlAlchemyUserProfileRepository(session),
-            ),
+            build_identity_unit_of_work(session),
             TestPasswordHasher(),
             SimpleNamespace(),
             SimpleNamespace(),
@@ -2984,10 +3003,7 @@ async def test_password_reset_email_uses_shared_outbox_scan_and_dispatch(
     provider = CapturingEmailProvider()
     async with isolated_session_factory() as session:
         dispatcher = EmailOutboxDispatcher(
-            SqlAlchemyIdentityUnitOfWork(
-                session,
-                SqlAlchemyUserProfileRepository(session),
-            ),
+            build_identity_unit_of_work(session),
             provider,
             SimpleNamespace(now=lambda: datetime.now(UTC)),
         )
@@ -3026,9 +3042,6 @@ async def test_concurrent_password_reset_requests_maintain_one_active_token(
     )
     from src.modules.identity.infrastructure.repositories import (
         SqlAlchemyUserRepository,
-    )
-    from src.modules.identity.infrastructure.unit_of_work import (
-        SqlAlchemyIdentityUnitOfWork,
     )
 
     email = "concurrent-reset@example.test"
@@ -3125,10 +3138,7 @@ async def test_concurrent_password_reset_requests_maintain_one_active_token(
             session: AsyncSession,
             request_name: str,
         ) -> None:
-            super().__init__(
-                session,
-                SqlAlchemyUserProfileRepository(session),
-            )
+            super().__init__(session, _account_profiles(session))
             # SqlAlchemyIdentityUnitOfWork.users is a writable attribute, not a
             # read-only property; replace it with a repository that observes locks.
             self.users = SynchronizedUserRepository(session, request_name)
