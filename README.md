@@ -151,7 +151,7 @@ verification, and tests—start with the [Backend Getting Started guide](docs/ge
 - Python 3.14.x
 - Poetry 2.x
 - Docker Desktop with Docker Compose
-- Node.js 24 and npm (for the frontend)
+- Node.js 24.15+ and npm (for the frontend)
 
 ### Backend
 

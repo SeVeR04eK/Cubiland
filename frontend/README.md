@@ -14,7 +14,8 @@ TypeScript stays on 6.0 because typescript-eslint does not support 7.x yet.
 
 ## Requirements
 
-- Node.js 24 (pinned in `.nvmrc`; 22.12+ also works) and npm
+- Node.js 24.15+ (`.nvmrc` pins 24; 22.22.2+ also works) and npm. Older
+  releases fail jsdom's and React Router's engine requirements.
 - The backend API running on `http://127.0.0.1:8000` for anything that calls
   the API (see [Backend Getting Started](../docs/getting-started/README.md))
 

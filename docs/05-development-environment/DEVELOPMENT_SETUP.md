@@ -14,7 +14,7 @@ environment.
 -   Python 3.14.x (for local backend development, optional if using
     Docker)
 -   Poetry 2.x
--   Node.js 24 (pinned in `frontend/.nvmrc`; 22.12+ also works) and npm,
+-   Node.js 24.15+ (`frontend/.nvmrc` pins 24; 22.22.2+ also works) and npm,
     for local frontend development
 
 ## Quick Start with Docker
