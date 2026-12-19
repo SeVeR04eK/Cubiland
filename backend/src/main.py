@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi.errors import RateLimitExceeded
 
+from src.composition.user_profiles import build_user_profiles_router
 from src.core.config import settings
 from src.core.exceptions import register_exception_handlers
 from src.core.logging import configure_logging
@@ -66,6 +67,7 @@ api_app = FastAPI(
 )
 
 api_router.include_router(identity_router)
+api_router.include_router(build_user_profiles_router())
 api_app.include_router(api_router)
 api_app.state.limiter = limiter
 api_app.add_exception_handler(

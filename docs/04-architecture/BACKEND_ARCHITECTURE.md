@@ -19,11 +19,12 @@ The architecture aims to provide:
 - Independent development of business capabilities.
 - Extensibility for future functionality.
 
-Identity is the currently implemented API/application module. User Profiles
-implements Identity's `AccountProfiles` port, which Identity uses to create the
-profile during registration and to resolve usernames at login, but it does not
-yet expose standalone profile use cases or routes. Course management, solve
-recording, and statistics are target capabilities, not implemented features.
+Identity and User Profiles are the currently implemented API/application
+modules. User Profiles implements Identity's `AccountProfiles` port, which
+Identity uses to create the profile during registration and to resolve
+usernames at login, and it exposes the authenticated user's own profile through
+`GET` and `PATCH /users/me`. User settings, course management, solve recording,
+and statistics are target capabilities, not implemented features.
 
 ## 2. Technology Stack
 
@@ -293,8 +294,14 @@ Identity and User Profiles follow this rule:
   unit of work's database session, so account and profile creation commit or
   roll back as one transaction.
 - Each module interprets only its own database constraints: a username
-  conflict is reported by the User Profiles repository, never by the Identity
-  unit of work.
+  conflict is reported by the User Profiles repository (on both profile
+  creation and update), never by the Identity unit of work.
+- User Profiles' HTTP routes need the authenticated caller, but the module may
+  not import Identity's presentation layer. Its router is therefore built with
+  the authentication dependency as an argument, and
+  `src/composition/user_profiles.py` supplies one derived from Identity's
+  `get_current_user`. Routes take no user or profile id from the client, so a
+  caller can reach only their own profile.
 - Production entry points (FastAPI dependencies, Celery tasks, scripts) reuse
   `build_identity_unit_of_work`; only tests construct the unit of work
   directly, to inject fakes. Identity's FastAPI dependency `get_auth_service`

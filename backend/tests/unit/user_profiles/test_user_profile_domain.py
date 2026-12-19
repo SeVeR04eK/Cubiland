@@ -8,6 +8,8 @@ import pytest
 
 from src.modules.identity.domain import UserId
 from src.modules.user_profiles.domain import (
+    MAX_BIO_LENGTH,
+    MAX_DISPLAY_NAME_LENGTH,
     InvalidUsernameError,
     InvalidUserProfileError,
     InvalidUserProfileIdError,
@@ -146,6 +148,40 @@ def test_user_profile_rejects_invalid_values_and_timestamps() -> None:
         )
 
 
+@pytest.mark.parametrize(
+    "bio",
+    ["x" * (MAX_BIO_LENGTH + 1), "bio with\x00nul", 42],
+)
+def test_user_profile_rejects_invalid_bio(bio: object) -> None:
+    with pytest.raises(InvalidUserProfileError, match="bio"):
+        UserProfile.create(_USER_ID, Username("player"), "Player", bio=bio)  # type: ignore[arg-type]
+
+    profile = _new_profile()
+    with pytest.raises(InvalidUserProfileError, match="bio"):
+        profile.update_profile(
+            Username("player"),
+            "Player",
+            avatar_media_id=None,
+            bio=bio,  # type: ignore[arg-type]
+            at=_CREATED_AT + timedelta(minutes=1),
+        )
+    assert profile.bio is None
+    assert profile.updated_at == _CREATED_AT
+
+
+def test_user_profile_accepts_bio_and_display_name_at_their_limits() -> None:
+    profile = UserProfile.create(
+        _USER_ID,
+        Username("player"),
+        "x" * MAX_DISPLAY_NAME_LENGTH,
+        bio="y" * MAX_BIO_LENGTH,
+    )
+
+    assert len(profile.display_name) == MAX_DISPLAY_NAME_LENGTH
+    assert profile.bio is not None
+    assert len(profile.bio) == MAX_BIO_LENGTH
+
+
 def test_user_profile_update_changes_profile_state_and_timestamp() -> None:
     profile = _new_profile()
     updated_at = _CREATED_AT + timedelta(minutes=1)
@@ -245,6 +281,11 @@ def test_user_profile_repository_contract_uses_domain_types_and_async_operations
         "return": UserProfile | None,
     }
     assert get_type_hints(UserProfileRepository.get_by_user_id) == {
+        "user_id": UserId,
+        "return": UserProfile | None,
+    }
+    assert iscoroutinefunction(UserProfileRepository.get_by_user_id_for_update)
+    assert get_type_hints(UserProfileRepository.get_by_user_id_for_update) == {
         "user_id": UserId,
         "return": UserProfile | None,
     }

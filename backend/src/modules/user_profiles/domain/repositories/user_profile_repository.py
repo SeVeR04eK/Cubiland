@@ -11,6 +11,17 @@ class UserProfileRepository(Protocol):
 
     async def get_by_user_id(self, user_id: UserId) -> UserProfile | None: ...
 
+    async def get_by_user_id_for_update(
+        self,
+        user_id: UserId,
+    ) -> UserProfile | None:
+        """Load the user's profile and lock it until the transaction ends.
+
+        Used before a read-modify-write, so that concurrent updates of the same
+        profile serialize instead of overwriting each other with stale state.
+        """
+        ...
+
     async def get_by_username(self, username: Username) -> UserProfile | None: ...
 
     async def add(self, profile: UserProfile) -> None: ...

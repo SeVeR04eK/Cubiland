@@ -7,6 +7,11 @@ from src.modules.user_profiles.domain.exceptions import InvalidUserProfileError
 from src.modules.user_profiles.domain.value_objects.user_profile_id import UserProfileId
 from src.modules.user_profiles.domain.value_objects.username import Username
 
+# Matches the String(128) column of UserProfileModel.display_name.
+MAX_DISPLAY_NAME_LENGTH = 128
+# The bio column is unbounded text; this rule is the only limit on it.
+MAX_BIO_LENGTH = 500
+
 
 class UserProfile:
     _id: UserProfileId
@@ -180,16 +185,21 @@ def _validate_profile_fields(
     avatar_media_id: object,
     bio: object,
 ) -> None:
+    # PostgreSQL text columns cannot store NUL characters; rejecting them here
+    # keeps such input a validation error instead of a database failure.
     if not isinstance(display_name, str):
         raise InvalidUserProfileError("Profile display name must be a string.")
-    if len(display_name) > 128 or "\x00" in display_name:
+    if len(display_name) > MAX_DISPLAY_NAME_LENGTH or "\x00" in display_name:
         raise InvalidUserProfileError("Profile display name is invalid.")
     if avatar_media_id is not None and (
         not isinstance(avatar_media_id, UUID) or avatar_media_id.version != 4
     ):
         raise InvalidUserProfileError("Avatar media id must be a UUID v4 or None.")
-    if bio is not None and not isinstance(bio, str):
-        raise InvalidUserProfileError("Profile bio must be a string or None.")
+    if bio is not None:
+        if not isinstance(bio, str):
+            raise InvalidUserProfileError("Profile bio must be a string or None.")
+        if len(bio) > MAX_BIO_LENGTH or "\x00" in bio:
+            raise InvalidUserProfileError("Profile bio is invalid.")
 
 
 def _utc_now() -> datetime:

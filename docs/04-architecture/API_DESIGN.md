@@ -229,10 +229,9 @@ standard `error` envelope and may include `Retry-After`.
 
 ## 5. User Profiles and Settings
 
-The endpoints in this section are part of the target API design but are not
-currently exposed by the backend. The implemented profile functionality
-creates a profile during registration; standalone profile and settings routes
-remain future work.
+The profile endpoints (Section 5.1) are implemented. The settings endpoints
+(Section 5.2) are part of the target API design but are not currently exposed
+by the backend.
 
 ### 5.1 Profile Endpoints
 
@@ -241,15 +240,54 @@ remain future work.
 | GET | `/users/me` | Retrieve the authenticated user's profile | Authenticated |
 | PATCH | `/users/me` | Update the authenticated user's profile | Authenticated |
 
-The profile representation may include:
+Both endpoints act only on the caller's own profile, identified by the access
+token; they accept no user or profile id. They use the bearer-token
+authentication of other protected endpoints: a missing, invalid or revoked
+token returns `401 Unauthorized`, and an inactive or unverified account
+returns `403 Forbidden`.
 
-- `id`
-- `username`
-- `display_name`
-- `avatar_media_id`
-- `bio`
-- `created_at`
-- `updated_at`
+Both return the profile representation:
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | UUID | The account's id: the registration response's `id` and the access token's subject |
+| `username` | String | Normalized (trimmed, lowercase) username |
+| `display_name` | String | Display name |
+| `avatar_media_id` | UUID or null | Avatar media reference; read-only until the Media API exists |
+| `bio` | String or null | Free-text bio |
+| `created_at` | Date-time | When the profile was created |
+| `updated_at` | Date-time | When the profile last changed |
+
+`PATCH /users/me` is a partial update: only the fields present in the request
+body change, and omitted fields keep their stored values. An empty object
+changes nothing. Example:
+
+```json
+{
+  "display_name": "CubingUser",
+  "bio": null
+}
+```
+
+| Field | Rules |
+|---|---|
+| `username` | 3–30 ASCII letters, digits or underscores after trimming; stored lowercase; unique; `null` is rejected |
+| `display_name` | 1–128 characters; `null` is rejected |
+| `bio` | Up to 500 characters; `null` clears the bio |
+
+Text fields must not contain NUL characters. Any other field, including
+`email` and `avatar_media_id`, is rejected rather than ignored. Changing the
+username also changes the identifier accepted by username login. An update
+that changes no value leaves `updated_at` unchanged.
+
+| Status | When |
+|---|---|
+| `200 OK` | The current or updated profile is returned |
+| `401 Unauthorized` | Authentication is missing or invalid |
+| `403 Forbidden` | The account is inactive or unverified |
+| `404 Not Found` | The account has no profile |
+| `409 Conflict` | The requested username belongs to another profile |
+| `422 Unprocessable Entity` | The body fails validation; `details` names the field where it is known |
 
 Email changes, if supported later, must use a separate verified account-security flow rather than an ordinary profile update.
 
