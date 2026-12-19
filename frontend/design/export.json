@@ -1,0 +1,46 @@
+{
+  "generator": "figma-design-export",
+  "version": "0.1.0",
+  "exportedAt": "2026-12-19T15:33:31.485Z",
+  "fileName": "Cubiland — UX/UI Design",
+  "scope": "file",
+  "options": {
+    "png": true,
+    "pngScale": 2,
+    "svg": true,
+    "images": true
+  },
+  "counts": {
+    "nodes": 11934,
+    "screens": 329,
+    "components": 403,
+    "variables": 122,
+    "styles": 34,
+    "png": 312,
+    "svg": 340,
+    "images": 2
+  },
+  "fonts": [
+    {
+      "family": "Inter",
+      "style": "Bold"
+    },
+    {
+      "family": "Inter",
+      "style": "Medium"
+    },
+    {
+      "family": "Inter",
+      "style": "Regular"
+    },
+    {
+      "family": "Inter",
+      "style": "Semi Bold"
+    },
+    {
+      "family": "Roboto",
+      "style": "Regular"
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,5418 @@
+{
+  "id": "65:15155",
+  "name": "Cubiland/Timer settings/Timer start / stop",
+  "type": "COMPONENT_SET",
+  "x": 1140,
+  "y": 0,
+  "width": 1068,
+  "height": 812,
+  "absoluteBoundingBox": {
+    "x": 11640,
+    "y": 0,
+    "width": 1068,
+    "height": 812
+  },
+  "clipsContent": false,
+  "cornerRadius": 5,
+  "key": "91f6e8881a7cd6edab9058c798fdde497d2faa1d",
+  "componentPropertyDefinitions": {
+    "Value": {
+      "type": "VARIANT",
+      "defaultValue": "0",
+      "variantOptions": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "Expanded": {
+      "type": "VARIANT",
+      "defaultValue": "false",
+      "variantOptions": [
+        "false",
+        "true"
+      ]
+    }
+  },
+  "children": [
+    {
+      "id": "65:15156",
+      "name": "Value=0, Expanded=false",
+      "type": "COMPONENT",
+      "x": 16,
+      "y": 16,
+      "width": 496,
+      "height": 72,
+      "absoluteBoundingBox": {
+        "x": 11656,
+        "y": 16,
+        "width": 496,
+        "height": 72
+      },
+      "clipsContent": false,
+      "key": "08d7bf382223b41d07da612e37f4752278537d99",
+      "variantProperties": {
+        "Value": "0",
+        "Expanded": "false"
+      },
+      "children": [
+        {
+          "id": "65:15157",
+          "name": "Cubiland/Dropdown",
+          "type": "INSTANCE",
+          "x": 0,
+          "y": 0,
+          "width": 496,
+          "height": 72,
+          "absoluteBoundingBox": {
+            "x": 11656,
+            "y": 16,
+            "width": 496,
+            "height": 72
+          },
+          "layoutSizingVertical": "HUG",
+          "layoutMode": "VERTICAL",
+          "clipsContent": false,
+          "layoutWrap": "NO_WRAP",
+          "primaryAxisSizingMode": "AUTO",
+          "counterAxisSizingMode": "FIXED",
+          "primaryAxisAlignItems": "MIN",
+          "counterAxisAlignItems": "MIN",
+          "counterAxisAlignContent": "AUTO",
+          "paddingLeft": 0,
+          "paddingRight": 0,
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "itemSpacing": 8,
+          "counterAxisSpacing": 0,
+          "itemReverseZIndex": false,
+          "strokesIncludedInLayout": true,
+          "boundVariables": {
+            "itemSpacing": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:1c7fce649c9415b53f7dd90863766281a0e48241/16:196"
+            }
+          },
+          "variantProperties": {
+            "State": "Default"
+          },
+          "componentProperties": {
+            "Value#16:88": {
+              "type": "TEXT",
+              "value": "Space release / any key"
+            },
+            "Label#16:87": {
+              "type": "TEXT",
+              "value": "Timer start / stop"
+            },
+            "State": {
+              "value": "Default",
+              "type": "VARIANT",
+              "boundVariables": {}
+            }
+          },
+          "overrides": [
+            {
+              "id": "65:15157",
+              "overriddenFields": [
+                "height",
+                "reactions",
+                "width"
+              ]
+            }
+          ],
+          "reactions": [
+            {
+              "action": {
+                "type": "NODE",
+                "destinationId": "65:15158",
+                "navigation": "CHANGE_TO",
+                "transition": null,
+                "resetVideoPosition": false
+              },
+              "actions": [
+                {
+                  "type": "NODE",
+                  "destinationId": "65:15158",
+                  "navigation": "CHANGE_TO",
+                  "transition": null,
+                  "resetVideoPosition": false
+                }
+              ],
+              "trigger": {
+                "type": "ON_CLICK"
+              }
+            }
+          ],
+          "mainComponent": {
+            "id": "65:12907",
+            "name": "State=Default",
+            "key": "7694792ae4332ea03cef7816ae2a3c6ea19f167a",
+            "remote": false,
+            "componentSetId": "65:12906",
+            "componentSetName": "Cubiland/Dropdown"
+          },
+          "children": [
+            {
+              "id": "I65:15157;65:12908",
+              "name": "Method · Default",
+              "type": "TEXT",
+              "x": 0,
+              "y": 0,
+              "width": 496,
+              "height": 20,
+              "absoluteBoundingBox": {
+                "x": 11656,
+                "y": 16,
+                "width": 496,
+                "height": 20
+              },
+              "layoutAlign": "STRETCH",
+              "layoutSizingHorizontal": "FILL",
+              "layoutSizingVertical": "HUG",
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.98,
+                    "g": 0.98,
+                    "b": 0.98,
+                    "hex": "#FAFAFA"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                    }
+                  }
+                }
+              ],
+              "boundVariables": {
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                  }
+                ]
+              },
+              "componentPropertyReferences": {
+                "characters": "Label#16:87"
+              },
+              "characters": "Timer start / stop",
+              "fontName": {
+                "family": "Inter",
+                "style": "Regular",
+                "variationSettings": {
+                  "slnt": 0,
+                  "wght": 400
+                }
+              },
+              "fontSize": 14,
+              "fontWeight": 400,
+              "textAlignHorizontal": "LEFT",
+              "textAlignVertical": "TOP",
+              "textAutoResize": "HEIGHT",
+              "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 0
+              },
+              "lineHeight": {
+                "unit": "PIXELS",
+                "value": 20
+              },
+              "textStyleId": "S:d68d07c2620b699fb56a35eccc39156db1cb6053,16:298"
+            },
+            {
+              "id": "I65:15157;65:12909",
+              "name": "Select trigger",
+              "type": "FRAME",
+              "x": 0,
+              "y": 28,
+              "width": 496,
+              "height": 44,
+              "absoluteBoundingBox": {
+                "x": 11656,
+                "y": 44,
+                "width": 496,
+                "height": 44
+              },
+              "layoutAlign": "STRETCH",
+              "layoutSizingHorizontal": "FILL",
+              "layoutMode": "HORIZONTAL",
+              "clipsContent": true,
+              "layoutWrap": "NO_WRAP",
+              "primaryAxisSizingMode": "FIXED",
+              "counterAxisSizingMode": "FIXED",
+              "primaryAxisAlignItems": "MIN",
+              "counterAxisAlignItems": "CENTER",
+              "counterAxisAlignContent": "AUTO",
+              "paddingLeft": 12,
+              "paddingRight": 12,
+              "paddingTop": 12,
+              "paddingBottom": 12,
+              "itemSpacing": 12,
+              "counterAxisSpacing": 0,
+              "itemReverseZIndex": false,
+              "strokesIncludedInLayout": true,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.067,
+                    "g": 0.067,
+                    "b": 0.078,
+                    "hex": "#111114"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:1be8faa5f22f69c1b34a24718ee733a5ba47a069/16:144"
+                    }
+                  }
+                }
+              ],
+              "strokes": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.443,
+                    "g": 0.443,
+                    "b": 0.478,
+                    "hex": "#71717A"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:00950e066d98b59168e16bb57705272cc840064b/16:156"
+                    }
+                  }
+                }
+              ],
+              "strokeWeight": 1,
+              "strokeTopWeight": 1,
+              "strokeRightWeight": 1,
+              "strokeBottomWeight": 1,
+              "strokeLeftWeight": 1,
+              "strokeAlign": "INSIDE",
+              "strokeCap": "NONE",
+              "strokeJoin": "MITER",
+              "strokeMiterLimit": 4,
+              "cornerRadius": 8,
+              "boundVariables": {
+                "itemSpacing": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "paddingLeft": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "paddingTop": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "paddingRight": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "paddingBottom": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "topLeftRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "topRightRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "bottomLeftRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "bottomRightRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:1be8faa5f22f69c1b34a24718ee733a5ba47a069/16:144"
+                  }
+                ],
+                "strokes": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:00950e066d98b59168e16bb57705272cc840064b/16:156"
+                  }
+                ]
+              },
+              "children": [
+                {
+                  "id": "I65:15157;65:12910",
+                  "name": "CFOP",
+                  "type": "TEXT",
+                  "x": 13,
+                  "y": 12,
+                  "width": 438,
+                  "height": 20,
+                  "absoluteBoundingBox": {
+                    "x": 11669,
+                    "y": 56,
+                    "width": 438,
+                    "height": 20
+                  },
+                  "layoutGrow": 1,
+                  "layoutSizingHorizontal": "FILL",
+                  "layoutSizingVertical": "HUG",
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "visible": true,
+                      "opacity": 1,
+                      "blendMode": "NORMAL",
+                      "color": {
+                        "r": 0.98,
+                        "g": 0.98,
+                        "b": 0.98,
+                        "hex": "#FAFAFA"
+                      },
+                      "boundVariables": {
+                        "color": {
+                          "type": "VARIABLE_ALIAS",
+                          "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                        }
+                      }
+                    }
+                  ],
+                  "boundVariables": {
+                    "fills": [
+                      {
+                        "type": "VARIABLE_ALIAS",
+                        "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                      }
+                    ]
+                  },
+                  "componentPropertyReferences": {
+                    "characters": "Value#16:88"
+                  },
+                  "characters": "Space release / any key",
+                  "fontName": {
+                    "family": "Inter",
+                    "style": "Regular",
+                    "variationSettings": {
+                      "slnt": 0,
+                      "wght": 400
+                    }
+                  },
+                  "fontSize": 14,
+                  "fontWeight": 400,
+                  "textAlignHorizontal": "LEFT",
+                  "textAlignVertical": "TOP",
+                  "textAutoResize": "HEIGHT",
+                  "letterSpacing": {
+                    "unit": "PERCENT",
+                    "value": 0
+                  },
+                  "lineHeight": {
+                    "unit": "PIXELS",
+                    "value": 20
+                  },
+                  "textStyleId": "S:d68d07c2620b699fb56a35eccc39156db1cb6053,16:298"
+                },
+                {
+                  "id": "I65:15157;65:12911",
+                  "name": "Cubiland/Icon/Chevron down",
+                  "type": "INSTANCE",
+                  "x": 463,
+                  "y": 12,
+                  "width": 20,
+                  "height": 20,
+                  "absoluteBoundingBox": {
+                    "x": 12119,
+                    "y": 56,
+                    "width": 20,
+                    "height": 20
+                  },
+                  "clipsContent": false,
+                  "mainComponent": {
+                    "id": "65:12673",
+                    "name": "Cubiland/Icon/Chevron down",
+                    "key": "aa4b031057872ff6cd8e6707f02d324d08013dfb",
+                    "remote": false
+                  },
+                  "svg": "svg/cubiland-icon-chevron-down--65-12673.svg",
+                  "children": [
+                    {
+                      "id": "I65:15157;65:12911;65:12674",
+                      "name": "Chevron down · Lucide outline",
+                      "type": "FRAME",
+                      "x": 0,
+                      "y": 0,
+                      "width": 20,
+                      "height": 20,
+                      "absoluteBoundingBox": {
+                        "x": 12119,
+                        "y": 56,
+                        "width": 20,
+                        "height": 20
+                      },
+                      "clipsContent": true,
+                      "children": [
+                        {
+                          "id": "I65:15157;65:12911;65:12675",
+                          "name": "Vector",
+                          "type": "VECTOR",
+                          "x": 5,
+                          "y": 7.5,
+                          "width": 10,
+                          "height": 5,
+                          "absoluteBoundingBox": {
+                            "x": 12124,
+                            "y": 63.5,
+                            "width": 10,
+                            "height": 5
+                          },
+                          "constraints": {
+                            "horizontal": "SCALE",
+                            "vertical": "SCALE"
+                          },
+                          "strokes": [
+                            {
+                              "type": "SOLID",
+                              "visible": true,
+                              "opacity": 1,
+                              "blendMode": "NORMAL",
+                              "color": {
+                                "r": 0.98,
+                                "g": 0.98,
+                                "b": 0.98,
+                                "hex": "#FAFAFA"
+                              },
+                              "boundVariables": {
+                                "color": {
+                                  "type": "VARIABLE_ALIAS",
+                                  "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                                }
+                              }
+                            }
+                          ],
+                          "strokeWeight": 1.667,
+                          "strokeAlign": "CENTER",
+                          "strokeCap": "ROUND",
+                          "strokeJoin": "ROUND",
+                          "strokeMiterLimit": 4,
+                          "boundVariables": {
+                            "strokes": [
+                              {
+                                "type": "VARIABLE_ALIAS",
+                                "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "65:15158",
+      "name": "Value=0, Expanded=true",
+      "type": "COMPONENT",
+      "x": 556,
+      "y": 16,
+      "width": 496,
+      "height": 240,
+      "absoluteBoundingBox": {
+        "x": 12196,
+        "y": 16,
+        "width": 496,
+        "height": 240
+      },
+      "clipsContent": false,
+      "key": "ee1899bd31358874cb68040ee355a9762ecdb94d",
+      "variantProperties": {
+        "Value": "0",
+        "Expanded": "true"
+      },
+      "reactions": [
+        {
+          "action": {
+            "type": "NODE",
+            "destinationId": "65:15156",
+            "navigation": "CHANGE_TO",
+            "transition": null,
+            "resetVideoPosition": false
+          },
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "65:15156",
+              "navigation": "CHANGE_TO",
+              "transition": null,
+              "resetVideoPosition": false
+            }
+          ],
+          "trigger": {
+            "type": "ON_KEY_DOWN",
+            "device": "KEYBOARD",
+            "keyCodes": [
+              27
+            ]
+          }
+        }
+      ],
+      "children": [
+        {
+          "id": "65:15159",
+          "name": "Cubiland/Dropdown",
+          "type": "INSTANCE",
+          "x": 0,
+          "y": 0,
+          "width": 496,
+          "height": 72,
+          "absoluteBoundingBox": {
+            "x": 12196,
+            "y": 16,
+            "width": 496,
+            "height": 72
+          },
+          "layoutSizingVertical": "HUG",
+          "layoutMode": "VERTICAL",
+          "clipsContent": false,
+          "layoutWrap": "NO_WRAP",
+          "primaryAxisSizingMode": "AUTO",
+          "counterAxisSizingMode": "FIXED",
+          "primaryAxisAlignItems": "MIN",
+          "counterAxisAlignItems": "MIN",
+          "counterAxisAlignContent": "AUTO",
+          "paddingLeft": 0,
+          "paddingRight": 0,
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "itemSpacing": 8,
+          "counterAxisSpacing": 0,
+          "itemReverseZIndex": false,
+          "strokesIncludedInLayout": true,
+          "boundVariables": {
+            "itemSpacing": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:1c7fce649c9415b53f7dd90863766281a0e48241/16:196"
+            }
+          },
+          "variantProperties": {
+            "State": "Default"
+          },
+          "componentProperties": {
+            "Value#16:88": {
+              "type": "TEXT",
+              "value": "Space release / any key"
+            },
+            "Label#16:87": {
+              "type": "TEXT",
+              "value": "Timer start / stop"
+            },
+            "State": {
+              "value": "Default",
+              "type": "VARIANT",
+              "boundVariables": {}
+            }
+          },
+          "overrides": [
+            {
+              "id": "65:15159",
+              "overriddenFields": [
+                "height",
+                "reactions",
+                "width"
+              ]
+            }
+          ],
+          "reactions": [
+            {
+              "action": {
+                "type": "NODE",
+                "destinationId": "65:15156",
+                "navigation": "CHANGE_TO",
+                "transition": null,
+                "resetVideoPosition": false
+              },
+              "actions": [
+                {
+                  "type": "NODE",
+                  "destinationId": "65:15156",
+                  "navigation": "CHANGE_TO",
+                  "transition": null,
+                  "resetVideoPosition": false
+                }
+              ],
+              "trigger": {
+                "type": "ON_CLICK"
+              }
+            }
+          ],
+          "mainComponent": {
+            "id": "65:12907",
+            "name": "State=Default",
+            "key": "7694792ae4332ea03cef7816ae2a3c6ea19f167a",
+            "remote": false,
+            "componentSetId": "65:12906",
+            "componentSetName": "Cubiland/Dropdown"
+          },
+          "children": [
+            {
+              "id": "I65:15159;65:12908",
+              "name": "Method · Default",
+              "type": "TEXT",
+              "x": 0,
+              "y": 0,
+              "width": 496,
+              "height": 20,
+              "absoluteBoundingBox": {
+                "x": 12196,
+                "y": 16,
+                "width": 496,
+                "height": 20
+              },
+              "layoutAlign": "STRETCH",
+              "layoutSizingHorizontal": "FILL",
+              "layoutSizingVertical": "HUG",
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.98,
+                    "g": 0.98,
+                    "b": 0.98,
+                    "hex": "#FAFAFA"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                    }
+                  }
+                }
+              ],
+              "boundVariables": {
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                  }
+                ]
+              },
+              "componentPropertyReferences": {
+                "characters": "Label#16:87"
+              },
+              "characters": "Timer start / stop",
+              "fontName": {
+                "family": "Inter",
+                "style": "Regular",
+                "variationSettings": {
+                  "slnt": 0,
+                  "wght": 400
+                }
+              },
+              "fontSize": 14,
+              "fontWeight": 400,
+              "textAlignHorizontal": "LEFT",
+              "textAlignVertical": "TOP",
+              "textAutoResize": "HEIGHT",
+              "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 0
+              },
+              "lineHeight": {
+                "unit": "PIXELS",
+                "value": 20
+              },
+              "textStyleId": "S:d68d07c2620b699fb56a35eccc39156db1cb6053,16:298"
+            },
+            {
+              "id": "I65:15159;65:12909",
+              "name": "Select trigger",
+              "type": "FRAME",
+              "x": 0,
+              "y": 28,
+              "width": 496,
+              "height": 44,
+              "absoluteBoundingBox": {
+                "x": 12196,
+                "y": 44,
+                "width": 496,
+                "height": 44
+              },
+              "layoutAlign": "STRETCH",
+              "layoutSizingHorizontal": "FILL",
+              "layoutMode": "HORIZONTAL",
+              "clipsContent": true,
+              "layoutWrap": "NO_WRAP",
+              "primaryAxisSizingMode": "FIXED",
+              "counterAxisSizingMode": "FIXED",
+              "primaryAxisAlignItems": "MIN",
+              "counterAxisAlignItems": "CENTER",
+              "counterAxisAlignContent": "AUTO",
+              "paddingLeft": 12,
+              "paddingRight": 12,
+              "paddingTop": 12,
+              "paddingBottom": 12,
+              "itemSpacing": 12,
+              "counterAxisSpacing": 0,
+              "itemReverseZIndex": false,
+              "strokesIncludedInLayout": true,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.067,
+                    "g": 0.067,
+                    "b": 0.078,
+                    "hex": "#111114"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:1be8faa5f22f69c1b34a24718ee733a5ba47a069/16:144"
+                    }
+                  }
+                }
+              ],
+              "strokes": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.443,
+                    "g": 0.443,
+                    "b": 0.478,
+                    "hex": "#71717A"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:00950e066d98b59168e16bb57705272cc840064b/16:156"
+                    }
+                  }
+                }
+              ],
+              "strokeWeight": 1,
+              "strokeTopWeight": 1,
+              "strokeRightWeight": 1,
+              "strokeBottomWeight": 1,
+              "strokeLeftWeight": 1,
+              "strokeAlign": "INSIDE",
+              "strokeCap": "NONE",
+              "strokeJoin": "MITER",
+              "strokeMiterLimit": 4,
+              "cornerRadius": 8,
+              "boundVariables": {
+                "itemSpacing": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "paddingLeft": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "paddingTop": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "paddingRight": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "paddingBottom": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "topLeftRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "topRightRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "bottomLeftRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "bottomRightRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:1be8faa5f22f69c1b34a24718ee733a5ba47a069/16:144"
+                  }
+                ],
+                "strokes": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:00950e066d98b59168e16bb57705272cc840064b/16:156"
+                  }
+                ]
+              },
+              "children": [
+                {
+                  "id": "I65:15159;65:12910",
+                  "name": "CFOP",
+                  "type": "TEXT",
+                  "x": 13,
+                  "y": 12,
+                  "width": 438,
+                  "height": 20,
+                  "absoluteBoundingBox": {
+                    "x": 12209,
+                    "y": 56,
+                    "width": 438,
+                    "height": 20
+                  },
+                  "layoutGrow": 1,
+                  "layoutSizingHorizontal": "FILL",
+                  "layoutSizingVertical": "HUG",
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "visible": true,
+                      "opacity": 1,
+                      "blendMode": "NORMAL",
+                      "color": {
+                        "r": 0.98,
+                        "g": 0.98,
+                        "b": 0.98,
+                        "hex": "#FAFAFA"
+                      },
+                      "boundVariables": {
+                        "color": {
+                          "type": "VARIABLE_ALIAS",
+                          "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                        }
+                      }
+                    }
+                  ],
+                  "boundVariables": {
+                    "fills": [
+                      {
+                        "type": "VARIABLE_ALIAS",
+                        "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                      }
+                    ]
+                  },
+                  "componentPropertyReferences": {
+                    "characters": "Value#16:88"
+                  },
+                  "characters": "Space release / any key",
+                  "fontName": {
+                    "family": "Inter",
+                    "style": "Regular",
+                    "variationSettings": {
+                      "slnt": 0,
+                      "wght": 400
+                    }
+                  },
+                  "fontSize": 14,
+                  "fontWeight": 400,
+                  "textAlignHorizontal": "LEFT",
+                  "textAlignVertical": "TOP",
+                  "textAutoResize": "HEIGHT",
+                  "letterSpacing": {
+                    "unit": "PERCENT",
+                    "value": 0
+                  },
+                  "lineHeight": {
+                    "unit": "PIXELS",
+                    "value": 20
+                  },
+                  "textStyleId": "S:d68d07c2620b699fb56a35eccc39156db1cb6053,16:298"
+                },
+                {
+                  "id": "I65:15159;65:12911",
+                  "name": "Cubiland/Icon/Chevron down",
+                  "type": "INSTANCE",
+                  "x": 463,
+                  "y": 12,
+                  "width": 20,
+                  "height": 20,
+                  "absoluteBoundingBox": {
+                    "x": 12659,
+                    "y": 56,
+                    "width": 20,
+                    "height": 20
+                  },
+                  "clipsContent": false,
+                  "mainComponent": {
+                    "id": "65:12673",
+                    "name": "Cubiland/Icon/Chevron down",
+                    "key": "aa4b031057872ff6cd8e6707f02d324d08013dfb",
+                    "remote": false
+                  },
+                  "svg": "svg/cubiland-icon-chevron-down--65-12673.svg",
+                  "children": [
+                    {
+                      "id": "I65:15159;65:12911;65:12674",
+                      "name": "Chevron down · Lucide outline",
+                      "type": "FRAME",
+                      "x": 0,
+                      "y": 0,
+                      "width": 20,
+                      "height": 20,
+                      "absoluteBoundingBox": {
+                        "x": 12659,
+                        "y": 56,
+                        "width": 20,
+                        "height": 20
+                      },
+                      "clipsContent": true,
+                      "children": [
+                        {
+                          "id": "I65:15159;65:12911;65:12675",
+                          "name": "Vector",
+                          "type": "VECTOR",
+                          "x": 5,
+                          "y": 7.5,
+                          "width": 10,
+                          "height": 5,
+                          "absoluteBoundingBox": {
+                            "x": 12664,
+                            "y": 63.5,
+                            "width": 10,
+                            "height": 5
+                          },
+                          "constraints": {
+                            "horizontal": "SCALE",
+                            "vertical": "SCALE"
+                          },
+                          "strokes": [
+                            {
+                              "type": "SOLID",
+                              "visible": true,
+                              "opacity": 1,
+                              "blendMode": "NORMAL",
+                              "color": {
+                                "r": 0.98,
+                                "g": 0.98,
+                                "b": 0.98,
+                                "hex": "#FAFAFA"
+                              },
+                              "boundVariables": {
+                                "color": {
+                                  "type": "VARIABLE_ALIAS",
+                                  "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                                }
+                              }
+                            }
+                          ],
+                          "strokeWeight": 1.667,
+                          "strokeAlign": "CENTER",
+                          "strokeCap": "ROUND",
+                          "strokeJoin": "ROUND",
+                          "strokeMiterLimit": 4,
+                          "boundVariables": {
+                            "strokes": [
+                              {
+                                "type": "VARIABLE_ALIAS",
+                                "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "65:15160",
+          "name": "Options",
+          "type": "FRAME",
+          "x": 0,
+          "y": 76,
+          "width": 496,
+          "height": 160,
+          "absoluteBoundingBox": {
+            "x": 12196,
+            "y": 92,
+            "width": 496,
+            "height": 160
+          },
+          "clipsContent": true,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.153,
+                "g": 0.153,
+                "b": 0.165,
+                "hex": "#27272A"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:53713aa18625c8c8ea5ddef37d7be29264079a66/27:31"
+                }
+              }
+            }
+          ],
+          "fillStyleId": "S:0fe05c463b1eedcfaaa560be17d14b803173f875,27:36",
+          "strokes": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.247,
+                "g": 0.247,
+                "b": 0.275,
+                "hex": "#3F3F46"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:27f508dda14e0b32a4ba6f816ea3a592d007c10d/27:39"
+                }
+              }
+            }
+          ],
+          "strokeStyleId": "S:bfef8e4e143b874e482e35c8c4d5b77e2b0137a3,27:44",
+          "strokeWeight": 1,
+          "strokeTopWeight": 1,
+          "strokeRightWeight": 1,
+          "strokeBottomWeight": 1,
+          "strokeLeftWeight": 1,
+          "strokeAlign": "INSIDE",
+          "strokeCap": "NONE",
+          "strokeJoin": "MITER",
+          "strokeMiterLimit": 4,
+          "cornerRadius": 8,
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:53713aa18625c8c8ea5ddef37d7be29264079a66/27:31"
+              }
+            ],
+            "strokes": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:27f508dda14e0b32a4ba6f816ea3a592d007c10d/27:39"
+              }
+            ]
+          },
+          "children": [
+            {
+              "id": "65:15161",
+              "name": "Cubiland/Button",
+              "type": "INSTANCE",
+              "x": 8,
+              "y": 8,
+              "width": 480,
+              "height": 44,
+              "absoluteBoundingBox": {
+                "x": 12204,
+                "y": 100,
+                "width": 480,
+                "height": 44
+              },
+              "layoutMode": "HORIZONTAL",
+              "clipsContent": false,
+              "layoutWrap": "NO_WRAP",
+              "primaryAxisSizingMode": "FIXED",
+              "counterAxisSizingMode": "FIXED",
+              "primaryAxisAlignItems": "CENTER",
+              "counterAxisAlignItems": "CENTER",
+              "counterAxisAlignContent": "AUTO",
+              "paddingLeft": 16,
+              "paddingRight": 16,
+              "paddingTop": 12,
+              "paddingBottom": 12,
+              "itemSpacing": 8,
+              "counterAxisSpacing": 0,
+              "itemReverseZIndex": false,
+              "strokesIncludedInLayout": true,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.153,
+                    "g": 0.153,
+                    "b": 0.165,
+                    "hex": "#27272A"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:b8ab6273268f8b8fd279174a93c26a2115186f46/16:150"
+                    }
+                  }
+                }
+              ],
+              "cornerRadius": 8,
+              "boundVariables": {
+                "itemSpacing": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:1c7fce649c9415b53f7dd90863766281a0e48241/16:196"
+                },
+                "paddingLeft": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:4f0cb37c78157b7408416775f040aae39c755282/16:202"
+                },
+                "paddingTop": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "paddingRight": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:4f0cb37c78157b7408416775f040aae39c755282/16:202"
+                },
+                "paddingBottom": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "topLeftRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "topRightRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "bottomLeftRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "bottomRightRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:b8ab6273268f8b8fd279174a93c26a2115186f46/16:150"
+                  }
+                ]
+              },
+              "variantProperties": {
+                "Kind": "Secondary",
+                "State": "Default"
+              },
+              "componentProperties": {
+                "Label#16:25": {
+                  "type": "TEXT",
+                  "value": "Selected · Space release / any key"
+                },
+                "Kind": {
+                  "value": "Secondary",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "State": {
+                  "value": "Default",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              },
+              "overrides": [
+                {
+                  "id": "65:15161",
+                  "overriddenFields": [
+                    "height",
+                    "reactions",
+                    "width"
+                  ]
+                }
+              ],
+              "reactions": [
+                {
+                  "action": {
+                    "type": "NODE",
+                    "destinationId": "65:15156",
+                    "navigation": "CHANGE_TO",
+                    "transition": null,
+                    "resetVideoPosition": false
+                  },
+                  "actions": [
+                    {
+                      "type": "NODE",
+                      "destinationId": "65:15156",
+                      "navigation": "CHANGE_TO",
+                      "transition": null,
+                      "resetVideoPosition": false
+                    }
+                  ],
+                  "trigger": {
+                    "type": "ON_CLICK"
+                  }
+                }
+              ],
+              "mainComponent": {
+                "id": "65:12751",
+                "name": "Kind=Secondary, State=Default",
+                "key": "eb09ef034e35781fce19bfcf5beddec894eac97d",
+                "remote": false,
+                "componentSetId": "65:12737",
+                "componentSetName": "Cubiland/Button"
+              },
+              "children": [
+                {
+                  "id": "I65:15161;65:12752",
+                  "name": "Label",
+                  "type": "TEXT",
+                  "x": 126.5,
+                  "y": 12,
+                  "width": 227,
+                  "height": 20,
+                  "absoluteBoundingBox": {
+                    "x": 12330.5,
+                    "y": 112,
+                    "width": 227,
+                    "height": 20
+                  },
+                  "layoutSizingHorizontal": "HUG",
+                  "layoutSizingVertical": "HUG",
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "visible": true,
+                      "opacity": 1,
+                      "blendMode": "NORMAL",
+                      "color": {
+                        "r": 0.98,
+                        "g": 0.98,
+                        "b": 0.98,
+                        "hex": "#FAFAFA"
+                      },
+                      "boundVariables": {
+                        "color": {
+                          "type": "VARIABLE_ALIAS",
+                          "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                        }
+                      }
+                    }
+                  ],
+                  "boundVariables": {
+                    "fills": [
+                      {
+                        "type": "VARIABLE_ALIAS",
+                        "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                      }
+                    ]
+                  },
+                  "componentPropertyReferences": {
+                    "characters": "Label#16:25"
+                  },
+                  "characters": "Selected · Space release / any key",
+                  "fontName": {
+                    "family": "Inter",
+                    "style": "Regular",
+                    "variationSettings": {
+                      "slnt": 0,
+                      "wght": 400
+                    }
+                  },
+                  "fontSize": 14,
+                  "fontWeight": 400,
+                  "textAlignHorizontal": "LEFT",
+                  "textAlignVertical": "TOP",
+                  "textAutoResize": "WIDTH_AND_HEIGHT",
+                  "letterSpacing": {
+                    "unit": "PERCENT",
+                    "value": 0
+                  },
+                  "lineHeight": {
+                    "unit": "PIXELS",
+                    "value": 20
+                  },
+                  "textStyleId": "S:d68d07c2620b699fb56a35eccc39156db1cb6053,16:298"
+                }
+              ]
+            },
+            {
+              "id": "65:15162",
+              "name": "Cubiland/Button",
+              "type": "INSTANCE",
+              "x": 8,
+              "y": 56,
+              "width": 480,
+              "height": 44,
+              "absoluteBoundingBox": {
+                "x": 12204,
+                "y": 148,
+                "width": 480,
+                "height": 44
+              },
+              "layoutMode": "HORIZONTAL",
+              "clipsContent": false,
+              "layoutWrap": "NO_WRAP",
+              "primaryAxisSizingMode": "FIXED",
+              "counterAxisSizingMode": "FIXED",
+              "primaryAxisAlignItems": "CENTER",
+              "counterAxisAlignItems": "CENTER",
+              "counterAxisAlignContent": "AUTO",
+              "paddingLeft": 16,
+              "paddingRight": 16,
+              "paddingTop": 12,
+              "paddingBottom": 12,
+              "itemSpacing": 8,
+              "counterAxisSpacing": 0,
+              "itemReverseZIndex": false,
+              "strokesIncludedInLayout": true,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.153,
+                    "g": 0.153,
+                    "b": 0.165,
+                    "hex": "#27272A"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:b8ab6273268f8b8fd279174a93c26a2115186f46/16:150"
+                    }
+                  }
+                }
+              ],
+              "cornerRadius": 8,
+              "boundVariables": {
+                "itemSpacing": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:1c7fce649c9415b53f7dd90863766281a0e48241/16:196"
+                },
+                "paddingLeft": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:4f0cb37c78157b7408416775f040aae39c755282/16:202"
+                },
+                "paddingTop": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "paddingRight": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:4f0cb37c78157b7408416775f040aae39c755282/16:202"
+                },
+                "paddingBottom": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "topLeftRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "topRightRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "bottomLeftRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "bottomRightRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:b8ab6273268f8b8fd279174a93c26a2115186f46/16:150"
+                  }
+                ]
+              },
+              "variantProperties": {
+                "Kind": "Secondary",
+                "State": "Default"
+              },
+              "componentProperties": {
+                "Label#16:25": {
+                  "type": "TEXT",
+                  "value": "Space release / Space"
+                },
+                "Kind": {
+                  "value": "Secondary",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "State": {
+                  "value": "Default",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              },
+              "overrides": [
+                {
+                  "id": "65:15162",
+                  "overriddenFields": [
+                    "height",
+                    "reactions",
+                    "width"
+                  ]
+                }
+              ],
+              "reactions": [
+                {
+                  "action": {
+                    "type": "NODE",
+                    "destinationId": "65:15164",
+                    "navigation": "CHANGE_TO",
+                    "transition": null,
+                    "resetVideoPosition": false
+                  },
+                  "actions": [
+                    {
+                      "type": "NODE",
+                      "destinationId": "65:15164",
+                      "navigation": "CHANGE_TO",
+                      "transition": null,
+                      "resetVideoPosition": false
+                    }
+                  ],
+                  "trigger": {
+                    "type": "ON_CLICK"
+                  }
+                }
+              ],
+              "mainComponent": {
+                "id": "65:12751",
+                "name": "Kind=Secondary, State=Default",
+                "key": "eb09ef034e35781fce19bfcf5beddec894eac97d",
+                "remote": false,
+                "componentSetId": "65:12737",
+                "componentSetName": "Cubiland/Button"
+              },
+              "children": [
+                {
+                  "id": "I65:15162;65:12752",
+                  "name": "Label",
+                  "type": "TEXT",
+                  "x": 166,
+                  "y": 12,
+                  "width": 148,
+                  "height": 20,
+                  "absoluteBoundingBox": {
+                    "x": 12370,
+                    "y": 160,
+                    "width": 148,
+                    "height": 20
+                  },
+                  "layoutSizingHorizontal": "HUG",
+                  "layoutSizingVertical": "HUG",
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "visible": true,
+                      "opacity": 1,
+                      "blendMode": "NORMAL",
+                      "color": {
+                        "r": 0.98,
+                        "g": 0.98,
+                        "b": 0.98,
+                        "hex": "#FAFAFA"
+                      },
+                      "boundVariables": {
+                        "color": {
+                          "type": "VARIABLE_ALIAS",
+                          "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                        }
+                      }
+                    }
+                  ],
+                  "boundVariables": {
+                    "fills": [
+                      {
+                        "type": "VARIABLE_ALIAS",
+                        "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                      }
+                    ]
+                  },
+                  "componentPropertyReferences": {
+                    "characters": "Label#16:25"
+                  },
+                  "characters": "Space release / Space",
+                  "fontName": {
+                    "family": "Inter",
+                    "style": "Regular",
+                    "variationSettings": {
+                      "slnt": 0,
+                      "wght": 400
+                    }
+                  },
+                  "fontSize": 14,
+                  "fontWeight": 400,
+                  "textAlignHorizontal": "LEFT",
+                  "textAlignVertical": "TOP",
+                  "textAutoResize": "WIDTH_AND_HEIGHT",
+                  "letterSpacing": {
+                    "unit": "PERCENT",
+                    "value": 0
+                  },
+                  "lineHeight": {
+                    "unit": "PIXELS",
+                    "value": 20
+                  },
+                  "textStyleId": "S:d68d07c2620b699fb56a35eccc39156db1cb6053,16:298"
+                }
+              ]
+            },
+            {
+              "id": "65:15163",
+              "name": "Cubiland/Button",
+              "type": "INSTANCE",
+              "x": 8,
+              "y": 104,
+              "width": 480,
+              "height": 44,
+              "absoluteBoundingBox": {
+                "x": 12204,
+                "y": 196,
+                "width": 480,
+                "height": 44
+              },
+              "layoutMode": "HORIZONTAL",
+              "clipsContent": false,
+              "layoutWrap": "NO_WRAP",
+              "primaryAxisSizingMode": "FIXED",
+              "counterAxisSizingMode": "FIXED",
+              "primaryAxisAlignItems": "CENTER",
+              "counterAxisAlignItems": "CENTER",
+              "counterAxisAlignContent": "AUTO",
+              "paddingLeft": 16,
+              "paddingRight": 16,
+              "paddingTop": 12,
+              "paddingBottom": 12,
+              "itemSpacing": 8,
+              "counterAxisSpacing": 0,
+              "itemReverseZIndex": false,
+              "strokesIncludedInLayout": true,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.153,
+                    "g": 0.153,
+                    "b": 0.165,
+                    "hex": "#27272A"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:b8ab6273268f8b8fd279174a93c26a2115186f46/16:150"
+                    }
+                  }
+                }
+              ],
+              "cornerRadius": 8,
+              "boundVariables": {
+                "itemSpacing": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:1c7fce649c9415b53f7dd90863766281a0e48241/16:196"
+                },
+                "paddingLeft": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:4f0cb37c78157b7408416775f040aae39c755282/16:202"
+                },
+                "paddingTop": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "paddingRight": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:4f0cb37c78157b7408416775f040aae39c755282/16:202"
+                },
+                "paddingBottom": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "topLeftRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "topRightRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "bottomLeftRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "bottomRightRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:b8ab6273268f8b8fd279174a93c26a2115186f46/16:150"
+                  }
+                ]
+              },
+              "variantProperties": {
+                "Kind": "Secondary",
+                "State": "Default"
+              },
+              "componentProperties": {
+                "Label#16:25": {
+                  "type": "TEXT",
+                  "value": "Touch release / touch"
+                },
+                "Kind": {
+                  "value": "Secondary",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "State": {
+                  "value": "Default",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              },
+              "overrides": [
+                {
+                  "id": "65:15163",
+                  "overriddenFields": [
+                    "height",
+                    "reactions",
+                    "width"
+                  ]
+                }
+              ],
+              "reactions": [
+                {
+                  "action": {
+                    "type": "NODE",
+                    "destinationId": "65:15172",
+                    "navigation": "CHANGE_TO",
+                    "transition": null,
+                    "resetVideoPosition": false
+                  },
+                  "actions": [
+                    {
+                      "type": "NODE",
+                      "destinationId": "65:15172",
+                      "navigation": "CHANGE_TO",
+                      "transition": null,
+                      "resetVideoPosition": false
+                    }
+                  ],
+                  "trigger": {
+                    "type": "ON_CLICK"
+                  }
+                }
+              ],
+              "mainComponent": {
+                "id": "65:12751",
+                "name": "Kind=Secondary, State=Default",
+                "key": "eb09ef034e35781fce19bfcf5beddec894eac97d",
+                "remote": false,
+                "componentSetId": "65:12737",
+                "componentSetName": "Cubiland/Button"
+              },
+              "children": [
+                {
+                  "id": "I65:15163;65:12752",
+                  "name": "Label",
+                  "type": "TEXT",
+                  "x": 168.5,
+                  "y": 12,
+                  "width": 143,
+                  "height": 20,
+                  "absoluteBoundingBox": {
+                    "x": 12372.5,
+                    "y": 208,
+                    "width": 143,
+                    "height": 20
+                  },
+                  "layoutSizingHorizontal": "HUG",
+                  "layoutSizingVertical": "HUG",
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "visible": true,
+                      "opacity": 1,
+                      "blendMode": "NORMAL",
+                      "color": {
+                        "r": 0.98,
+                        "g": 0.98,
+                        "b": 0.98,
+                        "hex": "#FAFAFA"
+                      },
+                      "boundVariables": {
+                        "color": {
+                          "type": "VARIABLE_ALIAS",
+                          "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                        }
+                      }
+                    }
+                  ],
+                  "boundVariables": {
+                    "fills": [
+                      {
+                        "type": "VARIABLE_ALIAS",
+                        "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                      }
+                    ]
+                  },
+                  "componentPropertyReferences": {
+                    "characters": "Label#16:25"
+                  },
+                  "characters": "Touch release / touch",
+                  "fontName": {
+                    "family": "Inter",
+                    "style": "Regular",
+                    "variationSettings": {
+                      "slnt": 0,
+                      "wght": 400
+                    }
+                  },
+                  "fontSize": 14,
+                  "fontWeight": 400,
+                  "textAlignHorizontal": "LEFT",
+                  "textAlignVertical": "TOP",
+                  "textAutoResize": "WIDTH_AND_HEIGHT",
+                  "letterSpacing": {
+                    "unit": "PERCENT",
+                    "value": 0
+                  },
+                  "lineHeight": {
+                    "unit": "PIXELS",
+                    "value": 20
+                  },
+                  "textStyleId": "S:d68d07c2620b699fb56a35eccc39156db1cb6053,16:298"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "65:15164",
+      "name": "Value=1, Expanded=false",
+      "type": "COMPONENT",
+      "x": 16,
+      "y": 286,
+      "width": 496,
+      "height": 72,
+      "absoluteBoundingBox": {
+        "x": 11656,
+        "y": 286,
+        "width": 496,
+        "height": 72
+      },
+      "clipsContent": false,
+      "key": "b822fcf41795e2409044840d50568adbd1629ff7",
+      "variantProperties": {
+        "Value": "1",
+        "Expanded": "false"
+      },
+      "children": [
+        {
+          "id": "65:15165",
+          "name": "Cubiland/Dropdown",
+          "type": "INSTANCE",
+          "x": 0,
+          "y": 0,
+          "width": 496,
+          "height": 72,
+          "absoluteBoundingBox": {
+            "x": 11656,
+            "y": 286,
+            "width": 496,
+            "height": 72
+          },
+          "layoutSizingVertical": "HUG",
+          "layoutMode": "VERTICAL",
+          "clipsContent": false,
+          "layoutWrap": "NO_WRAP",
+          "primaryAxisSizingMode": "AUTO",
+          "counterAxisSizingMode": "FIXED",
+          "primaryAxisAlignItems": "MIN",
+          "counterAxisAlignItems": "MIN",
+          "counterAxisAlignContent": "AUTO",
+          "paddingLeft": 0,
+          "paddingRight": 0,
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "itemSpacing": 8,
+          "counterAxisSpacing": 0,
+          "itemReverseZIndex": false,
+          "strokesIncludedInLayout": true,
+          "boundVariables": {
+            "itemSpacing": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:1c7fce649c9415b53f7dd90863766281a0e48241/16:196"
+            }
+          },
+          "variantProperties": {
+            "State": "Default"
+          },
+          "componentProperties": {
+            "Value#16:88": {
+              "type": "TEXT",
+              "value": "Space release / Space"
+            },
+            "Label#16:87": {
+              "type": "TEXT",
+              "value": "Timer start / stop"
+            },
+            "State": {
+              "value": "Default",
+              "type": "VARIANT",
+              "boundVariables": {}
+            }
+          },
+          "overrides": [
+            {
+              "id": "65:15165",
+              "overriddenFields": [
+                "height",
+                "reactions",
+                "width"
+              ]
+            }
+          ],
+          "reactions": [
+            {
+              "action": {
+                "type": "NODE",
+                "destinationId": "65:15166",
+                "navigation": "CHANGE_TO",
+                "transition": null,
+                "resetVideoPosition": false
+              },
+              "actions": [
+                {
+                  "type": "NODE",
+                  "destinationId": "65:15166",
+                  "navigation": "CHANGE_TO",
+                  "transition": null,
+                  "resetVideoPosition": false
+                }
+              ],
+              "trigger": {
+                "type": "ON_CLICK"
+              }
+            }
+          ],
+          "mainComponent": {
+            "id": "65:12907",
+            "name": "State=Default",
+            "key": "7694792ae4332ea03cef7816ae2a3c6ea19f167a",
+            "remote": false,
+            "componentSetId": "65:12906",
+            "componentSetName": "Cubiland/Dropdown"
+          },
+          "children": [
+            {
+              "id": "I65:15165;65:12908",
+              "name": "Method · Default",
+              "type": "TEXT",
+              "x": 0,
+              "y": 0,
+              "width": 496,
+              "height": 20,
+              "absoluteBoundingBox": {
+                "x": 11656,
+                "y": 286,
+                "width": 496,
+                "height": 20
+              },
+              "layoutAlign": "STRETCH",
+              "layoutSizingHorizontal": "FILL",
+              "layoutSizingVertical": "HUG",
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.98,
+                    "g": 0.98,
+                    "b": 0.98,
+                    "hex": "#FAFAFA"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                    }
+                  }
+                }
+              ],
+              "boundVariables": {
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                  }
+                ]
+              },
+              "componentPropertyReferences": {
+                "characters": "Label#16:87"
+              },
+              "characters": "Timer start / stop",
+              "fontName": {
+                "family": "Inter",
+                "style": "Regular",
+                "variationSettings": {
+                  "slnt": 0,
+                  "wght": 400
+                }
+              },
+              "fontSize": 14,
+              "fontWeight": 400,
+              "textAlignHorizontal": "LEFT",
+              "textAlignVertical": "TOP",
+              "textAutoResize": "HEIGHT",
+              "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 0
+              },
+              "lineHeight": {
+                "unit": "PIXELS",
+                "value": 20
+              },
+              "textStyleId": "S:d68d07c2620b699fb56a35eccc39156db1cb6053,16:298"
+            },
+            {
+              "id": "I65:15165;65:12909",
+              "name": "Select trigger",
+              "type": "FRAME",
+              "x": 0,
+              "y": 28,
+              "width": 496,
+              "height": 44,
+              "absoluteBoundingBox": {
+                "x": 11656,
+                "y": 314,
+                "width": 496,
+                "height": 44
+              },
+              "layoutAlign": "STRETCH",
+              "layoutSizingHorizontal": "FILL",
+              "layoutMode": "HORIZONTAL",
+              "clipsContent": true,
+              "layoutWrap": "NO_WRAP",
+              "primaryAxisSizingMode": "FIXED",
+              "counterAxisSizingMode": "FIXED",
+              "primaryAxisAlignItems": "MIN",
+              "counterAxisAlignItems": "CENTER",
+              "counterAxisAlignContent": "AUTO",
+              "paddingLeft": 12,
+              "paddingRight": 12,
+              "paddingTop": 12,
+              "paddingBottom": 12,
+              "itemSpacing": 12,
+              "counterAxisSpacing": 0,
+              "itemReverseZIndex": false,
+              "strokesIncludedInLayout": true,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.067,
+                    "g": 0.067,
+                    "b": 0.078,
+                    "hex": "#111114"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:1be8faa5f22f69c1b34a24718ee733a5ba47a069/16:144"
+                    }
+                  }
+                }
+              ],
+              "strokes": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.443,
+                    "g": 0.443,
+                    "b": 0.478,
+                    "hex": "#71717A"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:00950e066d98b59168e16bb57705272cc840064b/16:156"
+                    }
+                  }
+                }
+              ],
+              "strokeWeight": 1,
+              "strokeTopWeight": 1,
+              "strokeRightWeight": 1,
+              "strokeBottomWeight": 1,
+              "strokeLeftWeight": 1,
+              "strokeAlign": "INSIDE",
+              "strokeCap": "NONE",
+              "strokeJoin": "MITER",
+              "strokeMiterLimit": 4,
+              "cornerRadius": 8,
+              "boundVariables": {
+                "itemSpacing": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "paddingLeft": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "paddingTop": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "paddingRight": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "paddingBottom": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "topLeftRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "topRightRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "bottomLeftRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "bottomRightRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:1be8faa5f22f69c1b34a24718ee733a5ba47a069/16:144"
+                  }
+                ],
+                "strokes": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:00950e066d98b59168e16bb57705272cc840064b/16:156"
+                  }
+                ]
+              },
+              "children": [
+                {
+                  "id": "I65:15165;65:12910",
+                  "name": "CFOP",
+                  "type": "TEXT",
+                  "x": 13,
+                  "y": 12,
+                  "width": 438,
+                  "height": 20,
+                  "absoluteBoundingBox": {
+                    "x": 11669,
+                    "y": 326,
+                    "width": 438,
+                    "height": 20
+                  },
+                  "layoutGrow": 1,
+                  "layoutSizingHorizontal": "FILL",
+                  "layoutSizingVertical": "HUG",
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "visible": true,
+                      "opacity": 1,
+                      "blendMode": "NORMAL",
+                      "color": {
+                        "r": 0.98,
+                        "g": 0.98,
+                        "b": 0.98,
+                        "hex": "#FAFAFA"
+                      },
+                      "boundVariables": {
+                        "color": {
+                          "type": "VARIABLE_ALIAS",
+                          "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                        }
+                      }
+                    }
+                  ],
+                  "boundVariables": {
+                    "fills": [
+                      {
+                        "type": "VARIABLE_ALIAS",
+                        "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                      }
+                    ]
+                  },
+                  "componentPropertyReferences": {
+                    "characters": "Value#16:88"
+                  },
+                  "characters": "Space release / Space",
+                  "fontName": {
+                    "family": "Inter",
+                    "style": "Regular",
+                    "variationSettings": {
+                      "slnt": 0,
+                      "wght": 400
+                    }
+                  },
+                  "fontSize": 14,
+                  "fontWeight": 400,
+                  "textAlignHorizontal": "LEFT",
+                  "textAlignVertical": "TOP",
+                  "textAutoResize": "HEIGHT",
+                  "letterSpacing": {
+                    "unit": "PERCENT",
+                    "value": 0
+                  },
+                  "lineHeight": {
+                    "unit": "PIXELS",
+                    "value": 20
+                  },
+                  "textStyleId": "S:d68d07c2620b699fb56a35eccc39156db1cb6053,16:298"
+                },
+                {
+                  "id": "I65:15165;65:12911",
+                  "name": "Cubiland/Icon/Chevron down",
+                  "type": "INSTANCE",
+                  "x": 463,
+                  "y": 12,
+                  "width": 20,
+                  "height": 20,
+                  "absoluteBoundingBox": {
+                    "x": 12119,
+                    "y": 326,
+                    "width": 20,
+                    "height": 20
+                  },
+                  "clipsContent": false,
+                  "mainComponent": {
+                    "id": "65:12673",
+                    "name": "Cubiland/Icon/Chevron down",
+                    "key": "aa4b031057872ff6cd8e6707f02d324d08013dfb",
+                    "remote": false
+                  },
+                  "svg": "svg/cubiland-icon-chevron-down--65-12673.svg",
+                  "children": [
+                    {
+                      "id": "I65:15165;65:12911;65:12674",
+                      "name": "Chevron down · Lucide outline",
+                      "type": "FRAME",
+                      "x": 0,
+                      "y": 0,
+                      "width": 20,
+                      "height": 20,
+                      "absoluteBoundingBox": {
+                        "x": 12119,
+                        "y": 326,
+                        "width": 20,
+                        "height": 20
+                      },
+                      "clipsContent": true,
+                      "children": [
+                        {
+                          "id": "I65:15165;65:12911;65:12675",
+                          "name": "Vector",
+                          "type": "VECTOR",
+                          "x": 5,
+                          "y": 7.5,
+                          "width": 10,
+                          "height": 5,
+                          "absoluteBoundingBox": {
+                            "x": 12124,
+                            "y": 333.5,
+                            "width": 10,
+                            "height": 5
+                          },
+                          "constraints": {
+                            "horizontal": "SCALE",
+                            "vertical": "SCALE"
+                          },
+                          "strokes": [
+                            {
+                              "type": "SOLID",
+                              "visible": true,
+                              "opacity": 1,
+                              "blendMode": "NORMAL",
+                              "color": {
+                                "r": 0.98,
+                                "g": 0.98,
+                                "b": 0.98,
+                                "hex": "#FAFAFA"
+                              },
+                              "boundVariables": {
+                                "color": {
+                                  "type": "VARIABLE_ALIAS",
+                                  "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                                }
+                              }
+                            }
+                          ],
+                          "strokeWeight": 1.667,
+                          "strokeAlign": "CENTER",
+                          "strokeCap": "ROUND",
+                          "strokeJoin": "ROUND",
+                          "strokeMiterLimit": 4,
+                          "boundVariables": {
+                            "strokes": [
+                              {
+                                "type": "VARIABLE_ALIAS",
+                                "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "65:15166",
+      "name": "Value=1, Expanded=true",
+      "type": "COMPONENT",
+      "x": 556,
+      "y": 286,
+      "width": 496,
+      "height": 240,
+      "absoluteBoundingBox": {
+        "x": 12196,
+        "y": 286,
+        "width": 496,
+        "height": 240
+      },
+      "clipsContent": false,
+      "key": "2b78f51743451b169052568bc79bdb8333c60594",
+      "variantProperties": {
+        "Value": "1",
+        "Expanded": "true"
+      },
+      "reactions": [
+        {
+          "action": {
+            "type": "NODE",
+            "destinationId": "65:15164",
+            "navigation": "CHANGE_TO",
+            "transition": null,
+            "resetVideoPosition": false
+          },
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "65:15164",
+              "navigation": "CHANGE_TO",
+              "transition": null,
+              "resetVideoPosition": false
+            }
+          ],
+          "trigger": {
+            "type": "ON_KEY_DOWN",
+            "device": "KEYBOARD",
+            "keyCodes": [
+              27
+            ]
+          }
+        }
+      ],
+      "children": [
+        {
+          "id": "65:15167",
+          "name": "Cubiland/Dropdown",
+          "type": "INSTANCE",
+          "x": 0,
+          "y": 0,
+          "width": 496,
+          "height": 72,
+          "absoluteBoundingBox": {
+            "x": 12196,
+            "y": 286,
+            "width": 496,
+            "height": 72
+          },
+          "layoutSizingVertical": "HUG",
+          "layoutMode": "VERTICAL",
+          "clipsContent": false,
+          "layoutWrap": "NO_WRAP",
+          "primaryAxisSizingMode": "AUTO",
+          "counterAxisSizingMode": "FIXED",
+          "primaryAxisAlignItems": "MIN",
+          "counterAxisAlignItems": "MIN",
+          "counterAxisAlignContent": "AUTO",
+          "paddingLeft": 0,
+          "paddingRight": 0,
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "itemSpacing": 8,
+          "counterAxisSpacing": 0,
+          "itemReverseZIndex": false,
+          "strokesIncludedInLayout": true,
+          "boundVariables": {
+            "itemSpacing": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:1c7fce649c9415b53f7dd90863766281a0e48241/16:196"
+            }
+          },
+          "variantProperties": {
+            "State": "Default"
+          },
+          "componentProperties": {
+            "Value#16:88": {
+              "type": "TEXT",
+              "value": "Space release / Space"
+            },
+            "Label#16:87": {
+              "type": "TEXT",
+              "value": "Timer start / stop"
+            },
+            "State": {
+              "value": "Default",
+              "type": "VARIANT",
+              "boundVariables": {}
+            }
+          },
+          "overrides": [
+            {
+              "id": "65:15167",
+              "overriddenFields": [
+                "height",
+                "reactions",
+                "width"
+              ]
+            }
+          ],
+          "reactions": [
+            {
+              "action": {
+                "type": "NODE",
+                "destinationId": "65:15164",
+                "navigation": "CHANGE_TO",
+                "transition": null,
+                "resetVideoPosition": false
+              },
+              "actions": [
+                {
+                  "type": "NODE",
+                  "destinationId": "65:15164",
+                  "navigation": "CHANGE_TO",
+                  "transition": null,
+                  "resetVideoPosition": false
+                }
+              ],
+              "trigger": {
+                "type": "ON_CLICK"
+              }
+            }
+          ],
+          "mainComponent": {
+            "id": "65:12907",
+            "name": "State=Default",
+            "key": "7694792ae4332ea03cef7816ae2a3c6ea19f167a",
+            "remote": false,
+            "componentSetId": "65:12906",
+            "componentSetName": "Cubiland/Dropdown"
+          },
+          "children": [
+            {
+              "id": "I65:15167;65:12908",
+              "name": "Method · Default",
+              "type": "TEXT",
+              "x": 0,
+              "y": 0,
+              "width": 496,
+              "height": 20,
+              "absoluteBoundingBox": {
+                "x": 12196,
+                "y": 286,
+                "width": 496,
+                "height": 20
+              },
+              "layoutAlign": "STRETCH",
+              "layoutSizingHorizontal": "FILL",
+              "layoutSizingVertical": "HUG",
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.98,
+                    "g": 0.98,
+                    "b": 0.98,
+                    "hex": "#FAFAFA"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                    }
+                  }
+                }
+              ],
+              "boundVariables": {
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                  }
+                ]
+              },
+              "componentPropertyReferences": {
+                "characters": "Label#16:87"
+              },
+              "characters": "Timer start / stop",
+              "fontName": {
+                "family": "Inter",
+                "style": "Regular",
+                "variationSettings": {
+                  "slnt": 0,
+                  "wght": 400
+                }
+              },
+              "fontSize": 14,
+              "fontWeight": 400,
+              "textAlignHorizontal": "LEFT",
+              "textAlignVertical": "TOP",
+              "textAutoResize": "HEIGHT",
+              "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 0
+              },
+              "lineHeight": {
+                "unit": "PIXELS",
+                "value": 20
+              },
+              "textStyleId": "S:d68d07c2620b699fb56a35eccc39156db1cb6053,16:298"
+            },
+            {
+              "id": "I65:15167;65:12909",
+              "name": "Select trigger",
+              "type": "FRAME",
+              "x": 0,
+              "y": 28,
+              "width": 496,
+              "height": 44,
+              "absoluteBoundingBox": {
+                "x": 12196,
+                "y": 314,
+                "width": 496,
+                "height": 44
+              },
+              "layoutAlign": "STRETCH",
+              "layoutSizingHorizontal": "FILL",
+              "layoutMode": "HORIZONTAL",
+              "clipsContent": true,
+              "layoutWrap": "NO_WRAP",
+              "primaryAxisSizingMode": "FIXED",
+              "counterAxisSizingMode": "FIXED",
+              "primaryAxisAlignItems": "MIN",
+              "counterAxisAlignItems": "CENTER",
+              "counterAxisAlignContent": "AUTO",
+              "paddingLeft": 12,
+              "paddingRight": 12,
+              "paddingTop": 12,
+              "paddingBottom": 12,
+              "itemSpacing": 12,
+              "counterAxisSpacing": 0,
+              "itemReverseZIndex": false,
+              "strokesIncludedInLayout": true,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.067,
+                    "g": 0.067,
+                    "b": 0.078,
+                    "hex": "#111114"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:1be8faa5f22f69c1b34a24718ee733a5ba47a069/16:144"
+                    }
+                  }
+                }
+              ],
+              "strokes": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.443,
+                    "g": 0.443,
+                    "b": 0.478,
+                    "hex": "#71717A"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:00950e066d98b59168e16bb57705272cc840064b/16:156"
+                    }
+                  }
+                }
+              ],
+              "strokeWeight": 1,
+              "strokeTopWeight": 1,
+              "strokeRightWeight": 1,
+              "strokeBottomWeight": 1,
+              "strokeLeftWeight": 1,
+              "strokeAlign": "INSIDE",
+              "strokeCap": "NONE",
+              "strokeJoin": "MITER",
+              "strokeMiterLimit": 4,
+              "cornerRadius": 8,
+              "boundVariables": {
+                "itemSpacing": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "paddingLeft": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "paddingTop": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "paddingRight": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "paddingBottom": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "topLeftRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "topRightRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "bottomLeftRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "bottomRightRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:1be8faa5f22f69c1b34a24718ee733a5ba47a069/16:144"
+                  }
+                ],
+                "strokes": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:00950e066d98b59168e16bb57705272cc840064b/16:156"
+                  }
+                ]
+              },
+              "children": [
+                {
+                  "id": "I65:15167;65:12910",
+                  "name": "CFOP",
+                  "type": "TEXT",
+                  "x": 13,
+                  "y": 12,
+                  "width": 438,
+                  "height": 20,
+                  "absoluteBoundingBox": {
+                    "x": 12209,
+                    "y": 326,
+                    "width": 438,
+                    "height": 20
+                  },
+                  "layoutGrow": 1,
+                  "layoutSizingHorizontal": "FILL",
+                  "layoutSizingVertical": "HUG",
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "visible": true,
+                      "opacity": 1,
+                      "blendMode": "NORMAL",
+                      "color": {
+                        "r": 0.98,
+                        "g": 0.98,
+                        "b": 0.98,
+                        "hex": "#FAFAFA"
+                      },
+                      "boundVariables": {
+                        "color": {
+                          "type": "VARIABLE_ALIAS",
+                          "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                        }
+                      }
+                    }
+                  ],
+                  "boundVariables": {
+                    "fills": [
+                      {
+                        "type": "VARIABLE_ALIAS",
+                        "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                      }
+                    ]
+                  },
+                  "componentPropertyReferences": {
+                    "characters": "Value#16:88"
+                  },
+                  "characters": "Space release / Space",
+                  "fontName": {
+                    "family": "Inter",
+                    "style": "Regular",
+                    "variationSettings": {
+                      "slnt": 0,
+                      "wght": 400
+                    }
+                  },
+                  "fontSize": 14,
+                  "fontWeight": 400,
+                  "textAlignHorizontal": "LEFT",
+                  "textAlignVertical": "TOP",
+                  "textAutoResize": "HEIGHT",
+                  "letterSpacing": {
+                    "unit": "PERCENT",
+                    "value": 0
+                  },
+                  "lineHeight": {
+                    "unit": "PIXELS",
+                    "value": 20
+                  },
+                  "textStyleId": "S:d68d07c2620b699fb56a35eccc39156db1cb6053,16:298"
+                },
+                {
+                  "id": "I65:15167;65:12911",
+                  "name": "Cubiland/Icon/Chevron down",
+                  "type": "INSTANCE",
+                  "x": 463,
+                  "y": 12,
+                  "width": 20,
+                  "height": 20,
+                  "absoluteBoundingBox": {
+                    "x": 12659,
+                    "y": 326,
+                    "width": 20,
+                    "height": 20
+                  },
+                  "clipsContent": false,
+                  "mainComponent": {
+                    "id": "65:12673",
+                    "name": "Cubiland/Icon/Chevron down",
+                    "key": "aa4b031057872ff6cd8e6707f02d324d08013dfb",
+                    "remote": false
+                  },
+                  "svg": "svg/cubiland-icon-chevron-down--65-12673.svg",
+                  "children": [
+                    {
+                      "id": "I65:15167;65:12911;65:12674",
+                      "name": "Chevron down · Lucide outline",
+                      "type": "FRAME",
+                      "x": 0,
+                      "y": 0,
+                      "width": 20,
+                      "height": 20,
+                      "absoluteBoundingBox": {
+                        "x": 12659,
+                        "y": 326,
+                        "width": 20,
+                        "height": 20
+                      },
+                      "clipsContent": true,
+                      "children": [
+                        {
+                          "id": "I65:15167;65:12911;65:12675",
+                          "name": "Vector",
+                          "type": "VECTOR",
+                          "x": 5,
+                          "y": 7.5,
+                          "width": 10,
+                          "height": 5,
+                          "absoluteBoundingBox": {
+                            "x": 12664,
+                            "y": 333.5,
+                            "width": 10,
+                            "height": 5
+                          },
+                          "constraints": {
+                            "horizontal": "SCALE",
+                            "vertical": "SCALE"
+                          },
+                          "strokes": [
+                            {
+                              "type": "SOLID",
+                              "visible": true,
+                              "opacity": 1,
+                              "blendMode": "NORMAL",
+                              "color": {
+                                "r": 0.98,
+                                "g": 0.98,
+                                "b": 0.98,
+                                "hex": "#FAFAFA"
+                              },
+                              "boundVariables": {
+                                "color": {
+                                  "type": "VARIABLE_ALIAS",
+                                  "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                                }
+                              }
+                            }
+                          ],
+                          "strokeWeight": 1.667,
+                          "strokeAlign": "CENTER",
+                          "strokeCap": "ROUND",
+                          "strokeJoin": "ROUND",
+                          "strokeMiterLimit": 4,
+                          "boundVariables": {
+                            "strokes": [
+                              {
+                                "type": "VARIABLE_ALIAS",
+                                "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "65:15168",
+          "name": "Options",
+          "type": "FRAME",
+          "x": 0,
+          "y": 76,
+          "width": 496,
+          "height": 160,
+          "absoluteBoundingBox": {
+            "x": 12196,
+            "y": 362,
+            "width": 496,
+            "height": 160
+          },
+          "clipsContent": true,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.153,
+                "g": 0.153,
+                "b": 0.165,
+                "hex": "#27272A"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:53713aa18625c8c8ea5ddef37d7be29264079a66/27:31"
+                }
+              }
+            }
+          ],
+          "fillStyleId": "S:0fe05c463b1eedcfaaa560be17d14b803173f875,27:36",
+          "strokes": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.247,
+                "g": 0.247,
+                "b": 0.275,
+                "hex": "#3F3F46"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:27f508dda14e0b32a4ba6f816ea3a592d007c10d/27:39"
+                }
+              }
+            }
+          ],
+          "strokeStyleId": "S:bfef8e4e143b874e482e35c8c4d5b77e2b0137a3,27:44",
+          "strokeWeight": 1,
+          "strokeTopWeight": 1,
+          "strokeRightWeight": 1,
+          "strokeBottomWeight": 1,
+          "strokeLeftWeight": 1,
+          "strokeAlign": "INSIDE",
+          "strokeCap": "NONE",
+          "strokeJoin": "MITER",
+          "strokeMiterLimit": 4,
+          "cornerRadius": 8,
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:53713aa18625c8c8ea5ddef37d7be29264079a66/27:31"
+              }
+            ],
+            "strokes": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:27f508dda14e0b32a4ba6f816ea3a592d007c10d/27:39"
+              }
+            ]
+          },
+          "children": [
+            {
+              "id": "65:15169",
+              "name": "Cubiland/Button",
+              "type": "INSTANCE",
+              "x": 8,
+              "y": 8,
+              "width": 480,
+              "height": 44,
+              "absoluteBoundingBox": {
+                "x": 12204,
+                "y": 370,
+                "width": 480,
+                "height": 44
+              },
+              "layoutMode": "HORIZONTAL",
+              "clipsContent": false,
+              "layoutWrap": "NO_WRAP",
+              "primaryAxisSizingMode": "FIXED",
+              "counterAxisSizingMode": "FIXED",
+              "primaryAxisAlignItems": "CENTER",
+              "counterAxisAlignItems": "CENTER",
+              "counterAxisAlignContent": "AUTO",
+              "paddingLeft": 16,
+              "paddingRight": 16,
+              "paddingTop": 12,
+              "paddingBottom": 12,
+              "itemSpacing": 8,
+              "counterAxisSpacing": 0,
+              "itemReverseZIndex": false,
+              "strokesIncludedInLayout": true,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.153,
+                    "g": 0.153,
+                    "b": 0.165,
+                    "hex": "#27272A"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:b8ab6273268f8b8fd279174a93c26a2115186f46/16:150"
+                    }
+                  }
+                }
+              ],
+              "cornerRadius": 8,
+              "boundVariables": {
+                "itemSpacing": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:1c7fce649c9415b53f7dd90863766281a0e48241/16:196"
+                },
+                "paddingLeft": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:4f0cb37c78157b7408416775f040aae39c755282/16:202"
+                },
+                "paddingTop": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "paddingRight": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:4f0cb37c78157b7408416775f040aae39c755282/16:202"
+                },
+                "paddingBottom": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "topLeftRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "topRightRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "bottomLeftRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "bottomRightRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:b8ab6273268f8b8fd279174a93c26a2115186f46/16:150"
+                  }
+                ]
+              },
+              "variantProperties": {
+                "Kind": "Secondary",
+                "State": "Default"
+              },
+              "componentProperties": {
+                "Label#16:25": {
+                  "type": "TEXT",
+                  "value": "Space release / any key"
+                },
+                "Kind": {
+                  "value": "Secondary",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "State": {
+                  "value": "Default",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              },
+              "overrides": [
+                {
+                  "id": "65:15169",
+                  "overriddenFields": [
+                    "height",
+                    "reactions",
+                    "width"
+                  ]
+                }
+              ],
+              "reactions": [
+                {
+                  "action": {
+                    "type": "NODE",
+                    "destinationId": "65:15156",
+                    "navigation": "CHANGE_TO",
+                    "transition": null,
+                    "resetVideoPosition": false
+                  },
+                  "actions": [
+                    {
+                      "type": "NODE",
+                      "destinationId": "65:15156",
+                      "navigation": "CHANGE_TO",
+                      "transition": null,
+                      "resetVideoPosition": false
+                    }
+                  ],
+                  "trigger": {
+                    "type": "ON_CLICK"
+                  }
+                }
+              ],
+              "mainComponent": {
+                "id": "65:12751",
+                "name": "Kind=Secondary, State=Default",
+                "key": "eb09ef034e35781fce19bfcf5beddec894eac97d",
+                "remote": false,
+                "componentSetId": "65:12737",
+                "componentSetName": "Cubiland/Button"
+              },
+              "children": [
+                {
+                  "id": "I65:15169;65:12752",
+                  "name": "Label",
+                  "type": "TEXT",
+                  "x": 161.5,
+                  "y": 12,
+                  "width": 157,
+                  "height": 20,
+                  "absoluteBoundingBox": {
+                    "x": 12365.5,
+                    "y": 382,
+                    "width": 157,
+                    "height": 20
+                  },
+                  "layoutSizingHorizontal": "HUG",
+                  "layoutSizingVertical": "HUG",
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "visible": true,
+                      "opacity": 1,
+                      "blendMode": "NORMAL",
+                      "color": {
+                        "r": 0.98,
+                        "g": 0.98,
+                        "b": 0.98,
+                        "hex": "#FAFAFA"
+                      },
+                      "boundVariables": {
+                        "color": {
+                          "type": "VARIABLE_ALIAS",
+                          "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                        }
+                      }
+                    }
+                  ],
+                  "boundVariables": {
+                    "fills": [
+                      {
+                        "type": "VARIABLE_ALIAS",
+                        "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                      }
+                    ]
+                  },
+                  "componentPropertyReferences": {
+                    "characters": "Label#16:25"
+                  },
+                  "characters": "Space release / any key",
+                  "fontName": {
+                    "family": "Inter",
+                    "style": "Regular",
+                    "variationSettings": {
+                      "slnt": 0,
+                      "wght": 400
+                    }
+                  },
+                  "fontSize": 14,
+                  "fontWeight": 400,
+                  "textAlignHorizontal": "LEFT",
+                  "textAlignVertical": "TOP",
+                  "textAutoResize": "WIDTH_AND_HEIGHT",
+                  "letterSpacing": {
+                    "unit": "PERCENT",
+                    "value": 0
+                  },
+                  "lineHeight": {
+                    "unit": "PIXELS",
+                    "value": 20
+                  },
+                  "textStyleId": "S:d68d07c2620b699fb56a35eccc39156db1cb6053,16:298"
+                }
+              ]
+            },
+            {
+              "id": "65:15170",
+              "name": "Cubiland/Button",
+              "type": "INSTANCE",
+              "x": 8,
+              "y": 56,
+              "width": 480,
+              "height": 44,
+              "absoluteBoundingBox": {
+                "x": 12204,
+                "y": 418,
+                "width": 480,
+                "height": 44
+              },
+              "layoutMode": "HORIZONTAL",
+              "clipsContent": false,
+              "layoutWrap": "NO_WRAP",
+              "primaryAxisSizingMode": "FIXED",
+              "counterAxisSizingMode": "FIXED",
+              "primaryAxisAlignItems": "CENTER",
+              "counterAxisAlignItems": "CENTER",
+              "counterAxisAlignContent": "AUTO",
+              "paddingLeft": 16,
+              "paddingRight": 16,
+              "paddingTop": 12,
+              "paddingBottom": 12,
+              "itemSpacing": 8,
+              "counterAxisSpacing": 0,
+              "itemReverseZIndex": false,
+              "strokesIncludedInLayout": true,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.153,
+                    "g": 0.153,
+                    "b": 0.165,
+                    "hex": "#27272A"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:b8ab6273268f8b8fd279174a93c26a2115186f46/16:150"
+                    }
+                  }
+                }
+              ],
+              "cornerRadius": 8,
+              "boundVariables": {
+                "itemSpacing": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:1c7fce649c9415b53f7dd90863766281a0e48241/16:196"
+                },
+                "paddingLeft": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:4f0cb37c78157b7408416775f040aae39c755282/16:202"
+                },
+                "paddingTop": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "paddingRight": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:4f0cb37c78157b7408416775f040aae39c755282/16:202"
+                },
+                "paddingBottom": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "topLeftRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "topRightRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "bottomLeftRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "bottomRightRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:b8ab6273268f8b8fd279174a93c26a2115186f46/16:150"
+                  }
+                ]
+              },
+              "variantProperties": {
+                "Kind": "Secondary",
+                "State": "Default"
+              },
+              "componentProperties": {
+                "Label#16:25": {
+                  "type": "TEXT",
+                  "value": "Selected · Space release / Space"
+                },
+                "Kind": {
+                  "value": "Secondary",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "State": {
+                  "value": "Default",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              },
+              "overrides": [
+                {
+                  "id": "65:15170",
+                  "overriddenFields": [
+                    "height",
+                    "reactions",
+                    "width"
+                  ]
+                }
+              ],
+              "reactions": [
+                {
+                  "action": {
+                    "type": "NODE",
+                    "destinationId": "65:15164",
+                    "navigation": "CHANGE_TO",
+                    "transition": null,
+                    "resetVideoPosition": false
+                  },
+                  "actions": [
+                    {
+                      "type": "NODE",
+                      "destinationId": "65:15164",
+                      "navigation": "CHANGE_TO",
+                      "transition": null,
+                      "resetVideoPosition": false
+                    }
+                  ],
+                  "trigger": {
+                    "type": "ON_CLICK"
+                  }
+                }
+              ],
+              "mainComponent": {
+                "id": "65:12751",
+                "name": "Kind=Secondary, State=Default",
+                "key": "eb09ef034e35781fce19bfcf5beddec894eac97d",
+                "remote": false,
+                "componentSetId": "65:12737",
+                "componentSetName": "Cubiland/Button"
+              },
+              "children": [
+                {
+                  "id": "I65:15170;65:12752",
+                  "name": "Label",
+                  "type": "TEXT",
+                  "x": 131,
+                  "y": 12,
+                  "width": 218,
+                  "height": 20,
+                  "absoluteBoundingBox": {
+                    "x": 12335,
+                    "y": 430,
+                    "width": 218,
+                    "height": 20
+                  },
+                  "layoutSizingHorizontal": "HUG",
+                  "layoutSizingVertical": "HUG",
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "visible": true,
+                      "opacity": 1,
+                      "blendMode": "NORMAL",
+                      "color": {
+                        "r": 0.98,
+                        "g": 0.98,
+                        "b": 0.98,
+                        "hex": "#FAFAFA"
+                      },
+                      "boundVariables": {
+                        "color": {
+                          "type": "VARIABLE_ALIAS",
+                          "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                        }
+                      }
+                    }
+                  ],
+                  "boundVariables": {
+                    "fills": [
+                      {
+                        "type": "VARIABLE_ALIAS",
+                        "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                      }
+                    ]
+                  },
+                  "componentPropertyReferences": {
+                    "characters": "Label#16:25"
+                  },
+                  "characters": "Selected · Space release / Space",
+                  "fontName": {
+                    "family": "Inter",
+                    "style": "Regular",
+                    "variationSettings": {
+                      "slnt": 0,
+                      "wght": 400
+                    }
+                  },
+                  "fontSize": 14,
+                  "fontWeight": 400,
+                  "textAlignHorizontal": "LEFT",
+                  "textAlignVertical": "TOP",
+                  "textAutoResize": "WIDTH_AND_HEIGHT",
+                  "letterSpacing": {
+                    "unit": "PERCENT",
+                    "value": 0
+                  },
+                  "lineHeight": {
+                    "unit": "PIXELS",
+                    "value": 20
+                  },
+                  "textStyleId": "S:d68d07c2620b699fb56a35eccc39156db1cb6053,16:298"
+                }
+              ]
+            },
+            {
+              "id": "65:15171",
+              "name": "Cubiland/Button",
+              "type": "INSTANCE",
+              "x": 8,
+              "y": 104,
+              "width": 480,
+              "height": 44,
+              "absoluteBoundingBox": {
+                "x": 12204,
+                "y": 466,
+                "width": 480,
+                "height": 44
+              },
+              "layoutMode": "HORIZONTAL",
+              "clipsContent": false,
+              "layoutWrap": "NO_WRAP",
+              "primaryAxisSizingMode": "FIXED",
+              "counterAxisSizingMode": "FIXED",
+              "primaryAxisAlignItems": "CENTER",
+              "counterAxisAlignItems": "CENTER",
+              "counterAxisAlignContent": "AUTO",
+              "paddingLeft": 16,
+              "paddingRight": 16,
+              "paddingTop": 12,
+              "paddingBottom": 12,
+              "itemSpacing": 8,
+              "counterAxisSpacing": 0,
+              "itemReverseZIndex": false,
+              "strokesIncludedInLayout": true,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.153,
+                    "g": 0.153,
+                    "b": 0.165,
+                    "hex": "#27272A"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:b8ab6273268f8b8fd279174a93c26a2115186f46/16:150"
+                    }
+                  }
+                }
+              ],
+              "cornerRadius": 8,
+              "boundVariables": {
+                "itemSpacing": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:1c7fce649c9415b53f7dd90863766281a0e48241/16:196"
+                },
+                "paddingLeft": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:4f0cb37c78157b7408416775f040aae39c755282/16:202"
+                },
+                "paddingTop": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "paddingRight": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:4f0cb37c78157b7408416775f040aae39c755282/16:202"
+                },
+                "paddingBottom": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "topLeftRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "topRightRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "bottomLeftRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "bottomRightRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:b8ab6273268f8b8fd279174a93c26a2115186f46/16:150"
+                  }
+                ]
+              },
+              "variantProperties": {
+                "Kind": "Secondary",
+                "State": "Default"
+              },
+              "componentProperties": {
+                "Label#16:25": {
+                  "type": "TEXT",
+                  "value": "Touch release / touch"
+                },
+                "Kind": {
+                  "value": "Secondary",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "State": {
+                  "value": "Default",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              },
+              "overrides": [
+                {
+                  "id": "65:15171",
+                  "overriddenFields": [
+                    "height",
+                    "reactions",
+                    "width"
+                  ]
+                }
+              ],
+              "reactions": [
+                {
+                  "action": {
+                    "type": "NODE",
+                    "destinationId": "65:15172",
+                    "navigation": "CHANGE_TO",
+                    "transition": null,
+                    "resetVideoPosition": false
+                  },
+                  "actions": [
+                    {
+                      "type": "NODE",
+                      "destinationId": "65:15172",
+                      "navigation": "CHANGE_TO",
+                      "transition": null,
+                      "resetVideoPosition": false
+                    }
+                  ],
+                  "trigger": {
+                    "type": "ON_CLICK"
+                  }
+                }
+              ],
+              "mainComponent": {
+                "id": "65:12751",
+                "name": "Kind=Secondary, State=Default",
+                "key": "eb09ef034e35781fce19bfcf5beddec894eac97d",
+                "remote": false,
+                "componentSetId": "65:12737",
+                "componentSetName": "Cubiland/Button"
+              },
+              "children": [
+                {
+                  "id": "I65:15171;65:12752",
+                  "name": "Label",
+                  "type": "TEXT",
+                  "x": 168.5,
+                  "y": 12,
+                  "width": 143,
+                  "height": 20,
+                  "absoluteBoundingBox": {
+                    "x": 12372.5,
+                    "y": 478,
+                    "width": 143,
+                    "height": 20
+                  },
+                  "layoutSizingHorizontal": "HUG",
+                  "layoutSizingVertical": "HUG",
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "visible": true,
+                      "opacity": 1,
+                      "blendMode": "NORMAL",
+                      "color": {
+                        "r": 0.98,
+                        "g": 0.98,
+                        "b": 0.98,
+                        "hex": "#FAFAFA"
+                      },
+                      "boundVariables": {
+                        "color": {
+                          "type": "VARIABLE_ALIAS",
+                          "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                        }
+                      }
+                    }
+                  ],
+                  "boundVariables": {
+                    "fills": [
+                      {
+                        "type": "VARIABLE_ALIAS",
+                        "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                      }
+                    ]
+                  },
+                  "componentPropertyReferences": {
+                    "characters": "Label#16:25"
+                  },
+                  "characters": "Touch release / touch",
+                  "fontName": {
+                    "family": "Inter",
+                    "style": "Regular",
+                    "variationSettings": {
+                      "slnt": 0,
+                      "wght": 400
+                    }
+                  },
+                  "fontSize": 14,
+                  "fontWeight": 400,
+                  "textAlignHorizontal": "LEFT",
+                  "textAlignVertical": "TOP",
+                  "textAutoResize": "WIDTH_AND_HEIGHT",
+                  "letterSpacing": {
+                    "unit": "PERCENT",
+                    "value": 0
+                  },
+                  "lineHeight": {
+                    "unit": "PIXELS",
+                    "value": 20
+                  },
+                  "textStyleId": "S:d68d07c2620b699fb56a35eccc39156db1cb6053,16:298"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "65:15172",
+      "name": "Value=2, Expanded=false",
+      "type": "COMPONENT",
+      "x": 16,
+      "y": 556,
+      "width": 496,
+      "height": 72,
+      "absoluteBoundingBox": {
+        "x": 11656,
+        "y": 556,
+        "width": 496,
+        "height": 72
+      },
+      "clipsContent": false,
+      "key": "b946103fad7616269198c313ab8e0a1ed35c05c4",
+      "variantProperties": {
+        "Value": "2",
+        "Expanded": "false"
+      },
+      "children": [
+        {
+          "id": "65:15173",
+          "name": "Cubiland/Dropdown",
+          "type": "INSTANCE",
+          "x": 0,
+          "y": 0,
+          "width": 496,
+          "height": 72,
+          "absoluteBoundingBox": {
+            "x": 11656,
+            "y": 556,
+            "width": 496,
+            "height": 72
+          },
+          "layoutSizingVertical": "HUG",
+          "layoutMode": "VERTICAL",
+          "clipsContent": false,
+          "layoutWrap": "NO_WRAP",
+          "primaryAxisSizingMode": "AUTO",
+          "counterAxisSizingMode": "FIXED",
+          "primaryAxisAlignItems": "MIN",
+          "counterAxisAlignItems": "MIN",
+          "counterAxisAlignContent": "AUTO",
+          "paddingLeft": 0,
+          "paddingRight": 0,
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "itemSpacing": 8,
+          "counterAxisSpacing": 0,
+          "itemReverseZIndex": false,
+          "strokesIncludedInLayout": true,
+          "boundVariables": {
+            "itemSpacing": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:1c7fce649c9415b53f7dd90863766281a0e48241/16:196"
+            }
+          },
+          "variantProperties": {
+            "State": "Default"
+          },
+          "componentProperties": {
+            "Value#16:88": {
+              "type": "TEXT",
+              "value": "Touch release / touch"
+            },
+            "Label#16:87": {
+              "type": "TEXT",
+              "value": "Timer start / stop"
+            },
+            "State": {
+              "value": "Default",
+              "type": "VARIANT",
+              "boundVariables": {}
+            }
+          },
+          "overrides": [
+            {
+              "id": "65:15173",
+              "overriddenFields": [
+                "height",
+                "reactions",
+                "width"
+              ]
+            }
+          ],
+          "reactions": [
+            {
+              "action": {
+                "type": "NODE",
+                "destinationId": "65:15174",
+                "navigation": "CHANGE_TO",
+                "transition": null,
+                "resetVideoPosition": false
+              },
+              "actions": [
+                {
+                  "type": "NODE",
+                  "destinationId": "65:15174",
+                  "navigation": "CHANGE_TO",
+                  "transition": null,
+                  "resetVideoPosition": false
+                }
+              ],
+              "trigger": {
+                "type": "ON_CLICK"
+              }
+            }
+          ],
+          "mainComponent": {
+            "id": "65:12907",
+            "name": "State=Default",
+            "key": "7694792ae4332ea03cef7816ae2a3c6ea19f167a",
+            "remote": false,
+            "componentSetId": "65:12906",
+            "componentSetName": "Cubiland/Dropdown"
+          },
+          "children": [
+            {
+              "id": "I65:15173;65:12908",
+              "name": "Method · Default",
+              "type": "TEXT",
+              "x": 0,
+              "y": 0,
+              "width": 496,
+              "height": 20,
+              "absoluteBoundingBox": {
+                "x": 11656,
+                "y": 556,
+                "width": 496,
+                "height": 20
+              },
+              "layoutAlign": "STRETCH",
+              "layoutSizingHorizontal": "FILL",
+              "layoutSizingVertical": "HUG",
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.98,
+                    "g": 0.98,
+                    "b": 0.98,
+                    "hex": "#FAFAFA"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                    }
+                  }
+                }
+              ],
+              "boundVariables": {
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                  }
+                ]
+              },
+              "componentPropertyReferences": {
+                "characters": "Label#16:87"
+              },
+              "characters": "Timer start / stop",
+              "fontName": {
+                "family": "Inter",
+                "style": "Regular",
+                "variationSettings": {
+                  "slnt": 0,
+                  "wght": 400
+                }
+              },
+              "fontSize": 14,
+              "fontWeight": 400,
+              "textAlignHorizontal": "LEFT",
+              "textAlignVertical": "TOP",
+              "textAutoResize": "HEIGHT",
+              "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 0
+              },
+              "lineHeight": {
+                "unit": "PIXELS",
+                "value": 20
+              },
+              "textStyleId": "S:d68d07c2620b699fb56a35eccc39156db1cb6053,16:298"
+            },
+            {
+              "id": "I65:15173;65:12909",
+              "name": "Select trigger",
+              "type": "FRAME",
+              "x": 0,
+              "y": 28,
+              "width": 496,
+              "height": 44,
+              "absoluteBoundingBox": {
+                "x": 11656,
+                "y": 584,
+                "width": 496,
+                "height": 44
+              },
+              "layoutAlign": "STRETCH",
+              "layoutSizingHorizontal": "FILL",
+              "layoutMode": "HORIZONTAL",
+              "clipsContent": true,
+              "layoutWrap": "NO_WRAP",
+              "primaryAxisSizingMode": "FIXED",
+              "counterAxisSizingMode": "FIXED",
+              "primaryAxisAlignItems": "MIN",
+              "counterAxisAlignItems": "CENTER",
+              "counterAxisAlignContent": "AUTO",
+              "paddingLeft": 12,
+              "paddingRight": 12,
+              "paddingTop": 12,
+              "paddingBottom": 12,
+              "itemSpacing": 12,
+              "counterAxisSpacing": 0,
+              "itemReverseZIndex": false,
+              "strokesIncludedInLayout": true,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.067,
+                    "g": 0.067,
+                    "b": 0.078,
+                    "hex": "#111114"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:1be8faa5f22f69c1b34a24718ee733a5ba47a069/16:144"
+                    }
+                  }
+                }
+              ],
+              "strokes": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.443,
+                    "g": 0.443,
+                    "b": 0.478,
+                    "hex": "#71717A"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:00950e066d98b59168e16bb57705272cc840064b/16:156"
+                    }
+                  }
+                }
+              ],
+              "strokeWeight": 1,
+              "strokeTopWeight": 1,
+              "strokeRightWeight": 1,
+              "strokeBottomWeight": 1,
+              "strokeLeftWeight": 1,
+              "strokeAlign": "INSIDE",
+              "strokeCap": "NONE",
+              "strokeJoin": "MITER",
+              "strokeMiterLimit": 4,
+              "cornerRadius": 8,
+              "boundVariables": {
+                "itemSpacing": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "paddingLeft": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "paddingTop": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "paddingRight": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "paddingBottom": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "topLeftRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "topRightRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "bottomLeftRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "bottomRightRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:1be8faa5f22f69c1b34a24718ee733a5ba47a069/16:144"
+                  }
+                ],
+                "strokes": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:00950e066d98b59168e16bb57705272cc840064b/16:156"
+                  }
+                ]
+              },
+              "children": [
+                {
+                  "id": "I65:15173;65:12910",
+                  "name": "CFOP",
+                  "type": "TEXT",
+                  "x": 13,
+                  "y": 12,
+                  "width": 438,
+                  "height": 20,
+                  "absoluteBoundingBox": {
+                    "x": 11669,
+                    "y": 596,
+                    "width": 438,
+                    "height": 20
+                  },
+                  "layoutGrow": 1,
+                  "layoutSizingHorizontal": "FILL",
+                  "layoutSizingVertical": "HUG",
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "visible": true,
+                      "opacity": 1,
+                      "blendMode": "NORMAL",
+                      "color": {
+                        "r": 0.98,
+                        "g": 0.98,
+                        "b": 0.98,
+                        "hex": "#FAFAFA"
+                      },
+                      "boundVariables": {
+                        "color": {
+                          "type": "VARIABLE_ALIAS",
+                          "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                        }
+                      }
+                    }
+                  ],
+                  "boundVariables": {
+                    "fills": [
+                      {
+                        "type": "VARIABLE_ALIAS",
+                        "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                      }
+                    ]
+                  },
+                  "componentPropertyReferences": {
+                    "characters": "Value#16:88"
+                  },
+                  "characters": "Touch release / touch",
+                  "fontName": {
+                    "family": "Inter",
+                    "style": "Regular",
+                    "variationSettings": {
+                      "slnt": 0,
+                      "wght": 400
+                    }
+                  },
+                  "fontSize": 14,
+                  "fontWeight": 400,
+                  "textAlignHorizontal": "LEFT",
+                  "textAlignVertical": "TOP",
+                  "textAutoResize": "HEIGHT",
+                  "letterSpacing": {
+                    "unit": "PERCENT",
+                    "value": 0
+                  },
+                  "lineHeight": {
+                    "unit": "PIXELS",
+                    "value": 20
+                  },
+                  "textStyleId": "S:d68d07c2620b699fb56a35eccc39156db1cb6053,16:298"
+                },
+                {
+                  "id": "I65:15173;65:12911",
+                  "name": "Cubiland/Icon/Chevron down",
+                  "type": "INSTANCE",
+                  "x": 463,
+                  "y": 12,
+                  "width": 20,
+                  "height": 20,
+                  "absoluteBoundingBox": {
+                    "x": 12119,
+                    "y": 596,
+                    "width": 20,
+                    "height": 20
+                  },
+                  "clipsContent": false,
+                  "mainComponent": {
+                    "id": "65:12673",
+                    "name": "Cubiland/Icon/Chevron down",
+                    "key": "aa4b031057872ff6cd8e6707f02d324d08013dfb",
+                    "remote": false
+                  },
+                  "svg": "svg/cubiland-icon-chevron-down--65-12673.svg",
+                  "children": [
+                    {
+                      "id": "I65:15173;65:12911;65:12674",
+                      "name": "Chevron down · Lucide outline",
+                      "type": "FRAME",
+                      "x": 0,
+                      "y": 0,
+                      "width": 20,
+                      "height": 20,
+                      "absoluteBoundingBox": {
+                        "x": 12119,
+                        "y": 596,
+                        "width": 20,
+                        "height": 20
+                      },
+                      "clipsContent": true,
+                      "children": [
+                        {
+                          "id": "I65:15173;65:12911;65:12675",
+                          "name": "Vector",
+                          "type": "VECTOR",
+                          "x": 5,
+                          "y": 7.5,
+                          "width": 10,
+                          "height": 5,
+                          "absoluteBoundingBox": {
+                            "x": 12124,
+                            "y": 603.5,
+                            "width": 10,
+                            "height": 5
+                          },
+                          "constraints": {
+                            "horizontal": "SCALE",
+                            "vertical": "SCALE"
+                          },
+                          "strokes": [
+                            {
+                              "type": "SOLID",
+                              "visible": true,
+                              "opacity": 1,
+                              "blendMode": "NORMAL",
+                              "color": {
+                                "r": 0.98,
+                                "g": 0.98,
+                                "b": 0.98,
+                                "hex": "#FAFAFA"
+                              },
+                              "boundVariables": {
+                                "color": {
+                                  "type": "VARIABLE_ALIAS",
+                                  "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                                }
+                              }
+                            }
+                          ],
+                          "strokeWeight": 1.667,
+                          "strokeAlign": "CENTER",
+                          "strokeCap": "ROUND",
+                          "strokeJoin": "ROUND",
+                          "strokeMiterLimit": 4,
+                          "boundVariables": {
+                            "strokes": [
+                              {
+                                "type": "VARIABLE_ALIAS",
+                                "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "65:15174",
+      "name": "Value=2, Expanded=true",
+      "type": "COMPONENT",
+      "x": 556,
+      "y": 556,
+      "width": 496,
+      "height": 240,
+      "absoluteBoundingBox": {
+        "x": 12196,
+        "y": 556,
+        "width": 496,
+        "height": 240
+      },
+      "clipsContent": false,
+      "key": "ab11e67e8db10ea3b696ac2bdaccad9b6dd20a04",
+      "variantProperties": {
+        "Value": "2",
+        "Expanded": "true"
+      },
+      "reactions": [
+        {
+          "action": {
+            "type": "NODE",
+            "destinationId": "65:15172",
+            "navigation": "CHANGE_TO",
+            "transition": null,
+            "resetVideoPosition": false
+          },
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "65:15172",
+              "navigation": "CHANGE_TO",
+              "transition": null,
+              "resetVideoPosition": false
+            }
+          ],
+          "trigger": {
+            "type": "ON_KEY_DOWN",
+            "device": "KEYBOARD",
+            "keyCodes": [
+              27
+            ]
+          }
+        }
+      ],
+      "children": [
+        {
+          "id": "65:15175",
+          "name": "Cubiland/Dropdown",
+          "type": "INSTANCE",
+          "x": 0,
+          "y": 0,
+          "width": 496,
+          "height": 72,
+          "absoluteBoundingBox": {
+            "x": 12196,
+            "y": 556,
+            "width": 496,
+            "height": 72
+          },
+          "layoutSizingVertical": "HUG",
+          "layoutMode": "VERTICAL",
+          "clipsContent": false,
+          "layoutWrap": "NO_WRAP",
+          "primaryAxisSizingMode": "AUTO",
+          "counterAxisSizingMode": "FIXED",
+          "primaryAxisAlignItems": "MIN",
+          "counterAxisAlignItems": "MIN",
+          "counterAxisAlignContent": "AUTO",
+          "paddingLeft": 0,
+          "paddingRight": 0,
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "itemSpacing": 8,
+          "counterAxisSpacing": 0,
+          "itemReverseZIndex": false,
+          "strokesIncludedInLayout": true,
+          "boundVariables": {
+            "itemSpacing": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:1c7fce649c9415b53f7dd90863766281a0e48241/16:196"
+            }
+          },
+          "variantProperties": {
+            "State": "Default"
+          },
+          "componentProperties": {
+            "Value#16:88": {
+              "type": "TEXT",
+              "value": "Touch release / touch"
+            },
+            "Label#16:87": {
+              "type": "TEXT",
+              "value": "Timer start / stop"
+            },
+            "State": {
+              "value": "Default",
+              "type": "VARIANT",
+              "boundVariables": {}
+            }
+          },
+          "overrides": [
+            {
+              "id": "65:15175",
+              "overriddenFields": [
+                "height",
+                "reactions",
+                "width"
+              ]
+            }
+          ],
+          "reactions": [
+            {
+              "action": {
+                "type": "NODE",
+                "destinationId": "65:15172",
+                "navigation": "CHANGE_TO",
+                "transition": null,
+                "resetVideoPosition": false
+              },
+              "actions": [
+                {
+                  "type": "NODE",
+                  "destinationId": "65:15172",
+                  "navigation": "CHANGE_TO",
+                  "transition": null,
+                  "resetVideoPosition": false
+                }
+              ],
+              "trigger": {
+                "type": "ON_CLICK"
+              }
+            }
+          ],
+          "mainComponent": {
+            "id": "65:12907",
+            "name": "State=Default",
+            "key": "7694792ae4332ea03cef7816ae2a3c6ea19f167a",
+            "remote": false,
+            "componentSetId": "65:12906",
+            "componentSetName": "Cubiland/Dropdown"
+          },
+          "children": [
+            {
+              "id": "I65:15175;65:12908",
+              "name": "Method · Default",
+              "type": "TEXT",
+              "x": 0,
+              "y": 0,
+              "width": 496,
+              "height": 20,
+              "absoluteBoundingBox": {
+                "x": 12196,
+                "y": 556,
+                "width": 496,
+                "height": 20
+              },
+              "layoutAlign": "STRETCH",
+              "layoutSizingHorizontal": "FILL",
+              "layoutSizingVertical": "HUG",
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.98,
+                    "g": 0.98,
+                    "b": 0.98,
+                    "hex": "#FAFAFA"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                    }
+                  }
+                }
+              ],
+              "boundVariables": {
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                  }
+                ]
+              },
+              "componentPropertyReferences": {
+                "characters": "Label#16:87"
+              },
+              "characters": "Timer start / stop",
+              "fontName": {
+                "family": "Inter",
+                "style": "Regular",
+                "variationSettings": {
+                  "slnt": 0,
+                  "wght": 400
+                }
+              },
+              "fontSize": 14,
+              "fontWeight": 400,
+              "textAlignHorizontal": "LEFT",
+              "textAlignVertical": "TOP",
+              "textAutoResize": "HEIGHT",
+              "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 0
+              },
+              "lineHeight": {
+                "unit": "PIXELS",
+                "value": 20
+              },
+              "textStyleId": "S:d68d07c2620b699fb56a35eccc39156db1cb6053,16:298"
+            },
+            {
+              "id": "I65:15175;65:12909",
+              "name": "Select trigger",
+              "type": "FRAME",
+              "x": 0,
+              "y": 28,
+              "width": 496,
+              "height": 44,
+              "absoluteBoundingBox": {
+                "x": 12196,
+                "y": 584,
+                "width": 496,
+                "height": 44
+              },
+              "layoutAlign": "STRETCH",
+              "layoutSizingHorizontal": "FILL",
+              "layoutMode": "HORIZONTAL",
+              "clipsContent": true,
+              "layoutWrap": "NO_WRAP",
+              "primaryAxisSizingMode": "FIXED",
+              "counterAxisSizingMode": "FIXED",
+              "primaryAxisAlignItems": "MIN",
+              "counterAxisAlignItems": "CENTER",
+              "counterAxisAlignContent": "AUTO",
+              "paddingLeft": 12,
+              "paddingRight": 12,
+              "paddingTop": 12,
+              "paddingBottom": 12,
+              "itemSpacing": 12,
+              "counterAxisSpacing": 0,
+              "itemReverseZIndex": false,
+              "strokesIncludedInLayout": true,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.067,
+                    "g": 0.067,
+                    "b": 0.078,
+                    "hex": "#111114"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:1be8faa5f22f69c1b34a24718ee733a5ba47a069/16:144"
+                    }
+                  }
+                }
+              ],
+              "strokes": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.443,
+                    "g": 0.443,
+                    "b": 0.478,
+                    "hex": "#71717A"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:00950e066d98b59168e16bb57705272cc840064b/16:156"
+                    }
+                  }
+                }
+              ],
+              "strokeWeight": 1,
+              "strokeTopWeight": 1,
+              "strokeRightWeight": 1,
+              "strokeBottomWeight": 1,
+              "strokeLeftWeight": 1,
+              "strokeAlign": "INSIDE",
+              "strokeCap": "NONE",
+              "strokeJoin": "MITER",
+              "strokeMiterLimit": 4,
+              "cornerRadius": 8,
+              "boundVariables": {
+                "itemSpacing": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "paddingLeft": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "paddingTop": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "paddingRight": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "paddingBottom": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "topLeftRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "topRightRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "bottomLeftRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "bottomRightRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:1be8faa5f22f69c1b34a24718ee733a5ba47a069/16:144"
+                  }
+                ],
+                "strokes": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:00950e066d98b59168e16bb57705272cc840064b/16:156"
+                  }
+                ]
+              },
+              "children": [
+                {
+                  "id": "I65:15175;65:12910",
+                  "name": "CFOP",
+                  "type": "TEXT",
+                  "x": 13,
+                  "y": 12,
+                  "width": 438,
+                  "height": 20,
+                  "absoluteBoundingBox": {
+                    "x": 12209,
+                    "y": 596,
+                    "width": 438,
+                    "height": 20
+                  },
+                  "layoutGrow": 1,
+                  "layoutSizingHorizontal": "FILL",
+                  "layoutSizingVertical": "HUG",
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "visible": true,
+                      "opacity": 1,
+                      "blendMode": "NORMAL",
+                      "color": {
+                        "r": 0.98,
+                        "g": 0.98,
+                        "b": 0.98,
+                        "hex": "#FAFAFA"
+                      },
+                      "boundVariables": {
+                        "color": {
+                          "type": "VARIABLE_ALIAS",
+                          "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                        }
+                      }
+                    }
+                  ],
+                  "boundVariables": {
+                    "fills": [
+                      {
+                        "type": "VARIABLE_ALIAS",
+                        "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                      }
+                    ]
+                  },
+                  "componentPropertyReferences": {
+                    "characters": "Value#16:88"
+                  },
+                  "characters": "Touch release / touch",
+                  "fontName": {
+                    "family": "Inter",
+                    "style": "Regular",
+                    "variationSettings": {
+                      "slnt": 0,
+                      "wght": 400
+                    }
+                  },
+                  "fontSize": 14,
+                  "fontWeight": 400,
+                  "textAlignHorizontal": "LEFT",
+                  "textAlignVertical": "TOP",
+                  "textAutoResize": "HEIGHT",
+                  "letterSpacing": {
+                    "unit": "PERCENT",
+                    "value": 0
+                  },
+                  "lineHeight": {
+                    "unit": "PIXELS",
+                    "value": 20
+                  },
+                  "textStyleId": "S:d68d07c2620b699fb56a35eccc39156db1cb6053,16:298"
+                },
+                {
+                  "id": "I65:15175;65:12911",
+                  "name": "Cubiland/Icon/Chevron down",
+                  "type": "INSTANCE",
+                  "x": 463,
+                  "y": 12,
+                  "width": 20,
+                  "height": 20,
+                  "absoluteBoundingBox": {
+                    "x": 12659,
+                    "y": 596,
+                    "width": 20,
+                    "height": 20
+                  },
+                  "clipsContent": false,
+                  "mainComponent": {
+                    "id": "65:12673",
+                    "name": "Cubiland/Icon/Chevron down",
+                    "key": "aa4b031057872ff6cd8e6707f02d324d08013dfb",
+                    "remote": false
+                  },
+                  "svg": "svg/cubiland-icon-chevron-down--65-12673.svg",
+                  "children": [
+                    {
+                      "id": "I65:15175;65:12911;65:12674",
+                      "name": "Chevron down · Lucide outline",
+                      "type": "FRAME",
+                      "x": 0,
+                      "y": 0,
+                      "width": 20,
+                      "height": 20,
+                      "absoluteBoundingBox": {
+                        "x": 12659,
+                        "y": 596,
+                        "width": 20,
+                        "height": 20
+                      },
+                      "clipsContent": true,
+                      "children": [
+                        {
+                          "id": "I65:15175;65:12911;65:12675",
+                          "name": "Vector",
+                          "type": "VECTOR",
+                          "x": 5,
+                          "y": 7.5,
+                          "width": 10,
+                          "height": 5,
+                          "absoluteBoundingBox": {
+                            "x": 12664,
+                            "y": 603.5,
+                            "width": 10,
+                            "height": 5
+                          },
+                          "constraints": {
+                            "horizontal": "SCALE",
+                            "vertical": "SCALE"
+                          },
+                          "strokes": [
+                            {
+                              "type": "SOLID",
+                              "visible": true,
+                              "opacity": 1,
+                              "blendMode": "NORMAL",
+                              "color": {
+                                "r": 0.98,
+                                "g": 0.98,
+                                "b": 0.98,
+                                "hex": "#FAFAFA"
+                              },
+                              "boundVariables": {
+                                "color": {
+                                  "type": "VARIABLE_ALIAS",
+                                  "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                                }
+                              }
+                            }
+                          ],
+                          "strokeWeight": 1.667,
+                          "strokeAlign": "CENTER",
+                          "strokeCap": "ROUND",
+                          "strokeJoin": "ROUND",
+                          "strokeMiterLimit": 4,
+                          "boundVariables": {
+                            "strokes": [
+                              {
+                                "type": "VARIABLE_ALIAS",
+                                "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "65:15176",
+          "name": "Options",
+          "type": "FRAME",
+          "x": 0,
+          "y": 76,
+          "width": 496,
+          "height": 160,
+          "absoluteBoundingBox": {
+            "x": 12196,
+            "y": 632,
+            "width": 496,
+            "height": 160
+          },
+          "clipsContent": true,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.153,
+                "g": 0.153,
+                "b": 0.165,
+                "hex": "#27272A"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:53713aa18625c8c8ea5ddef37d7be29264079a66/27:31"
+                }
+              }
+            }
+          ],
+          "fillStyleId": "S:0fe05c463b1eedcfaaa560be17d14b803173f875,27:36",
+          "strokes": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.247,
+                "g": 0.247,
+                "b": 0.275,
+                "hex": "#3F3F46"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:27f508dda14e0b32a4ba6f816ea3a592d007c10d/27:39"
+                }
+              }
+            }
+          ],
+          "strokeStyleId": "S:bfef8e4e143b874e482e35c8c4d5b77e2b0137a3,27:44",
+          "strokeWeight": 1,
+          "strokeTopWeight": 1,
+          "strokeRightWeight": 1,
+          "strokeBottomWeight": 1,
+          "strokeLeftWeight": 1,
+          "strokeAlign": "INSIDE",
+          "strokeCap": "NONE",
+          "strokeJoin": "MITER",
+          "strokeMiterLimit": 4,
+          "cornerRadius": 8,
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:53713aa18625c8c8ea5ddef37d7be29264079a66/27:31"
+              }
+            ],
+            "strokes": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:27f508dda14e0b32a4ba6f816ea3a592d007c10d/27:39"
+              }
+            ]
+          },
+          "children": [
+            {
+              "id": "65:15177",
+              "name": "Cubiland/Button",
+              "type": "INSTANCE",
+              "x": 8,
+              "y": 8,
+              "width": 480,
+              "height": 44,
+              "absoluteBoundingBox": {
+                "x": 12204,
+                "y": 640,
+                "width": 480,
+                "height": 44
+              },
+              "layoutMode": "HORIZONTAL",
+              "clipsContent": false,
+              "layoutWrap": "NO_WRAP",
+              "primaryAxisSizingMode": "FIXED",
+              "counterAxisSizingMode": "FIXED",
+              "primaryAxisAlignItems": "CENTER",
+              "counterAxisAlignItems": "CENTER",
+              "counterAxisAlignContent": "AUTO",
+              "paddingLeft": 16,
+              "paddingRight": 16,
+              "paddingTop": 12,
+              "paddingBottom": 12,
+              "itemSpacing": 8,
+              "counterAxisSpacing": 0,
+              "itemReverseZIndex": false,
+              "strokesIncludedInLayout": true,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.153,
+                    "g": 0.153,
+                    "b": 0.165,
+                    "hex": "#27272A"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:b8ab6273268f8b8fd279174a93c26a2115186f46/16:150"
+                    }
+                  }
+                }
+              ],
+              "cornerRadius": 8,
+              "boundVariables": {
+                "itemSpacing": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:1c7fce649c9415b53f7dd90863766281a0e48241/16:196"
+                },
+                "paddingLeft": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:4f0cb37c78157b7408416775f040aae39c755282/16:202"
+                },
+                "paddingTop": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "paddingRight": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:4f0cb37c78157b7408416775f040aae39c755282/16:202"
+                },
+                "paddingBottom": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "topLeftRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "topRightRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "bottomLeftRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "bottomRightRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:b8ab6273268f8b8fd279174a93c26a2115186f46/16:150"
+                  }
+                ]
+              },
+              "variantProperties": {
+                "Kind": "Secondary",
+                "State": "Default"
+              },
+              "componentProperties": {
+                "Label#16:25": {
+                  "type": "TEXT",
+                  "value": "Space release / any key"
+                },
+                "Kind": {
+                  "value": "Secondary",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "State": {
+                  "value": "Default",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              },
+              "overrides": [
+                {
+                  "id": "65:15177",
+                  "overriddenFields": [
+                    "height",
+                    "reactions",
+                    "width"
+                  ]
+                }
+              ],
+              "reactions": [
+                {
+                  "action": {
+                    "type": "NODE",
+                    "destinationId": "65:15156",
+                    "navigation": "CHANGE_TO",
+                    "transition": null,
+                    "resetVideoPosition": false
+                  },
+                  "actions": [
+                    {
+                      "type": "NODE",
+                      "destinationId": "65:15156",
+                      "navigation": "CHANGE_TO",
+                      "transition": null,
+                      "resetVideoPosition": false
+                    }
+                  ],
+                  "trigger": {
+                    "type": "ON_CLICK"
+                  }
+                }
+              ],
+              "mainComponent": {
+                "id": "65:12751",
+                "name": "Kind=Secondary, State=Default",
+                "key": "eb09ef034e35781fce19bfcf5beddec894eac97d",
+                "remote": false,
+                "componentSetId": "65:12737",
+                "componentSetName": "Cubiland/Button"
+              },
+              "children": [
+                {
+                  "id": "I65:15177;65:12752",
+                  "name": "Label",
+                  "type": "TEXT",
+                  "x": 161.5,
+                  "y": 12,
+                  "width": 157,
+                  "height": 20,
+                  "absoluteBoundingBox": {
+                    "x": 12365.5,
+                    "y": 652,
+                    "width": 157,
+                    "height": 20
+                  },
+                  "layoutSizingHorizontal": "HUG",
+                  "layoutSizingVertical": "HUG",
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "visible": true,
+                      "opacity": 1,
+                      "blendMode": "NORMAL",
+                      "color": {
+                        "r": 0.98,
+                        "g": 0.98,
+                        "b": 0.98,
+                        "hex": "#FAFAFA"
+                      },
+                      "boundVariables": {
+                        "color": {
+                          "type": "VARIABLE_ALIAS",
+                          "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                        }
+                      }
+                    }
+                  ],
+                  "boundVariables": {
+                    "fills": [
+                      {
+                        "type": "VARIABLE_ALIAS",
+                        "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                      }
+                    ]
+                  },
+                  "componentPropertyReferences": {
+                    "characters": "Label#16:25"
+                  },
+                  "characters": "Space release / any key",
+                  "fontName": {
+                    "family": "Inter",
+                    "style": "Regular",
+                    "variationSettings": {
+                      "slnt": 0,
+                      "wght": 400
+                    }
+                  },
+                  "fontSize": 14,
+                  "fontWeight": 400,
+                  "textAlignHorizontal": "LEFT",
+                  "textAlignVertical": "TOP",
+                  "textAutoResize": "WIDTH_AND_HEIGHT",
+                  "letterSpacing": {
+                    "unit": "PERCENT",
+                    "value": 0
+                  },
+                  "lineHeight": {
+                    "unit": "PIXELS",
+                    "value": 20
+                  },
+                  "textStyleId": "S:d68d07c2620b699fb56a35eccc39156db1cb6053,16:298"
+                }
+              ]
+            },
+            {
+              "id": "65:15178",
+              "name": "Cubiland/Button",
+              "type": "INSTANCE",
+              "x": 8,
+              "y": 56,
+              "width": 480,
+              "height": 44,
+              "absoluteBoundingBox": {
+                "x": 12204,
+                "y": 688,
+                "width": 480,
+                "height": 44
+              },
+              "layoutMode": "HORIZONTAL",
+              "clipsContent": false,
+              "layoutWrap": "NO_WRAP",
+              "primaryAxisSizingMode": "FIXED",
+              "counterAxisSizingMode": "FIXED",
+              "primaryAxisAlignItems": "CENTER",
+              "counterAxisAlignItems": "CENTER",
+              "counterAxisAlignContent": "AUTO",
+              "paddingLeft": 16,
+              "paddingRight": 16,
+              "paddingTop": 12,
+              "paddingBottom": 12,
+              "itemSpacing": 8,
+              "counterAxisSpacing": 0,
+              "itemReverseZIndex": false,
+              "strokesIncludedInLayout": true,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.153,
+                    "g": 0.153,
+                    "b": 0.165,
+                    "hex": "#27272A"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:b8ab6273268f8b8fd279174a93c26a2115186f46/16:150"
+                    }
+                  }
+                }
+              ],
+              "cornerRadius": 8,
+              "boundVariables": {
+                "itemSpacing": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:1c7fce649c9415b53f7dd90863766281a0e48241/16:196"
+                },
+                "paddingLeft": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:4f0cb37c78157b7408416775f040aae39c755282/16:202"
+                },
+                "paddingTop": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "paddingRight": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:4f0cb37c78157b7408416775f040aae39c755282/16:202"
+                },
+                "paddingBottom": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "topLeftRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "topRightRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "bottomLeftRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "bottomRightRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:b8ab6273268f8b8fd279174a93c26a2115186f46/16:150"
+                  }
+                ]
+              },
+              "variantProperties": {
+                "Kind": "Secondary",
+                "State": "Default"
+              },
+              "componentProperties": {
+                "Label#16:25": {
+                  "type": "TEXT",
+                  "value": "Space release / Space"
+                },
+                "Kind": {
+                  "value": "Secondary",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "State": {
+                  "value": "Default",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              },
+              "overrides": [
+                {
+                  "id": "65:15178",
+                  "overriddenFields": [
+                    "height",
+                    "reactions",
+                    "width"
+                  ]
+                }
+              ],
+              "reactions": [
+                {
+                  "action": {
+                    "type": "NODE",
+                    "destinationId": "65:15164",
+                    "navigation": "CHANGE_TO",
+                    "transition": null,
+                    "resetVideoPosition": false
+                  },
+                  "actions": [
+                    {
+                      "type": "NODE",
+                      "destinationId": "65:15164",
+                      "navigation": "CHANGE_TO",
+                      "transition": null,
+                      "resetVideoPosition": false
+                    }
+                  ],
+                  "trigger": {
+                    "type": "ON_CLICK"
+                  }
+                }
+              ],
+              "mainComponent": {
+                "id": "65:12751",
+                "name": "Kind=Secondary, State=Default",
+                "key": "eb09ef034e35781fce19bfcf5beddec894eac97d",
+                "remote": false,
+                "componentSetId": "65:12737",
+                "componentSetName": "Cubiland/Button"
+              },
+              "children": [
+                {
+                  "id": "I65:15178;65:12752",
+                  "name": "Label",
+                  "type": "TEXT",
+                  "x": 166,
+                  "y": 12,
+                  "width": 148,
+                  "height": 20,
+                  "absoluteBoundingBox": {
+                    "x": 12370,
+                    "y": 700,
+                    "width": 148,
+                    "height": 20
+                  },
+                  "layoutSizingHorizontal": "HUG",
+                  "layoutSizingVertical": "HUG",
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "visible": true,
+                      "opacity": 1,
+                      "blendMode": "NORMAL",
+                      "color": {
+                        "r": 0.98,
+                        "g": 0.98,
+                        "b": 0.98,
+                        "hex": "#FAFAFA"
+                      },
+                      "boundVariables": {
+                        "color": {
+                          "type": "VARIABLE_ALIAS",
+                          "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                        }
+                      }
+                    }
+                  ],
+                  "boundVariables": {
+                    "fills": [
+                      {
+                        "type": "VARIABLE_ALIAS",
+                        "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                      }
+                    ]
+                  },
+                  "componentPropertyReferences": {
+                    "characters": "Label#16:25"
+                  },
+                  "characters": "Space release / Space",
+                  "fontName": {
+                    "family": "Inter",
+                    "style": "Regular",
+                    "variationSettings": {
+                      "slnt": 0,
+                      "wght": 400
+                    }
+                  },
+                  "fontSize": 14,
+                  "fontWeight": 400,
+                  "textAlignHorizontal": "LEFT",
+                  "textAlignVertical": "TOP",
+                  "textAutoResize": "WIDTH_AND_HEIGHT",
+                  "letterSpacing": {
+                    "unit": "PERCENT",
+                    "value": 0
+                  },
+                  "lineHeight": {
+                    "unit": "PIXELS",
+                    "value": 20
+                  },
+                  "textStyleId": "S:d68d07c2620b699fb56a35eccc39156db1cb6053,16:298"
+                }
+              ]
+            },
+            {
+              "id": "65:15179",
+              "name": "Cubiland/Button",
+              "type": "INSTANCE",
+              "x": 8,
+              "y": 104,
+              "width": 480,
+              "height": 44,
+              "absoluteBoundingBox": {
+                "x": 12204,
+                "y": 736,
+                "width": 480,
+                "height": 44
+              },
+              "layoutMode": "HORIZONTAL",
+              "clipsContent": false,
+              "layoutWrap": "NO_WRAP",
+              "primaryAxisSizingMode": "FIXED",
+              "counterAxisSizingMode": "FIXED",
+              "primaryAxisAlignItems": "CENTER",
+              "counterAxisAlignItems": "CENTER",
+              "counterAxisAlignContent": "AUTO",
+              "paddingLeft": 16,
+              "paddingRight": 16,
+              "paddingTop": 12,
+              "paddingBottom": 12,
+              "itemSpacing": 8,
+              "counterAxisSpacing": 0,
+              "itemReverseZIndex": false,
+              "strokesIncludedInLayout": true,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.153,
+                    "g": 0.153,
+                    "b": 0.165,
+                    "hex": "#27272A"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:b8ab6273268f8b8fd279174a93c26a2115186f46/16:150"
+                    }
+                  }
+                }
+              ],
+              "cornerRadius": 8,
+              "boundVariables": {
+                "itemSpacing": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:1c7fce649c9415b53f7dd90863766281a0e48241/16:196"
+                },
+                "paddingLeft": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:4f0cb37c78157b7408416775f040aae39c755282/16:202"
+                },
+                "paddingTop": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "paddingRight": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:4f0cb37c78157b7408416775f040aae39c755282/16:202"
+                },
+                "paddingBottom": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199"
+                },
+                "topLeftRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "topRightRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "bottomLeftRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "bottomRightRadius": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312"
+                },
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:b8ab6273268f8b8fd279174a93c26a2115186f46/16:150"
+                  }
+                ]
+              },
+              "variantProperties": {
+                "Kind": "Secondary",
+                "State": "Default"
+              },
+              "componentProperties": {
+                "Label#16:25": {
+                  "type": "TEXT",
+                  "value": "Selected · Touch release / touch"
+                },
+                "Kind": {
+                  "value": "Secondary",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                },
+                "State": {
+                  "value": "Default",
+                  "type": "VARIANT",
+                  "boundVariables": {}
+                }
+              },
+              "overrides": [
+                {
+                  "id": "65:15179",
+                  "overriddenFields": [
+                    "height",
+                    "reactions",
+                    "width"
+                  ]
+                }
+              ],
+              "reactions": [
+                {
+                  "action": {
+                    "type": "NODE",
+                    "destinationId": "65:15172",
+                    "navigation": "CHANGE_TO",
+                    "transition": null,
+                    "resetVideoPosition": false
+                  },
+                  "actions": [
+                    {
+                      "type": "NODE",
+                      "destinationId": "65:15172",
+                      "navigation": "CHANGE_TO",
+                      "transition": null,
+                      "resetVideoPosition": false
+                    }
+                  ],
+                  "trigger": {
+                    "type": "ON_CLICK"
+                  }
+                }
+              ],
+              "mainComponent": {
+                "id": "65:12751",
+                "name": "Kind=Secondary, State=Default",
+                "key": "eb09ef034e35781fce19bfcf5beddec894eac97d",
+                "remote": false,
+                "componentSetId": "65:12737",
+                "componentSetName": "Cubiland/Button"
+              },
+              "children": [
+                {
+                  "id": "I65:15179;65:12752",
+                  "name": "Label",
+                  "type": "TEXT",
+                  "x": 133.5,
+                  "y": 12,
+                  "width": 213,
+                  "height": 20,
+                  "absoluteBoundingBox": {
+                    "x": 12337.5,
+                    "y": 748,
+                    "width": 213,
+                    "height": 20
+                  },
+                  "layoutSizingHorizontal": "HUG",
+                  "layoutSizingVertical": "HUG",
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "visible": true,
+                      "opacity": 1,
+                      "blendMode": "NORMAL",
+                      "color": {
+                        "r": 0.98,
+                        "g": 0.98,
+                        "b": 0.98,
+                        "hex": "#FAFAFA"
+                      },
+                      "boundVariables": {
+                        "color": {
+                          "type": "VARIABLE_ALIAS",
+                          "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                        }
+                      }
+                    }
+                  ],
+                  "boundVariables": {
+                    "fills": [
+                      {
+                        "type": "VARIABLE_ALIAS",
+                        "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159"
+                      }
+                    ]
+                  },
+                  "componentPropertyReferences": {
+                    "characters": "Label#16:25"
+                  },
+                  "characters": "Selected · Touch release / touch",
+                  "fontName": {
+                    "family": "Inter",
+                    "style": "Regular",
+                    "variationSettings": {
+                      "slnt": 0,
+                      "wght": 400
+                    }
+                  },
+                  "fontSize": 14,
+                  "fontWeight": 400,
+                  "textAlignHorizontal": "LEFT",
+                  "textAlignVertical": "TOP",
+                  "textAutoResize": "WIDTH_AND_HEIGHT",
+                  "letterSpacing": {
+                    "unit": "PERCENT",
+                    "value": 0
+                  },
+                  "lineHeight": {
+                    "unit": "PIXELS",
+                    "value": 20
+                  },
+                  "textStyleId": "S:d68d07c2620b699fb56a35eccc39156db1cb6053,16:298"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "id": "39:4433",
+  "name": "Conditional dialogs & access states — policies TBD",
+  "type": "FRAME",
+  "x": 3120,
+  "y": 21840,
+  "width": 1440,
+  "height": 400,
+  "absoluteBoundingBox": {
+    "x": -2104,
+    "y": 10255,
+    "width": 1440,
+    "height": 400
+  },
+  "clipsContent": true,
+  "fills": [
+    {
+      "type": "SOLID",
+      "visible": true,
+      "opacity": 1,
+      "blendMode": "NORMAL",
+      "color": {
+        "r": 0.97,
+        "g": 0.97,
+        "b": 0.97,
+        "hex": "#F7F7F7"
+      },
+      "boundVariables": {}
+    }
+  ],
+  "children": [
+    {
+      "id": "39:4434",
+      "name": "Conditional dialogs — independent scenarios below",
+      "type": "TEXT",
+      "x": 32,
+      "y": 24,
+      "width": 1360,
+      "height": 36,
+      "absoluteBoundingBox": {
+        "x": -2072,
+        "y": 10279,
+        "width": 1360,
+        "height": 36
+      },
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.18,
+            "g": 0.18,
+            "b": 0.18,
+            "hex": "#2E2E2E"
+          },
+          "boundVariables": {}
+        }
+      ],
+      "characters": "Conditional dialogs — independent scenarios below",
+      "fontName": {
+        "family": "Inter",
+        "style": "Semi Bold",
+        "variationSettings": {
+          "slnt": 0,
+          "wght": 600
+        }
+      },
+      "fontSize": 24,
+      "fontWeight": 600,
+      "textAlignHorizontal": "LEFT",
+      "textAlignVertical": "TOP",
+      "textAutoResize": "HEIGHT",
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 36
+      }
+    }
+  ]
+}

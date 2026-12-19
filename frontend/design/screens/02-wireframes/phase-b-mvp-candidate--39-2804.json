@@ -1,0 +1,52 @@
+{
+  "id": "39:2804",
+  "name": "Phase B · MVP candidate",
+  "type": "TEXT",
+  "x": 4640,
+  "y": 1116,
+  "width": 1440,
+  "height": 21,
+  "absoluteBoundingBox": {
+    "x": -7184,
+    "y": -6629,
+    "width": 1440,
+    "height": 21
+  },
+  "fills": [
+    {
+      "type": "SOLID",
+      "visible": true,
+      "opacity": 1,
+      "blendMode": "NORMAL",
+      "color": {
+        "r": 0.3,
+        "g": 0.3,
+        "b": 0.3,
+        "hex": "#4D4D4D"
+      },
+      "boundVariables": {}
+    }
+  ],
+  "characters": "Phase B · MVP candidate",
+  "fontName": {
+    "family": "Inter",
+    "style": "Medium",
+    "variationSettings": {
+      "slnt": 0,
+      "wght": 500
+    }
+  },
+  "fontSize": 14,
+  "fontWeight": 500,
+  "textAlignHorizontal": "LEFT",
+  "textAlignVertical": "TOP",
+  "textAutoResize": "HEIGHT",
+  "letterSpacing": {
+    "unit": "PERCENT",
+    "value": 0
+  },
+  "lineHeight": {
+    "unit": "PIXELS",
+    "value": 21
+  }
+}

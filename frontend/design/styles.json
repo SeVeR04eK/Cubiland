@@ -1,0 +1,1179 @@
+{
+  "paint": [
+    {
+      "id": "S:1588e5c65502981c085df3f92d0a9681d837abb2,",
+      "name": "Cubing Dark/background/primary",
+      "key": "1588e5c65502981c085df3f92d0a9681d837abb2",
+      "description": "",
+      "remote": false,
+      "boundVariables": {
+        "paints": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:27:5"
+          }
+        ]
+      },
+      "paints": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.035,
+            "g": 0.035,
+            "b": 0.043,
+            "hex": "#09090B"
+          },
+          "boundVariables": {
+            "color": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:27:5"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "S:3ed394283c8fafc6a51862f8cb0475b42b9178cd,",
+      "name": "Cubing Dark/background/secondary",
+      "key": "3ed394283c8fafc6a51862f8cb0475b42b9178cd",
+      "description": "",
+      "remote": false,
+      "boundVariables": {
+        "paints": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:27:8"
+          }
+        ]
+      },
+      "paints": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.067,
+            "g": 0.067,
+            "b": 0.078,
+            "hex": "#111114"
+          },
+          "boundVariables": {
+            "color": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:27:8"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "S:e359b33a106f37234c14bffad1e23269290441e7,",
+      "name": "Cubing Dark/surface/card",
+      "key": "e359b33a106f37234c14bffad1e23269290441e7",
+      "description": "",
+      "remote": false,
+      "boundVariables": {
+        "paints": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:27:11"
+          }
+        ]
+      },
+      "paints": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.094,
+            "g": 0.094,
+            "b": 0.106,
+            "hex": "#18181B"
+          },
+          "boundVariables": {
+            "color": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:27:11"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "S:1cd115c16cd72c729ca245c62978cca339246b13,",
+      "name": "Cubing Dark/surface/elevated",
+      "key": "1cd115c16cd72c729ca245c62978cca339246b13",
+      "description": "",
+      "remote": false,
+      "boundVariables": {
+        "paints": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:27:14"
+          }
+        ]
+      },
+      "paints": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.153,
+            "g": 0.153,
+            "b": 0.165,
+            "hex": "#27272A"
+          },
+          "boundVariables": {
+            "color": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:27:14"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "S:a19a994175155f4bce333a5851cb29fa101fe5b5,",
+      "name": "Cubing Dark/border/default",
+      "key": "a19a994175155f4bce333a5851cb29fa101fe5b5",
+      "description": "",
+      "remote": false,
+      "boundVariables": {
+        "paints": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:27:17"
+          }
+        ]
+      },
+      "paints": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.247,
+            "g": 0.247,
+            "b": 0.275,
+            "hex": "#3F3F46"
+          },
+          "boundVariables": {
+            "color": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:27:17"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "S:2e3982e0500a1fdc68f14a46d4091ffbf70195ed,",
+      "name": "Cubing Dark/text/muted",
+      "key": "2e3982e0500a1fdc68f14a46d4091ffbf70195ed",
+      "description": "",
+      "remote": false,
+      "boundVariables": {
+        "paints": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:27:20"
+          }
+        ]
+      },
+      "paints": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.443,
+            "g": 0.443,
+            "b": 0.478,
+            "hex": "#71717A"
+          },
+          "boundVariables": {
+            "color": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:27:20"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "S:0574b1d7af790d3e08ed147610c3884221d92772,",
+      "name": "Cubing Dark/text/secondary",
+      "key": "0574b1d7af790d3e08ed147610c3884221d92772",
+      "description": "",
+      "remote": false,
+      "boundVariables": {
+        "paints": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:27:23"
+          }
+        ]
+      },
+      "paints": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.631,
+            "g": 0.631,
+            "b": 0.667,
+            "hex": "#A1A1AA"
+          },
+          "boundVariables": {
+            "color": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:27:23"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "S:9568ade46536725eacacbc3ada87bc7452e697f9,",
+      "name": "Cubing Dark/text/primary",
+      "key": "9568ade46536725eacacbc3ada87bc7452e697f9",
+      "description": "",
+      "remote": false,
+      "boundVariables": {
+        "paints": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:27:26"
+          }
+        ]
+      },
+      "paints": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.98,
+            "g": 0.98,
+            "b": 0.98,
+            "hex": "#FAFAFA"
+          },
+          "boundVariables": {
+            "color": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:27:26"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "S:f45359f39a1adf504a6e7ec08bf3b3d405b4c89b,",
+      "name": "Cubing Dark/action/primary",
+      "key": "f45359f39a1adf504a6e7ec08bf3b3d405b4c89b",
+      "description": "",
+      "remote": false,
+      "boundVariables": {
+        "paints": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:27:29"
+          }
+        ]
+      },
+      "paints": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.231,
+            "g": 0.51,
+            "b": 0.965,
+            "hex": "#3B82F6"
+          },
+          "boundVariables": {
+            "color": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:27:29"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "S:afe20340069facdce6320f62db9e1fe325ebc68d,",
+      "name": "Cubing Dark/action/hover",
+      "key": "afe20340069facdce6320f62db9e1fe325ebc68d",
+      "description": "",
+      "remote": false,
+      "boundVariables": {
+        "paints": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:27:32"
+          }
+        ]
+      },
+      "paints": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.145,
+            "g": 0.388,
+            "b": 0.922,
+            "hex": "#2563EB"
+          },
+          "boundVariables": {
+            "color": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:27:32"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "S:7778580d9fe6c48b79ef7bb4714d2c5845a31ccb,",
+      "name": "Cubing Dark/highlight/achievement",
+      "key": "7778580d9fe6c48b79ef7bb4714d2c5845a31ccb",
+      "description": "",
+      "remote": false,
+      "boundVariables": {
+        "paints": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:27:35"
+          }
+        ]
+      },
+      "paints": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.98,
+            "g": 0.8,
+            "b": 0.082,
+            "hex": "#FACC15"
+          },
+          "boundVariables": {
+            "color": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:27:35"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "S:8e2c4bd140f08b53c3553c9788e13e03018642fd,",
+      "name": "Cubing Dark/feedback/danger",
+      "key": "8e2c4bd140f08b53c3553c9788e13e03018642fd",
+      "description": "",
+      "remote": false,
+      "boundVariables": {
+        "paints": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:27:38"
+          }
+        ]
+      },
+      "paints": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.937,
+            "g": 0.267,
+            "b": 0.267,
+            "hex": "#EF4444"
+          },
+          "boundVariables": {
+            "color": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:27:38"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "S:bf92c0740631857e7b26e3f9b43561f28dc90b28,",
+      "name": "Cubing Dark/feedback/success",
+      "key": "bf92c0740631857e7b26e3f9b43561f28dc90b28",
+      "description": "",
+      "remote": false,
+      "boundVariables": {
+        "paints": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:27:41"
+          }
+        ]
+      },
+      "paints": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.133,
+            "g": 0.773,
+            "b": 0.369,
+            "hex": "#22C55E"
+          },
+          "boundVariables": {
+            "color": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:27:41"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "S:9d680423215ec5b5badc985d901c8a21aa5b5dcb,",
+      "name": "Cubing Dark/feedback/warning",
+      "key": "9d680423215ec5b5badc985d901c8a21aa5b5dcb",
+      "description": "",
+      "remote": false,
+      "boundVariables": {
+        "paints": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:27:44"
+          }
+        ]
+      },
+      "paints": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.961,
+            "g": 0.62,
+            "b": 0.043,
+            "hex": "#F59E0B"
+          },
+          "boundVariables": {
+            "color": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:27:44"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "S:75cf51a155787d31195be814903eabe65c3e97c1,27:12",
+      "name": "Cubing Dark/background/primary",
+      "key": "75cf51a155787d31195be814903eabe65c3e97c1",
+      "description": "",
+      "remote": true,
+      "boundVariables": {
+        "paints": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:6c650e3449c03cc046fdef88447e1c76c3310bca/27:7"
+          }
+        ]
+      },
+      "paints": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.035,
+            "g": 0.035,
+            "b": 0.043,
+            "hex": "#09090B"
+          },
+          "boundVariables": {
+            "color": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:6c650e3449c03cc046fdef88447e1c76c3310bca/27:7"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "S:64f643a00f340d9886d72564959d2180daea1f12,27:20",
+      "name": "Cubing Dark/background/secondary",
+      "key": "64f643a00f340d9886d72564959d2180daea1f12",
+      "description": "",
+      "remote": true,
+      "boundVariables": {
+        "paints": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:75192b2b2ea1be6fd7e115b76f19ebab042f621f/27:15"
+          }
+        ]
+      },
+      "paints": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.067,
+            "g": 0.067,
+            "b": 0.078,
+            "hex": "#111114"
+          },
+          "boundVariables": {
+            "color": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:75192b2b2ea1be6fd7e115b76f19ebab042f621f/27:15"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "S:dec059cd6a883eec4185c215fa3664d346259e26,27:68",
+      "name": "Cubing Dark/text/primary",
+      "key": "dec059cd6a883eec4185c215fa3664d346259e26",
+      "description": "",
+      "remote": true,
+      "boundVariables": {
+        "paints": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:92fa5dd9aa03c623b088889e0129961e24bd07d6/27:63"
+          }
+        ]
+      },
+      "paints": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.98,
+            "g": 0.98,
+            "b": 0.98,
+            "hex": "#FAFAFA"
+          },
+          "boundVariables": {
+            "color": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:92fa5dd9aa03c623b088889e0129961e24bd07d6/27:63"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "S:058e028486b588ac888e4cdd623b14d41fcf7641,27:60",
+      "name": "Cubing Dark/text/secondary",
+      "key": "058e028486b588ac888e4cdd623b14d41fcf7641",
+      "description": "",
+      "remote": true,
+      "boundVariables": {
+        "paints": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:36d366b3132270756af6601869f72c1d2c2e5082/27:55"
+          }
+        ]
+      },
+      "paints": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.631,
+            "g": 0.631,
+            "b": 0.667,
+            "hex": "#A1A1AA"
+          },
+          "boundVariables": {
+            "color": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:36d366b3132270756af6601869f72c1d2c2e5082/27:55"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "S:ecdf023bc3ac9f48a99b17f38a7ef3b576511220,27:28",
+      "name": "Cubing Dark/surface/card",
+      "key": "ecdf023bc3ac9f48a99b17f38a7ef3b576511220",
+      "description": "",
+      "remote": true,
+      "boundVariables": {
+        "paints": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:cccac638d951bfe2ddf1b028b29250f6ee794d0e/27:23"
+          }
+        ]
+      },
+      "paints": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.094,
+            "g": 0.094,
+            "b": 0.106,
+            "hex": "#18181B"
+          },
+          "boundVariables": {
+            "color": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:cccac638d951bfe2ddf1b028b29250f6ee794d0e/27:23"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "S:56967ae1170ac674b6e8cba2878fc1913e5e4599,27:44",
+      "name": "Cubing Dark/border/default",
+      "key": "56967ae1170ac674b6e8cba2878fc1913e5e4599",
+      "description": "",
+      "remote": true,
+      "boundVariables": {
+        "paints": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:27f508dda14e0b32a4ba6f816ea3a592d007c10d/27:39"
+          }
+        ]
+      },
+      "paints": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.247,
+            "g": 0.247,
+            "b": 0.275,
+            "hex": "#3F3F46"
+          },
+          "boundVariables": {
+            "color": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:27f508dda14e0b32a4ba6f816ea3a592d007c10d/27:39"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "S:83871e7b12dd11e68d1fe42d1ef641229d3bfe2b,27:68",
+      "name": "Cubing Dark/text/primary",
+      "key": "83871e7b12dd11e68d1fe42d1ef641229d3bfe2b",
+      "description": "",
+      "remote": true,
+      "boundVariables": {
+        "paints": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:92fa5dd9aa03c623b088889e0129961e24bd07d6/27:63"
+          }
+        ]
+      },
+      "paints": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.98,
+            "g": 0.98,
+            "b": 0.98,
+            "hex": "#FAFAFA"
+          },
+          "boundVariables": {
+            "color": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:92fa5dd9aa03c623b088889e0129961e24bd07d6/27:63"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "S:1cde5b5db21b734d90380a1f62b7f611cb2c0756,27:76",
+      "name": "Cubing Dark/action/primary",
+      "key": "1cde5b5db21b734d90380a1f62b7f611cb2c0756",
+      "description": "",
+      "remote": true,
+      "boundVariables": {
+        "paints": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:44c3a1764cb878b87e08f35c898316ba8fc905c3/27:71"
+          }
+        ]
+      },
+      "paints": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.231,
+            "g": 0.51,
+            "b": 0.965,
+            "hex": "#3B82F6"
+          },
+          "boundVariables": {
+            "color": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:44c3a1764cb878b87e08f35c898316ba8fc905c3/27:71"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "S:0fe05c463b1eedcfaaa560be17d14b803173f875,27:36",
+      "name": "Cubing Dark/surface/elevated",
+      "key": "0fe05c463b1eedcfaaa560be17d14b803173f875",
+      "description": "",
+      "remote": true,
+      "boundVariables": {
+        "paints": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:53713aa18625c8c8ea5ddef37d7be29264079a66/27:31"
+          }
+        ]
+      },
+      "paints": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.153,
+            "g": 0.153,
+            "b": 0.165,
+            "hex": "#27272A"
+          },
+          "boundVariables": {
+            "color": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:53713aa18625c8c8ea5ddef37d7be29264079a66/27:31"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "S:bfef8e4e143b874e482e35c8c4d5b77e2b0137a3,27:44",
+      "name": "Cubing Dark/border/default",
+      "key": "bfef8e4e143b874e482e35c8c4d5b77e2b0137a3",
+      "description": "",
+      "remote": true,
+      "boundVariables": {
+        "paints": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:27f508dda14e0b32a4ba6f816ea3a592d007c10d/27:39"
+          }
+        ]
+      },
+      "paints": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.247,
+            "g": 0.247,
+            "b": 0.275,
+            "hex": "#3F3F46"
+          },
+          "boundVariables": {
+            "color": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:27f508dda14e0b32a4ba6f816ea3a592d007c10d/27:39"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "text": [
+    {
+      "id": "S:7d57868bb465cebb8c88c0bdca8930f7a1236d54,16:304",
+      "name": "Cubiland/Caption",
+      "key": "7d57868bb465cebb8c88c0bdca8930f7a1236d54",
+      "description": "DESIGN_SYSTEM.txt · Inter 12/16 Medium",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Inter",
+        "style": "Medium",
+        "variationSettings": {
+          "slnt": 0,
+          "wght": 500
+        }
+      },
+      "fontSize": 12,
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 16
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:afa00873df377e403ac2dc85eff526ef5a4955a5,16:272",
+      "name": "Cubiland/H1",
+      "key": "afa00873df377e403ac2dc85eff526ef5a4955a5",
+      "description": "DESIGN_SYSTEM.txt · Inter 32/40 Bold",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Inter",
+        "style": "Bold",
+        "variationSettings": {
+          "slnt": 0,
+          "wght": 700
+        }
+      },
+      "fontSize": 32,
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 40
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:3a410129de9a4b42af60561c3044b5519bf14383,16:292",
+      "name": "Cubiland/Body Large",
+      "key": "3a410129de9a4b42af60561c3044b5519bf14383",
+      "description": "DESIGN_SYSTEM.txt · Inter 16/24 Regular",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Inter",
+        "style": "Regular",
+        "variationSettings": {
+          "slnt": 0,
+          "wght": 400
+        }
+      },
+      "fontSize": 16,
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 24
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:d68d07c2620b699fb56a35eccc39156db1cb6053,16:298",
+      "name": "Cubiland/Body",
+      "key": "d68d07c2620b699fb56a35eccc39156db1cb6053",
+      "description": "DESIGN_SYSTEM.txt · Inter 14/20 Regular",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Inter",
+        "style": "Regular",
+        "variationSettings": {
+          "slnt": 0,
+          "wght": 400
+        }
+      },
+      "fontSize": 14,
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 20
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:34bbd37ef1115df840f351a51e435c456fd8c88d,16:279",
+      "name": "Cubiland/H2",
+      "key": "34bbd37ef1115df840f351a51e435c456fd8c88d",
+      "description": "DESIGN_SYSTEM.txt · Inter 24/32 Semi Bold",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Inter",
+        "style": "Semi Bold",
+        "variationSettings": {
+          "slnt": 0,
+          "wght": 600
+        }
+      },
+      "fontSize": 24,
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 32
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:36102732710420e211e931e89d2108632cf2ed61,16:286",
+      "name": "Cubiland/H3",
+      "key": "36102732710420e211e931e89d2108632cf2ed61",
+      "description": "DESIGN_SYSTEM.txt · Inter 20/28 Semi Bold",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Inter",
+        "style": "Semi Bold",
+        "variationSettings": {
+          "slnt": 0,
+          "wght": 600
+        }
+      },
+      "fontSize": 20,
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 28
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:17e5973cdd77ac3e5970a733d3a5c3e91e71debe,2:15",
+      "name": "Cubiland UI/Functional numeric display/80",
+      "key": "17e5973cdd77ac3e5970a733d3a5c3e91e71debe",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Inter",
+        "style": "Bold",
+        "variationSettings": {
+          "slnt": 0,
+          "wght": 700
+        }
+      },
+      "fontSize": 80,
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 96
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:316abf8317b7d843acb335c0fc2cde1159bacb76,2:21",
+      "name": "Cubiland UI/Functional numeric display/64",
+      "key": "316abf8317b7d843acb335c0fc2cde1159bacb76",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Inter",
+        "style": "Bold",
+        "variationSettings": {
+          "slnt": 0,
+          "wght": 700
+        }
+      },
+      "fontSize": 64,
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 77
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:8079fe2bb4ae6fec1a4b2479286e78cb395b89f9,58156:117",
+      "name": "M3/display/small",
+      "key": "8079fe2bb4ae6fec1a4b2479286e78cb395b89f9",
+      "description": "",
+      "remote": true,
+      "boundVariables": {
+        "letterSpacing": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:586d5ecc6626bdc58ad7670d8862705318f3ba2b/58148:248"
+        },
+        "fontSize": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:0d9963260bba338b05b40fde776652526d19fdc6/58148:250"
+        },
+        "fontStyle": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:ac7ddf5d83117a47fe6c778b4d3cf8c5df725ddc/58148:249"
+        },
+        "fontFamily": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:effbb8a072fe58064a0ea89ef792ed6bc472cd91/58148:244"
+        },
+        "lineHeight": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:e2270cda908473919cddd305625c9d48f13a9d12/58148:252"
+        }
+      },
+      "fontName": {
+        "family": "Roboto",
+        "style": "Regular",
+        "variationSettings": {
+          "wdth": 100,
+          "wght": 400
+        }
+      },
+      "fontSize": 36,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 44
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    }
+  ],
+  "effect": [
+    {
+      "id": "S:fc5181ad27cea07a07cc9560016d084275fc1d1f,16:308",
+      "name": "Cubiland/Elevation/Subtle",
+      "key": "fc5181ad27cea07a07cc9560016d084275fc1d1f",
+      "description": "Implementation choice: subtle depth only. Zinc 950, 24%, y=4, blur=16, spread=0.",
+      "remote": true,
+      "boundVariables": {},
+      "effects": [
+        {
+          "type": "DROP_SHADOW",
+          "visible": true,
+          "radius": 16,
+          "boundVariables": {},
+          "color": {
+            "r": 0.035,
+            "g": 0.035,
+            "b": 0.043,
+            "a": 0.24,
+            "hex": "#09090B3D"
+          },
+          "offset": {
+            "x": 0,
+            "y": 4
+          },
+          "spread": 0,
+          "blendMode": "NORMAL",
+          "showShadowBehindNode": true
+        }
+      ]
+    }
+  ],
+  "grid": []
+}
