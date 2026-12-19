@@ -1,0 +1,83 @@
+import { create } from 'zustand';
+
+export type ToastTone = 'info' | 'success' | 'error';
+
+export interface Toast {
+  id: number;
+  tone: ToastTone;
+  title: string;
+  description?: string;
+}
+
+export interface ToastOptions {
+  description?: string;
+  /**
+   * Milliseconds before the toast closes itself; null keeps it until it is
+   * dismissed. Errors default to null so they are not missed.
+   */
+  duration?: number | null;
+}
+
+interface ToastState {
+  toasts: Toast[];
+  show: (tone: ToastTone, title: string, options?: ToastOptions) => number;
+  dismiss: (id: number) => void;
+}
+
+export const DEFAULT_TOAST_DURATION = 5000;
+// Older toasts are dropped beyond this, so a burst of events stays readable.
+const MAX_TOASTS = 3;
+
+let nextId = 1;
+const timers = new Map<number, ReturnType<typeof setTimeout>>();
+
+function clearTimer(id: number) {
+  const timer = timers.get(id);
+  if (timer !== undefined) {
+    clearTimeout(timer);
+    timers.delete(id);
+  }
+}
+
+export const useToastStore = create<ToastState>()((set, get) => ({
+  toasts: [],
+  show: (tone, title, options = {}) => {
+    const id = nextId++;
+    const duration =
+      options.duration !== undefined
+        ? options.duration
+        : tone === 'error'
+          ? null
+          : DEFAULT_TOAST_DURATION;
+    const toast: Toast = { id, tone, title, description: options.description };
+
+    const kept = get().toasts.slice(-(MAX_TOASTS - 1));
+    get()
+      .toasts.filter((existing) => !kept.includes(existing))
+      .forEach((dropped) => clearTimer(dropped.id));
+    set({ toasts: [...kept, toast] });
+
+    if (duration !== null) {
+      timers.set(
+        id,
+        setTimeout(() => get().dismiss(id), duration),
+      );
+    }
+    return id;
+  },
+  dismiss: (id) => {
+    clearTimer(id);
+    set((state) => ({ toasts: state.toasts.filter((toast) => toast.id !== id) }));
+  },
+}));
+
+/** Shows notifications from anywhere, including outside React components. */
+export const toast = {
+  info: (title: string, options?: ToastOptions) =>
+    useToastStore.getState().show('info', title, options),
+  success: (title: string, options?: ToastOptions) =>
+    useToastStore.getState().show('success', title, options),
+  error: (title: string, options?: ToastOptions) =>
+    useToastStore.getState().show('error', title, options),
+  dismiss: (id: number) => useToastStore.getState().dismiss(id),
+};
