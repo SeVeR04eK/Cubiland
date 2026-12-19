@@ -2,6 +2,7 @@ import type { RouteObject } from 'react-router';
 
 import { AuthLayout, LoginPage, RegisterPage } from '@/features/identity';
 
+import { AppLayout } from './layout/AppLayout';
 import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { PageLoading } from './pages/PageLoading';
@@ -14,7 +15,10 @@ export const routes: RouteObject[] = [
     // Rendered while the first matched route is still lazy-loading.
     hydrateFallbackElement: <PageLoading />,
     children: [
-      { index: true, element: <HomePage /> },
+      {
+        element: <AppLayout />,
+        children: [{ index: true, element: <HomePage /> }],
+      },
       {
         element: <AuthLayout />,
         children: [
