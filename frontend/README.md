@@ -121,12 +121,22 @@ TanStack Query cache is cleared on every sign-out.
 
 **Routes.** Wrap signed-in pages in the `RequireAuth` layout route; it sends
 visitors to `/login` and back to the page afterwards. `RequireGuest` keeps
-signed-in users off `/login` and `/register`. Route guards only shape the
-UI; the API enforces authorization on every request.
+signed-in users off `/login`, `/register` and `/check-email`. Route guards
+only shape the UI; the API enforces authorization on every request.
 
-New accounts must verify their email before they can sign in. The emailed
-`/verify-email` and `/reset-password` links have no frontend screens yet;
-until they do, with the backend's `EMAIL_PROVIDER=console` the link is
+**Screens.** The sign-in, registration and "Check your email" screens are
+built from the hi-fi frames in `design/screens/03-ui-design`
+(`01-01-login`, `01-02-registration` and
+`auth-email-verification-pending-verification`), not from the
+`02-wireframes`. While a request runs or after it fails, the form is
+replaced by the design's loading or error panel; Try again returns to the
+form with its values kept.
+
+New accounts must verify their email before they can sign in. After
+registering, `/check-email` shows the address and lets the user resend the
+link once a minute. The emailed `/verify-email` and `/reset-password` links,
+and the Recover access link (`/forgot-password`), have no frontend screens
+yet; until they do, with the backend's `EMAIL_PROVIDER=console` the link is
 printed in the API logs and its token can be posted to
 `/api/v1/auth/verify-email`. See
 [Authentication and Security](../docs/04-architecture/AUTHENTICATION_AND_SECURITY.md)
@@ -182,6 +192,7 @@ instead of copying SVGs from the export. Mark decorative icons
 | `toast`, `Toaster`                         | `toast.success()`, `toast.error()`, `toast.info()`; `Toaster` is mounted in `App`                                                                      |
 | `LoadingState`, `EmptyState`, `ErrorState` | The design's loading, empty and error displays                                                                                                         |
 | `StatusMessage`, `Spinner`                 | Explicit error or success line; decorative spinner                                                                                                     |
+| `AppHeader`, `HeaderLink`, `HeaderButton`  | The global header with the logo and wordmark; plain text links or actions on the right, separated by `HeaderSeparator`                                 |
 
 Toasts render behind an open modal dialog, which sits in the browser's top
 layer. Report the outcome of an action started in a dialog with the
