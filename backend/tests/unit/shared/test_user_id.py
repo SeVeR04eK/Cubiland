@@ -3,7 +3,12 @@ from uuid import UUID
 
 import pytest
 
-from src.shared.domain import InvalidUserIdError, SharedDomainError, UserId
+from src.shared.domain import (
+    DomainError,
+    InvalidUserIdError,
+    SharedDomainError,
+    UserId,
+)
 
 
 def test_user_id_accepts_only_uuid_v4_values() -> None:
@@ -38,4 +43,5 @@ def test_user_id_is_immutable() -> None:
 
 def test_shared_kernel_errors_share_a_base() -> None:
     assert issubclass(InvalidUserIdError, SharedDomainError)
+    assert issubclass(SharedDomainError, DomainError)
     assert str(InvalidUserIdError("bad id")) == "bad id"

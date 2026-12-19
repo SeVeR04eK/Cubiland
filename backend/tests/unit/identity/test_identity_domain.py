@@ -326,6 +326,11 @@ def test_identity_exceptions_share_a_domain_base() -> None:
     assert str(EmailAlreadyExistsError()) == "Email address is already in use."
 
 
+def test_identity_domain_error_covers_shared_kernel_errors() -> None:
+    with pytest.raises(DomainError):
+        UserId.parse("not-a-uuid")
+
+
 def _new_user() -> User:
     return User.create(
         Email("player@example.com"),
