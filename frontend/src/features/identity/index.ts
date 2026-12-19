@@ -10,3 +10,5 @@ export { startSessionSync } from './model/sessionSync';
 export { AuthLayout } from './ui/AuthLayout';
 export { LoginPage } from './ui/LoginPage';
 export { RegisterPage } from './ui/RegisterPage';
+export { RequireAuth } from './routing/RequireAuth';
+export { RequireGuest } from './routing/RequireGuest';

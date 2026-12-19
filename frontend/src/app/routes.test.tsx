@@ -2,6 +2,8 @@ import { render, screen } from '@testing-library/react';
 import { createMemoryRouter, type RouteObject, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { setAuthState } from '@/features/identity/test/fixtures';
+
 import { RouteErrorPage } from './pages/RouteErrorPage';
 import { routes } from './routes';
 
@@ -19,10 +21,43 @@ describe('routes', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders the home page at /', () => {
+  it('renders the home page at / for a signed-in user', () => {
+    setAuthState('authenticated');
+
     renderAt('/');
 
-    expect(screen.getByRole('heading', { name: 'Cubiland' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Cubiland' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+  });
+
+  it('sends a signed-out visitor from / to the sign-in page', () => {
+    setAuthState('anonymous');
+
+    renderAt('/');
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Welcome back' })).toBeInTheDocument();
+  });
+
+  it('renders the registration page for a signed-out visitor', () => {
+    setAuthState('anonymous');
+
+    renderAt('/register');
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Create an account' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Create account' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+
+  it('sends a signed-in user from /login to the home page', () => {
+    setAuthState('authenticated');
+
+    renderAt('/login');
+
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
   });
 
   it('renders the not found page for an unknown path', () => {

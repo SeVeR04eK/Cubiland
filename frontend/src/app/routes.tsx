@@ -1,6 +1,12 @@
 import type { RouteObject } from 'react-router';
 
-import { AuthLayout, LoginPage, RegisterPage } from '@/features/identity';
+import {
+  AuthLayout,
+  LoginPage,
+  RegisterPage,
+  RequireAuth,
+  RequireGuest,
+} from '@/features/identity';
 
 import { AppLayout } from './layout/AppLayout';
 import { HomePage } from './pages/HomePage';
@@ -15,15 +21,27 @@ export const routes: RouteObject[] = [
     // Rendered while the first matched route is still lazy-loading.
     hydrateFallbackElement: <PageLoading />,
     children: [
+      // Signed-in pages.
       {
-        element: <AppLayout />,
-        children: [{ index: true, element: <HomePage /> }],
-      },
-      {
-        element: <AuthLayout />,
+        element: <RequireAuth />,
         children: [
-          { path: 'login', element: <LoginPage /> },
-          { path: 'register', element: <RegisterPage /> },
+          {
+            element: <AppLayout />,
+            children: [{ index: true, element: <HomePage /> }],
+          },
+        ],
+      },
+      // Sign-in and registration, for signed-out visitors only.
+      {
+        element: <RequireGuest />,
+        children: [
+          {
+            element: <AuthLayout />,
+            children: [
+              { path: 'login', element: <LoginPage /> },
+              { path: 'register', element: <RegisterPage /> },
+            ],
+          },
         ],
       },
       // Component gallery for development. import.meta.env.DEV is false in
