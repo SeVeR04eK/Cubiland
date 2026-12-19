@@ -1,8 +1,9 @@
 """Static checks that module dependencies point in the intended direction.
 
-Identity must not depend on User Profiles at all; User Profiles may use
-Identity's ``UserId`` and the ``AccountProfiles`` port it implements. Only the
-composition root (``src.composition``) may know both sides.
+Identity must not depend on User Profiles at all; User Profiles may use only
+the ``AccountProfiles`` port it implements (with the port's errors). Both take
+``UserId`` from the shared kernel (``src.shared``), which must not import any
+module. Only the composition root (``src.composition``) may know both sides.
 
 These checks read source code with ``ast`` and guard against accidental
 regressions. They resolve relative imports and import aliases, but they do not
@@ -18,14 +19,14 @@ from src.core.paths import BACKEND_ROOT
 
 MODULES = BACKEND_ROOT / "src" / "modules"
 
-# What User Profiles may import from Identity: the owner id and the port it
-# implements (with the errors that port promises). Nothing from infrastructure
-# or presentation.
+# What User Profiles may import from Identity: the port it implements and the
+# errors that port promises. Nothing from Identity's domain, infrastructure or
+# presentation; the account id it needs comes from the shared kernel.
 ALLOWED_IDENTITY_IMPORTS_IN_USER_PROFILES = {
-    "src.modules.identity.domain.value_objects.user_id",
     "src.modules.identity.application.account_profiles",
     "src.modules.identity.application.exceptions",
 }
+SHARED = BACKEND_ROOT / "src" / "shared"
 
 # Classes whose construction *is* the Identity <-> User Profiles wiring. Only
 # the composition root may build them; a second construction site in
@@ -163,13 +164,32 @@ def test_user_profiles_imports_only_identity_contracts(path: Path) -> None:
     assert disallowed == set()
 
 
-def test_user_profiles_domain_uses_only_identity_user_id() -> None:
+def test_user_profiles_domain_does_not_import_identity() -> None:
     for path in sorted((MODULES / "user_profiles" / "domain").rglob("*.py")):
-        disallowed = _disallowed_identity_imports(
-            _imported_modules(path),
-            {"src.modules.identity.domain.value_objects.user_id"},
-        )
+        disallowed = _disallowed_identity_imports(_imported_modules(path), set())
         assert disallowed == set(), path
+
+
+def _module_or_composition_imports(names: set[str]) -> set[str]:
+    return {
+        name
+        for name in names
+        if any(
+            name == package or name.startswith(f"{package}.")
+            for package in ("src.modules", "src.composition")
+        )
+    }
+
+
+@pytest.mark.parametrize(
+    "path",
+    sorted(SHARED.rglob("*.py")),
+    ids=lambda path: str(path.relative_to(SHARED)),
+)
+def test_shared_kernel_imports_no_module_or_wiring(path: Path) -> None:
+    # Modules import the shared kernel; an import back into a module would
+    # make that module a hidden dependency of every other one.
+    assert _module_or_composition_imports(_imported_modules(path)) == set()
 
 
 def test_only_the_composition_root_constructs_cross_module_wiring() -> None:
@@ -257,6 +277,9 @@ def test_relative_imports_resolve_against_the_files_package(
         "from src.modules.identity.infrastructure.repositories import X\n",
         "from ....identity.infrastructure.repositories import X\n",
         "from ....identity import presentation\n",
+        # Identity's domain, too: the account id now comes from src.shared.
+        "from src.modules.identity.domain import Email\n",
+        "from ....identity.domain.value_objects import Role\n",
     ],
 )
 def test_user_profiles_boundary_detects_disallowed_identity_imports(
@@ -268,6 +291,22 @@ def test_user_profiles_boundary_detects_disallowed_identity_imports(
     )
 
     assert disallowed != set()
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "from src.modules.identity.domain import Email\n",
+        "import src.modules.user_profiles\n",
+        "from src.composition.identity import build_identity_unit_of_work\n",
+        "from ...modules import identity\n",
+        "from ... import composition\n",
+    ],
+)
+def test_shared_kernel_boundary_detects_module_imports(source: str) -> None:
+    path = SHARED / "domain" / "user_id.py"
+
+    assert _module_or_composition_imports(_imported_modules(path, source)) != set()
 
 
 def test_user_profiles_boundary_accepts_allowed_relative_import() -> None:

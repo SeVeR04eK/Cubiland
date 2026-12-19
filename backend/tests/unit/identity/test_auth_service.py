@@ -56,7 +56,6 @@ from src.modules.identity.domain.exceptions import (
 from src.modules.identity.domain.value_objects.email import Email
 from src.modules.identity.domain.value_objects.password_hash import PasswordHash
 from src.modules.identity.domain.value_objects.role import Role
-from src.modules.identity.domain.value_objects.user_id import UserId
 from src.modules.identity.infrastructure.email_outbox_repository import (
     SqlAlchemyEmailOutboxRepository,
 )
@@ -82,6 +81,7 @@ from src.modules.identity.presentation.dependencies import (
     session_is_valid,
 )
 from src.modules.identity.presentation.router import logout_all
+from src.shared.domain import UserId
 
 NOW = datetime(2026, 11, 29, 12, 0, tzinfo=UTC)
 USER_ID = UserId.new()

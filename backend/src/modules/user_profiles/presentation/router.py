@@ -4,7 +4,6 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.exceptions import RequestValidationError
 
-from src.modules.identity.domain.value_objects.user_id import UserId
 from src.modules.user_profiles.application.exceptions import UserProfileNotFoundError
 from src.modules.user_profiles.application.profile_service import (
     ProfileChanges,
@@ -22,6 +21,7 @@ from src.modules.user_profiles.presentation.schemas import (
     UpdateUserProfileRequest,
     UserProfileResponse,
 )
+from src.shared.domain import UserId
 
 type CurrentUserIdDependency = Callable[..., Awaitable[UserId]]
 

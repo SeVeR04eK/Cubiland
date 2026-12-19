@@ -1,11 +1,18 @@
 from dataclasses import dataclass
 from uuid import UUID, uuid4
 
-from src.modules.identity.domain.exceptions import InvalidUserIdError
+from src.shared.domain.exceptions import InvalidUserIdError
 
 
 @dataclass(frozen=True, slots=True)
 class UserId:
+    """Identifier of a Cubiland account.
+
+    Identity issues it when an account is created; every other module refers
+    to the account owning its data only through this value. It lives in the
+    shared kernel so those modules don't depend on Identity's domain package.
+    """
+
     value: UUID
 
     def __post_init__(self) -> None:

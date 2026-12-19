@@ -101,7 +101,9 @@ encoded `PasswordHash`, active and verified state, and timezone-aware UTC
 creation and update timestamps. The `User` entity owns its account-state
 transitions; it does not depend on persistence or framework code. User-facing
 profile information, including username, belongs to the separate User Profiles
-module.
+module. `UserId` is defined in the backend's shared kernel
+(`src/shared/domain`) because every module that owns user data refers to the
+account by it; Identity issues it when the account is created.
 
 - New users are active and unverified. Email verification is required before
   access to protected functionality.

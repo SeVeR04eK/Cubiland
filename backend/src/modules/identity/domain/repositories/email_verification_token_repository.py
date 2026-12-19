@@ -4,7 +4,7 @@ from typing import Protocol
 from src.modules.identity.domain.entities.email_verification_token import (
     EmailVerificationToken,
 )
-from src.modules.identity.domain.value_objects.user_id import UserId
+from src.shared.domain import UserId
 
 
 class EmailVerificationTokenRepository(Protocol):

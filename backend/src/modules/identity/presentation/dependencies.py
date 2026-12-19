@@ -15,12 +15,8 @@ from src.infrastructure.database.session import get_session
 from src.infrastructure.redis import get_redis_client
 from src.modules.identity.application.auth_service import IdentityAuthService
 from src.modules.identity.domain.entities.refresh_session import RefreshSession
-from src.modules.identity.domain.exceptions import (
-    InvalidAccessTokenError,
-    InvalidUserIdError,
-)
+from src.modules.identity.domain.exceptions import InvalidAccessTokenError
 from src.modules.identity.domain.value_objects.role import Role
-from src.modules.identity.domain.value_objects.user_id import UserId
 from src.modules.identity.infrastructure.account_login_throttle import (
     RedisAccountLoginThrottle,
 )
@@ -41,6 +37,7 @@ from src.modules.identity.infrastructure.repositories import (
     SqlAlchemyUserRepository,
 )
 from src.modules.identity.infrastructure.runtime import SystemClock
+from src.shared.domain import InvalidUserIdError, UserId
 
 bearer_scheme = HTTPBearer(auto_error=False)
 security_logger = structlog.get_logger("security")

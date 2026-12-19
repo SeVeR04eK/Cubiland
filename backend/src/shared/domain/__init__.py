@@ -1,0 +1,10 @@
+"""Shared kernel: framework-free domain types that several modules use.
+
+Modules may import from here; this package must never import a module, the
+composition root, or framework/infrastructure code.
+"""
+
+from src.shared.domain.exceptions import InvalidUserIdError, SharedDomainError
+from src.shared.domain.user_id import UserId
+
+__all__ = ["InvalidUserIdError", "SharedDomainError", "UserId"]

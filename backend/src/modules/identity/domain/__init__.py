@@ -14,7 +14,6 @@ from src.modules.identity.domain.exceptions import (
     InvalidPasswordHashError,
     InvalidPasswordResetTokenError,
     InvalidRefreshSessionError,
-    InvalidUserIdError,
     InvalidUserStateError,
     UnverifiedUserError,
     UserNotFoundError,
@@ -28,7 +27,6 @@ from src.modules.identity.domain.value_objects import (
     Email,
     PasswordHash,
     Role,
-    UserId,
 )
 
 __all__ = [
@@ -43,7 +41,6 @@ __all__ = [
     "InvalidPasswordResetTokenError",
     "InvalidPasswordHashError",
     "InvalidRefreshSessionError",
-    "InvalidUserIdError",
     "InvalidUserStateError",
     "PasswordHash",
     "PasswordResetToken",
@@ -52,7 +49,6 @@ __all__ = [
     "RefreshSessionRepository",
     "Role",
     "User",
-    "UserId",
     "UserNotFoundError",
     "UserRepository",
     "UnverifiedUserError",

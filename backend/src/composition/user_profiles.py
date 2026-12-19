@@ -10,12 +10,12 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends
 
-from src.modules.identity.domain.value_objects.user_id import UserId
 from src.modules.identity.presentation.dependencies import (
     AuthenticatedUser,
     get_current_user,
 )
 from src.modules.user_profiles.presentation.router import build_router
+from src.shared.domain import UserId
 
 
 async def current_user_id(

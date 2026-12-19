@@ -12,7 +12,6 @@ from src.modules.identity.application.exceptions import (
     InvalidAccountProfileError,
     UsernameUnavailableError,
 )
-from src.modules.identity.domain.value_objects.user_id import UserId
 from src.modules.user_profiles.application.account_profiles import (
     UserProfilesAccountProfiles,
 )
@@ -25,6 +24,7 @@ from src.modules.user_profiles.infrastructure.models import UserProfileModel
 from src.modules.user_profiles.infrastructure.repositories import (
     SqlAlchemyUserProfileRepository,
 )
+from src.shared.domain import UserId
 
 OWNER = UserId.new()
 

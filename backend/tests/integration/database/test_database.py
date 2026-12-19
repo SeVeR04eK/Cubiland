@@ -442,12 +442,13 @@ async def test_username_login_rehash_cannot_overwrite_concurrent_password_reset(
 ) -> None:
     import hashlib
 
-    from src.modules.identity.domain import PasswordResetToken, UserId
+    from src.modules.identity.domain import PasswordResetToken
     from src.modules.identity.infrastructure.models import PasswordResetTokenModel
     from src.modules.identity.infrastructure.repositories import (
         SqlAlchemyPasswordResetTokenRepository,
         SqlAlchemyUserRepository,
     )
+    from src.shared.domain import UserId
 
     now = datetime.now(UTC)
     user_id = uuid4()
@@ -869,12 +870,13 @@ async def test_refresh_and_password_reset_follow_user_then_session_lock_order(
     import hashlib
 
     from src.modules.identity.application.auth_service import IdentityAuthService
-    from src.modules.identity.domain import PasswordResetToken, UserId
+    from src.modules.identity.domain import PasswordResetToken
     from src.modules.identity.infrastructure.models import PasswordResetTokenModel
     from src.modules.identity.infrastructure.repositories import (
         SqlAlchemyPasswordResetTokenRepository,
         SqlAlchemyRefreshSessionRepository,
     )
+    from src.shared.domain import UserId
 
     now = datetime.now(UTC)
     user_id = uuid4()
@@ -2596,11 +2598,12 @@ async def test_password_reset_token_repository_round_trips_and_consumes_atomical
 ) -> None:
     import hashlib
 
-    from src.modules.identity.domain import PasswordResetToken, UserId
+    from src.modules.identity.domain import PasswordResetToken
     from src.modules.identity.infrastructure.models import PasswordResetTokenModel
     from src.modules.identity.infrastructure.repositories import (
         SqlAlchemyPasswordResetTokenRepository,
     )
+    from src.shared.domain import UserId
 
     raw_token = "raw-password-reset-token-for-persistence-test"
     token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
@@ -2650,10 +2653,11 @@ async def test_password_reset_token_consumption_allows_only_one_concurrent_winne
 ) -> None:
     import hashlib
 
-    from src.modules.identity.domain import PasswordResetToken, UserId
+    from src.modules.identity.domain import PasswordResetToken
     from src.modules.identity.infrastructure.repositories import (
         SqlAlchemyPasswordResetTokenRepository,
     )
+    from src.shared.domain import UserId
 
     token_hash = hashlib.sha256(b"concurrent-password-reset").hexdigest()
     user_id = await _create_unverified_test_user(
@@ -2706,11 +2710,12 @@ async def test_password_reset_token_database_constraints_and_account_cascade(
     from sqlalchemy import delete
     from sqlalchemy.exc import IntegrityError
 
-    from src.modules.identity.domain import PasswordResetToken, UserId
+    from src.modules.identity.domain import PasswordResetToken
     from src.modules.identity.infrastructure.models import PasswordResetTokenModel
     from src.modules.identity.infrastructure.repositories import (
         SqlAlchemyPasswordResetTokenRepository,
     )
+    from src.shared.domain import UserId
 
     now = datetime.now(UTC)
     orphan = PasswordResetToken.create(
@@ -3329,7 +3334,7 @@ async def _stored_profile(
 async def test_profile_update_commits_on_a_session_authentication_already_used(
     isolated_session_factory: async_sessionmaker[AsyncSession],
 ) -> None:
-    from src.modules.identity.domain import UserId
+    from src.shared.domain import UserId
 
     user_id = await _seed_user_with_profile(
         isolated_session_factory,
@@ -3367,7 +3372,7 @@ async def test_profile_update_commits_on_a_session_authentication_already_used(
 async def test_profile_username_conflict_rolls_back_and_session_stays_usable(
     isolated_session_factory: async_sessionmaker[AsyncSession],
 ) -> None:
-    from src.modules.identity.domain import UserId
+    from src.shared.domain import UserId
 
     user_id = await _seed_user_with_profile(
         isolated_session_factory,
@@ -3410,7 +3415,7 @@ async def test_profile_username_conflict_rolls_back_and_session_stays_usable(
 async def test_concurrent_profile_updates_serialize_on_the_profile_row_lock(
     isolated_session_factory: async_sessionmaker[AsyncSession],
 ) -> None:
-    from src.modules.identity.domain import UserId
+    from src.shared.domain import UserId
 
     user_id = await _seed_user_with_profile(
         isolated_session_factory,

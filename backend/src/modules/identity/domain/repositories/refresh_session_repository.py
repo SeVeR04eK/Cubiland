@@ -2,7 +2,7 @@ from typing import Protocol
 from uuid import UUID
 
 from src.modules.identity.domain.entities.refresh_session import RefreshSession
-from src.modules.identity.domain.value_objects.user_id import UserId
+from src.shared.domain import UserId
 
 
 class RefreshSessionRepository(Protocol):

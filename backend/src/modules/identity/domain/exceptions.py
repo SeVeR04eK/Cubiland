@@ -2,10 +2,6 @@ class DomainError(Exception):
     """Base class for Identity domain failures."""
 
 
-class InvalidUserIdError(DomainError):
-    """Raised when a user identifier is not a UUID v4."""
-
-
 class InvalidEmailError(DomainError):
     """Raised when an email address is malformed."""
 

@@ -6,7 +6,6 @@ from uuid import UUID
 
 import pytest
 
-from src.modules.identity.domain import UserId
 from src.modules.user_profiles.domain import (
     MAX_BIO_LENGTH,
     MAX_DISPLAY_NAME_LENGTH,
@@ -20,6 +19,7 @@ from src.modules.user_profiles.domain import (
     UserProfileId,
     UserProfileRepository,
 )
+from src.shared.domain import UserId
 
 _USER_ID = UserId(UUID("123e4567-e89b-42d3-a456-426614174000"))
 _PROFILE_ID = UserProfileId(UUID("223e4567-e89b-42d3-a456-426614174000"))
