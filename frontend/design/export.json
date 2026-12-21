@@ -1,7 +1,7 @@
 {
   "generator": "figma-design-export",
   "version": "0.1.0",
-  "exportedAt": "2026-12-19T15:33:31.485Z",
+  "exportedAt": "2026-12-21T23:18:58.895Z",
   "fileName": "Cubiland — UX/UI Design",
   "scope": "file",
   "options": {
@@ -11,13 +11,13 @@
     "images": true
   },
   "counts": {
-    "nodes": 11934,
-    "screens": 329,
-    "components": 403,
-    "variables": 122,
-    "styles": 34,
-    "png": 312,
-    "svg": 340,
+    "nodes": 13828,
+    "screens": 351,
+    "components": 423,
+    "variables": 145,
+    "styles": 25,
+    "png": 328,
+    "svg": 205,
     "images": 2
   },
   "fonts": [
@@ -38,9 +38,23 @@
       "style": "Semi Bold"
     },
     {
+      "family": "JetBrains Mono",
+      "style": "Bold"
+    },
+    {
+      "family": "JetBrains Mono",
+      "style": "Medium"
+    },
+    {
+      "family": "JetBrains Mono",
+      "style": "Regular"
+    },
+    {
       "family": "Roboto",
       "style": "Regular"
     }
   ],
-  "warnings": []
+  "warnings": [
+    "SVG export failed for I166:8239;166:5590;166:5439 (Alert · Lucide outline): Failed to export node. This node may not have any visible layers."
+  ]
 }

@@ -1,6 +1,6 @@
 # Design export: Cubiland — UX/UI Design
 
-Exported by figma-design-export 0.1.0 on 2026-12-19T15:33:31.485Z (scope: file).
+Exported by figma-design-export 0.1.0 on 2026-12-21T23:18:58.895Z (scope: file).
 This folder is a read-only snapshot of a Figma file, made for scripts and AI agents that
 rebuild the UI. Start with `document.json`, then open the screen JSON and PNG you need.
 

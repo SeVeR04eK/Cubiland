@@ -1,0 +1,3469 @@
+{
+  "id": "166:8259",
+  "name": "Cubiland UI/Timer lifecycle",
+  "type": "COMPONENT_SET",
+  "x": 40,
+  "y": 80,
+  "width": 1128,
+  "height": 1440,
+  "absoluteBoundingBox": {
+    "x": 10734,
+    "y": 3184,
+    "width": 1128,
+    "height": 1440
+  },
+  "layoutMode": "VERTICAL",
+  "clipsContent": true,
+  "layoutWrap": "NO_WRAP",
+  "primaryAxisSizingMode": "FIXED",
+  "counterAxisSizingMode": "FIXED",
+  "primaryAxisAlignItems": "MIN",
+  "counterAxisAlignItems": "MIN",
+  "counterAxisAlignContent": "AUTO",
+  "paddingLeft": 24,
+  "paddingRight": 24,
+  "paddingTop": 24,
+  "paddingBottom": 24,
+  "itemSpacing": 24,
+  "counterAxisSpacing": 0,
+  "itemReverseZIndex": false,
+  "strokesIncludedInLayout": true,
+  "cornerRadius": 5,
+  "boundVariables": {
+    "itemSpacing": {
+      "type": "VARIABLE_ALIAS",
+      "id": "VariableID:816a7f9e7e34d838405780f7975375f089b16539/16:205"
+    },
+    "paddingLeft": {
+      "type": "VARIABLE_ALIAS",
+      "id": "VariableID:816a7f9e7e34d838405780f7975375f089b16539/16:205"
+    },
+    "paddingTop": {
+      "type": "VARIABLE_ALIAS",
+      "id": "VariableID:816a7f9e7e34d838405780f7975375f089b16539/16:205"
+    },
+    "paddingRight": {
+      "type": "VARIABLE_ALIAS",
+      "id": "VariableID:816a7f9e7e34d838405780f7975375f089b16539/16:205"
+    },
+    "paddingBottom": {
+      "type": "VARIABLE_ALIAS",
+      "id": "VariableID:816a7f9e7e34d838405780f7975375f089b16539/16:205"
+    }
+  },
+  "key": "458fab25401c2384d0619d6e7a78b7ea10154832",
+  "componentPropertyDefinitions": {
+    "State": {
+      "type": "VARIANT",
+      "defaultValue": "Ready",
+      "variantOptions": [
+        "Ready",
+        "Running",
+        "Stopped"
+      ]
+    }
+  },
+  "children": [
+    {
+      "id": "166:8260",
+      "name": "State=Ready",
+      "type": "COMPONENT",
+      "x": 24,
+      "y": 24,
+      "width": 1080,
+      "height": 446,
+      "absoluteBoundingBox": {
+        "x": 10758,
+        "y": 3208,
+        "width": 1080,
+        "height": 446
+      },
+      "clipsContent": false,
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.11,
+            "g": 0.11,
+            "b": 0.125,
+            "hex": "#1C1C20"
+          },
+          "boundVariables": {
+            "color": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:27:11"
+            }
+          }
+        }
+      ],
+      "strokes": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.153,
+            "g": 0.153,
+            "b": 0.165,
+            "hex": "#27272A"
+          },
+          "boundVariables": {
+            "color": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:27:14"
+            }
+          }
+        }
+      ],
+      "strokeWeight": 1,
+      "strokeTopWeight": 1,
+      "strokeRightWeight": 1,
+      "strokeBottomWeight": 1,
+      "strokeLeftWeight": 1,
+      "strokeAlign": "INSIDE",
+      "strokeCap": "NONE",
+      "strokeJoin": "MITER",
+      "strokeMiterLimit": 4,
+      "cornerRadius": 12,
+      "boundVariables": {
+        "fills": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:27:11"
+          }
+        ],
+        "strokes": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:27:14"
+          }
+        ]
+      },
+      "key": "82fc2bd7431ba82a330bbab42ad50dc05be62533",
+      "variantProperties": {
+        "State": "Ready"
+      },
+      "reactions": [
+        {
+          "action": {
+            "type": "NODE",
+            "destinationId": "166:8939",
+            "navigation": "NAVIGATE",
+            "transition": {
+              "type": "DISSOLVE",
+              "easing": {
+                "type": "EASE_OUT"
+              },
+              "duration": 0.2
+            },
+            "resetVideoPosition": false,
+            "resetInteractiveComponents": false
+          },
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "166:8939",
+              "navigation": "NAVIGATE",
+              "transition": {
+                "type": "DISSOLVE",
+                "easing": {
+                  "type": "EASE_OUT"
+                },
+                "duration": 0.2
+              },
+              "resetVideoPosition": false,
+              "resetInteractiveComponents": false
+            }
+          ],
+          "trigger": {
+            "type": "ON_KEY_DOWN",
+            "device": "KEYBOARD",
+            "keyCodes": [
+              32
+            ]
+          }
+        }
+      ],
+      "children": [
+        {
+          "id": "166:8261",
+          "name": "Timer status",
+          "type": "TEXT",
+          "visible": false,
+          "x": 32,
+          "y": 24,
+          "width": 1040,
+          "height": 16,
+          "absoluteBoundingBox": {
+            "x": 10790,
+            "y": 3232,
+            "width": 1040,
+            "height": 16
+          },
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.631,
+                "g": 0.631,
+                "b": 0.667,
+                "hex": "#A1A1AA"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:36d366b3132270756af6601869f72c1d2c2e5082/27:55"
+                }
+              }
+            }
+          ],
+          "fillStyleId": "S:058e028486b588ac888e4cdd623b14d41fcf7641,27:60",
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:36d366b3132270756af6601869f72c1d2c2e5082/27:55"
+              }
+            ]
+          },
+          "characters": "READY",
+          "fontName": {
+            "family": "JetBrains Mono",
+            "style": "Medium",
+            "variationSettings": {
+              "wght": 500
+            }
+          },
+          "fontSize": 12,
+          "fontWeight": 500,
+          "textAlignHorizontal": "LEFT",
+          "textAlignVertical": "TOP",
+          "textAutoResize": "HEIGHT",
+          "letterSpacing": {
+            "unit": "PERCENT",
+            "value": 3
+          },
+          "lineHeight": {
+            "unit": "PIXELS",
+            "value": 16
+          }
+        },
+        {
+          "id": "166:8262",
+          "name": "Scramble",
+          "type": "FRAME",
+          "x": 20,
+          "y": 62,
+          "width": 1040,
+          "height": 72,
+          "absoluteBoundingBox": {
+            "x": 10778,
+            "y": 3270,
+            "width": 1040,
+            "height": 72
+          },
+          "clipsContent": true,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.075,
+                "g": 0.075,
+                "b": 0.086,
+                "hex": "#131316"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:27:8"
+                }
+              }
+            }
+          ],
+          "strokes": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.153,
+                "g": 0.153,
+                "b": 0.165,
+                "hex": "#27272A"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:27:14"
+                }
+              }
+            }
+          ],
+          "strokeWeight": 1,
+          "strokeTopWeight": 1,
+          "strokeRightWeight": 1,
+          "strokeBottomWeight": 1,
+          "strokeLeftWeight": 1,
+          "strokeAlign": "INSIDE",
+          "strokeCap": "NONE",
+          "strokeJoin": "MITER",
+          "strokeMiterLimit": 4,
+          "cornerRadius": 8,
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:27:8"
+              }
+            ],
+            "strokes": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:27:14"
+              }
+            ]
+          },
+          "children": [
+            {
+              "id": "166:8263",
+              "name": "Scramble notation",
+              "type": "TEXT",
+              "x": 20,
+              "y": 38,
+              "width": 1000,
+              "height": 18,
+              "absoluteBoundingBox": {
+                "x": 10798,
+                "y": 3308,
+                "width": 1000,
+                "height": 18
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.98,
+                    "g": 0.98,
+                    "b": 0.98,
+                    "hex": "#FAFAFA"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:27:26"
+                    }
+                  }
+                }
+              ],
+              "boundVariables": {
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:27:26"
+                  }
+                ]
+              },
+              "characters": "L2 D' F' U L2 B' D R' U2 R2 F R2 B L2 B R2 B' D2 L2 F2",
+              "fontName": {
+                "family": "JetBrains Mono",
+                "style": "Medium",
+                "variationSettings": {
+                  "wght": 500
+                }
+              },
+              "fontSize": 14,
+              "fontWeight": 500,
+              "textAlignHorizontal": "CENTER",
+              "textAlignVertical": "TOP",
+              "textAutoResize": "NONE",
+              "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 0
+              },
+              "lineHeight": {
+                "unit": "PIXELS",
+                "value": 18
+              }
+            },
+            {
+              "id": "166:8264",
+              "name": "SCRAMBLE",
+              "type": "TEXT",
+              "x": 0,
+              "y": 12,
+              "width": 1040,
+              "height": 16,
+              "absoluteBoundingBox": {
+                "x": 10778,
+                "y": 3282,
+                "width": 1040,
+                "height": 16
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.631,
+                    "g": 0.631,
+                    "b": 0.667,
+                    "hex": "#A1A1AA"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:27:23"
+                    }
+                  }
+                }
+              ],
+              "boundVariables": {
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:27:23"
+                  }
+                ]
+              },
+              "characters": "SCRAMBLE",
+              "fontName": {
+                "family": "JetBrains Mono",
+                "style": "Medium",
+                "variationSettings": {
+                  "wght": 500
+                }
+              },
+              "fontSize": 12,
+              "fontWeight": 500,
+              "textAlignHorizontal": "CENTER",
+              "textAlignVertical": "TOP",
+              "textAutoResize": "NONE",
+              "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 3
+              },
+              "lineHeight": {
+                "unit": "PIXELS",
+                "value": 16
+              }
+            }
+          ]
+        },
+        {
+          "id": "166:8265",
+          "name": "Timer display",
+          "type": "TEXT",
+          "visible": false,
+          "x": 32,
+          "y": 160,
+          "width": 1040,
+          "height": 96,
+          "absoluteBoundingBox": {
+            "x": 10790,
+            "y": 3368,
+            "width": 1040,
+            "height": 96
+          },
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.98,
+                "g": 0.98,
+                "b": 0.98,
+                "hex": "#FAFAFA"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:92fa5dd9aa03c623b088889e0129961e24bd07d6/27:63"
+                }
+              }
+            }
+          ],
+          "fillStyleId": "S:dec059cd6a883eec4185c215fa3664d346259e26,27:68",
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:92fa5dd9aa03c623b088889e0129961e24bd07d6/27:63"
+              }
+            ]
+          },
+          "characters": "00.00",
+          "fontName": {
+            "family": "JetBrains Mono",
+            "style": "Bold",
+            "variationSettings": {
+              "wght": 700
+            }
+          },
+          "fontSize": 80,
+          "fontWeight": 700,
+          "textAlignHorizontal": "CENTER",
+          "textAlignVertical": "TOP",
+          "textAutoResize": "HEIGHT",
+          "letterSpacing": {
+            "unit": "PERCENT",
+            "value": 0
+          },
+          "lineHeight": {
+            "unit": "PIXELS",
+            "value": 96
+          }
+        },
+        {
+          "id": "166:8266",
+          "name": "Timer status badge",
+          "type": "FRAME",
+          "x": 490,
+          "y": 20,
+          "width": 100,
+          "height": 26,
+          "absoluteBoundingBox": {
+            "x": 11248,
+            "y": 3228,
+            "width": 100,
+            "height": 26
+          },
+          "clipsContent": false,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.153,
+                "g": 0.153,
+                "b": 0.165,
+                "hex": "#27272A"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:27:14"
+                }
+              }
+            }
+          ],
+          "cornerRadius": 13,
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:27:14"
+              }
+            ]
+          },
+          "children": [
+            {
+              "id": "166:8267",
+              "name": "Timer status",
+              "type": "TEXT",
+              "x": 0,
+              "y": 5,
+              "width": 100,
+              "height": 16,
+              "absoluteBoundingBox": {
+                "x": 11248,
+                "y": 3233,
+                "width": 100,
+                "height": 16
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.98,
+                    "g": 0.98,
+                    "b": 0.98,
+                    "hex": "#FAFAFA"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:27:26"
+                    }
+                  }
+                }
+              ],
+              "boundVariables": {
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:27:26"
+                  }
+                ]
+              },
+              "characters": "READY",
+              "fontName": {
+                "family": "JetBrains Mono",
+                "style": "Medium",
+                "variationSettings": {
+                  "wght": 500
+                }
+              },
+              "fontSize": 12,
+              "fontWeight": 500,
+              "textAlignHorizontal": "CENTER",
+              "textAlignVertical": "TOP",
+              "textAutoResize": "NONE",
+              "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 3
+              },
+              "lineHeight": {
+                "unit": "PIXELS",
+                "value": 16
+              }
+            }
+          ]
+        },
+        {
+          "id": "166:8268",
+          "name": "Timer display · equal-width Inter digits",
+          "type": "FRAME",
+          "x": 385.5,
+          "y": 159,
+          "width": 309,
+          "height": 138,
+          "absoluteBoundingBox": {
+            "x": 11143.5,
+            "y": 3367,
+            "width": 309,
+            "height": 138
+          },
+          "layoutSizingHorizontal": "HUG",
+          "layoutSizingVertical": "HUG",
+          "layoutMode": "HORIZONTAL",
+          "clipsContent": true,
+          "layoutWrap": "NO_WRAP",
+          "primaryAxisSizingMode": "AUTO",
+          "counterAxisSizingMode": "AUTO",
+          "primaryAxisAlignItems": "MIN",
+          "counterAxisAlignItems": "BASELINE",
+          "counterAxisAlignContent": "AUTO",
+          "paddingLeft": 0,
+          "paddingRight": 0,
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "itemSpacing": 0,
+          "counterAxisSpacing": 0,
+          "itemReverseZIndex": false,
+          "strokesIncludedInLayout": true,
+          "children": [
+            {
+              "id": "166:8269",
+              "name": "Digit 0",
+              "type": "TEXT",
+              "x": 0,
+              "y": 0,
+              "width": 70,
+              "height": 138,
+              "absoluteBoundingBox": {
+                "x": 11143.5,
+                "y": 3367,
+                "width": 70,
+                "height": 138
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.98,
+                    "g": 0.98,
+                    "b": 0.98,
+                    "hex": "#FAFAFA"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:27:26"
+                    }
+                  }
+                }
+              ],
+              "boundVariables": {
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:27:26"
+                  }
+                ]
+              },
+              "characters": "0",
+              "fontName": {
+                "family": "JetBrains Mono",
+                "style": "Bold",
+                "variationSettings": {
+                  "wght": 700
+                }
+              },
+              "fontSize": 106,
+              "fontWeight": 700,
+              "textAlignHorizontal": "CENTER",
+              "textAlignVertical": "TOP",
+              "textAutoResize": "NONE",
+              "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 0
+              },
+              "lineHeight": {
+                "unit": "PIXELS",
+                "value": 138
+              }
+            },
+            {
+              "id": "166:8270",
+              "name": "Digit 0",
+              "type": "TEXT",
+              "x": 70,
+              "y": 0,
+              "width": 70,
+              "height": 138,
+              "absoluteBoundingBox": {
+                "x": 11213.5,
+                "y": 3367,
+                "width": 70,
+                "height": 138
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.98,
+                    "g": 0.98,
+                    "b": 0.98,
+                    "hex": "#FAFAFA"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:27:26"
+                    }
+                  }
+                }
+              ],
+              "boundVariables": {
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:27:26"
+                  }
+                ]
+              },
+              "characters": "0",
+              "fontName": {
+                "family": "JetBrains Mono",
+                "style": "Bold",
+                "variationSettings": {
+                  "wght": 700
+                }
+              },
+              "fontSize": 106,
+              "fontWeight": 700,
+              "textAlignHorizontal": "CENTER",
+              "textAlignVertical": "TOP",
+              "textAutoResize": "NONE",
+              "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 0
+              },
+              "lineHeight": {
+                "unit": "PIXELS",
+                "value": 138
+              }
+            },
+            {
+              "id": "166:8271",
+              "name": "Decimal separator",
+              "type": "TEXT",
+              "x": 140,
+              "y": 0,
+              "width": 29,
+              "height": 138,
+              "absoluteBoundingBox": {
+                "x": 11283.5,
+                "y": 3367,
+                "width": 29,
+                "height": 138
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.98,
+                    "g": 0.98,
+                    "b": 0.98,
+                    "hex": "#FAFAFA"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:27:26"
+                    }
+                  }
+                }
+              ],
+              "boundVariables": {
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:27:26"
+                  }
+                ]
+              },
+              "characters": ".",
+              "fontName": {
+                "family": "JetBrains Mono",
+                "style": "Bold",
+                "variationSettings": {
+                  "wght": 700
+                }
+              },
+              "fontSize": 106,
+              "fontWeight": 700,
+              "textAlignHorizontal": "CENTER",
+              "textAlignVertical": "TOP",
+              "textAutoResize": "NONE",
+              "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 0
+              },
+              "lineHeight": {
+                "unit": "PIXELS",
+                "value": 138
+              }
+            },
+            {
+              "id": "166:8272",
+              "name": "Digit 0",
+              "type": "TEXT",
+              "x": 169,
+              "y": 0,
+              "width": 70,
+              "height": 138,
+              "absoluteBoundingBox": {
+                "x": 11312.5,
+                "y": 3367,
+                "width": 70,
+                "height": 138
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.98,
+                    "g": 0.98,
+                    "b": 0.98,
+                    "hex": "#FAFAFA"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:27:26"
+                    }
+                  }
+                }
+              ],
+              "boundVariables": {
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:27:26"
+                  }
+                ]
+              },
+              "characters": "0",
+              "fontName": {
+                "family": "JetBrains Mono",
+                "style": "Bold",
+                "variationSettings": {
+                  "wght": 700
+                }
+              },
+              "fontSize": 106,
+              "fontWeight": 700,
+              "textAlignHorizontal": "CENTER",
+              "textAlignVertical": "TOP",
+              "textAutoResize": "NONE",
+              "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 0
+              },
+              "lineHeight": {
+                "unit": "PIXELS",
+                "value": 138
+              }
+            },
+            {
+              "id": "166:8273",
+              "name": "Digit 0",
+              "type": "TEXT",
+              "x": 239,
+              "y": 0,
+              "width": 70,
+              "height": 138,
+              "absoluteBoundingBox": {
+                "x": 11382.5,
+                "y": 3367,
+                "width": 70,
+                "height": 138
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.98,
+                    "g": 0.98,
+                    "b": 0.98,
+                    "hex": "#FAFAFA"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:27:26"
+                    }
+                  }
+                }
+              ],
+              "boundVariables": {
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:27:26"
+                  }
+                ]
+              },
+              "characters": "0",
+              "fontName": {
+                "family": "JetBrains Mono",
+                "style": "Bold",
+                "variationSettings": {
+                  "wght": 700
+                }
+              },
+              "fontSize": 106,
+              "fontWeight": 700,
+              "textAlignHorizontal": "CENTER",
+              "textAlignVertical": "TOP",
+              "textAutoResize": "NONE",
+              "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 0
+              },
+              "lineHeight": {
+                "unit": "PIXELS",
+                "value": 138
+              }
+            }
+          ]
+        },
+        {
+          "id": "166:8274",
+          "name": "Keyboard hint",
+          "type": "TEXT",
+          "x": 0,
+          "y": 305,
+          "width": 1080,
+          "height": 18,
+          "absoluteBoundingBox": {
+            "x": 10758,
+            "y": 3513,
+            "width": 1080,
+            "height": 18
+          },
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.631,
+                "g": 0.631,
+                "b": 0.667,
+                "hex": "#A1A1AA"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:27:23"
+                }
+              }
+            }
+          ],
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:27:23"
+              }
+            ]
+          },
+          "characters": "Hold the spacebar, then release to start.",
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 400
+            }
+          },
+          "fontSize": 14,
+          "fontWeight": 400,
+          "textAlignHorizontal": "CENTER",
+          "textAlignVertical": "TOP",
+          "textAutoResize": "NONE",
+          "letterSpacing": {
+            "unit": "PERCENT",
+            "value": 0
+          },
+          "lineHeight": {
+            "unit": "PIXELS",
+            "value": 18
+          }
+        }
+      ]
+    },
+    {
+      "id": "166:8275",
+      "name": "State=Running",
+      "type": "COMPONENT",
+      "x": 24,
+      "y": 494,
+      "width": 1080,
+      "height": 446,
+      "absoluteBoundingBox": {
+        "x": 10758,
+        "y": 3678,
+        "width": 1080,
+        "height": 446
+      },
+      "clipsContent": false,
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.11,
+            "g": 0.11,
+            "b": 0.125,
+            "hex": "#1C1C20"
+          },
+          "boundVariables": {
+            "color": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:27:11"
+            }
+          }
+        }
+      ],
+      "strokes": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.153,
+            "g": 0.153,
+            "b": 0.165,
+            "hex": "#27272A"
+          },
+          "boundVariables": {
+            "color": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:27:14"
+            }
+          }
+        }
+      ],
+      "strokeWeight": 1,
+      "strokeTopWeight": 1,
+      "strokeRightWeight": 1,
+      "strokeBottomWeight": 1,
+      "strokeLeftWeight": 1,
+      "strokeAlign": "INSIDE",
+      "strokeCap": "NONE",
+      "strokeJoin": "MITER",
+      "strokeMiterLimit": 4,
+      "cornerRadius": 12,
+      "boundVariables": {
+        "fills": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:27:11"
+          }
+        ],
+        "strokes": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:27:14"
+          }
+        ]
+      },
+      "key": "8118899e4a7be319ed32a7c9fc4158d60efca469",
+      "variantProperties": {
+        "State": "Running"
+      },
+      "reactions": [
+        {
+          "action": {
+            "type": "NODE",
+            "destinationId": "166:8949",
+            "navigation": "NAVIGATE",
+            "transition": {
+              "type": "DISSOLVE",
+              "easing": {
+                "type": "EASE_OUT"
+              },
+              "duration": 0.2
+            },
+            "resetVideoPosition": false,
+            "resetInteractiveComponents": false
+          },
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "166:8949",
+              "navigation": "NAVIGATE",
+              "transition": {
+                "type": "DISSOLVE",
+                "easing": {
+                  "type": "EASE_OUT"
+                },
+                "duration": 0.2
+              },
+              "resetVideoPosition": false,
+              "resetInteractiveComponents": false
+            }
+          ],
+          "trigger": {
+            "type": "ON_KEY_DOWN",
+            "device": "KEYBOARD",
+            "keyCodes": [
+              32
+            ]
+          }
+        }
+      ],
+      "children": [
+        {
+          "id": "166:8276",
+          "name": "Timer status",
+          "type": "TEXT",
+          "visible": false,
+          "x": 32,
+          "y": 24,
+          "width": 1040,
+          "height": 16,
+          "absoluteBoundingBox": {
+            "x": 10790,
+            "y": 3702,
+            "width": 1040,
+            "height": 16
+          },
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.631,
+                "g": 0.631,
+                "b": 0.667,
+                "hex": "#A1A1AA"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:36d366b3132270756af6601869f72c1d2c2e5082/27:55"
+                }
+              }
+            }
+          ],
+          "fillStyleId": "S:058e028486b588ac888e4cdd623b14d41fcf7641,27:60",
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:36d366b3132270756af6601869f72c1d2c2e5082/27:55"
+              }
+            ]
+          },
+          "characters": "RUNNING",
+          "fontName": {
+            "family": "JetBrains Mono",
+            "style": "Medium",
+            "variationSettings": {
+              "wght": 500
+            }
+          },
+          "fontSize": 12,
+          "fontWeight": 500,
+          "textAlignHorizontal": "LEFT",
+          "textAlignVertical": "TOP",
+          "textAutoResize": "HEIGHT",
+          "letterSpacing": {
+            "unit": "PERCENT",
+            "value": 3
+          },
+          "lineHeight": {
+            "unit": "PIXELS",
+            "value": 16
+          }
+        },
+        {
+          "id": "166:8277",
+          "name": "Scramble",
+          "type": "FRAME",
+          "x": 20,
+          "y": 62,
+          "width": 1040,
+          "height": 72,
+          "absoluteBoundingBox": {
+            "x": 10778,
+            "y": 3740,
+            "width": 1040,
+            "height": 72
+          },
+          "clipsContent": true,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.075,
+                "g": 0.075,
+                "b": 0.086,
+                "hex": "#131316"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:27:8"
+                }
+              }
+            }
+          ],
+          "strokes": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.153,
+                "g": 0.153,
+                "b": 0.165,
+                "hex": "#27272A"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:27:14"
+                }
+              }
+            }
+          ],
+          "strokeWeight": 1,
+          "strokeTopWeight": 1,
+          "strokeRightWeight": 1,
+          "strokeBottomWeight": 1,
+          "strokeLeftWeight": 1,
+          "strokeAlign": "INSIDE",
+          "strokeCap": "NONE",
+          "strokeJoin": "MITER",
+          "strokeMiterLimit": 4,
+          "cornerRadius": 8,
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:27:8"
+              }
+            ],
+            "strokes": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:27:14"
+              }
+            ]
+          },
+          "children": [
+            {
+              "id": "166:8278",
+              "name": "Scramble notation",
+              "type": "TEXT",
+              "x": 20,
+              "y": 38,
+              "width": 1000,
+              "height": 18,
+              "absoluteBoundingBox": {
+                "x": 10798,
+                "y": 3778,
+                "width": 1000,
+                "height": 18
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.98,
+                    "g": 0.98,
+                    "b": 0.98,
+                    "hex": "#FAFAFA"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:27:26"
+                    }
+                  }
+                }
+              ],
+              "boundVariables": {
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:27:26"
+                  }
+                ]
+              },
+              "characters": "L2 D' F' U L2 B' D R' U2 R2 F R2 B L2 B R2 B' D2 L2 F2",
+              "fontName": {
+                "family": "JetBrains Mono",
+                "style": "Medium",
+                "variationSettings": {
+                  "wght": 500
+                }
+              },
+              "fontSize": 14,
+              "fontWeight": 500,
+              "textAlignHorizontal": "CENTER",
+              "textAlignVertical": "TOP",
+              "textAutoResize": "NONE",
+              "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 0
+              },
+              "lineHeight": {
+                "unit": "PIXELS",
+                "value": 18
+              }
+            },
+            {
+              "id": "166:8279",
+              "name": "SCRAMBLE",
+              "type": "TEXT",
+              "x": 0,
+              "y": 12,
+              "width": 1040,
+              "height": 16,
+              "absoluteBoundingBox": {
+                "x": 10778,
+                "y": 3752,
+                "width": 1040,
+                "height": 16
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.631,
+                    "g": 0.631,
+                    "b": 0.667,
+                    "hex": "#A1A1AA"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:27:23"
+                    }
+                  }
+                }
+              ],
+              "boundVariables": {
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:27:23"
+                  }
+                ]
+              },
+              "characters": "SCRAMBLE",
+              "fontName": {
+                "family": "JetBrains Mono",
+                "style": "Medium",
+                "variationSettings": {
+                  "wght": 500
+                }
+              },
+              "fontSize": 12,
+              "fontWeight": 500,
+              "textAlignHorizontal": "CENTER",
+              "textAlignVertical": "TOP",
+              "textAutoResize": "NONE",
+              "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 3
+              },
+              "lineHeight": {
+                "unit": "PIXELS",
+                "value": 16
+              }
+            }
+          ]
+        },
+        {
+          "id": "166:8280",
+          "name": "Timer display",
+          "type": "TEXT",
+          "visible": false,
+          "x": 32,
+          "y": 160,
+          "width": 1040,
+          "height": 96,
+          "absoluteBoundingBox": {
+            "x": 10790,
+            "y": 3838,
+            "width": 1040,
+            "height": 96
+          },
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.98,
+                "g": 0.98,
+                "b": 0.98,
+                "hex": "#FAFAFA"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:92fa5dd9aa03c623b088889e0129961e24bd07d6/27:63"
+                }
+              }
+            }
+          ],
+          "fillStyleId": "S:dec059cd6a883eec4185c215fa3664d346259e26,27:68",
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:92fa5dd9aa03c623b088889e0129961e24bd07d6/27:63"
+              }
+            ]
+          },
+          "characters": "18.4",
+          "fontName": {
+            "family": "JetBrains Mono",
+            "style": "Bold",
+            "variationSettings": {
+              "wght": 700
+            }
+          },
+          "fontSize": 80,
+          "fontWeight": 700,
+          "textAlignHorizontal": "CENTER",
+          "textAlignVertical": "TOP",
+          "textAutoResize": "HEIGHT",
+          "letterSpacing": {
+            "unit": "PERCENT",
+            "value": 0
+          },
+          "lineHeight": {
+            "unit": "PIXELS",
+            "value": 96
+          }
+        },
+        {
+          "id": "166:8281",
+          "name": "Timer action",
+          "type": "INSTANCE",
+          "x": 472,
+          "y": 358,
+          "width": 136,
+          "height": 40,
+          "absoluteBoundingBox": {
+            "x": 11230,
+            "y": 4036,
+            "width": 136,
+            "height": 40
+          },
+          "layoutMode": "HORIZONTAL",
+          "clipsContent": false,
+          "layoutWrap": "NO_WRAP",
+          "primaryAxisSizingMode": "FIXED",
+          "counterAxisSizingMode": "FIXED",
+          "primaryAxisAlignItems": "CENTER",
+          "counterAxisAlignItems": "CENTER",
+          "counterAxisAlignContent": "AUTO",
+          "paddingLeft": 16,
+          "paddingRight": 16,
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "itemSpacing": 8,
+          "counterAxisSpacing": 0,
+          "itemReverseZIndex": false,
+          "strokesIncludedInLayout": true,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.145,
+                "g": 0.388,
+                "b": 0.922,
+                "hex": "#2563EB"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:27:29"
+                }
+              }
+            }
+          ],
+          "cornerRadius": 8,
+          "boundVariables": {
+            "itemSpacing": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:1c7fce649c9415b53f7dd90863766281a0e48241/16:196"
+            },
+            "paddingLeft": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:4f0cb37c78157b7408416775f040aae39c755282/16:202"
+            },
+            "paddingRight": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:4f0cb37c78157b7408416775f040aae39c755282/16:202"
+            },
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:27:29"
+              }
+            ]
+          },
+          "variantProperties": {
+            "Kind": "Primary",
+            "State": "Default"
+          },
+          "componentProperties": {
+            "Label#16:25": {
+              "type": "TEXT",
+              "value": "Stop solve"
+            },
+            "Kind": {
+              "value": "Primary",
+              "type": "VARIANT",
+              "boundVariables": {}
+            },
+            "State": {
+              "value": "Default",
+              "type": "VARIANT",
+              "boundVariables": {}
+            }
+          },
+          "overrides": [
+            {
+              "id": "166:8281",
+              "overriddenFields": [
+                "bottomLeftRadius",
+                "bottomRightRadius",
+                "boundVariables",
+                "cornerRadius",
+                "fills",
+                "height",
+                "name",
+                "reactions",
+                "topLeftRadius",
+                "topRightRadius",
+                "width"
+              ]
+            },
+            {
+              "id": "I166:8281;166:5494",
+              "overriddenFields": [
+                "fills",
+                "fontName",
+                "fontSize",
+                "letterSpacing",
+                "lineHeight",
+                "openTypeFeatures",
+                "styledTextSegments",
+                "textDecorationSkipInk",
+                "textStyleId"
+              ]
+            }
+          ],
+          "reactions": [
+            {
+              "action": {
+                "type": "NODE",
+                "destinationId": "166:5495",
+                "navigation": "CHANGE_TO",
+                "transition": null,
+                "resetVideoPosition": false
+              },
+              "actions": [
+                {
+                  "type": "NODE",
+                  "destinationId": "166:5495",
+                  "navigation": "CHANGE_TO",
+                  "transition": null,
+                  "resetVideoPosition": false
+                }
+              ],
+              "trigger": {
+                "type": "ON_HOVER"
+              }
+            },
+            {
+              "action": {
+                "type": "NODE",
+                "destinationId": "166:8949",
+                "navigation": "NAVIGATE",
+                "transition": {
+                  "type": "DISSOLVE",
+                  "easing": {
+                    "type": "EASE_OUT"
+                  },
+                  "duration": 0.2
+                },
+                "resetVideoPosition": false,
+                "resetInteractiveComponents": false
+              },
+              "actions": [
+                {
+                  "type": "NODE",
+                  "destinationId": "166:8949",
+                  "navigation": "NAVIGATE",
+                  "transition": {
+                    "type": "DISSOLVE",
+                    "easing": {
+                      "type": "EASE_OUT"
+                    },
+                    "duration": 0.2
+                  },
+                  "resetVideoPosition": false,
+                  "resetInteractiveComponents": false
+                }
+              ],
+              "trigger": {
+                "type": "ON_CLICK"
+              }
+            },
+            {
+              "action": null,
+              "actions": [],
+              "trigger": {
+                "type": "ON_CLICK"
+              }
+            },
+            {
+              "action": null,
+              "actions": [],
+              "trigger": {
+                "type": "ON_CLICK"
+              }
+            },
+            {
+              "action": null,
+              "actions": [],
+              "trigger": {
+                "type": "ON_CLICK"
+              }
+            }
+          ],
+          "mainComponent": {
+            "id": "166:5493",
+            "name": "Kind=Primary, State=Default",
+            "key": "ae398c32bf2a774710e1671a23219c8045cda1c5",
+            "remote": false,
+            "componentSetId": "166:5492",
+            "componentSetName": "Cubiland/Button"
+          },
+          "children": [
+            {
+              "id": "I166:8281;166:5494",
+              "name": "Label",
+              "type": "TEXT",
+              "x": 32.5,
+              "y": 11,
+              "width": 71,
+              "height": 18,
+              "absoluteBoundingBox": {
+                "x": 11262.5,
+                "y": 4047,
+                "width": 71,
+                "height": 18
+              },
+              "layoutSizingHorizontal": "HUG",
+              "layoutSizingVertical": "HUG",
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 1,
+                    "g": 1,
+                    "b": 1,
+                    "hex": "#FFFFFF"
+                  },
+                  "boundVariables": {}
+                }
+              ],
+              "componentPropertyReferences": {
+                "characters": "Label#16:25"
+              },
+              "characters": "Stop solve",
+              "fontName": {
+                "family": "Inter",
+                "style": "Medium",
+                "variationSettings": {
+                  "slnt": 0,
+                  "wght": 500
+                }
+              },
+              "fontSize": 14,
+              "fontWeight": 500,
+              "textAlignHorizontal": "LEFT",
+              "textAlignVertical": "TOP",
+              "textAutoResize": "WIDTH_AND_HEIGHT",
+              "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 0
+              },
+              "lineHeight": {
+                "unit": "PIXELS",
+                "value": 18
+              }
+            }
+          ]
+        },
+        {
+          "id": "166:8282",
+          "name": "Timer status badge",
+          "type": "FRAME",
+          "x": 490,
+          "y": 20,
+          "width": 100,
+          "height": 26,
+          "absoluteBoundingBox": {
+            "x": 11248,
+            "y": 3698,
+            "width": 100,
+            "height": 26
+          },
+          "clipsContent": false,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.153,
+                "g": 0.153,
+                "b": 0.165,
+                "hex": "#27272A"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:27:14"
+                }
+              }
+            }
+          ],
+          "cornerRadius": 13,
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:27:14"
+              }
+            ]
+          },
+          "children": [
+            {
+              "id": "166:8283",
+              "name": "Timer status",
+              "type": "TEXT",
+              "x": 0,
+              "y": 5,
+              "width": 100,
+              "height": 16,
+              "absoluteBoundingBox": {
+                "x": 11248,
+                "y": 3703,
+                "width": 100,
+                "height": 16
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.98,
+                    "g": 0.98,
+                    "b": 0.98,
+                    "hex": "#FAFAFA"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:27:26"
+                    }
+                  }
+                }
+              ],
+              "boundVariables": {
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:27:26"
+                  }
+                ]
+              },
+              "characters": "RUNNING",
+              "fontName": {
+                "family": "JetBrains Mono",
+                "style": "Medium",
+                "variationSettings": {
+                  "wght": 500
+                }
+              },
+              "fontSize": 12,
+              "fontWeight": 500,
+              "textAlignHorizontal": "CENTER",
+              "textAlignVertical": "TOP",
+              "textAutoResize": "NONE",
+              "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 3
+              },
+              "lineHeight": {
+                "unit": "PIXELS",
+                "value": 16
+              }
+            }
+          ]
+        },
+        {
+          "id": "166:8284",
+          "name": "Timer display · equal-width Inter digits",
+          "type": "FRAME",
+          "x": 420.5,
+          "y": 159,
+          "width": 239,
+          "height": 138,
+          "absoluteBoundingBox": {
+            "x": 11178.5,
+            "y": 3837,
+            "width": 239,
+            "height": 138
+          },
+          "layoutSizingHorizontal": "HUG",
+          "layoutSizingVertical": "HUG",
+          "layoutMode": "HORIZONTAL",
+          "clipsContent": true,
+          "layoutWrap": "NO_WRAP",
+          "primaryAxisSizingMode": "AUTO",
+          "counterAxisSizingMode": "AUTO",
+          "primaryAxisAlignItems": "MIN",
+          "counterAxisAlignItems": "BASELINE",
+          "counterAxisAlignContent": "AUTO",
+          "paddingLeft": 0,
+          "paddingRight": 0,
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "itemSpacing": 0,
+          "counterAxisSpacing": 0,
+          "itemReverseZIndex": false,
+          "strokesIncludedInLayout": true,
+          "children": [
+            {
+              "id": "166:8285",
+              "name": "Digit 1",
+              "type": "TEXT",
+              "x": 0,
+              "y": 0,
+              "width": 70,
+              "height": 138,
+              "absoluteBoundingBox": {
+                "x": 11178.5,
+                "y": 3837,
+                "width": 70,
+                "height": 138
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.98,
+                    "g": 0.98,
+                    "b": 0.98,
+                    "hex": "#FAFAFA"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:27:26"
+                    }
+                  }
+                }
+              ],
+              "boundVariables": {
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:27:26"
+                  }
+                ]
+              },
+              "characters": "1",
+              "fontName": {
+                "family": "JetBrains Mono",
+                "style": "Bold",
+                "variationSettings": {
+                  "wght": 700
+                }
+              },
+              "fontSize": 106,
+              "fontWeight": 700,
+              "textAlignHorizontal": "CENTER",
+              "textAlignVertical": "TOP",
+              "textAutoResize": "NONE",
+              "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 0
+              },
+              "lineHeight": {
+                "unit": "PIXELS",
+                "value": 138
+              }
+            },
+            {
+              "id": "166:8286",
+              "name": "Digit 8",
+              "type": "TEXT",
+              "x": 70,
+              "y": 0,
+              "width": 70,
+              "height": 138,
+              "absoluteBoundingBox": {
+                "x": 11248.5,
+                "y": 3837,
+                "width": 70,
+                "height": 138
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.98,
+                    "g": 0.98,
+                    "b": 0.98,
+                    "hex": "#FAFAFA"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:27:26"
+                    }
+                  }
+                }
+              ],
+              "boundVariables": {
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:27:26"
+                  }
+                ]
+              },
+              "characters": "8",
+              "fontName": {
+                "family": "JetBrains Mono",
+                "style": "Bold",
+                "variationSettings": {
+                  "wght": 700
+                }
+              },
+              "fontSize": 106,
+              "fontWeight": 700,
+              "textAlignHorizontal": "CENTER",
+              "textAlignVertical": "TOP",
+              "textAutoResize": "NONE",
+              "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 0
+              },
+              "lineHeight": {
+                "unit": "PIXELS",
+                "value": 138
+              }
+            },
+            {
+              "id": "166:8287",
+              "name": "Decimal separator",
+              "type": "TEXT",
+              "x": 140,
+              "y": 0,
+              "width": 29,
+              "height": 138,
+              "absoluteBoundingBox": {
+                "x": 11318.5,
+                "y": 3837,
+                "width": 29,
+                "height": 138
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.98,
+                    "g": 0.98,
+                    "b": 0.98,
+                    "hex": "#FAFAFA"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:27:26"
+                    }
+                  }
+                }
+              ],
+              "boundVariables": {
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:27:26"
+                  }
+                ]
+              },
+              "characters": ".",
+              "fontName": {
+                "family": "JetBrains Mono",
+                "style": "Bold",
+                "variationSettings": {
+                  "wght": 700
+                }
+              },
+              "fontSize": 106,
+              "fontWeight": 700,
+              "textAlignHorizontal": "CENTER",
+              "textAlignVertical": "TOP",
+              "textAutoResize": "NONE",
+              "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 0
+              },
+              "lineHeight": {
+                "unit": "PIXELS",
+                "value": 138
+              }
+            },
+            {
+              "id": "166:8288",
+              "name": "Digit 4",
+              "type": "TEXT",
+              "x": 169,
+              "y": 0,
+              "width": 70,
+              "height": 138,
+              "absoluteBoundingBox": {
+                "x": 11347.5,
+                "y": 3837,
+                "width": 70,
+                "height": 138
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.98,
+                    "g": 0.98,
+                    "b": 0.98,
+                    "hex": "#FAFAFA"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:27:26"
+                    }
+                  }
+                }
+              ],
+              "boundVariables": {
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:27:26"
+                  }
+                ]
+              },
+              "characters": "4",
+              "fontName": {
+                "family": "JetBrains Mono",
+                "style": "Bold",
+                "variationSettings": {
+                  "wght": 700
+                }
+              },
+              "fontSize": 106,
+              "fontWeight": 700,
+              "textAlignHorizontal": "CENTER",
+              "textAlignVertical": "TOP",
+              "textAutoResize": "NONE",
+              "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 0
+              },
+              "lineHeight": {
+                "unit": "PIXELS",
+                "value": 138
+              }
+            }
+          ]
+        },
+        {
+          "id": "166:8289",
+          "name": "Keyboard hint",
+          "type": "TEXT",
+          "x": 0,
+          "y": 305,
+          "width": 1080,
+          "height": 18,
+          "absoluteBoundingBox": {
+            "x": 10758,
+            "y": 3983,
+            "width": 1080,
+            "height": 18
+          },
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.631,
+                "g": 0.631,
+                "b": 0.667,
+                "hex": "#A1A1AA"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:27:23"
+                }
+              }
+            }
+          ],
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:27:23"
+              }
+            ]
+          },
+          "characters": "Press the spacebar to stop.",
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 400
+            }
+          },
+          "fontSize": 14,
+          "fontWeight": 400,
+          "textAlignHorizontal": "CENTER",
+          "textAlignVertical": "TOP",
+          "textAutoResize": "NONE",
+          "letterSpacing": {
+            "unit": "PERCENT",
+            "value": 0
+          },
+          "lineHeight": {
+            "unit": "PIXELS",
+            "value": 18
+          }
+        }
+      ]
+    },
+    {
+      "id": "166:8290",
+      "name": "State=Stopped",
+      "type": "COMPONENT",
+      "x": 24,
+      "y": 964,
+      "width": 1080,
+      "height": 446,
+      "absoluteBoundingBox": {
+        "x": 10758,
+        "y": 4148,
+        "width": 1080,
+        "height": 446
+      },
+      "clipsContent": false,
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.11,
+            "g": 0.11,
+            "b": 0.125,
+            "hex": "#1C1C20"
+          },
+          "boundVariables": {
+            "color": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:27:11"
+            }
+          }
+        }
+      ],
+      "strokes": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.153,
+            "g": 0.153,
+            "b": 0.165,
+            "hex": "#27272A"
+          },
+          "boundVariables": {
+            "color": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:27:14"
+            }
+          }
+        }
+      ],
+      "strokeWeight": 1,
+      "strokeTopWeight": 1,
+      "strokeRightWeight": 1,
+      "strokeBottomWeight": 1,
+      "strokeLeftWeight": 1,
+      "strokeAlign": "INSIDE",
+      "strokeCap": "NONE",
+      "strokeJoin": "MITER",
+      "strokeMiterLimit": 4,
+      "cornerRadius": 12,
+      "boundVariables": {
+        "fills": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:27:11"
+          }
+        ],
+        "strokes": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:27:14"
+          }
+        ]
+      },
+      "key": "b1c76f2a05ce169037b24ab79ad83cc8a667d300",
+      "variantProperties": {
+        "State": "Stopped"
+      },
+      "children": [
+        {
+          "id": "166:8291",
+          "name": "Timer status",
+          "type": "TEXT",
+          "visible": false,
+          "x": 32,
+          "y": 24,
+          "width": 1040,
+          "height": 16,
+          "absoluteBoundingBox": {
+            "x": 10790,
+            "y": 4172,
+            "width": 1040,
+            "height": 16
+          },
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.631,
+                "g": 0.631,
+                "b": 0.667,
+                "hex": "#A1A1AA"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:36d366b3132270756af6601869f72c1d2c2e5082/27:55"
+                }
+              }
+            }
+          ],
+          "fillStyleId": "S:058e028486b588ac888e4cdd623b14d41fcf7641,27:60",
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:36d366b3132270756af6601869f72c1d2c2e5082/27:55"
+              }
+            ]
+          },
+          "characters": "STOPPED",
+          "fontName": {
+            "family": "JetBrains Mono",
+            "style": "Medium",
+            "variationSettings": {
+              "wght": 500
+            }
+          },
+          "fontSize": 12,
+          "fontWeight": 500,
+          "textAlignHorizontal": "LEFT",
+          "textAlignVertical": "TOP",
+          "textAutoResize": "HEIGHT",
+          "letterSpacing": {
+            "unit": "PERCENT",
+            "value": 3
+          },
+          "lineHeight": {
+            "unit": "PIXELS",
+            "value": 16
+          }
+        },
+        {
+          "id": "166:8292",
+          "name": "Scramble",
+          "type": "FRAME",
+          "x": 20,
+          "y": 62,
+          "width": 1040,
+          "height": 72,
+          "absoluteBoundingBox": {
+            "x": 10778,
+            "y": 4210,
+            "width": 1040,
+            "height": 72
+          },
+          "clipsContent": true,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.075,
+                "g": 0.075,
+                "b": 0.086,
+                "hex": "#131316"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:27:8"
+                }
+              }
+            }
+          ],
+          "strokes": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.153,
+                "g": 0.153,
+                "b": 0.165,
+                "hex": "#27272A"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:27:14"
+                }
+              }
+            }
+          ],
+          "strokeWeight": 1,
+          "strokeTopWeight": 1,
+          "strokeRightWeight": 1,
+          "strokeBottomWeight": 1,
+          "strokeLeftWeight": 1,
+          "strokeAlign": "INSIDE",
+          "strokeCap": "NONE",
+          "strokeJoin": "MITER",
+          "strokeMiterLimit": 4,
+          "cornerRadius": 8,
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:27:8"
+              }
+            ],
+            "strokes": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:27:14"
+              }
+            ]
+          },
+          "children": [
+            {
+              "id": "166:8293",
+              "name": "Scramble notation",
+              "type": "TEXT",
+              "x": 20,
+              "y": 38,
+              "width": 1000,
+              "height": 18,
+              "absoluteBoundingBox": {
+                "x": 10798,
+                "y": 4248,
+                "width": 1000,
+                "height": 18
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.98,
+                    "g": 0.98,
+                    "b": 0.98,
+                    "hex": "#FAFAFA"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:27:26"
+                    }
+                  }
+                }
+              ],
+              "boundVariables": {
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:27:26"
+                  }
+                ]
+              },
+              "characters": "L2 D' F' U L2 B' D R' U2 R2 F R2 B L2 B R2 B' D2 L2 F2",
+              "fontName": {
+                "family": "JetBrains Mono",
+                "style": "Medium",
+                "variationSettings": {
+                  "wght": 500
+                }
+              },
+              "fontSize": 14,
+              "fontWeight": 500,
+              "textAlignHorizontal": "CENTER",
+              "textAlignVertical": "TOP",
+              "textAutoResize": "NONE",
+              "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 0
+              },
+              "lineHeight": {
+                "unit": "PIXELS",
+                "value": 18
+              }
+            },
+            {
+              "id": "166:8294",
+              "name": "SCRAMBLE",
+              "type": "TEXT",
+              "x": 0,
+              "y": 12,
+              "width": 1040,
+              "height": 16,
+              "absoluteBoundingBox": {
+                "x": 10778,
+                "y": 4222,
+                "width": 1040,
+                "height": 16
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.631,
+                    "g": 0.631,
+                    "b": 0.667,
+                    "hex": "#A1A1AA"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:27:23"
+                    }
+                  }
+                }
+              ],
+              "boundVariables": {
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:27:23"
+                  }
+                ]
+              },
+              "characters": "SCRAMBLE",
+              "fontName": {
+                "family": "JetBrains Mono",
+                "style": "Medium",
+                "variationSettings": {
+                  "wght": 500
+                }
+              },
+              "fontSize": 12,
+              "fontWeight": 500,
+              "textAlignHorizontal": "CENTER",
+              "textAlignVertical": "TOP",
+              "textAutoResize": "NONE",
+              "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 3
+              },
+              "lineHeight": {
+                "unit": "PIXELS",
+                "value": 16
+              }
+            }
+          ]
+        },
+        {
+          "id": "166:8295",
+          "name": "Timer display",
+          "type": "TEXT",
+          "visible": false,
+          "x": 32,
+          "y": 160,
+          "width": 1040,
+          "height": 96,
+          "absoluteBoundingBox": {
+            "x": 10790,
+            "y": 4308,
+            "width": 1040,
+            "height": 96
+          },
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.98,
+                "g": 0.98,
+                "b": 0.98,
+                "hex": "#FAFAFA"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:92fa5dd9aa03c623b088889e0129961e24bd07d6/27:63"
+                }
+              }
+            }
+          ],
+          "fillStyleId": "S:dec059cd6a883eec4185c215fa3664d346259e26,27:68",
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:92fa5dd9aa03c623b088889e0129961e24bd07d6/27:63"
+              }
+            ]
+          },
+          "characters": "42.8 s",
+          "fontName": {
+            "family": "JetBrains Mono",
+            "style": "Bold",
+            "variationSettings": {
+              "wght": 700
+            }
+          },
+          "fontSize": 80,
+          "fontWeight": 700,
+          "textAlignHorizontal": "CENTER",
+          "textAlignVertical": "TOP",
+          "textAutoResize": "HEIGHT",
+          "letterSpacing": {
+            "unit": "PERCENT",
+            "value": 0
+          },
+          "lineHeight": {
+            "unit": "PIXELS",
+            "value": 96
+          }
+        },
+        {
+          "id": "166:8296",
+          "name": "Timer action",
+          "type": "INSTANCE",
+          "x": 465,
+          "y": 358,
+          "width": 150,
+          "height": 40,
+          "absoluteBoundingBox": {
+            "x": 11223,
+            "y": 4506,
+            "width": 150,
+            "height": 40
+          },
+          "layoutMode": "HORIZONTAL",
+          "clipsContent": false,
+          "layoutWrap": "NO_WRAP",
+          "primaryAxisSizingMode": "FIXED",
+          "counterAxisSizingMode": "FIXED",
+          "primaryAxisAlignItems": "CENTER",
+          "counterAxisAlignItems": "CENTER",
+          "counterAxisAlignContent": "AUTO",
+          "paddingLeft": 16,
+          "paddingRight": 16,
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "itemSpacing": 8,
+          "counterAxisSpacing": 0,
+          "itemReverseZIndex": false,
+          "strokesIncludedInLayout": true,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.145,
+                "g": 0.388,
+                "b": 0.922,
+                "hex": "#2563EB"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:27:29"
+                }
+              }
+            }
+          ],
+          "cornerRadius": 8,
+          "boundVariables": {
+            "itemSpacing": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:1c7fce649c9415b53f7dd90863766281a0e48241/16:196"
+            },
+            "paddingLeft": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:4f0cb37c78157b7408416775f040aae39c755282/16:202"
+            },
+            "paddingRight": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:4f0cb37c78157b7408416775f040aae39c755282/16:202"
+            },
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:27:29"
+              }
+            ]
+          },
+          "variantProperties": {
+            "Kind": "Primary",
+            "State": "Default"
+          },
+          "componentProperties": {
+            "Label#16:25": {
+              "type": "TEXT",
+              "value": "Review result"
+            },
+            "Kind": {
+              "value": "Primary",
+              "type": "VARIANT",
+              "boundVariables": {}
+            },
+            "State": {
+              "value": "Default",
+              "type": "VARIANT",
+              "boundVariables": {}
+            }
+          },
+          "overrides": [
+            {
+              "id": "166:8296",
+              "overriddenFields": [
+                "bottomLeftRadius",
+                "bottomRightRadius",
+                "boundVariables",
+                "cornerRadius",
+                "fills",
+                "height",
+                "name",
+                "reactions",
+                "topLeftRadius",
+                "topRightRadius",
+                "width"
+              ]
+            },
+            {
+              "id": "I166:8296;166:5494",
+              "overriddenFields": [
+                "fills",
+                "fontName",
+                "fontSize",
+                "letterSpacing",
+                "lineHeight",
+                "openTypeFeatures",
+                "styledTextSegments",
+                "textDecorationSkipInk",
+                "textStyleId"
+              ]
+            }
+          ],
+          "reactions": [
+            {
+              "action": {
+                "type": "NODE",
+                "destinationId": "166:5495",
+                "navigation": "CHANGE_TO",
+                "transition": null,
+                "resetVideoPosition": false
+              },
+              "actions": [
+                {
+                  "type": "NODE",
+                  "destinationId": "166:5495",
+                  "navigation": "CHANGE_TO",
+                  "transition": null,
+                  "resetVideoPosition": false
+                }
+              ],
+              "trigger": {
+                "type": "ON_HOVER"
+              }
+            },
+            {
+              "action": null,
+              "actions": [],
+              "trigger": {
+                "type": "ON_CLICK"
+              }
+            },
+            {
+              "action": null,
+              "actions": [],
+              "trigger": {
+                "type": "ON_CLICK"
+              }
+            },
+            {
+              "action": null,
+              "actions": [],
+              "trigger": {
+                "type": "ON_CLICK"
+              }
+            }
+          ],
+          "mainComponent": {
+            "id": "166:5493",
+            "name": "Kind=Primary, State=Default",
+            "key": "ae398c32bf2a774710e1671a23219c8045cda1c5",
+            "remote": false,
+            "componentSetId": "166:5492",
+            "componentSetName": "Cubiland/Button"
+          },
+          "children": [
+            {
+              "id": "I166:8296;166:5494",
+              "name": "Label",
+              "type": "TEXT",
+              "x": 30,
+              "y": 11,
+              "width": 90,
+              "height": 18,
+              "absoluteBoundingBox": {
+                "x": 11253,
+                "y": 4517,
+                "width": 90,
+                "height": 18
+              },
+              "layoutSizingHorizontal": "HUG",
+              "layoutSizingVertical": "HUG",
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 1,
+                    "g": 1,
+                    "b": 1,
+                    "hex": "#FFFFFF"
+                  },
+                  "boundVariables": {}
+                }
+              ],
+              "componentPropertyReferences": {
+                "characters": "Label#16:25"
+              },
+              "characters": "Review result",
+              "fontName": {
+                "family": "Inter",
+                "style": "Medium",
+                "variationSettings": {
+                  "slnt": 0,
+                  "wght": 500
+                }
+              },
+              "fontSize": 14,
+              "fontWeight": 500,
+              "textAlignHorizontal": "LEFT",
+              "textAlignVertical": "TOP",
+              "textAutoResize": "WIDTH_AND_HEIGHT",
+              "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 0
+              },
+              "lineHeight": {
+                "unit": "PIXELS",
+                "value": 18
+              }
+            }
+          ]
+        },
+        {
+          "id": "166:8297",
+          "name": "Timer status badge",
+          "type": "FRAME",
+          "x": 490,
+          "y": 20,
+          "width": 100,
+          "height": 26,
+          "absoluteBoundingBox": {
+            "x": 11248,
+            "y": 4168,
+            "width": 100,
+            "height": 26
+          },
+          "clipsContent": false,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.153,
+                "g": 0.153,
+                "b": 0.165,
+                "hex": "#27272A"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:27:14"
+                }
+              }
+            }
+          ],
+          "cornerRadius": 13,
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:27:14"
+              }
+            ]
+          },
+          "children": [
+            {
+              "id": "166:8298",
+              "name": "Timer status",
+              "type": "TEXT",
+              "x": 0,
+              "y": 5,
+              "width": 100,
+              "height": 16,
+              "absoluteBoundingBox": {
+                "x": 11248,
+                "y": 4173,
+                "width": 100,
+                "height": 16
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.98,
+                    "g": 0.98,
+                    "b": 0.98,
+                    "hex": "#FAFAFA"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:27:26"
+                    }
+                  }
+                }
+              ],
+              "boundVariables": {
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:27:26"
+                  }
+                ]
+              },
+              "characters": "STOPPED",
+              "fontName": {
+                "family": "JetBrains Mono",
+                "style": "Medium",
+                "variationSettings": {
+                  "wght": 500
+                }
+              },
+              "fontSize": 12,
+              "fontWeight": 500,
+              "textAlignHorizontal": "CENTER",
+              "textAlignVertical": "TOP",
+              "textAutoResize": "NONE",
+              "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 3
+              },
+              "lineHeight": {
+                "unit": "PIXELS",
+                "value": 16
+              }
+            }
+          ]
+        },
+        {
+          "id": "166:8299",
+          "name": "Timer display · equal-width Inter digits",
+          "type": "FRAME",
+          "x": 400,
+          "y": 159,
+          "width": 280,
+          "height": 138,
+          "absoluteBoundingBox": {
+            "x": 11158,
+            "y": 4307,
+            "width": 280,
+            "height": 138
+          },
+          "layoutSizingHorizontal": "HUG",
+          "layoutSizingVertical": "HUG",
+          "layoutMode": "HORIZONTAL",
+          "clipsContent": true,
+          "layoutWrap": "NO_WRAP",
+          "primaryAxisSizingMode": "AUTO",
+          "counterAxisSizingMode": "AUTO",
+          "primaryAxisAlignItems": "MIN",
+          "counterAxisAlignItems": "BASELINE",
+          "counterAxisAlignContent": "AUTO",
+          "paddingLeft": 0,
+          "paddingRight": 0,
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "itemSpacing": 0,
+          "counterAxisSpacing": 0,
+          "itemReverseZIndex": false,
+          "strokesIncludedInLayout": true,
+          "children": [
+            {
+              "id": "166:8300",
+              "name": "Digit 4",
+              "type": "TEXT",
+              "x": 0,
+              "y": 0,
+              "width": 70,
+              "height": 138,
+              "absoluteBoundingBox": {
+                "x": 11158,
+                "y": 4307,
+                "width": 70,
+                "height": 138
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.98,
+                    "g": 0.98,
+                    "b": 0.98,
+                    "hex": "#FAFAFA"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:27:26"
+                    }
+                  }
+                }
+              ],
+              "boundVariables": {
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:27:26"
+                  }
+                ]
+              },
+              "characters": "4",
+              "fontName": {
+                "family": "JetBrains Mono",
+                "style": "Bold",
+                "variationSettings": {
+                  "wght": 700
+                }
+              },
+              "fontSize": 106,
+              "fontWeight": 700,
+              "textAlignHorizontal": "CENTER",
+              "textAlignVertical": "TOP",
+              "textAutoResize": "NONE",
+              "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 0
+              },
+              "lineHeight": {
+                "unit": "PIXELS",
+                "value": 138
+              }
+            },
+            {
+              "id": "166:8301",
+              "name": "Digit 2",
+              "type": "TEXT",
+              "x": 70,
+              "y": 0,
+              "width": 70,
+              "height": 138,
+              "absoluteBoundingBox": {
+                "x": 11228,
+                "y": 4307,
+                "width": 70,
+                "height": 138
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.98,
+                    "g": 0.98,
+                    "b": 0.98,
+                    "hex": "#FAFAFA"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:27:26"
+                    }
+                  }
+                }
+              ],
+              "boundVariables": {
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:27:26"
+                  }
+                ]
+              },
+              "characters": "2",
+              "fontName": {
+                "family": "JetBrains Mono",
+                "style": "Bold",
+                "variationSettings": {
+                  "wght": 700
+                }
+              },
+              "fontSize": 106,
+              "fontWeight": 700,
+              "textAlignHorizontal": "CENTER",
+              "textAlignVertical": "TOP",
+              "textAutoResize": "NONE",
+              "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 0
+              },
+              "lineHeight": {
+                "unit": "PIXELS",
+                "value": 138
+              }
+            },
+            {
+              "id": "166:8302",
+              "name": "Decimal separator",
+              "type": "TEXT",
+              "x": 140,
+              "y": 0,
+              "width": 29,
+              "height": 138,
+              "absoluteBoundingBox": {
+                "x": 11298,
+                "y": 4307,
+                "width": 29,
+                "height": 138
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.98,
+                    "g": 0.98,
+                    "b": 0.98,
+                    "hex": "#FAFAFA"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:27:26"
+                    }
+                  }
+                }
+              ],
+              "boundVariables": {
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:27:26"
+                  }
+                ]
+              },
+              "characters": ".",
+              "fontName": {
+                "family": "JetBrains Mono",
+                "style": "Bold",
+                "variationSettings": {
+                  "wght": 700
+                }
+              },
+              "fontSize": 106,
+              "fontWeight": 700,
+              "textAlignHorizontal": "CENTER",
+              "textAlignVertical": "TOP",
+              "textAutoResize": "NONE",
+              "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 0
+              },
+              "lineHeight": {
+                "unit": "PIXELS",
+                "value": 138
+              }
+            },
+            {
+              "id": "166:8303",
+              "name": "Digit 8",
+              "type": "TEXT",
+              "x": 169,
+              "y": 0,
+              "width": 70,
+              "height": 138,
+              "absoluteBoundingBox": {
+                "x": 11327,
+                "y": 4307,
+                "width": 70,
+                "height": 138
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.98,
+                    "g": 0.98,
+                    "b": 0.98,
+                    "hex": "#FAFAFA"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:27:26"
+                    }
+                  }
+                }
+              ],
+              "boundVariables": {
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:27:26"
+                  }
+                ]
+              },
+              "characters": "8",
+              "fontName": {
+                "family": "JetBrains Mono",
+                "style": "Bold",
+                "variationSettings": {
+                  "wght": 700
+                }
+              },
+              "fontSize": 106,
+              "fontWeight": 700,
+              "textAlignHorizontal": "CENTER",
+              "textAlignVertical": "TOP",
+              "textAutoResize": "NONE",
+              "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 0
+              },
+              "lineHeight": {
+                "unit": "PIXELS",
+                "value": 138
+              }
+            },
+            {
+              "id": "166:8304",
+              "name": "Seconds unit",
+              "type": "TEXT",
+              "x": 239,
+              "y": 83,
+              "width": 41,
+              "height": 31,
+              "absoluteBoundingBox": {
+                "x": 11397,
+                "y": 4390,
+                "width": 41,
+                "height": 31
+              },
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 0.631,
+                    "g": 0.631,
+                    "b": 0.667,
+                    "hex": "#A1A1AA"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:27:23"
+                    }
+                  }
+                }
+              ],
+              "boundVariables": {
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:27:23"
+                  }
+                ]
+              },
+              "characters": "s",
+              "fontName": {
+                "family": "Inter",
+                "style": "Medium",
+                "variationSettings": {
+                  "slnt": 0,
+                  "wght": 500
+                }
+              },
+              "fontSize": 24,
+              "fontWeight": 500,
+              "textAlignHorizontal": "CENTER",
+              "textAlignVertical": "TOP",
+              "textAutoResize": "NONE",
+              "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 0
+              },
+              "lineHeight": {
+                "unit": "PIXELS",
+                "value": 31
+              }
+            }
+          ]
+        },
+        {
+          "id": "166:8305",
+          "name": "Keyboard hint",
+          "type": "TEXT",
+          "x": 0,
+          "y": 305,
+          "width": 1080,
+          "height": 18,
+          "absoluteBoundingBox": {
+            "x": 10758,
+            "y": 4453,
+            "width": 1080,
+            "height": 18
+          },
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.631,
+                "g": 0.631,
+                "b": 0.667,
+                "hex": "#A1A1AA"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:27:23"
+                }
+              }
+            }
+          ],
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:27:23"
+              }
+            ]
+          },
+          "characters": "Press the spacebar to review your solve.",
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 400
+            }
+          },
+          "fontSize": 14,
+          "fontWeight": 400,
+          "textAlignHorizontal": "CENTER",
+          "textAlignVertical": "TOP",
+          "textAutoResize": "NONE",
+          "letterSpacing": {
+            "unit": "PERCENT",
+            "value": 0
+          },
+          "lineHeight": {
+            "unit": "PIXELS",
+            "value": 18
+          }
+        }
+      ]
+    }
+  ]
+}

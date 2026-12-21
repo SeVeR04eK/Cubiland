@@ -66,6 +66,19 @@
       ]
     },
     {
+      "id": "VariableCollectionId:7f97faba1affdf0c8d76a3fdebd18ad54d14f559/29:1",
+      "name": "Cubiland · Tokens",
+      "key": "7f97faba1affdf0c8d76a3fdebd18ad54d14f559",
+      "remote": true,
+      "defaultMode": "Dark",
+      "modes": [
+        {
+          "modeId": "29:0",
+          "name": "Dark"
+        }
+      ]
+    },
+    {
       "id": "VariableCollectionId:7602f34534cc2947608e7133b3fd0df83794e77d/27:4",
       "name": "Cubing Dark",
       "key": "7602f34534cc2947608e7133b3fd0df83794e77d",
@@ -214,20 +227,20 @@
       "codeSyntax": {},
       "valuesByMode": {
         "Base": {
-          "r": 0.067,
-          "g": 0.067,
-          "b": 0.078,
+          "r": 0.075,
+          "g": 0.075,
+          "b": 0.086,
           "a": 1,
-          "hex": "#111114"
+          "hex": "#131316"
         }
       },
       "resolvedValuesByMode": {
         "Base": {
-          "r": 0.067,
-          "g": 0.067,
-          "b": 0.078,
+          "r": 0.075,
+          "g": 0.075,
+          "b": 0.086,
           "a": 1,
-          "hex": "#111114"
+          "hex": "#131316"
         }
       }
     },
@@ -253,11 +266,11 @@
       },
       "resolvedValuesByMode": {
         "Dark": {
-          "r": 0.067,
-          "g": 0.067,
-          "b": 0.078,
+          "r": 0.075,
+          "g": 0.075,
+          "b": 0.086,
           "a": 1,
-          "hex": "#111114"
+          "hex": "#131316"
         }
       },
       "crossCollectionDefaultMode": true
@@ -277,20 +290,20 @@
       "codeSyntax": {},
       "valuesByMode": {
         "Base": {
-          "r": 0.094,
-          "g": 0.094,
-          "b": 0.106,
+          "r": 0.11,
+          "g": 0.11,
+          "b": 0.125,
           "a": 1,
-          "hex": "#18181B"
+          "hex": "#1C1C20"
         }
       },
       "resolvedValuesByMode": {
         "Base": {
-          "r": 0.094,
-          "g": 0.094,
-          "b": 0.106,
+          "r": 0.11,
+          "g": 0.11,
+          "b": 0.125,
           "a": 1,
-          "hex": "#18181B"
+          "hex": "#1C1C20"
         }
       }
     },
@@ -316,11 +329,11 @@
       },
       "resolvedValuesByMode": {
         "Dark": {
-          "r": 0.094,
-          "g": 0.094,
-          "b": 0.106,
+          "r": 0.11,
+          "g": 0.11,
+          "b": 0.125,
           "a": 1,
-          "hex": "#18181B"
+          "hex": "#1C1C20"
         }
       },
       "crossCollectionDefaultMode": true
@@ -384,69 +397,6 @@
           "b": 0.165,
           "a": 1,
           "hex": "#27272A"
-        }
-      },
-      "crossCollectionDefaultMode": true
-    },
-    {
-      "id": "VariableID:27:16",
-      "name": "border/default",
-      "key": "b0e5274def6769eef2c25635924cafee2f21dce0",
-      "remote": false,
-      "collection": "Cubing Dark · Primitives",
-      "collectionId": "VariableCollectionId:27:2",
-      "resolvedType": "COLOR",
-      "description": "",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Base": {
-          "r": 0.247,
-          "g": 0.247,
-          "b": 0.275,
-          "a": 1,
-          "hex": "#3F3F46"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.247,
-          "g": 0.247,
-          "b": 0.275,
-          "a": 1,
-          "hex": "#3F3F46"
-        }
-      }
-    },
-    {
-      "id": "VariableID:27:17",
-      "name": "border/default",
-      "key": "27f508dda14e0b32a4ba6f816ea3a592d007c10d",
-      "remote": false,
-      "collection": "Cubing Dark",
-      "collectionId": "VariableCollectionId:27:3",
-      "resolvedType": "COLOR",
-      "description": "",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Dark": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:27:16",
-          "name": "border/default"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Dark": {
-          "r": 0.247,
-          "g": 0.247,
-          "b": 0.275,
-          "a": 1,
-          "hex": "#3F3F46"
         }
       },
       "crossCollectionDefaultMode": true
@@ -655,20 +605,20 @@
       "codeSyntax": {},
       "valuesByMode": {
         "Base": {
-          "r": 0.231,
-          "g": 0.51,
-          "b": 0.965,
+          "r": 0.145,
+          "g": 0.388,
+          "b": 0.922,
           "a": 1,
-          "hex": "#3B82F6"
+          "hex": "#2563EB"
         }
       },
       "resolvedValuesByMode": {
         "Base": {
-          "r": 0.231,
-          "g": 0.51,
-          "b": 0.965,
+          "r": 0.145,
+          "g": 0.388,
+          "b": 0.922,
           "a": 1,
-          "hex": "#3B82F6"
+          "hex": "#2563EB"
         }
       }
     },
@@ -694,11 +644,11 @@
       },
       "resolvedValuesByMode": {
         "Dark": {
-          "r": 0.231,
-          "g": 0.51,
-          "b": 0.965,
+          "r": 0.145,
+          "g": 0.388,
+          "b": 0.922,
           "a": 1,
-          "hex": "#3B82F6"
+          "hex": "#2563EB"
         }
       },
       "crossCollectionDefaultMode": true
@@ -718,20 +668,20 @@
       "codeSyntax": {},
       "valuesByMode": {
         "Base": {
-          "r": 0.145,
-          "g": 0.388,
-          "b": 0.922,
+          "r": 0.231,
+          "g": 0.51,
+          "b": 0.965,
           "a": 1,
-          "hex": "#2563EB"
+          "hex": "#3B82F6"
         }
       },
       "resolvedValuesByMode": {
         "Base": {
-          "r": 0.145,
-          "g": 0.388,
-          "b": 0.922,
+          "r": 0.231,
+          "g": 0.51,
+          "b": 0.965,
           "a": 1,
-          "hex": "#2563EB"
+          "hex": "#3B82F6"
         }
       }
     },
@@ -757,11 +707,11 @@
       },
       "resolvedValuesByMode": {
         "Dark": {
-          "r": 0.145,
-          "g": 0.388,
-          "b": 0.922,
+          "r": 0.231,
+          "g": 0.51,
+          "b": 0.965,
           "a": 1,
-          "hex": "#2563EB"
+          "hex": "#3B82F6"
         }
       },
       "crossCollectionDefaultMode": true
@@ -844,20 +794,20 @@
       "codeSyntax": {},
       "valuesByMode": {
         "Base": {
-          "r": 0.937,
-          "g": 0.267,
-          "b": 0.267,
+          "r": 0.973,
+          "g": 0.443,
+          "b": 0.443,
           "a": 1,
-          "hex": "#EF4444"
+          "hex": "#F87171"
         }
       },
       "resolvedValuesByMode": {
         "Base": {
-          "r": 0.937,
-          "g": 0.267,
-          "b": 0.267,
+          "r": 0.973,
+          "g": 0.443,
+          "b": 0.443,
           "a": 1,
-          "hex": "#EF4444"
+          "hex": "#F87171"
         }
       }
     },
@@ -883,11 +833,11 @@
       },
       "resolvedValuesByMode": {
         "Dark": {
-          "r": 0.937,
-          "g": 0.267,
-          "b": 0.267,
+          "r": 0.973,
+          "g": 0.443,
+          "b": 0.443,
           "a": 1,
-          "hex": "#EF4444"
+          "hex": "#F87171"
         }
       },
       "crossCollectionDefaultMode": true
@@ -1014,6 +964,861 @@
           "b": 0.043,
           "a": 1,
           "hex": "#F59E0B"
+        }
+      },
+      "crossCollectionDefaultMode": true
+    },
+    {
+      "id": "VariableID:140:5381",
+      "name": "action/link-focus",
+      "key": "92dc4974b864b7f0c86388cab9d1ae8f1314f594",
+      "remote": false,
+      "collection": "Cubing Dark",
+      "collectionId": "VariableCollectionId:27:3",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "ALL_SCOPES"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Dark": {
+          "r": 0.376,
+          "g": 0.647,
+          "b": 0.98,
+          "a": 1,
+          "hex": "#60A5FA"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Dark": {
+          "r": 0.376,
+          "g": 0.647,
+          "b": 0.98,
+          "a": 1,
+          "hex": "#60A5FA"
+        }
+      }
+    },
+    {
+      "id": "VariableID:140:5382",
+      "name": "text/on-primary",
+      "key": "b12445cc2326dcc1dfc3ab5435caf2beb4b59ce4",
+      "remote": false,
+      "collection": "Cubing Dark",
+      "collectionId": "VariableCollectionId:27:3",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "ALL_SCOPES"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Dark": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1,
+          "hex": "#FFFFFF"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Dark": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1,
+          "hex": "#FFFFFF"
+        }
+      }
+    },
+    {
+      "id": "VariableID:142:4402",
+      "name": "sticker/white",
+      "key": "86dfe73c451fa1de8f94c0f2b383b03705ac16b9",
+      "remote": false,
+      "collection": "Cubing Dark · Primitives",
+      "collectionId": "VariableCollectionId:27:2",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Base": {
+          "r": 0.957,
+          "g": 0.957,
+          "b": 0.961,
+          "a": 1,
+          "hex": "#F4F4F5"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Base": {
+          "r": 0.957,
+          "g": 0.957,
+          "b": 0.961,
+          "a": 1,
+          "hex": "#F4F4F5"
+        }
+      }
+    },
+    {
+      "id": "VariableID:142:4403",
+      "name": "sticker/yellow",
+      "key": "6392d17d98c408491867ca944eacedf3f48cfda0",
+      "remote": false,
+      "collection": "Cubing Dark · Primitives",
+      "collectionId": "VariableCollectionId:27:2",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Base": {
+          "r": 0.98,
+          "g": 0.8,
+          "b": 0.082,
+          "a": 1,
+          "hex": "#FACC15"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Base": {
+          "r": 0.98,
+          "g": 0.8,
+          "b": 0.082,
+          "a": 1,
+          "hex": "#FACC15"
+        }
+      }
+    },
+    {
+      "id": "VariableID:142:4404",
+      "name": "sticker/red",
+      "key": "0f3bc93a711486163d11bf33cd0b7263479f285b",
+      "remote": false,
+      "collection": "Cubing Dark · Primitives",
+      "collectionId": "VariableCollectionId:27:2",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Base": {
+          "r": 0.937,
+          "g": 0.267,
+          "b": 0.267,
+          "a": 1,
+          "hex": "#EF4444"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Base": {
+          "r": 0.937,
+          "g": 0.267,
+          "b": 0.267,
+          "a": 1,
+          "hex": "#EF4444"
+        }
+      }
+    },
+    {
+      "id": "VariableID:142:4405",
+      "name": "sticker/orange",
+      "key": "498358a22bc6f168ed7ab14f3775159281d1f815",
+      "remote": false,
+      "collection": "Cubing Dark · Primitives",
+      "collectionId": "VariableCollectionId:27:2",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Base": {
+          "r": 0.976,
+          "g": 0.451,
+          "b": 0.086,
+          "a": 1,
+          "hex": "#F97316"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Base": {
+          "r": 0.976,
+          "g": 0.451,
+          "b": 0.086,
+          "a": 1,
+          "hex": "#F97316"
+        }
+      }
+    },
+    {
+      "id": "VariableID:142:4406",
+      "name": "sticker/blue",
+      "key": "f787fc889cad390b015cffff479b84a1564666ee",
+      "remote": false,
+      "collection": "Cubing Dark · Primitives",
+      "collectionId": "VariableCollectionId:27:2",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Base": {
+          "r": 0.231,
+          "g": 0.51,
+          "b": 0.965,
+          "a": 1,
+          "hex": "#3B82F6"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Base": {
+          "r": 0.231,
+          "g": 0.51,
+          "b": 0.965,
+          "a": 1,
+          "hex": "#3B82F6"
+        }
+      }
+    },
+    {
+      "id": "VariableID:142:4407",
+      "name": "sticker/green",
+      "key": "26d69ddbe32863b52fdc0bf17d3724640dfee90b",
+      "remote": false,
+      "collection": "Cubing Dark · Primitives",
+      "collectionId": "VariableCollectionId:27:2",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Base": {
+          "r": 0.133,
+          "g": 0.773,
+          "b": 0.369,
+          "a": 1,
+          "hex": "#22C55E"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Base": {
+          "r": 0.133,
+          "g": 0.773,
+          "b": 0.369,
+          "a": 1,
+          "hex": "#22C55E"
+        }
+      }
+    },
+    {
+      "id": "VariableID:142:4408",
+      "name": "border/subtle",
+      "key": "1ce390d991e60d41a98cafe70f917c7606190a0b",
+      "remote": false,
+      "collection": "Cubing Dark · Primitives",
+      "collectionId": "VariableCollectionId:27:2",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Base": {
+          "r": 0.153,
+          "g": 0.153,
+          "b": 0.165,
+          "a": 1,
+          "hex": "#27272A"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Base": {
+          "r": 0.153,
+          "g": 0.153,
+          "b": 0.165,
+          "a": 1,
+          "hex": "#27272A"
+        }
+      }
+    },
+    {
+      "id": "VariableID:142:4409",
+      "name": "border/control",
+      "key": "456f5119a035eb5391d4844e2dd72783e35a113b",
+      "remote": false,
+      "collection": "Cubing Dark · Primitives",
+      "collectionId": "VariableCollectionId:27:2",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Base": {
+          "r": 0.443,
+          "g": 0.443,
+          "b": 0.478,
+          "a": 1,
+          "hex": "#71717A"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Base": {
+          "r": 0.443,
+          "g": 0.443,
+          "b": 0.478,
+          "a": 1,
+          "hex": "#71717A"
+        }
+      }
+    },
+    {
+      "id": "VariableID:142:4410",
+      "name": "surface/plastic",
+      "key": "3618ece9d69d12ce2bbe986fced0fd45a65c0540",
+      "remote": false,
+      "collection": "Cubing Dark · Primitives",
+      "collectionId": "VariableCollectionId:27:2",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Base": {
+          "r": 0.043,
+          "g": 0.043,
+          "b": 0.051,
+          "a": 1,
+          "hex": "#0B0B0D"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Base": {
+          "r": 0.043,
+          "g": 0.043,
+          "b": 0.051,
+          "a": 1,
+          "hex": "#0B0B0D"
+        }
+      }
+    },
+    {
+      "id": "VariableID:142:4411",
+      "name": "cube/face-white",
+      "key": "3bd9209f917802e6aec3fba2a8493f6c645c5599",
+      "remote": false,
+      "collection": "Cubing Dark",
+      "collectionId": "VariableCollectionId:27:3",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Dark": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:142:4402",
+          "name": "sticker/white"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Dark": {
+          "r": 0.957,
+          "g": 0.957,
+          "b": 0.961,
+          "a": 1,
+          "hex": "#F4F4F5"
+        }
+      },
+      "crossCollectionDefaultMode": true
+    },
+    {
+      "id": "VariableID:142:4412",
+      "name": "cube/face-yellow",
+      "key": "71a54eeb46762ac7af941c4dca320b3ecac568a9",
+      "remote": false,
+      "collection": "Cubing Dark",
+      "collectionId": "VariableCollectionId:27:3",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Dark": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:142:4403",
+          "name": "sticker/yellow"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Dark": {
+          "r": 0.98,
+          "g": 0.8,
+          "b": 0.082,
+          "a": 1,
+          "hex": "#FACC15"
+        }
+      },
+      "crossCollectionDefaultMode": true
+    },
+    {
+      "id": "VariableID:142:4413",
+      "name": "cube/face-red",
+      "key": "34bb063ff4303cc13c847bc02428dfc6cb7afb83",
+      "remote": false,
+      "collection": "Cubing Dark",
+      "collectionId": "VariableCollectionId:27:3",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Dark": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:142:4404",
+          "name": "sticker/red"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Dark": {
+          "r": 0.937,
+          "g": 0.267,
+          "b": 0.267,
+          "a": 1,
+          "hex": "#EF4444"
+        }
+      },
+      "crossCollectionDefaultMode": true
+    },
+    {
+      "id": "VariableID:142:4414",
+      "name": "cube/face-orange",
+      "key": "440be3af4a9d8b5342e35739292a01ff91da39e4",
+      "remote": false,
+      "collection": "Cubing Dark",
+      "collectionId": "VariableCollectionId:27:3",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Dark": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:142:4405",
+          "name": "sticker/orange"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Dark": {
+          "r": 0.976,
+          "g": 0.451,
+          "b": 0.086,
+          "a": 1,
+          "hex": "#F97316"
+        }
+      },
+      "crossCollectionDefaultMode": true
+    },
+    {
+      "id": "VariableID:142:4415",
+      "name": "cube/face-blue",
+      "key": "4bcc36b6d7ca0f6a6740bfacdcee1dd2eae649a4",
+      "remote": false,
+      "collection": "Cubing Dark",
+      "collectionId": "VariableCollectionId:27:3",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Dark": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:142:4406",
+          "name": "sticker/blue"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Dark": {
+          "r": 0.231,
+          "g": 0.51,
+          "b": 0.965,
+          "a": 1,
+          "hex": "#3B82F6"
+        }
+      },
+      "crossCollectionDefaultMode": true
+    },
+    {
+      "id": "VariableID:142:4416",
+      "name": "cube/face-green",
+      "key": "bb84f0ddf94fcba15c6215daf33d997facfebfb8",
+      "remote": false,
+      "collection": "Cubing Dark",
+      "collectionId": "VariableCollectionId:27:3",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Dark": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:142:4407",
+          "name": "sticker/green"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Dark": {
+          "r": 0.133,
+          "g": 0.773,
+          "b": 0.369,
+          "a": 1,
+          "hex": "#22C55E"
+        }
+      },
+      "crossCollectionDefaultMode": true
+    },
+    {
+      "id": "VariableID:142:4417",
+      "name": "section/overview",
+      "key": "32792e26ff01c98250098f6ce93355eac8092757",
+      "remote": false,
+      "collection": "Cubing Dark",
+      "collectionId": "VariableCollectionId:27:3",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Dark": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:142:4402",
+          "name": "sticker/white"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Dark": {
+          "r": 0.957,
+          "g": 0.957,
+          "b": 0.961,
+          "a": 1,
+          "hex": "#F4F4F5"
+        }
+      },
+      "crossCollectionDefaultMode": true
+    },
+    {
+      "id": "VariableID:142:4418",
+      "name": "section/learning",
+      "key": "aa85644d6504926b665ac9220927c68ff4b47809",
+      "remote": false,
+      "collection": "Cubing Dark",
+      "collectionId": "VariableCollectionId:27:3",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Dark": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:142:4407",
+          "name": "sticker/green"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Dark": {
+          "r": 0.133,
+          "g": 0.773,
+          "b": 0.369,
+          "a": 1,
+          "hex": "#22C55E"
+        }
+      },
+      "crossCollectionDefaultMode": true
+    },
+    {
+      "id": "VariableID:142:4419",
+      "name": "section/algorithms",
+      "key": "d9bc122cc9c1ffd3488188be031501c006fb58d1",
+      "remote": false,
+      "collection": "Cubing Dark",
+      "collectionId": "VariableCollectionId:27:3",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Dark": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:142:4405",
+          "name": "sticker/orange"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Dark": {
+          "r": 0.976,
+          "g": 0.451,
+          "b": 0.086,
+          "a": 1,
+          "hex": "#F97316"
+        }
+      },
+      "crossCollectionDefaultMode": true
+    },
+    {
+      "id": "VariableID:142:4420",
+      "name": "section/practice",
+      "key": "8ffee29221d34429410267638c167ed47114d01b",
+      "remote": false,
+      "collection": "Cubing Dark",
+      "collectionId": "VariableCollectionId:27:3",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Dark": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:142:4404",
+          "name": "sticker/red"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Dark": {
+          "r": 0.937,
+          "g": 0.267,
+          "b": 0.267,
+          "a": 1,
+          "hex": "#EF4444"
+        }
+      },
+      "crossCollectionDefaultMode": true
+    },
+    {
+      "id": "VariableID:142:4421",
+      "name": "section/timer",
+      "key": "8dff3f3e26db2b0334c6e79aa7124d154cdfd3ed",
+      "remote": false,
+      "collection": "Cubing Dark",
+      "collectionId": "VariableCollectionId:27:3",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Dark": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:142:4406",
+          "name": "sticker/blue"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Dark": {
+          "r": 0.231,
+          "g": 0.51,
+          "b": 0.965,
+          "a": 1,
+          "hex": "#3B82F6"
+        }
+      },
+      "crossCollectionDefaultMode": true
+    },
+    {
+      "id": "VariableID:142:4422",
+      "name": "section/statistics",
+      "key": "3afda5aafd3beaa9bc4384159e707f2ad2b6363a",
+      "remote": false,
+      "collection": "Cubing Dark",
+      "collectionId": "VariableCollectionId:27:3",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Dark": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:142:4403",
+          "name": "sticker/yellow"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Dark": {
+          "r": 0.98,
+          "g": 0.8,
+          "b": 0.082,
+          "a": 1,
+          "hex": "#FACC15"
+        }
+      },
+      "crossCollectionDefaultMode": true
+    },
+    {
+      "id": "VariableID:142:4423",
+      "name": "border/subtle",
+      "key": "f466b0a72b815b2562488c1c11dc0c85e65f91a1",
+      "remote": false,
+      "collection": "Cubing Dark",
+      "collectionId": "VariableCollectionId:27:3",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Dark": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:142:4408",
+          "name": "border/subtle"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Dark": {
+          "r": 0.153,
+          "g": 0.153,
+          "b": 0.165,
+          "a": 1,
+          "hex": "#27272A"
+        }
+      },
+      "crossCollectionDefaultMode": true
+    },
+    {
+      "id": "VariableID:142:4424",
+      "name": "border/control",
+      "key": "298e563734aae3c97cda429d7207a4751d5ff6a0",
+      "remote": false,
+      "collection": "Cubing Dark",
+      "collectionId": "VariableCollectionId:27:3",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Dark": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:142:4409",
+          "name": "border/control"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Dark": {
+          "r": 0.443,
+          "g": 0.443,
+          "b": 0.478,
+          "a": 1,
+          "hex": "#71717A"
+        }
+      },
+      "crossCollectionDefaultMode": true
+    },
+    {
+      "id": "VariableID:142:4425",
+      "name": "surface/plastic",
+      "key": "df9faa1fb50d668eba8c65ed7d20d6f14db9f981",
+      "remote": false,
+      "collection": "Cubing Dark",
+      "collectionId": "VariableCollectionId:27:3",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Dark": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:142:4410",
+          "name": "surface/plastic"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Dark": {
+          "r": 0.043,
+          "g": 0.043,
+          "b": 0.051,
+          "a": 1,
+          "hex": "#0B0B0D"
         }
       },
       "crossCollectionDefaultMode": true
@@ -2864,37 +3669,6 @@
       }
     },
     {
-      "id": "VariableID:9801bdd4853ecf0e316a99f175c2d2353f3ef9e1/16:171",
-      "name": "Action/Default",
-      "key": "9801bdd4853ecf0e316a99f175c2d2353f3ef9e1",
-      "remote": true,
-      "collection": "Cubiland · Cubing Dark",
-      "collectionId": "VariableCollectionId:7f80cb63049947fa93a4f6776906eb69d465c852/16:116",
-      "resolvedType": "COLOR",
-      "description": "Implementation role alias for Cubing Dark.",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Cubing Dark": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:4c6c93a2d90660b75d357c3f6c457cd7b38f3a7b/16:48",
-          "name": "Blue/500"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Cubing Dark": {
-          "r": 0.231,
-          "g": 0.51,
-          "b": 0.965,
-          "a": 1,
-          "hex": "#3B82F6"
-        }
-      },
-      "crossCollectionDefaultMode": true
-    },
-    {
       "id": "VariableID:287d26bafaa1d19f2f17f891d4f5c76214b2cc37/16:186",
       "name": "Focus/Ring",
       "key": "287d26bafaa1d19f2f17f891d4f5c76214b2cc37",
@@ -2921,37 +3695,6 @@
           "b": 0.98,
           "a": 1,
           "hex": "#60A5FA"
-        }
-      },
-      "crossCollectionDefaultMode": true
-    },
-    {
-      "id": "VariableID:b8ab6273268f8b8fd279174a93c26a2115186f46/16:150",
-      "name": "Surface/Interactive",
-      "key": "b8ab6273268f8b8fd279174a93c26a2115186f46",
-      "remote": true,
-      "collection": "Cubiland · Cubing Dark",
-      "collectionId": "VariableCollectionId:7f80cb63049947fa93a4f6776906eb69d465c852/16:116",
-      "resolvedType": "COLOR",
-      "description": "Implementation role alias for Cubing Dark.",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Cubing Dark": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:94394dec231180240a9c51c69c9e561b42e349c0/16:21",
-          "name": "Zinc/700"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Cubing Dark": {
-          "r": 0.153,
-          "g": 0.153,
-          "b": 0.165,
-          "a": 1,
-          "hex": "#27272A"
         }
       },
       "crossCollectionDefaultMode": true
@@ -2988,66 +3731,99 @@
       "crossCollectionDefaultMode": true
     },
     {
-      "id": "VariableID:6c650e3449c03cc046fdef88447e1c76c3310bca/27:7",
-      "name": "background/primary",
-      "key": "6c650e3449c03cc046fdef88447e1c76c3310bca",
+      "id": "VariableID:b8ab6273268f8b8fd279174a93c26a2115186f46/16:150",
+      "name": "Surface/Interactive",
+      "key": "b8ab6273268f8b8fd279174a93c26a2115186f46",
       "remote": true,
-      "collection": "Cubing Dark",
-      "collectionId": "VariableCollectionId:7602f34534cc2947608e7133b3fd0df83794e77d/27:4",
+      "collection": "Cubiland · Cubing Dark",
+      "collectionId": "VariableCollectionId:7f80cb63049947fa93a4f6776906eb69d465c852/16:116",
       "resolvedType": "COLOR",
-      "description": "",
+      "description": "Implementation role alias for Cubing Dark.",
       "scopes": [
         "ALL_SCOPES"
       ],
       "codeSyntax": {},
       "valuesByMode": {
-        "Dark": {
+        "Cubing Dark": {
           "type": "VARIABLE_ALIAS",
-          "id": "VariableID:7ff59e750878f34647e39b3c3de665ffcd69f925/27:5",
-          "name": "background/primary"
+          "id": "VariableID:94394dec231180240a9c51c69c9e561b42e349c0/16:21",
+          "name": "Zinc/700"
         }
       },
       "resolvedValuesByMode": {
-        "Dark": {
-          "r": 0.035,
-          "g": 0.035,
-          "b": 0.043,
+        "Cubing Dark": {
+          "r": 0.153,
+          "g": 0.153,
+          "b": 0.165,
           "a": 1,
-          "hex": "#09090B"
+          "hex": "#27272A"
         }
       },
       "crossCollectionDefaultMode": true
     },
     {
-      "id": "VariableID:75192b2b2ea1be6fd7e115b76f19ebab042f621f/27:15",
-      "name": "background/secondary",
-      "key": "75192b2b2ea1be6fd7e115b76f19ebab042f621f",
+      "id": "VariableID:389ef763bf287d17b8ade8351910fbb7824248aa/29:29",
+      "name": "text/secondary",
+      "key": "389ef763bf287d17b8ade8351910fbb7824248aa",
       "remote": true,
-      "collection": "Cubing Dark",
-      "collectionId": "VariableCollectionId:7602f34534cc2947608e7133b3fd0df83794e77d/27:4",
+      "collection": "Cubiland · Tokens",
+      "collectionId": "VariableCollectionId:7f97faba1affdf0c8d76a3fdebd18ad54d14f559/29:1",
       "resolvedType": "COLOR",
       "description": "",
       "scopes": [
-        "ALL_SCOPES"
+        "TEXT_FILL"
       ],
       "codeSyntax": {},
       "valuesByMode": {
         "Dark": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:f39f679cc09ca383830a1385a72e817ae7ff91e9/27:13",
-          "name": "background/secondary"
+          "r": 0.631,
+          "g": 0.631,
+          "b": 0.667,
+          "a": 1,
+          "hex": "#A1A1AA"
         }
       },
       "resolvedValuesByMode": {
         "Dark": {
-          "r": 0.067,
-          "g": 0.067,
-          "b": 0.078,
+          "r": 0.631,
+          "g": 0.631,
+          "b": 0.667,
           "a": 1,
-          "hex": "#111114"
+          "hex": "#A1A1AA"
+        }
+      }
+    },
+    {
+      "id": "VariableID:5416724d15b9dd6e6ca81a8a78f545e1e2b02ab5/29:26",
+      "name": "text/primary",
+      "key": "5416724d15b9dd6e6ca81a8a78f545e1e2b02ab5",
+      "remote": true,
+      "collection": "Cubiland · Tokens",
+      "collectionId": "VariableCollectionId:7f97faba1affdf0c8d76a3fdebd18ad54d14f559/29:1",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "TEXT_FILL"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Dark": {
+          "r": 0.98,
+          "g": 0.98,
+          "b": 0.98,
+          "a": 1,
+          "hex": "#FAFAFA"
         }
       },
-      "crossCollectionDefaultMode": true
+      "resolvedValuesByMode": {
+        "Dark": {
+          "r": 0.98,
+          "g": 0.98,
+          "b": 0.98,
+          "a": 1,
+          "hex": "#FAFAFA"
+        }
+      }
     },
     {
       "id": "VariableID:92fa5dd9aa03c623b088889e0129961e24bd07d6/27:63",
@@ -3076,6 +3852,279 @@
           "b": 0.98,
           "a": 1,
           "hex": "#FAFAFA"
+        }
+      },
+      "crossCollectionDefaultMode": true
+    },
+    {
+      "id": "VariableID:abc9d4a3db137abf22b46a3fd0e072f325d2dead/2:9",
+      "name": "Dashboard lesson 02 status",
+      "key": "abc9d4a3db137abf22b46a3fd0e072f325d2dead",
+      "remote": true,
+      "collection": "Cubiland · Prototype state",
+      "collectionId": "VariableCollectionId:a273e5d13ba1e840da534e84ed03c62f844662ff/2:5",
+      "resolvedType": "STRING",
+      "description": "",
+      "scopes": [
+        "ALL_SCOPES"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Mode 1": "Lesson 02 · In progress"
+      },
+      "resolvedValuesByMode": {
+        "Mode 1": "Lesson 02 · In progress"
+      }
+    },
+    {
+      "id": "VariableID:a0b209a3ec3be47c8300b3b9f7a10c9ad98d1dab/29:62",
+      "name": "sticker/green",
+      "key": "a0b209a3ec3be47c8300b3b9f7a10c9ad98d1dab",
+      "remote": true,
+      "collection": "Cubiland · Tokens",
+      "collectionId": "VariableCollectionId:7f97faba1affdf0c8d76a3fdebd18ad54d14f559/29:1",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Dark": {
+          "r": 0.133,
+          "g": 0.773,
+          "b": 0.369,
+          "a": 1,
+          "hex": "#22C55E"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Dark": {
+          "r": 0.133,
+          "g": 0.773,
+          "b": 0.369,
+          "a": 1,
+          "hex": "#22C55E"
+        }
+      }
+    },
+    {
+      "id": "VariableID:70fe3932fabf4b9a2ef555ae94d5cb0c6900ad3d/29:64",
+      "name": "sticker/empty",
+      "key": "70fe3932fabf4b9a2ef555ae94d5cb0c6900ad3d",
+      "remote": true,
+      "collection": "Cubiland · Tokens",
+      "collectionId": "VariableCollectionId:7f97faba1affdf0c8d76a3fdebd18ad54d14f559/29:1",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Dark": {
+          "r": 0.247,
+          "g": 0.247,
+          "b": 0.275,
+          "a": 1,
+          "hex": "#3F3F46"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Dark": {
+          "r": 0.247,
+          "g": 0.247,
+          "b": 0.275,
+          "a": 1,
+          "hex": "#3F3F46"
+        }
+      }
+    },
+    {
+      "id": "VariableID:552640e301817ea9662c93318ef1d9855fd9fad9/2:7",
+      "name": "Lesson 02 status",
+      "key": "552640e301817ea9662c93318ef1d9855fd9fad9",
+      "remote": true,
+      "collection": "Cubiland · Prototype state",
+      "collectionId": "VariableCollectionId:a273e5d13ba1e840da534e84ed03c62f844662ff/2:5",
+      "resolvedType": "STRING",
+      "description": "",
+      "scopes": [
+        "ALL_SCOPES"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Mode 1": "In progress"
+      },
+      "resolvedValuesByMode": {
+        "Mode 1": "In progress"
+      }
+    },
+    {
+      "id": "VariableID:d5dc4d8130610053f7727a6def13794e2d52581d/29:44",
+      "name": "feedback/success",
+      "key": "d5dc4d8130610053f7727a6def13794e2d52581d",
+      "remote": true,
+      "collection": "Cubiland · Tokens",
+      "collectionId": "VariableCollectionId:7f97faba1affdf0c8d76a3fdebd18ad54d14f559/29:1",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Dark": {
+          "r": 0.133,
+          "g": 0.773,
+          "b": 0.369,
+          "a": 1,
+          "hex": "#22C55E"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Dark": {
+          "r": 0.133,
+          "g": 0.773,
+          "b": 0.369,
+          "a": 1,
+          "hex": "#22C55E"
+        }
+      }
+    },
+    {
+      "id": "VariableID:f43acd3146e68385d58b052aba705edef66d12d9/29:32",
+      "name": "text/muted",
+      "key": "f43acd3146e68385d58b052aba705edef66d12d9",
+      "remote": true,
+      "collection": "Cubiland · Tokens",
+      "collectionId": "VariableCollectionId:7f97faba1affdf0c8d76a3fdebd18ad54d14f559/29:1",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "TEXT_FILL"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Dark": {
+          "r": 0.443,
+          "g": 0.443,
+          "b": 0.478,
+          "a": 1,
+          "hex": "#71717A"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Dark": {
+          "r": 0.443,
+          "g": 0.443,
+          "b": 0.478,
+          "a": 1,
+          "hex": "#71717A"
+        }
+      }
+    },
+    {
+      "id": "VariableID:b6b2a193172c78714158a0ad413cc3296c76078b/29:14",
+      "name": "surface/elevated",
+      "key": "b6b2a193172c78714158a0ad413cc3296c76078b",
+      "remote": true,
+      "collection": "Cubiland · Tokens",
+      "collectionId": "VariableCollectionId:7f97faba1affdf0c8d76a3fdebd18ad54d14f559/29:1",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Dark": {
+          "r": 0.153,
+          "g": 0.153,
+          "b": 0.165,
+          "a": 1,
+          "hex": "#27272A"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Dark": {
+          "r": 0.153,
+          "g": 0.153,
+          "b": 0.165,
+          "a": 1,
+          "hex": "#27272A"
+        }
+      }
+    },
+    {
+      "id": "VariableID:ba2429a1a13bdccf9aac844718b57b5cd2ad7724/29:11",
+      "name": "surface/card",
+      "key": "ba2429a1a13bdccf9aac844718b57b5cd2ad7724",
+      "remote": true,
+      "collection": "Cubiland · Tokens",
+      "collectionId": "VariableCollectionId:7f97faba1affdf0c8d76a3fdebd18ad54d14f559/29:1",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Dark": {
+          "r": 0.11,
+          "g": 0.11,
+          "b": 0.125,
+          "a": 1,
+          "hex": "#1C1C20"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Dark": {
+          "r": 0.11,
+          "g": 0.11,
+          "b": 0.125,
+          "a": 1,
+          "hex": "#1C1C20"
+        }
+      }
+    },
+    {
+      "id": "VariableID:27f508dda14e0b32a4ba6f816ea3a592d007c10d/27:39",
+      "name": "border/default",
+      "key": "27f508dda14e0b32a4ba6f816ea3a592d007c10d",
+      "remote": true,
+      "collection": "Cubing Dark",
+      "collectionId": "VariableCollectionId:7602f34534cc2947608e7133b3fd0df83794e77d/27:4",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "ALL_SCOPES"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Dark": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:b0e5274def6769eef2c25635924cafee2f21dce0/27:37",
+          "name": "border/default"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Dark": {
+          "r": 0.247,
+          "g": 0.247,
+          "b": 0.275,
+          "a": 1,
+          "hex": "#3F3F46"
         }
       },
       "crossCollectionDefaultMode": true
@@ -3112,108 +4161,6 @@
       "crossCollectionDefaultMode": true
     },
     {
-      "id": "VariableID:cccac638d951bfe2ddf1b028b29250f6ee794d0e/27:23",
-      "name": "surface/card",
-      "key": "cccac638d951bfe2ddf1b028b29250f6ee794d0e",
-      "remote": true,
-      "collection": "Cubing Dark",
-      "collectionId": "VariableCollectionId:7602f34534cc2947608e7133b3fd0df83794e77d/27:4",
-      "resolvedType": "COLOR",
-      "description": "",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Dark": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:d03ccfc0acbd8faed771f68e6c093213bad4daa8/27:21",
-          "name": "surface/card"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Dark": {
-          "r": 0.094,
-          "g": 0.094,
-          "b": 0.106,
-          "a": 1,
-          "hex": "#18181B"
-        }
-      },
-      "crossCollectionDefaultMode": true
-    },
-    {
-      "id": "VariableID:27f508dda14e0b32a4ba6f816ea3a592d007c10d/27:39",
-      "name": "border/default",
-      "key": "27f508dda14e0b32a4ba6f816ea3a592d007c10d",
-      "remote": true,
-      "collection": "Cubing Dark",
-      "collectionId": "VariableCollectionId:7602f34534cc2947608e7133b3fd0df83794e77d/27:4",
-      "resolvedType": "COLOR",
-      "description": "",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Dark": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:b0e5274def6769eef2c25635924cafee2f21dce0/27:37",
-          "name": "border/default"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Dark": {
-          "r": 0.247,
-          "g": 0.247,
-          "b": 0.275,
-          "a": 1,
-          "hex": "#3F3F46"
-        }
-      },
-      "crossCollectionDefaultMode": true
-    },
-    {
-      "id": "VariableID:abc9d4a3db137abf22b46a3fd0e072f325d2dead/2:9",
-      "name": "Dashboard lesson 02 status",
-      "key": "abc9d4a3db137abf22b46a3fd0e072f325d2dead",
-      "remote": true,
-      "collection": "Cubiland · Prototype state",
-      "collectionId": "VariableCollectionId:a273e5d13ba1e840da534e84ed03c62f844662ff/2:5",
-      "resolvedType": "STRING",
-      "description": "",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Mode 1": "Lesson 02 · In progress"
-      },
-      "resolvedValuesByMode": {
-        "Mode 1": "Lesson 02 · In progress"
-      }
-    },
-    {
-      "id": "VariableID:552640e301817ea9662c93318ef1d9855fd9fad9/2:7",
-      "name": "Lesson 02 status",
-      "key": "552640e301817ea9662c93318ef1d9855fd9fad9",
-      "remote": true,
-      "collection": "Cubiland · Prototype state",
-      "collectionId": "VariableCollectionId:a273e5d13ba1e840da534e84ed03c62f844662ff/2:5",
-      "resolvedType": "STRING",
-      "description": "",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Mode 1": "In progress"
-      },
-      "resolvedValuesByMode": {
-        "Mode 1": "In progress"
-      }
-    },
-    {
       "id": "VariableID:586d5ecc6626bdc58ad7670d8862705318f3ba2b/58148:248",
       "name": "Static/Display Medium/Tracking",
       "key": "586d5ecc6626bdc58ad7670d8862705318f3ba2b",
@@ -3231,26 +4178,6 @@
       },
       "resolvedValuesByMode": {
         "Baseline": 0
-      }
-    },
-    {
-      "id": "VariableID:0d9963260bba338b05b40fde776652526d19fdc6/58148:250",
-      "name": "Static/Display Small/Size",
-      "key": "0d9963260bba338b05b40fde776652526d19fdc6",
-      "remote": true,
-      "collection": "Typescale",
-      "collectionId": "VariableCollectionId:5b6fd1600acaad133b97e6b0da888b541605f574/55067:80",
-      "resolvedType": "FLOAT",
-      "description": "",
-      "scopes": [
-        "FONT_SIZE"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Baseline": 36
-      },
-      "resolvedValuesByMode": {
-        "Baseline": 36
       }
     },
     {
@@ -3304,55 +4231,72 @@
       "crossCollectionDefaultMode": true
     },
     {
-      "id": "VariableID:e2270cda908473919cddd305625c9d48f13a9d12/58148:252",
-      "name": "Static/Display Small/Line Height",
-      "key": "e2270cda908473919cddd305625c9d48f13a9d12",
+      "id": "VariableID:1ca13380856fd8f3d11ebc10c618e7f3ade1edfa/29:50",
+      "name": "sticker/yellow",
+      "key": "1ca13380856fd8f3d11ebc10c618e7f3ade1edfa",
       "remote": true,
-      "collection": "Typescale",
-      "collectionId": "VariableCollectionId:5b6fd1600acaad133b97e6b0da888b541605f574/55067:80",
-      "resolvedType": "FLOAT",
-      "description": "",
-      "scopes": [
-        "LINE_HEIGHT"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Baseline": 44
-      },
-      "resolvedValuesByMode": {
-        "Baseline": 44
-      }
-    },
-    {
-      "id": "VariableID:44c3a1764cb878b87e08f35c898316ba8fc905c3/27:71",
-      "name": "action/primary",
-      "key": "44c3a1764cb878b87e08f35c898316ba8fc905c3",
-      "remote": true,
-      "collection": "Cubing Dark",
-      "collectionId": "VariableCollectionId:7602f34534cc2947608e7133b3fd0df83794e77d/27:4",
+      "collection": "Cubiland · Tokens",
+      "collectionId": "VariableCollectionId:7f97faba1affdf0c8d76a3fdebd18ad54d14f559/29:1",
       "resolvedType": "COLOR",
       "description": "",
       "scopes": [
-        "ALL_SCOPES"
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
       ],
       "codeSyntax": {},
       "valuesByMode": {
         "Dark": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:1a7e08edba8340e24863bdba0f01c69855205786/27:69",
-          "name": "action/primary"
+          "r": 0.98,
+          "g": 0.8,
+          "b": 0.082,
+          "a": 1,
+          "hex": "#FACC15"
         }
       },
       "resolvedValuesByMode": {
         "Dark": {
-          "r": 0.231,
-          "g": 0.51,
-          "b": 0.965,
+          "r": 0.98,
+          "g": 0.8,
+          "b": 0.082,
           "a": 1,
-          "hex": "#3B82F6"
+          "hex": "#FACC15"
+        }
+      }
+    },
+    {
+      "id": "VariableID:a0dba8581d8bf34d67e679e0437c08cac1be5ded/29:8",
+      "name": "background/secondary",
+      "key": "a0dba8581d8bf34d67e679e0437c08cac1be5ded",
+      "remote": true,
+      "collection": "Cubiland · Tokens",
+      "collectionId": "VariableCollectionId:7f97faba1affdf0c8d76a3fdebd18ad54d14f559/29:1",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Dark": {
+          "r": 0.075,
+          "g": 0.075,
+          "b": 0.086,
+          "a": 1,
+          "hex": "#131316"
         }
       },
-      "crossCollectionDefaultMode": true
+      "resolvedValuesByMode": {
+        "Dark": {
+          "r": 0.075,
+          "g": 0.075,
+          "b": 0.086,
+          "a": 1,
+          "hex": "#131316"
+        }
+      }
     },
     {
       "id": "VariableID:53713aa18625c8c8ea5ddef37d7be29264079a66/27:31",
@@ -3450,70 +4394,6 @@
       }
     },
     {
-      "id": "VariableID:7ff59e750878f34647e39b3c3de665ffcd69f925/27:5",
-      "name": "background/primary",
-      "key": "7ff59e750878f34647e39b3c3de665ffcd69f925",
-      "remote": true,
-      "collection": "Cubing Dark · Primitives",
-      "collectionId": "VariableCollectionId:2a0225fc7594235bb140ba715f49012673f6c1cc/27:2",
-      "resolvedType": "COLOR",
-      "description": "",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Base": {
-          "r": 0.035,
-          "g": 0.035,
-          "b": 0.043,
-          "a": 1,
-          "hex": "#09090B"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.035,
-          "g": 0.035,
-          "b": 0.043,
-          "a": 1,
-          "hex": "#09090B"
-        }
-      }
-    },
-    {
-      "id": "VariableID:f39f679cc09ca383830a1385a72e817ae7ff91e9/27:13",
-      "name": "background/secondary",
-      "key": "f39f679cc09ca383830a1385a72e817ae7ff91e9",
-      "remote": true,
-      "collection": "Cubing Dark · Primitives",
-      "collectionId": "VariableCollectionId:2a0225fc7594235bb140ba715f49012673f6c1cc/27:2",
-      "resolvedType": "COLOR",
-      "description": "",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Base": {
-          "r": 0.067,
-          "g": 0.067,
-          "b": 0.078,
-          "a": 1,
-          "hex": "#111114"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.067,
-          "g": 0.067,
-          "b": 0.078,
-          "a": 1,
-          "hex": "#111114"
-        }
-      }
-    },
-    {
       "id": "VariableID:8e5d9ff6e7d7843a1bf14c8fc6dbb6972c60ef72/27:61",
       "name": "text/primary",
       "key": "8e5d9ff6e7d7843a1bf14c8fc6dbb6972c60ef72",
@@ -3546,70 +4426,6 @@
       }
     },
     {
-      "id": "VariableID:2a360d7f8baa753d5e04d2974da00899192ee5cc/27:53",
-      "name": "text/secondary",
-      "key": "2a360d7f8baa753d5e04d2974da00899192ee5cc",
-      "remote": true,
-      "collection": "Cubing Dark · Primitives",
-      "collectionId": "VariableCollectionId:2a0225fc7594235bb140ba715f49012673f6c1cc/27:2",
-      "resolvedType": "COLOR",
-      "description": "",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Base": {
-          "r": 0.631,
-          "g": 0.631,
-          "b": 0.667,
-          "a": 1,
-          "hex": "#A1A1AA"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.631,
-          "g": 0.631,
-          "b": 0.667,
-          "a": 1,
-          "hex": "#A1A1AA"
-        }
-      }
-    },
-    {
-      "id": "VariableID:d03ccfc0acbd8faed771f68e6c093213bad4daa8/27:21",
-      "name": "surface/card",
-      "key": "d03ccfc0acbd8faed771f68e6c093213bad4daa8",
-      "remote": true,
-      "collection": "Cubing Dark · Primitives",
-      "collectionId": "VariableCollectionId:2a0225fc7594235bb140ba715f49012673f6c1cc/27:2",
-      "resolvedType": "COLOR",
-      "description": "",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Base": {
-          "r": 0.094,
-          "g": 0.094,
-          "b": 0.106,
-          "a": 1,
-          "hex": "#18181B"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.094,
-          "g": 0.094,
-          "b": 0.106,
-          "a": 1,
-          "hex": "#18181B"
-        }
-      }
-    },
-    {
       "id": "VariableID:b0e5274def6769eef2c25635924cafee2f21dce0/27:37",
       "name": "border/default",
       "key": "b0e5274def6769eef2c25635924cafee2f21dce0",
@@ -3638,6 +4454,38 @@
           "b": 0.275,
           "a": 1,
           "hex": "#3F3F46"
+        }
+      }
+    },
+    {
+      "id": "VariableID:2a360d7f8baa753d5e04d2974da00899192ee5cc/27:53",
+      "name": "text/secondary",
+      "key": "2a360d7f8baa753d5e04d2974da00899192ee5cc",
+      "remote": true,
+      "collection": "Cubing Dark · Primitives",
+      "collectionId": "VariableCollectionId:2a0225fc7594235bb140ba715f49012673f6c1cc/27:2",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "ALL_SCOPES"
+      ],
+      "codeSyntax": {},
+      "valuesByMode": {
+        "Base": {
+          "r": 0.631,
+          "g": 0.631,
+          "b": 0.667,
+          "a": 1,
+          "hex": "#A1A1AA"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Base": {
+          "r": 0.631,
+          "g": 0.631,
+          "b": 0.667,
+          "a": 1,
+          "hex": "#A1A1AA"
         }
       }
     },
@@ -3679,38 +4527,6 @@
       "resolvedValuesByMode": {
         "Baseline": "Roboto",
         "Wireframe": "Flow Circular"
-      }
-    },
-    {
-      "id": "VariableID:1a7e08edba8340e24863bdba0f01c69855205786/27:69",
-      "name": "action/primary",
-      "key": "1a7e08edba8340e24863bdba0f01c69855205786",
-      "remote": true,
-      "collection": "Cubing Dark · Primitives",
-      "collectionId": "VariableCollectionId:2a0225fc7594235bb140ba715f49012673f6c1cc/27:2",
-      "resolvedType": "COLOR",
-      "description": "",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Base": {
-          "r": 0.231,
-          "g": 0.51,
-          "b": 0.965,
-          "a": 1,
-          "hex": "#3B82F6"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.231,
-          "g": 0.51,
-          "b": 0.965,
-          "a": 1,
-          "hex": "#3B82F6"
-        }
       }
     },
     {
