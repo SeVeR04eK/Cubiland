@@ -21,10 +21,10 @@
           "opacity": 1,
           "blendMode": "NORMAL",
           "color": {
-            "r": 0.035,
-            "g": 0.035,
-            "b": 0.043,
-            "hex": "#09090B"
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "hex": "#000000"
           },
           "boundVariables": {
             "color": {
@@ -56,10 +56,10 @@
           "opacity": 1,
           "blendMode": "NORMAL",
           "color": {
-            "r": 0.067,
-            "g": 0.067,
-            "b": 0.078,
-            "hex": "#111114"
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "hex": "#000000"
           },
           "boundVariables": {
             "color": {
@@ -91,10 +91,10 @@
           "opacity": 1,
           "blendMode": "NORMAL",
           "color": {
-            "r": 0.094,
-            "g": 0.094,
-            "b": 0.106,
-            "hex": "#18181B"
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "hex": "#000000"
           },
           "boundVariables": {
             "color": {
@@ -126,50 +126,15 @@
           "opacity": 1,
           "blendMode": "NORMAL",
           "color": {
-            "r": 0.153,
-            "g": 0.153,
-            "b": 0.165,
-            "hex": "#27272A"
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "hex": "#000000"
           },
           "boundVariables": {
             "color": {
               "type": "VARIABLE_ALIAS",
               "id": "VariableID:27:14"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "S:a19a994175155f4bce333a5851cb29fa101fe5b5,",
-      "name": "Cubing Dark/border/default",
-      "key": "a19a994175155f4bce333a5851cb29fa101fe5b5",
-      "description": "",
-      "remote": false,
-      "boundVariables": {
-        "paints": [
-          {
-            "type": "VARIABLE_ALIAS",
-            "id": "VariableID:27:17"
-          }
-        ]
-      },
-      "paints": [
-        {
-          "type": "SOLID",
-          "visible": true,
-          "opacity": 1,
-          "blendMode": "NORMAL",
-          "color": {
-            "r": 0.247,
-            "g": 0.247,
-            "b": 0.275,
-            "hex": "#3F3F46"
-          },
-          "boundVariables": {
-            "color": {
-              "type": "VARIABLE_ALIAS",
-              "id": "VariableID:27:17"
             }
           }
         }
@@ -196,10 +161,10 @@
           "opacity": 1,
           "blendMode": "NORMAL",
           "color": {
-            "r": 0.443,
-            "g": 0.443,
-            "b": 0.478,
-            "hex": "#71717A"
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "hex": "#000000"
           },
           "boundVariables": {
             "color": {
@@ -231,10 +196,10 @@
           "opacity": 1,
           "blendMode": "NORMAL",
           "color": {
-            "r": 0.631,
-            "g": 0.631,
-            "b": 0.667,
-            "hex": "#A1A1AA"
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "hex": "#000000"
           },
           "boundVariables": {
             "color": {
@@ -266,10 +231,10 @@
           "opacity": 1,
           "blendMode": "NORMAL",
           "color": {
-            "r": 0.98,
-            "g": 0.98,
-            "b": 0.98,
-            "hex": "#FAFAFA"
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "hex": "#000000"
           },
           "boundVariables": {
             "color": {
@@ -301,10 +266,10 @@
           "opacity": 1,
           "blendMode": "NORMAL",
           "color": {
-            "r": 0.231,
-            "g": 0.51,
-            "b": 0.965,
-            "hex": "#3B82F6"
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "hex": "#000000"
           },
           "boundVariables": {
             "color": {
@@ -336,10 +301,10 @@
           "opacity": 1,
           "blendMode": "NORMAL",
           "color": {
-            "r": 0.145,
-            "g": 0.388,
-            "b": 0.922,
-            "hex": "#2563EB"
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "hex": "#000000"
           },
           "boundVariables": {
             "color": {
@@ -371,10 +336,10 @@
           "opacity": 1,
           "blendMode": "NORMAL",
           "color": {
-            "r": 0.98,
-            "g": 0.8,
-            "b": 0.082,
-            "hex": "#FACC15"
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "hex": "#000000"
           },
           "boundVariables": {
             "color": {
@@ -406,10 +371,10 @@
           "opacity": 1,
           "blendMode": "NORMAL",
           "color": {
-            "r": 0.937,
-            "g": 0.267,
-            "b": 0.267,
-            "hex": "#EF4444"
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "hex": "#000000"
           },
           "boundVariables": {
             "color": {
@@ -441,10 +406,10 @@
           "opacity": 1,
           "blendMode": "NORMAL",
           "color": {
-            "r": 0.133,
-            "g": 0.773,
-            "b": 0.369,
-            "hex": "#22C55E"
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "hex": "#000000"
           },
           "boundVariables": {
             "color": {
@@ -476,85 +441,15 @@
           "opacity": 1,
           "blendMode": "NORMAL",
           "color": {
-            "r": 0.961,
-            "g": 0.62,
-            "b": 0.043,
-            "hex": "#F59E0B"
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "hex": "#000000"
           },
           "boundVariables": {
             "color": {
               "type": "VARIABLE_ALIAS",
               "id": "VariableID:27:44"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "S:75cf51a155787d31195be814903eabe65c3e97c1,27:12",
-      "name": "Cubing Dark/background/primary",
-      "key": "75cf51a155787d31195be814903eabe65c3e97c1",
-      "description": "",
-      "remote": true,
-      "boundVariables": {
-        "paints": [
-          {
-            "type": "VARIABLE_ALIAS",
-            "id": "VariableID:6c650e3449c03cc046fdef88447e1c76c3310bca/27:7"
-          }
-        ]
-      },
-      "paints": [
-        {
-          "type": "SOLID",
-          "visible": true,
-          "opacity": 1,
-          "blendMode": "NORMAL",
-          "color": {
-            "r": 0.035,
-            "g": 0.035,
-            "b": 0.043,
-            "hex": "#09090B"
-          },
-          "boundVariables": {
-            "color": {
-              "type": "VARIABLE_ALIAS",
-              "id": "VariableID:6c650e3449c03cc046fdef88447e1c76c3310bca/27:7"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "S:64f643a00f340d9886d72564959d2180daea1f12,27:20",
-      "name": "Cubing Dark/background/secondary",
-      "key": "64f643a00f340d9886d72564959d2180daea1f12",
-      "description": "",
-      "remote": true,
-      "boundVariables": {
-        "paints": [
-          {
-            "type": "VARIABLE_ALIAS",
-            "id": "VariableID:75192b2b2ea1be6fd7e115b76f19ebab042f621f/27:15"
-          }
-        ]
-      },
-      "paints": [
-        {
-          "type": "SOLID",
-          "visible": true,
-          "opacity": 1,
-          "blendMode": "NORMAL",
-          "color": {
-            "r": 0.067,
-            "g": 0.067,
-            "b": 0.078,
-            "hex": "#111114"
-          },
-          "boundVariables": {
-            "color": {
-              "type": "VARIABLE_ALIAS",
-              "id": "VariableID:75192b2b2ea1be6fd7e115b76f19ebab042f621f/27:15"
             }
           }
         }
@@ -596,76 +491,6 @@
       ]
     },
     {
-      "id": "S:058e028486b588ac888e4cdd623b14d41fcf7641,27:60",
-      "name": "Cubing Dark/text/secondary",
-      "key": "058e028486b588ac888e4cdd623b14d41fcf7641",
-      "description": "",
-      "remote": true,
-      "boundVariables": {
-        "paints": [
-          {
-            "type": "VARIABLE_ALIAS",
-            "id": "VariableID:36d366b3132270756af6601869f72c1d2c2e5082/27:55"
-          }
-        ]
-      },
-      "paints": [
-        {
-          "type": "SOLID",
-          "visible": true,
-          "opacity": 1,
-          "blendMode": "NORMAL",
-          "color": {
-            "r": 0.631,
-            "g": 0.631,
-            "b": 0.667,
-            "hex": "#A1A1AA"
-          },
-          "boundVariables": {
-            "color": {
-              "type": "VARIABLE_ALIAS",
-              "id": "VariableID:36d366b3132270756af6601869f72c1d2c2e5082/27:55"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "S:ecdf023bc3ac9f48a99b17f38a7ef3b576511220,27:28",
-      "name": "Cubing Dark/surface/card",
-      "key": "ecdf023bc3ac9f48a99b17f38a7ef3b576511220",
-      "description": "",
-      "remote": true,
-      "boundVariables": {
-        "paints": [
-          {
-            "type": "VARIABLE_ALIAS",
-            "id": "VariableID:cccac638d951bfe2ddf1b028b29250f6ee794d0e/27:23"
-          }
-        ]
-      },
-      "paints": [
-        {
-          "type": "SOLID",
-          "visible": true,
-          "opacity": 1,
-          "blendMode": "NORMAL",
-          "color": {
-            "r": 0.094,
-            "g": 0.094,
-            "b": 0.106,
-            "hex": "#18181B"
-          },
-          "boundVariables": {
-            "color": {
-              "type": "VARIABLE_ALIAS",
-              "id": "VariableID:cccac638d951bfe2ddf1b028b29250f6ee794d0e/27:23"
-            }
-          }
-        }
-      ]
-    },
-    {
       "id": "S:56967ae1170ac674b6e8cba2878fc1913e5e4599,27:44",
       "name": "Cubing Dark/border/default",
       "key": "56967ae1170ac674b6e8cba2878fc1913e5e4599",
@@ -701,16 +526,16 @@
       ]
     },
     {
-      "id": "S:83871e7b12dd11e68d1fe42d1ef641229d3bfe2b,27:68",
-      "name": "Cubing Dark/text/primary",
-      "key": "83871e7b12dd11e68d1fe42d1ef641229d3bfe2b",
+      "id": "S:058e028486b588ac888e4cdd623b14d41fcf7641,27:60",
+      "name": "Cubing Dark/text/secondary",
+      "key": "058e028486b588ac888e4cdd623b14d41fcf7641",
       "description": "",
       "remote": true,
       "boundVariables": {
         "paints": [
           {
             "type": "VARIABLE_ALIAS",
-            "id": "VariableID:92fa5dd9aa03c623b088889e0129961e24bd07d6/27:63"
+            "id": "VariableID:36d366b3132270756af6601869f72c1d2c2e5082/27:55"
           }
         ]
       },
@@ -721,50 +546,15 @@
           "opacity": 1,
           "blendMode": "NORMAL",
           "color": {
-            "r": 0.98,
-            "g": 0.98,
-            "b": 0.98,
-            "hex": "#FAFAFA"
+            "r": 0.631,
+            "g": 0.631,
+            "b": 0.667,
+            "hex": "#A1A1AA"
           },
           "boundVariables": {
             "color": {
               "type": "VARIABLE_ALIAS",
-              "id": "VariableID:92fa5dd9aa03c623b088889e0129961e24bd07d6/27:63"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "S:1cde5b5db21b734d90380a1f62b7f611cb2c0756,27:76",
-      "name": "Cubing Dark/action/primary",
-      "key": "1cde5b5db21b734d90380a1f62b7f611cb2c0756",
-      "description": "",
-      "remote": true,
-      "boundVariables": {
-        "paints": [
-          {
-            "type": "VARIABLE_ALIAS",
-            "id": "VariableID:44c3a1764cb878b87e08f35c898316ba8fc905c3/27:71"
-          }
-        ]
-      },
-      "paints": [
-        {
-          "type": "SOLID",
-          "visible": true,
-          "opacity": 1,
-          "blendMode": "NORMAL",
-          "color": {
-            "r": 0.231,
-            "g": 0.51,
-            "b": 0.965,
-            "hex": "#3B82F6"
-          },
-          "boundVariables": {
-            "color": {
-              "type": "VARIABLE_ALIAS",
-              "id": "VariableID:44c3a1764cb878b87e08f35c898316ba8fc905c3/27:71"
+              "id": "VariableID:36d366b3132270756af6601869f72c1d2c2e5082/27:55"
             }
           }
         }
@@ -842,37 +632,6 @@
     }
   ],
   "text": [
-    {
-      "id": "S:7d57868bb465cebb8c88c0bdca8930f7a1236d54,16:304",
-      "name": "Cubiland/Caption",
-      "key": "7d57868bb465cebb8c88c0bdca8930f7a1236d54",
-      "description": "DESIGN_SYSTEM.txt · Inter 12/16 Medium",
-      "remote": true,
-      "boundVariables": {},
-      "fontName": {
-        "family": "Inter",
-        "style": "Medium",
-        "variationSettings": {
-          "slnt": 0,
-          "wght": 500
-        }
-      },
-      "fontSize": 12,
-      "letterSpacing": {
-        "unit": "PERCENT",
-        "value": 0
-      },
-      "lineHeight": {
-        "unit": "PIXELS",
-        "value": 16
-      },
-      "leadingTrim": "NONE",
-      "paragraphIndent": 0,
-      "paragraphSpacing": 0,
-      "listSpacing": 0,
-      "textCase": "ORIGINAL",
-      "textDecoration": "NONE"
-    },
     {
       "id": "S:afa00873df377e403ac2dc85eff526ef5a4955a5,16:272",
       "name": "Cubiland/H1",
@@ -967,6 +726,37 @@
       "textDecoration": "NONE"
     },
     {
+      "id": "S:7d57868bb465cebb8c88c0bdca8930f7a1236d54,16:304",
+      "name": "Cubiland/Caption",
+      "key": "7d57868bb465cebb8c88c0bdca8930f7a1236d54",
+      "description": "DESIGN_SYSTEM.txt · Inter 12/16 Medium",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Inter",
+        "style": "Medium",
+        "variationSettings": {
+          "slnt": 0,
+          "wght": 500
+        }
+      },
+      "fontSize": 12,
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 16
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
       "id": "S:34bbd37ef1115df840f351a51e435c456fd8c88d,16:279",
       "name": "Cubiland/H2",
       "key": "34bbd37ef1115df840f351a51e435c456fd8c88d",
@@ -1020,120 +810,6 @@
       "lineHeight": {
         "unit": "PIXELS",
         "value": 28
-      },
-      "leadingTrim": "NONE",
-      "paragraphIndent": 0,
-      "paragraphSpacing": 0,
-      "listSpacing": 0,
-      "textCase": "ORIGINAL",
-      "textDecoration": "NONE"
-    },
-    {
-      "id": "S:17e5973cdd77ac3e5970a733d3a5c3e91e71debe,2:15",
-      "name": "Cubiland UI/Functional numeric display/80",
-      "key": "17e5973cdd77ac3e5970a733d3a5c3e91e71debe",
-      "description": "",
-      "remote": true,
-      "boundVariables": {},
-      "fontName": {
-        "family": "Inter",
-        "style": "Bold",
-        "variationSettings": {
-          "slnt": 0,
-          "wght": 700
-        }
-      },
-      "fontSize": 80,
-      "letterSpacing": {
-        "unit": "PERCENT",
-        "value": 0
-      },
-      "lineHeight": {
-        "unit": "PIXELS",
-        "value": 96
-      },
-      "leadingTrim": "NONE",
-      "paragraphIndent": 0,
-      "paragraphSpacing": 0,
-      "listSpacing": 0,
-      "textCase": "ORIGINAL",
-      "textDecoration": "NONE"
-    },
-    {
-      "id": "S:316abf8317b7d843acb335c0fc2cde1159bacb76,2:21",
-      "name": "Cubiland UI/Functional numeric display/64",
-      "key": "316abf8317b7d843acb335c0fc2cde1159bacb76",
-      "description": "",
-      "remote": true,
-      "boundVariables": {},
-      "fontName": {
-        "family": "Inter",
-        "style": "Bold",
-        "variationSettings": {
-          "slnt": 0,
-          "wght": 700
-        }
-      },
-      "fontSize": 64,
-      "letterSpacing": {
-        "unit": "PERCENT",
-        "value": 0
-      },
-      "lineHeight": {
-        "unit": "PIXELS",
-        "value": 77
-      },
-      "leadingTrim": "NONE",
-      "paragraphIndent": 0,
-      "paragraphSpacing": 0,
-      "listSpacing": 0,
-      "textCase": "ORIGINAL",
-      "textDecoration": "NONE"
-    },
-    {
-      "id": "S:8079fe2bb4ae6fec1a4b2479286e78cb395b89f9,58156:117",
-      "name": "M3/display/small",
-      "key": "8079fe2bb4ae6fec1a4b2479286e78cb395b89f9",
-      "description": "",
-      "remote": true,
-      "boundVariables": {
-        "letterSpacing": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:586d5ecc6626bdc58ad7670d8862705318f3ba2b/58148:248"
-        },
-        "fontSize": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:0d9963260bba338b05b40fde776652526d19fdc6/58148:250"
-        },
-        "fontStyle": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:ac7ddf5d83117a47fe6c778b4d3cf8c5df725ddc/58148:249"
-        },
-        "fontFamily": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:effbb8a072fe58064a0ea89ef792ed6bc472cd91/58148:244"
-        },
-        "lineHeight": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:e2270cda908473919cddd305625c9d48f13a9d12/58148:252"
-        }
-      },
-      "fontName": {
-        "family": "Roboto",
-        "style": "Regular",
-        "variationSettings": {
-          "wdth": 100,
-          "wght": 400
-        }
-      },
-      "fontSize": 36,
-      "letterSpacing": {
-        "unit": "PIXELS",
-        "value": 0
-      },
-      "lineHeight": {
-        "unit": "PIXELS",
-        "value": 44
       },
       "leadingTrim": "NONE",
       "paragraphIndent": 0,

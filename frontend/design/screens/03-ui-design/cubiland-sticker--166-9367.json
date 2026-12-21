@@ -1,0 +1,47 @@
+{
+  "id": "166:9367",
+  "name": "Cubiland/Sticker",
+  "type": "COMPONENT",
+  "x": 40,
+  "y": 180,
+  "width": 10,
+  "height": 10,
+  "absoluteBoundingBox": {
+    "x": 17194,
+    "y": 1284,
+    "width": 10,
+    "height": 10
+  },
+  "clipsContent": false,
+  "fills": [
+    {
+      "type": "SOLID",
+      "visible": true,
+      "opacity": 1,
+      "blendMode": "NORMAL",
+      "color": {
+        "r": 0.957,
+        "g": 0.957,
+        "b": 0.961,
+        "hex": "#F4F4F5"
+      },
+      "boundVariables": {
+        "color": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:142:4411"
+        }
+      }
+    }
+  ],
+  "cornerRadius": 3,
+  "boundVariables": {
+    "fills": [
+      {
+        "type": "VARIABLE_ALIAS",
+        "id": "VariableID:142:4411"
+      }
+    ]
+  },
+  "key": "b60866d8f0bfe8068d873cb84e79670ddd29dd09",
+  "description": "Section marker: a single cube sticker. Override fill with the section/* token. Decorative only, never a status colour."
+}

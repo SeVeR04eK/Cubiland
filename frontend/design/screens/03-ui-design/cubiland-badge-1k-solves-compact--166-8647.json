@@ -1,0 +1,230 @@
+{
+  "id": "166:8647",
+  "name": "Cubiland/Badge/1K Solves · Compact",
+  "type": "COMPONENT",
+  "x": 16794,
+  "y": 2284,
+  "width": 61,
+  "height": 20,
+  "absoluteBoundingBox": {
+    "x": 16794,
+    "y": 2284,
+    "width": 61,
+    "height": 20
+  },
+  "clipsContent": false,
+  "key": "e4daeac6f28f75640337f680cc4969c23ffbdac4",
+  "children": [
+    {
+      "id": "166:8648",
+      "name": "Badge / 1K Solves",
+      "type": "INSTANCE",
+      "x": 0,
+      "y": 0,
+      "width": 61,
+      "height": 20,
+      "absoluteBoundingBox": {
+        "x": 16794,
+        "y": 2284,
+        "width": 61,
+        "height": 20
+      },
+      "layoutSizingHorizontal": "HUG",
+      "layoutSizingVertical": "HUG",
+      "layoutMode": "HORIZONTAL",
+      "clipsContent": false,
+      "layoutWrap": "NO_WRAP",
+      "primaryAxisSizingMode": "AUTO",
+      "counterAxisSizingMode": "AUTO",
+      "primaryAxisAlignItems": "CENTER",
+      "counterAxisAlignItems": "CENTER",
+      "counterAxisAlignContent": "AUTO",
+      "paddingLeft": 6,
+      "paddingRight": 6,
+      "paddingTop": 3,
+      "paddingBottom": 3,
+      "itemSpacing": 0,
+      "counterAxisSpacing": 0,
+      "itemReverseZIndex": false,
+      "strokesIncludedInLayout": true,
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 0.12,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.98,
+            "g": 0.8,
+            "b": 0.082,
+            "hex": "#FACC15"
+          },
+          "boundVariables": {}
+        }
+      ],
+      "strokes": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 0.42,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.98,
+            "g": 0.8,
+            "b": 0.082,
+            "hex": "#FACC15"
+          },
+          "boundVariables": {}
+        }
+      ],
+      "strokeWeight": 1,
+      "strokeTopWeight": 1,
+      "strokeRightWeight": 1,
+      "strokeBottomWeight": 1,
+      "strokeLeftWeight": 1,
+      "strokeAlign": "INSIDE",
+      "strokeCap": "NONE",
+      "strokeJoin": "MITER",
+      "strokeMiterLimit": 4,
+      "cornerRadius": 99,
+      "variantProperties": {
+        "Tone": "Neutral"
+      },
+      "componentProperties": {
+        "Label#16:106": {
+          "type": "TEXT",
+          "value": "1K Solves"
+        },
+        "Tone": {
+          "value": "Neutral",
+          "type": "VARIANT",
+          "boundVariables": {}
+        }
+      },
+      "overrides": [
+        {
+          "id": "166:8648",
+          "overriddenFields": [
+            "bottomLeftRadius",
+            "bottomRightRadius",
+            "boundVariables",
+            "cornerRadius",
+            "counterAxisSizingMode",
+            "fills",
+            "height",
+            "itemSpacing",
+            "name",
+            "paddingBottom",
+            "paddingLeft",
+            "paddingRight",
+            "paddingTop",
+            "primaryAxisAlignItems",
+            "primaryAxisSizingMode",
+            "strokeBottomWeight",
+            "strokeLeftWeight",
+            "strokeRightWeight",
+            "stokeTopWeight",
+            "strokes",
+            "topLeftRadius",
+            "topRightRadius",
+            "width"
+          ]
+        },
+        {
+          "id": "I166:8648;166:5759",
+          "overriddenFields": [
+            "fills",
+            "fontName",
+            "fontSize",
+            "letterSpacing",
+            "lineHeight",
+            "openTypeFeatures",
+            "styledTextSegments",
+            "textDecorationSkipInk",
+            "textStyleId"
+          ]
+        }
+      ],
+      "mainComponent": {
+        "id": "166:5758",
+        "name": "Tone=Neutral",
+        "key": "78c7104075a4dfaaeb047f48f6bc05dfb976a9e9",
+        "remote": false,
+        "componentSetId": "166:5752",
+        "componentSetName": "Cubiland/Badge"
+      },
+      "children": [
+        {
+          "id": "I166:8648;166:5759",
+          "name": "New",
+          "type": "TEXT",
+          "x": 7,
+          "y": 4,
+          "width": 47,
+          "height": 12,
+          "absoluteBoundingBox": {
+            "x": 16801,
+            "y": 2288,
+            "width": 47,
+            "height": 12
+          },
+          "layoutSizingHorizontal": "HUG",
+          "layoutSizingVertical": "HUG",
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.98,
+                "g": 0.8,
+                "b": 0.082,
+                "hex": "#FACC15"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:27:35"
+                }
+              }
+            }
+          ],
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:27:35"
+              }
+            ]
+          },
+          "componentPropertyReferences": {
+            "characters": "Label#16:106"
+          },
+          "characters": "1K Solves",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 10,
+          "fontWeight": 600,
+          "textAlignHorizontal": "LEFT",
+          "textAlignVertical": "TOP",
+          "textAutoResize": "WIDTH_AND_HEIGHT",
+          "letterSpacing": {
+            "unit": "PERCENT",
+            "value": 0
+          },
+          "lineHeight": {
+            "unit": "PIXELS",
+            "value": 12
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "id": "166:9429",
+  "name": "Cubiland/Record tag",
+  "type": "COMPONENT",
+  "x": 340,
+  "y": 180,
+  "width": 31,
+  "height": 20,
+  "absoluteBoundingBox": {
+    "x": 17494,
+    "y": 1284,
+    "width": 31,
+    "height": 20
+  },
+  "layoutSizingHorizontal": "HUG",
+  "layoutSizingVertical": "HUG",
+  "layoutMode": "HORIZONTAL",
+  "clipsContent": false,
+  "layoutWrap": "NO_WRAP",
+  "primaryAxisSizingMode": "AUTO",
+  "counterAxisSizingMode": "AUTO",
+  "primaryAxisAlignItems": "MIN",
+  "counterAxisAlignItems": "MIN",
+  "counterAxisAlignContent": "AUTO",
+  "paddingLeft": 8,
+  "paddingRight": 8,
+  "paddingTop": 2,
+  "paddingBottom": 2,
+  "itemSpacing": 0,
+  "counterAxisSpacing": 0,
+  "itemReverseZIndex": false,
+  "strokesIncludedInLayout": true,
+  "fills": [
+    {
+      "type": "SOLID",
+      "visible": true,
+      "opacity": 0.16,
+      "blendMode": "NORMAL",
+      "color": {
+        "r": 0.98,
+        "g": 0.8,
+        "b": 0.08,
+        "hex": "#FACC14"
+      },
+      "boundVariables": {}
+    }
+  ],
+  "cornerRadius": 999,
+  "key": "3028f2c58e6ffc5bb10e4a0dfbd6ac9b2e5a8910",
+  "description": "Reward tag for records (PB, best Ao5). Yellow = reward. Use next to the value it describes.",
+  "componentPropertyDefinitions": {
+    "Label#144:0": {
+      "type": "TEXT",
+      "defaultValue": "PB"
+    }
+  },
+  "children": [
+    {
+      "id": "166:9430",
+      "name": "PB",
+      "type": "TEXT",
+      "x": 8,
+      "y": 2,
+      "width": 15,
+      "height": 16,
+      "absoluteBoundingBox": {
+        "x": 17502,
+        "y": 1286,
+        "width": 15,
+        "height": 16
+      },
+      "layoutSizingHorizontal": "HUG",
+      "layoutSizingVertical": "HUG",
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.98,
+            "g": 0.8,
+            "b": 0.082,
+            "hex": "#FACC15"
+          },
+          "boundVariables": {
+            "color": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:142:4412"
+            }
+          }
+        }
+      ],
+      "boundVariables": {
+        "fills": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:142:4412"
+          }
+        ]
+      },
+      "componentPropertyReferences": {
+        "characters": "Label#144:0"
+      },
+      "characters": "PB",
+      "fontName": {
+        "family": "JetBrains Mono",
+        "style": "Bold",
+        "variationSettings": {
+          "wght": 700
+        }
+      },
+      "fontSize": 12,
+      "fontWeight": 700,
+      "textAlignHorizontal": "LEFT",
+      "textAlignVertical": "TOP",
+      "textAutoResize": "WIDTH_AND_HEIGHT",
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "AUTO"
+      }
+    }
+  ]
+}

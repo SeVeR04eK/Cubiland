@@ -1,0 +1,65 @@
+{
+  "id": "166:8231",
+  "name": "Feedback section description",
+  "type": "TEXT",
+  "x": 48,
+  "y": 72,
+  "width": 569,
+  "height": 20,
+  "absoluteBoundingBox": {
+    "x": 2048,
+    "y": 14312,
+    "width": 569,
+    "height": 20
+  },
+  "fills": [
+    {
+      "type": "SOLID",
+      "visible": true,
+      "opacity": 1,
+      "blendMode": "NORMAL",
+      "color": {
+        "r": 0.631,
+        "g": 0.631,
+        "b": 0.667,
+        "hex": "#A1A1AA"
+      },
+      "boundVariables": {
+        "color": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:27:23"
+        }
+      }
+    }
+  ],
+  "boundVariables": {
+    "fills": [
+      {
+        "type": "VARIABLE_ALIAS",
+        "id": "VariableID:27:23"
+      }
+    ]
+  },
+  "characters": "Empty, loading, error and success specimens. Load errors stay with the affected card.",
+  "fontName": {
+    "family": "Inter",
+    "style": "Regular",
+    "variationSettings": {
+      "slnt": 0,
+      "wght": 400
+    }
+  },
+  "fontSize": 14,
+  "fontWeight": 400,
+  "textAlignHorizontal": "LEFT",
+  "textAlignVertical": "TOP",
+  "textAutoResize": "WIDTH_AND_HEIGHT",
+  "letterSpacing": {
+    "unit": "PERCENT",
+    "value": 0
+  },
+  "lineHeight": {
+    "unit": "PIXELS",
+    "value": 20
+  }
+}
