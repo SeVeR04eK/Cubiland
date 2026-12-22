@@ -36,15 +36,19 @@ function VerifyLink({ token }: { token: string }) {
   const navigate = useNavigate();
   const [state, setState] = useState<VerifyState>({ kind: 'verifying' });
   const started = useRef(false);
+  const mounted = useRef(false);
 
   const verify = useCallback(async () => {
     try {
       await authApi.verifyEmail(token);
+      // The user left meanwhile: do not pull them back here.
+      if (!mounted.current) return;
       // A token works once: drop it from the address, so that a reload or
       // Back shows this result instead of a rejected link.
       const verified: VerifiedLocationState = { verified: true };
       await navigate('/verify-email', { replace: true, state: verified });
     } catch (error) {
+      if (!mounted.current) return;
       const rejected = error instanceof ApiError && (error.status === 400 || error.status === 422);
       setState(
         rejected
@@ -53,6 +57,13 @@ function VerifyLink({ token }: { token: string }) {
       );
     }
   }, [navigate, token]);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     // StrictMode runs effects twice; a second request would find the token used.

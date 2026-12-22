@@ -46,7 +46,7 @@ describe('CheckEmailPage', () => {
     renderRoutes(routes, entry);
 
     expect(screen.getByRole('heading', { level: 1, name: 'Check your email' })).toBeInTheDocument();
-    expect(screen.getByText("We've sent you a verification link.")).toBeInTheDocument();
+    expect(screen.getByText('Look for a verification link in your inbox.')).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { level: 2, name: 'cuber@example.com' }),
     ).toBeInTheDocument();

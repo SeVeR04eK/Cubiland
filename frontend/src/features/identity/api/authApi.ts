@@ -89,10 +89,17 @@ export async function logout(options: { signal?: AbortSignal } = {}): Promise<vo
   }
 }
 
-/** Revokes every session of the signed-in user, this one included. */
-export async function logoutAll(): Promise<void> {
-  await apiRequest<void>('/auth/logout-all', { method: 'POST', csrf: true });
-  clearAccessToken();
+/**
+ * Revokes every session of the signed-in user, this one included. The
+ * caller clears the in-memory token, which may belong to a newer session by
+ * the time the server answers.
+ */
+export function logoutAll(options: { signal?: AbortSignal } = {}): Promise<void> {
+  return apiRequest<void>('/auth/logout-all', {
+    method: 'POST',
+    csrf: true,
+    signal: options.signal,
+  });
 }
 
 export function fetchCurrentUser(): Promise<CurrentUser> {

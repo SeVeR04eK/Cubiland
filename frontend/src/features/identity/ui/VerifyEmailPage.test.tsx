@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -85,6 +85,26 @@ describe('VerifyEmailPage', () => {
 
     expect(await screen.findByRole('heading', { name: 'Email verified' })).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not pull the user back when they left before the answer', async () => {
+    let answer: (response: Response) => void = () => undefined;
+    fetchMock.mockImplementation(
+      () =>
+        new Promise<Response>((resolve) => {
+          answer = resolve;
+        }),
+    );
+    const router = renderRoutes(routes, '/verify-email?token=abc');
+
+    await act(() => router.navigate('/'));
+    await act(async () => {
+      answer(jsonResponse(204));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    expect(router.state.location.pathname).toBe('/');
+    expect(screen.getByText('Home')).toBeInTheDocument();
   });
 
   it('asks for the address when opened without a token', () => {

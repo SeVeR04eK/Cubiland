@@ -68,4 +68,17 @@ describe('SettingsPage', () => {
     expect(await dialog.findByRole('alert')).toHaveTextContent('You could not be signed out.');
     expect(dialog.getByRole('button', { name: 'Sign out on all devices' })).toBeEnabled();
   });
+
+  it('calls the result unconfirmed when the server does not answer', async () => {
+    logoutAll.mockRejectedValue(new ApiError(0, 'TIMEOUT', 'No answer.'));
+    renderRoutes(routes, '/settings');
+
+    const dialog = await openConfirmation();
+    await userEvent.click(dialog.getByRole('button', { name: 'Sign out on all devices' }));
+
+    expect(await dialog.findByRole('alert')).toHaveTextContent(
+      'The server did not confirm the sign-out.',
+    );
+    expect(dialog.getByRole('button', { name: 'Cancel' })).toBeEnabled();
+  });
 });

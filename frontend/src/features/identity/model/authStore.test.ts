@@ -303,6 +303,48 @@ describe('useAuthStore', () => {
       expect(useAuthStore.getState().status).toBe('authenticated');
       expect(getAccessToken()).toBe('access-1');
     });
+
+    it('leaves a newer session alone when an old answer arrives', async () => {
+      let answer: (response: Response) => void = () => undefined;
+      fetchMock.mockImplementation(async (url) => {
+        const path = String(url);
+        if (path.endsWith('/auth/login')) return tokenResponse('newer');
+        if (path.endsWith('/users/me')) return jsonResponse(200, testUser);
+        return new Promise<Response>((resolve) => {
+          answer = resolve;
+        });
+      });
+
+      const signingOut = useAuthStore.getState().logoutAll();
+      const rejected = expect(signingOut).rejects.toMatchObject({ code: 'session_ended' });
+      useAuthStore.getState().endSession('other-tab');
+      await useAuthStore.getState().login({ identifier: 'speedy', password: 'pw' });
+      answer(jsonResponse(204));
+      await rejected;
+
+      expect(useAuthStore.getState().status).toBe('authenticated');
+      expect(getAccessToken()).toBe('newer');
+    });
+
+    it.each(['/auth/logout-all', '/auth/refresh'])(
+      'gives up and stays signed in when %s does not answer',
+      async (silent) => {
+        vi.useFakeTimers();
+        fetchMock.mockImplementation(async (url) =>
+          String(url).endsWith(silent) ? new Promise<Response>(() => undefined) : jsonResponse(401),
+        );
+
+        const signingOut = useAuthStore.getState().logoutAll();
+        const rejected = expect(signingOut).rejects.toMatchObject({
+          code: 'TIMEOUT',
+          isNetworkError: true,
+        });
+        await vi.advanceTimersByTimeAsync(LOGOUT_TIMEOUT_MS);
+        await rejected;
+
+        expect(useAuthStore.getState().status).toBe('authenticated');
+      },
+    );
   });
 
   it('updateUser replaces the profile of the signed-in user only', () => {

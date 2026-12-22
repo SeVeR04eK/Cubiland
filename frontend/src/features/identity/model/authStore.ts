@@ -1,6 +1,11 @@
 import { create } from 'zustand';
 
-import { ApiError, clearAccessToken, refreshAccessToken } from '@/services/api';
+import {
+  ApiError,
+  clearAccessToken,
+  NETWORK_ERROR_STATUS,
+  refreshAccessToken,
+} from '@/services/api';
 
 import * as authApi from '../api/authApi';
 import type { CurrentUser, LoginCredentials } from '../api/types';
@@ -35,7 +40,7 @@ interface AuthState {
   endSession: (reason: SignOutReason) => void;
 }
 
-/** How long sign-out waits for the server before ending the session locally. */
+/** How long signing out, here or on every device, waits for the server. */
 export const LOGOUT_TIMEOUT_MS = 10_000;
 
 /**
@@ -72,6 +77,26 @@ async function revokeSession(): Promise<boolean> {
     return true;
   } catch {
     return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Revokes every session, giving up after the timeout. Raced rather than only
+ * aborted, because the signal does not reach a token refresh on the way.
+ */
+async function revokeAllSessions(): Promise<void> {
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => {
+      reject(new ApiError(NETWORK_ERROR_STATUS, 'TIMEOUT', 'The server did not answer in time.'));
+      controller.abort();
+    }, LOGOUT_TIMEOUT_MS);
+  });
+  try {
+    await Promise.race([authApi.logoutAll({ signal: controller.signal }), timeout]);
   } finally {
     clearTimeout(timer);
   }
@@ -172,9 +197,15 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
 
   logoutAll: async () => {
     if (get().status !== 'authenticated') return;
-    await authApi.logoutAll();
+    const started = generation;
+    await revokeAllSessions();
+    if (started !== generation) {
+      // The session ended meanwhile; a newer one must keep its token.
+      throw new ApiError(401, 'session_ended', 'The session ended during sign-out.');
+    }
     generation += 1;
     initializing = null;
+    clearAccessToken();
     set({ ...anonymous, signOutReason: 'logout-all' });
   },
 

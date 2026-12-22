@@ -84,7 +84,7 @@ export function CheckEmailPage() {
   return (
     <AuthPage
       title="Check your email"
-      subtitle="We've sent you a verification link."
+      subtitle="Look for a verification link in your inbox."
       className={styles.page}
     >
       <VerificationCard

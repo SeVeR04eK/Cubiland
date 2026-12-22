@@ -15,11 +15,22 @@ export interface TextAreaProps extends Omit<ComponentPropsWithRef<'textarea'>, '
 }
 
 /** Labeled multi-line text input, styled as TextField. */
-export function TextArea({ label, hint, error, id, className, ...textareaProps }: TextAreaProps) {
+export function TextArea({
+  label,
+  hint,
+  error,
+  id,
+  className,
+  'aria-invalid': ariaInvalid,
+  'aria-describedby': ariaDescribedBy,
+  ...textareaProps
+}: TextAreaProps) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const messageId = `${inputId}-message`;
   const message = error ?? hint;
+  // Keep descriptions and invalidity the caller set; add our own on top.
+  const describedBy = [ariaDescribedBy, message ? messageId : undefined].filter(Boolean).join(' ');
 
   return (
     <div className={cx(styles.field, className)}>
@@ -31,8 +42,8 @@ export function TextArea({ label, hint, error, id, className, ...textareaProps }
           {...textareaProps}
           id={inputId}
           className={cx(styles.input, styles.multiline)}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={message ? messageId : undefined}
+          aria-invalid={error ? true : ariaInvalid}
+          aria-describedby={describedBy || undefined}
         />
       </div>
       <div aria-live="polite" className={styles.messageRegion}>

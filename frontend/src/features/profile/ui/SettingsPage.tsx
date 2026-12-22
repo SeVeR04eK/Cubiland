@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { useAuthStore } from '@/features/identity';
+import { ApiError } from '@/services/api';
 import { Button, ButtonLink, Card, Dialog, WorkspacePage } from '@/shared/ui';
 
 import styles from './Profile.module.css';
@@ -14,7 +15,7 @@ export function SettingsPage() {
   const [signingOut, setSigningOut] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [endingAll, setEndingAll] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
 
   async function handleSignOut() {
     setSigningOut(true);
@@ -27,18 +28,23 @@ export function SettingsPage() {
     // The request cannot be taken back once it is sent.
     if (endingAll) return;
     setConfirming(false);
-    setFailed(false);
+    setFailure(null);
   }
 
   async function handleSignOutAll() {
-    setFailed(false);
+    setFailure(null);
     setEndingAll(true);
     try {
       await logoutAll();
       await navigate('/login', { replace: true });
-    } catch {
+    } catch (error) {
       setEndingAll(false);
-      setFailed(true);
+      // Without an answer, the server may still have ended the sessions.
+      setFailure(
+        error instanceof ApiError && error.isNetworkError
+          ? 'The server did not confirm the sign-out. Try again in a moment.'
+          : 'You could not be signed out. Try again in a moment.',
+      );
     }
   }
 
@@ -85,11 +91,7 @@ export function SettingsPage() {
         onClose={closeDialog}
         title="Sign out on all devices?"
         description="This ends your session on every device, including this one. You will need to sign in again."
-        status={
-          failed
-            ? { tone: 'error', message: 'You could not be signed out. Try again in a moment.' }
-            : undefined
-        }
+        status={failure ? { tone: 'error', message: failure } : undefined}
         actions={
           <>
             <Button kind="secondary" disabled={endingAll} onClick={closeDialog}>
