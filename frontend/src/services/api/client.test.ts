@@ -129,6 +129,27 @@ describe('apiRequest', () => {
     timeoutSpy.mockRestore();
   });
 
+  it('treats a timeout the browser reports as an AbortError as a network failure', async () => {
+    const body = new ReadableStream({
+      start: (stream) => stream.error(new DOMException('Aborted', 'AbortError')),
+    });
+    fetchMock.mockResolvedValue(new Response(body, { status: 200 }));
+
+    await expect(apiRequest('/x')).rejects.toMatchObject({ isNetworkError: true });
+  });
+
+  it("leaves a caller's own abort as it is", async () => {
+    const controller = new AbortController();
+    controller.abort();
+    fetchMock.mockImplementation(async (_url, init) => {
+      throw init?.signal?.reason;
+    });
+
+    await expect(apiRequest('/x', { signal: controller.signal })).rejects.toMatchObject({
+      name: 'AbortError',
+    });
+  });
+
   it('does not resend a request with the token of a later session', async () => {
     setAccessToken('first-user');
     setCsrfCookie('csrf-1');

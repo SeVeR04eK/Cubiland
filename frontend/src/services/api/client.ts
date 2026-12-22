@@ -18,6 +18,12 @@ const MAX_AUTH_ATTEMPTS = 3;
  */
 export const REQUEST_TIMEOUT_MS = 30_000;
 
+/**
+ * The limit of requests whose late answer still matters. Well past any answer
+ * a working server or proxy gives, so that it only ends dead connections.
+ */
+export const LATE_ANSWER_LIMIT_MS = 120_000;
+
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export interface ApiRequestOptions {
@@ -33,6 +39,11 @@ export interface ApiRequestOptions {
   csrf?: boolean;
   headers?: Record<string, string>;
   signal?: AbortSignal;
+  /**
+   * Milliseconds before the request is aborted. Pass LATE_ANSWER_LIMIT_MS if
+   * a late answer still matters, and limit the wait with withDeadline.
+   */
+  timeout?: number;
 }
 
 export function apiUrl(path: string): string {
@@ -52,10 +63,17 @@ function buildHeaders(options: ApiRequestOptions): Headers {
   return headers;
 }
 
-/** A caller's own abort stays as it is; anything else, a timeout included, is a network failure. */
-function requestError(error: unknown): unknown {
-  if (error instanceof DOMException && error.name === 'AbortError') return error;
-  return networkError(error);
+/**
+ * A caller's own abort stays as it is; anything else is a network failure.
+ * Judged by the signal, as browsers may report a timeout as an AbortError.
+ */
+function requestError(error: unknown, signal: AbortSignal | undefined): unknown {
+  return signal?.aborted ? error : networkError(error);
+}
+
+function requestSignal({ signal, timeout = REQUEST_TIMEOUT_MS }: ApiRequestOptions): AbortSignal {
+  const limit = AbortSignal.timeout(timeout);
+  return signal ? AbortSignal.any([signal, limit]) : limit;
 }
 
 /** Sends one request and returns the raw response; throws on network failure. */
@@ -63,7 +81,6 @@ export async function sendRequest(
   path: string,
   options: ApiRequestOptions = {},
 ): Promise<Response> {
-  const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
   try {
     return await fetch(apiUrl(path), {
       method: options.method ?? 'GET',
@@ -72,21 +89,21 @@ export async function sendRequest(
       // The refresh and CSRF cookies must travel with auth requests; include
       // also covers an API configured on another origin.
       credentials: 'include',
-      signal: options.signal ? AbortSignal.any([options.signal, timeout]) : timeout,
+      signal: requestSignal(options),
     });
   } catch (error) {
-    throw requestError(error);
+    throw requestError(error, options.signal);
   }
 }
 
 /** Parses a successful response: JSON when there is a body, else undefined. */
-export async function parseResponse<T>(response: Response): Promise<T> {
+export async function parseResponse<T>(response: Response, signal?: AbortSignal): Promise<T> {
   if (response.status === 204) return undefined as T;
   let text: string;
   try {
     text = await response.text();
   } catch (error) {
-    throw requestError(error);
+    throw requestError(error, signal);
   }
   return (text ? JSON.parse(text) : undefined) as T;
 }
@@ -126,5 +143,5 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
   if (!response.ok) {
     throw await apiErrorFromResponse(response);
   }
-  return parseResponse<T>(response);
+  return parseResponse<T>(response, options.signal);
 }

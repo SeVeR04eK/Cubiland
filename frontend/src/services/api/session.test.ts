@@ -4,7 +4,7 @@ import { setCsrfCookie } from '@/test/cookies';
 
 import { clearAccessToken, getAccessToken, setAccessToken } from './accessToken';
 import { ApiError } from './ApiError';
-import { apiRequest } from './client';
+import { apiRequest, LATE_ANSWER_LIMIT_MS, REQUEST_TIMEOUT_MS } from './client';
 import {
   onSessionExpired,
   refreshAccessToken,
@@ -90,6 +90,96 @@ describe('refreshAccessToken', () => {
     await expect(refreshAccessToken()).rejects.toBeInstanceOf(ApiError);
 
     expect(getAccessToken()).toBe('current');
+  });
+});
+
+describe('a refresh the server is slow to answer', () => {
+  const fetchMock = vi.fn<typeof fetch>();
+  let answer: (response: Response) => void;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.stubGlobal('fetch', fetchMock);
+    setCsrfCookie('csrf-1');
+    fetchMock.mockImplementation(
+      () =>
+        new Promise<Response>((resolve) => {
+          answer = resolve;
+        }),
+    );
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    fetchMock.mockReset();
+    vi.unstubAllGlobals();
+    clearAccessToken();
+    setCsrfCookie(null);
+  });
+
+  it('never sends the old cookie again while the rotation is unconfirmed', async () => {
+    let lockHeld = false;
+    vi.stubGlobal('navigator', {
+      locks: {
+        request: async (_name: string, task: () => Promise<unknown>) => {
+          lockHeld = true;
+          return task().finally(() => {
+            lockHeld = false;
+          });
+        },
+      },
+    });
+
+    const first = expect(refreshAccessToken()).rejects.toMatchObject({ isNetworkError: true });
+    await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS);
+    await first;
+
+    // The caller gave up, but the request goes on and keeps other tabs out.
+    expect(fetchMock.mock.calls[0]?.[1]?.signal?.aborted).toBe(false);
+    expect(lockHeld).toBe(true);
+
+    const second = refreshAccessToken();
+    answer(tokenResponse('rotated'));
+
+    await expect(second).resolves.toBe('rotated');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(getAccessToken()).toBe('rotated');
+    expect(lockHeld).toBe(false);
+  });
+
+  it('gives up on a dead connection, so that a later refresh can run', async () => {
+    const limit = new AbortController();
+    const limitSpy = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(limit.signal);
+    fetchMock.mockImplementationOnce(
+      (_url, init) =>
+        new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+        }),
+    );
+
+    const dead = expect(refreshAccessToken()).rejects.toMatchObject({ isNetworkError: true });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(limitSpy).toHaveBeenCalledWith(LATE_ANSWER_LIMIT_MS);
+    limit.abort(new DOMException('Timed out', 'TimeoutError'));
+    await dead;
+    limitSpy.mockRestore();
+
+    const next = refreshAccessToken();
+    await vi.advanceTimersByTimeAsync(0);
+    answer(tokenResponse('fresh'));
+    await expect(next).resolves.toBe('fresh');
+  });
+
+  it.each([200, 401])('leaves a newer session alone when a %i arrives late', async (status) => {
+    const old = expect(refreshAccessToken()).rejects.toMatchObject({ code: 'session_ended' });
+    await vi.advanceTimersByTimeAsync(0);
+    clearAccessToken();
+    setAccessToken('newer');
+
+    answer(status === 200 ? tokenResponse('older') : jsonResponse(status));
+    await old;
+
+    expect(getAccessToken()).toBe('newer');
   });
 });
 

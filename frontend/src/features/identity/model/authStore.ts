@@ -3,8 +3,11 @@ import { create } from 'zustand';
 import {
   ApiError,
   clearAccessToken,
-  NETWORK_ERROR_STATUS,
+  getAccessToken,
+  isUnconfirmed,
+  readCsrfToken,
   refreshAccessToken,
+  withDeadline,
 } from '@/services/api';
 
 import * as authApi from '../api/authApi';
@@ -32,8 +35,17 @@ interface AuthState {
   /** Signs in; throws ApiError so the form can show what went wrong. */
   login: (credentials: LoginCredentials) => Promise<CurrentUser>;
   logout: () => Promise<void>;
-  /** Signs out on every device; throws ApiError and stays signed in on failure. */
+  /**
+   * Signs out on every device; throws ApiError and stays signed in on
+   * failure. If the server confirms only after the wait, signs out then.
+   */
   logoutAll: () => Promise<void>;
+  /**
+   * Asks the server whether the session still exists, after something that
+   * may have ended it, and signs out with `reason` if not. Keeps the session
+   * when the server cannot tell.
+   */
+  checkSession: (reason: SignOutReason) => Promise<void>;
   /** Shows a changed profile across the app. */
   updateUser: (user: CurrentUser) => void;
   /** Marks the session as gone without calling the API. */
@@ -82,26 +94,6 @@ async function revokeSession(): Promise<boolean> {
   }
 }
 
-/**
- * Revokes every session, giving up after the timeout. Raced rather than only
- * aborted, because the signal does not reach a token refresh on the way.
- */
-async function revokeAllSessions(): Promise<void> {
-  const controller = new AbortController();
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<never>((_resolve, reject) => {
-    timer = setTimeout(() => {
-      reject(new ApiError(NETWORK_ERROR_STATUS, 'TIMEOUT', 'The server did not answer in time.'));
-      controller.abort();
-    }, LOGOUT_TIMEOUT_MS);
-  });
-  try {
-    await Promise.race([authApi.logoutAll({ signal: controller.signal }), timeout]);
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
 /** The server rejected the credentials, as opposed to failing to answer. */
 function isAuthRejection(error: unknown): boolean {
   return error instanceof ApiError && (error.status === 401 || error.status === 403);
@@ -140,7 +132,10 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
         return;
       }
       try {
-        const token = await refreshAccessToken();
+        // A retry may already hold the token, if the answer came after the
+        // wait. If it has expired, loading the user refreshes it.
+        const held = get().status === 'error' ? getAccessToken() : null;
+        const token = held ?? (await refreshAccessToken());
         if (!isCurrent()) return;
         if (!token) {
           set(anonymous);
@@ -150,7 +145,8 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
         if (isCurrent()) set({ status: 'authenticated', user, signOutReason: null });
       } catch {
         if (!isCurrent()) return;
-        clearAccessToken();
+        // The session was not refused, so its token is kept: clearing it would
+        // also drop the answer of a refresh that is still under way.
         set({ status: 'error', user: null });
       }
     })();
@@ -162,7 +158,21 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
   },
 
   login: async (credentials) => {
-    await authApi.login(credentials);
+    const csrfBefore = readCsrfToken();
+    try {
+      await authApi.login(credentials);
+    } catch (error) {
+      // Cookies arrive before the body. If the answer broke off in between,
+      // this browser holds a new session: show it now rather than on the
+      // next reload. Another tab may have opened it, for another account, so
+      // this sign-in is still not reported as a success.
+      const csrf = readCsrfToken();
+      if (isUnconfirmed(error) && csrf !== null && csrf !== csrfBefore) {
+        setPendingLogout(false);
+        await get().initialize();
+      }
+      throw error;
+    }
     // The new session replaced the cookies an unfinished sign-out was for.
     setPendingLogout(false);
     const started = generation;
@@ -206,15 +216,42 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
   logoutAll: async () => {
     if (get().status !== 'authenticated') return;
     const started = generation;
-    await revokeAllSessions();
-    if (started !== generation) {
+    const isCurrent = () => started === generation;
+    const request = authApi.logoutAll();
+    try {
+      await withDeadline(request, LOGOUT_TIMEOUT_MS);
+    } catch (error) {
+      if (isUnconfirmed(error)) {
+        // The server may still do it, or have done it: follow up, unless
+        // the session has ended by then.
+        void request.then(
+          () => {
+            if (isCurrent()) get().endSession('logout-all');
+          },
+          () => {
+            if (isCurrent()) void get().checkSession('logout-all');
+          },
+        );
+      }
+      throw error;
+    }
+    if (!isCurrent()) {
       // The session ended meanwhile; a newer one must keep its token.
       throw new ApiError(401, 'session_ended', 'The session ended during sign-out.');
     }
-    generation += 1;
-    initializing = null;
-    clearAccessToken();
-    set({ ...anonymous, signOutReason: 'logout-all' });
+    get().endSession('logout-all');
+  },
+
+  checkSession: async (reason) => {
+    if (get().status !== 'authenticated') return;
+    const started = generation;
+    let token: string | null;
+    try {
+      token = await refreshAccessToken();
+    } catch {
+      return;
+    }
+    if (token === null && started === generation) get().endSession(reason);
   },
 
   updateUser: (user) => {

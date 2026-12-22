@@ -1,4 +1,10 @@
-import { apiRequest, csrfHeaders, shareAccessToken, type TokenResponse } from '@/services/api';
+import {
+  apiRequest,
+  csrfHeaders,
+  LATE_ANSWER_LIMIT_MS,
+  shareAccessToken,
+  type TokenResponse,
+} from '@/services/api';
 
 import type {
   CurrentUser,
@@ -56,12 +62,16 @@ export function requestPasswordReset(email: string): Promise<void> {
   });
 }
 
-/** Sets a new password with the emailed token and ends the account's sessions. */
+/**
+ * Sets a new password with the emailed token and ends the account's sessions.
+ * Given a long time, because a late success still ends them: see withDeadline.
+ */
 export function resetPassword(token: string, newPassword: string): Promise<void> {
   return apiRequest<void>('/auth/password/reset', {
     method: 'POST',
     body: { token, new_password: newPassword },
     auth: false,
+    timeout: LATE_ANSWER_LIMIT_MS,
   });
 }
 
@@ -81,13 +91,14 @@ export function logout(options: { signal?: AbortSignal } = {}): Promise<void> {
 /**
  * Revokes every session of the signed-in user, this one included. The
  * caller clears the in-memory token, which may belong to a newer session by
- * the time the server answers.
+ * the time the server answers. Given a long time, because a late success still
+ * ends the sessions.
  */
-export function logoutAll(options: { signal?: AbortSignal } = {}): Promise<void> {
+export function logoutAll(): Promise<void> {
   return apiRequest<void>('/auth/logout-all', {
     method: 'POST',
     csrf: true,
-    signal: options.signal,
+    timeout: LATE_ANSWER_LIMIT_MS,
   });
 }
 

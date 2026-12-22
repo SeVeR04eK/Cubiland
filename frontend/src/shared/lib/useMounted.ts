@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useLayoutEffect, useRef } from 'react';
 
 /**
  * Returns a function telling whether the component is still on screen, for
@@ -8,7 +8,9 @@ import { useCallback, useEffect, useRef } from 'react';
 export function useMounted(): () => boolean {
   const mounted = useRef(false);
 
-  useEffect(() => {
+  // A layout effect, because its cleanup runs in the commit that removes the
+  // component; a passive one would run slightly later.
+  useLayoutEffect(() => {
     mounted.current = true;
     return () => {
       mounted.current = false;
