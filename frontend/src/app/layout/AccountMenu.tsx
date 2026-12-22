@@ -1,0 +1,74 @@
+import { Ellipsis } from 'lucide-react';
+import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react';
+import { useNavigate } from 'react-router';
+
+import { useAuthStore } from '@/features/identity';
+
+import styles from './AccountMenu.module.css';
+
+/** The sidebar's account card: who is signed in, and a menu with Sign out. */
+export function AccountMenu() {
+  const navigate = useNavigate();
+  const displayName = useAuthStore((state) => state.user?.display_name) ?? '';
+  const logout = useAuthStore((state) => state.logout);
+  const [open, setOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const menuId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    function handlePointerDown(event: PointerEvent) {
+      if (!cardRef.current?.contains(event.target as Node)) setOpen(false);
+    }
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => document.removeEventListener('pointerdown', handlePointerDown);
+  }, [open]);
+
+  function handleKeyDown(event: KeyboardEvent) {
+    if (event.key !== 'Escape' || !open) return;
+    setOpen(false);
+    toggleRef.current?.focus();
+  }
+
+  async function handleSignOut() {
+    setSigningOut(true);
+    // logout() never throws: the local session ends even if the request fails.
+    await logout();
+    await navigate('/login', { replace: true });
+  }
+
+  return (
+    <div ref={cardRef} className={styles.card} onKeyDown={handleKeyDown}>
+      <span aria-hidden="true" className={styles.avatar}>
+        {[...displayName][0]?.toUpperCase()}
+      </span>
+      <span className={styles.name} title={displayName}>
+        {displayName}
+      </span>
+      <button
+        ref={toggleRef}
+        type="button"
+        className={styles.toggle}
+        aria-label="Account menu"
+        aria-expanded={open}
+        aria-controls={menuId}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <Ellipsis aria-hidden="true" size={18} />
+      </button>
+      <div id={menuId} hidden={!open} className={styles.menu}>
+        <button
+          type="button"
+          className={styles.menuItem}
+          disabled={signingOut}
+          aria-busy={signingOut || undefined}
+          onClick={handleSignOut}
+        >
+          {signingOut ? 'Signing out…' : 'Sign out'}
+        </button>
+      </div>
+    </div>
+  );
+}

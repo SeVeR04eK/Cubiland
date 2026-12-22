@@ -1,37 +1,45 @@
-import { useState } from 'react';
-import { Outlet, useNavigate } from 'react-router';
+import { Menu, X } from 'lucide-react';
+import { useId, useState } from 'react';
+import { Outlet } from 'react-router';
 
-import { useAuthStore } from '@/features/identity';
-import { AppHeader, HeaderButton } from '@/shared/ui';
+import { cx } from '@/shared/lib/cx';
+import { AppHeader, IconButton } from '@/shared/ui';
 
 import styles from './AppLayout.module.css';
+import { Sidebar } from './Sidebar';
 
-/** Frame of the signed-in app: the global header with sign-out. */
+/**
+ * Frame of the signed-in app: the workspace header above the sidebar and the
+ * page. Below desktop width the sidebar is collapsed, and the header's button
+ * shows it in place of the page.
+ */
 export function AppLayout() {
-  const navigate = useNavigate();
-  const logout = useAuthStore((state) => state.logout);
-  const [signingOut, setSigningOut] = useState(false);
-
-  async function handleSignOut() {
-    setSigningOut(true);
-    // logout() never throws: the local session ends even if the request fails.
-    await logout();
-    await navigate('/login', { replace: true });
-  }
+  const [navigationOpen, setNavigationOpen] = useState(false);
+  const sidebarId = useId();
 
   return (
-    <div className={styles.layout}>
-      <AppHeader>
-        <HeaderButton
-          disabled={signingOut}
-          aria-busy={signingOut || undefined}
-          onClick={handleSignOut}
-        >
-          {signingOut ? 'Signing out…' : 'Sign out'}
-        </HeaderButton>
+    <div className={cx(styles.layout, navigationOpen && styles.navigationOpen)}>
+      <AppHeader variant="workspace">
+        <div className={styles.toggle}>
+          <IconButton
+            variant="outline"
+            label={navigationOpen ? 'Close navigation' : 'Open navigation'}
+            icon={navigationOpen ? <X size={20} /> : <Menu size={20} />}
+            aria-expanded={navigationOpen}
+            aria-controls={sidebarId}
+            onClick={() => setNavigationOpen((open) => !open)}
+          />
+        </div>
       </AppHeader>
-      <div className={styles.content}>
-        <Outlet />
+      <div className={styles.body}>
+        <Sidebar
+          id={sidebarId}
+          className={styles.sidebar}
+          onNavigate={() => setNavigationOpen(false)}
+        />
+        <div className={styles.content}>
+          <Outlet />
+        </div>
       </div>
     </div>
   );

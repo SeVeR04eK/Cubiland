@@ -1,18 +1,18 @@
-/* Global header from the UI design: 72 px, base surface, logo at the left edge. */
 .header {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  height: 72px;
-  padding: 0 var(--space-12) 0 var(--space-6);
+  height: 64px;
+  padding: 0 var(--space-6);
   background-color: var(--color-surface-base);
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: 13px;
   border-radius: var(--radius-control);
   font: var(--text-h2);
   color: var(--color-text-primary);
@@ -25,43 +25,40 @@
   height: 40px;
 }
 
-.nav {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.action {
-  font: var(--text-body);
-  color: var(--color-text-primary);
+.link {
+  display: block;
+  border-radius: 4px;
+  font: var(--text-label);
+  color: var(--color-link);
   text-decoration: none;
   text-underline-offset: 4px;
 }
 
-.action:hover {
+.link:hover {
   text-decoration: underline;
 }
 
-.button {
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
+.workspace {
+  height: 56px;
 }
 
-.button:disabled {
-  color: var(--color-text-secondary);
-  text-decoration: none;
-  cursor: progress;
+.workspace .brand {
+  gap: 9px;
 }
 
-.separator {
-  font: var(--text-body);
-  color: var(--color-text-primary);
-}
+/* Without the sidebar the workspace header stands alone: taller, with a divider. */
+@media (max-width: 1279px) {
+  .workspace {
+    height: 65px;
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
 
-@media (max-width: 767px) {
-  .header {
-    padding: 0 var(--space-4);
+  .workspace .brand {
+    gap: var(--space-2);
+  }
+
+  .workspace .logo {
+    width: 25px;
+    height: 28px;
   }
 }

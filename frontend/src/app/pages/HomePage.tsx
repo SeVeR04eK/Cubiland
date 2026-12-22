@@ -7,7 +7,7 @@ export function HomePage() {
 
   return (
     <main className={styles.page}>
-      <h1>Cubiland</h1>
+      <h1>Overview</h1>
       <p className={styles.lead}>
         {displayName ? `Welcome, ${displayName}. ` : ''}Learn, practice and track your speedcubing.
       </p>

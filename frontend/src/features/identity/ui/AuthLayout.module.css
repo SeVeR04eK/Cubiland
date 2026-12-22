@@ -3,3 +3,17 @@
   flex-direction: column;
   min-height: 100vh;
 }
+
+.mobileOnly {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .wideOnly {
+    display: none;
+  }
+
+  .mobileOnly {
+    display: block;
+  }
+}

@@ -1,0 +1,80 @@
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-4);
+  background-color: var(--color-surface-base);
+}
+
+.overline {
+  margin-bottom: var(--space-3);
+  padding: 0 var(--space-2);
+  font: var(--text-overline);
+  letter-spacing: var(--tracking-overline);
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 40px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-control);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+}
+
+.item:hover {
+  background-color: var(--color-surface-interactive);
+}
+
+.icon {
+  color: var(--color-text-primary);
+}
+
+.item[aria-current='page'] {
+  background-color: var(--color-current-surface);
+  color: var(--color-link);
+}
+
+/* The section's cube sticker; white stands for Overview. */
+.item[aria-current='page']::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  border-radius: 2px;
+  background-color: var(--sticker-white);
+}
+
+/* Collapsed navigation: plain rows on the page's own background. */
+@media (max-width: 1279px) {
+  .sidebar {
+    padding: var(--space-4);
+    background-color: var(--color-canvas);
+  }
+
+  .overline {
+    margin-bottom: var(--space-1);
+    padding: 0;
+  }
+
+  .item,
+  .item[aria-current='page'] {
+    padding: 0 var(--space-2);
+    background-color: transparent;
+    font: var(--text-label);
+    color: var(--color-text-primary);
+  }
+
+  .item:hover {
+    background-color: var(--color-surface-interactive);
+  }
+
+  .item[aria-current='page']::after {
+    content: none;
+  }
+}

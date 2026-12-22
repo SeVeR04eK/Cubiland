@@ -21,11 +21,5 @@ export {
   LoadingState,
   type LoadingStateProps,
 } from './StateDisplay/StateDisplay';
-export {
-  AppHeader,
-  type AppHeaderProps,
-  HeaderButton,
-  HeaderLink,
-  HeaderSeparator,
-} from './AppHeader/AppHeader';
+export { AppHeader, type AppHeaderProps, HeaderLink } from './AppHeader/AppHeader';
 export { CubeNet, type CubeNetProps, type CubeState } from './CubeNet/CubeNet';
