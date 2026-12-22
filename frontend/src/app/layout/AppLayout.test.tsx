@@ -13,7 +13,7 @@ describe('AppLayout', () => {
 
   beforeEach(() => {
     setAuthState('authenticated');
-    logout = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
+    logout = vi.fn<() => Promise<void>>(async () => setAuthState('anonymous'));
     useAuthStore.setState({ logout });
   });
 

@@ -64,7 +64,8 @@ export function serverProfileErrors(error: unknown): ProfileErrors {
 
 export function profileErrorMessage(error: unknown): string {
   if (error instanceof ApiError && error.isNetworkError) {
-    return 'Your changes were not saved. The server could not be reached.';
+    // The answer may have been lost after the changes were saved.
+    return 'The server did not confirm your changes. Check your connection and try again.';
   }
   if (error instanceof ApiError && error.status === 422) {
     return 'Your changes were not saved. Review the fields.';

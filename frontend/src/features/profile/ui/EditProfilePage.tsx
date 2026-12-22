@@ -2,6 +2,7 @@ import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { type CurrentUser, useAuthStore } from '@/features/identity';
+import { useMounted } from '@/shared/lib/useMounted';
 import {
   Button,
   ButtonLink,
@@ -44,6 +45,7 @@ export function EditProfilePage() {
 
 function ProfileEditor({ user }: { user: CurrentUser }) {
   const navigate = useNavigate();
+  const isMounted = useMounted();
   const updateUser = useAuthStore((state) => state.updateUser);
   const [values, setValues] = useState(() => profileToForm(user));
   const [fieldErrors, setFieldErrors] = useState<ProfileErrors>({});
@@ -87,12 +89,21 @@ function ProfileEditor({ user }: { user: CurrentUser }) {
       return;
     }
 
+    // Someone else may have signed in by the time the server answers.
+    const isSignedIn = () => useAuthStore.getState().user?.id === user.id;
+
     setSubmit({ kind: 'saving' });
     try {
       updateUser(await profileApi.updateProfile(changes));
+      if (!isSignedIn()) return;
       toast.success('Your profile changes have been saved.');
-      await navigate('/account');
+      if (isMounted()) await navigate('/account');
     } catch (error) {
+      if (!isMounted()) {
+        // The form is gone, so say it where the user is now.
+        if (isSignedIn()) toast.error(profileErrorMessage(error));
+        return;
+      }
       const serverErrors = serverProfileErrors(error);
       if (Object.keys(serverErrors).length > 0) showForm(serverErrors);
       else setSubmit({ kind: 'failed', message: profileErrorMessage(error) });

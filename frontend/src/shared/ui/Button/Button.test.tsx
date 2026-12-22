@@ -52,6 +52,17 @@ describe('Button', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
+  it('keeps the busy and disabled state the caller set', () => {
+    render(
+      <Button aria-busy aria-disabled>
+        Continue
+      </Button>,
+    );
+
+    expect(screen.getByRole('button')).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByRole('button')).toHaveAttribute('aria-disabled', 'true');
+  });
+
   it('uses a custom loading label', () => {
     render(
       <Button loading loadingLabel="Signing in…">

@@ -5,6 +5,7 @@ import { Link, Navigate, useLocation } from 'react-router';
 import { Button, ButtonLink } from '@/shared/ui';
 
 import * as authApi from '../api/authApi';
+import { resendErrorMessage } from '../lib/authErrors';
 import type { LoginLocationState } from '../lib/redirect';
 import { AuthPage } from './AuthPage';
 import { VerificationCard, VerificationStatus } from './VerificationCard';
@@ -41,7 +42,7 @@ function useCountdown(initialSeconds: number) {
 }
 
 const STATUS: Record<
-  Exclude<ResendState, 'sending'>,
+  Exclude<ResendState, 'sending' | 'failed'>,
   { message: string; tone?: 'success' | 'error' }
 > = {
   pending: { message: 'Pending verification' },
@@ -49,7 +50,6 @@ const STATUS: Record<
   // responses never reveal an account's state: claim no delivery, unlike the
   // design's "Email successfully resent".
   resent: { message: 'New link requested', tone: 'success' },
-  failed: { message: 'Email could not be sent. Wait a moment and try again.', tone: 'error' },
 };
 
 /**
@@ -61,6 +61,7 @@ export function CheckEmailPage() {
   const state = location.state as CheckEmailLocationState | null;
   const email = state?.email;
   const [resend, setResend] = useState<ResendState>(state?.resent ? 'resent' : 'pending');
+  const [failure, setFailure] = useState('');
   const [secondsLeft, setSecondsLeft] = useCountdown(RESEND_COOLDOWN_SECONDS);
 
   // Reached without registering (e.g. typed in): nothing to verify.
@@ -73,12 +74,16 @@ export function CheckEmailPage() {
       await authApi.resendVerification(email);
       setResend('resent');
       setSecondsLeft(RESEND_COOLDOWN_SECONDS);
-    } catch {
+    } catch (error) {
+      setFailure(resendErrorMessage(error));
       setResend('failed');
     }
   }
 
-  const status = STATUS[resend === 'sending' ? 'pending' : resend];
+  const status =
+    resend === 'failed'
+      ? { message: failure, tone: 'error' as const }
+      : STATUS[resend === 'sending' ? 'pending' : resend];
   const loginState: LoginLocationState = { identifier: email };
 
   return (

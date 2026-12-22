@@ -27,6 +27,12 @@ describe('Card', () => {
     expect(screen.getByRole('region', { name: 'Settings' })).toBeInTheDocument();
   });
 
+  it('keeps the busy state the caller set', () => {
+    render(<Card aria-busy data-testid="card" />);
+
+    expect(screen.getByTestId('card')).toHaveAttribute('aria-busy', 'true');
+  });
+
   it('replaces its content with busy text while loading', () => {
     render(
       <Card title="Stats" loading data-testid="card">

@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -71,6 +71,28 @@ describe('ResetPasswordPage', () => {
     await fillAndSubmit('correct-horse');
 
     expect(await screen.findByText('Your account access has been recovered.')).toBeInTheDocument();
+    expect(initialize).toHaveBeenCalledTimes(1);
+  });
+
+  it('checks the session but does not pull back a user who left', async () => {
+    setAuthState('authenticated');
+    let answer: (response: Response) => void = () => undefined;
+    fetchMock.mockImplementation(
+      () =>
+        new Promise<Response>((resolve) => {
+          answer = resolve;
+        }),
+    );
+    const router = renderRoutes(routes, '/reset-password?token=abc');
+
+    await fillAndSubmit('correct-horse');
+    await act(() => router.navigate('/forgot-password'));
+    await act(async () => {
+      answer(jsonResponse(204));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    expect(router.state.location.pathname).toBe('/forgot-password');
     expect(initialize).toHaveBeenCalledTimes(1);
   });
 

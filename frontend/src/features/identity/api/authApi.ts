@@ -1,10 +1,4 @@
-import {
-  apiRequest,
-  clearAccessToken,
-  csrfHeaders,
-  shareAccessToken,
-  type TokenResponse,
-} from '@/services/api';
+import { apiRequest, csrfHeaders, shareAccessToken, type TokenResponse } from '@/services/api';
 
 import type {
   CurrentUser,
@@ -72,21 +66,16 @@ export function resetPassword(token: string, newPassword: string): Promise<void>
 }
 
 /**
- * Revokes the refresh session and clears its cookies. The in-memory token
- * is cleared even if the request fails or is aborted, so the tab is signed
- * out either way.
+ * Revokes the refresh session and clears its cookies. As with logoutAll, the
+ * caller clears the in-memory token.
  */
-export async function logout(options: { signal?: AbortSignal } = {}): Promise<void> {
-  try {
-    await apiRequest<void>('/auth/logout', {
-      method: 'POST',
-      auth: false,
-      headers: csrfHeaders(),
-      signal: options.signal,
-    });
-  } finally {
-    clearAccessToken();
-  }
+export function logout(options: { signal?: AbortSignal } = {}): Promise<void> {
+  return apiRequest<void>('/auth/logout', {
+    method: 'POST',
+    auth: false,
+    headers: csrfHeaders(),
+    signal: options.signal,
+  });
 }
 
 /**

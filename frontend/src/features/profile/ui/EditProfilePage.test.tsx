@@ -1,22 +1,25 @@
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useAuthStore } from '@/features/identity';
 import { jsonResponse, setAuthState, testUser } from '@/features/identity/test/fixtures';
 import { renderRoutes } from '@/features/identity/test/renderRoutes';
+import { useToastStore } from '@/shared/ui/Toast/toastStore';
 
 import { EditProfilePage } from './EditProfilePage';
 
 const routes = [
   { path: '/account/edit', element: <EditProfilePage /> },
   { path: '/account', element: <p>Account</p> },
+  { path: '/settings', element: <p>Settings</p> },
 ];
 
 describe('EditProfilePage', () => {
   const fetchMock = vi.fn<typeof fetch>();
 
   beforeEach(() => {
+    useToastStore.setState({ toasts: [] });
     setAuthState('authenticated', { ...testUser, bio: 'Old bio' });
     vi.stubGlobal('fetch', fetchMock);
   });
@@ -95,5 +98,42 @@ describe('EditProfilePage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
 
     expect(screen.getByLabelText('Bio')).toHaveValue('New bio');
+  });
+
+  it.each([
+    [200, 'Your profile changes have been saved.'],
+    [503, 'Your changes were not saved. Try again in a moment.'],
+  ])('reports a late %i without pulling back a user who left', async (status, message) => {
+    let answer: (response: Response) => void = () => undefined;
+    fetchMock.mockImplementation(
+      () =>
+        new Promise<Response>((resolve) => {
+          answer = resolve;
+        }),
+    );
+    const router = renderRoutes(routes, '/account/edit');
+
+    await replace('Bio', 'New bio');
+    await save();
+    await act(() => router.navigate('/settings'));
+    await act(async () => {
+      answer(jsonResponse(status, { ...testUser, bio: 'New bio' }));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    expect(router.state.location.pathname).toBe('/settings');
+    expect(screen.getByText(message)).toBeInTheDocument();
+  });
+
+  it('does not claim that unconfirmed changes were not saved', async () => {
+    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
+    renderRoutes(routes, '/account/edit');
+
+    await replace('Bio', 'New bio');
+    await save();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The server did not confirm your changes.',
+    );
   });
 });

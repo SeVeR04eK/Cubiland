@@ -93,7 +93,7 @@ describe('CheckEmailPage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Resend verification email' }));
 
-    expect(await screen.findByText(/Email could not be sent/)).toBeInTheDocument();
+    expect(await screen.findByText(/Too many attempts/)).toBeInTheDocument();
   });
 
   it('goes to sign in with the email filled in', async () => {

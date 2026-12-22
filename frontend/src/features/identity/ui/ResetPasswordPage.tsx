@@ -2,6 +2,7 @@ import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
 
 import { ApiError } from '@/services/api';
+import { useMounted } from '@/shared/lib/useMounted';
 import {
   Button,
   ButtonLink,
@@ -66,6 +67,7 @@ export function ResetPasswordPage() {
 
 function ResetPassword({ token }: { token: string }) {
   const navigate = useNavigate();
+  const isMounted = useMounted();
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -115,13 +117,17 @@ function ResetPassword({ token }: { token: string }) {
       return;
     }
 
+    // The token works once: drop it from the address, unless the user left
+    // meanwhile. Done first, because a failed session check below replaces
+    // the page.
+    if (isMounted()) {
+      const recovered: RecoveredLocationState = { recovered: true };
+      await navigate('/reset-password', { replace: true, state: recovered });
+    }
     // The reset ended every session of its account. If someone is signed in
     // here, check whether that was theirs.
     const { status, initialize } = useAuthStore.getState();
     if (status === 'authenticated') await initialize();
-    // The token works once: drop it from the address.
-    const recovered: RecoveredLocationState = { recovered: true };
-    await navigate('/reset-password', { replace: true, state: recovered });
   }
 
   let content;

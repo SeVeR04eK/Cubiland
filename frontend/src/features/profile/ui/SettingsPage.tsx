@@ -21,6 +21,8 @@ export function SettingsPage() {
     setSigningOut(true);
     // logout() never throws: the local session ends even if the request fails.
     await logout();
+    // Another session began here while the server was answering.
+    if (useAuthStore.getState().status === 'authenticated') return;
     await navigate('/login', { replace: true });
   }
 

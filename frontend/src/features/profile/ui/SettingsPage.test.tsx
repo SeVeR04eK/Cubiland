@@ -19,7 +19,7 @@ describe('SettingsPage', () => {
   const logoutAll = vi.fn<() => Promise<void>>();
 
   beforeEach(() => {
-    logout.mockReset().mockResolvedValue(undefined);
+    logout.mockReset().mockImplementation(async () => setAuthState('anonymous'));
     logoutAll.mockReset().mockResolvedValue(undefined);
     setAuthState('authenticated');
     useAuthStore.setState({ logout, logoutAll });
@@ -42,6 +42,16 @@ describe('SettingsPage', () => {
     expect(await screen.findByText('Sign-in page')).toBeInTheDocument();
     expect(logout).toHaveBeenCalledTimes(1);
     expect(logoutAll).not.toHaveBeenCalled();
+  });
+
+  it('stays put when a newer session began before the sign-out finished', async () => {
+    logout.mockResolvedValue(undefined);
+    const router = renderRoutes(routes, '/settings');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+
+    expect(logout).toHaveBeenCalledTimes(1);
+    expect(router.state.location.pathname).toBe('/settings');
   });
 
   it('signs out on all devices only after confirming', async () => {

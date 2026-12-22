@@ -242,6 +242,28 @@ describe('useAuthStore', () => {
       expect(localStorage.getItem(PENDING_LOGOUT_KEY)).toBe('1');
     });
 
+    it.each([204, 503])('leaves a newer session alone when an old %i arrives', async (status) => {
+      let answer: (response: Response) => void = () => undefined;
+      fetchMock.mockImplementation(async (url) => {
+        const path = String(url);
+        if (path.endsWith('/auth/login')) return tokenResponse('newer');
+        if (path.endsWith('/users/me')) return jsonResponse(200, testUser);
+        return new Promise<Response>((resolve) => {
+          answer = resolve;
+        });
+      });
+
+      const signingOut = useAuthStore.getState().logout();
+      useAuthStore.getState().endSession('other-tab');
+      await useAuthStore.getState().login({ identifier: 'speedy', password: 'pw' });
+      answer(jsonResponse(status));
+      await signingOut;
+
+      expect(useAuthStore.getState().status).toBe('authenticated');
+      expect(getAccessToken()).toBe('newer');
+      expect(localStorage.getItem(PENDING_LOGOUT_KEY)).toBeNull();
+    });
+
     it('gives up waiting for a server that does not answer', async () => {
       vi.useFakeTimers();
       fetchMock.mockImplementation(

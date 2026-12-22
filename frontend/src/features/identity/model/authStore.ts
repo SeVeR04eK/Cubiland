@@ -133,7 +133,10 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
       if (hasPendingLogout()) {
         // Finish the earlier sign-out instead of restoring its session.
         if (await revokeSession()) setPendingLogout(false);
-        if (isCurrent()) set(anonymous);
+        if (isCurrent()) {
+          clearAccessToken();
+          set(anonymous);
+        }
         return;
       }
       try {
@@ -174,7 +177,8 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
     } catch (error) {
       if (isAuthRejection(error)) {
         // The new session is not usable: do not leave it half open.
-        await authApi.logout().catch(() => undefined);
+        await revokeSession();
+        if (started === generation) clearAccessToken();
       } else if (started === generation) {
         // Signed in, but the profile could not be loaded. Keep the session
         // and let the session screen offer a retry instead of asking for
@@ -188,8 +192,12 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
   logout: async () => {
     if (get().status !== 'authenticated') return;
     generation += 1;
+    const started = generation;
     initializing = null;
     const revoked = await revokeSession();
+    // The session ended meanwhile; a newer one must not be signed out.
+    if (started !== generation) return;
+    clearAccessToken();
     // Until the server confirms, block restoring this session on reload.
     setPendingLogout(!revoked);
     set({ ...anonymous, signOutReason: revoked ? 'logout' : 'logout-pending' });

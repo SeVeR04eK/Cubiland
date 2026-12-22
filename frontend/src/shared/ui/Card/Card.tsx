@@ -41,7 +41,7 @@ export function Card({
     <Element
       {...rest}
       className={cx(styles.card, interactive && styles.interactive, className)}
-      aria-busy={loading || undefined}
+      aria-busy={loading || rest['aria-busy']}
     >
       {title && <Heading className={styles.title}>{title}</Heading>}
       {description && <p className={styles.description}>{description}</p>}
