@@ -1,0 +1,55 @@
+id: 87fd83df-e0e7-4f9a-a4b5-1a81cd8c3b34
+title: Notation
+status: PUBLISHED
+content:
+  version: 1
+  objective: Read a sequence of moves and turn the right face in the right direction.
+  blocks:
+    - type: heading
+      text: Pieces and centres
+    - type: paragraph
+      text: >-
+        The cube has 6 centres, 12 edges with two stickers and 8 corners with
+        three. Face turns never move the centres relative to each other, so a
+        centre always tells you the colour its face will have when it is solved.
+        On a standard cube white is opposite yellow, green is opposite blue and
+        red is opposite orange.
+    - type: heading
+      text: Six faces, six letters
+    - type: paragraph
+      text: >-
+        Hold the cube with one face towards you and keep it that way while you
+        follow a sequence. Each letter names a face and tells you to turn it a
+        quarter turn clockwise, as if you were looking straight at that face.
+    - type: moves
+      notation: R
+      description: Right face. Its front edge moves up, away from you over the top.
+    - type: moves
+      notation: L
+      description: Left face. Its front edge moves down.
+    - type: moves
+      notation: U
+      description: Upper face. Its front edge moves to the left.
+    - type: moves
+      notation: D
+      description: Down face. Its front edge moves to the right.
+    - type: moves
+      notation: F
+      description: Front face. Its top edge moves to the right.
+    - type: moves
+      notation: B
+      description: Back face. Its top edge moves to the left, seen from the front.
+    - type: heading
+      text: Other directions
+    - type: moves
+      notation: R'
+      description: >-
+        An apostrophe, read as “prime”, means a quarter turn anticlockwise. R'
+        undoes R.
+    - type: moves
+      notation: R2
+      description: A 2 means a half turn. The direction makes no difference.
+    - type: practice
+      text: >-
+        Start with a solved cube and repeat R U R' U' six times. If every turn was
+        correct, the cube is solved again.

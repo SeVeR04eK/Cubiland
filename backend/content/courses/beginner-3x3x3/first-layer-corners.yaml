@@ -1,0 +1,42 @@
+id: 41ba4854-44e2-440a-b5db-9630f0dd4a8f
+title: First-layer corners
+status: PUBLISHED
+content:
+  version: 1
+  objective: Place the four white corners so that the whole first layer is solved.
+  blocks:
+    - type: heading
+      text: Find the right place
+    - type: paragraph
+      text: >-
+        Hold the cube with the white cross at the bottom. Find a corner with a
+        white sticker in the top layer. Its other two colours tell you where it
+        belongs, between the two centres of those colours.
+    - type: paragraph
+      text: >-
+        Hold the cube so that this place is at the bottom right of the front face.
+        Then turn the top until the corner is directly above it.
+    - type: heading
+      text: Insert the corner
+    - type: moves
+      notation: R U R' U'
+      description: >-
+        Repeat these four moves until the corner is in place with its white sticker
+        facing down. It takes one, three or five rounds.
+    - type: paragraph
+      text: >-
+        The cross looks broken in the middle of a round and is whole again at the
+        end of it, so always finish all four moves. Then turn the whole cube to the
+        next place and repeat.
+    - type: heading
+      text: No white corner on top
+    - type: paragraph
+      text: >-
+        A white corner can also sit in the bottom layer in the wrong place or with
+        its white sticker facing sideways. Hold the cube with that corner at the
+        bottom right of the front face and do one round. The corner moves to the
+        top layer, and you can insert it as usual.
+    - type: practice
+      text: >-
+        Solve the first layer on three fresh scrambles. When you finish, every side
+        has a full bottom row that matches its centre.

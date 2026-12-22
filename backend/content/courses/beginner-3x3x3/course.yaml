@@ -1,0 +1,19 @@
+id: 27bae468-cb26-4ba9-ade5-fdb35b84b733
+title: Beginner 3×3×3
+description: The layer-by-layer method, from the white cross to your first full solve.
+puzzle: 3×3×3
+skill_level: BEGINNER
+status: PUBLISHED
+position: 1
+sections:
+  - id: ccf30215-39c8-4e18-8ebf-1d4b458a569a
+    title: Before you start
+    description: How to hold the cube and read the moves used in every lesson.
+    lessons:
+      - notation
+  - id: f91ce82a-303d-4f25-b6c9-f85e05513be5
+    title: First layer
+    description: Solve the white face together with the row of stickers around it.
+    lessons:
+      - white-cross
+      - first-layer-corners
