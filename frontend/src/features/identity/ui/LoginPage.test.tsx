@@ -140,6 +140,25 @@ describe('LoginPage', () => {
     expect(await screen.findByText(new RegExp(message))).toBeInTheDocument();
   });
 
+  it('offers to resend the verification email only after a rejected sign-in', async () => {
+    login.mockRejectedValueOnce(new ApiError(401, 'UNAUTHORIZED', 'Authentication is missing.'));
+    login.mockRejectedValueOnce(new ApiError(503, 'UNAVAILABLE', 'Unavailable.'));
+    const router = renderRoutes(routes, '/login');
+
+    const user = await fillAndSubmit('cuber@example.com', 'wrong-password');
+    const resend = await screen.findByRole('link', { name: 'Resend verification email' });
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    await user.type(screen.getByLabelText('Password'), 'wrong-password');
+    expect(resend).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: 'Resend verification email' }),
+    ).not.toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/login');
+  });
+
   it('prefills the identifier passed by the verification screen', () => {
     renderRoutes(routes, { pathname: '/login', state: { identifier: 'new@example.com' } });
 

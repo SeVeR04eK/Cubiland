@@ -41,6 +41,13 @@
   color: var(--color-text-secondary);
 }
 
+.verificationHint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  color: var(--color-text-secondary);
+}
+
 .link {
   border-radius: 4px;
   font: var(--text-label);

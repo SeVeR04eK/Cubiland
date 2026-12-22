@@ -1,18 +1,20 @@
 import { Mail } from 'lucide-react';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router';
 
-import { cx } from '@/shared/lib/cx';
 import { Button, ButtonLink } from '@/shared/ui';
 
 import * as authApi from '../api/authApi';
 import type { LoginLocationState } from '../lib/redirect';
 import { AuthPage } from './AuthPage';
-import styles from './CheckEmailPage.module.css';
+import { VerificationCard, VerificationStatus } from './VerificationCard';
+import styles from './VerificationCard.module.css';
 
-/** Router state the registration screen passes to /check-email. */
+/** Router state passed to /check-email. */
 export interface CheckEmailLocationState {
   email: string;
+  /** The link was requested again, rather than sent by registering. */
+  resent?: boolean;
 }
 
 /** Seconds before another verification email may be requested. */
@@ -51,15 +53,15 @@ const STATUS: Record<
 };
 
 /**
- * Shown after registration: a new account must verify its email before it
- * can sign in. Lets the user resend the link once a cooldown has passed.
+ * Shown after registering or requesting a new link: an account must verify
+ * its email before it can sign in. Lets the user resend the link once a cooldown has passed.
  */
 export function CheckEmailPage() {
   const location = useLocation();
-  const email = (location.state as CheckEmailLocationState | null)?.email;
-  const [resend, setResend] = useState<ResendState>('pending');
+  const state = location.state as CheckEmailLocationState | null;
+  const email = state?.email;
+  const [resend, setResend] = useState<ResendState>(state?.resent ? 'resent' : 'pending');
   const [secondsLeft, setSecondsLeft] = useCountdown(RESEND_COOLDOWN_SECONDS);
-  const titleId = useId();
 
   // Reached without registering (e.g. typed in): nothing to verify.
   if (!email) return <Navigate to="/register" replace />;
@@ -85,40 +87,23 @@ export function CheckEmailPage() {
       subtitle="We've sent you a verification link."
       className={styles.page}
     >
-      <section aria-labelledby={titleId} className={styles.card}>
-        <div className={styles.details}>
-          <div className={styles.icon} aria-hidden="true">
-            <Mail size={28} strokeWidth={1.7} />
-          </div>
-          <div className={styles.address}>
-            <h2 id={titleId} className={styles.email}>
-              {email}
-            </h2>
-            <p className={styles.instructions}>
-              {resend === 'resent'
-                ? 'Use the link in the most recent email, then return here to continue.'
-                : 'Open the email and follow the link. Then return here to continue.'}
-            </p>
-          </div>
-        </div>
-
-        <p
-          role="status"
-          className={cx(
-            styles.status,
-            status.tone === 'success' && styles.statusSuccess,
-            status.tone === 'error' && styles.statusError,
-          )}
-        >
-          {status.message}
-        </p>
+      <VerificationCard
+        icon={<Mail size={28} strokeWidth={1.7} />}
+        title={email}
+        instructions={
+          resend === 'resent'
+            ? 'Use the link in the most recent email, then return here to continue.'
+            : 'Open the email and follow the link. Then return here to continue.'
+        }
+      >
+        <VerificationStatus tone={status.tone}>{status.message}</VerificationStatus>
 
         <div className={styles.actions}>
           <ButtonLink to="/login" state={loginState} fullWidth className={styles.action}>
             I&apos;ve verified my email
           </ButtonLink>
           <Button
-            kind="secondary"
+            kind="outline"
             fullWidth
             className={styles.action}
             disabled={secondsLeft > 0}
@@ -139,7 +124,7 @@ export function CheckEmailPage() {
           </Link>
           <p className={styles.hint}>Didn&apos;t receive the email? Check your spam folder.</p>
         </div>
-      </section>
+      </VerificationCard>
     </AuthPage>
   );
 }

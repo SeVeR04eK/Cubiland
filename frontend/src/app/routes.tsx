@@ -7,6 +7,8 @@ import {
   RegisterPage,
   RequireAuth,
   RequireGuest,
+  ResendVerificationPage,
+  VerifyEmailPage,
 } from '@/features/identity';
 
 import { AppLayout } from './layout/AppLayout';
@@ -42,9 +44,15 @@ export const routes: RouteObject[] = [
               { path: 'login', element: <LoginPage /> },
               { path: 'register', element: <RegisterPage /> },
               { path: 'check-email', element: <CheckEmailPage /> },
+              { path: 'resend-verification', element: <ResendVerificationPage /> },
             ],
           },
         ],
+      },
+      // Emailed links must work whoever is signed in in this browser.
+      {
+        element: <AuthLayout />,
+        children: [{ path: 'verify-email', element: <VerifyEmailPage /> }],
       },
       // Component gallery for development. import.meta.env.DEV is false in
       // production builds, so the route and its lazy chunk are left out.

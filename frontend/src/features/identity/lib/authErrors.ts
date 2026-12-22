@@ -36,3 +36,13 @@ export function registrationErrorMessage(error: unknown): string {
   if (common) return common;
   return 'Review your details and try again. Already registered? Sign in instead.';
 }
+
+/** Message for a verification that could not be completed; the link may still work. */
+export function verificationErrorMessage(error: unknown): string {
+  return commonMessage(error) ?? 'We couldn’t confirm your verification status.';
+}
+
+/** Message for a verification email that could not be requested. */
+export function resendErrorMessage(error: unknown): string {
+  return commonMessage(error) ?? 'Email could not be sent. Wait a moment and try again.';
+}

@@ -36,6 +36,15 @@ export function register(details: RegistrationDetails): Promise<RegisteredAccoun
   });
 }
 
+/** Confirms the address with the token of the emailed link. */
+export function verifyEmail(token: string): Promise<void> {
+  return apiRequest<void>('/auth/verify-email', {
+    method: 'POST',
+    body: { token },
+    auth: false,
+  });
+}
+
 export function resendVerification(email: string): Promise<void> {
   return apiRequest<void>('/auth/resend-verification', {
     method: 'POST',
