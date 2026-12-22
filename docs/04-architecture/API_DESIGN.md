@@ -361,6 +361,8 @@ A lesson is available only when both the lesson and its parent course are publis
 
 Texts are plain text. New block types may be added within version 1.
 
+The web app opens lessons only for signed-in users and invites visitors to create an account. This is a product choice in the interface (DEC-020), not access control: the lesson content itself is public.
+
 The course, section and lesson content endpoints are implemented. The progress endpoints below and in Section 6.3 are part of the target API but are not exposed yet.
 
 Lesson progress uses these states:
