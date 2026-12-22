@@ -144,7 +144,7 @@ the design's fixed scramble, not served by the API.
 
 **Workspace.** Signed-in pages share the header and sidebar in
 `src/app/layout`. The sidebar lists only destinations that exist, currently
-Overview and Settings; the account card at its bottom has a menu with Account
+Overview, Learning and Settings; the account card at its bottom has a menu with Account
 details and Sign out. Below 1280 px the header's button shows the sidebar in
 place of the page.
 
@@ -177,6 +177,30 @@ the worker's logs.
 See [Authentication and Security](../docs/04-architecture/AUTHENTICATION_AND_SECURITY.md)
 for the backend side.
 
+## Courses
+
+`src/features/learning` shows the published courses from the API with TanStack
+Query:
+
+| Route                                  | Page                                    | Visitors                         |
+| -------------------------------------- | --------------------------------------- | -------------------------------- |
+| `/courses`                             | Course catalog, Learning in the sidebar | Yes, with Sign in to start       |
+| `/courses/:courseId`                   | A course and its lessons                | Yes, with the lessons locked     |
+| `/courses/:courseId/lessons/:lessonId` | A lesson                                | Sent to sign in, then back to it |
+
+`CourseLayout` frames these pages: the workspace for signed-in users, and a
+header with a sign-in link for visitors. Only the interface asks for an
+account; the API serves published lessons to everyone.
+
+`LessonBlocks` renders each block type of the lesson content described in
+[API_DESIGN.md](../docs/04-architecture/API_DESIGN.md) and leaves out types it
+does not know. Images are static files in `public/lessons/<course>/`. The
+courses come from the backend's database, so load them first with the
+[import command](../backend/content/README.md).
+
+Queries are not retried after a 4xx answer (`src/app/queryClient.ts`), so a
+missing course says so at once.
+
 ## Scrambles
 
 `generateScramble` from `@/features/solving` returns a random-state 3×3×3
@@ -208,7 +232,7 @@ build (`npm run build` and `npm run preview`).
 ```text
 src/
 ├── app/         # App root, providers, routes and app-level pages
-├── features/    # Feature modules (identity, profile, solving)
+├── features/    # Feature modules (identity, learning, profile, solving)
 ├── services/    # API client (tokens, refresh, CSRF) and other integrations
 ├── shared/
 │   ├── config/  # Environment configuration
