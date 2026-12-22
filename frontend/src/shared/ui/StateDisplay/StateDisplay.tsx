@@ -110,3 +110,21 @@ export function ErrorState({
     />
   );
 }
+
+export interface SuccessStateProps extends StateDisplayBaseProps {
+  /** What was done; announced politely. */
+  message: ReactNode;
+  /** The next step, e.g. a Button or ButtonLink. */
+  action?: ReactNode;
+}
+
+/** Shown in place of a form once its action has succeeded. */
+export function SuccessState({ message, action, ...rest }: SuccessStateProps) {
+  return (
+    <StatePanel
+      {...rest}
+      status={<StatusMessage tone="success">{message}</StatusMessage>}
+      actions={action}
+    />
+  );
+}

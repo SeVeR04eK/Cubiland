@@ -20,6 +20,8 @@ export {
   type ErrorStateProps,
   LoadingState,
   type LoadingStateProps,
+  SuccessState,
+  type SuccessStateProps,
 } from './StateDisplay/StateDisplay';
 export { AppHeader, type AppHeaderProps, HeaderLink } from './AppHeader/AppHeader';
 export { CubeNet, type CubeNetProps, type CubeState } from './CubeNet/CubeNet';
