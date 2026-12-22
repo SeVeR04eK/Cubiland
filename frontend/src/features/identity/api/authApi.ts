@@ -53,6 +53,24 @@ export function resendVerification(email: string): Promise<void> {
   });
 }
 
+/** Emails a link to set a new password, if the address has an account. */
+export function requestPasswordReset(email: string): Promise<void> {
+  return apiRequest<void>('/auth/password/forgot', {
+    method: 'POST',
+    body: { email },
+    auth: false,
+  });
+}
+
+/** Sets a new password with the emailed token and ends the account's sessions. */
+export function resetPassword(token: string, newPassword: string): Promise<void> {
+  return apiRequest<void>('/auth/password/reset', {
+    method: 'POST',
+    body: { token, new_password: newPassword },
+    auth: false,
+  });
+}
+
 /**
  * Revokes the refresh session and clears its cookies. The in-memory token
  * is cleared even if the request fails or is aborted, so the tab is signed

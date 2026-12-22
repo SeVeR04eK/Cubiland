@@ -33,6 +33,26 @@ export function validateEmail(value: string): string | undefined {
   return undefined;
 }
 
+export function validateNewPassword(password: string): string | undefined {
+  if (!password) return 'Choose a password.';
+  if (password.length < PASSWORD_MIN_LENGTH) {
+    return `Use at least ${PASSWORD_MIN_LENGTH} characters.`;
+  }
+  if (password.length > PASSWORD_MAX_LENGTH) {
+    return `Use at most ${PASSWORD_MAX_LENGTH} characters.`;
+  }
+  return undefined;
+}
+
+export function validatePasswordConfirmation(
+  password: string,
+  confirmation: string,
+): string | undefined {
+  if (!confirmation) return 'Confirm your password.';
+  if (confirmation !== password) return 'Passwords do not match.';
+  return undefined;
+}
+
 export function validateRegistration(form: RegistrationForm): RegistrationErrors {
   const errors: RegistrationErrors = {};
   const username = form.username.trim();
@@ -47,17 +67,11 @@ export function validateRegistration(form: RegistrationForm): RegistrationErrors
     errors.display_name = `Use at most ${DISPLAY_NAME_MAX_LENGTH} characters.`;
   }
 
-  if (!form.password) errors.password = 'Choose a password.';
-  else if (form.password.length < PASSWORD_MIN_LENGTH) {
-    errors.password = `Use at least ${PASSWORD_MIN_LENGTH} characters.`;
-  } else if (form.password.length > PASSWORD_MAX_LENGTH) {
-    errors.password = `Use at most ${PASSWORD_MAX_LENGTH} characters.`;
-  }
+  const passwordError = validateNewPassword(form.password);
+  if (passwordError) errors.password = passwordError;
 
-  if (!form.confirm_password) errors.confirm_password = 'Confirm your password.';
-  else if (form.confirm_password !== form.password) {
-    errors.confirm_password = 'Passwords do not match.';
-  }
+  const confirmationError = validatePasswordConfirmation(form.password, form.confirm_password);
+  if (confirmationError) errors.confirm_password = confirmationError;
 
   const emailError = validateEmail(form.email);
   if (emailError) errors.email = emailError;

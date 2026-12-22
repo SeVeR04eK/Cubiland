@@ -2,6 +2,7 @@ import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 
 import { ApiError } from '@/services/api';
+import { cx } from '@/shared/lib/cx';
 import { Button, ErrorState, LoadingState, PasswordField, TextField, toast } from '@/shared/ui';
 
 import { loginErrorMessage } from '../lib/authErrors';
@@ -9,6 +10,7 @@ import { type LoginLocationState, safeRedirectPath } from '../lib/redirect';
 import { type SignOutReason, useAuthStore } from '../model/authStore';
 import styles from './AuthForm.module.css';
 import { AuthPage } from './AuthPage';
+import type { ForgotPasswordLocationState } from './ForgotPasswordPage';
 import type { ResendVerificationLocationState } from './ResendVerificationPage';
 import { ScrambleOfTheDay } from './ScrambleOfTheDay';
 
@@ -91,16 +93,16 @@ export function LoginPage() {
     }
   }
 
+  // Saves typing the address again on the screens that ask for it.
+  const typedEmail = identifier.includes('@') ? identifier.trim() : '';
+
   // The design's state panels replace the form, one state at a time.
   let content;
   if (submit.kind === 'submitting') {
     content = <LoadingState title="Sign in" description="Signing in…" />;
   } else if (submit.kind === 'failed') {
     const backToForm = () => setSubmit({ kind: 'editing', retry: true });
-    const typed = identifier.trim();
-    const resendState: ResendVerificationLocationState = {
-      email: typed.includes('@') ? typed : '',
-    };
+    const resendState: ResendVerificationLocationState = { email: typedEmail };
     content = (
       <>
         <ErrorState variant="form" title="Sign in" message={submit.message} onRetry={backToForm} />
@@ -117,6 +119,7 @@ export function LoginPage() {
       </>
     );
   } else {
+    const recoveryState: ForgotPasswordLocationState = { email: typedEmail };
     const notice = signOutReason ? SIGN_OUT_NOTICES[signOutReason] : null;
     content = (
       <section aria-labelledby={titleId} className={styles.card}>
@@ -165,6 +168,13 @@ export function LoginPage() {
           <Button type="submit" fullWidth className={styles.submit}>
             Sign in
           </Button>
+          <Link
+            to="/forgot-password"
+            state={recoveryState}
+            className={cx(styles.link, styles.formLink)}
+          >
+            Recover access
+          </Link>
         </form>
 
         <p className={styles.footer}>

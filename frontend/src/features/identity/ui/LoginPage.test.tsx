@@ -53,8 +53,10 @@ describe('LoginPage', () => {
       'Enter your username or e-mail',
     );
     expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password');
-    // Hidden until the password recovery screens exist.
-    expect(screen.queryByRole('link', { name: /recover access/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Recover access' })).toHaveAttribute(
+      'href',
+      '/forgot-password',
+    );
     expect(screen.getByRole('link', { name: 'Create an account' })).toHaveAttribute(
       'href',
       '/register',

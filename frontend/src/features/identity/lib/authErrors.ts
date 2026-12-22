@@ -46,3 +46,8 @@ export function verificationErrorMessage(error: unknown): string {
 export function resendErrorMessage(error: unknown): string {
   return commonMessage(error) ?? 'Email could not be sent. Wait a moment and try again.';
 }
+
+/** Message for a failed step of the password recovery. */
+export function recoveryErrorMessage(error: unknown): string {
+  return commonMessage(error) ?? 'Recovery could not be completed. Try again.';
+}

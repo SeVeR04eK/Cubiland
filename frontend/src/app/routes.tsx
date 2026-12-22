@@ -3,11 +3,13 @@ import type { RouteObject } from 'react-router';
 import {
   AuthLayout,
   CheckEmailPage,
+  ForgotPasswordPage,
   LoginPage,
   RegisterPage,
   RequireAuth,
   RequireGuest,
   ResendVerificationPage,
+  ResetPasswordPage,
   VerifyEmailPage,
 } from '@/features/identity';
 
@@ -44,6 +46,7 @@ export const routes: RouteObject[] = [
               { path: 'login', element: <LoginPage /> },
               { path: 'register', element: <RegisterPage /> },
               { path: 'check-email', element: <CheckEmailPage /> },
+              { path: 'forgot-password', element: <ForgotPasswordPage /> },
               { path: 'resend-verification', element: <ResendVerificationPage /> },
             ],
           },
@@ -52,7 +55,10 @@ export const routes: RouteObject[] = [
       // Emailed links must work whoever is signed in in this browser.
       {
         element: <AuthLayout />,
-        children: [{ path: 'verify-email', element: <VerifyEmailPage /> }],
+        children: [
+          { path: 'verify-email', element: <VerifyEmailPage /> },
+          { path: 'reset-password', element: <ResetPasswordPage /> },
+        ],
       },
       // Component gallery for development. import.meta.env.DEV is false in
       // production builds, so the route and its lazy chunk are left out.
