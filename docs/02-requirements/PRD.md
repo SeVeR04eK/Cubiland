@@ -8,7 +8,7 @@
 | Phase | Requirements Engineering |
 | Status | Updated Draft |
 | Version | 0.2 |
-| Last Updated | 2026-11-22 |
+| Last Updated | 2026-12-22 |
 | Author | Andrii Severyn |
 
 ## 2. Product Overview
@@ -103,6 +103,7 @@ The confirmed MVP scope includes:
 - Practice challenges and challenge-based training modes.
 - Premium subscriptions and Premium features.
 - Payment integration.
+- Admin panel (decision confirmed 2026-12-22).
 
 The MVP boundary is confirmed against the Phase 1 `MVP_DEFINITION.md` and `FEATURE_PRIORITIZATION.md` (decisions confirmed 2026-11-22).
 
@@ -123,6 +124,7 @@ The broader product vision includes:
 - In-game currency and a cosmetic shop.
 - Premium subscription.
 - User settings.
+- Admin panel for course and content management.
 
 Their release phase and detailed scope are to be determined; listing them here does not imply that all are part of the MVP.
 
@@ -197,7 +199,7 @@ Premium is an entitlement associated with a user account, not necessarily a sepa
 | Social and competition | Community, leaderboards, challenges, and competitions |
 | Content and discovery | Scramble of the Day, speedcubing news, and multilingual content |
 | Subscription | Free and Premium entitlements |
-| Administration | Content and platform management; detailed scope TBD |
+| Administration | Content and platform management; post-MVP, detailed scope TBD |
 
 This table defines product areas, not a final technical architecture.
 
@@ -239,8 +241,8 @@ The following questions are tracked as TBD decisions. Where a decision has alrea
 | 11 | What is the exact Free/Premium feature and content split? | Open | Premium is excluded from MVP. |
 | 12 | What are the account, profile, and settings requirements? | Open | Only essential settings included in MVP. |
 | 13 | Which languages are supported initially? | Open | |
-| 14 | What administrative tools are required to manage courses, algorithms, and other content? | Open | |
-| 15 | Which timer capabilities and scramble sources are required for the first release? | Open | |
+| 14 | What administrative tools are required to manage courses, algorithms, and other content? | Open | The admin panel is excluded from MVP. How the MVP course content is added without it is still open. |
+| 15 | Which timer capabilities and scramble sources are required for the first release? | Open | Scramble source decided 2026-12-22: cubing.js in the browser. Timer capabilities remain open. |
 | 16 | What are the initial success targets and analytics requirements? | Open | Target values and measurement windows to be set before the MVP validation period. |
 
 ## 16. Risks and Assumptions

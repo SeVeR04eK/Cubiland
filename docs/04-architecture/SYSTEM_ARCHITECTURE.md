@@ -29,7 +29,8 @@ The system consists of the following components:
 | Component | Technology | Responsibility / current status |
 |---|---|---|
 | Frontend | React, TypeScript, Vite | User interface and client-side interactions |
-| Admin Panel | React | Course and lesson content management |
+| Admin Panel | React | Post-MVP: course and lesson content management |
+| Scramble Generator | cubing.js | Planned: 3×3×3 timer scrambles generated in the browser |
 | Backend | Python, FastAPI | Business logic and API |
 | Database | PostgreSQL | Persistent application data |
 | ORM | SQLAlchemy 2.0 AsyncIO | Database access |
@@ -81,7 +82,7 @@ The backend is organized into business-oriented modules.
 | Identity & Access | Implemented authentication, registration, sessions, and email verification |
 | User Profiles | Implemented profile creation at registration and the current user's profile (`GET`/`PATCH /users/me`); settings planned |
 | Learning | Planned: courses, sections, lessons and learning progress |
-| Content Management | Planned: administrative course and lesson management |
+| Content Management | Post-MVP: administrative course and lesson management |
 | Solving | Planned: timer-related solve records and solve history |
 | Statistics | Planned: performance metrics and solving statistics |
 
@@ -98,7 +99,7 @@ Modules should maintain clear boundaries and communicate through well-defined in
 - CSS Modules, with design tokens as CSS custom properties
 - Lucide icons and the Inter font, self-hosted
 
-The frontend is a single application containing both the user-facing platform and the administrative interface.
+The frontend is a single application. The MVP contains the user-facing platform; the administrative interface is added to the same application after the MVP.
 
 ### 5.2 State Management
 
@@ -111,12 +112,12 @@ The frontend uses:
 
 ### 5.3 Application Areas
 
-The frontend contains two main areas:
+The frontend is planned to contain two main areas:
 
 - **User Application** — learning courses, timer, solve history, statistics and profile.
-- **Admin Panel** — course, section and lesson management.
+- **Admin Panel** (post-MVP) — course, section and lesson management.
 
-The administrative interface is available under `/admin` and protected by role-based authorization.
+The administrative interface will be available under `/admin` and protected by role-based authorization.
 
 ## 6. Database and Data Storage
 
@@ -182,6 +183,8 @@ WebSockets are not required for the MVP.
 
 The timer runs on the client side. Completed solve results are sent to the backend for persistence and subsequent statistical analysis.
 
+**Decision confirmed 2026-12-22:** Timer scrambles are generated in the browser with [cubing.js](https://js.cubing.net/cubing/) (npm package `cubing`), using `randomScrambleForEvent("333")`. It produces random-state scrambles in the style of the WCA. TNoodle was not chosen because it is a Java program and would need a separate service.
+
 ## 8. Authentication and Authorization
 
 The application uses JWT-based authentication:
@@ -194,15 +197,17 @@ The system supports role-based access control.
 At minimum, the following roles are required:
 
 - **User** — access to standard platform functionality.
-- **Admin** — access to administrative course and lesson management.
+- **Admin** — access to administrative course and lesson management, which is added after the MVP.
 
 Token lifecycle, storage, rotation and revocation policies are specified in `AUTHENTICATION_AND_SECURITY.md`.
 
 ## 9. Admin Panel and Content Management
 
-The MVP includes a basic administrative interface integrated into the main React application.
+**Decision confirmed 2026-12-22:** The admin panel is not part of the MVP. How the beginner course content is added and published without it is TBD.
 
-Administrators can:
+After the MVP, a basic administrative interface is integrated into the main React application.
+
+Administrators will be able to:
 
 - Create, edit and delete courses.
 - Manage course sections and lessons.
@@ -212,7 +217,7 @@ Administrators can:
 - Preview lessons.
 - Publish and unpublish courses and lessons.
 
-All administrative operations are performed through protected backend API endpoints.
+All administrative operations will be performed through protected backend API endpoints.
 
 ## 10. Infrastructure and Deployment
 
@@ -253,8 +258,8 @@ Object Storage is accessed as an external service.
 ## 12. High-Level Request Flow
 
 The following describes the intended architecture. The email verification
-flow is implemented; solve recording and course content management remain
-planned.
+flow is implemented; solve recording is planned, and course content management
+follows after the MVP.
 
 ### 12.1 Standard API Request
 
@@ -268,12 +273,13 @@ planned.
 
 ### 12.2 Solve Recording
 
-1. The user completes a solve using the client-side timer.
-2. The frontend sends the completed solve to the backend.
-3. The backend validates and persists the solve in PostgreSQL.
-4. The frontend receives the response and updates the solve history and relevant statistics.
+1. The frontend generates a scramble with cubing.js and shows it to the user.
+2. The user completes a solve using the client-side timer.
+3. The frontend sends the completed solve, with its scramble, to the backend.
+4. The backend validates and persists the solve in PostgreSQL.
+5. The frontend receives the response and updates the solve history and relevant statistics.
 
-### 12.3 Course Content Management
+### 12.3 Course Content Management (Post-MVP)
 
 1. An administrator accesses `/admin`.
 2. The backend verifies authentication and administrative permissions.
@@ -312,7 +318,7 @@ The architecture allows future evolution, including:
 
 - Additional learning methods and course types.
 - More advanced statistics and performance analysis.
-- Expanded administrative capabilities.
+- The admin panel and expanded administrative capabilities.
 - Additional application modules.
 - Infrastructure scaling when required by actual traffic.
 

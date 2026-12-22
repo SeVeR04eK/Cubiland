@@ -2,7 +2,7 @@
 
 **Document status:** Product feature inventory and prioritization  
 **Version:** 1.1  
-**Last updated:** 2026-11-22  
+**Last updated:** 2026-12-22  
 **Author:** Andrii Severyn
 
 ## 1. Purpose and Prioritization Model
@@ -205,6 +205,14 @@ The table preserves the current product decisions and original prioritization. U
 - **MVP:** No
 - **Premium:** No plan restriction currently specified
 
+### 2.24 Admin Panel
+
+- **Description:** Administrative interface for managing courses, lessons, and media inside the application.
+- **User value:** Allow administrators to maintain learning content without developer involvement.
+- **Priority:** Should-have
+- **MVP:** No
+- **Premium:** No
+
 ## 3. Consolidated Feature Matrix
 
 | Feature | Priority | MVP | Premium |
@@ -231,6 +239,7 @@ The table preserves the current product decisions and original prioritization. U
 | Stars | Should-have | No | No |
 | Leaderboard | Nice-to-have | No | No |
 | Achievements | Should-have | No | No |
+| Admin Panel | Should-have | **No** | No |
 
 ## 4. Open Product Decisions
 
@@ -252,6 +261,7 @@ The following decisions will be resolved during Requirements Engineering. Where 
 | 12 | Relationship between levels, stars, achievements, and any XP system | Open | |
 | 13 | Whether the Shop, Stars, and Achievements are part of the first release or later releases | **Decided 2026-11-22** | Stars, Achievements, Currency, and Shop are excluded from MVP. |
 | 14 | Leaderboard ranking metric and anti-cheat requirements | Open | Nice-to-have, MVP: No. Ranking by star count, solve averages, or challenge results is TBD. |
+| 15 | Whether the Admin Panel is part of the first release | **Decided 2026-12-22** | Excluded from MVP. |
 
 ## 5. Prioritization Principles
 

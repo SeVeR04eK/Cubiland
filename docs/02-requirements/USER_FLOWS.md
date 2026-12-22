@@ -8,7 +8,7 @@
 | Phase | Requirements Engineering |
 | Status | Updated Draft |
 | Version | 0.2 |
-| Last Updated | 2026-11-22 |
+| Last Updated | 2026-12-22 |
 | Author | Andrii Severyn |
 
 ## 2. Purpose
@@ -119,7 +119,7 @@ Algorithm notation conventions, practice modes, attempt scoring, and mastery rul
 - Save fails: system informs the user and provides a safe retry path; avoid silently losing the result.
 - User edits or deletes a solve: statistics must be recalculated or updated consistently.
 
-Penalties, inspection settings, and millisecond precision are decided in the architecture documents. Timer input methods, scramble handling, offline behaviour, and solve validation remain TBD.
+Penalties, inspection settings, and millisecond precision are decided in the architecture documents. Scrambles are generated in the browser with cubing.js. Timer input methods, offline behaviour, and solve validation remain TBD.
 
 ## 10. Flow: Review Solve History and Statistics
 
@@ -213,6 +213,8 @@ The exact profile fields, privacy controls, language settings, notification sett
 
 ## 17. Flow: Administrator Content Management
 
+**Decision confirmed 2026-12-22:** The admin panel is explicitly excluded from the MVP. This flow is retained for future phase planning.
+
 1. Administrator authenticates.
 2. System verifies administrative permission.
 3. Administrator opens the relevant content-management area.
@@ -241,13 +243,13 @@ The following journey-related policies are tracked as TBD.
 | 2 | Onboarding | Onboarding questions and learning-path selection logic | Open |
 | 3 | Learning | Lesson completion and course progression rules | Open |
 | 4 | Practice | Algorithm practice modes and mastery criteria | Open |
-| 5 | Timer | Timer controls, scramble source, and offline support (penalties decided in `../04-architecture/DOMAIN_AND_DATABASE.md`) | Open |
+| 5 | Timer | Timer controls and offline support (penalties decided in `../04-architecture/DOMAIN_AND_DATABASE.md`, scramble source in `../04-architecture/SYSTEM_ARCHITECTURE.md`) | Open |
 | 6 | History | Solve edit/delete policy and statistical recalculation | Open |
 | 7 | Progression | Stars, levels, achievement, and currency calculation | **Decided 2026-11-22** | Excluded from MVP; retained for future phase. |
 | 8 | Shop | Shop catalogue, purchase confirmation, and refund policy | **Decided 2026-11-22** | Excluded from MVP; retained for future phase. |
 | 9 | Monetisation | Free/Premium entitlement matrix and subscription lifecycle | **Decided 2026-11-22** | Excluded from MVP; retained for future phase. |
 | 10 | Social | Challenge, competition, and community scope | Open |
 | 11 | Settings | User settings, privacy, and account deletion | Open |
-| 12 | Administration | Administrator permissions and content workflows | Open |
+| 12 | Administration | Administrator permissions and content workflows | **Decided 2026-12-22** | Excluded from MVP; retained for future phase. |
 
 **Document status:** Initial Draft.

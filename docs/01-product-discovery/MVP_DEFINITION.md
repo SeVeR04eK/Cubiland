@@ -2,7 +2,7 @@
 
 **Document status:** Confirmed MVP scope  
 **Version:** 1.1  
-**Last updated:** 2026-11-22  
+**Last updated:** 2026-12-22  
 **Author:** Andrii Severyn
 
 ## 1. MVP Purpose
@@ -84,6 +84,7 @@ The current MVP plan includes the following capabilities:
 | Timer | Included | Measure solving times during practice |
 | Statistics and analysis | Included | Review solving performance and progress |
 | Settings | Partially included | Only essential settings for the first release |
+| Admin panel | **Excluded** | Not part of MVP; course content management in the application is planned for a future phase |
 
 Training plans and practice sessions are part of the core product concept. Their detailed MVP behavior will be defined in Requirements Engineering.
 
@@ -145,6 +146,7 @@ The following features remain part of the broader product plan and are currently
 - Practice challenges and challenge-based training modes.
 - Premium subscriptions and Premium features.
 - Payment integration.
+- Admin panel for managing courses, lessons, and media.
 - Additional courses and puzzle types.
 - Community chat and rooms.
 - Tasks and challenges.
@@ -197,3 +199,6 @@ The following items will be resolved during Requirements Engineering. Items alre
 | 7 | MVP scope of Settings | Open | Only essential settings included in MVP. |
 | 9 | Free/Premium boundaries and subscription benefits | Open | Premium and payment integration excluded from MVP. |
 | 10 | Numerical MVP success targets | Open | Target values and measurement windows to be set before the MVP validation period. |
+| 11 | MVP scope of the admin panel | **Decided 2026-12-22** | Excluded from MVP; planned for a future phase. |
+| 12 | How the beginner course content is added and published without the admin panel | Open | Must be settled before the Learning module is built. |
+| 13 | Source of the timer scrambles | **Decided 2026-12-22** | Generated in the browser with cubing.js. |

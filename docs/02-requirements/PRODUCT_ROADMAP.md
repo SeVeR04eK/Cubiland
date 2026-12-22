@@ -8,7 +8,7 @@
 | Phase | Requirements Engineering |
 | Status | Updated Draft |
 | Version | 0.2 |
-| Last Updated | 2026-11-22 |
+| Last Updated | 2026-12-22 |
 | Author | Andrii Severyn |
 
 ## 2. Purpose
@@ -70,6 +70,7 @@ Candidate scope:
 - Practice challenges and challenge-based training modes.
 - Premium subscriptions and Premium features.
 - Payment integration.
+- Admin panel (decision confirmed 2026-12-22).
 
 **Exit conditions:**
 - A user can create an account and access the beginner course.
@@ -166,10 +167,11 @@ Release order and scope depend on user demand, validation, and product capacity.
 |---|---|---|
 | Authentication and profile | A–B | MVP confirmed |
 | Beginner 3×3×3 course | B | MVP confirmed |
-| Timer | B | MVP confirmed |
+| Timer | B | MVP confirmed; scrambles from cubing.js |
 | Solve history | B | MVP confirmed |
 | Basic statistics | B | MVP confirmed |
 | Settings | B | Partial MVP (essential only) |
+| Admin panel | TBD | Post-MVP; phase and scope TBD |
 | Stars | C | Post-MVP; rules TBD |
 | Achievements | C | Post-MVP; catalogue and rules TBD |
 | Levels | C | Post-MVP; progression model TBD |
@@ -195,6 +197,7 @@ Release order and scope depend on user demand, validation, and product capacity.
 
 - User flows and UI/UX designs depend on an approved product scope.
 - Architecture depends on functional, non-functional, and business requirements.
+- The beginner course depends on a way to add and publish its content without the admin panel, which is TBD.
 - Statistics depend on the solve-record model and approved calculation rules.
 - Stars, achievements, levels, and currency depend on approved progression rules.
 - Shop implementation depends on currency transaction integrity and item ownership rules.

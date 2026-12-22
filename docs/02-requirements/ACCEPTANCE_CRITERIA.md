@@ -8,7 +8,7 @@
 | Phase | Requirements Engineering |
 | Status | Updated Draft |
 | Version | 0.2 |
-| Last Updated | 2026-11-22 |
+| Last Updated | 2026-12-22 |
 | Author | Andrii Severyn |
 
 ## 2. Purpose
@@ -122,7 +122,7 @@ Practice scoring and mastery criteria remain TBD until approved.
 - **When** the request is processed,
 - **Then** the system rejects the operation.
 
-Timer precision, penalty, DNF, and scramble-specific criteria are TBD.
+Scrambles are generated in the browser with cubing.js. Timer precision, penalty, DNF, and scramble-specific criteria are TBD.
 
 ## 7. Statistics
 
@@ -231,6 +231,8 @@ Exact reward amounts and triggers are TBD.
 - **Then** it applies the approved post-expiration access policy.
 
 ## 11. Administration
+
+**Decision confirmed 2026-12-22:** The admin panel is explicitly excluded from the MVP. The criteria in this section are retained for future phase planning.
 
 ### AC-ADM-01 — Authorised content management
 - **Given** an administrator has the required permission,

@@ -95,7 +95,7 @@ Supported notation, algorithm metadata, practice modes, and mastery calculation 
 | FR-TMR-010 | The system MUST ensure that changes to solve records are reflected in dependent statistics. | MUST |
 | FR-TMR-011 | The system MUST provide a recoverable response when saving a solve fails. | MUST |
 
-Timing precision (integer milliseconds), penalties (`NONE`, `PLUS_TWO`, `DNF`), inspection settings, and optional scramble/method metadata are decided in `../04-architecture/DOMAIN_AND_DATABASE.md` and `../04-architecture/API_DESIGN.md`. Timer input methods, scramble generation/source, and offline mode remain TBD.
+Timing precision (integer milliseconds), penalties (`NONE`, `PLUS_TWO`, `DNF`), inspection settings, and optional scramble/method metadata are decided in `../04-architecture/DOMAIN_AND_DATABASE.md` and `../04-architecture/API_DESIGN.md`. Scrambles are generated in the browser with cubing.js (see `../04-architecture/SYSTEM_ARCHITECTURE.md`). Timer input methods and offline mode remain TBD.
 
 ## 8. Statistics and Analysis
 
@@ -188,15 +188,17 @@ Payment provider, subscription plans, pricing, trials, grace periods, refunds, c
 
 ## 14. Administration and Content Management
 
+**Decision confirmed 2026-12-22:** The admin panel is explicitly excluded from the MVP. The requirements in this section are retained for future phase planning.
+
 | ID | Requirement | Priority |
 |---|---|---|
-| FR-ADM-001 | The system MUST restrict administrative functions to authorised administrators. | MUST |
-| FR-ADM-002 | The system MUST support creation and editing of approved learning content. | MUST |
-| FR-ADM-003 | The system MUST support publishing and unpublishing content. | MUST |
-| FR-ADM-004 | The system MUST validate required content fields before publication. | MUST |
-| FR-ADM-005 | The system SHOULD record relevant administrative changes for audit purposes. | SHOULD |
-| FR-ADM-006 | The system SHOULD support management of algorithms and exercises. | SHOULD |
-| FR-ADM-007 | The system MUST enforce role-based permissions for administrative actions. | MUST |
+| FR-ADM-001 | The system MUST restrict administrative functions to authorised administrators. | TBD (Post-MVP) |
+| FR-ADM-002 | The system MUST support creation and editing of approved learning content. | TBD (Post-MVP) |
+| FR-ADM-003 | The system MUST support publishing and unpublishing content. | TBD (Post-MVP) |
+| FR-ADM-004 | The system MUST validate required content fields before publication. | TBD (Post-MVP) |
+| FR-ADM-005 | The system SHOULD record relevant administrative changes for audit purposes. | TBD (Post-MVP) |
+| FR-ADM-006 | The system SHOULD support management of algorithms and exercises. | TBD (Post-MVP) |
+| FR-ADM-007 | The system MUST enforce role-based permissions for administrative actions. | TBD (Post-MVP) |
 
 Admin roles, content approval, audit retention, and operational tooling are TBD.
 

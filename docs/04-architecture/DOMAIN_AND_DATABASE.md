@@ -18,7 +18,6 @@ The database model is designed around the MVP capabilities:
 - Learning progress.
 - Solve records and solve history.
 - Basic statistics.
-- Administrative content management.
 - Essential user settings.
 
 The design follows the Modular Monolith architecture and keeps business ownership of data within the corresponding backend modules.
@@ -316,7 +315,7 @@ The solve duration is stored as an integer number of milliseconds (`duration_ms`
 
 Penalty is represented by a dedicated enum with `NONE`, `PLUS_TWO`, and `DNF` values. The raw measured duration remains unchanged; the penalty is applied by statistics calculations rather than by overwriting the measured duration.
 
-Optional solve metadata may include scramble and solving method. A `SolveSession` entity groups solves into user-owned practice sessions. Device metadata is not required for the MVP. Exact statistics eligibility and calculation rules are defined in the Statistics domain logic.
+Optional solve metadata may include scramble and solving method. The scramble is generated in the browser with cubing.js and stored as text. A `SolveSession` entity groups solves into user-owned practice sessions. Device metadata is not required for the MVP. Exact statistics eligibility and calculation rules are defined in the Statistics domain logic.
 
 ### 4.10 MediaAsset
 
@@ -482,7 +481,7 @@ Database queries must be scoped to the authenticated user where applicable.
 
 ## 7. Course Content Management
 
-Course content is managed through the Admin Panel.
+Course content is managed through the Admin Panel, which is added after the MVP. How the MVP course content is added and published without it is TBD. The publication, ordering and validation rules below apply either way.
 
 Administrative operations include:
 

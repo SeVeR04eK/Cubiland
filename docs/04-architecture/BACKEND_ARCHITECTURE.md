@@ -223,7 +223,7 @@ Main responsibilities:
 
 ### 5.4 Content Management
 
-Responsible for administrative course content management.
+Responsible for administrative course content management. This module is implemented after the MVP, together with the admin panel.
 
 Main responsibilities:
 

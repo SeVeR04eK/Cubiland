@@ -8,7 +8,7 @@
 | Phase | Requirements Engineering |
 | Status | Updated Draft |
 | Version | 0.2 |
-| Last Updated | 2026-11-22 |
+| Last Updated | 2026-12-22 |
 | Author | Andrii Severyn |
 
 ## 2. Purpose
@@ -171,5 +171,7 @@ A rule marked **TBD** is intentionally unresolved. It must not be implemented ba
 | DEC-014 | Community moderation policy | TBD |
 | DEC-015 | Initial languages | TBD |
 | DEC-016 | Subscription provider and lifecycle policy | **Decided 2026-11-22** | Premium excluded from MVP; Stripe is provisional future choice. |
+| DEC-017 | Admin panel scope | **Decided 2026-12-22** | Excluded from MVP. |
+| DEC-018 | Timer scramble source | **Decided 2026-12-22** | Generated in the browser with cubing.js. |
 
 **Document status:** Initial Draft.

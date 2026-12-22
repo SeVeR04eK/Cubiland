@@ -94,7 +94,7 @@ The following areas are reserved for potential future development:
 - Competitions
 - Administration
 
-These areas are not considered part of the current MVP unless explicitly included in the final product scope.
+These areas are not considered part of the current MVP unless explicitly included in the final product scope. Administration was confirmed as post-MVP on 2026-12-22.
 
 ## 6. Information Architecture Reference
 
