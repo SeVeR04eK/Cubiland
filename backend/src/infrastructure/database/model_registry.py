@@ -15,12 +15,20 @@ from src.modules.identity.infrastructure.models import (
     UserModel,
     UserRoleModel,
 )
+from src.modules.learning.infrastructure.models import (
+    CourseModel,
+    CourseSectionModel,
+    LessonModel,
+)
 from src.modules.user_profiles.infrastructure.models import UserProfileModel
 
 __all__ = [
     "Base",
+    "CourseModel",
+    "CourseSectionModel",
     "EmailOutboxModel",
     "EmailVerificationTokenModel",
+    "LessonModel",
     "PasswordResetTokenModel",
     "RefreshSessionModel",
     "RoleModel",
