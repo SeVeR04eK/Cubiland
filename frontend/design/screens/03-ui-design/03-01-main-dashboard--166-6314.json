@@ -3691,12 +3691,12 @@
               "id": "166:6364",
               "name": "Action / Quick practice",
               "type": "INSTANCE",
-              "x": 245,
+              "x": 148,
               "y": 128,
               "width": 195,
               "height": 40,
               "absoluteBoundingBox": {
-                "x": 7679.222,
+                "x": 7582.222,
                 "y": 2912,
                 "width": 195,
                 "height": 40
@@ -3846,7 +3846,7 @@
                   "width": 127,
                   "height": 20,
                   "absoluteBoundingBox": {
-                    "x": 7713.222,
+                    "x": 7616.222,
                     "y": 2922,
                     "width": 127,
                     "height": 20
