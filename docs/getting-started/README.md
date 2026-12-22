@@ -24,6 +24,7 @@ The backend has no additional native build dependency documented in its
 | `backend/src/core/config.py` | Environment-backed settings and validation. |
 | `backend/src/modules/identity/` | Identity domain, authentication use cases, persistence, API routes, and email providers. |
 | `backend/scripts/provision_database.py` | Creates the dedicated integration-test database. |
+| `backend/content/` and `backend/scripts/import_courses.py` | Course content files and the command that loads them. |
 | `backend/Dockerfile` and root `docker-compose.yml` | Backend image and development infrastructure/API services. |
 | `backend/alembic/` and `backend/alembic.ini` | Database migration environment and revisions. |
 | `backend/tests/` | Backend unit, configuration, security, and PostgreSQL integration tests. |
@@ -106,9 +107,16 @@ docker compose exec api alembic -c alembic.ini upgrade head
 docker compose exec api alembic -c alembic.ini current
 ```
 
-The migration creates the identity, profile, and email-verification tables
-and seeds the initial roles. Database migrations must be applied before
+The migrations create the identity, profile, email and course tables
+and seed the initial roles. Database migrations must be applied before
 registering accounts.
+
+Load the course content. The command can be repeated and only writes changes;
+see the [content guide](../../backend/content/README.md):
+
+```powershell
+docker compose exec api python scripts/import_courses.py
+```
 
 Start the email delivery worker and recovery scanner after migrations. They
 process retries and recover pending messages; the API makes the initial

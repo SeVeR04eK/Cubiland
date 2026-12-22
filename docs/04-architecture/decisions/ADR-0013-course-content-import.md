@@ -37,7 +37,14 @@ Commit lesson images to the repository together with the content and serve them 
 
 The command belongs to the Content Management module and applies the same content schema and publication rules as the later admin operations. The publication status is set in the files. In the MVP, image blocks refer to static file paths instead of `MediaAsset` identifiers.
 
-The file format, the location of the files and the handling of content removed from them are chosen during implementation.
+The following points were left open and decided during implementation (2026-12-22):
+
+- **Format:** YAML, because lesson text stays readable and easy to review. The files are read with a safe loader and checked against a strict schema.
+- **Location:** `backend/content/courses/<course>/`, with `course.yaml` for the course and its sections and one file per lesson. Images are kept in `frontend/public/lessons/<course>/`. Each Docker image is built from its own folder, so both ship without a changed build context.
+- **Identifiers:** every course, section and lesson has a fixed UUID v4 in the files, which is its primary key in every environment.
+- **Removed content:** courses and lessons missing from the files are archived, never deleted, so users' progress is kept. Adding them back with the same id restores them. A removed section stays stored and is hidden because it has no published lessons.
+
+The command is `backend/scripts/import_courses.py` and is run explicitly, after the migrations. The author guide is `backend/content/README.md`.
 
 ADR-0010 remains the direction for media storage. This record only defers it for lesson images until the admin panel is added.
 

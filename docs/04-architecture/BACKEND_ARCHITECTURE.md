@@ -19,12 +19,14 @@ The architecture aims to provide:
 - Independent development of business capabilities.
 - Extensibility for future functionality.
 
-Identity and User Profiles are the currently implemented API/application
-modules. User Profiles implements Identity's `AccountProfiles` port, which
+Identity, User Profiles, Learning and Content Management are the currently
+implemented modules. User Profiles implements Identity's `AccountProfiles` port, which
 Identity uses to create the profile during registration and to resolve
 usernames at login, and it exposes the authenticated user's own profile through
-`GET` and `PATCH /users/me`. User settings, course management, solve recording,
-and statistics are target capabilities, not implemented features.
+`GET` and `PATCH /users/me`. Learning serves the published courses, sections and
+lessons, and Content Management imports them from repository files. Learning
+progress, user settings, solve recording, and statistics are target
+capabilities, not implemented features.
 
 ## 2. Technology Stack
 
@@ -324,7 +326,7 @@ that needs them).
 Examples:
 
 - Learning provides course and lesson information to the user-facing application.
-- Content Management manages course content through its import command and, after the MVP, its own administrative operations.
+- Content Management manages course content through its import command and, after the MVP, its own administrative operations. Learning owns the course tables: Content Management imports only Learning's domain package, and `src/composition/content_management.py` supplies the repository. Learning does not depend on Content Management.
 - Solving owns solve records.
 - Statistics uses solve data through an explicitly defined module interface.
 
