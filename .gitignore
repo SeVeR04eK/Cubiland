@@ -33,6 +33,9 @@ pnpm-debug.log*
 .vscode/
 *.iml
 
+# Claude Code: personal settings
+**/.claude/settings.local.json
+
 # Operating system
 .DS_Store
 Thumbs.db
