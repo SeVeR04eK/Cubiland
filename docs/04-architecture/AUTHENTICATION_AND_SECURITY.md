@@ -335,7 +335,7 @@ The role is stored in PostgreSQL and enforced by backend authorization logic.
 ### 9.2 Authorization Rules
 
 - `USER` can access permitted user functionality and their own private resources.
-- `ADMIN` can access authorized administrative content-management and media operations.
+- `ADMIN` can access authorized administrative content-management and media operations, which are added after the MVP.
 - Users cannot change their own role.
 - Role changes are performed only through trusted administrative/backend processes.
 - Ownership checks are required independently of role checks.

@@ -1,0 +1,49 @@
+# ADR-0013: Course Content from Repository Files
+
+- **Status:** Accepted
+- **Date:** 2026-12-22
+- **Scope:** MVP
+
+## Context
+
+The admin panel and its API are not part of the MVP, but the beginner course still has to be added to PostgreSQL and published. The media upload endpoints also follow after the MVP, so lesson images need another source.
+
+## Decision
+
+Keep the course content as **YAML or JSON files in the repository** and load it with a **backend import command**. The command validates the files and creates or updates courses, sections and lessons by stable identifiers, so it can be run repeatedly.
+
+Commit lesson images to the repository together with the content and serve them as **static files through Nginx** with the frontend.
+
+## Alternatives Considered
+
+- **Alembic data migrations:** not selected because every text correction would need a new migration and content would be mixed with schema history.
+- **Admin API without a panel:** not selected because it needs the most backend work before the MVP and keeps content outside version control.
+- **Static content in the frontend:** not selected because the backend serves courses and lessons, and the content would have to move to the database later.
+- **Lesson images in object storage from the start:** not selected because a storage provider would have to be chosen and set up before the MVP.
+
+## Consequences
+
+**Benefits**
+- Content changes are reviewed in pull requests and kept in version history.
+- Every environment can be filled with the same content.
+- Lesson images do not depend on an object storage provider in the MVP.
+
+**Trade-offs**
+- Each content correction needs a commit and an import run.
+- Lesson images must move to object storage when the admin panel is added.
+- Once content can be edited in the admin panel, a single source must be chosen so that an import does not overwrite those edits.
+
+## Implementation Notes
+
+The command belongs to the Content Management module and applies the same content schema and publication rules as the later admin operations. The publication status is set in the files. In the MVP, image blocks refer to static file paths instead of `MediaAsset` identifiers.
+
+The file format, the location of the files and the handling of content removed from them are chosen during implementation.
+
+ADR-0010 remains the direction for media storage. This record only defers it for lesson images until the admin panel is added.
+
+## Related Documents
+
+- `ADR-0010-s3-compatible-media-storage.md`
+- `../SYSTEM_ARCHITECTURE.md`
+- `../BACKEND_ARCHITECTURE.md`
+- `../DOMAIN_AND_DATABASE.md`

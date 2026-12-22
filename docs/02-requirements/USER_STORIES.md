@@ -8,7 +8,7 @@
 | Phase | Requirements Engineering |
 | Status | Updated Draft |
 | Version | 0.2 |
-| Last Updated | 2026-11-22 |
+| Last Updated | 2026-12-22 |
 | Author | Andrii Severyn |
 
 ## 2. Purpose and Format
@@ -136,10 +136,10 @@ Priorities below are provisional and must be reconciled with the approved Phase 
 
 | ID | User story | Priority |
 |---|---|---|
-| US-ADM-01 | As an administrator, I want to create and update course content so that learning materials can be maintained. | Must |
-| US-ADM-02 | As an administrator, I want to manage algorithms and exercises so that practice content remains accurate. | Should |
-| US-ADM-03 | As an administrator, I want to publish or unpublish content so that users see only approved material. | Must |
-| US-ADM-04 | As an administrator, I want administrative actions to be restricted by permissions so that platform operations remain controlled. | Must |
+| US-ADM-01 | As an administrator, I want to create and update course content so that learning materials can be maintained. | Post-MVP |
+| US-ADM-02 | As an administrator, I want to manage algorithms and exercises so that practice content remains accurate. | Post-MVP |
+| US-ADM-03 | As an administrator, I want to publish or unpublish content so that users see only approved material. | Post-MVP |
+| US-ADM-04 | As an administrator, I want administrative actions to be restricted by permissions so that platform operations remain controlled. | Post-MVP |
 
 ## 14. Cross-Cutting Stories
 

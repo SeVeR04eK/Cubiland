@@ -223,10 +223,11 @@ Main responsibilities:
 
 ### 5.4 Content Management
 
-Responsible for administrative course content management.
+Responsible for course content management. In the MVP, the module contains only the command that imports course content from repository files. The administrative operations are implemented after the MVP, together with the admin panel.
 
 Main responsibilities:
 
+- Importing and validating course content files (MVP).
 - Creating and editing courses.
 - Managing course sections.
 - Creating and editing lessons.
@@ -323,7 +324,7 @@ that needs them).
 Examples:
 
 - Learning provides course and lesson information to the user-facing application.
-- Content Management manages course content through its own administrative operations.
+- Content Management manages course content through its import command and, after the MVP, its own administrative operations.
 - Solving owns solve records.
 - Statistics uses solve data through an explicitly defined module interface.
 
