@@ -19,13 +19,14 @@ The architecture aims to provide:
 - Independent development of business capabilities.
 - Extensibility for future functionality.
 
-Identity, User Profiles, Learning and Content Management are the currently
+Identity, User Profiles, Learning, Content Management and Solving are the currently
 implemented modules. User Profiles implements Identity's `AccountProfiles` port, which
 Identity uses to create the profile during registration and to resolve
 usernames at login, and it exposes the authenticated user's own profile through
 `GET` and `PATCH /users/me`. Learning serves the published courses, sections and
-lessons, and Content Management imports them from repository files. Learning
-progress, user settings, solve recording, and statistics are target
+lessons, and Content Management imports them from repository files. Solving
+stores solves in the user's solve sessions. Learning
+progress, user settings, and statistics are target
 capabilities, not implemented features.
 
 ## 2. Technology Stack
@@ -173,10 +174,10 @@ Background task infrastructure is organized separately to maintain clean boundar
 ## 5. Backend Business Modules
 
 The following describes the target module responsibilities. At present,
-Identity, User Profiles, Learning, and Content Management contain application
+Identity, User Profiles, Learning, Content Management, and Solving contain application
 implementations. Learning progress and the administrative operations of Content
-Management are not implemented yet, and the Solving and Statistics directories
-are scaffolding.
+Management are not implemented yet, and the Statistics directory
+is scaffolding.
 
 ### 5.1 Identity & Access
 
@@ -249,6 +250,7 @@ Main responsibilities:
 - Recording completed solves.
 - Retrieving solve history.
 - Managing solve records.
+- Managing the solve sessions that group them.
 - Validating solve-related data.
 - Supporting solve-related operations.
 

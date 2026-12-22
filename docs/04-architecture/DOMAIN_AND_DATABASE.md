@@ -60,7 +60,7 @@ The core domain is divided into the following areas:
 | User Profiles | UserProfile, UserSettings |
 | Learning | Course, CourseSection, Lesson, UserLessonProgress |
 | Content Management | Course, CourseSection, Lesson, MediaAsset |
-| Solving | Solve |
+| Solving | Solve, SolveSession |
 | Statistics | Derived statistics based on Solve records |
 
 ## 4. Core Entities
@@ -318,7 +318,7 @@ The solve duration is stored as an integer number of milliseconds (`duration_ms`
 
 Penalty is represented by a dedicated enum with `NONE`, `PLUS_TWO`, and `DNF` values. The raw measured duration remains unchanged; the penalty is applied by statistics calculations rather than by overwriting the measured duration.
 
-Optional solve metadata may include scramble and solving method. The scramble is generated in the browser with cubing.js and stored as text. A `SolveSession` entity groups solves into user-owned practice sessions. Device metadata is not required for the MVP. Exact statistics eligibility and calculation rules are defined in the Statistics domain logic.
+Optional solve metadata may include scramble and solving method. The scramble is generated in the browser with cubing.js and stored as text. Every solve belongs to a `SolveSession`, which groups solves into user-owned practice sessions. Clients may choose the solve's `id`, so that a repeated save does not store it twice. Device metadata is not required for the MVP. Exact statistics eligibility and calculation rules are defined in the Statistics domain logic.
 
 ### 4.10 MediaAsset
 
@@ -350,12 +350,11 @@ Candidate attributes:
 
 - `id`
 - `user_id`
-- `name` (nullable)
-- `started_at`
+- `name`
 - `created_at`
 - `updated_at`
 
-A session belongs to exactly one user and may contain multiple solves. A solve may reference a session optionally.
+A session belongs to exactly one user and may contain multiple solves. Every solve belongs to exactly one session of the same user, which a composite foreign key enforces. The first session is created automatically, and users can create, rename and delete further ones. Deleting a session deletes its solves.
 
 ### 4.12 RefreshSession
 
@@ -405,7 +404,7 @@ The main relationships are:
 | User → PasswordResetToken | One-to-Many |
 | User → Solve | One-to-Many |
 | User → SolveSession | One-to-Many |
-| SolveSession → Solve | One-to-Many (optional from Solve) |
+| SolveSession → Solve | One-to-Many |
 | User → UserLessonProgress | One-to-Many |
 | Course → CourseSection | One-to-Many |
 | CourseSection → Lesson | One-to-Many |
@@ -628,7 +627,7 @@ The following decisions are resolved at the domain-design level. Remaining imple
 | Course and lesson publication states | `DRAFT`, `PUBLISHED`, `ARCHIVED`; lesson availability also depends on parent course — decided |
 | Solve duration storage precision | Integer milliseconds (`BIGINT`) — decided |
 | Solve penalties and DNF representation | `NONE`, `PLUS_TWO`, `DNF` enum; raw duration preserved — decided |
-| Solve metadata and session model | Optional scramble/method metadata; separate `SolveSession` — decided for domain model |
+| Solve metadata and session model | Optional scramble/method metadata; every solve belongs to a `SolveSession`, and deleting a session deletes its solves — decided |
 | Statistics formulas and inclusion rules | Statistics derived in Statistics module; exact formulas, DNF trimming and rounding rules remain to be specified |
 | Media upload and ownership model | Object Storage for files; PostgreSQL metadata and ownership reference — decided |
 | Data deletion and retention policies | Account deletion workflow, retention periods and anonymization requirements — open |

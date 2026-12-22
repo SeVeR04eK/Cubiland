@@ -17,8 +17,9 @@ This document describes the approved target architecture, not a claim that
 every listed product capability is implemented. Identity API/application
 flows are implemented; User Profiles creates the profile during registration
 and exposes the authenticated user's own profile (`GET`/`PATCH /users/me`);
-profile settings routes remain planned. Learning,
-Content Management, Solving, Statistics, and object-storage integration remain
+profile settings routes remain planned. Solving stores solves and solve
+sessions. Learning,
+Content Management, Statistics, and object-storage integration remain
 planned. Email verification and its Outbox/Celery delivery pipeline are
 implemented.
 
@@ -83,7 +84,7 @@ The backend is organized into business-oriented modules.
 | User Profiles | Implemented profile creation at registration and the current user's profile (`GET`/`PATCH /users/me`); settings planned |
 | Learning | Implemented published courses, sections and lessons; learning progress planned |
 | Content Management | Implemented course content import; administrative course and lesson management follows after the MVP |
-| Solving | Planned: timer-related solve records and solve history |
+| Solving | Solve records, solve history and solve sessions; the timer and history screens are planned |
 | Statistics | Planned: performance metrics and solving statistics |
 
 Modules should maintain clear boundaries and communicate through well-defined interfaces.
