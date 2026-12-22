@@ -30,7 +30,7 @@ The system consists of the following components:
 |---|---|---|
 | Frontend | React, TypeScript, Vite | User interface and client-side interactions |
 | Admin Panel | React | Post-MVP: course and lesson content management |
-| Scramble Generator | cubing.js | Planned: 3×3×3 timer scrambles generated in the browser |
+| Scramble Generator | cubing.js | Generates 3×3×3 timer scrambles in the browser; the timer screen is planned |
 | Backend | Python, FastAPI | Business logic and API |
 | Database | PostgreSQL | Persistent application data |
 | ORM | SQLAlchemy 2.0 AsyncIO | Database access |
