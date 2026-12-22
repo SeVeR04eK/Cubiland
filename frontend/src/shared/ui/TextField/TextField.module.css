@@ -46,6 +46,12 @@
   outline: none;
 }
 
+/* The control of a TextArea; the text sets its own height. */
+.multiline {
+  min-height: 96px;
+  resize: vertical;
+}
+
 /* Forced colours drop box shadows, so draw a real outline instead. */
 @media (forced-colors: active) {
   .control:focus-within {
