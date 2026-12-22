@@ -200,5 +200,5 @@ The following items will be resolved during Requirements Engineering. Items alre
 | 9 | Free/Premium boundaries and subscription benefits | Open | Premium and payment integration excluded from MVP. |
 | 10 | Numerical MVP success targets | Open | Target values and measurement windows to be set before the MVP validation period. |
 | 11 | MVP scope of the admin panel | **Decided 2026-12-22** | Excluded from MVP; planned for a future phase. |
-| 12 | How the beginner course content is added and published without the admin panel | Open | Must be settled before the Learning module is built. |
+| 12 | How the beginner course content is added and published without the admin panel | **Decided 2026-12-22** | Kept as files in the repository and loaded with a backend import command. |
 | 13 | Source of the timer scrambles | **Decided 2026-12-22** | Generated in the browser with cubing.js. |

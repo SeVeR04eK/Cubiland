@@ -241,7 +241,7 @@ The following questions are tracked as TBD decisions. Where a decision has alrea
 | 11 | What is the exact Free/Premium feature and content split? | Open | Premium is excluded from MVP. |
 | 12 | What are the account, profile, and settings requirements? | Open | Only essential settings included in MVP. |
 | 13 | Which languages are supported initially? | Open | |
-| 14 | What administrative tools are required to manage courses, algorithms, and other content? | Open | The admin panel is excluded from MVP. How the MVP course content is added without it is still open. |
+| 14 | What administrative tools are required to manage courses, algorithms, and other content? | Open | The admin panel is excluded from MVP. MVP course content is loaded from repository files with an import command (decided 2026-12-22). |
 | 15 | Which timer capabilities and scramble sources are required for the first release? | Open | Scramble source decided 2026-12-22: cubing.js in the browser. Timer capabilities remain open. |
 | 16 | What are the initial success targets and analytics requirements? | Open | Target values and measurement windows to be set before the MVP validation period. |
 

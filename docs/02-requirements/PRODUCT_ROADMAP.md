@@ -197,7 +197,7 @@ Release order and scope depend on user demand, validation, and product capacity.
 
 - User flows and UI/UX designs depend on an approved product scope.
 - Architecture depends on functional, non-functional, and business requirements.
-- The beginner course depends on a way to add and publish its content without the admin panel, which is TBD.
+- The beginner course depends on the content files and the import command that loads them.
 - Statistics depend on the solve-record model and approved calculation rules.
 - Stars, achievements, levels, and currency depend on approved progression rules.
 - Shop implementation depends on currency transaction integrity and item ownership rules.

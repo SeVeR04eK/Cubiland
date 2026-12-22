@@ -188,7 +188,7 @@ Payment provider, subscription plans, pricing, trials, grace periods, refunds, c
 
 ## 14. Administration and Content Management
 
-**Decision confirmed 2026-12-22:** The admin panel is explicitly excluded from the MVP. The requirements in this section are retained for future phase planning.
+**Decision confirmed 2026-12-22:** The admin panel is explicitly excluded from the MVP. The requirements in this section are retained for future phase planning. In the MVP, course content is loaded from repository files with a backend import command (see `../04-architecture/decisions/ADR-0013-course-content-import.md`).
 
 | ID | Requirement | Priority |
 |---|---|---|

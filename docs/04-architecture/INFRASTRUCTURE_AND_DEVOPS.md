@@ -77,7 +77,7 @@ The MVP production deployment contains the following containers:
 | `celery_worker` | Executes queued background tasks |
 | `celery_beat` | Schedules periodic tasks when required |
 
-Media files are stored in an external S3-compatible Object Storage service and are not stored in the PostgreSQL container or the application container filesystem.
+Media files are stored in an external S3-compatible Object Storage service and are not stored in the PostgreSQL container or the application container filesystem. The exception is lesson images in the MVP, which are part of the repository and served by Nginx as static files.
 
 ### 4.1 Network Exposure
 

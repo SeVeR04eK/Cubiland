@@ -263,7 +263,7 @@ Candidate attributes:
 
 Lesson content is stored as structured JSONB. The payload supports ordered content blocks, such as headings, paragraphs, lists, images, and embedded media references. The backend validates the payload against a versioned content schema before saving or publishing it.
 
-Binary media files are stored in Object Storage and referenced by `MediaAsset` identifiers. Video delivery/provider details are not part of the database model and may be decided separately.
+Binary media files are stored in Object Storage and referenced by `MediaAsset` identifiers. In the MVP, lesson images are static files instead, and image blocks refer to their paths. Video delivery/provider details are not part of the database model and may be decided separately.
 
 ### 4.8 UserLessonProgress
 
@@ -481,9 +481,9 @@ Database queries must be scoped to the authenticated user where applicable.
 
 ## 7. Course Content Management
 
-Course content is managed through the Admin Panel, which is added after the MVP. How the MVP course content is added and published without it is TBD. The publication, ordering and validation rules below apply either way.
+Course content is managed through the Admin Panel, which is added after the MVP. In the MVP, it is kept as files in the repository and loaded with a backend import command that creates or updates records by stable identifiers (see `decisions/ADR-0013-course-content-import.md`). The publication, ordering and validation rules below apply to both.
 
-Administrative operations include:
+Administrative operations in the panel include:
 
 - Creating courses.
 - Editing course information.
@@ -547,7 +547,7 @@ The following conventions apply:
 - Primary and foreign keys use UUID.
 - Structured lesson content and user settings use JSONB with backend schema validation.
 - Refresh-token values are stored only as cryptographic hashes in PostgreSQL.
-- File contents must be stored in Object Storage.
+- File contents must be stored in Object Storage, except the lesson images of the MVP, which are static files.
 - PostgreSQL must store media metadata and references rather than binary file contents where possible.
 - JSON fields should be used only where flexible structured data is justified.
 

@@ -82,7 +82,7 @@ The backend is organized into business-oriented modules.
 | Identity & Access | Implemented authentication, registration, sessions, and email verification |
 | User Profiles | Implemented profile creation at registration and the current user's profile (`GET`/`PATCH /users/me`); settings planned |
 | Learning | Planned: courses, sections, lessons and learning progress |
-| Content Management | Post-MVP: administrative course and lesson management |
+| Content Management | Planned: course content import; administrative course and lesson management follows after the MVP |
 | Solving | Planned: timer-related solve records and solve history |
 | Statistics | Planned: performance metrics and solving statistics |
 
@@ -164,7 +164,7 @@ notifications, and other transactional email types are future capabilities.
 
 ### 6.6 Object Storage
 
-An S3-compatible Object Storage service is used for images and learning materials.
+An S3-compatible Object Storage service is used for images and learning materials. Lesson images are an exception in the MVP: they are committed with the course content and served as static files by Nginx.
 
 PostgreSQL stores the relevant metadata and storage references, while the actual files are stored in Object Storage.
 
@@ -203,7 +203,7 @@ Token lifecycle, storage, rotation and revocation policies are specified in `AUT
 
 ## 9. Admin Panel and Content Management
 
-**Decision confirmed 2026-12-22:** The admin panel is not part of the MVP. How the beginner course content is added and published without it is TBD.
+**Decision confirmed 2026-12-22:** The admin panel is not part of the MVP. The beginner course content is kept as files in the repository and loaded with a backend import command, as described in `decisions/ADR-0013-course-content-import.md`.
 
 After the MVP, a basic administrative interface is integrated into the main React application.
 
@@ -235,7 +235,7 @@ Nginx acts as the single public entry point.
 
 Its responsibilities include:
 
-- Serving the built React frontend.
+- Serving the built React frontend and, in the MVP, the lesson images.
 - Reverse proxying API requests to FastAPI.
 - Handling HTTPS.
 - Routing incoming requests.
@@ -258,8 +258,8 @@ Object Storage is accessed as an external service.
 ## 12. High-Level Request Flow
 
 The following describes the intended architecture. The email verification
-flow is implemented; solve recording is planned, and course content management
-follows after the MVP.
+flow is implemented; solve recording and the course content import are
+planned, and course content management in the admin panel follows after the MVP.
 
 ### 12.1 Standard API Request
 
@@ -279,7 +279,16 @@ follows after the MVP.
 4. The backend validates and persists the solve in PostgreSQL.
 5. The frontend receives the response and updates the solve history and relevant statistics.
 
-### 12.3 Course Content Management (Post-MVP)
+### 12.3 Course Content Management
+
+In the MVP:
+
+1. Course content and lesson images are changed in the repository and reviewed in a pull request.
+2. The import command validates the content files.
+3. The command creates or updates the courses, sections and lessons in PostgreSQL.
+4. Published content becomes available to users through the learning interface.
+
+After the MVP, with the admin panel:
 
 1. An administrator accesses `/admin`.
 2. The backend verifies authentication and administrative permissions.

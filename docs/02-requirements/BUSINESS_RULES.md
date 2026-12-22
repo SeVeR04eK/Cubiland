@@ -173,5 +173,6 @@ A rule marked **TBD** is intentionally unresolved. It must not be implemented ba
 | DEC-016 | Subscription provider and lifecycle policy | **Decided 2026-11-22** | Premium excluded from MVP; Stripe is provisional future choice. |
 | DEC-017 | Admin panel scope | **Decided 2026-12-22** | Excluded from MVP. |
 | DEC-018 | Timer scramble source | **Decided 2026-12-22** | Generated in the browser with cubing.js. |
+| DEC-019 | MVP course content source | **Decided 2026-12-22** | Repository files loaded with a backend import command. |
 
 **Document status:** Initial Draft.
