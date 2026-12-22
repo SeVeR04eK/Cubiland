@@ -1,0 +1,46 @@
+# Course content
+
+The courses are YAML files in this folder. `scripts/import_courses.py` validates them and loads them into PostgreSQL (see [ADR-0013](../../docs/04-architecture/decisions/ADR-0013-course-content-import.md)).
+
+```text
+content/courses/
+└── beginner-3x3x3/
+    ├── course.yaml          the course, its sections and the order of their lessons
+    ├── notation.yaml        one file per lesson
+    └── ...
+```
+
+Lesson images belong in `frontend/public/lessons/<course folder>/`, because the frontend serves them.
+
+## Commands
+
+From `backend/`:
+
+```bash
+poetry run python scripts/import_courses.py --check   # validate only, does not connect to the database
+poetry run python scripts/import_courses.py           # validate and import
+```
+
+With Docker Compose, from the repository root: `docker compose exec api python scripts/import_courses.py`. Apply the migrations first. The import does not run on its own: run it after every deployment that changes the content.
+
+## Rules
+
+- **Never change or reuse an `id`.** It is the database key that learners' progress refers to. Titles, file names, order and section can change freely. Create an id for a new entry with `python -c "import uuid; print(uuid.uuid4())"`.
+- `status` is `DRAFT`, `PUBLISHED` or `ARCHIVED`. A lesson can only be published in a published course.
+- A lesson file must be listed in `course.yaml`. The order there is the order learners see.
+- **Removing a lesson or course from the files archives it.** Learners no longer see it, but the row and their progress stay. Adding it back with the same id restores it. The import never deletes, and it refuses to run without any course.
+
+## Lesson content
+
+`content` has a `version` (always `1`), an `objective` (one sentence) and a list of `blocks`. Texts are plain text without Markdown.
+
+| Block | Fields | Use |
+|---|---|---|
+| `heading` | `text` | Title of a part of the lesson |
+| `paragraph` | `text` | Explanation |
+| `list` | `style` (`ordered` or `unordered`), `items` | Steps or cases |
+| `moves` | `notation`, `description` | A move or algorithm, for example `R U R' U'` |
+| `image` | `src` (`/lessons/<course>/<file>`), `alt`, optional `caption` | SVG, PNG, WebP or JPG image |
+| `practice` | `text` | Exercise on the learner's own cube |
+
+The schema is defined in `src/modules/learning/domain/lesson_content.py`. Try algorithms on a cube before publishing them: the import checks their notation, not what they do.

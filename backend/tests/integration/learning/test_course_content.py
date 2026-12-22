@@ -1,0 +1,109 @@
+"""Import and catalogue against PostgreSQL."""
+
+import asyncio
+from collections.abc import Sequence
+from dataclasses import replace
+
+import pytest
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from src.composition.content_management import build_course_import_service
+from src.modules.content_management.application.course_content import AuthoredCourse
+from src.modules.content_management.application.import_service import ImportReport
+from src.modules.identity.infrastructure.runtime import SystemClock
+from src.modules.learning.domain import PublicationStatus
+from src.modules.learning.infrastructure.catalogue import SqlAlchemyCourseCatalogue
+from src.modules.learning.infrastructure.models import LessonModel
+from tests.unit.content_management.builders import course, lesson, section
+
+type Sessions = async_sessionmaker[AsyncSession]
+
+
+async def import_courses(sessions: Sessions, *courses: AuthoredCourse) -> ImportReport:
+    async with sessions() as session:
+        return await build_course_import_service(session, SystemClock()).import_courses(
+            courses
+        )
+
+
+async def _visible_titles(
+    sessions: Sessions, item: AuthoredCourse
+) -> Sequence[tuple[str, list[str]]]:
+    async with sessions() as session:
+        sections = await SqlAlchemyCourseCatalogue(session).list_sections(item.id)
+    return [(s.title, [entry.title for entry in s.lessons]) for s in sections]
+
+
+@pytest.mark.anyio
+async def test_removed_lesson_is_hidden_but_kept(
+    isolated_session_factory: Sessions,
+) -> None:
+    kept, removed = lesson("Notation"), lesson("White cross")
+    first, last = section(kept, title="Basics"), section(removed, title="First layer")
+    authored = course(first, last)
+    await import_courses(isolated_session_factory, authored)
+    assert await _visible_titles(isolated_session_factory, authored) == [
+        ("Basics", ["Notation"]),
+        ("First layer", ["White cross"]),
+    ]
+
+    await import_courses(isolated_session_factory, replace(authored, sections=(first,)))
+
+    assert await _visible_titles(isolated_session_factory, authored) == [
+        ("Basics", ["Notation"])
+    ]
+    async with isolated_session_factory() as session:
+        catalogue = SqlAlchemyCourseCatalogue(session)
+        assert await catalogue.get_lesson(removed.id) is None
+        assert await catalogue.list_section_lessons(last.id) == []
+        visible = await catalogue.get_course(authored.id)
+        assert visible is not None and visible.lesson_count == 1
+        stored = await session.get(LessonModel, removed.id)
+    assert stored is not None and stored.status == "ARCHIVED"
+
+
+@pytest.mark.anyio
+async def test_only_published_lessons_of_published_courses_are_visible(
+    isolated_session_factory: Sessions,
+) -> None:
+    draft = lesson("Draft", status=PublicationStatus.DRAFT)
+    public = lesson("Public")
+    published = course(section(draft, public), position=2)
+    hidden_lesson = lesson("Hidden", status=PublicationStatus.DRAFT)
+    hidden_section = section(hidden_lesson)
+    hidden = course(hidden_section, status=PublicationStatus.DRAFT, position=1)
+    await import_courses(isolated_session_factory, published, hidden)
+    async with isolated_session_factory() as session, session.begin():
+        # The files cannot express this, but the database can hold it: the
+        # lesson's own status must not be enough to make it public.
+        model = await session.get_one(LessonModel, hidden_lesson.id)
+        model.published_at = model.created_at
+        model.status = "PUBLISHED"
+
+    async with isolated_session_factory() as session:
+        catalogue = SqlAlchemyCourseCatalogue(session)
+        page = await catalogue.list_courses(limit=20, offset=0)
+        assert [item.id for item in page.items] == [published.id]
+        assert (page.total, page.items[0].lesson_count) == (1, 1)
+        assert (await catalogue.list_courses(limit=20, offset=1)).items == ()
+        assert await catalogue.get_course(hidden.id) is None
+        assert await catalogue.get_lesson(hidden_lesson.id) is None
+        assert await catalogue.list_section_lessons(hidden_section.id) == []
+        assert await catalogue.get_lesson(draft.id) is None
+        assert await catalogue.get_lesson(public.id) is not None
+
+
+@pytest.mark.anyio
+async def test_concurrent_first_imports_do_not_collide(
+    isolated_session_factory: Sessions,
+) -> None:
+    authored = course(section(lesson()))
+
+    reports = await asyncio.gather(
+        *(import_courses(isolated_session_factory, authored) for _ in range(3))
+    )
+
+    assert sorted(len(report.created) for report in reports) == [0, 0, 3]
+    async with isolated_session_factory() as session:
+        assert await session.scalar(select(func.count(LessonModel.id))) == 1

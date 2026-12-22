@@ -1,0 +1,130 @@
+from pathlib import Path
+from uuid import uuid4
+
+import pytest
+
+from scripts import import_courses
+from src.modules.content_management.application.exceptions import (
+    InvalidCourseFilesError,
+)
+from src.modules.content_management.infrastructure.yaml_courses import load_courses
+
+
+@pytest.fixture
+def root(tmp_path: Path) -> Path:
+    """A valid content folder with one course and one lesson."""
+    folder = tmp_path / "beginner"
+    folder.mkdir()
+    (folder / "course.yaml").write_text(
+        f"""\
+id: {uuid4()}
+title: Beginner 3×3×3
+description: The layer-by-layer method.
+puzzle: 3×3×3
+skill_level: BEGINNER
+status: PUBLISHED
+position: 1
+sections:
+  - id: {uuid4()}
+    title: First layer
+    lessons: [white-cross]
+""",
+        encoding="utf-8",
+    )
+    _write_lesson(folder / "white-cross.yaml")
+    return tmp_path
+
+
+def _write_lesson(path: Path, extra: str = "") -> None:
+    path.write_text(
+        f"""\
+id: {uuid4()}
+title: White cross
+status: PUBLISHED
+content:
+  version: 1
+  objective: Build a white cross.
+  blocks:
+    - type: moves
+      notation: R U R' U'
+      description: One round.
+{extra}""",
+        encoding="utf-8",
+    )
+
+
+def _problems(root: Path) -> str:
+    with pytest.raises(InvalidCourseFilesError) as error:
+        load_courses(root)
+    return "\n".join(error.value.problems)
+
+
+def _edit(path: Path, old: str, new: str) -> None:
+    text = path.read_text(encoding="utf-8")
+    assert old in text
+    path.write_text(text.replace(old, new), encoding="utf-8")
+
+
+def test_valid_files_are_read(root: Path) -> None:
+    (loaded,) = load_courses(root)
+
+    assert loaded.title == "Beginner 3×3×3"
+    (section,) = loaded.sections
+    assert section.description is None
+    assert [lesson.title for lesson in section.lessons] == ["White cross"]
+
+
+def test_problems_of_all_files_are_reported_together(root: Path) -> None:
+    _edit(root / "beginner" / "course.yaml", "position: 1", "position: 0")
+    _edit(root / "beginner" / "white-cross.yaml", "R U R' U'", "R U R3")
+
+    problems = _problems(root)
+
+    assert "beginner/course.yaml: position:" in problems
+    assert "beginner/white-cross.yaml: content.blocks.0.moves.notation:" in problems
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "problem"),
+    [
+        ("[white-cross]", "[white-cross, yellow-cross]", '"yellow-cross.yaml" is miss'),
+        ("[white-cross]", "[]", "white-cross.yaml: not listed in course.yaml"),
+        ("[white-cross]", "[white-cross, white-cross]", "is listed twice"),
+        ("[white-cross]", "[../white-cross]", "sections.0.lessons.0"),
+        ("position: 1", "position: 1\npositon: 2", "positon"),
+        ("position: 1", "position: 1\nposition: 2", '"position" is repeated'),
+        ("position: 1", "position: [", "not valid YAML"),
+        ("BEGINNER", "EXPERT", "skill_level"),
+        ("PUBLISHED", "LIVE", "status"),
+    ],
+)
+def test_mistakes_in_the_course_file_are_reported(
+    root: Path, old: str, new: str, problem: str
+) -> None:
+    _edit(root / "beginner" / "course.yaml", old, new)
+
+    assert problem in _problems(root)
+
+
+def test_course_folder_without_a_course_file_is_reported(root: Path) -> None:
+    (root / "advanced").mkdir()
+
+    assert "advanced/course.yaml: the file is missing" in _problems(root)
+
+
+def test_missing_content_folder_is_reported(tmp_path: Path) -> None:
+    assert "does not exist" in _problems(tmp_path / "nowhere")
+
+
+def test_check_option_reports_problems_without_importing(
+    root: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setattr(import_courses, "COURSE_CONTENT_ROOT", root)
+    assert import_courses.main(["--check"]) == 0
+
+    _write_lesson(root / "beginner" / "unlisted.yaml")
+    # Without --check too: invalid files must fail before the database is used.
+    assert import_courses.main([]) == 1
+    assert "unlisted.yaml: not listed" in capsys.readouterr().err
