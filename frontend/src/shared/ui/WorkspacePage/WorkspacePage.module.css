@@ -5,13 +5,24 @@
   padding: var(--space-6) 76px var(--space-12);
 }
 
-.lead {
+.subtitle {
   color: var(--color-text-secondary);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: 10px;
 }
 
 @media (max-width: 1279px) {
   .page {
     gap: var(--space-1);
     padding: var(--space-6);
+  }
+
+  .content {
+    margin-top: var(--space-4);
   }
 }

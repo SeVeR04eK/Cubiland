@@ -1,0 +1,104 @@
+/* The account cards leave the right of the page free, as in the design. */
+.narrow {
+  max-width: 994px;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5) var(--space-6);
+  margin: 0;
+}
+
+.details dt {
+  font: var(--text-caption);
+  color: var(--color-text-secondary);
+}
+
+.details dd {
+  margin: var(--space-1) 0 0;
+  overflow-wrap: anywhere;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.bio {
+  max-width: 65ch;
+  white-space: pre-line;
+}
+
+.details .empty {
+  color: var(--color-text-secondary);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.names {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-6);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding-top: var(--space-1);
+}
+
+.actions > * {
+  min-width: 120px;
+}
+
+.settings {
+  gap: 0;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.row + .row {
+  margin-top: var(--space-5);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.rowText p {
+  margin-top: var(--space-1);
+  color: var(--color-text-secondary);
+}
+
+.rowText h2 + p {
+  margin-top: var(--space-4);
+}
+
+.rowText h3 {
+  font: var(--text-label);
+}
+
+.rowAction {
+  flex-shrink: 0;
+  min-width: 155px;
+}
+
+@media (max-width: 767px) {
+  .details,
+  .names {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

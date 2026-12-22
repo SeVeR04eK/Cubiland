@@ -100,7 +100,8 @@ endpoints.
 or a readable cookie. The refresh token is an HttpOnly cookie scoped to
 `/api/v1/auth`, so script never sees it. Next to it the backend sets the
 readable `cubiland_csrf` cookie, which the app echoes in the `X-CSRF-Token`
-header on `/auth/refresh` and `/auth/logout` (double-submit CSRF).
+header on `/auth/refresh`, `/auth/logout` and `/auth/logout-all`
+(double-submit CSRF).
 
 **API calls.** Use `apiRequest` from `@/services/api`. It sends the bearer
 token, parses the backend's error envelope into `ApiError` (with
@@ -136,8 +137,16 @@ the design's fixed scramble, not served by the API.
 
 **Workspace.** Signed-in pages share the header and sidebar in
 `src/app/layout`. The sidebar lists only destinations that exist, currently
-Overview; Sign out is in the menu of the account card at its bottom. Below
-1280 px the header's button shows the sidebar in place of the page.
+Overview and Settings; the account card at its bottom has a menu with Account
+details and Sign out. Below 1280 px the header's button shows the sidebar in
+place of the page.
+
+**Profile and settings.** `src/features/profile` holds `/account`,
+`/account/edit` and `/settings`. The profile is the auth store's `user`;
+saving sends only the changed fields to `PATCH /users/me` and puts the answer
+back in the store, so the sidebar and home page follow. Settings can end the
+session here or on every device (`POST /auth/logout-all`). The design's timer
+preferences are left out until there is a timer.
 
 **Email verification.** New accounts must verify their email before they can
 sign in. After registering, `/check-email` shows the address and lets the
@@ -208,6 +217,7 @@ instead of copying SVGs from the export. Mark decorative icons
 | `IconButton`                                               | Icon-only button: 44 × 44 px, or 40 × 40 px when `outline`; `label` is required                                                                                   |
 | `TextField`                                                | Labeled input with `hint`, `error`, `success` and `validating` messages                                                                                           |
 | `PasswordField`                                            | `TextField` for passwords with a show or hide button                                                                                                              |
+| `TextArea`                                                 | Multi-line text input styled as `TextField`, with a hint and error                                                                                                |
 | `Card`                                                     | Content surface with optional title, description, metadata and loading state                                                                                      |
 | `Dialog`                                                   | Modal on the native `<dialog>`; controlled by `open` and `onClose`                                                                                                |
 | `toast`, `Toaster`                                         | `toast.success()`, `toast.error()`, `toast.info()`; `Toaster` is mounted in `App`                                                                                 |
@@ -215,6 +225,7 @@ instead of copying SVGs from the export. Mark decorative icons
 | `StatusMessage`, `Spinner`                                 | Explicit error or success line; decorative spinner                                                                                                                |
 | `AppHeader`, `HeaderLink`                                  | The global header with the logo and wordmark and a link or control on the right; `variant="workspace"` above the sidebar                                          |
 | `CubeNet`                                                  | Unfolded 3×3×3 cube; show its scramble as text next to it                                                                                                         |
+| `WorkspacePage`                                            | Heading, subtitle and content of a signed-in page                                                                                                                 |
 
 Toasts render behind an open modal dialog, which sits in the browser's top
 layer. Report the outcome of an action started in a dialog with the

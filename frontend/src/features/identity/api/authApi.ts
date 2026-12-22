@@ -89,6 +89,12 @@ export async function logout(options: { signal?: AbortSignal } = {}): Promise<vo
   }
 }
 
+/** Revokes every session of the signed-in user, this one included. */
+export async function logoutAll(): Promise<void> {
+  await apiRequest<void>('/auth/logout-all', { method: 'POST', csrf: true });
+  clearAccessToken();
+}
+
 export function fetchCurrentUser(): Promise<CurrentUser> {
   return apiRequest<CurrentUser>('/users/me');
 }

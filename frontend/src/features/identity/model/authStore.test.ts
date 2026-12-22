@@ -264,6 +264,62 @@ describe('useAuthStore', () => {
     });
   });
 
+  describe('logoutAll', () => {
+    beforeEach(() => {
+      setAuthState('authenticated');
+      setAccessToken('access-1');
+      setCsrfCookie('csrf-1');
+    });
+
+    it('ends the session here too, reading the CSRF cookie again after a refresh', async () => {
+      const sent: (string | null)[] = [];
+      fetchMock.mockImplementation(async (url, init) => {
+        if (String(url).endsWith('/auth/refresh')) {
+          // The backend sets a new CSRF cookie with each rotation.
+          setCsrfCookie('csrf-2');
+          return tokenResponse('access-2');
+        }
+        const headers = new Headers(init?.headers);
+        sent.push(headers.get('X-CSRF-Token'));
+        return jsonResponse(headers.get('Authorization') === 'Bearer access-2' ? 204 : 401);
+      });
+
+      await useAuthStore.getState().logoutAll();
+
+      expect(sent).toEqual(['csrf-1', 'csrf-2']);
+      expect(getAccessToken()).toBeNull();
+      expect(useAuthStore.getState()).toMatchObject({
+        status: 'anonymous',
+        user: null,
+        signOutReason: 'logout-all',
+      });
+    });
+
+    it('throws and stays signed in when the server fails', async () => {
+      route({ '/auth/logout-all': () => jsonResponse(503) });
+
+      await expect(useAuthStore.getState().logoutAll()).rejects.toMatchObject({ status: 503 });
+
+      expect(useAuthStore.getState().status).toBe('authenticated');
+      expect(getAccessToken()).toBe('access-1');
+    });
+  });
+
+  it('updateUser replaces the profile of the signed-in user only', () => {
+    setAuthState('authenticated');
+    const renamed = { ...testUser, display_name: 'Fast Cuber' };
+
+    useAuthStore.getState().updateUser(renamed);
+    expect(useAuthStore.getState().user).toEqual(renamed);
+
+    useAuthStore.getState().updateUser({ ...testUser, id: 'someone-else' });
+    expect(useAuthStore.getState().user).toEqual(renamed);
+
+    setAuthState('anonymous');
+    useAuthStore.getState().updateUser(renamed);
+    expect(useAuthStore.getState().user).toBeNull();
+  });
+
   it('endSession records why an authenticated session ended', () => {
     setAuthState('authenticated');
     setAccessToken('access-1');

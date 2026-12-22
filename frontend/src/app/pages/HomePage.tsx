@@ -1,16 +1,13 @@
 import { useAuthStore } from '@/features/identity';
-
-import styles from './HomePage.module.css';
+import { WorkspacePage } from '@/shared/ui';
 
 export function HomePage() {
   const displayName = useAuthStore((state) => state.user?.display_name);
 
   return (
-    <main className={styles.page}>
-      <h1>Overview</h1>
-      <p className={styles.lead}>
-        {displayName ? `Welcome, ${displayName}. ` : ''}Learn, practice and track your speedcubing.
-      </p>
-    </main>
+    <WorkspacePage
+      title="Overview"
+      subtitle={`${displayName ? `Welcome, ${displayName}. ` : ''}Learn, practice and track your speedcubing.`}
+    />
   );
 }

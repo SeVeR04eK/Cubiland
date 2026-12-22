@@ -26,6 +26,13 @@ export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 128;
 export const DISPLAY_NAME_MAX_LENGTH = 128;
 
+export function validateUsername(value: string): string | undefined {
+  const username = value.trim();
+  if (!username) return 'Choose a username.';
+  if (!USERNAME_PATTERN.test(username)) return 'Use 3 to 30 letters, digits or underscores.';
+  return undefined;
+}
+
 export function validateEmail(value: string): string | undefined {
   const email = value.trim();
   if (!email) return 'Enter your email address.';
@@ -55,12 +62,9 @@ export function validatePasswordConfirmation(
 
 export function validateRegistration(form: RegistrationForm): RegistrationErrors {
   const errors: RegistrationErrors = {};
-  const username = form.username.trim();
 
-  if (!username) errors.username = 'Choose a username.';
-  else if (!USERNAME_PATTERN.test(username)) {
-    errors.username = 'Use 3 to 30 letters, digits or underscores.';
-  }
+  const usernameError = validateUsername(form.username);
+  if (usernameError) errors.username = usernameError;
 
   // Optional: the backend uses the username when it is left empty.
   if (form.display_name.trim().length > DISPLAY_NAME_MAX_LENGTH) {

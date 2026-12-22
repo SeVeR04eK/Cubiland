@@ -26,6 +26,10 @@ type SubmitState =
 
 const SIGN_OUT_NOTICES: Record<SignOutReason, { title: string; description: string }> = {
   logout: { title: 'Signed out', description: 'You have signed out.' },
+  'logout-all': {
+    title: 'Signed out on all devices',
+    description: 'Sign in again on each device you use.',
+  },
   'logout-pending': {
     title: 'Signed out on this device',
     description:

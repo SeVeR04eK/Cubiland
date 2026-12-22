@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { createMemoryRouter, type RouteObject, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -28,6 +28,21 @@ describe('routes', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Overview' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Account menu' })).toBeInTheDocument();
+  });
+
+  it.each([
+    ['/account', 'Account details'],
+    ['/account/edit', 'Edit profile'],
+    ['/settings', 'Settings'],
+  ])('shows %s to signed-in users only', (path, heading) => {
+    setAuthState('authenticated');
+    renderAt(path);
+    expect(screen.getByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
+    cleanup();
+
+    setAuthState('anonymous');
+    renderAt(path);
+    expect(screen.getByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument();
   });
 
   it('sends a signed-out visitor from / to the sign-in page', () => {

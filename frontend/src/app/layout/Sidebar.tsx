@@ -1,4 +1,4 @@
-import { House } from 'lucide-react';
+import { House, Settings } from 'lucide-react';
 import { NavLink } from 'react-router';
 
 import { cx } from '@/shared/lib/cx';
@@ -28,8 +28,12 @@ export function Sidebar({ id, className, onNavigate }: SidebarProps) {
           <House aria-hidden="true" size={20} className={styles.icon} />
           Overview
         </NavLink>
+        <NavLink to="/settings" className={styles.item} onClick={onNavigate}>
+          <Settings aria-hidden="true" size={20} className={styles.icon} />
+          Settings
+        </NavLink>
       </nav>
-      <AccountMenu />
+      <AccountMenu onNavigate={onNavigate} />
     </div>
   );
 }

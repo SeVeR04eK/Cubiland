@@ -20,7 +20,14 @@ describe('AppLayout', () => {
   function renderLayout() {
     const router = createMemoryRouter(
       [
-        { path: '/', element: <AppLayout />, children: [{ index: true, element: <p>Page</p> }] },
+        {
+          path: '/',
+          element: <AppLayout />,
+          children: [
+            { index: true, element: <p>Page</p> },
+            { path: 'account', element: <p>Account page</p> },
+          ],
+        },
         { path: '/login', element: <p>Sign-in page</p> },
       ],
       { initialEntries: ['/'] },
@@ -76,6 +83,16 @@ describe('AppLayout', () => {
     await openMenu();
     await user.click(screen.getByText('Page'));
     expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
+  });
+
+  it('leads to the account details and closes the menu', async () => {
+    renderLayout();
+
+    const user = await openMenu();
+    await user.click(screen.getByRole('link', { name: 'Account details' }));
+
+    expect(screen.getByText('Account page')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Account details' })).not.toBeInTheDocument();
   });
 
   it('signs out and goes to the sign-in page', async () => {

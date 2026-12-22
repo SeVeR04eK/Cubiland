@@ -11,6 +11,7 @@ import {
   LoadingState,
   PasswordField,
   SuccessState,
+  TextArea,
   TextField,
   toast,
 } from '@/shared/ui';
@@ -146,6 +147,7 @@ export function DesignSystemPage() {
           <TextField label="Algorithm" defaultValue="T-perm" success="Value accepted." />
           <TextField label="Algorithm" defaultValue="T-perm" validating />
           <TextField label="Algorithm" defaultValue="T-perm" hint="Choose an algorithm." disabled />
+          <TextArea label="Notes" placeholder="What to practise next" hint="Optional." rows={3} />
         </div>
       </section>
 
