@@ -177,12 +177,38 @@ the worker's logs.
 See [Authentication and Security](../docs/04-architecture/AUTHENTICATION_AND_SECURITY.md)
 for the backend side.
 
+## Scrambles
+
+`generateScramble` from `@/features/solving` returns a random-state 3×3×3
+scramble as text. It is generated in the browser by
+[cubing.js](https://js.cubing.net/cubing/) in a web worker, and the library is
+loaded with the first scramble. It rejects when the library cannot be loaded or
+does not answer within 30 seconds. If the worker could not start, trying again
+fails too until the page is reloaded.
+
+`cubeStateFromMoves` from `@/shared/lib/cubeState` turns a scramble or an
+algorithm into the state that `CubeNet` draws:
+
+```tsx
+<CubeNet state={cubeStateFromMoves("R U R' U'")} />
+```
+
+It starts from a solved cube with white on top and green in front, or from the
+state passed as the second argument, and reads face turns, wide turns (`r` or
+`Rw`), slices (`M`) and rotations (`x`). Anything else, such as brackets,
+throws an error.
+
+The `build` options in `vite.config.ts` are needed for the worker to start in
+production, and the dev server and the unit tests do not show when they stop
+working. After updating Vite or `cubing`, generate a scramble in a production
+build (`npm run build` and `npm run preview`).
+
 ## Project structure
 
 ```text
 src/
 ├── app/         # App root, providers, routes and app-level pages
-├── features/    # Feature modules (identity: auth API, store, guards, screens)
+├── features/    # Feature modules (identity, profile, solving)
 ├── services/    # API client (tokens, refresh, CSRF) and other integrations
 ├── shared/
 │   ├── config/  # Environment configuration

@@ -41,6 +41,25 @@ export default defineConfig(({ mode }) => {
       proxy,
       watch: usePolling ? { usePolling: true, interval: 300 } : undefined,
     },
+    // Both settings are needed for the scrambles of cubing.js in production.
+    // Its worker is one of its own chunks. By default that chunk imports the
+    // app's entry for Vite's preload helper, and the helper itself needs a
+    // document, so the worker fails with "document is not defined".
+    build: {
+      modulePreload: {
+        // Still preload what index.html needs, but nothing for dynamic
+        // imports: preloading is what uses the document.
+        resolveDependencies: (_url, deps, { hostType }) => (hostType === 'html' ? deps : []),
+      },
+      rolldownOptions: {
+        output: {
+          // Keep the helper out of the entry, so that the worker does not run the app.
+          codeSplitting: {
+            groups: [{ name: 'preload-helper', test: /vite[\\/]preload-helper/ }],
+          },
+        },
+      },
+    },
     preview: {
       port: 3000,
       strictPort: true,
