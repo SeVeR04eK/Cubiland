@@ -13,9 +13,9 @@ export type RegistrationErrors = Partial<Record<RegistrationField, string>>;
 export const REGISTRATION_FIELDS: RegistrationField[] = [
   'username',
   'display_name',
+  'email',
   'password',
   'confirm_password',
-  'email',
 ];
 
 // The backend's limits (identity RegisterRequest and the Username value

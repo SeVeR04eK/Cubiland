@@ -47,7 +47,6 @@ export function SessionGate({ queryClient, children }: SessionGateProps) {
         <ErrorState
           headingLevel={1}
           title="Cubiland is unavailable"
-          description="We could not check whether you are signed in."
           message="The server could not be reached. Check your connection and try again."
           onRetry={() => void initialize()}
         />

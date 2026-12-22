@@ -10,7 +10,7 @@ interface PageLoadingProps {
 export function PageLoading({ description = 'Loading the page…' }: PageLoadingProps) {
   return (
     <main className={styles.page}>
-      <LoadingState headingLevel={1} description={description} />
+      <LoadingState headingLevel={1} title="Cubiland" description={description} />
     </main>
   );
 }

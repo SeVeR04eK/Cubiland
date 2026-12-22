@@ -80,9 +80,9 @@ describe('RegisterPage', () => {
     expect(order).toEqual([
       'Username',
       'Display username',
+      'Email address',
       'Password',
       'Confirm password',
-      'Email address',
     ]);
     expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
     // Hidden until the password recovery screens exist.
@@ -160,7 +160,9 @@ describe('RegisterPage', () => {
 
     await fillAndSubmit();
 
-    expect(screen.getByRole('heading', { name: 'Please wait' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Create an account' }),
+    ).toBeInTheDocument();
     expect(screen.getByText('Creating your account…')).toBeInTheDocument();
   });
 

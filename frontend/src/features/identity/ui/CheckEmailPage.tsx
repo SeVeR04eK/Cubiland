@@ -40,25 +40,14 @@ function useCountdown(initialSeconds: number) {
 
 const STATUS: Record<
   Exclude<ResendState, 'sending'>,
-  { title: string; description: string; tone?: 'success' | 'error' }
+  { message: string; tone?: 'success' | 'error' }
 > = {
-  pending: {
-    title: 'Pending verification',
-    description: 'Your account is waiting for email verification.',
-  },
-  resent: {
-    // The backend answers 204 alike whether or not it sent an email, so
-    // that responses never reveal an account's state: claim no delivery.
-    title: 'Request received',
-    description:
-      'If your account still needs verification, a new link is on its way. Use the most recent email.',
-    tone: 'success',
-  },
-  failed: {
-    title: 'Email could not be sent',
-    description: 'Wait a moment and try again.',
-    tone: 'error',
-  },
+  pending: { message: 'Pending verification' },
+  // The backend answers 204 alike whether or not it sent an email, so that
+  // responses never reveal an account's state: claim no delivery, unlike the
+  // design's "Email successfully resent".
+  resent: { message: 'New link requested', tone: 'success' },
+  failed: { message: 'Email could not be sent. Wait a moment and try again.', tone: 'error' },
 };
 
 /**
@@ -91,11 +80,15 @@ export function CheckEmailPage() {
   const loginState: LoginLocationState = { identifier: email };
 
   return (
-    <AuthPage title="Check your email" subtitle="We've sent you a verification link.">
+    <AuthPage
+      title="Check your email"
+      subtitle="We've sent you a verification link."
+      className={styles.page}
+    >
       <section aria-labelledby={titleId} className={styles.card}>
         <div className={styles.details}>
           <div className={styles.icon} aria-hidden="true">
-            <Mail size={32} strokeWidth={1.5} />
+            <Mail size={28} strokeWidth={1.7} />
           </div>
           <div className={styles.address}>
             <h2 id={titleId} className={styles.email}>
@@ -103,24 +96,22 @@ export function CheckEmailPage() {
             </h2>
             <p className={styles.instructions}>
               {resend === 'resent'
-                ? 'Open the latest email and click the verification link to verify your account. Then return here to continue.'
-                : 'Open the email and click the verification link to verify your account. Then return here to continue.'}
+                ? 'Use the link in the most recent email, then return here to continue.'
+                : 'Open the email and follow the link. Then return here to continue.'}
             </p>
           </div>
         </div>
 
-        <div role="status" className={styles.status}>
-          <p
-            className={cx(
-              styles.statusTitle,
-              status.tone === 'success' && styles.statusSuccess,
-              status.tone === 'error' && styles.statusError,
-            )}
-          >
-            {status.title}
-          </p>
-          <p className={styles.statusDescription}>{status.description}</p>
-        </div>
+        <p
+          role="status"
+          className={cx(
+            styles.status,
+            status.tone === 'success' && styles.statusSuccess,
+            status.tone === 'error' && styles.statusError,
+          )}
+        >
+          {status.message}
+        </p>
 
         <div className={styles.actions}>
           <ButtonLink to="/login" state={loginState} fullWidth className={styles.action}>

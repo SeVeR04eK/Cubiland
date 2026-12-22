@@ -1,25 +1,31 @@
 import type { ReactNode } from 'react';
 
+import { cx } from '@/shared/lib/cx';
+
 import styles from './AuthPage.module.css';
 
 interface AuthPageProps {
   title: string;
   subtitle: string;
+  /** Shown to the left of the column on desktop only. */
+  aside?: ReactNode;
+  /** Set --auth-page-offset here to place the column at the design's height. */
+  className?: string;
   children: ReactNode;
 }
 
-/**
- * Content column of the signed-out screens: a 608 px column 40 px below the
- * header, with the page title and subtitle aligned to the card's content.
- */
-export function AuthPage({ title, subtitle, children }: AuthPageProps) {
+/** Content of the signed-out screens: a 440 px column with the page heading and a card. */
+export function AuthPage({ title, subtitle, aside, className, children }: AuthPageProps) {
   return (
-    <main className={styles.page}>
-      <div className={styles.heading}>
-        <h1 className={styles.title}>{title}</h1>
-        <p className={styles.subtitle}>{subtitle}</p>
+    <main className={cx(styles.page, className)}>
+      {aside && <div className={styles.aside}>{aside}</div>}
+      <div className={styles.column}>
+        <div className={styles.heading}>
+          <h1>{title}</h1>
+          <p className={styles.subtitle}>{subtitle}</p>
+        </div>
+        {children}
       </div>
-      {children}
     </main>
   );
 }

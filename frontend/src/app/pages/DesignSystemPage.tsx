@@ -1,4 +1,4 @@
-import { Settings, Timer, Trophy } from 'lucide-react';
+import { Menu, Settings, Timer, Trophy } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import {
@@ -9,6 +9,7 @@ import {
   ErrorState,
   IconButton,
   LoadingState,
+  PasswordField,
   TextField,
   toast,
 } from '@/shared/ui';
@@ -129,6 +130,7 @@ export function DesignSystemPage() {
             onClick={() => setToggled((value) => !value)}
           />
           <IconButton label="Settings" icon={<Settings />} variant="ghost" />
+          <IconButton label="Open navigation" icon={<Menu size={20} />} variant="outline" />
           <IconButton label="Settings" icon={<Settings />} disabled />
         </div>
       </section>
@@ -138,6 +140,7 @@ export function DesignSystemPage() {
         <div className={styles.grid}>
           <TextField label="Algorithm" defaultValue="T-perm" hint="Choose an algorithm." />
           <TextField label="Email" type="email" placeholder="you@example.com" />
+          <PasswordField label="Password" placeholder="Enter your password" />
           <TextField label="Algorithm" defaultValue="T-perm" error="Check this value." />
           <TextField label="Algorithm" defaultValue="T-perm" success="Value accepted." />
           <TextField label="Algorithm" defaultValue="T-perm" validating />
@@ -211,18 +214,28 @@ export function DesignSystemPage() {
 
       <section className={styles.section} aria-labelledby="states">
         <h2 id="states">State displays</h2>
-        <EmptyState
-          headingLevel={3}
-          description="Enter your account details."
-          action={<Button>Sign in</Button>}
-          onDismiss={() => toast.info('Dismissed')}
-        />
-        <LoadingState headingLevel={3} description="Signing in…" />
-        <ErrorState
-          headingLevel={3}
-          description="Unable to sign in. Check your details and try again."
-          onRetry={() => toast.info('Retrying')}
-        />
+        <div className={styles.grid}>
+          <EmptyState
+            headingLevel={3}
+            title="Sign in"
+            description="Enter your account details."
+            action={<Button>Sign in</Button>}
+          />
+          <LoadingState headingLevel={3} title="Sign in" description="Signing in…" />
+          <ErrorState
+            headingLevel={3}
+            title="Overview"
+            message="Your activity could not be loaded."
+            onRetry={() => toast.info('Retrying')}
+          />
+          <ErrorState
+            headingLevel={3}
+            variant="form"
+            title="Sign in"
+            message="Unable to sign in. Check your details and try again."
+            onRetry={() => toast.info('Retrying')}
+          />
+        </div>
       </section>
     </main>
   );

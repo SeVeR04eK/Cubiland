@@ -51,7 +51,7 @@ describe('SessionGate', () => {
     act(() => setAuthState('error'));
 
     expect(screen.getByRole('alert')).toHaveTextContent('The server could not be reached.');
-    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
 
     expect(initialize).toHaveBeenCalledTimes(2);
   });

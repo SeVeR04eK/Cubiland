@@ -50,9 +50,7 @@ describe('CheckEmailPage', () => {
     expect(
       screen.getByRole('heading', { level: 2, name: 'cuber@example.com' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Pending verificationYour account is waiting for email verification.',
-    );
+    expect(screen.getByRole('status')).toHaveTextContent('Pending verification');
     expect(screen.getByRole('link', { name: 'Change email address' })).toHaveAttribute(
       'href',
       '/register',
@@ -80,13 +78,8 @@ describe('CheckEmailPage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Resend verification email' }));
 
-    expect(await screen.findByText('Request received')).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        'If your account still needs verification, a new link is on its way. Use the most recent email.',
-      ),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/Open the latest email/)).toBeInTheDocument();
+    expect(await screen.findByText('New link requested')).toBeInTheDocument();
+    expect(screen.getByText(/Use the link in the most recent email/)).toBeInTheDocument();
     expect(screen.getByText('You can resend in 01:00')).toBeInTheDocument();
     const [url, init] = fetchMock.mock.calls[0] ?? [];
     expect(url).toBe('/api/v1/auth/resend-verification');
@@ -100,7 +93,7 @@ describe('CheckEmailPage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Resend verification email' }));
 
-    expect(await screen.findByText('Email could not be sent')).toBeInTheDocument();
+    expect(await screen.findByText(/Email could not be sent/)).toBeInTheDocument();
   });
 
   it('goes to sign in with the email filled in', async () => {
@@ -108,7 +101,7 @@ describe('CheckEmailPage', () => {
 
     await userEvent.click(screen.getByRole('link', { name: "I've verified my email" }));
 
-    expect(screen.getByLabelText('Account identifier')).toHaveValue('cuber@example.com');
+    expect(screen.getByLabelText('Username or email')).toHaveValue('cuber@example.com');
   });
 
   it('sends a visitor without a registration back to the form', () => {

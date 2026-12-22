@@ -1,18 +1,36 @@
 .status {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-2);
   font: var(--text-body);
+  color: var(--color-text-secondary);
 }
 
 .icon {
   flex-shrink: 0;
 }
 
-.error {
+.error .icon {
   color: var(--color-error-text);
 }
 
-.success {
+.success .icon {
+  color: var(--color-success);
+}
+
+/* Framed line above a full-width action, e.g. after a failed form. */
+.boxed {
+  padding: 9px 10px;
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface-base);
+  box-shadow: inset 0 0 0 1px var(--color-border-subtle);
+  font: var(--text-caption);
+}
+
+.boxed.error {
+  color: var(--color-error-text);
+}
+
+.boxed.success {
   color: var(--color-success);
 }

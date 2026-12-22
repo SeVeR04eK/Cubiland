@@ -1,36 +1,43 @@
 .page {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-  width: 100%;
-  max-width: 608px;
-  margin: 0 auto;
-  padding: var(--space-10) 0 var(--space-16);
+  justify-content: center;
+  gap: clamp(var(--space-16), 10.4vw, 200px);
+  /* Below the header; scales with the viewport so short windows still fit the form. */
+  padding: var(--auth-page-offset, 18vh) var(--space-6) var(--space-12);
 }
 
-/* Inset to line up with the content of the card below. */
+.aside {
+  flex: 0 0 400px;
+  /* Lines the overline up with the capitals of the page title. */
+  padding-top: 6px;
+}
+
+.column {
+  display: flex;
+  flex: 0 1 440px;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
 .heading {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  padding: 0 var(--space-8);
-}
-
-.title {
-  font: var(--text-h1);
+  gap: var(--space-2);
 }
 
 .subtitle {
-  font: var(--text-body);
   color: var(--color-text-secondary);
+}
+
+@media (max-width: 1279px) {
+  .aside {
+    display: none;
+  }
 }
 
 @media (max-width: 767px) {
   .page {
-    padding: var(--space-6) var(--space-4) var(--space-12);
-  }
-
-  .heading {
-    padding: 0;
+    padding-top: 36px;
   }
 }

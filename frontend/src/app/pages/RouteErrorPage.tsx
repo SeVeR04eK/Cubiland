@@ -9,7 +9,7 @@ export function RouteErrorPage() {
     <main className={styles.page}>
       <ErrorState
         headingLevel={1}
-        description="An unexpected error occurred. Please try again."
+        title="Something went wrong"
         message="This page could not be displayed."
         onRetry={() => window.location.reload()}
         action={

@@ -1,13 +1,14 @@
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 
-import { Button, ErrorState, LoadingState, TextField, toast } from '@/shared/ui';
+import { Button, ErrorState, LoadingState, PasswordField, TextField, toast } from '@/shared/ui';
 
 import { loginErrorMessage } from '../lib/authErrors';
 import { type LoginLocationState, safeRedirectPath } from '../lib/redirect';
 import { type SignOutReason, useAuthStore } from '../model/authStore';
 import styles from './AuthForm.module.css';
 import { AuthPage } from './AuthPage';
+import { ScrambleOfTheDay } from './ScrambleOfTheDay';
 
 interface FieldErrors {
   identifier?: string;
@@ -87,24 +88,17 @@ export function LoginPage() {
   // The design's state panels replace the form, one state at a time.
   let content;
   if (submit.kind === 'submitting') {
-    content = <LoadingState headingLevel={2} description="Signing in…" />;
+    content = <LoadingState title="Sign in" description="Signing in…" />;
   } else if (submit.kind === 'failed') {
     const backToForm = () => setSubmit({ kind: 'editing', retry: true });
     content = (
-      <ErrorState
-        headingLevel={2}
-        description={submit.message}
-        onRetry={backToForm}
-        onDismiss={backToForm}
-      />
+      <ErrorState variant="form" title="Sign in" message={submit.message} onRetry={backToForm} />
     );
   } else {
     const notice = signOutReason ? SIGN_OUT_NOTICES[signOutReason] : null;
     content = (
       <section aria-labelledby={titleId} className={styles.card}>
-        <h2 id={titleId} className={styles.cardTitle}>
-          Welcome back
-        </h2>
+        <h2 id={titleId}>Welcome back</h2>
 
         <form className={styles.form} noValidate onSubmit={handleSubmit}>
           {notice && (
@@ -115,7 +109,7 @@ export function LoginPage() {
           )}
           <TextField
             ref={identifierRef}
-            label="Account identifier"
+            label="Username or email"
             name="identifier"
             autoComplete="username"
             autoCapitalize="none"
@@ -129,11 +123,10 @@ export function LoginPage() {
               setFieldErrors((current) => ({ ...current, identifier: undefined }));
             }}
           />
-          <TextField
+          <PasswordField
             ref={passwordRef}
             label="Password"
             name="password"
-            type="password"
             autoComplete="current-password"
             placeholder="Enter your password"
             value={password}
@@ -152,20 +145,25 @@ export function LoginPage() {
           </Button>
         </form>
 
-        <div className={styles.links}>
-          <p>
-            <span className={styles.prompt}>New to Cubiland?</span>
-            <Link to="/register" className={styles.link}>
-              Create an account
-            </Link>
-          </p>
-        </div>
+        <p className={styles.footer}>
+          New to Cubiland?
+          <Link to="/register" className={styles.link}>
+            Create an account
+          </Link>
+        </p>
       </section>
     );
   }
 
   return (
-    <AuthPage title="Sign in" subtitle="Access your lessons, saved solves and progress.">
+    <AuthPage
+      title="Sign in"
+      subtitle="Access your lessons, saved solves and progress."
+      className={styles.signInPage}
+      aside={
+        <ScrambleOfTheDay caption="Sign in to time it and keep the result next to your personal best." />
+      }
+    >
       {content}
     </AuthPage>
   );
