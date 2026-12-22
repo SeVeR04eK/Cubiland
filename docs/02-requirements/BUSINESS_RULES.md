@@ -53,7 +53,7 @@ A rule marked **TBD** is intentionally unresolved. It must not be implemented ba
 |---|---|
 | BR-SLV-001 | A saved solve record must belong to exactly one user account. |
 | BR-SLV-002 | A solve record must contain a duration and the timestamp required for history and analysis. |
-| BR-SLV-003 | Penalty (`NONE`, `PLUS_TWO`, `DNF`), optional scramble, optional solving method, and optional solve session are decided (see `../04-architecture/DOMAIN_AND_DATABASE.md`). Device metadata is not part of the MVP. |
+| BR-SLV-003 | Penalty (`NONE`, `PLUS_TWO`, `DNF`), optional scramble, and solve session are decided. Every solve belongs to a session, and deleting a session deletes its solves (see `../04-architecture/DOMAIN_AND_DATABASE.md`). The solving method and device metadata are not part of the MVP. |
 | BR-SLV-004 | Penalised and DNF attempts keep their raw duration and carry a penalty value; a DNF is never stored as a fabricated duration. Handling of cancelled or invalid attempts is **TBD**. |
 | BR-SLV-005 | Statistics must be calculated using explicitly defined inclusion and exclusion rules. |
 | BR-SLV-006 | When an eligible solve is edited or deleted, dependent statistics must reflect the updated dataset. |

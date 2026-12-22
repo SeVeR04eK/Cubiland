@@ -3,6 +3,7 @@ import hashlib
 import re
 import sys
 from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
@@ -111,8 +112,9 @@ class RecordingAsyncSession(AsyncSession):
         await super().close()
 
 
-@pytest.fixture
-async def isolated_engine() -> AsyncIterator[AsyncEngine]:
+@asynccontextmanager
+async def isolated_database() -> AsyncIterator[AsyncEngine]:
+    """Create all tables in the test database, and drop them again at the end."""
     load_dotenv(PROJECT_ROOT / ".env")
     test_engine = _create_test_engine(
         settings.test_database_url.get_secret_value()
@@ -157,6 +159,12 @@ async def isolated_engine() -> AsyncIterator[AsyncEngine]:
                     await lock_connection.close()
             finally:
                 await test_engine.dispose()
+
+
+@pytest.fixture
+async def isolated_engine() -> AsyncIterator[AsyncEngine]:
+    async with isolated_database() as engine:
+        yield engine
 
 
 def _test_database_url(value: str | None, application_database_url: str) -> URL:

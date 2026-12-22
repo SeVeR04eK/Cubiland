@@ -1,0 +1,95 @@
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from uuid import UUID, uuid4
+
+from src.modules.solving.application.exceptions import SolveSessionNotFoundError
+from src.modules.solving.application.unit_of_work import SolvingUnitOfWork
+from src.modules.solving.domain import FIRST_SESSION_NAME, SolveSession
+from src.shared.domain import UserId
+
+
+@dataclass(frozen=True, slots=True)
+class SessionOverview:
+    session: SolveSession
+    solve_count: int
+
+
+@dataclass(frozen=True, slots=True)
+class SessionPage:
+    items: list[SessionOverview]
+    total: int
+
+
+class SolveSessionService:
+    """Use cases for the authenticated user's own solve sessions."""
+
+    def __init__(self, unit_of_work: SolvingUnitOfWork) -> None:
+        self._unit_of_work = unit_of_work
+
+    async def list_sessions(
+        self, user_id: UserId, *, limit: int, offset: int
+    ) -> SessionPage:
+        """Return the sessions, newest first, creating the first if there is none.
+
+        A user therefore always has a session to solve in, also after deleting
+        the last one.
+        """
+        async with self._unit_of_work.transaction() as work:
+            await first_session(work, user_id)
+            sessions = await work.sessions.list_sessions(
+                user_id, limit=limit, offset=offset
+            )
+            counts = await work.sessions.count_solves([item.id for item in sessions])
+            return SessionPage(
+                items=[
+                    SessionOverview(session, counts.get(session.id, 0))
+                    for session in sessions
+                ],
+                total=await work.sessions.count_sessions(user_id),
+            )
+
+    async def create_session(self, user_id: UserId, name: str) -> SessionOverview:
+        session = _new_session(user_id, name)
+        async with self._unit_of_work.transaction() as work:
+            await work.sessions.add(session)
+        return SessionOverview(session, solve_count=0)
+
+    async def rename_session(
+        self, user_id: UserId, session_id: UUID, name: str
+    ) -> SessionOverview:
+        async with self._unit_of_work.transaction() as work:
+            session = await work.sessions.get_for_update(user_id, session_id)
+            if session is None:
+                raise SolveSessionNotFoundError()
+            session = session.renamed(name, datetime.now(UTC))
+            await work.sessions.update(session)
+            counts = await work.sessions.count_solves([session.id])
+        return SessionOverview(session, counts.get(session.id, 0))
+
+    async def delete_session(self, user_id: UserId, session_id: UUID) -> None:
+        """Delete the session and every solve in it."""
+        async with self._unit_of_work.transaction() as work:
+            if not await work.sessions.delete(user_id, session_id):
+                raise SolveSessionNotFoundError()
+
+
+async def first_session(work: SolvingUnitOfWork, user_id: UserId) -> SolveSession:
+    """Return the user's oldest session, creating one if there is none."""
+    session = await work.sessions.get_oldest_for_solve(user_id)
+    if session is not None:
+        return session
+    # Two requests can both find no session, for example from two tabs. The
+    # second waits for the lock and then has to look again.
+    await work.sessions.lock_first_session(user_id)
+    session = await work.sessions.get_oldest_for_solve(user_id)
+    if session is None:
+        session = _new_session(user_id, FIRST_SESSION_NAME)
+        await work.sessions.add(session)
+    return session
+
+
+def _new_session(user_id: UserId, name: str) -> SolveSession:
+    now = datetime.now(UTC)
+    return SolveSession(
+        id=uuid4(), user_id=user_id, name=name, created_at=now, updated_at=now
+    )

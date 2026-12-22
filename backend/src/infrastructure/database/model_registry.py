@@ -20,6 +20,7 @@ from src.modules.learning.infrastructure.models import (
     CourseSectionModel,
     LessonModel,
 )
+from src.modules.solving.infrastructure.models import SolveModel, SolveSessionModel
 from src.modules.user_profiles.infrastructure.models import UserProfileModel
 
 __all__ = [
@@ -32,6 +33,8 @@ __all__ = [
     "PasswordResetTokenModel",
     "RefreshSessionModel",
     "RoleModel",
+    "SolveModel",
+    "SolveSessionModel",
     "UserModel",
     "UserProfileModel",
     "UserRoleModel",
