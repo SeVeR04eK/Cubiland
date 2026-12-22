@@ -1,7 +1,5 @@
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from enum import Enum
-from typing import Final
 from uuid import UUID, uuid4
 
 from src.modules.solving.application.exceptions import (
@@ -21,15 +19,6 @@ from src.modules.solving.domain import (
 from src.shared.domain import UserId
 
 
-class Unset(Enum):
-    """Marks a field that a partial update leaves unchanged."""
-
-    UNSET = "UNSET"
-
-
-UNSET: Final = Unset.UNSET
-
-
 @dataclass(frozen=True, slots=True, kw_only=True)
 class NewSolve:
     """A finished solve as the timer reports it.
@@ -42,17 +31,8 @@ class NewSolve:
     solved_at: datetime
     penalty: Penalty = Penalty.NONE
     scramble: str | None = None
-    solving_method: str | None = None
     session_id: UUID | None = None
     id: UUID | None = None
-
-
-@dataclass(frozen=True, slots=True, kw_only=True)
-class SolveChanges:
-    """The fields a partial update supplies; ``solving_method=None`` clears it."""
-
-    penalty: Penalty | Unset = UNSET
-    solving_method: str | None | Unset = UNSET
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,6 +46,14 @@ class SavedSolve:
 class SolvePage:
     items: list[Solve]
     total: int
+
+
+class _SolveIdTakenError(Exception):
+    """Rolls back a save whose id is already stored."""
+
+    def __init__(self, solve_id: UUID) -> None:
+        super().__init__(solve_id)
+        self.solve_id = solve_id
 
 
 class SolveService:
@@ -84,6 +72,17 @@ class SolveService:
         A client that got no answer cannot know whether its solve was saved. It
         sends the solve again with the same id and gets the stored one back.
         """
+        try:
+            return await self._save(user_id, new)
+        except _SolveIdTakenError as error:
+            # Rolled back first, so that a session created for this solve is
+            # not left behind empty.
+            stored = await self._unit_of_work.solves.get(user_id, error.solve_id)
+            if stored is None:
+                raise SolveIdUnavailableError() from None
+            return SavedSolve(stored, created=False)
+
+    async def _save(self, user_id: UserId, new: NewSolve) -> SavedSolve:
         async with self._unit_of_work.transaction() as work:
             if new.id is not None:
                 # Before the session is checked, so that a repeated request is
@@ -108,20 +107,15 @@ class SolveService:
                 duration_ms=new.duration_ms,
                 penalty=new.penalty,
                 scramble=new.scramble,
-                solving_method=new.solving_method,
                 solved_at=new.solved_at,
                 created_at=now,
                 updated_at=now,
             )
-            if await work.solves.add(solve):
-                return SavedSolve(solve, created=True)
-
-            # The id was taken after the check above: by the same request sent
-            # twice at once, or it is another user's.
-            stored = await work.solves.get(user_id, solve.id)
-            if stored is None:
-                raise SolveIdUnavailableError()
-            return SavedSolve(stored, created=False)
+            if not await work.solves.add(solve):
+                # Taken after the check above by the same request sent twice at
+                # once, or it is another user's.
+                raise _SolveIdTakenError(solve.id)
+            return SavedSolve(solve, created=True)
 
     async def list_solves(
         self,
@@ -153,18 +147,14 @@ class SolveService:
         return solve
 
     async def update_solve(
-        self, user_id: UserId, solve_id: UUID, changes: SolveChanges
+        self, user_id: UserId, solve_id: UUID, penalty: Penalty
     ) -> Solve:
         async with self._unit_of_work.transaction() as work:
-            # Locked so that two partial updates cannot undo each other.
+            # Locked so that the solve cannot be deleted before it is updated.
             solve = await work.solves.get_for_update(user_id, solve_id)
             if solve is None:
                 raise SolveNotFoundError()
-            solve = solve.corrected(
-                penalty=_changed(changes.penalty, solve.penalty),
-                solving_method=_changed(changes.solving_method, solve.solving_method),
-                at=datetime.now(UTC),
-            )
+            solve = solve.corrected(penalty, datetime.now(UTC))
             await work.solves.update(solve)
         return solve
 
@@ -172,7 +162,3 @@ class SolveService:
         async with self._unit_of_work.transaction() as work:
             if not await work.solves.delete(user_id, solve_id):
                 raise SolveNotFoundError()
-
-
-def _changed[T](change: T | Unset, current: T) -> T:
-    return current if change is UNSET else change

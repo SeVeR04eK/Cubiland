@@ -28,7 +28,6 @@ def _solve(**changes: Any) -> Solve:
         "duration_ms": 12_500,
         "penalty": Penalty.NONE,
         "scramble": "R U R' U'",
-        "solving_method": "CFOP",
         "solved_at": NOW,
         "created_at": NOW,
         "updated_at": NOW,
@@ -56,7 +55,6 @@ def test_solve_accepts_the_limits_of_the_duration(duration_ms: int) -> None:
         {"scramble": " "},
         {"scramble": "R" * (MAX_SCRAMBLE_LENGTH + 1)},
         {"scramble": "R\x00U"},
-        {"solving_method": ""},
         {"solved_at": datetime(2026, 12, 22)},
     ],
 )
@@ -68,9 +66,9 @@ def test_solve_rejects_invalid_values(changes: dict[str, Any]) -> None:
 def test_penalty_never_changes_the_measured_time() -> None:
     solve = _solve()
 
-    corrected = solve.corrected(penalty=Penalty.DNF, solving_method=None, at=LATER)
+    corrected = solve.corrected(Penalty.DNF, LATER)
 
-    assert (corrected.penalty, corrected.solving_method) == (Penalty.DNF, None)
+    assert corrected.penalty == Penalty.DNF
     assert corrected.duration_ms == solve.duration_ms
     assert corrected.updated_at == LATER
 
@@ -78,17 +76,13 @@ def test_penalty_never_changes_the_measured_time() -> None:
 def test_correction_without_a_change_keeps_updated_at() -> None:
     solve = _solve()
 
-    assert solve.corrected(penalty=Penalty.NONE, solving_method="CFOP", at=LATER) == (
-        solve
-    )
+    assert solve.corrected(Penalty.NONE, LATER) == solve
 
 
 def test_changes_do_not_move_updated_at_backwards() -> None:
     earlier = NOW - timedelta(minutes=1)
 
-    solve = _solve().corrected(
-        penalty=Penalty.PLUS_TWO, solving_method=None, at=earlier
-    )
+    solve = _solve().corrected(Penalty.PLUS_TWO, earlier)
 
     assert solve.updated_at == NOW
     assert _session("Morning").renamed("Evening", earlier).updated_at == NOW

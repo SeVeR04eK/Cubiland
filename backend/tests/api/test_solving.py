@@ -89,7 +89,6 @@ def test_every_endpoint_needs_a_signed_in_user(
         ("penalty", None),
         ("scramble", " "),
         ("scramble", "R" * 501),
-        ("solving_method", "x" * 51),
         ("solved_at", "2026-12-22T12:00:00"),
         ("solved_at", "0001-01-01T00:00:00+14:00"),
         ("id", "00000000-0000-1000-8000-000000000000"),
@@ -107,7 +106,7 @@ def test_save_reports_the_invalid_field(
 
 
 @pytest.mark.parametrize(
-    "body", [{"penalty": None}, {"duration_ms": 1}, {"scramble": "R"}]
+    "body", [{"penalty": None}, {"penalty": "DNF", "duration_ms": 1}]
 )
 def test_update_rejects_null_penalty_and_measured_values(
     client: TestClient, body: dict[str, Any]
@@ -115,7 +114,7 @@ def test_update_rejects_null_penalty_and_measured_values(
     response = client.patch(f"{SOLVES}/{uuid4()}", json=body)
 
     assert response.status_code == 422
-    assert response.json()["error"]["details"][0]["field"] == next(iter(body))
+    assert response.json()["error"]["details"][0]["field"] == list(body)[-1]
 
 
 @pytest.mark.parametrize(
@@ -149,10 +148,3 @@ def test_session_needs_a_valid_name(client: TestClient, body: dict[str, Any]) ->
     ):
         assert response.status_code == 422
         assert response.json()["error"]["details"][0]["field"] == "name"
-
-
-def test_update_fields_are_optional_and_have_no_documented_default() -> None:
-    schema = api_app.openapi()["components"]["schemas"]["UpdateSolveRequest"]
-
-    assert "required" not in schema
-    assert all("default" not in field for field in schema["properties"].values())

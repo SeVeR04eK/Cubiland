@@ -318,7 +318,7 @@ The solve duration is stored as an integer number of milliseconds (`duration_ms`
 
 Penalty is represented by a dedicated enum with `NONE`, `PLUS_TWO`, and `DNF` values. The raw measured duration remains unchanged; the penalty is applied by statistics calculations rather than by overwriting the measured duration.
 
-Optional solve metadata may include scramble and solving method. The scramble is generated in the browser with cubing.js and stored as text. Every solve belongs to a `SolveSession`, which groups solves into user-owned practice sessions. Clients may choose the solve's `id`, so that a repeated save does not store it twice. Device metadata is not required for the MVP. Exact statistics eligibility and calculation rules are defined in the Statistics domain logic.
+A solve may have a scramble, which is generated in the browser with cubing.js and stored as text. Every solve belongs to a `SolveSession`, which groups solves into user-owned practice sessions. Clients may choose the solve's `id`, so that a repeated save does not store it twice. Device metadata is not required for the MVP. Exact statistics eligibility and calculation rules are defined in the Statistics domain logic.
 
 ### 4.10 MediaAsset
 
@@ -627,7 +627,7 @@ The following decisions are resolved at the domain-design level. Remaining imple
 | Course and lesson publication states | `DRAFT`, `PUBLISHED`, `ARCHIVED`; lesson availability also depends on parent course — decided |
 | Solve duration storage precision | Integer milliseconds (`BIGINT`) — decided |
 | Solve penalties and DNF representation | `NONE`, `PLUS_TWO`, `DNF` enum; raw duration preserved — decided |
-| Solve metadata and session model | Optional scramble/method metadata; every solve belongs to a `SolveSession`, and deleting a session deletes its solves — decided |
+| Solve metadata and session model | Optional scramble; every solve belongs to a `SolveSession`, and deleting a session deletes its solves — decided |
 | Statistics formulas and inclusion rules | Statistics derived in Statistics module; exact formulas, DNF trimming and rounding rules remain to be specified |
 | Media upload and ownership model | Object Storage for files; PostgreSQL metadata and ownership reference — decided |
 | Data deletion and retention policies | Account deletion workflow, retention periods and anonymization requirements — open |

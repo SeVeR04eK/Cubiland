@@ -8,7 +8,7 @@ from uuid import uuid4
 
 import httpx2
 import pytest
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -107,7 +107,6 @@ async def test_saved_solve_keeps_the_measured_time_beside_the_penalty(
     solve = await api.save(
         penalty="PLUS_TWO",
         scramble=" R U R' U' ",
-        solving_method="CFOP",
         solved_at="2026-12-22T14:00:00.123+02:00",
     )
 
@@ -162,6 +161,44 @@ async def test_same_save_sent_twice_at_once_is_stored_once(api: Api) -> None:
 
     assert sorted(response.status_code for response in responses) == [200] * 4 + [201]
     assert await api.history() == [solve_id]
+
+
+async def test_repeated_save_leaves_no_empty_first_session(
+    api: Api, isolated_session_factory: Sessions
+) -> None:
+    solve_id, session_id = uuid4(), uuid4()
+    times = {"created_at": NOW, "updated_at": NOW}
+    owner = api.user.value
+    async with isolated_session_factory() as other_request:
+        other_request.add(
+            SolveSessionModel(id=session_id, user_id=owner, name="Practice", **times)
+        )
+        await other_request.flush()
+        other_request.add(
+            SolveModel(
+                id=solve_id,
+                user_id=owner,
+                session_id=session_id,
+                duration_ms=12_500,
+                penalty="NONE",
+                solved_at=NOW,
+                **times,
+            )
+        )
+        await other_request.flush()
+        # Sees no session yet, creates one, and then waits for the same id.
+        repeated = asyncio.create_task(api.post(SOLVES, json=_body(id=str(solve_id))))
+        waiting = text(
+            "SELECT EXISTS (SELECT FROM pg_locks"
+            " WHERE NOT granted AND locktype = 'transactionid')"
+        )
+        async with asyncio.timeout(10):
+            while not await other_request.scalar(waiting):
+                await asyncio.sleep(0.05)
+        await other_request.commit()
+
+    assert (await repeated).status_code == 200
+    assert [item["name"] for item in await api.sessions()] == ["Practice"]
 
 
 async def test_solve_can_be_saved_in_a_chosen_session(api: Api) -> None:
@@ -227,30 +264,15 @@ async def test_pages_do_not_repeat_solves_with_equal_values(api: Api) -> None:
     assert {solve_id for page in pages for solve_id in page} == saved
 
 
-async def test_update_changes_only_the_sent_fields(api: Api) -> None:
-    solve = await api.save(solving_method="CFOP", scramble="R U")
+async def test_update_changes_only_the_penalty(api: Api) -> None:
+    solve = await api.save(scramble="R U")
     path = f"{SOLVES}/{solve['id']}"
 
     penalised = (await api.patch(path, json={"penalty": "DNF"})).json()
-    cleared = (await api.patch(path, json={"solving_method": None})).json()
 
     changed = {"penalty": "DNF", "updated_at": penalised["updated_at"]}
     assert penalised == solve | changed
-    assert (cleared["penalty"], cleared["solving_method"]) == ("DNF", None)
-    assert (await api.get(path)).json() == cleared
-
-
-async def test_concurrent_updates_do_not_undo_each_other(api: Api) -> None:
-    solve = await api.save(solving_method="CFOP")
-    path = f"{SOLVES}/{solve['id']}"
-
-    await asyncio.gather(
-        api.patch(path, json={"penalty": "DNF"}),
-        api.patch(path, json={"solving_method": "Roux"}),
-    )
-
-    stored = (await api.get(path)).json()
-    assert (stored["penalty"], stored["solving_method"]) == ("DNF", "Roux")
+    assert (await api.get(path)).json() == penalised
 
 
 async def test_deleted_solve_is_gone(api: Api) -> None:

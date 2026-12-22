@@ -13,7 +13,6 @@ from src.modules.solving.application.exceptions import (
 from src.modules.solving.application.session_service import SolveSessionService
 from src.modules.solving.application.solve_service import (
     NewSolve,
-    SolveChanges,
     SolveService,
 )
 from src.modules.solving.domain import (
@@ -131,13 +130,10 @@ def build_router(current_user_id: CurrentUserIdDependency) -> APIRouter:
         user_id: Annotated[UserId, Depends(current_user_id)],
         service: Solves,
     ) -> SolveResponse:
-        changes = SolveChanges(**body.model_dump(exclude_unset=True))
         try:
-            solve = await service.update_solve(user_id, solve_id, changes)
+            solve = await service.update_solve(user_id, solve_id, body.penalty)
         except SolveNotFoundError:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND) from None
-        except SolvingDomainError:
-            raise _invalid_data() from None
         return SolveResponse.from_solve(solve)
 
     @router.delete("/solves/{solve_id}", status_code=status.HTTP_204_NO_CONTENT)

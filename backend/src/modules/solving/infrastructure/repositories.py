@@ -75,10 +75,8 @@ class SqlAlchemySolveRepository:
         return _solve_from_model(model) if model is not None else None
 
     async def add(self, solve: Solve) -> bool:
-        # ON CONFLICT instead of catching an IntegrityError: a failed INSERT
-        # would make the transaction unusable, and the caller still has to read
-        # the solve that took the id. If the other INSERT is not committed yet,
-        # this one waits for it.
+        # ON CONFLICT tells a taken id apart from every other integrity error.
+        # If the other INSERT is not committed yet, this one waits for it.
         inserted = await self._session.scalar(
             insert(SolveModel)
             .values(
@@ -88,7 +86,6 @@ class SqlAlchemySolveRepository:
                 duration_ms=solve.duration_ms,
                 penalty=solve.penalty.value,
                 scramble=solve.scramble,
-                solving_method=solve.solving_method,
                 solved_at=solve.solved_at,
                 created_at=solve.created_at,
                 updated_at=solve.updated_at,
@@ -104,7 +101,6 @@ class SqlAlchemySolveRepository:
             return
         # Only what a correction may change.
         model.penalty = solve.penalty.value
-        model.solving_method = solve.solving_method
         model.updated_at = solve.updated_at
         await self._session.flush()
 
@@ -262,7 +258,6 @@ def _solve_from_model(model: SolveModel) -> Solve:
         duration_ms=model.duration_ms,
         penalty=Penalty(model.penalty),
         scramble=model.scramble,
-        solving_method=model.solving_method,
         solved_at=model.solved_at,
         created_at=model.created_at,
         updated_at=model.updated_at,

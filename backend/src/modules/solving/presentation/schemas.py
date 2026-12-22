@@ -11,14 +11,12 @@ from pydantic import (
     Field,
     StringConstraints,
 )
-from pydantic.json_schema import JsonDict
 
 from src.modules.solving.application.session_service import SessionOverview
 from src.modules.solving.domain import (
     MAX_DURATION_MS,
     MAX_SCRAMBLE_LENGTH,
     MAX_SESSION_NAME_LENGTH,
-    MAX_SOLVING_METHOD_LENGTH,
     Penalty,
     Solve,
 )
@@ -45,16 +43,6 @@ type Scramble = Annotated[
         strip_whitespace=True, min_length=1, max_length=MAX_SCRAMBLE_LENGTH
     ),
 ]
-type SolvingMethod = Annotated[
-    str,
-    StringConstraints(
-        strip_whitespace=True, min_length=1, max_length=MAX_SOLVING_METHOD_LENGTH
-    ),
-]
-
-
-def _omit_default_from_schema(schema: JsonDict) -> None:
-    schema.pop("default", None)
 
 
 class CreateSolveRequest(BaseModel):
@@ -80,27 +68,17 @@ class CreateSolveRequest(BaseModel):
     )
     penalty: Penalty = Penalty.NONE
     scramble: Scramble | None = None
-    solving_method: SolvingMethod | None = None
     solved_at: UtcDatetime
 
 
 class UpdateSolveRequest(BaseModel):
-    """A partial update: omitted fields keep their stored value."""
+    """Corrects the penalty, the only part of a solve that can change."""
 
     # Rejecting unknown fields also tells a client that the measured time, the
     # scramble and the date cannot be edited.
     model_config = ConfigDict(extra="forbid")
 
-    # The default only makes the field optional. The router passes on the
-    # fields that were sent, so it is never applied and not documented.
-    penalty: Penalty = Field(
-        default=Penalty.NONE, json_schema_extra=_omit_default_from_schema
-    )
-    solving_method: SolvingMethod | None = Field(
-        default=None,
-        description="Send null to clear it.",
-        json_schema_extra=_omit_default_from_schema,
-    )
+    penalty: Penalty
 
 
 class SolveResponse(BaseModel):
@@ -109,7 +87,6 @@ class SolveResponse(BaseModel):
     duration_ms: int = Field(description="The measured time, without any penalty.")
     penalty: Penalty
     scramble: str | None
-    solving_method: str | None
     solved_at: datetime
     created_at: datetime
     updated_at: datetime
@@ -122,7 +99,6 @@ class SolveResponse(BaseModel):
             duration_ms=solve.duration_ms,
             penalty=solve.penalty,
             scramble=solve.scramble,
-            solving_method=solve.solving_method,
             solved_at=solve.solved_at,
             created_at=solve.created_at,
             updated_at=solve.updated_at,

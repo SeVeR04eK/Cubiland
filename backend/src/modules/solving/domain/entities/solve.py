@@ -10,8 +10,6 @@ from src.shared.domain import UserId
 MAX_DURATION_MS = timedelta(days=1) // timedelta(milliseconds=1)
 # The scramble column is unbounded text; this rule is its only limit.
 MAX_SCRAMBLE_LENGTH = 500
-# Matches the column length in SolveModel.
-MAX_SOLVING_METHOD_LENGTH = 50
 
 
 class Penalty(StrEnum):
@@ -34,7 +32,6 @@ class Solve:
     duration_ms: int
     penalty: Penalty
     scramble: str | None
-    solving_method: str | None
     solved_at: datetime
     created_at: datetime
     updated_at: datetime
@@ -44,30 +41,30 @@ class Solve:
             raise InvalidSolveError("The solve id must be a UUID v4.")
         if not 0 <= self.duration_ms <= MAX_DURATION_MS:
             raise InvalidSolveError("The solve duration is out of range.")
-        _validate_text("scramble", self.scramble, MAX_SCRAMBLE_LENGTH)
-        _validate_text("solving method", self.solving_method, MAX_SOLVING_METHOD_LENGTH)
+        _validate_scramble(self.scramble)
         for timestamp in (self.solved_at, self.created_at, self.updated_at):
             if timestamp.utcoffset() is None:
                 raise InvalidSolveError("Solve timestamps must be timezone-aware.")
 
-    def corrected(
-        self, *, penalty: Penalty, solving_method: str | None, at: datetime
-    ) -> Solve:
-        """Return the solve with other details; what was measured stays as it is."""
-        if (penalty, solving_method) == (self.penalty, self.solving_method):
+    def corrected(self, penalty: Penalty, at: datetime) -> Solve:
+        """Return the solve with another penalty; the measured time stays as it is."""
+        if penalty == self.penalty:
             return self
         return replace(
             self,
             penalty=penalty,
-            solving_method=solving_method,
             # A server clock that was set back must not move this backwards.
             updated_at=max(at, self.updated_at),
         )
 
 
-def _validate_text(field: str, value: str | None, max_length: int) -> None:
-    if value is None:
+def _validate_scramble(scramble: str | None) -> None:
+    if scramble is None:
         return
     # PostgreSQL text columns cannot store NUL characters.
-    if not value.strip() or len(value) > max_length or "\x00" in value:
-        raise InvalidSolveError(f"The {field} is empty, too long or invalid.")
+    if (
+        not scramble.strip()
+        or len(scramble) > MAX_SCRAMBLE_LENGTH
+        or "\x00" in scramble
+    ):
+        raise InvalidSolveError("The scramble is empty, too long or invalid.")

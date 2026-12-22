@@ -51,7 +51,6 @@ class SolveModel(Base):
     duration_ms: Mapped[int] = mapped_column(BigInteger, nullable=False)
     penalty: Mapped[str] = mapped_column(String(20), nullable=False)
     scramble: Mapped[str | None] = mapped_column(Text, nullable=True)
-    solving_method: Mapped[str | None] = mapped_column(String(50), nullable=True)
     solved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False

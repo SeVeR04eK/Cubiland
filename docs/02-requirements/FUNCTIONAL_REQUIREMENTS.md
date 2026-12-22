@@ -95,7 +95,7 @@ Supported notation, algorithm metadata, practice modes, and mastery calculation 
 | FR-TMR-010 | The system MUST ensure that changes to solve records are reflected in dependent statistics. | MUST |
 | FR-TMR-011 | The system MUST provide a recoverable response when saving a solve fails. | MUST |
 
-Timing precision (integer milliseconds), penalties (`NONE`, `PLUS_TWO`, `DNF`), inspection settings, and optional scramble/method metadata are decided in `../04-architecture/DOMAIN_AND_DATABASE.md` and `../04-architecture/API_DESIGN.md`. Scrambles are generated in the browser with cubing.js (see `../04-architecture/SYSTEM_ARCHITECTURE.md`). Timer input methods and offline mode remain TBD.
+Timing precision (integer milliseconds), penalties (`NONE`, `PLUS_TWO`, `DNF`), inspection settings, and optional scrambles are decided in `../04-architecture/DOMAIN_AND_DATABASE.md` and `../04-architecture/API_DESIGN.md`. Scrambles are generated in the browser with cubing.js (see `../04-architecture/SYSTEM_ARCHITECTURE.md`). Timer input methods and offline mode remain TBD.
 
 ## 8. Statistics and Analysis
 

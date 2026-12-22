@@ -43,7 +43,6 @@ def upgrade() -> None:
         sa.Column("duration_ms", sa.BigInteger(), nullable=False),
         sa.Column("penalty", sa.String(length=20), nullable=False),
         sa.Column("scramble", sa.Text(), nullable=True),
-        sa.Column("solving_method", sa.String(length=50), nullable=True),
         sa.Column("solved_at", sa.DateTime(timezone=True), nullable=False),
         sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
         sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
