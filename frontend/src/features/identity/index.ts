@@ -11,5 +11,7 @@ export { AuthLayout } from './ui/AuthLayout';
 export { LoginPage } from './ui/LoginPage';
 export { CheckEmailPage } from './ui/CheckEmailPage';
 export { RegisterPage } from './ui/RegisterPage';
+export { ResendVerificationPage } from './ui/ResendVerificationPage';
+export { VerifyEmailPage } from './ui/VerifyEmailPage';
 export { RequireAuth } from './routing/RequireAuth';
 export { RequireGuest } from './routing/RequireGuest';

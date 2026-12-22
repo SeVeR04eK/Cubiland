@@ -26,10 +26,16 @@ export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 128;
 export const DISPLAY_NAME_MAX_LENGTH = 128;
 
+export function validateEmail(value: string): string | undefined {
+  const email = value.trim();
+  if (!email) return 'Enter your email address.';
+  if (!EMAIL_PATTERN.test(email)) return 'Enter a valid email address.';
+  return undefined;
+}
+
 export function validateRegistration(form: RegistrationForm): RegistrationErrors {
   const errors: RegistrationErrors = {};
   const username = form.username.trim();
-  const email = form.email.trim();
 
   if (!username) errors.username = 'Choose a username.';
   else if (!USERNAME_PATTERN.test(username)) {
@@ -53,8 +59,8 @@ export function validateRegistration(form: RegistrationForm): RegistrationErrors
     errors.confirm_password = 'Passwords do not match.';
   }
 
-  if (!email) errors.email = 'Enter your email address.';
-  else if (!EMAIL_PATTERN.test(email)) errors.email = 'Enter a valid email address.';
+  const emailError = validateEmail(form.email);
+  if (emailError) errors.email = emailError;
 
   return errors;
 }

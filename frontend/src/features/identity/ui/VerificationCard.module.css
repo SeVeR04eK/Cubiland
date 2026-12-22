@@ -2,7 +2,6 @@
   --auth-page-offset: 18vh;
 }
 
-/* "Email verification card" of the pending-verification design. */
 .card {
   display: flex;
   flex-direction: column;
@@ -29,14 +28,27 @@
   color: var(--color-link);
 }
 
-.address,
+.iconSuccess {
+  color: var(--color-success);
+}
+
+.iconError {
+  color: var(--color-error-text);
+}
+
+.text,
+.form,
 .help {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.email {
+.form {
+  gap: var(--space-5);
+}
+
+.title {
   overflow-wrap: anywhere;
 }
 
@@ -45,6 +57,8 @@
 }
 
 .status {
+  display: flex;
+  gap: var(--space-2);
   padding: var(--space-3);
   border-radius: var(--radius-control);
   background-color: var(--color-surface-interactive);
@@ -73,6 +87,7 @@
 /* While it counts down the design keeps the resend button's own fill. */
 .action:disabled,
 .action:disabled:hover {
+  border-color: transparent;
   background-color: var(--color-surface-interactive);
 }
 

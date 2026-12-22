@@ -6,7 +6,7 @@ import styles from './AuthPage.module.css';
 
 interface AuthPageProps {
   title: string;
-  subtitle: string;
+  subtitle?: string;
   /** Shown to the left of the column on desktop only. */
   aside?: ReactNode;
   /** Set --auth-page-offset here to place the column at the design's height. */
@@ -22,7 +22,7 @@ export function AuthPage({ title, subtitle, aside, className, children }: AuthPa
       <div className={styles.column}>
         <div className={styles.heading}>
           <h1>{title}</h1>
-          <p className={styles.subtitle}>{subtitle}</p>
+          {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
         </div>
         {children}
       </div>

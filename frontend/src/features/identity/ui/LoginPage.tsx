@@ -1,6 +1,7 @@
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 
+import { ApiError } from '@/services/api';
 import { Button, ErrorState, LoadingState, PasswordField, TextField, toast } from '@/shared/ui';
 
 import { loginErrorMessage } from '../lib/authErrors';
@@ -8,6 +9,7 @@ import { type LoginLocationState, safeRedirectPath } from '../lib/redirect';
 import { type SignOutReason, useAuthStore } from '../model/authStore';
 import styles from './AuthForm.module.css';
 import { AuthPage } from './AuthPage';
+import type { ResendVerificationLocationState } from './ResendVerificationPage';
 import { ScrambleOfTheDay } from './ScrambleOfTheDay';
 
 interface FieldErrors {
@@ -18,7 +20,7 @@ interface FieldErrors {
 type SubmitState =
   | { kind: 'editing'; retry?: boolean }
   | { kind: 'submitting' }
-  | { kind: 'failed'; message: string };
+  | { kind: 'failed'; message: string; rejected: boolean };
 
 const SIGN_OUT_NOTICES: Record<SignOutReason, { title: string; description: string }> = {
   logout: { title: 'Signed out', description: 'You have signed out.' },
@@ -81,7 +83,11 @@ export function LoginPage() {
     } catch (error) {
       // Keep the identifier for the retry, never the password.
       setPassword('');
-      setSubmit({ kind: 'failed', message: loginErrorMessage(error) });
+      setSubmit({
+        kind: 'failed',
+        message: loginErrorMessage(error),
+        rejected: error instanceof ApiError && error.status === 401,
+      });
     }
   }
 
@@ -91,8 +97,24 @@ export function LoginPage() {
     content = <LoadingState title="Sign in" description="Signing in…" />;
   } else if (submit.kind === 'failed') {
     const backToForm = () => setSubmit({ kind: 'editing', retry: true });
+    const typed = identifier.trim();
+    const resendState: ResendVerificationLocationState = {
+      email: typed.includes('@') ? typed : '',
+    };
     content = (
-      <ErrorState variant="form" title="Sign in" message={submit.message} onRetry={backToForm} />
+      <>
+        <ErrorState variant="form" title="Sign in" message={submit.message} onRetry={backToForm} />
+        {/* Shown for every rejected sign-in, as the API never says which
+            accounts are unverified. */}
+        {submit.rejected && (
+          <p className={styles.verificationHint}>
+            Haven&apos;t verified your email yet?
+            <Link to="/resend-verification" state={resendState} className={styles.link}>
+              Resend verification email
+            </Link>
+          </p>
+        )}
+      </>
     );
   } else {
     const notice = signOutReason ? SIGN_OUT_NOTICES[signOutReason] : null;

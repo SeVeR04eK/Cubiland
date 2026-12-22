@@ -56,6 +56,22 @@ describe('routes', () => {
     expect(screen.getByRole('button', { name: 'Account menu' })).toBeInTheDocument();
   });
 
+  it.each(['anonymous', 'authenticated'] as const)(
+    'opens an emailed verification link when %s',
+    async (status) => {
+      setAuthState(status);
+      vi.stubGlobal(
+        'fetch',
+        vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 204 })),
+      );
+
+      renderAt('/verify-email?token=abc');
+
+      expect(await screen.findByRole('heading', { name: 'Email verified' })).toBeInTheDocument();
+      vi.unstubAllGlobals();
+    },
+  );
+
   it('renders the not found page for an unknown path', () => {
     renderAt('/does-not-exist');
 

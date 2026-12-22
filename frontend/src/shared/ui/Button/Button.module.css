@@ -42,6 +42,18 @@
   background-color: var(--color-surface-interactive-hover);
 }
 
+/* A quieter alternative beside a primary action on a raised card. */
+.outline {
+  border: 1px solid var(--color-border-control);
+  background-color: var(--color-surface-base);
+  color: var(--color-text-primary);
+}
+
+.outline:hover,
+.outline:active {
+  background-color: var(--color-surface-interactive);
+}
+
 .achievement {
   background-color: var(--color-achievement);
   color: var(--color-text-on-accent);
@@ -86,6 +98,11 @@
   background-color: var(--color-surface-interactive);
 }
 
+.outline.loading:hover,
+.outline.loading:active {
+  background-color: var(--color-surface-base);
+}
+
 .achievement.loading:hover,
 .achievement.loading:active {
   background-color: var(--color-achievement);
@@ -103,6 +120,10 @@
   background-color: var(--color-surface-raised);
   color: var(--color-text-muted);
   cursor: not-allowed;
+}
+
+.outline:disabled {
+  border-color: var(--color-border-subtle);
 }
 
 /* Keeps a disabled button visible on a card, which has the same fill. */

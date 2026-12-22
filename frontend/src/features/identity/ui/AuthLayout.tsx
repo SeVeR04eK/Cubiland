@@ -5,6 +5,9 @@ import { AppHeader, HeaderLink } from '@/shared/ui';
 import type { LoginLocationState } from '../lib/redirect';
 import styles from './AuthLayout.module.css';
 
+/** Screens whose frames show Sign in at every width. */
+const SIGN_IN_LINK_PATHS = ['/check-email', '/verify-email', '/resend-verification'];
+
 /**
  * Frame of the signed-out screens: the global header with one link. The
  * sign-in and registration screens offer Cancel on wide screens and link to
@@ -26,7 +29,7 @@ export function AuthLayout() {
   return (
     <div className={styles.layout}>
       <AppHeader>
-        {pathname === '/check-email' ? (
+        {SIGN_IN_LINK_PATHS.includes(pathname) ? (
           signInLink
         ) : (
           <>
