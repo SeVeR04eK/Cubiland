@@ -12,9 +12,11 @@ import {
   ResetPasswordPage,
   VerifyEmailPage,
 } from '@/features/identity';
+import { CourseCatalogPage, CoursePage, LessonPage } from '@/features/learning';
 import { AccountPage, EditProfilePage, SettingsPage } from '@/features/profile';
 
 import { AppLayout } from './layout/AppLayout';
+import { CourseLayout } from './layout/CourseLayout';
 import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { PageLoading } from './pages/PageLoading';
@@ -39,6 +41,19 @@ export const routes: RouteObject[] = [
               { path: 'account/edit', element: <EditProfilePage /> },
               { path: 'settings', element: <SettingsPage /> },
             ],
+          },
+        ],
+      },
+      // Courses are open to everyone; reading a lesson needs an account.
+      {
+        path: 'courses',
+        element: <CourseLayout />,
+        children: [
+          { index: true, element: <CourseCatalogPage /> },
+          { path: ':courseId', element: <CoursePage /> },
+          {
+            element: <RequireAuth />,
+            children: [{ path: ':courseId/lessons/:lessonId', element: <LessonPage /> }],
           },
         ],
       },

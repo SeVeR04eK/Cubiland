@@ -51,7 +51,11 @@
   height: 8px;
   margin-left: auto;
   border-radius: 2px;
-  background-color: var(--sticker-white);
+  background-color: var(--section-sticker, var(--sticker-white));
+}
+
+.learning {
+  --section-sticker: var(--sticker-green);
 }
 
 /* Collapsed navigation: plain rows on the page's own background. */

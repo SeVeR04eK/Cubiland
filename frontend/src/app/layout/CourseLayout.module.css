@@ -1,0 +1,12 @@
+.layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* As wide as the page beside the sidebar in the 1920 px frames. */
+.content {
+  width: 100%;
+  max-width: 1712px;
+  margin: 0 auto;
+}

@@ -1,0 +1,190 @@
+/* Shared by the course catalog, course and lesson pages. */
+
+.state {
+  padding: var(--space-6) 76px var(--space-12);
+}
+
+.overline {
+  font: var(--text-overline);
+  letter-spacing: var(--tracking-overline);
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.number {
+  flex-shrink: 0;
+  font: var(--text-overline);
+  color: var(--color-text-secondary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* The design's 994 and 543 px columns. */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 994fr) minmax(0, 543fr);
+  align-items: start;
+  gap: 23px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.sectionDescription {
+  color: var(--color-text-secondary);
+}
+
+.rows {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 54px;
+  padding: var(--space-2) var(--space-6) var(--space-2) var(--space-4);
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface-base);
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+a.row:hover {
+  background-color: var(--color-surface-interactive);
+}
+
+.rowTitle {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.locked {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--text-caption);
+  color: var(--color-text-secondary);
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--color-text-secondary);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.reading {
+  gap: var(--space-8);
+  padding: 25px;
+}
+
+.objective {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.objective p {
+  font: var(--text-h2);
+}
+
+.outline {
+  gap: 10px;
+  padding: 17px 13px;
+}
+
+.outlineHeading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.outlineList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.outlineItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 33px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-control);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+}
+
+.outlineItem:hover,
+.current {
+  background-color: var(--color-surface-interactive);
+}
+
+.current,
+.current .overline {
+  color: var(--color-text-primary);
+}
+
+/* A sticker of the cube per lesson, outlined in the section's green where you are. */
+.facelet {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background-color: var(--zinc-600);
+}
+
+.current .facelet {
+  border: 2px solid var(--sticker-green);
+  background-color: transparent;
+}
+
+@media (max-width: 1279px) {
+  .state {
+    padding: var(--space-6);
+  }
+
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+}
+
+@media (max-width: 767px) {
+  .reading {
+    padding: 21px;
+  }
+
+  .outlineItem {
+    min-height: 44px;
+  }
+}

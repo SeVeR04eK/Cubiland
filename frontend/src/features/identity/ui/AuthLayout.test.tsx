@@ -36,7 +36,7 @@ describe('AuthLayout', () => {
   it('links sign-in and registration to each other and offers Cancel', async () => {
     const user = userEvent.setup();
     renderRoutes(routes, '/login');
-    expect(screen.getByRole('link', { name: 'Cancel' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'Cancel' })).toHaveAttribute('href', '/courses');
 
     await user.click(screen.getByRole('link', { name: 'Create account' }));
 
