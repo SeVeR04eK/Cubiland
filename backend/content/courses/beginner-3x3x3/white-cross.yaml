@@ -44,7 +44,8 @@ content:
     - type: paragraph
       text: >-
         Turn the cube over to check. The white face shows a cross, and next to each
-        arm the side sticker matches its centre. If an arm does not match, turn its
-        face twice to bring the edge back up and match it again.
+        arm the side sticker matches its centre. If an arm does not match, turn the
+        cube back so that the yellow centre is on top. Turn the face of that arm
+        twice to bring the edge back up, then match it again.
     - type: practice
       text: Build the white cross on three fresh scrambles without looking at the steps.

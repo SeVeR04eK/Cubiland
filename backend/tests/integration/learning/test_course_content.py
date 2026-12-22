@@ -13,11 +13,13 @@ from src.modules.content_management.application.course_content import AuthoredCo
 from src.modules.content_management.application.import_service import ImportReport
 from src.modules.identity.infrastructure.runtime import SystemClock
 from src.modules.learning.application.course_service import CourseService
+from src.modules.learning.application.exceptions import ContentNotAvailableError
 from src.modules.learning.domain import PublicationStatus
 from src.modules.learning.infrastructure.models import LessonModel
 from src.modules.learning.infrastructure.repositories import (
     SqlAlchemyPublishedCourseRepository,
 )
+from src.modules.learning.presentation.dependencies import get_course_service
 from tests.unit.content_management.builders import course, lesson, section
 
 type Sessions = async_sessionmaker[AsyncSession]
@@ -101,6 +103,26 @@ async def test_only_published_lessons_of_published_courses_are_visible(
         assert await published_courses.get_section(hidden_section.id) is None
         assert await published_courses.get_lesson(draft.id) is None
         assert await published_courses.get_lesson(public.id) is not None
+
+
+@pytest.mark.anyio
+async def test_one_request_reads_one_state_of_the_content(
+    isolated_session_factory: Sessions,
+) -> None:
+    group = section(lesson())
+    authored = course(group)
+    other = course(title="Other", position=2)
+    await import_courses(isolated_session_factory, authored, other)
+
+    async with isolated_session_factory() as session:
+        service = await get_course_service(session)
+        assert (await service.get_course(authored.id)).lesson_count == 1
+        await import_courses(isolated_session_factory, other)
+        assert len(await service.list_sections(authored.id)) == 1
+
+    async with isolated_session_factory() as session:
+        with pytest.raises(ContentNotAvailableError):
+            await (await get_course_service(session)).list_sections(authored.id)
 
 
 @pytest.mark.anyio

@@ -155,8 +155,14 @@ def _load_course(folder: Path, problems: list[str]) -> AuthoredCourse | None:
     lesson_paths = {
         path.stem: path
         for path in sorted(folder.iterdir())
-        if path.suffix in {".yaml", ".yml"} and path.name != COURSE_FILE
+        if path.suffix == ".yaml" and path.name != COURSE_FILE
     }
+    # Only one extension is read, so that two files cannot share a lesson name.
+    # Reporting the other one keeps it from being overlooked.
+    problems += [
+        f"{folder.name}/{path.name}: use the extension .yaml."
+        for path in sorted(folder.glob("*.yml"))
+    ]
     lessons = {
         name: _read(path, _LessonFile, problems) for name, path in lesson_paths.items()
     }

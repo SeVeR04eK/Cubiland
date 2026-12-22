@@ -148,6 +148,14 @@ def test_course_folder_without_a_course_file_is_reported(root: Path) -> None:
     assert "advanced/course.yaml: the file is missing" in _problems(root)
 
 
+def test_file_with_the_other_yaml_extension_is_reported(root: Path) -> None:
+    # Next to white-cross.yaml it would otherwise replace that lesson or be
+    # ignored, and both would go unnoticed.
+    _write_lesson(root / "beginner" / "white-cross.yml")
+
+    assert "beginner/white-cross.yml: use the extension .yaml" in _problems(root)
+
+
 def test_missing_content_folder_is_reported(tmp_path: Path) -> None:
     assert "does not exist" in _problems(tmp_path / "nowhere")
 

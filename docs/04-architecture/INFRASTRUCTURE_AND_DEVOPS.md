@@ -232,8 +232,8 @@ The initial production release uses a controlled manual deployment process:
 4. Back up the production database if an existing production database is being upgraded.
 5. Set production environment variables, including `FRONTEND_URL` with the deployed HTTPS frontend origin.
 6. Apply reviewed database migrations.
-7. Import the course content with `scripts/import_courses.py`.
-8. Start or update services with the production Compose configuration.
+7. Start or update services with the production Compose configuration.
+8. Import the course content with `scripts/import_courses.py` in the updated API container. It runs after the services, so that new lesson images are served before the lessons that use them. Never run it from an older release: that would restore old content and archive newer lessons.
 9. Verify container health and application endpoints.
 10. Review application and Nginx logs.
 

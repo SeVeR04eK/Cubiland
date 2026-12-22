@@ -173,9 +173,10 @@ Background task infrastructure is organized separately to maintain clean boundar
 ## 5. Backend Business Modules
 
 The following describes the target module responsibilities. At present,
-Identity and User Profiles contain application implementations; the Learning,
-Content Management, Solving, and Statistics directories are scaffolding and
-their described features are not yet implemented.
+Identity, User Profiles, Learning, and Content Management contain application
+implementations. Learning progress and the administrative operations of Content
+Management are not implemented yet, and the Solving and Statistics directories
+are scaffolding.
 
 ### 5.1 Identity & Access
 
