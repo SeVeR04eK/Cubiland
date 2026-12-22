@@ -11,12 +11,12 @@ export interface IconButtonProps extends Omit<
   /** Accessible name; required because the button shows no text. */
   label: string;
   icon: ReactNode;
-  variant?: 'filled' | 'ghost';
+  variant?: 'filled' | 'ghost' | 'outline';
   /** Makes the button a toggle and shows its selected state. */
   pressed?: boolean;
 }
 
-/** 44 × 44 px icon-only button. */
+/** Icon-only button: 44 × 44 px, or 40 × 40 px when outlined. */
 export function IconButton({
   label,
   icon,

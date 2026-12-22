@@ -3,6 +3,7 @@ export { ButtonLink, type ButtonLinkProps } from './Button/ButtonLink';
 export { IconButton, type IconButtonProps } from './IconButton/IconButton';
 export { Spinner } from './Spinner/Spinner';
 export { TextField, type TextFieldProps } from './TextField/TextField';
+export { PasswordField, type PasswordFieldProps } from './PasswordField/PasswordField';
 export { Card, type CardProps } from './Card/Card';
 export { Dialog, type DialogProps } from './Dialog/Dialog';
 export {
@@ -27,3 +28,4 @@ export {
   HeaderLink,
   HeaderSeparator,
 } from './AppHeader/AppHeader';
+export { CubeNet, type CubeNetProps, type CubeState } from './CubeNet/CubeNet';

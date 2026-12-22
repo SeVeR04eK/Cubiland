@@ -1,5 +1,5 @@
 import { Check, TriangleAlert } from 'lucide-react';
-import { type ComponentPropsWithRef, useId } from 'react';
+import { type ComponentPropsWithRef, type ReactNode, useId } from 'react';
 
 import { cx } from '@/shared/lib/cx';
 
@@ -18,6 +18,8 @@ export interface TextFieldProps extends Omit<ComponentPropsWithRef<'input'>, 'ch
   /** Shows a spinner while the value is checked. */
   validating?: boolean;
   validatingLabel?: string;
+  /** Control at the end of the input, e.g. a visibility toggle. */
+  trailing?: ReactNode;
 }
 
 /** Labeled text input with hint, error, success and validating states. */
@@ -28,6 +30,7 @@ export function TextField({
   success,
   validating = false,
   validatingLabel = 'Validating value…',
+  trailing,
   id,
   className,
   disabled,
@@ -59,7 +62,6 @@ export function TextField({
       <div
         className={cx(
           styles.control,
-          status === 'error' && styles.error,
           status === 'success' && styles.success,
           disabled && styles.disabled,
         )}
@@ -72,13 +74,6 @@ export function TextField({
           aria-invalid={status === 'error' ? true : ariaInvalid}
           aria-describedby={describedBy || undefined}
         />
-        {status === 'error' && (
-          <TriangleAlert
-            aria-hidden="true"
-            size={20}
-            className={cx(styles.statusIcon, styles.statusIconError)}
-          />
-        )}
         {status === 'success' && (
           <Check
             aria-hidden="true"
@@ -89,6 +84,7 @@ export function TextField({
         {status === 'validating' && (
           <Spinner className={cx(styles.statusIcon, styles.statusIconValidating)} />
         )}
+        {trailing}
       </div>
       {/* Stays mounted so validation results that arrive after focus has
           left the field are still announced. */}
@@ -102,6 +98,9 @@ export function TextField({
               status === 'success' && styles.messageSuccess,
             )}
           >
+            {status === 'error' && (
+              <TriangleAlert aria-hidden="true" size={19} className={styles.messageIcon} />
+            )}
             {message}
           </p>
         )}
