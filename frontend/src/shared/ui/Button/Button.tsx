@@ -52,8 +52,8 @@ export function Button({
         fullWidth && styles.fullWidth,
         className,
       )}
-      aria-busy={loading || undefined}
-      aria-disabled={loading || undefined}
+      aria-busy={loading || rest['aria-busy']}
+      aria-disabled={loading || rest['aria-disabled']}
       onClick={handleClick}
     >
       {loading ? (

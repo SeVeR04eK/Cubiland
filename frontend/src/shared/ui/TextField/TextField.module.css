@@ -61,6 +61,11 @@
 }
 
 .input::placeholder {
+  color: var(--color-text-secondary);
+}
+
+/* On the control itself, as TextArea does not use the .disabled wrapper. */
+.input:disabled::placeholder {
   color: var(--color-text-muted);
 }
 

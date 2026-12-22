@@ -1,7 +1,8 @@
-import { clearAccessToken, getAccessToken, setAccessToken } from './accessToken';
-import { apiErrorFromResponse } from './ApiError';
-import { parseResponse, sendRequest } from './client';
+import { clearAccessToken, getAccessToken, getSessionEpoch, setAccessToken } from './accessToken';
+import { ApiError, apiErrorFromResponse } from './ApiError';
+import { LATE_ANSWER_LIMIT_MS, parseResponse, REQUEST_TIMEOUT_MS, sendRequest } from './client';
 import { csrfHeaders, readCsrfToken } from './csrf';
+import { withDeadline } from './deadline';
 
 export interface TokenResponse {
   access_token: string;
@@ -25,7 +26,8 @@ interface SharedToken {
   csrf: string;
 }
 
-let inFlight: Promise<string | null> | null = null;
+/** The refresh under way, and the session (epoch) it belongs to. */
+let inFlight: { epoch: number; promise: Promise<string | null> } | null = null;
 let tokenChannel: BroadcastChannel | null = null;
 /** The newest token another tab shared for the current cookies. */
 let latestShared: SharedToken | null = null;
@@ -102,10 +104,19 @@ export function shareAccessToken(token: string): void {
   tokenChannel?.postMessage({ token, csrf } satisfies SharedToken);
 }
 
+/** A refresh that outlived its session must not touch the next one's token. */
+function assertSessionEpoch(epoch: number): void {
+  if (epoch !== getSessionEpoch()) {
+    throw new ApiError(401, 'session_ended', 'The session ended during the refresh.');
+  }
+}
+
 async function obtainAccessToken(
   staleToken: string | null,
   csrfAtCall: string | null,
+  epoch: number,
 ): Promise<string | null> {
+  assertSessionEpoch(epoch);
   // No CSRF cookie means no refresh session: the request would only be
   // rejected, so skip it.
   const csrf = readCsrfToken();
@@ -127,6 +138,7 @@ async function obtainAccessToken(
     // session; its token may not have arrived yet.
     shared = await waitForSharedToken(csrf, SHARED_TOKEN_WAIT_MS);
   }
+  assertSessionEpoch(epoch);
   if (shared) {
     setAccessToken(shared.token);
     return shared.token;
@@ -136,7 +148,13 @@ async function obtainAccessToken(
     method: 'POST',
     auth: false,
     headers: csrfHeaders(),
+    // Not aborted when callers stop waiting: the server may have rotated the
+    // refresh token already, and sending the old one again would end the
+    // session in every tab. The lock is held until the answer, with the new
+    // cookie, is in, or until the connection is clearly dead.
+    timeout: LATE_ANSWER_LIMIT_MS,
   });
+  assertSessionEpoch(epoch);
   if (response.status === 401 || response.status === 403) {
     clearAccessToken();
     latestShared = null;
@@ -149,6 +167,7 @@ async function obtainAccessToken(
   }
 
   const tokens = await parseResponse<TokenResponse>(response);
+  assertSessionEpoch(epoch);
   shareAccessToken(tokens.access_token);
   return tokens.access_token;
 }
@@ -159,18 +178,26 @@ async function obtainAccessToken(
  * another tab already obtained one, else exchanges the refresh cookie.
  * Concurrent callers in this tab share one attempt. Resolves to null when
  * there is no valid session; throws ApiError when the server could not
- * answer.
+ * answer. Callers stop waiting after REQUEST_TIMEOUT_MS while the attempt
+ * goes on, and a later call joins it.
  */
 export function refreshAccessToken(
   staleToken: string | null = getAccessToken(),
 ): Promise<string | null> {
-  if (!inFlight) {
+  const epoch = getSessionEpoch();
+  if (inFlight?.epoch !== epoch) {
     const csrfAtCall = readCsrfToken();
-    inFlight = withRefreshLock(() => obtainAccessToken(staleToken, csrfAtCall)).finally(() => {
-      inFlight = null;
-    });
+    const attempt = {
+      epoch,
+      promise: withRefreshLock(() => obtainAccessToken(staleToken, csrfAtCall, epoch)).finally(
+        () => {
+          if (inFlight === attempt) inFlight = null;
+        },
+      ),
+    };
+    inFlight = attempt;
   }
-  return inFlight;
+  return withDeadline(inFlight.promise, REQUEST_TIMEOUT_MS);
 }
 
 /**

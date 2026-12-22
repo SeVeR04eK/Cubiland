@@ -79,7 +79,7 @@
   /* Roles: text */
   --color-text-primary: var(--zinc-50);
   --color-text-secondary: var(--zinc-400);
-  --color-text-muted: var(--zinc-500); /* placeholders and disabled labels only */
+  --color-text-muted: var(--zinc-500); /* disabled labels only */
   --color-text-on-action: #fff;
   --color-text-on-accent: var(--zinc-950); /* on yellow and red fills */
 

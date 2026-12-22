@@ -111,6 +111,13 @@ are serialized across tabs with a Web Lock: the backend rotates the refresh
 token on every use and revokes the whole session if an old one is sent
 again.
 
+**Time limits.** A request is aborted after 30 seconds and then counts as a
+network failure. Three get two minutes, because the server may complete them
+all the same: refreshing the token, signing out on all devices and setting a
+new password. For these the wait on screen is shorter (`withDeadline`), and a
+late answer is still acted on. When adding a request that changes the session,
+pass `timeout: LATE_ANSWER_LIMIT_MS` and handle its late answer.
+
 **Session.** `useAuthStore` holds the session status (`unknown`,
 `authenticated`, `anonymous` or `error`) and the current user from
 `GET /users/me`. On load, `SessionGate` restores the session from the

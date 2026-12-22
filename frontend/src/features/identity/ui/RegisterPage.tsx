@@ -2,6 +2,7 @@ import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
 import { ApiError } from '@/services/api';
+import { useMounted } from '@/shared/lib/useMounted';
 import { Button, ErrorState, LoadingState, PasswordField, TextField } from '@/shared/ui';
 
 import * as authApi from '../api/authApi';
@@ -45,6 +46,7 @@ function serverFieldErrors(error: unknown): RegistrationErrors {
 
 export function RegisterPage() {
   const navigate = useNavigate();
+  const isMounted = useMounted();
   const [values, setValues] = useState(EMPTY_FORM);
   const [fieldErrors, setFieldErrors] = useState<RegistrationErrors>({});
   const [submit, setSubmit] = useState<SubmitState>({ kind: 'editing' });
@@ -104,6 +106,7 @@ export function RegisterPage() {
     setSubmit({ kind: 'submitting' });
     try {
       const account = await authApi.register(details);
+      if (!isMounted()) return;
       const state: CheckEmailLocationState = { email: account.email };
       await navigate('/check-email', { state });
     } catch (error) {

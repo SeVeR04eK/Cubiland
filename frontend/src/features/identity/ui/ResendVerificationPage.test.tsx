@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -9,6 +9,7 @@ import { ResendVerificationPage } from './ResendVerificationPage';
 const routes = [
   { path: '/resend-verification', element: <ResendVerificationPage /> },
   { path: '/check-email', element: <p>Check email</p> },
+  { path: '/login', element: <p>Sign-in page</p> },
 ];
 
 describe('ResendVerificationPage', () => {
@@ -51,6 +52,29 @@ describe('ResendVerificationPage', () => {
     expect(await screen.findByText('Check email')).toBeInTheDocument();
     expect(fetchMock.mock.calls[0]?.[1]?.body).toBe('{"email":"cuber@example.com"}');
     expect(router.state.location.state).toEqual({ email: 'cuber@example.com', resent: true });
+  });
+
+  it('does not pull the user back when they left before the answer', async () => {
+    let answer: (response: Response) => void = () => undefined;
+    fetchMock.mockImplementation(
+      () =>
+        new Promise<Response>((resolve) => {
+          answer = resolve;
+        }),
+    );
+    const router = renderRoutes(routes, {
+      pathname: '/resend-verification',
+      state: { email: 'cuber@example.com' },
+    });
+
+    await submit();
+    await userEvent.click(screen.getByRole('link', { name: 'Back to sign in' }));
+    await act(async () => {
+      answer(jsonResponse(204));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    expect(router.state.location.pathname).toBe('/login');
   });
 
   it('explains a failed request and keeps the address', async () => {

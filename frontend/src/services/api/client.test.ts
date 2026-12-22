@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { setCsrfCookie } from '@/test/cookies';
+
 import { clearAccessToken, setAccessToken } from './accessToken';
 import { ApiError } from './ApiError';
-import { apiRequest } from './client';
+import { apiRequest, REQUEST_TIMEOUT_MS } from './client';
 
 function jsonResponse(status: number, body?: unknown): Response {
   return new Response(body === undefined ? null : JSON.stringify(body), {
@@ -22,6 +24,7 @@ describe('apiRequest', () => {
     fetchMock.mockReset();
     vi.unstubAllGlobals();
     clearAccessToken();
+    setCsrfCookie(null);
   });
 
   function lastRequest() {
@@ -106,5 +109,68 @@ describe('apiRequest', () => {
 
     expect(error.isNetworkError).toBe(true);
     expect(error.code).toBe('NETWORK_ERROR');
+  });
+
+  it('gives up on a server that never answers', async () => {
+    const timeout = new AbortController();
+    const timeoutSpy = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(timeout.signal);
+    fetchMock.mockImplementation(
+      (_url, init) =>
+        new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+        }),
+    );
+
+    const request = apiRequest('/x').catch((e: unknown) => e);
+    timeout.abort(new DOMException('Timed out', 'TimeoutError'));
+
+    expect(await request).toMatchObject({ isNetworkError: true });
+    expect(timeoutSpy).toHaveBeenCalledWith(REQUEST_TIMEOUT_MS);
+    timeoutSpy.mockRestore();
+  });
+
+  it('treats a timeout the browser reports as an AbortError as a network failure', async () => {
+    const body = new ReadableStream({
+      start: (stream) => stream.error(new DOMException('Aborted', 'AbortError')),
+    });
+    fetchMock.mockResolvedValue(new Response(body, { status: 200 }));
+
+    await expect(apiRequest('/x')).rejects.toMatchObject({ isNetworkError: true });
+  });
+
+  it("leaves a caller's own abort as it is", async () => {
+    const controller = new AbortController();
+    controller.abort();
+    fetchMock.mockImplementation(async (_url, init) => {
+      throw init?.signal?.reason;
+    });
+
+    await expect(apiRequest('/x', { signal: controller.signal })).rejects.toMatchObject({
+      name: 'AbortError',
+    });
+  });
+
+  it('does not resend a request with the token of a later session', async () => {
+    setAccessToken('first-user');
+    setCsrfCookie('csrf-1');
+    let answer: (response: Response) => void = () => undefined;
+    fetchMock.mockImplementation(
+      () =>
+        new Promise<Response>((resolve) => {
+          answer = resolve;
+        }),
+    );
+
+    const request = apiRequest('/users/me', { method: 'PATCH', body: { bio: 'Mine' } }).catch(
+      (e: unknown) => e,
+    );
+    clearAccessToken();
+    setAccessToken('second-user');
+    setCsrfCookie('csrf-2');
+    fetchMock.mockResolvedValue(jsonResponse(200, {}));
+    answer(jsonResponse(401));
+
+    expect(await request).toMatchObject({ status: 401 });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

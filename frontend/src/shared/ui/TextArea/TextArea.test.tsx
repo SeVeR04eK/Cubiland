@@ -17,4 +17,24 @@ describe('TextArea', () => {
     expect(screen.getByLabelText('Bio')).toHaveAccessibleDescription('Too long.');
     expect(screen.getByLabelText('Bio')).toBeInvalid();
   });
+
+  it('keeps the description and invalidity the caller set', () => {
+    const { rerender } = render(
+      <>
+        <p id="bio-help">Shown publicly.</p>
+        <TextArea label="Bio" aria-describedby="bio-help" aria-invalid />
+      </>,
+    );
+
+    expect(screen.getByLabelText('Bio')).toHaveAccessibleDescription('Shown publicly.');
+    expect(screen.getByLabelText('Bio')).toBeInvalid();
+
+    rerender(
+      <>
+        <p id="bio-help">Shown publicly.</p>
+        <TextArea label="Bio" aria-describedby="bio-help" hint="Optional." />
+      </>,
+    );
+    expect(screen.getByLabelText('Bio')).toHaveAccessibleDescription('Shown publicly. Optional.');
+  });
 });

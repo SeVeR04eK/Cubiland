@@ -1,6 +1,6 @@
 import { env } from '@/shared/config/env';
 
-import { getAccessToken } from './accessToken';
+import { getAccessToken, getSessionEpoch } from './accessToken';
 import { apiErrorFromResponse, networkError } from './ApiError';
 import { csrfHeaders } from './csrf';
 import { notifySessionExpired, refreshAccessToken } from './session';
@@ -11,6 +11,18 @@ import { notifySessionExpired, refreshAccessToken } from './session';
  * rotates the session between this tab's refresh and its retry.
  */
 const MAX_AUTH_ATTEMPTS = 3;
+
+/**
+ * How long one request may take, its body included. Without a limit, a
+ * server that never answers would leave a screen loading for good.
+ */
+export const REQUEST_TIMEOUT_MS = 30_000;
+
+/**
+ * The limit of requests whose late answer still matters. Well past any answer
+ * a working server or proxy gives, so that it only ends dead connections.
+ */
+export const LATE_ANSWER_LIMIT_MS = 120_000;
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
@@ -27,6 +39,11 @@ export interface ApiRequestOptions {
   csrf?: boolean;
   headers?: Record<string, string>;
   signal?: AbortSignal;
+  /**
+   * Milliseconds before the request is aborted. Pass LATE_ANSWER_LIMIT_MS if
+   * a late answer still matters, and limit the wait with withDeadline.
+   */
+  timeout?: number;
 }
 
 export function apiUrl(path: string): string {
@@ -46,6 +63,19 @@ function buildHeaders(options: ApiRequestOptions): Headers {
   return headers;
 }
 
+/**
+ * A caller's own abort stays as it is; anything else is a network failure.
+ * Judged by the signal, as browsers may report a timeout as an AbortError.
+ */
+function requestError(error: unknown, signal: AbortSignal | undefined): unknown {
+  return signal?.aborted ? error : networkError(error);
+}
+
+function requestSignal({ signal, timeout = REQUEST_TIMEOUT_MS }: ApiRequestOptions): AbortSignal {
+  const limit = AbortSignal.timeout(timeout);
+  return signal ? AbortSignal.any([signal, limit]) : limit;
+}
+
 /** Sends one request and returns the raw response; throws on network failure. */
 export async function sendRequest(
   path: string,
@@ -59,18 +89,22 @@ export async function sendRequest(
       // The refresh and CSRF cookies must travel with auth requests; include
       // also covers an API configured on another origin.
       credentials: 'include',
-      signal: options.signal,
+      signal: requestSignal(options),
     });
   } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') throw error;
-    throw networkError(error);
+    throw requestError(error, options.signal);
   }
 }
 
 /** Parses a successful response: JSON when there is a body, else undefined. */
-export async function parseResponse<T>(response: Response): Promise<T> {
+export async function parseResponse<T>(response: Response, signal?: AbortSignal): Promise<T> {
   if (response.status === 204) return undefined as T;
-  const text = await response.text();
+  let text: string;
+  try {
+    text = await response.text();
+  } catch (error) {
+    throw requestError(error, signal);
+  }
   return (text ? JSON.parse(text) : undefined) as T;
 }
 
@@ -81,10 +115,12 @@ export async function parseResponse<T>(response: Response): Promise<T> {
  * An authenticated request answered with 401 is retried silently with a
  * new access token: one another tab shared, or one refreshed from the
  * refresh cookie. If the session cannot be refreshed, session-expired
- * listeners are told and the 401 is thrown.
+ * listeners are told and the 401 is thrown. It is never retried once its
+ * session has ended here: the next token may belong to another user.
  */
 export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
   const authenticated = options.auth !== false;
+  const epoch = getSessionEpoch();
   let tokenUsed = authenticated ? getAccessToken() : null;
   let response = await sendRequest(path, options);
 
@@ -93,11 +129,13 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     authenticated && response.status === 401 && attempt < MAX_AUTH_ATTEMPTS;
     attempt += 1
   ) {
+    if (epoch !== getSessionEpoch()) break;
     const token = await refreshAccessToken(tokenUsed);
     if (!token) {
       if (tokenUsed !== null) notifySessionExpired();
       break;
     }
+    if (epoch !== getSessionEpoch()) break;
     tokenUsed = token;
     response = await sendRequest(path, options);
   }
@@ -105,5 +143,5 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
   if (!response.ok) {
     throw await apiErrorFromResponse(response);
   }
-  return parseResponse<T>(response);
+  return parseResponse<T>(response, options.signal);
 }

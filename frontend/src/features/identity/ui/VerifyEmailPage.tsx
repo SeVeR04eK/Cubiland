@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
 
 import { ApiError } from '@/services/api';
+import { useMounted } from '@/shared/lib/useMounted';
 import { Button, ButtonLink, LoadingState } from '@/shared/ui';
 
 import * as authApi from '../api/authApi';
@@ -36,15 +37,19 @@ function VerifyLink({ token }: { token: string }) {
   const navigate = useNavigate();
   const [state, setState] = useState<VerifyState>({ kind: 'verifying' });
   const started = useRef(false);
+  const isMounted = useMounted();
 
   const verify = useCallback(async () => {
     try {
       await authApi.verifyEmail(token);
+      // The user left meanwhile: do not pull them back here.
+      if (!isMounted()) return;
       // A token works once: drop it from the address, so that a reload or
       // Back shows this result instead of a rejected link.
       const verified: VerifiedLocationState = { verified: true };
       await navigate('/verify-email', { replace: true, state: verified });
     } catch (error) {
+      if (!isMounted()) return;
       const rejected = error instanceof ApiError && (error.status === 400 || error.status === 422);
       setState(
         rejected
@@ -52,7 +57,7 @@ function VerifyLink({ token }: { token: string }) {
           : { kind: 'failed', message: verificationErrorMessage(error) },
       );
     }
-  }, [navigate, token]);
+  }, [isMounted, navigate, token]);
 
   useEffect(() => {
     // StrictMode runs effects twice; a second request would find the token used.

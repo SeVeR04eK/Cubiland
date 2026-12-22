@@ -46,7 +46,7 @@ describe('CheckEmailPage', () => {
     renderRoutes(routes, entry);
 
     expect(screen.getByRole('heading', { level: 1, name: 'Check your email' })).toBeInTheDocument();
-    expect(screen.getByText("We've sent you a verification link.")).toBeInTheDocument();
+    expect(screen.getByText('Look for a verification link in your inbox.')).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { level: 2, name: 'cuber@example.com' }),
     ).toBeInTheDocument();
@@ -93,7 +93,7 @@ describe('CheckEmailPage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Resend verification email' }));
 
-    expect(await screen.findByText(/Email could not be sent/)).toBeInTheDocument();
+    expect(await screen.findByText(/Too many attempts/)).toBeInTheDocument();
   });
 
   it('goes to sign in with the email filled in', async () => {

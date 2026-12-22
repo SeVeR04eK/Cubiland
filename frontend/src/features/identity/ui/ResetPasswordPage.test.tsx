@@ -1,9 +1,12 @@
-import { screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { clearAccessToken, REQUEST_TIMEOUT_MS } from '@/services/api';
+import { setCsrfCookie } from '@/test/cookies';
+
 import { useAuthStore } from '../model/authStore';
-import { jsonResponse, setAuthState } from '../test/fixtures';
+import { jsonResponse, setAuthState, tokenResponse } from '../test/fixtures';
 import { renderRoutes } from '../test/renderRoutes';
 import { ResetPasswordPage } from './ResetPasswordPage';
 
@@ -26,6 +29,9 @@ describe('ResetPasswordPage', () => {
   afterEach(() => {
     useAuthStore.setState({ initialize: originalInitialize });
     initialize.mockClear();
+    vi.useRealTimers();
+    clearAccessToken();
+    setCsrfCookie(null);
     fetchMock.mockReset();
     vi.unstubAllGlobals();
   });
@@ -72,6 +78,92 @@ describe('ResetPasswordPage', () => {
 
     expect(await screen.findByText('Your account access has been recovered.')).toBeInTheDocument();
     expect(initialize).toHaveBeenCalledTimes(1);
+  });
+
+  it('checks the session but does not pull back a user who left', async () => {
+    setAuthState('authenticated');
+    let answer: (response: Response) => void = () => undefined;
+    fetchMock.mockImplementation(
+      () =>
+        new Promise<Response>((resolve) => {
+          answer = resolve;
+        }),
+    );
+    const router = renderRoutes(routes, '/reset-password?token=abc');
+
+    await fillAndSubmit('correct-horse');
+    await act(() => router.navigate('/forgot-password'));
+    await act(async () => {
+      answer(jsonResponse(204));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    expect(router.state.location.pathname).toBe('/forgot-password');
+    expect(initialize).toHaveBeenCalledTimes(1);
+  });
+
+  it('finishes when the server confirms after the wait', async () => {
+    vi.useFakeTimers();
+    setAuthState('authenticated');
+    let answer: (response: Response) => void = () => undefined;
+    fetchMock.mockImplementation(
+      () =>
+        new Promise<Response>((resolve) => {
+          answer = resolve;
+        }),
+    );
+    const router = renderRoutes(routes, '/reset-password?token=abc');
+
+    for (const label of ['New password', 'Confirm new password']) {
+      fireEvent.change(screen.getByLabelText(label), { target: { value: 'correct-horse' } });
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Save new password' }));
+    await act(() => vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS));
+    expect(screen.getByRole('alert')).toHaveTextContent('Your new password may already be saved.');
+    expect(initialize).not.toHaveBeenCalled();
+
+    await act(async () => {
+      answer(jsonResponse(204));
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    expect(screen.getByText('Your account access has been recovered.')).toBeInTheDocument();
+    expect(router.state.location.search).toBe('');
+    expect(initialize).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['ends the session here if the reset ended it', 401, 'anonymous'],
+    ["keeps another account's session", 200, 'authenticated'],
+  ])('when the answer is lost, %s', async (_name, status, expected) => {
+    setAuthState('authenticated');
+    setCsrfCookie('csrf-1');
+    fetchMock.mockImplementation(async (url) => {
+      if (!String(url).endsWith('/auth/refresh')) throw new TypeError('Failed to fetch');
+      return status === 200 ? tokenResponse() : jsonResponse(status);
+    });
+    renderRoutes(routes, '/reset-password?token=abc');
+
+    await fillAndSubmit('correct-horse');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('may already be saved');
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    await vi.waitFor(() => expect(useAuthStore.getState().status).toBe(expected));
+  });
+
+  it('suggests the new password when a retry finds the link used', async () => {
+    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    fetchMock.mockResolvedValueOnce(jsonResponse(400));
+    renderRoutes(routes, '/reset-password?token=abc');
+
+    const user = await fillAndSubmit('correct-horse');
+    await user.click(await screen.findByRole('button', { name: 'Try again' }));
+    await user.click(screen.getByRole('button', { name: 'Save new password' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'the new password from your earlier attempt may be saved',
+    );
+    expect(screen.getByRole('link', { name: 'Back to sign in' })).toHaveAttribute('href', '/login');
   });
 
   it('offers a new link when the token is rejected', async () => {

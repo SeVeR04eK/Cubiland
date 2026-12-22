@@ -2,6 +2,7 @@ import { type FormEvent, type ReactNode, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { ApiError } from '@/services/api';
+import { useMounted } from '@/shared/lib/useMounted';
 import { Button, ButtonLink, TextField } from '@/shared/ui';
 
 import * as authApi from '../api/authApi';
@@ -23,6 +24,7 @@ interface ResendVerificationFormProps {
  */
 export function ResendVerificationForm({ initialEmail = '', status }: ResendVerificationFormProps) {
   const navigate = useNavigate();
+  const isMounted = useMounted();
   const [email, setEmail] = useState(initialEmail);
   const [fieldError, setFieldError] = useState<string>();
   const [failure, setFailure] = useState<string>();
@@ -48,6 +50,8 @@ export function ResendVerificationForm({ initialEmail = '', status }: ResendVeri
     setSending(true);
     try {
       await authApi.resendVerification(address);
+      // Back to sign in stays available while sending.
+      if (!isMounted()) return;
       const state: CheckEmailLocationState = { email: address, resent: true };
       await navigate('/check-email', { state });
     } catch (error) {

@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useLocation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -15,6 +15,7 @@ function CheckEmailProbe() {
 const routes = [
   { path: '/register', element: <RegisterPage /> },
   { path: '/check-email', element: <CheckEmailProbe /> },
+  { path: '/login', element: <p>Sign-in page</p> },
 ];
 
 const account = {
@@ -61,6 +62,26 @@ describe('RegisterPage', () => {
     const [, init] = fetchMock.mock.calls.at(-1) ?? [];
     return JSON.parse(String(init?.body)) as unknown;
   }
+
+  it('does not pull the user back when they left before the answer', async () => {
+    let answer: (response: Response) => void = () => undefined;
+    fetchMock.mockImplementation(
+      () =>
+        new Promise<Response>((resolve) => {
+          answer = resolve;
+        }),
+    );
+    const router = renderRoutes(routes, '/register');
+
+    await fillAndSubmit();
+    await act(() => router.navigate('/login'));
+    await act(async () => {
+      answer(jsonResponse(201, account));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    expect(router.state.location.pathname).toBe('/login');
+  });
 
   it('renders the page heading and the fields in the design order', () => {
     renderRoutes(routes, '/register');

@@ -57,8 +57,8 @@ Components use role colors, not primitives:
 | Raised surface (cards, dialogs) | Ink 800 |
 | Interactive surface (secondary buttons) | Zinc 700 |
 | Primary text | Zinc 50 |
-| Secondary text | Zinc 400 |
-| Muted text (placeholders, disabled labels) | Zinc 500 |
+| Secondary text (placeholders included) | Zinc 400 |
+| Muted text (disabled labels) | Zinc 500 |
 | Subtle border | Zinc 700 |
 | Control border | Zinc 500 |
 | Actions | Blue 600; hover Blue 500 |

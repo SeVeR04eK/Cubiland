@@ -1,7 +1,8 @@
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
 
-import { ApiError } from '@/services/api';
+import { ApiError, isUnconfirmed, REQUEST_TIMEOUT_MS, withDeadline } from '@/services/api';
+import { useMounted } from '@/shared/lib/useMounted';
 import {
   Button,
   ButtonLink,
@@ -35,7 +36,7 @@ interface FieldErrors {
 type SubmitState =
   | { kind: 'editing'; focus?: keyof FieldErrors }
   | { kind: 'submitting' }
-  | { kind: 'rejected' }
+  | { kind: 'rejected'; maybeSaved: boolean }
   | { kind: 'failed'; message: string };
 
 /** Landing page of the emailed link, /reset-password?token=… */
@@ -66,12 +67,15 @@ export function ResetPasswordPage() {
 
 function ResetPassword({ token }: { token: string }) {
   const navigate = useNavigate();
+  const isMounted = useMounted();
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [submit, setSubmit] = useState<SubmitState>({ kind: 'editing' });
   const passwordRef = useRef<HTMLInputElement>(null);
   const confirmPasswordRef = useRef<HTMLInputElement>(null);
+  /** An earlier attempt got no answer, so it may have used up the link. */
+  const unconfirmed = useRef(false);
   const titleId = useId();
 
   useEffect(() => {
@@ -86,6 +90,20 @@ function ResetPassword({ token }: { token: string }) {
     setSubmit({ kind: 'editing', focus });
   }
 
+  async function finish() {
+    // The token works once: drop it from the address, unless the user left
+    // meanwhile. Done first, because a failed session check below replaces
+    // the page.
+    if (isMounted()) {
+      const recovered: RecoveredLocationState = { recovered: true };
+      await navigate('/reset-password', { replace: true, state: recovered });
+    }
+    // The reset ended every session of its account. If someone is signed in
+    // here, check whether that was theirs.
+    const { status, initialize } = useAuthStore.getState();
+    if (status === 'authenticated') await initialize();
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const errors: FieldErrors = {
@@ -98,11 +116,18 @@ function ResetPassword({ token }: { token: string }) {
     }
 
     setSubmit({ kind: 'submitting' });
+    const request = authApi.resetPassword(token, password);
     try {
-      await authApi.resetPassword(token, password);
+      await withDeadline(request, REQUEST_TIMEOUT_MS);
     } catch (error) {
+      if (isUnconfirmed(error)) {
+        unconfirmed.current = true;
+        // The server may still save it, or have saved it: finish on a late
+        // answer, and without one check whether the session here survived.
+        void request.then(finish, () => useAuthStore.getState().checkSession('expired'));
+      }
       if (error instanceof ApiError && error.status === 400) {
-        setSubmit({ kind: 'rejected' });
+        setSubmit({ kind: 'rejected', maybeSaved: unconfirmed.current });
       } else if (error instanceof ApiError && error.status === 422) {
         // The backend checks a list of breached passwords but does not name
         // the rule that failed.
@@ -110,23 +135,38 @@ function ResetPassword({ token }: { token: string }) {
           password: 'This password is too common or has appeared in a data breach. Choose another.',
         });
       } else {
-        setSubmit({ kind: 'failed', message: recoveryErrorMessage(error) });
+        const message = recoveryErrorMessage(error);
+        setSubmit({
+          kind: 'failed',
+          message: isUnconfirmed(error)
+            ? `${message} Your new password may already be saved.`
+            : message,
+        });
       }
       return;
     }
 
-    // The reset ended every session of its account. If someone is signed in
-    // here, check whether that was theirs.
-    const { status, initialize } = useAuthStore.getState();
-    if (status === 'authenticated') await initialize();
-    // The token works once: drop it from the address.
-    const recovered: RecoveredLocationState = { recovered: true };
-    await navigate('/reset-password', { replace: true, state: recovered });
+    await finish();
   }
 
   let content;
   if (submit.kind === 'submitting') {
     content = <LoadingState title="Set a new password" description="Saving your new password…" />;
+  } else if (submit.kind === 'rejected' && submit.maybeSaved) {
+    content = (
+      <ErrorState
+        title="Check your new password"
+        message="This link no longer works, so the new password from your earlier attempt may be saved. Try signing in with that one."
+        action={
+          <>
+            <ButtonLink to="/login">Back to sign in</ButtonLink>
+            <ButtonLink to="/forgot-password" kind="secondary">
+              Request a new link
+            </ButtonLink>
+          </>
+        }
+      />
+    );
   } else if (submit.kind === 'rejected') {
     content = (
       <ErrorState
