@@ -43,7 +43,7 @@ const typeStyles = [
   ['Overline · 12/16', '--text-overline'],
 ] as const;
 
-const buttonKinds = ['primary', 'secondary', 'achievement', 'destructive'] as const;
+const buttonKinds = ['primary', 'secondary', 'outline', 'achievement', 'destructive'] as const;
 
 /**
  * Development-only gallery of the shared UI components and their states,

@@ -5,7 +5,7 @@ import { cx } from '@/shared/lib/cx';
 import { Spinner } from '../Spinner/Spinner';
 import styles from './Button.module.css';
 
-export type ButtonKind = 'primary' | 'secondary' | 'achievement' | 'destructive';
+export type ButtonKind = 'primary' | 'secondary' | 'outline' | 'achievement' | 'destructive';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** Visual style. Achievement (yellow) is reserved for rewards. */
