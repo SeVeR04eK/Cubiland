@@ -10,6 +10,7 @@ import {
   IconButton,
   LoadingState,
   PasswordField,
+  SuccessState,
   TextField,
   toast,
 } from '@/shared/ui';
@@ -234,6 +235,12 @@ export function DesignSystemPage() {
             title="Sign in"
             message="Unable to sign in. Check your details and try again."
             onRetry={() => toast.info('Retrying')}
+          />
+          <SuccessState
+            headingLevel={3}
+            title="Recover access"
+            message="Your account access has been recovered."
+            action={<Button>Back to sign in</Button>}
           />
         </div>
       </section>

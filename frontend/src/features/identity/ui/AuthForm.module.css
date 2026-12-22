@@ -7,6 +7,10 @@
   --auth-page-offset: 17.4vh;
 }
 
+.recoveryPage {
+  --auth-page-offset: 24.1vh;
+}
+
 /* The "Account access form" card of the sign-in and registration screens. */
 .card {
   display: flex;
@@ -28,6 +32,11 @@
 .submit {
   margin-top: var(--space-2);
   font-weight: var(--font-weight-semibold);
+}
+
+/* A link that belongs to the form, below its button. */
+.formLink {
+  align-self: flex-start;
 }
 
 /* 14 px above and below the divider. */

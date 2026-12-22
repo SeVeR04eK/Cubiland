@@ -122,7 +122,7 @@ TanStack Query cache is cleared on every sign-out.
 **Routes.** Wrap signed-in pages in the `RequireAuth` layout route; it sends
 visitors to `/login` and back to the page afterwards. `RequireGuest` keeps
 signed-in users off `/login`, `/register`, `/check-email` and
-`/resend-verification`; `/verify-email` opens for everyone. Route guards
+`/resend-verification` and `/forgot-password`; the emailed links `/verify-email` and `/reset-password` open for everyone. Route guards
 only shape the UI; the API enforces authorization on every request.
 
 **Screens.** The sign-in, registration and "Check your email" screens are
@@ -150,9 +150,15 @@ With the backend's `EMAIL_PROVIDER=console` the emails are printed in the API
 logs. The API answers alike for every address, so no screen says whether an
 account exists or is verified.
 
-The emailed `/reset-password` link has no screen yet, and the design's Recover
-access link stays hidden until it does. See
-[Authentication and Security](../docs/04-architecture/AUTHENTICATION_AND_SECURITY.md)
+**Password recovery.** Recover access on the sign-in screen opens
+`/forgot-password`, which requests an email with a link to
+`/reset-password?token=…`. The link works once and for a limited time
+(`PASSWORD_RESET_TOKEN_MINUTES`), and a new password signs the account out on
+every device. A rejected link leads back to `/forgot-password`. The email is
+sent by the Celery worker, so with `EMAIL_PROVIDER=console` it is printed in
+the worker's logs.
+
+See [Authentication and Security](../docs/04-architecture/AUTHENTICATION_AND_SECURITY.md)
 for the backend side.
 
 ## Project structure
@@ -196,19 +202,19 @@ instead of copying SVGs from the export. Mark decorative icons
 
 **Components.** Import from `@/shared/ui`:
 
-| Component                                  | Use                                                                                                                                                               |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Button`, `ButtonLink`                     | Actions and navigation styled as buttons: `primary`, `secondary`, `outline`, `achievement` (rewards only), `destructive`; `loading` keeps focus and blocks clicks |
-| `IconButton`                               | Icon-only button: 44 × 44 px, or 40 × 40 px when `outline`; `label` is required                                                                                   |
-| `TextField`                                | Labeled input with `hint`, `error`, `success` and `validating` messages                                                                                           |
-| `PasswordField`                            | `TextField` for passwords with a show or hide button                                                                                                              |
-| `Card`                                     | Content surface with optional title, description, metadata and loading state                                                                                      |
-| `Dialog`                                   | Modal on the native `<dialog>`; controlled by `open` and `onClose`                                                                                                |
-| `toast`, `Toaster`                         | `toast.success()`, `toast.error()`, `toast.info()`; `Toaster` is mounted in `App`                                                                                 |
-| `LoadingState`, `EmptyState`, `ErrorState` | The design's feedback cards, titled after the screen they stand for; use `variant="form"` for a failed form                                                       |
-| `StatusMessage`, `Spinner`                 | Explicit error or success line; decorative spinner                                                                                                                |
-| `AppHeader`, `HeaderLink`                  | The global header with the logo and wordmark and a link or control on the right; `variant="workspace"` above the sidebar                                          |
-| `CubeNet`                                  | Unfolded 3×3×3 cube; show its scramble as text next to it                                                                                                         |
+| Component                                                  | Use                                                                                                                                                               |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`, `ButtonLink`                                     | Actions and navigation styled as buttons: `primary`, `secondary`, `outline`, `achievement` (rewards only), `destructive`; `loading` keeps focus and blocks clicks |
+| `IconButton`                                               | Icon-only button: 44 × 44 px, or 40 × 40 px when `outline`; `label` is required                                                                                   |
+| `TextField`                                                | Labeled input with `hint`, `error`, `success` and `validating` messages                                                                                           |
+| `PasswordField`                                            | `TextField` for passwords with a show or hide button                                                                                                              |
+| `Card`                                                     | Content surface with optional title, description, metadata and loading state                                                                                      |
+| `Dialog`                                                   | Modal on the native `<dialog>`; controlled by `open` and `onClose`                                                                                                |
+| `toast`, `Toaster`                                         | `toast.success()`, `toast.error()`, `toast.info()`; `Toaster` is mounted in `App`                                                                                 |
+| `LoadingState`, `EmptyState`, `ErrorState`, `SuccessState` | The design's feedback cards, titled after the screen they stand for; use `variant="form"` for a failed form                                                       |
+| `StatusMessage`, `Spinner`                                 | Explicit error or success line; decorative spinner                                                                                                                |
+| `AppHeader`, `HeaderLink`                                  | The global header with the logo and wordmark and a link or control on the right; `variant="workspace"` above the sidebar                                          |
+| `CubeNet`                                                  | Unfolded 3×3×3 cube; show its scramble as text next to it                                                                                                         |
 
 Toasts render behind an open modal dialog, which sits in the browser's top
 layer. Report the outcome of an action started in a dialog with the

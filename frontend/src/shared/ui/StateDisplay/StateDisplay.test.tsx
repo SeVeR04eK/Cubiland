@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { EmptyState, ErrorState, LoadingState } from './StateDisplay';
+import { EmptyState, ErrorState, LoadingState, SuccessState } from './StateDisplay';
 
 describe('LoadingState', () => {
   it('is a status, not marked busy, with a title and busy text', () => {
@@ -63,5 +63,20 @@ describe('ErrorState', () => {
     render(<ErrorState title="Overview" message="Your activity could not be loaded." />);
 
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+});
+
+describe('SuccessState', () => {
+  it('announces the result and offers the next step', () => {
+    render(
+      <SuccessState
+        title="Recover access"
+        message="Your account access has been recovered."
+        action={<button>Back to sign in</button>}
+      />,
+    );
+
+    expect(screen.getByRole('status')).toHaveTextContent('Your account access has been recovered.');
+    expect(screen.getByRole('button', { name: 'Back to sign in' })).toBeInTheDocument();
   });
 });
