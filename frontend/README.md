@@ -216,6 +216,13 @@ self-hosted from `@fontsource-variable`.
 instead of copying SVGs from the export. Mark decorative icons
 `aria-hidden`.
 
+**Logo and app icons.** The header uses
+`src/shared/assets/cubiland-logo.png`, four times its displayed size for
+high-density screens. `public/` holds the favicon, the home-screen icons and
+`manifest.json`, which are served from the site root. All are scaled from
+`cubiland-logo-original.png`; the app does not import that file, so it is not
+part of the bundle.
+
 **Components.** Import from `@/shared/ui`:
 
 | Component                                                  | Use                                                                                                                                                               |
