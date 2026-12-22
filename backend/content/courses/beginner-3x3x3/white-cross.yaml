@@ -1,0 +1,51 @@
+id: 0d2c9c94-593c-415b-9cfc-9a701885b696
+title: White cross
+status: PUBLISHED
+content:
+  version: 1
+  objective: Build a white cross on one face, with each edge matching the centre colour of its side.
+  blocks:
+    - type: heading
+      text: Make a daisy
+    - type: paragraph
+      text: >-
+        Hold the cube with the yellow centre on top. First bring the four white
+        edges up around it, white stickers facing up. This is the “daisy”. Look
+        for each white edge and use the case that fits.
+    - type: list
+      style: ordered
+      items:
+        - >-
+          The edge is in the middle layer. Hold the cube so that you see both of
+          its stickers, one on the front and one on a side. Turn the face that does
+          not show the white sticker, so that the edge moves to the top.
+        - >-
+          The edge is in the bottom layer and its white sticker faces down. Turn
+          the face it is on twice.
+        - >-
+          The edge is in the top or bottom layer and its white sticker faces
+          sideways. Turn that face once to bring the edge into the middle layer,
+          then use the first case.
+    - type: paragraph
+      text: >-
+        Before you turn a face, check the place at its top. If a finished white edge
+        is already there, turn the top until that place is free. Otherwise you would
+        push that edge out again.
+    - type: heading
+      text: Send the edges down
+    - type: paragraph
+      text: >-
+        Pick one white edge and look at its side sticker. Turn the top until that
+        sticker is above the centre of the same colour, then turn that face twice.
+        Repeat for all four edges.
+    - type: moves
+      notation: F2
+      description: Front face, half turn. Sends the matched edge in front of you down.
+    - type: paragraph
+      text: >-
+        Turn the cube over to check. The white face shows a cross, and next to each
+        arm the side sticker matches its centre. If an arm does not match, turn the
+        cube back so that the yellow centre is on top. Turn the face of that arm
+        twice to bring the edge back up, then match it again.
+    - type: practice
+      text: Build the white cross on three fresh scrambles without looking at the steps.

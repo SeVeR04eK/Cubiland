@@ -1,0 +1,195 @@
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass, field, replace
+from datetime import datetime
+from typing import Protocol
+from uuid import UUID
+
+from src.modules.content_management.application.course_content import (
+    AuthoredCourse,
+    find_problems,
+)
+from src.modules.content_management.application.exceptions import (
+    InvalidCourseFilesError,
+)
+from src.modules.content_management.application.unit_of_work import (
+    CourseImportUnitOfWork,
+)
+from src.modules.learning.domain import (
+    Course,
+    CourseSection,
+    Lesson,
+    PublicationStatus,
+)
+
+
+class Clock(Protocol):
+    def now(self) -> datetime: ...
+
+
+@dataclass(slots=True)
+class ImportReport:
+    """What an import did, as readable names such as ``lesson "Notation"``."""
+
+    created: list[str] = field(default_factory=list)
+    updated: list[str] = field(default_factory=list)
+    archived: list[str] = field(default_factory=list)
+    unchanged: int = 0
+
+
+class CourseImportService:
+    """Makes the stored course content match the authored content.
+
+    Rows are matched by id, so an import can be repeated: unchanged content is
+    not written again. Nothing is ever deleted. Courses and lessons missing
+    from the authored content are archived, which hides them from learners but
+    keeps the progress that refers to them, and adding them back under the same
+    id restores them. A missing section stays stored and is hidden because it
+    has no published lessons left.
+    """
+
+    def __init__(self, uow: CourseImportUnitOfWork, clock: Clock) -> None:
+        self._uow = uow
+        self._clock = clock
+
+    async def import_courses(self, authored: Sequence[AuthoredCourse]) -> ImportReport:
+        problems = find_problems(authored)
+        if problems:
+            raise InvalidCourseFilesError(problems)
+
+        report = ImportReport()
+        async with self._uow.transaction() as work:
+            # Taken before the first read, so that a concurrent import is
+            # compared with the result of this one.
+            await work.content.lock()
+            stored_courses = {
+                item.id: item for item in await work.content.list_courses()
+            }
+            stored_sections = {
+                item.id: item for item in await work.content.list_sections()
+            }
+            stored_lessons = {
+                item.id: item for item in await work.content.list_lessons()
+            }
+            now = self._clock.now()
+
+            courses = [
+                _course(item, stored_courses.get(item.id), now) for item in authored
+            ]
+            sections = [
+                CourseSection(
+                    id=section.id,
+                    course_id=course.id,
+                    title=section.title,
+                    description=section.description,
+                    position=position,
+                    **_timestamps(stored_sections.get(section.id), now),
+                )
+                for course in authored
+                for position, section in enumerate(course.sections, start=1)
+            ]
+            lessons = [
+                Lesson(
+                    id=lesson.id,
+                    section_id=section.id,
+                    title=lesson.title,
+                    content=lesson.content,
+                    status=lesson.status,
+                    position=position,
+                    published_at=_published_at(
+                        lesson.status, stored_lessons.get(lesson.id), now
+                    ),
+                    **_timestamps(stored_lessons.get(lesson.id), now),
+                )
+                for course in authored
+                for section in course.sections
+                for position, lesson in enumerate(section.lessons, start=1)
+            ]
+
+            await work.content.save_courses(
+                _changed("course", courses, stored_courses, now, report)
+                + _archived("course", courses, stored_courses, now, report)
+            )
+            await work.content.save_sections(
+                _changed("section", sections, stored_sections, now, report)
+            )
+            await work.content.save_lessons(
+                _changed("lesson", lessons, stored_lessons, now, report)
+                + _archived("lesson", lessons, stored_lessons, now, report)
+            )
+        return report
+
+
+def _course(item: AuthoredCourse, stored: Course | None, now: datetime) -> Course:
+    return Course(
+        id=item.id,
+        title=item.title,
+        description=item.description,
+        puzzle=item.puzzle,
+        skill_level=item.skill_level,
+        status=item.status,
+        position=item.position,
+        published_at=_published_at(item.status, stored, now),
+        **_timestamps(stored, now),
+    )
+
+
+def _timestamps(
+    stored: Course | CourseSection | Lesson | None, now: datetime
+) -> dict[str, datetime]:
+    # Stored content keeps its updated_at here, so that comparing it with the
+    # authored state shows only real changes; _changed then moves it forward.
+    if stored is None:
+        return {"created_at": now, "updated_at": now}
+    return {"created_at": stored.created_at, "updated_at": stored.updated_at}
+
+
+def _published_at(
+    status: PublicationStatus, stored: Course | Lesson | None, now: datetime
+) -> datetime | None:
+    if stored is None:
+        return now if status is PublicationStatus.PUBLISHED else None
+    if (
+        status is PublicationStatus.PUBLISHED
+        and stored.status is not PublicationStatus.PUBLISHED
+    ):
+        return now
+    return stored.published_at
+
+
+def _changed[T: (Course, CourseSection, Lesson)](
+    kind: str,
+    authored: Iterable[T],
+    stored: dict[UUID, T],
+    now: datetime,
+    report: ImportReport,
+) -> list[T]:
+    changed: list[T] = []
+    for item in authored:
+        before = stored.get(item.id)
+        if before is None:
+            report.created.append(f'{kind} "{item.title}"')
+            changed.append(item)
+        elif item != before:
+            report.updated.append(f'{kind} "{item.title}"')
+            changed.append(replace(item, updated_at=now))
+        else:
+            report.unchanged += 1
+    return changed
+
+
+def _archived[T: (Course, Lesson)](
+    kind: str,
+    authored: Iterable[T],
+    stored: dict[UUID, T],
+    now: datetime,
+    report: ImportReport,
+) -> list[T]:
+    kept = {item.id for item in authored}
+    archived: list[T] = []
+    for item in stored.values():
+        if item.id not in kept and item.status is not PublicationStatus.ARCHIVED:
+            report.archived.append(f'{kind} "{item.title}"')
+            archived.append(
+                replace(item, status=PublicationStatus.ARCHIVED, updated_at=now)
+            )
+    return archived

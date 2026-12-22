@@ -203,12 +203,15 @@ Candidate attributes:
 - `id`
 - `title`
 - `description`
-- `thumbnail_url`
+- `puzzle`
+- `skill_level` (`BEGINNER`, `INTERMEDIATE` or `ADVANCED`)
 - `status`
 - `position`
 - `created_at`
 - `updated_at`
 - `published_at`
+
+A thumbnail is not stored, because the MVP design shows none.
 
 A course may contain multiple ordered sections.
 
@@ -506,6 +509,8 @@ Courses and lessons use the states `DRAFT`, `PUBLISHED`, and `ARCHIVED`. Only `P
 Courses, sections and lessons must support explicit ordering.
 
 Ordering must not depend on database retrieval order.
+
+Positions are not unique in the database: archived content keeps its position, which published content may use again.
 
 ### 7.3 Content Validation
 

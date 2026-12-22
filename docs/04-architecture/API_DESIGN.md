@@ -322,7 +322,13 @@ The Learning API exposes published courses, sections, lessons and the authentica
 
 Public learning endpoints return only content with a `PUBLISHED` status. Draft and archived content is not exposed through these endpoints.
 
-A lesson is available only when both the lesson and its parent course are published.
+A lesson is available only when both the lesson and its parent course are published. A section is available only while it contains an available lesson. Content that is missing or not available returns `404 Not Found` in both cases.
+
+`GET /courses` is paginated (Section 3.3) and ordered by `position`. A course contains `id`, `title`, `description`, `puzzle`, `skill_level` (`BEGINNER`, `INTERMEDIATE` or `ADVANCED`), `position`, `lesson_count` (published lessons only) and `published_at`.
+
+`GET /courses/{course_id}/sections` returns `{"items": [...]}` without pagination. A section contains `id`, `course_id`, `title`, `description` (nullable), `position` and `lessons`, a summary (`id`, `title`, `position`) of each published lesson in order. `GET /sections/{section_id}/lessons` returns the same summaries as `{"items": [...]}`.
+
+`position` defines the order only. Unpublished lessons leave gaps, so clients number lessons by their place in the list.
 
 ### 6.2 Lesson Endpoints
 
@@ -332,6 +338,30 @@ A lesson is available only when both the lesson and its parent course are publis
 | GET | `/lessons/{lesson_id}/progress` | Retrieve the user's progress for a lesson | Authenticated |
 | PUT | `/lessons/{lesson_id}/progress` | Create or update lesson progress | Authenticated |
 | POST | `/lessons/{lesson_id}/complete` | Explicitly mark a lesson as completed | Authenticated |
+
+`GET /lessons/{lesson_id}` returns `id`, `course_id`, `section_id`, `title`, `position`, `published_at` and `content`:
+
+```json
+{
+  "version": 1,
+  "objective": "Build a white cross on one face.",
+  "blocks": [
+    { "type": "heading", "text": "Send the edges down" },
+    { "type": "moves", "notation": "F2", "description": "Front face, half turn." }
+  ]
+}
+```
+
+| Block `type` | Fields |
+|---|---|
+| `heading`, `paragraph`, `practice` | `text` |
+| `list` | `style` (`ordered` or `unordered`), `items` |
+| `moves` | `notation`, `description` |
+| `image` | `src` (static path below `/lessons/`), `alt`, `caption` (nullable) |
+
+Texts are plain text. New block types may be added within version 1.
+
+The course, section and lesson content endpoints are implemented. The progress endpoints below and in Section 6.3 are part of the target API but are not exposed yet.
 
 Lesson progress uses these states:
 

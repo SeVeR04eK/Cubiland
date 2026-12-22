@@ -1,0 +1,235 @@
+from collections.abc import Sequence
+from dataclasses import asdict
+from uuid import UUID
+
+from pydantic import TypeAdapter
+from sqlalchemy import Select, func, select, text
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from src.modules.learning.domain import (
+    Course,
+    CourseSection,
+    Lesson,
+    LessonContent,
+    PublicationStatus,
+    SkillLevel,
+)
+from src.modules.learning.infrastructure.models import (
+    CourseModel,
+    CourseSectionModel,
+    LessonModel,
+)
+
+_COURSE_IS_PUBLISHED = CourseModel.status == PublicationStatus.PUBLISHED
+_LESSON_IS_PUBLISHED = LessonModel.status == PublicationStatus.PUBLISHED
+_LESSON_SECTION_ID = select(LessonModel.section_id)
+
+# Rebuilds the domain's dataclasses from the JSONB column.
+_LESSON_CONTENT = TypeAdapter(LessonContent)
+
+
+class SqlAlchemyCourseContentRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def lock(self) -> None:
+        # Writers read everything, compare, then write. Two of them at once
+        # would both insert the same new rows, and a row lock cannot cover rows
+        # that do not exist yet. This mode excludes itself and other writes but
+        # not plain reads, so learners are not blocked.
+        await self._session.execute(
+            text("LOCK TABLE learning_courses IN SHARE ROW EXCLUSIVE MODE")
+        )
+
+    async def list_courses(self) -> list[Course]:
+        models = await self._session.scalars(select(CourseModel))
+        return [_course_from_model(model) for model in models]
+
+    async def list_sections(self) -> list[CourseSection]:
+        models = await self._session.scalars(select(CourseSectionModel))
+        return [_section_from_model(model) for model in models]
+
+    async def list_lessons(self) -> list[Lesson]:
+        models = await self._session.scalars(select(LessonModel))
+        return [_lesson_from_model(model) for model in models]
+
+    async def save_courses(self, courses: Sequence[Course]) -> None:
+        for course in courses:
+            await self._session.merge(
+                CourseModel(
+                    id=course.id,
+                    title=course.title,
+                    description=course.description,
+                    puzzle=course.puzzle,
+                    skill_level=course.skill_level.value,
+                    status=course.status.value,
+                    position=course.position,
+                    created_at=course.created_at,
+                    updated_at=course.updated_at,
+                    published_at=course.published_at,
+                )
+            )
+        # The models declare no ORM relationships, so SQLAlchemy does not know
+        # that sections must be inserted after their courses. Flushing here,
+        # and after the sections, keeps the foreign keys satisfied.
+        await self._session.flush()
+
+    async def save_sections(self, sections: Sequence[CourseSection]) -> None:
+        for section in sections:
+            await self._session.merge(
+                CourseSectionModel(
+                    id=section.id,
+                    course_id=section.course_id,
+                    title=section.title,
+                    description=section.description,
+                    position=section.position,
+                    created_at=section.created_at,
+                    updated_at=section.updated_at,
+                )
+            )
+        await self._session.flush()
+
+    async def save_lessons(self, lessons: Sequence[Lesson]) -> None:
+        for lesson in lessons:
+            await self._session.merge(
+                LessonModel(
+                    id=lesson.id,
+                    section_id=lesson.section_id,
+                    title=lesson.title,
+                    content=asdict(lesson.content),
+                    status=lesson.status.value,
+                    position=lesson.position,
+                    created_at=lesson.created_at,
+                    updated_at=lesson.updated_at,
+                    published_at=lesson.published_at,
+                )
+            )
+        await self._session.flush()
+
+
+class SqlAlchemyPublishedCourseRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def list_courses(self, *, limit: int, offset: int) -> list[Course]:
+        models = await self._session.scalars(
+            select(CourseModel)
+            .where(_COURSE_IS_PUBLISHED)
+            # Positions are not unique in the database, so the id keeps pages
+            # stable if two courses ever share one.
+            .order_by(CourseModel.position, CourseModel.id)
+            .limit(limit)
+            .offset(offset)
+        )
+        return [_course_from_model(model) for model in models]
+
+    async def count_courses(self) -> int:
+        count = await self._session.scalar(
+            select(func.count(CourseModel.id)).where(_COURSE_IS_PUBLISHED)
+        )
+        return count or 0
+
+    async def get_course(self, course_id: UUID) -> Course | None:
+        model = await self._session.scalar(
+            select(CourseModel).where(CourseModel.id == course_id, _COURSE_IS_PUBLISHED)
+        )
+        return _course_from_model(model) if model is not None else None
+
+    async def count_lessons(self, course_ids: Sequence[UUID]) -> dict[UUID, int]:
+        rows = await self._session.execute(
+            _visible_lessons(
+                select(CourseSectionModel.course_id, func.count(LessonModel.id))
+            )
+            .where(CourseSectionModel.course_id.in_(course_ids))
+            .group_by(CourseSectionModel.course_id)
+        )
+        return {course_id: count for course_id, count in rows}
+
+    async def list_sections(self, course_id: UUID) -> list[CourseSection]:
+        models = await self._session.scalars(
+            select(CourseSectionModel)
+            .where(
+                CourseSectionModel.course_id == course_id,
+                CourseSectionModel.id.in_(_visible_lessons(_LESSON_SECTION_ID)),
+            )
+            .order_by(CourseSectionModel.position, CourseSectionModel.id)
+        )
+        return [_section_from_model(model) for model in models]
+
+    async def get_section(self, section_id: UUID) -> CourseSection | None:
+        model = await self._session.scalar(
+            select(CourseSectionModel).where(
+                CourseSectionModel.id == section_id,
+                CourseSectionModel.id.in_(_visible_lessons(_LESSON_SECTION_ID)),
+            )
+        )
+        return _section_from_model(model) if model is not None else None
+
+    async def list_lessons(self, section_ids: Sequence[UUID]) -> list[Lesson]:
+        models = await self._session.scalars(
+            _visible_lessons(select(LessonModel))
+            .where(LessonModel.section_id.in_(section_ids))
+            .order_by(LessonModel.position, LessonModel.id)
+        )
+        return [_lesson_from_model(model) for model in models]
+
+    async def get_lesson(self, lesson_id: UUID) -> Lesson | None:
+        model = await self._session.scalar(
+            _visible_lessons(select(LessonModel)).where(LessonModel.id == lesson_id)
+        )
+        return _lesson_from_model(model) if model is not None else None
+
+
+def _visible_lessons[*Ts](query: Select[*Ts]) -> Select[*Ts]:
+    """Join lessons to their sections and courses and drop unpublished ones.
+
+    Every lesson query for learners goes through here, so the rule that a
+    lesson also needs a published course cannot be forgotten in one of them.
+    """
+    return (
+        query.select_from(LessonModel)
+        .join(CourseSectionModel, LessonModel.section_id == CourseSectionModel.id)
+        .join(CourseModel, CourseSectionModel.course_id == CourseModel.id)
+        .where(_LESSON_IS_PUBLISHED, _COURSE_IS_PUBLISHED)
+    )
+
+
+def _course_from_model(model: CourseModel) -> Course:
+    return Course(
+        id=model.id,
+        title=model.title,
+        description=model.description,
+        puzzle=model.puzzle,
+        skill_level=SkillLevel(model.skill_level),
+        status=PublicationStatus(model.status),
+        position=model.position,
+        created_at=model.created_at,
+        updated_at=model.updated_at,
+        published_at=model.published_at,
+    )
+
+
+def _section_from_model(model: CourseSectionModel) -> CourseSection:
+    return CourseSection(
+        id=model.id,
+        course_id=model.course_id,
+        title=model.title,
+        description=model.description,
+        position=model.position,
+        created_at=model.created_at,
+        updated_at=model.updated_at,
+    )
+
+
+def _lesson_from_model(model: LessonModel) -> Lesson:
+    return Lesson(
+        id=model.id,
+        section_id=model.section_id,
+        title=model.title,
+        content=_LESSON_CONTENT.validate_python(model.content),
+        status=PublicationStatus(model.status),
+        position=model.position,
+        created_at=model.created_at,
+        updated_at=model.updated_at,
+        published_at=model.published_at,
+    )

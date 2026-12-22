@@ -76,6 +76,7 @@ This structure establishes the foundation for implementation. It does not imply 
 cubiland/
 ├── backend/
 │   ├── alembic/
+│   ├── content/
 │   ├── src/
 │   │   ├── infrastructure/
 │   │   ├── modules/
@@ -131,6 +132,11 @@ Implemented Identity functionality includes:
 - Forgot-password and reset-password.
 - A transactional email Outbox with Celery-based retry and recovery.
 
+Implemented Learning functionality includes:
+
+- Public endpoints for published courses, sections and lessons.
+- Course content as YAML files in [`backend/content/`](backend/content/README.md), loaded with an import command.
+
 Implemented frontend foundations include:
 
 - A Vite, React and TypeScript application with routing and a TanStack Query provider.
@@ -139,7 +145,7 @@ Implemented frontend foundations include:
 - A multi-stage Docker image and a GitHub Actions frontend CI workflow.
 - Design tokens from the Figma design system and shared UI components: buttons, inputs, cards, dialogs, toasts, and loading, empty and error displays.
 
-The frontend screens and the Solving, Learning, Statistics, and Content Management functionality are still under development.
+The frontend screens, learning progress, and the Solving and Statistics functionality are still under development.
 
 ## Getting Started
 

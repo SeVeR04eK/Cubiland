@@ -81,8 +81,8 @@ The backend is organized into business-oriented modules.
 |---|---|
 | Identity & Access | Implemented authentication, registration, sessions, and email verification |
 | User Profiles | Implemented profile creation at registration and the current user's profile (`GET`/`PATCH /users/me`); settings planned |
-| Learning | Planned: courses, sections, lessons and learning progress |
-| Content Management | Planned: course content import; administrative course and lesson management follows after the MVP |
+| Learning | Implemented published courses, sections and lessons; learning progress planned |
+| Content Management | Implemented course content import; administrative course and lesson management follows after the MVP |
 | Solving | Planned: timer-related solve records and solve history |
 | Statistics | Planned: performance metrics and solving statistics |
 
@@ -258,7 +258,7 @@ Object Storage is accessed as an external service.
 ## 12. High-Level Request Flow
 
 The following describes the intended architecture. The email verification
-flow is implemented; solve recording and the course content import are
+flow and the course content import are implemented; solve recording is
 planned, and course content management in the admin panel follows after the MVP.
 
 ### 12.1 Standard API Request

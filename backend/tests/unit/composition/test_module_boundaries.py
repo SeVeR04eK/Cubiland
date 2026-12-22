@@ -3,6 +3,7 @@
 Identity must not depend on User Profiles at all; User Profiles may use only
 the ``AccountProfiles`` port it implements (with the port's errors). Both take
 ``UserId`` from the shared kernel (``src.shared``), which must not import any
+module. Content Management may use only Learning's domain, and Learning no other
 module. Only the composition root (``src.composition``) may know both sides.
 
 These checks read source code with ``ast`` and guard against accidental
@@ -190,6 +191,35 @@ def test_shared_kernel_imports_no_module_or_wiring(path: Path) -> None:
     # Modules import the shared kernel; an import back into a module would
     # make that module a hidden dependency of every other one.
     assert _module_or_composition_imports(_imported_modules(path)) == set()
+
+
+@pytest.mark.parametrize("module", ["learning", "content_management"])
+def test_learning_and_content_management_use_only_allowed_modules(module: str) -> None:
+    # Content Management writes course content through Learning's domain; the
+    # composition root supplies the repository. Learning knows nothing of it.
+    allowed = {f"src.modules.{module}"}
+    if module == "content_management":
+        allowed.add("src.modules.learning.domain")
+
+    for path in _python_files(module):
+        foreign = {
+            name
+            for name in _module_or_composition_imports(_imported_modules(path))
+            if not any(name == item or name.startswith(f"{item}.") for item in allowed)
+        }
+        assert foreign == set(), path
+
+
+@pytest.mark.parametrize(
+    "path",
+    [*sorted(MODULES.glob("*/domain/**/*.py")), *sorted(SHARED.rglob("*.py"))],
+    ids=lambda path: str(path.relative_to(BACKEND_ROOT / "src")),
+)
+def test_domain_code_imports_no_framework(path: Path) -> None:
+    frameworks = {"fastapi", "pydantic", "sqlalchemy", "starlette", "yaml"}
+    used = {name.partition(".")[0] for name in _imported_modules(path)}
+
+    assert used & frameworks == set()
 
 
 def test_only_the_composition_root_constructs_cross_module_wiring() -> None:
