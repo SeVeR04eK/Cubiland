@@ -1,6 +1,7 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render, screen } from '@testing-library/react';
 import { createMemoryRouter, type RouteObject, RouterProvider } from 'react-router';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { setAuthState } from '@/features/identity/test/fixtures';
 
@@ -9,7 +10,11 @@ import { routes } from './routes';
 
 function renderAt(path: string, routeTable = routes) {
   const router = createMemoryRouter(routeTable, { initialEntries: [path] });
-  render(<RouterProvider router={router} />);
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  );
 }
 
 function Broken(): never {
@@ -86,6 +91,45 @@ describe('routes', () => {
       vi.unstubAllGlobals();
     },
   );
+
+  describe('courses', () => {
+    beforeEach(() => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn<typeof fetch>(() => new Promise(() => {})),
+      );
+      vi.stubGlobal('scrollTo', vi.fn());
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it.each(['/courses', '/courses/course-1'])(
+      'opens %s in the workspace or for visitors',
+      (path) => {
+        setAuthState('authenticated');
+        renderAt(path);
+        expect(screen.getByRole('link', { name: 'Learning' })).toHaveAttribute(
+          'aria-current',
+          'page',
+        );
+        expect(screen.getByRole('status')).toHaveTextContent('Loading');
+        cleanup();
+
+        setAuthState('anonymous');
+        renderAt(path);
+        expect(screen.queryByRole('link', { name: 'Learning' })).not.toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
+        expect(screen.getByRole('status')).toHaveTextContent('Loading');
+      },
+    );
+
+    it('sends a visitor who opens a lesson to the sign-in page', () => {
+      setAuthState('anonymous');
+
+      renderAt('/courses/course-1/lessons/lesson-1');
+
+      expect(screen.getByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument();
+    });
+  });
 
   it('renders the not found page for an unknown path', () => {
     renderAt('/does-not-exist');

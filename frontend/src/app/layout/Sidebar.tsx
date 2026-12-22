@@ -1,4 +1,4 @@
-import { House, Settings } from 'lucide-react';
+import { GraduationCap, House, Settings } from 'lucide-react';
 import { NavLink } from 'react-router';
 
 import { cx } from '@/shared/lib/cx';
@@ -27,6 +27,10 @@ export function Sidebar({ id, className, onNavigate }: SidebarProps) {
         <NavLink to="/" end className={styles.item} onClick={onNavigate}>
           <House aria-hidden="true" size={20} className={styles.icon} />
           Overview
+        </NavLink>
+        <NavLink to="/courses" className={cx(styles.item, styles.learning)} onClick={onNavigate}>
+          <GraduationCap aria-hidden="true" size={20} className={styles.icon} />
+          Learning
         </NavLink>
         <NavLink to="/settings" className={styles.item} onClick={onNavigate}>
           <Settings aria-hidden="true" size={20} className={styles.icon} />

@@ -10,8 +10,9 @@ const SIGN_IN_LINK_PATHS = ['/check-email', '/verify-email', '/resend-verificati
 
 /**
  * Frame of the signed-out screens: the global header with one link. The
- * sign-in and registration screens offer Cancel on wide screens and link to
- * each other on mobile, as the two sets of frames do.
+ * sign-in and registration screens offer Cancel on wide screens, which leads
+ * to the public courses, and link to each other on mobile, as the two sets of
+ * frames do.
  */
 export function AuthLayout() {
   const { pathname, state } = useLocation();
@@ -34,7 +35,7 @@ export function AuthLayout() {
         ) : (
           <>
             <span className={styles.wideOnly}>
-              <HeaderLink to="/">Cancel</HeaderLink>
+              <HeaderLink to="/courses">Cancel</HeaderLink>
             </span>
             <span className={styles.mobileOnly}>
               {pathname === '/login' ? (

@@ -145,7 +145,7 @@ Implemented frontend foundations include:
 - A multi-stage Docker image and a GitHub Actions frontend CI workflow.
 - Design tokens from the Figma design system and shared UI components: buttons, inputs, cards, dialogs, toasts, and loading, empty and error displays.
 
-The frontend screens, learning progress, and the Solving and Statistics functionality are still under development.
+The frontend shows the courses and lessons. Learning progress and the Solving and Statistics functionality are still under development.
 
 ## Getting Started
 

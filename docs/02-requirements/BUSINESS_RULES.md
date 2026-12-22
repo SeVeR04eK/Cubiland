@@ -174,5 +174,6 @@ A rule marked **TBD** is intentionally unresolved. It must not be implemented ba
 | DEC-017 | Admin panel scope | **Decided 2026-12-22** | Excluded from MVP. |
 | DEC-018 | Timer scramble source | **Decided 2026-12-22** | Generated in the browser with cubing.js. |
 | DEC-019 | MVP course content source | **Decided 2026-12-22** | Repository files loaded with a backend import command. |
+| DEC-020 | Course access without an account | **Decided 2026-12-22** | Visitors can see published courses and their lesson lists. Opening a lesson requires an account. |
 
 **Document status:** Initial Draft.
