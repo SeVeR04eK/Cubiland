@@ -6,7 +6,7 @@ import styles from './SessionPending.module.css';
 export function SessionPending() {
   return (
     <main className={styles.page}>
-      <LoadingState headingLevel={1} description="Checking your session…" />
+      <LoadingState headingLevel={1} title="Cubiland" description="Checking your session…" />
     </main>
   );
 }

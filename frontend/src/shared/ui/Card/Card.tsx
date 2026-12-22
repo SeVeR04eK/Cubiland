@@ -9,7 +9,7 @@ export interface CardProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
   /** Element to render; use section or article when the card has a title. */
   as?: 'div' | 'section' | 'article';
   title?: ReactNode;
-  /** Heading level of the title; it is styled as H3 at any level. */
+  /** Heading level of the title; it is styled as H2 at any level. */
   headingLevel?: 2 | 3 | 4;
   description?: ReactNode;
   /** Supporting metadata shown last, in Caption style. */
@@ -21,7 +21,7 @@ export interface CardProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
   loadingLabel?: string;
 }
 
-/** Surface for grouped content: 12 px radius, 24 px padding, subtle border. */
+/** Surface for grouped content: 12 px radius, 20 px padding, subtle border. */
 export function Card({
   as: Element = 'div',
   title,

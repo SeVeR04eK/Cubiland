@@ -1,14 +1,17 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: var(--space-12) var(--space-6);
+  gap: 2px;
+  padding: var(--space-6) 76px var(--space-12);
 }
 
 .lead {
-  font: var(--text-body-large);
   color: var(--color-text-secondary);
+}
+
+@media (max-width: 1279px) {
+  .page {
+    gap: var(--space-1);
+    padding: var(--space-6);
+  }
 }

@@ -4,8 +4,44 @@
   min-height: 100vh;
 }
 
+.toggle {
+  display: none;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+}
+
+/* Stays in view while the page scrolls. */
+.sidebar {
+  position: sticky;
+  top: 0;
+  flex: 0 0 208px;
+  height: calc(100vh - 56px);
+}
+
 .content {
   display: flex;
   flex: 1;
   flex-direction: column;
+  min-width: 0;
+}
+
+/* The navigation takes the page's place, so only one of them is shown. */
+@media (max-width: 1279px) {
+  .toggle {
+    display: block;
+  }
+
+  .sidebar {
+    position: static;
+    flex: 1;
+    height: auto;
+  }
+
+  .layout:not(.navigationOpen) .sidebar,
+  .navigationOpen .content {
+    display: none;
+  }
 }

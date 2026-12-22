@@ -5,38 +5,29 @@ import { describe, expect, it, vi } from 'vitest';
 import { EmptyState, ErrorState, LoadingState } from './StateDisplay';
 
 describe('LoadingState', () => {
-  it('is a status, not marked busy, with a default title and busy text', () => {
-    render(<LoadingState description="Signing in…" />);
+  it('is a status, not marked busy, with a title and busy text', () => {
+    render(<LoadingState title="Sign in" description="Signing in…" />);
 
     const status = screen.getByRole('status');
     expect(status).not.toHaveAttribute('aria-busy');
-    expect(status).toHaveTextContent('Please wait');
-    expect(status).toHaveTextContent('Signing in…');
-    expect(status).toHaveTextContent('Loading…');
+    expect(status).toHaveTextContent('Sign inSigning in…');
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });
 
 describe('EmptyState', () => {
-  it('shows the default title, description and action', () => {
+  it('shows the title, description and action', () => {
     render(
-      <EmptyState description="Enter your account details." action={<button>Sign in</button>} />,
+      <EmptyState
+        title="Sign in"
+        description="Enter your account details."
+        action={<button>Sign in</button>}
+      />,
     );
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Nothing here yet' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Sign in' })).toBeInTheDocument();
     expect(screen.getByText('Enter your account details.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeInTheDocument();
-  });
-
-  it('shows a close button only when it can be dismissed', async () => {
-    const onDismiss = vi.fn();
-    const { rerender } = render(<EmptyState />);
-    expect(screen.queryByRole('button', { name: 'Close' })).not.toBeInTheDocument();
-
-    rerender(<EmptyState onDismiss={onDismiss} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
-
-    expect(onDismiss).toHaveBeenCalledOnce();
   });
 });
 
@@ -46,25 +37,31 @@ describe('ErrorState', () => {
     render(
       <ErrorState
         headingLevel={1}
-        description="Unable to sign in. Check your details and try again."
+        title="Overview"
+        message="Your activity could not be loaded."
         onRetry={onRetry}
       />,
     );
 
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Something went wrong' }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('alert')).toHaveTextContent('This action could not be completed.');
+    expect(screen.getByRole('heading', { level: 1, name: 'Overview' })).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('Your activity could not be loaded.');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
 
     expect(onRetry).toHaveBeenCalledOnce();
   });
 
-  it('can omit the error line and actions', () => {
-    render(<ErrorState message={null} />);
+  it('labels the retry of a failed form "Try again"', () => {
+    render(
+      <ErrorState variant="form" title="Sign in" message="Unable to sign in." onRetry={() => {}} />,
+    );
 
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+  });
+
+  it('has no button without an action', () => {
+    render(<ErrorState title="Overview" message="Your activity could not be loaded." />);
+
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });

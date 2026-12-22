@@ -4,7 +4,7 @@
   justify-content: center;
   gap: var(--space-2);
   min-height: var(--control-height);
-  padding: var(--space-3) var(--space-4);
+  padding: 0 var(--space-4);
   border: 0;
   border-radius: var(--radius-control);
   font: var(--text-body);
@@ -30,7 +30,6 @@
 
 .primary:active {
   background-color: var(--color-action-pressed);
-  color: var(--color-text-primary);
 }
 
 .secondary {
@@ -45,7 +44,7 @@
 
 .achievement {
   background-color: var(--color-achievement);
-  color: var(--color-text-on-action);
+  color: var(--color-text-on-accent);
 }
 
 .achievement:hover {
@@ -58,7 +57,7 @@
 
 .destructive {
   background-color: var(--color-danger);
-  color: var(--color-text-on-action);
+  color: var(--color-text-on-accent);
 }
 
 .destructive:hover {
@@ -67,7 +66,6 @@
 
 .destructive:active {
   background-color: var(--color-danger-pressed);
-  color: var(--color-text-primary);
 }
 
 /* A loading button keeps its colours; it only stops reacting. */
@@ -96,15 +94,20 @@
 .destructive.loading:hover,
 .destructive.loading:active {
   background-color: var(--color-danger);
-  color: var(--color-text-on-action);
+  color: var(--color-text-on-accent);
 }
 
 .button:disabled,
 .button:disabled:hover,
 .button:disabled:active {
-  background-color: var(--color-surface-interactive);
+  background-color: var(--color-surface-raised);
   color: var(--color-text-muted);
   cursor: not-allowed;
+}
+
+/* Keeps a disabled button visible on a card, which has the same fill. */
+.secondary:disabled {
+  box-shadow: inset 0 0 0 1px var(--color-border-subtle);
 }
 
 .icon {

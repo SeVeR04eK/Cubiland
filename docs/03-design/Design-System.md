@@ -2,7 +2,7 @@
 
 **Version:** 1.0  
 **Status:** Completed  
-**Last Updated:** 2026-12-19
+**Last Updated:** 2026-12-22
 
 ## 1. Overview
 
@@ -30,6 +30,13 @@ The interface combines a modern SaaS experience with subtle speedcubing-inspired
 - Zinc 300: `#D4D4D8`
 - Zinc 50: `#FAFAFA`
 
+Screens use two surfaces between these steps: Ink 900 `#131316` and Ink 800
+`#1C1C20`.
+
+### Sticker Colors
+White `#F4F4F5`, yellow `#FACC15`, red `#EF4444`, orange `#F97316`, blue
+`#3B82F6` and green `#22C55E`, for cube nets and section markers.
+
 ### Status Colors
 - Success: `#22C55E`
 - Warning: `#F59E0B`
@@ -46,45 +53,46 @@ Components use role colors, not primitives:
 | Role | Color |
 |---|---|
 | Canvas | Zinc 950 |
-| Base surface (cards, dialogs, inputs) | Zinc 900 |
-| Raised surface | Zinc 800 |
+| Base surface (header, sidebar, inputs) | Ink 900 |
+| Raised surface (cards, dialogs) | Ink 800 |
 | Interactive surface (secondary buttons) | Zinc 700 |
 | Primary text | Zinc 50 |
-| Secondary text | Zinc 300 |
-| Muted text | Zinc 400 |
+| Secondary text | Zinc 400 |
+| Muted text (placeholders, disabled labels) | Zinc 500 |
 | Subtle border | Zinc 700 |
 | Control border | Zinc 500 |
-| Actions, navigation, links, progress | Blue 500; hover Blue 400; pressed Blue 600 |
-| Links and focus ring | Blue 400 |
+| Actions | Blue 600; hover Blue 500 |
+| Links, current navigation item, focus ring | Blue 400 |
+| Destructive actions and error text | Red 400 |
 | Achievements, rewards, personal bests | Yellow 400 |
 
 Blue marks actions and progress, yellow is reserved for achievements and
-rewards, and red for errors and restrained accents. Text on blue, yellow and
-red buttons is Zinc 950; pressed blue and red buttons switch to Zinc 50.
+rewards, and red for errors and restrained accents. Text is white on blue
+buttons and Zinc 950 on yellow and red ones.
 
 ## 3. Typography
 
-Inter is used throughout, in six text styles:
+Inter is used for text and JetBrains Mono for scrambles, times and overlines:
 
 | Style | Size / line height | Weight |
 |---|---|---|
-| H1 | 32 / 40 px | Bold (700) |
-| H2 | 24 / 32 px | Semibold (600) |
-| H3 | 20 / 28 px | Semibold (600) |
-| Body Large | 16 / 24 px | Regular (400) |
+| H1 | 24 / 30 px | Bold (700) |
+| H2 | 18 / 24 px | Semibold (600) |
+| Label | 14 / 20 px | Medium (500) |
 | Body | 14 / 20 px | Regular (400) |
-| Caption | 12 / 16 px | Medium (500) |
+| Caption | 12 / 16 px | Regular (400) |
+| Scramble (JetBrains Mono) | 14 / 22 px | Medium (500) |
+| Overline (JetBrains Mono, uppercase, 3% tracking) | 12 / 16 px | Medium (500) |
 
-Large numeric displays (for example the timer) use Inter Bold at 80 / 96 px
-or 64 / 77 px. Use 14 px or larger for most text; Caption is for supporting
-metadata only.
+Use 14 px for most text; Caption is for supporting metadata and field
+messages.
 
 ## 4. Spacing & Layout
 
-Spacing uses a 4 px base: 4, 8, 12, 16, 24, 32, 40, 48, 64 and 96 px.
+Spacing uses a 4 px base: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64 and 96 px.
 
 - Component rhythm: 8–16 px internal gaps, 16–24 px control padding,
-  24–32 px card padding.
+  20–24 px card padding.
 - Content rhythm: 24–32 px between related groups, 48–64 px between major
   sections.
 - Hug content vertically, wrap text and use flexible widths instead of
@@ -110,8 +118,8 @@ Spacing uses a 4 px base: 4, 8, 12, 16, 24, 32, 40, 48, 64 and 96 px.
 The design defines buttons (Primary, Secondary, Achievement, Destructive),
 icon buttons, inputs, checkboxes, radios, switches, dropdowns, cards, course
 cards, badges, tooltips, modals, tabs, progress bars, navigation items,
-sidebars, headers and tables. Controls are 44 px high, the minimum target
-size.
+sidebars, headers and tables. Buttons and inputs are 40 px high; filled icon
+buttons are 44 × 44 px.
 
 ## 7. Component States
 
@@ -121,9 +129,9 @@ size.
 | Hover | Lighter fill or border |
 | Active | Pressed or selected fill |
 | Focus | Visible 2 px Blue 400 ring |
-| Disabled | Zinc 700 fill, muted text |
-| Error / Success | Red or green border plus an explicit message and symbol |
-| Loading | Spinner with busy text, never a blocking overlay |
+| Disabled | Ink 800 fill, muted text |
+| Error / Success | An explicit message and symbol; a green border on accepted inputs |
+| Loading | Busy text, with a spinner in controls; never a blocking overlay |
 
 State is never conveyed by color alone. Feedback takes 150 ms and
 transitions 200 ms, easing out; with Reduced Motion, state changes apply

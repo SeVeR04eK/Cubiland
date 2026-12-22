@@ -2,7 +2,7 @@ import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
 import { ApiError } from '@/services/api';
-import { Button, ErrorState, LoadingState, TextField } from '@/shared/ui';
+import { Button, ErrorState, LoadingState, PasswordField, TextField } from '@/shared/ui';
 
 import * as authApi from '../api/authApi';
 import type { RegistrationDetails } from '../api/types';
@@ -19,6 +19,7 @@ import {
 import styles from './AuthForm.module.css';
 import { AuthPage } from './AuthPage';
 import type { CheckEmailLocationState } from './CheckEmailPage';
+import { ScrambleOfTheDay } from './ScrambleOfTheDay';
 
 const EMPTY_FORM: RegistrationForm = {
   username: '',
@@ -120,23 +121,21 @@ export function RegisterPage() {
   // The design's state panels replace the form, one state at a time.
   let content;
   if (submit.kind === 'submitting') {
-    content = <LoadingState headingLevel={2} description="Creating your account…" />;
+    content = <LoadingState title="Create an account" description="Creating your account…" />;
   } else if (submit.kind === 'failed') {
     const backToForm = () => showForm(fieldErrors);
     content = (
       <ErrorState
-        headingLevel={2}
-        description={submit.message}
+        variant="form"
+        title="Create an account"
+        message={submit.message}
         onRetry={backToForm}
-        onDismiss={backToForm}
       />
     );
   } else {
     content = (
       <section aria-labelledby={titleId} className={styles.card}>
-        <h2 id={titleId} className={styles.cardTitle}>
-          Your account details
-        </h2>
+        <h2 id={titleId}>Your account details</h2>
 
         <form className={styles.form} noValidate onSubmit={handleSubmit}>
           <TextField
@@ -164,30 +163,6 @@ export function RegisterPage() {
             onChange={(event) => update('display_name', event.target.value)}
           />
           <TextField
-            ref={passwordRef}
-            label="Password"
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            placeholder="Enter your password"
-            value={values.password}
-            maxLength={PASSWORD_MAX_LENGTH}
-            error={fieldErrors.password}
-            onChange={(event) => update('password', event.target.value)}
-          />
-          <TextField
-            ref={confirmPasswordRef}
-            label="Confirm password"
-            name="confirm_password"
-            type="password"
-            autoComplete="new-password"
-            placeholder="Confirm your password"
-            value={values.confirm_password}
-            maxLength={PASSWORD_MAX_LENGTH}
-            error={fieldErrors.confirm_password}
-            onChange={(event) => update('confirm_password', event.target.value)}
-          />
-          <TextField
             ref={emailRef}
             label="Email address"
             name="email"
@@ -201,19 +176,39 @@ export function RegisterPage() {
             error={fieldErrors.email}
             onChange={(event) => update('email', event.target.value)}
           />
+          <PasswordField
+            ref={passwordRef}
+            label="Password"
+            name="password"
+            autoComplete="new-password"
+            placeholder="Enter your password"
+            value={values.password}
+            maxLength={PASSWORD_MAX_LENGTH}
+            error={fieldErrors.password}
+            onChange={(event) => update('password', event.target.value)}
+          />
+          <PasswordField
+            ref={confirmPasswordRef}
+            label="Confirm password"
+            name="confirm_password"
+            autoComplete="new-password"
+            placeholder="Confirm your password"
+            value={values.confirm_password}
+            maxLength={PASSWORD_MAX_LENGTH}
+            error={fieldErrors.confirm_password}
+            onChange={(event) => update('confirm_password', event.target.value)}
+          />
           <Button type="submit" fullWidth className={styles.submit}>
             Create account
           </Button>
         </form>
 
-        <div className={styles.links}>
-          <p>
-            <span className={styles.prompt}>Already registered?</span>
-            <Link to="/login" className={styles.link}>
-              Sign in
-            </Link>
-          </p>
-        </div>
+        <p className={styles.footer}>
+          Already registered?
+          <Link to="/login" className={styles.link}>
+            Sign in
+          </Link>
+        </p>
       </section>
     );
   }
@@ -222,6 +217,10 @@ export function RegisterPage() {
     <AuthPage
       title="Create an account"
       subtitle="Start learning and keep your progress in one place."
+      className={styles.registerPage}
+      aside={
+        <ScrambleOfTheDay caption="Create an account to time it, save it and track every solve after." />
+      }
     >
       {content}
     </AuthPage>

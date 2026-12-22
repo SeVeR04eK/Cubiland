@@ -11,6 +11,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+}
+
+.intro p {
   color: var(--color-text-secondary);
 }
 
@@ -44,7 +47,7 @@
   flex-direction: column;
   gap: var(--space-2);
   font: var(--text-caption);
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
 }
 
 .swatchColor {
@@ -63,5 +66,5 @@
   width: 120px;
   flex-shrink: 0;
   font: var(--text-caption);
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
 }

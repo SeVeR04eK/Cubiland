@@ -26,8 +26,8 @@ describe('routes', () => {
 
     renderAt('/');
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Cubiland' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Overview' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Account menu' })).toBeInTheDocument();
   });
 
   it('sends a signed-out visitor from / to the sign-in page', () => {
@@ -46,10 +46,6 @@ describe('routes', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'Create an account' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Create account' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
   });
 
   it('sends a signed-in user from /login to the home page', () => {
@@ -57,7 +53,7 @@ describe('routes', () => {
 
     renderAt('/login');
 
-    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Account menu' })).toBeInTheDocument();
   });
 
   it('renders the not found page for an unknown path', () => {
@@ -93,7 +89,7 @@ describe('routes', () => {
       screen.getByRole('heading', { level: 1, name: 'Something went wrong' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent('This page could not be displayed.');
-    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute('href', '/');
   });
 });

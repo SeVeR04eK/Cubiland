@@ -36,7 +36,7 @@ describe('LoginPage', () => {
 
   async function fillAndSubmit(identifier: string, password: string) {
     const user = userEvent.setup();
-    if (identifier) await user.type(screen.getByLabelText('Account identifier'), identifier);
+    if (identifier) await user.type(screen.getByLabelText('Username or email'), identifier);
     if (password) await user.type(screen.getByLabelText('Password'), password);
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
     return user;
@@ -48,7 +48,7 @@ describe('LoginPage', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument();
     expect(screen.getByText('Access your lessons, saved solves and progress.')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Welcome back' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Account identifier')).toHaveAttribute(
+    expect(screen.getByLabelText('Username or email')).toHaveAttribute(
       'placeholder',
       'Enter your username or e-mail',
     );
@@ -68,7 +68,7 @@ describe('LoginPage', () => {
 
     expect(screen.getByText('Enter your username or e-mail.')).toBeInTheDocument();
     expect(screen.getByText('Enter your password.')).toBeInTheDocument();
-    expect(screen.getByLabelText('Account identifier')).toHaveFocus();
+    expect(screen.getByLabelText('Username or email')).toHaveFocus();
     expect(login).not.toHaveBeenCalled();
   });
 
@@ -104,7 +104,7 @@ describe('LoginPage', () => {
 
     await fillAndSubmit('speedy', 'correct-horse');
 
-    expect(screen.getByRole('heading', { name: 'Please wait' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Sign in' })).toBeInTheDocument();
     expect(screen.getByText('Signing in…')).toBeInTheDocument();
     expect(screen.queryByLabelText('Password')).not.toBeInTheDocument();
   });
@@ -115,29 +115,16 @@ describe('LoginPage', () => {
 
     const user = await fillAndSubmit('speedy', 'wrong-password');
 
-    expect(
-      await screen.findByRole('heading', { name: 'Something went wrong' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText('Unable to sign in. Check your details and try again.'),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('alert')).toHaveTextContent('This action could not be completed.');
+    expect(await screen.findByRole('heading', { level: 2, name: 'Sign in' })).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Unable to sign in. Check your details and try again.',
+    );
 
     await user.click(screen.getByRole('button', { name: 'Try again' }));
 
-    expect(screen.getByLabelText('Account identifier')).toHaveValue('speedy');
+    expect(screen.getByLabelText('Username or email')).toHaveValue('speedy');
     expect(screen.getByLabelText('Password')).toHaveValue('');
     expect(screen.getByLabelText('Password')).toHaveFocus();
-  });
-
-  it('closes the error panel back to the form', async () => {
-    login.mockRejectedValue(new ApiError(401, 'UNAUTHORIZED', ''));
-    renderRoutes(routes, '/login');
-    const user = await fillAndSubmit('speedy', 'wrong-password');
-
-    await user.click(await screen.findByRole('button', { name: 'Close' }));
-
-    expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
   });
 
   it.each([
@@ -156,7 +143,7 @@ describe('LoginPage', () => {
   it('prefills the identifier passed by the verification screen', () => {
     renderRoutes(routes, { pathname: '/login', state: { identifier: 'new@example.com' } });
 
-    expect(screen.getByLabelText('Account identifier')).toHaveValue('new@example.com');
+    expect(screen.getByLabelText('Username or email')).toHaveValue('new@example.com');
   });
 
   it.each([

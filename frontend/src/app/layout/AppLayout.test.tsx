@@ -28,18 +28,61 @@ describe('AppLayout', () => {
     render(<RouterProvider router={router} />);
   }
 
-  it('shows the global header and the page', () => {
+  async function openMenu() {
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Account menu' }));
+    return user;
+  }
+
+  it('shows the header, the navigation, the account and the page', () => {
     renderLayout();
 
     expect(screen.getByRole('link', { name: 'Cubiland' })).toHaveAttribute('href', '/');
-    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+    const nav = screen.getByRole('navigation', { name: 'Workspace' });
+    const overview = screen.getByRole('link', { name: 'Overview' });
+    expect(nav).toContainElement(overview);
+    expect(overview).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByText('Speedy Cuber')).toBeInTheDocument();
     expect(screen.getByText('Page')).toBeInTheDocument();
+  });
+
+  it('opens the collapsed navigation and closes it once a page is chosen', async () => {
+    const user = userEvent.setup();
+    renderLayout();
+
+    const toggle = screen.getByRole('button', { name: 'Open navigation' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await user.click(toggle);
+    expect(screen.getByRole('button', { name: 'Close navigation' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+
+    await user.click(screen.getByRole('link', { name: 'Overview' }));
+
+    expect(screen.getByRole('button', { name: 'Open navigation' })).toBeInTheDocument();
+  });
+
+  it('closes the account menu on Escape and on a click outside', async () => {
+    renderLayout();
+    expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
+
+    const user = await openMenu();
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Account menu' })).toHaveFocus();
+
+    await openMenu();
+    await user.click(screen.getByText('Page'));
+    expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
   });
 
   it('signs out and goes to the sign-in page', async () => {
     renderLayout();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    const user = await openMenu();
+    await user.click(screen.getByRole('button', { name: 'Sign out' }));
 
     expect(logout).toHaveBeenCalledTimes(1);
     expect(await screen.findByText('Sign-in page')).toBeInTheDocument();
@@ -49,7 +92,8 @@ describe('AppLayout', () => {
     logout.mockReturnValue(new Promise(() => {}));
     renderLayout();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    const user = await openMenu();
+    await user.click(screen.getByRole('button', { name: 'Sign out' }));
 
     const button = screen.getByRole('button', { name: 'Signing out…' });
     expect(button).toBeDisabled();

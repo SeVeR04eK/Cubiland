@@ -126,11 +126,17 @@ only shape the UI; the API enforces authorization on every request.
 
 **Screens.** The sign-in, registration and "Check your email" screens are
 built from the hi-fi frames in `design/screens/03-ui-design`
-(`01-01-login`, `01-02-registration` and
-`auth-email-verification-pending-verification`), not from the
-`02-wireframes`. While a request runs or after it fails, the form is
-replaced by the design's loading or error panel; Try again returns to the
-form with its values kept.
+(`01-01-login`, `01-02-registration`,
+`auth-email-verification-pending-verification` and the `mobile-*` frames),
+not from the `02-wireframes`. While a request runs or after it fails, the
+form is replaced by the design's loading or error card; Try again returns to
+the form with its values kept. The "Scramble of the day" beside the forms is
+the design's fixed scramble, not served by the API.
+
+**Workspace.** Signed-in pages share the header and sidebar in
+`src/app/layout`. The sidebar lists only destinations that exist, currently
+Overview; Sign out is in the menu of the account card at its bottom. Below
+1280 px the header's button shows the sidebar in place of the page.
 
 New accounts must verify their email before they can sign in. After
 registering, `/check-email` shows the address and lets the user resend the
@@ -173,7 +179,8 @@ elevation, text styles (`font: var(--text-body)`) and motion as CSS custom
 properties. Style components with CSS Modules and role tokens such as
 `--color-surface-base` or `--color-text-secondary`, not raw colours or the
 primitive ramps. Breakpoints are mobile ≤ 767 px, tablet 768–1279 px and
-desktop ≥ 1280 px. Inter is self-hosted from `@fontsource-variable/inter`.
+desktop ≥ 1280 px. Inter and JetBrains Mono (scrambles and overlines) are
+self-hosted from `@fontsource-variable`.
 
 **Icons.** The design's icons are Lucide, so use
 [`lucide-react`](https://lucide.dev/icons/) (24 px, 2 px stroke by default)
@@ -185,14 +192,16 @@ instead of copying SVGs from the export. Mark decorative icons
 | Component                                  | Use                                                                                                                                                    |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `Button`, `ButtonLink`                     | Actions and navigation styled as buttons: `primary`, `secondary`, `achievement` (rewards only), `destructive`; `loading` keeps focus and blocks clicks |
-| `IconButton`                               | 44 × 44 px icon-only button; `label` is required                                                                                                       |
+| `IconButton`                               | Icon-only button: 44 × 44 px, or 40 × 40 px when `outline`; `label` is required                                                                        |
 | `TextField`                                | Labeled input with `hint`, `error`, `success` and `validating` messages                                                                                |
+| `PasswordField`                            | `TextField` for passwords with a show or hide button                                                                                                   |
 | `Card`                                     | Content surface with optional title, description, metadata and loading state                                                                           |
 | `Dialog`                                   | Modal on the native `<dialog>`; controlled by `open` and `onClose`                                                                                     |
 | `toast`, `Toaster`                         | `toast.success()`, `toast.error()`, `toast.info()`; `Toaster` is mounted in `App`                                                                      |
-| `LoadingState`, `EmptyState`, `ErrorState` | The design's loading, empty and error displays                                                                                                         |
+| `LoadingState`, `EmptyState`, `ErrorState` | The design's feedback cards, titled after the screen they stand for; use `variant="form"` for a failed form                                            |
 | `StatusMessage`, `Spinner`                 | Explicit error or success line; decorative spinner                                                                                                     |
-| `AppHeader`, `HeaderLink`, `HeaderButton`  | The global header with the logo and wordmark; plain text links or actions on the right, separated by `HeaderSeparator`                                 |
+| `AppHeader`, `HeaderLink`                  | The global header with the logo and wordmark and a link or control on the right; `variant="workspace"` above the sidebar                               |
+| `CubeNet`                                  | Unfolded 3×3×3 cube; show its scramble as text next to it                                                                                              |
 
 Toasts render behind an open modal dialog, which sits in the browser's top
 layer. Report the outcome of an action started in a dialog with the

@@ -1,0 +1,35 @@
+import { House } from 'lucide-react';
+import { NavLink } from 'react-router';
+
+import { cx } from '@/shared/lib/cx';
+
+import { AccountMenu } from './AccountMenu';
+import styles from './Sidebar.module.css';
+
+interface SidebarProps {
+  id: string;
+  className?: string;
+  /** Called when a destination is chosen. */
+  onNavigate: () => void;
+}
+
+/**
+ * Workspace navigation with the account card at the bottom. It lists the
+ * destinations that exist; the design's others join as their screens do.
+ */
+export function Sidebar({ id, className, onNavigate }: SidebarProps) {
+  return (
+    <div id={id} className={cx(styles.sidebar, className)}>
+      <nav aria-label="Workspace">
+        <p aria-hidden="true" className={styles.overline}>
+          Workspace
+        </p>
+        <NavLink to="/" end className={styles.item} onClick={onNavigate}>
+          <House aria-hidden="true" size={20} className={styles.icon} />
+          Overview
+        </NavLink>
+      </nav>
+      <AccountMenu />
+    </div>
+  );
+}
