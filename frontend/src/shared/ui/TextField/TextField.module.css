@@ -55,7 +55,7 @@
 }
 
 .input::placeholder {
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
 }
 
 .error,
@@ -80,7 +80,7 @@
 }
 
 .disabled .input {
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   cursor: not-allowed;
 }
 
@@ -98,7 +98,7 @@
 }
 
 .statusIconValidating {
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
 }
 
 /* Cancels the field's gap while the live region is empty. */
@@ -108,7 +108,7 @@
 
 .message {
   font: var(--text-caption);
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
 }
 
 .messageError {

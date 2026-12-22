@@ -33,12 +33,13 @@ const swatches = [
 ] as const;
 
 const typeStyles = [
-  ['H1 · 32/40', '--text-h1'],
-  ['H2 · 24/32', '--text-h2'],
-  ['H3 · 20/28', '--text-h3'],
-  ['Body Large · 16/24', '--text-body-large'],
+  ['H1 · 24/30', '--text-h1'],
+  ['H2 · 18/24', '--text-h2'],
+  ['Label · 14/20', '--text-label'],
   ['Body · 14/20', '--text-body'],
   ['Caption · 12/16', '--text-caption'],
+  ['Scramble · 14/22', '--text-scramble'],
+  ['Overline · 12/16', '--text-overline'],
 ] as const;
 
 const buttonKinds = ['primary', 'secondary', 'achievement', 'destructive'] as const;

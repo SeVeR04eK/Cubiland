@@ -21,8 +21,8 @@
 }
 
 .subtitle {
-  font: var(--text-body-large);
-  color: var(--color-text-muted);
+  font: var(--text-body);
+  color: var(--color-text-secondary);
 }
 
 @media (max-width: 767px) {

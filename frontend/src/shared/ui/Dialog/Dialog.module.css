@@ -37,7 +37,7 @@
 .title {
   flex: 1;
   min-width: 0;
-  font: var(--text-h3);
+  font: var(--text-h2);
 }
 
 .description {

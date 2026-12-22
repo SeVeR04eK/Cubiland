@@ -9,6 +9,6 @@
 }
 
 .lead {
-  font: var(--text-body-large);
+  font: var(--text-body);
   color: var(--color-text-secondary);
 }

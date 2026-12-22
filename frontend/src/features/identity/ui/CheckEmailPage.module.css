@@ -5,7 +5,7 @@
   gap: var(--space-6);
   /* Unlike the form card, this design keeps the 1 px border outside the padding. */
   padding: 28px var(--space-8) var(--space-8);
-  border: 1px solid var(--color-border-default);
+  border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-surface);
   background-color: var(--color-surface-raised);
 }
@@ -33,13 +33,13 @@
 }
 
 .email {
-  font: var(--text-h3);
+  font: var(--text-h2);
   overflow-wrap: anywhere;
 }
 
 .instructions {
-  font: var(--text-body-large);
-  color: var(--color-text-muted);
+  font: var(--text-body);
+  color: var(--color-text-secondary);
 }
 
 .status {
@@ -64,7 +64,7 @@
 }
 
 .statusDescription {
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
 }
 
 .actions {
@@ -78,7 +78,7 @@
 }
 
 .cooldown {
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   text-align: center;
 }
 
@@ -90,7 +90,7 @@
 
 .link {
   align-self: flex-start;
-  font: var(--text-body-large);
+  font: var(--text-body);
   color: var(--color-text-primary);
   text-decoration: none;
   text-underline-offset: 4px;
@@ -101,7 +101,7 @@
 }
 
 .hint {
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
 }
 
 @media (max-width: 767px) {

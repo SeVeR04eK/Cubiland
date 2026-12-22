@@ -43,7 +43,7 @@
 }
 
 .iconButton:disabled {
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   cursor: not-allowed;
 }
 

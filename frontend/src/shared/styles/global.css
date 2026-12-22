@@ -38,7 +38,7 @@ h2 {
 }
 
 h3 {
-  font: var(--text-h3);
+  font: var(--text-label);
 }
 
 a {
