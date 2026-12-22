@@ -1,0 +1,279 @@
+from collections.abc import Sequence
+from uuid import UUID
+
+from sqlalchemy import ColumnElement, Select, delete, func, select
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from src.modules.solving.domain import (
+    Penalty,
+    Solve,
+    SolveFilter,
+    SolveSession,
+    SolveSort,
+    SortOrder,
+)
+from src.modules.solving.infrastructure.models import SolveModel, SolveSessionModel
+from src.shared.domain import UserId
+
+
+class SqlAlchemySolveRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def list_solves(
+        self,
+        user_id: UserId,
+        solve_filter: SolveFilter,
+        *,
+        sort_by: SolveSort,
+        sort_order: SortOrder,
+        limit: int,
+        offset: int,
+    ) -> list[Solve]:
+        column = {
+            SolveSort.SOLVED_AT: SolveModel.solved_at,
+            SolveSort.DURATION_MS: SolveModel.duration_ms,
+        }[sort_by]
+        # Equal values need a fixed order too, or a solve could appear on two
+        # pages and another on none.
+        columns = (column, SolveModel.id)
+        models = await self._session.scalars(
+            select(SolveModel)
+            .where(*_conditions(user_id, solve_filter))
+            .order_by(
+                *(
+                    item.desc() if sort_order is SortOrder.DESC else item.asc()
+                    for item in columns
+                )
+            )
+            .limit(limit)
+            .offset(offset)
+        )
+        return [_solve_from_model(model) for model in models]
+
+    async def count_solves(self, user_id: UserId, solve_filter: SolveFilter) -> int:
+        count = await self._session.scalar(
+            select(func.count())
+            .select_from(SolveModel)
+            .where(*_conditions(user_id, solve_filter))
+        )
+        return count or 0
+
+    async def get(self, user_id: UserId, solve_id: UUID) -> Solve | None:
+        model = await self._session.scalar(_owned_solve(user_id, solve_id))
+        return _solve_from_model(model) if model is not None else None
+
+    async def get_for_update(self, user_id: UserId, solve_id: UUID) -> Solve | None:
+        # populate_existing: without it a copy of the row read earlier in this
+        # session would be returned instead of the state read under the lock.
+        model = await self._session.scalar(
+            _owned_solve(user_id, solve_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        return _solve_from_model(model) if model is not None else None
+
+    async def add(self, solve: Solve) -> bool:
+        # ON CONFLICT instead of catching an IntegrityError: a failed INSERT
+        # would make the transaction unusable, and the caller still has to read
+        # the solve that took the id. If the other INSERT is not committed yet,
+        # this one waits for it.
+        inserted = await self._session.scalar(
+            insert(SolveModel)
+            .values(
+                id=solve.id,
+                user_id=solve.user_id.value,
+                session_id=solve.session_id,
+                duration_ms=solve.duration_ms,
+                penalty=solve.penalty.value,
+                scramble=solve.scramble,
+                solving_method=solve.solving_method,
+                solved_at=solve.solved_at,
+                created_at=solve.created_at,
+                updated_at=solve.updated_at,
+            )
+            .on_conflict_do_nothing(index_elements=[SolveModel.id])
+            .returning(SolveModel.id)
+        )
+        return inserted is not None
+
+    async def update(self, solve: Solve) -> None:
+        model = await self._session.get(SolveModel, solve.id)
+        if model is None:
+            return
+        # Only what a correction may change.
+        model.penalty = solve.penalty.value
+        model.solving_method = solve.solving_method
+        model.updated_at = solve.updated_at
+        await self._session.flush()
+
+    async def delete(self, user_id: UserId, solve_id: UUID) -> bool:
+        deleted = await self._session.scalar(
+            delete(SolveModel)
+            .where(SolveModel.id == solve_id, SolveModel.user_id == user_id.value)
+            .returning(SolveModel.id)
+        )
+        return deleted is not None
+
+
+class SqlAlchemySolveSessionRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def list_sessions(
+        self, user_id: UserId, *, limit: int, offset: int
+    ) -> list[SolveSession]:
+        models = await self._session.scalars(
+            select(SolveSessionModel)
+            .where(SolveSessionModel.user_id == user_id.value)
+            .order_by(SolveSessionModel.created_at.desc(), SolveSessionModel.id.desc())
+            .limit(limit)
+            .offset(offset)
+        )
+        return [_session_from_model(model) for model in models]
+
+    async def count_sessions(self, user_id: UserId) -> int:
+        count = await self._session.scalar(
+            select(func.count())
+            .select_from(SolveSessionModel)
+            .where(SolveSessionModel.user_id == user_id.value)
+        )
+        return count or 0
+
+    async def count_solves(self, session_ids: Sequence[UUID]) -> dict[UUID, int]:
+        rows = await self._session.execute(
+            select(SolveModel.session_id, func.count())
+            .where(SolveModel.session_id.in_(session_ids))
+            .group_by(SolveModel.session_id)
+        )
+        return {session_id: count for session_id, count in rows}
+
+    async def get_for_solve(
+        self, user_id: UserId, session_id: UUID
+    ) -> SolveSession | None:
+        # FOR KEY SHARE is the lock the solve's foreign key takes as well. It
+        # holds off a deletion, but not other solves or a rename.
+        model = await self._session.scalar(
+            _owned_session(user_id, session_id).with_for_update(
+                read=True, key_share=True
+            )
+        )
+        return _session_from_model(model) if model is not None else None
+
+    async def get_oldest_for_solve(self, user_id: UserId) -> SolveSession | None:
+        model = await self._session.scalar(
+            select(SolveSessionModel)
+            .where(SolveSessionModel.user_id == user_id.value)
+            .order_by(SolveSessionModel.created_at, SolveSessionModel.id)
+            .limit(1)
+            .with_for_update(read=True, key_share=True)
+        )
+        return _session_from_model(model) if model is not None else None
+
+    async def get_for_update(
+        self, user_id: UserId, session_id: UUID
+    ) -> SolveSession | None:
+        # populate_existing: see SqlAlchemySolveRepository.get_for_update.
+        # key_share: a rename does not have to wait for solves being saved.
+        model = await self._session.scalar(
+            _owned_session(user_id, session_id)
+            .with_for_update(key_share=True)
+            .execution_options(populate_existing=True)
+        )
+        return _session_from_model(model) if model is not None else None
+
+    async def lock_first_session(self, user_id: UserId) -> None:
+        # There is no row to lock yet, and the user's own row belongs to
+        # Identity. PostgreSQL releases this lock when the transaction ends.
+        await self._session.execute(
+            select(
+                func.pg_advisory_xact_lock(
+                    func.hashtextextended(f"solving_sessions:{user_id}", 0)
+                )
+            )
+        )
+
+    async def add(self, session: SolveSession) -> None:
+        self._session.add(
+            SolveSessionModel(
+                id=session.id,
+                user_id=session.user_id.value,
+                name=session.name,
+                created_at=session.created_at,
+                updated_at=session.updated_at,
+            )
+        )
+        # Solves are inserted with a plain statement right after this.
+        await self._session.flush()
+
+    async def update(self, session: SolveSession) -> None:
+        model = await self._session.get(SolveSessionModel, session.id)
+        if model is None:
+            return
+        model.name = session.name
+        model.updated_at = session.updated_at
+        await self._session.flush()
+
+    async def delete(self, user_id: UserId, session_id: UUID) -> bool:
+        # The foreign key deletes the solves.
+        deleted = await self._session.scalar(
+            delete(SolveSessionModel)
+            .where(
+                SolveSessionModel.id == session_id,
+                SolveSessionModel.user_id == user_id.value,
+            )
+            .returning(SolveSessionModel.id)
+        )
+        return deleted is not None
+
+
+def _conditions(
+    user_id: UserId, solve_filter: SolveFilter
+) -> list[ColumnElement[bool]]:
+    conditions = [SolveModel.user_id == user_id.value]
+    if solve_filter.session_id is not None:
+        conditions.append(SolveModel.session_id == solve_filter.session_id)
+    if solve_filter.solved_from is not None:
+        conditions.append(SolveModel.solved_at >= solve_filter.solved_from)
+    if solve_filter.solved_to is not None:
+        conditions.append(SolveModel.solved_at <= solve_filter.solved_to)
+    return conditions
+
+
+def _owned_solve(user_id: UserId, solve_id: UUID) -> Select[SolveModel]:
+    return select(SolveModel).where(
+        SolveModel.id == solve_id, SolveModel.user_id == user_id.value
+    )
+
+
+def _owned_session(user_id: UserId, session_id: UUID) -> Select[SolveSessionModel]:
+    return select(SolveSessionModel).where(
+        SolveSessionModel.id == session_id,
+        SolveSessionModel.user_id == user_id.value,
+    )
+
+
+def _solve_from_model(model: SolveModel) -> Solve:
+    return Solve(
+        id=model.id,
+        user_id=UserId(model.user_id),
+        session_id=model.session_id,
+        duration_ms=model.duration_ms,
+        penalty=Penalty(model.penalty),
+        scramble=model.scramble,
+        solving_method=model.solving_method,
+        solved_at=model.solved_at,
+        created_at=model.created_at,
+        updated_at=model.updated_at,
+    )
+
+
+def _session_from_model(model: SolveSessionModel) -> SolveSession:
+    return SolveSession(
+        id=model.id,
+        user_id=UserId(model.user_id),
+        name=model.name,
+        created_at=model.created_at,
+        updated_at=model.updated_at,
+    )
