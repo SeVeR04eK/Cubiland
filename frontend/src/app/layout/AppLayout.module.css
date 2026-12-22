@@ -18,6 +18,8 @@
   position: sticky;
   top: 0;
   flex: 0 0 208px;
+  /* A long display name is cut short instead of widening the sidebar. */
+  min-width: 0;
   height: calc(100vh - 56px);
 }
 
