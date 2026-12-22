@@ -1,4 +1,4 @@
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
@@ -7,81 +7,97 @@ from fastapi.testclient import TestClient
 
 from src.core.rate_limiting import limiter
 from src.main import api_app
-from src.modules.learning.application.catalogue import (
-    CoursePage,
-    PublishedCourse,
-    PublishedLesson,
-    PublishedLessonSummary,
-    PublishedSection,
-)
 from src.modules.learning.application.course_service import CourseService
-from src.modules.learning.domain import LessonContent, SkillLevel
+from src.modules.learning.domain import (
+    Course,
+    CourseSection,
+    Lesson,
+    LessonContent,
+    PublicationStatus,
+    SkillLevel,
+)
 from src.modules.learning.presentation.dependencies import get_course_service
 
 PUBLISHED_AT = datetime(2026, 1, 1, tzinfo=UTC)
 COURSE_ID, SECTION_ID, LESSON_ID = uuid4(), uuid4(), uuid4()
-SUMMARY = PublishedLessonSummary(LESSON_ID, "White cross", 1)
-COURSE = PublishedCourse(
-    id=COURSE_ID,
-    title="Beginner 3×3×3",
-    description="The layer-by-layer method.",
-    puzzle="3×3×3",
-    skill_level=SkillLevel.BEGINNER,
-    position=1,
-    lesson_count=1,
-    published_at=PUBLISHED_AT,
-)
 CONTENT = {
     "version": 1,
     "objective": "Build a white cross.",
     "blocks": [{"type": "moves", "notation": "F2", "description": "Half turn."}],
 }
+COURSE = Course(
+    id=COURSE_ID,
+    title="Beginner 3×3×3",
+    description="The layer-by-layer method.",
+    puzzle="3×3×3",
+    skill_level=SkillLevel.BEGINNER,
+    status=PublicationStatus.PUBLISHED,
+    position=1,
+    created_at=PUBLISHED_AT,
+    updated_at=PUBLISHED_AT,
+    published_at=PUBLISHED_AT,
+)
+SECTION = CourseSection(
+    id=SECTION_ID,
+    course_id=COURSE_ID,
+    title="First layer",
+    description=None,
+    position=1,
+    created_at=PUBLISHED_AT,
+    updated_at=PUBLISHED_AT,
+)
+LESSON = Lesson(
+    id=LESSON_ID,
+    section_id=SECTION_ID,
+    title="White cross",
+    content=LessonContent.model_validate(CONTENT),
+    status=PublicationStatus.PUBLISHED,
+    position=1,
+    created_at=PUBLISHED_AT,
+    updated_at=PUBLISHED_AT,
+    published_at=PUBLISHED_AT,
+)
 
 
-class StubCatalogue:
+class InMemoryPublishedCourses:
     def __init__(self) -> None:
         self.requested_page: tuple[int, int] | None = None
 
-    async def list_courses(self, *, limit: int, offset: int) -> CoursePage:
+    async def list_courses(self, *, limit: int, offset: int) -> list[Course]:
         self.requested_page = (limit, offset)
-        return CoursePage(items=(COURSE,), total=1)
+        return [COURSE]
 
-    async def get_course(self, course_id: UUID) -> PublishedCourse | None:
+    async def count_courses(self) -> int:
+        return 1
+
+    async def get_course(self, course_id: UUID) -> Course | None:
         return COURSE if course_id == COURSE_ID else None
 
-    async def list_sections(self, course_id: UUID) -> list[PublishedSection]:
-        return [
-            PublishedSection(SECTION_ID, course_id, "First layer", None, 1, (SUMMARY,))
-        ]
+    async def count_lessons(self, course_ids: Sequence[UUID]) -> dict[UUID, int]:
+        return {COURSE_ID: 1} if COURSE_ID in course_ids else {}
 
-    async def list_section_lessons(
-        self, section_id: UUID
-    ) -> list[PublishedLessonSummary]:
-        return [SUMMARY] if section_id == SECTION_ID else []
+    async def list_sections(self, course_id: UUID) -> list[CourseSection]:
+        return [SECTION] if course_id == COURSE_ID else []
 
-    async def get_lesson(self, lesson_id: UUID) -> PublishedLesson | None:
-        if lesson_id != LESSON_ID:
-            return None
-        return PublishedLesson(
-            id=LESSON_ID,
-            course_id=COURSE_ID,
-            section_id=SECTION_ID,
-            title="White cross",
-            position=1,
-            content=LessonContent.model_validate(CONTENT),
-            published_at=PUBLISHED_AT,
-        )
+    async def get_section(self, section_id: UUID) -> CourseSection | None:
+        return SECTION if section_id == SECTION_ID else None
+
+    async def list_lessons(self, section_ids: Sequence[UUID]) -> list[Lesson]:
+        return [LESSON] if SECTION_ID in section_ids else []
+
+    async def get_lesson(self, lesson_id: UUID) -> Lesson | None:
+        return LESSON if lesson_id == LESSON_ID else None
 
 
 @pytest.fixture
-def catalogue() -> StubCatalogue:
-    return StubCatalogue()
+def courses() -> InMemoryPublishedCourses:
+    return InMemoryPublishedCourses()
 
 
 @pytest.fixture
-def client(catalogue: StubCatalogue) -> Iterator[TestClient]:
+def client(courses: InMemoryPublishedCourses) -> Iterator[TestClient]:
     """A signed-out client: no request below sends credentials."""
-    api_app.dependency_overrides[get_course_service] = lambda: CourseService(catalogue)
+    api_app.dependency_overrides[get_course_service] = lambda: CourseService(courses)
     limiter.reset()
     client = TestClient(api_app)
     try:
@@ -105,7 +121,9 @@ COURSE_JSON = {
 SUMMARY_JSON = {"id": str(LESSON_ID), "title": "White cross", "position": 1}
 
 
-def test_course_list_is_paginated(client: TestClient, catalogue: StubCatalogue) -> None:
+def test_course_list_is_paginated(
+    client: TestClient, courses: InMemoryPublishedCourses
+) -> None:
     response = client.get("/api/v1/courses")
 
     assert response.status_code == 200
@@ -114,7 +132,7 @@ def test_course_list_is_paginated(client: TestClient, catalogue: StubCatalogue) 
         "pagination": {"limit": 20, "offset": 0, "total": 1},
     }
     client.get("/api/v1/courses?limit=5&offset=10")
-    assert catalogue.requested_page == (5, 10)
+    assert courses.requested_page == (5, 10)
 
 
 @pytest.mark.parametrize("query", ["limit=0", "limit=101", "offset=-1", "limit=x"])

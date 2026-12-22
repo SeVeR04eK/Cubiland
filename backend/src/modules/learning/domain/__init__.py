@@ -13,7 +13,10 @@ from src.modules.learning.domain.exceptions import (
     LearningDomainError,
 )
 from src.modules.learning.domain.lesson_content import LessonContent
-from src.modules.learning.domain.repositories import CourseContentRepository
+from src.modules.learning.domain.repositories import (
+    CourseContentRepository,
+    PublishedCourseRepository,
+)
 
 __all__ = [
     "MAX_DESCRIPTION_LENGTH",
@@ -27,5 +30,6 @@ __all__ = [
     "Lesson",
     "LessonContent",
     "PublicationStatus",
+    "PublishedCourseRepository",
     "SkillLevel",
 ]

@@ -4,7 +4,9 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from src.core.paths import COURSE_CONTENT_ROOT
 from src.modules.content_management.infrastructure.yaml_courses import load_courses
 from src.modules.learning.domain import PublicationStatus
-from src.modules.learning.infrastructure.catalogue import SqlAlchemyCourseCatalogue
+from src.modules.learning.infrastructure.repositories import (
+    SqlAlchemyPublishedCourseRepository,
+)
 from tests.integration.learning.test_course_content import import_courses
 
 type Sessions = async_sessionmaker[AsyncSession]
@@ -22,12 +24,12 @@ async def test_shipped_content_can_be_imported_repeatedly(
     assert (second.created, second.updated, second.archived) == ([], [], [])
     assert second.unchanged == len(first.created)
     async with isolated_session_factory() as session:
-        catalogue = SqlAlchemyCourseCatalogue(session)
+        published_courses = SqlAlchemyPublishedCourseRepository(session)
         for authored in courses:
             for group in authored.sections:
                 for item in group.lessons:
-                    stored = await catalogue.get_lesson(item.id)
+                    stored = await published_courses.get_lesson(item.id)
                     if item.status is PublicationStatus.PUBLISHED:
                         assert stored is not None
                         assert stored.content == item.content
-                        assert stored.course_id == authored.id
+                        assert stored.section_id == group.id

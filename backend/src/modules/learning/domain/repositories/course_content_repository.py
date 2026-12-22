@@ -8,7 +8,7 @@ class CourseContentRepository(Protocol):
     """All stored course content, whatever its publication status.
 
     It is for managing content. User-facing reads go through the
-    ``CourseCatalogue``, which returns only published content.
+    ``PublishedCourseRepository``, which returns only published content.
 
     There is no way to delete: users' progress refers to lessons, so content
     that is no longer offered is archived.

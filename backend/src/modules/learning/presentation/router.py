@@ -32,7 +32,7 @@ async def list_courses(
 ) -> CourseListResponse:
     page = await service.list_courses(limit=limit, offset=offset)
     return CourseListResponse(
-        items=[CourseResponse.model_validate(course) for course in page.items],
+        items=[CourseResponse.from_overview(course) for course in page.items],
         pagination=PaginationResponse(limit=limit, offset=offset, total=page.total),
     )
 
@@ -43,7 +43,7 @@ async def get_course(course_id: UUID, service: Service) -> CourseResponse:
         course = await service.get_course(course_id)
     except ContentNotAvailableError:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND) from None
-    return CourseResponse.model_validate(course)
+    return CourseResponse.from_overview(course)
 
 
 @router.get("/courses/{course_id}/sections")
@@ -55,7 +55,7 @@ async def list_course_sections(
     except ContentNotAvailableError:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND) from None
     return SectionListResponse(
-        items=[SectionResponse.model_validate(section) for section in sections]
+        items=[SectionResponse.from_outline(section) for section in sections]
     )
 
 
@@ -68,7 +68,7 @@ async def list_section_lessons(
     except ContentNotAvailableError:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND) from None
     return LessonListResponse(
-        items=[LessonSummaryResponse.model_validate(lesson) for lesson in lessons]
+        items=[LessonSummaryResponse.from_lesson(lesson) for lesson in lessons]
     )
 
 
@@ -78,4 +78,4 @@ async def get_lesson(lesson_id: UUID, service: Service) -> LessonResponse:
         lesson = await service.get_lesson(lesson_id)
     except ContentNotAvailableError:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND) from None
-    return LessonResponse.model_validate(lesson)
+    return LessonResponse.from_lesson(lesson)
