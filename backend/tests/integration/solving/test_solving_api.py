@@ -1,0 +1,386 @@
+"""The solve endpoints against PostgreSQL."""
+
+import asyncio
+from collections.abc import AsyncIterator
+from datetime import UTC, datetime
+from typing import Any
+from uuid import uuid4
+
+import httpx2
+import pytest
+from sqlalchemy import delete, func, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from src.core.rate_limiting import limiter
+from src.infrastructure.database.session import get_session
+from src.main import api_app
+from src.modules.identity.domain.value_objects.role import Role
+from src.modules.identity.infrastructure.models import UserModel
+from src.modules.identity.presentation.dependencies import (
+    AuthenticatedUser,
+    get_current_user,
+)
+from src.modules.solving.infrastructure.models import SolveModel, SolveSessionModel
+from src.shared.domain import UserId
+
+type Sessions = async_sessionmaker[AsyncSession]
+
+pytestmark = pytest.mark.anyio
+
+SOLVES = "/api/v1/solves"
+SESSIONS = "/api/v1/solve-sessions"
+NOW = datetime(2026, 12, 22, 12, tzinfo=UTC)
+
+
+class Api(httpx2.AsyncClient):
+    """Client whose requests are authenticated as ``user``."""
+
+    user: UserId
+    other_user: UserId
+
+    async def save(self, **values: Any) -> dict[str, Any]:
+        response = await self.post(SOLVES, json=_body(**values))
+        assert response.status_code == 201, response.text
+        return response.json()
+
+    async def sessions(self) -> list[dict[str, Any]]:
+        response = await self.get(SESSIONS)
+        assert response.status_code == 200, response.text
+        return response.json()["items"]
+
+    async def create_session(self, name: str) -> dict[str, Any]:
+        response = await self.post(SESSIONS, json={"name": name})
+        assert response.status_code == 201, response.text
+        return response.json()
+
+    async def history(self, **query: Any) -> list[str]:
+        response = await self.get(SOLVES, params=query)
+        assert response.status_code == 200, response.text
+        return [item["id"] for item in response.json()["items"]]
+
+
+def _body(**values: Any) -> dict[str, Any]:
+    return {"duration_ms": 12_500, "solved_at": "2026-12-22T12:00:00Z"} | values
+
+
+@pytest.fixture
+async def api(isolated_session_factory: Sessions) -> AsyncIterator[Api]:
+    async def session() -> AsyncIterator[AsyncSession]:
+        async with isolated_session_factory() as opened:
+            # As in production, authentication has already read through the
+            # session, so a transaction is open when the service starts.
+            await opened.execute(select(1))
+            yield opened
+
+    transport = httpx2.ASGITransport(app=api_app)
+    async with Api(transport=transport, base_url="http://test") as client:
+        client.user, client.other_user = UserId.new(), UserId.new()
+        async with isolated_session_factory.begin() as setup:
+            setup.add_all(
+                UserModel(
+                    id=user.value,
+                    email=f"{user}@example.test",
+                    password_hash="hash",
+                    is_active=True,
+                    is_verified=True,
+                    created_at=NOW,
+                    updated_at=NOW,
+                )
+                for user in (client.user, client.other_user)
+            )
+        api_app.dependency_overrides[get_session] = session
+        api_app.dependency_overrides[get_current_user] = lambda: AuthenticatedUser(
+            id=client.user, roles=(Role.USER,)
+        )
+        limiter.reset()
+        try:
+            yield client
+        finally:
+            limiter.reset()
+            api_app.dependency_overrides.clear()
+
+
+async def test_saved_solve_keeps_the_measured_time_beside_the_penalty(
+    api: Api,
+) -> None:
+    solve = await api.save(
+        penalty="PLUS_TWO",
+        scramble=" R U R' U' ",
+        solving_method="CFOP",
+        solved_at="2026-12-22T14:00:00.123+02:00",
+    )
+
+    assert solve["duration_ms"] == 12_500
+    assert solve["penalty"] == "PLUS_TWO"
+    assert solve["scramble"] == "R U R' U'"
+    assert solve["solved_at"] == "2026-12-22T12:00:00.123000Z"
+    stored = await api.get(f"{SOLVES}/{solve['id']}")
+    assert stored.json() == solve
+
+
+async def test_first_solve_creates_the_first_session(api: Api) -> None:
+    solve = await api.save()
+
+    [session] = await api.sessions()
+    assert (session["name"], session["solve_count"]) == ("Session 1", 1)
+    assert solve["session_id"] == session["id"]
+
+
+async def test_concurrent_first_requests_create_one_session(api: Api) -> None:
+    responses = await asyncio.gather(
+        *(api.post(SOLVES, json=_body()) for _ in range(4)),
+        *(api.get(SESSIONS) for _ in range(4)),
+    )
+
+    assert {response.status_code for response in responses} == {200, 201}
+    [session] = await api.sessions()
+    assert session["solve_count"] == 4
+
+
+async def test_repeated_save_returns_the_stored_solve(api: Api) -> None:
+    solve_id = str(uuid4())
+    saved = await api.save(id=solve_id)
+
+    # Also with a session that is gone and another value: nothing is changed.
+    repeated = await api.post(
+        SOLVES,
+        json=_body(id=solve_id, session_id=str(uuid4()), duration_ms=1),
+    )
+
+    assert repeated.status_code == 200
+    assert repeated.json() == saved
+    assert await api.history() == [solve_id]
+
+
+async def test_same_save_sent_twice_at_once_is_stored_once(api: Api) -> None:
+    solve_id = str(uuid4())
+
+    responses = await asyncio.gather(
+        *(api.post(SOLVES, json=_body(id=solve_id)) for _ in range(5))
+    )
+
+    assert sorted(response.status_code for response in responses) == [200] * 4 + [201]
+    assert await api.history() == [solve_id]
+
+
+async def test_solve_can_be_saved_in_a_chosen_session(api: Api) -> None:
+    [first] = await api.sessions()
+    chosen = await api.create_session(" One-handed ")
+    solve = await api.save(session_id=chosen["id"])
+    default = await api.save()
+
+    assert chosen["name"] == "One-handed"
+    assert solve["session_id"] == chosen["id"]
+    # Without a session the oldest one is used, not the newest.
+    assert default["session_id"] == first["id"]
+    assert await api.history(session_id=chosen["id"]) == [solve["id"]]
+    # Newest first.
+    assert [item["name"] for item in await api.sessions()] == [
+        "One-handed",
+        "Session 1",
+    ]
+
+
+async def test_saving_in_a_missing_session_names_the_field(api: Api) -> None:
+    response = await api.post(SOLVES, json=_body(session_id=str(uuid4())))
+
+    assert response.status_code == 422
+    assert response.json()["error"]["details"][0]["field"] == "session_id"
+    assert await api.history() == []
+
+
+async def test_history_is_filtered_sorted_and_paged(api: Api) -> None:
+    times = [(30_000, "10:00"), (10_000, "11:00"), (20_000, "12:00")]
+    slow, fast, middle = [
+        (
+            await api.save(
+                duration_ms=duration, solved_at=f"2026-12-22T{clock}:00+00:00"
+            )
+        )["id"]
+        for duration, clock in times
+    ]
+
+    assert await api.history() == [middle, fast, slow]
+    assert await api.history(sort_order="asc") == [slow, fast, middle]
+    assert await api.history(sort_by="duration_ms", sort_order="asc") == [
+        fast,
+        middle,
+        slow,
+    ]
+    # Both limits are inclusive.
+    limits = {"from": "2026-12-22T10:00:00Z", "to": "2026-12-22T11:00:00Z"}
+    assert await api.history(**limits) == [fast, slow]
+    response = await api.get(SOLVES, params={"limit": 1, "offset": 1})
+    assert [item["id"] for item in response.json()["items"]] == [fast]
+    assert response.json()["pagination"] == {"limit": 1, "offset": 1, "total": 3}
+
+
+async def test_pages_do_not_repeat_solves_with_equal_values(api: Api) -> None:
+    saved = {(await api.save())["id"] for _ in range(5)}
+
+    pages = [
+        await api.history(limit=1, offset=offset, sort_by="duration_ms")
+        for offset in range(5)
+    ]
+
+    assert {solve_id for page in pages for solve_id in page} == saved
+
+
+async def test_update_changes_only_the_sent_fields(api: Api) -> None:
+    solve = await api.save(solving_method="CFOP", scramble="R U")
+    path = f"{SOLVES}/{solve['id']}"
+
+    penalised = (await api.patch(path, json={"penalty": "DNF"})).json()
+    cleared = (await api.patch(path, json={"solving_method": None})).json()
+
+    changed = {"penalty": "DNF", "updated_at": penalised["updated_at"]}
+    assert penalised == solve | changed
+    assert (cleared["penalty"], cleared["solving_method"]) == ("DNF", None)
+    assert (await api.get(path)).json() == cleared
+
+
+async def test_concurrent_updates_do_not_undo_each_other(api: Api) -> None:
+    solve = await api.save(solving_method="CFOP")
+    path = f"{SOLVES}/{solve['id']}"
+
+    await asyncio.gather(
+        api.patch(path, json={"penalty": "DNF"}),
+        api.patch(path, json={"solving_method": "Roux"}),
+    )
+
+    stored = (await api.get(path)).json()
+    assert (stored["penalty"], stored["solving_method"]) == ("DNF", "Roux")
+
+
+async def test_deleted_solve_is_gone(api: Api) -> None:
+    solve, kept = await api.save(), await api.save()
+    path = f"{SOLVES}/{solve['id']}"
+
+    assert (await api.delete(path)).status_code == 204
+
+    assert await api.history() == [kept["id"]]
+    assert (await api.get(path)).status_code == 404
+    assert (await api.delete(path)).status_code == 404
+
+
+async def test_session_can_be_renamed(api: Api) -> None:
+    await api.save()
+    [session] = await api.sessions()
+
+    response = await api.patch(f"{SESSIONS}/{session['id']}", json={"name": "Warm-up"})
+
+    assert response.status_code == 200
+    assert response.json()["name"] == "Warm-up"
+    assert response.json()["solve_count"] == 1
+    assert await api.sessions() == [response.json()]
+
+
+async def test_deleting_a_session_deletes_only_its_solves(api: Api) -> None:
+    kept = await api.save()
+    session = await api.create_session("Tests")
+    await api.save(session_id=session["id"])
+
+    assert (await api.delete(f"{SESSIONS}/{session['id']}")).status_code == 204
+
+    assert await api.history() == [kept["id"]]
+    missing = await api.delete(f"{SESSIONS}/{session['id']}")
+    assert missing.status_code == 404
+
+
+async def test_a_new_first_session_follows_the_last_deleted_one(api: Api) -> None:
+    [old] = await api.sessions()
+    await api.delete(f"{SESSIONS}/{old['id']}")
+
+    [new] = await api.sessions()
+
+    assert new["id"] != old["id"]
+    assert new["name"] == "Session 1"
+
+
+async def test_saving_while_the_session_is_deleted_leaves_no_error(api: Api) -> None:
+    for _ in range(5):
+        session = await api.create_session("Short-lived")
+        saved, deleted = await asyncio.gather(
+            api.post(SOLVES, json=_body(session_id=session["id"])),
+            api.delete(f"{SESSIONS}/{session['id']}"),
+        )
+
+        # Saved first and then deleted with the session, or refused.
+        assert saved.status_code in {201, 422}
+        assert deleted.status_code == 204
+    assert await api.history() == []
+
+
+async def test_another_users_data_looks_missing(api: Api) -> None:
+    solve = await api.save(scramble="R U")
+    solve_path = f"{SOLVES}/{solve['id']}"
+    session_path = f"{SESSIONS}/{solve['session_id']}"
+    owner, api.user = api.user, api.other_user
+
+    for response in (
+        await api.get(solve_path),
+        await api.patch(solve_path, json={"penalty": "DNF"}),
+        await api.delete(solve_path),
+        await api.patch(session_path, json={"name": "Mine"}),
+        await api.delete(session_path),
+    ):
+        assert response.status_code == 404
+    assert await api.history() == []
+    assert await api.history(session_id=solve["session_id"]) == []
+    foreign_session = await api.post(SOLVES, json=_body(session_id=solve["session_id"]))
+    assert foreign_session.status_code == 422
+    # The id is taken, but nothing of the other solve is shown.
+    foreign_id = await api.post(SOLVES, json=_body(id=solve["id"]))
+    assert foreign_id.status_code == 409
+    assert "scramble" not in foreign_id.text
+
+    api.user = owner
+    assert (await api.get(solve_path)).json() == solve
+
+
+async def test_nul_characters_are_a_validation_error(api: Api) -> None:
+    for response in (
+        await api.post(SOLVES, json=_body(scramble="R\x00U")),
+        await api.post(SESSIONS, json={"name": "a\x00b"}),
+    ):
+        assert response.status_code == 422
+
+
+async def test_database_keeps_solves_in_their_owners_sessions(
+    api: Api, isolated_session_factory: Sessions
+) -> None:
+    solve = await api.save()
+
+    with pytest.raises(IntegrityError):
+        async with isolated_session_factory.begin() as session:
+            session.add(
+                SolveModel(
+                    id=uuid4(),
+                    user_id=api.other_user.value,
+                    session_id=solve["session_id"],
+                    duration_ms=1,
+                    penalty="NONE",
+                    solved_at=NOW,
+                    created_at=NOW,
+                    updated_at=NOW,
+                )
+            )
+
+
+async def test_deleting_the_account_deletes_sessions_and_solves(
+    api: Api, isolated_session_factory: Sessions
+) -> None:
+    await api.save()
+
+    async with isolated_session_factory.begin() as session:
+        await session.execute(delete(UserModel).where(UserModel.id == api.user.value))
+
+    async with isolated_session_factory() as session:
+        for model in (SolveModel, SolveSessionModel):
+            left = await session.scalar(
+                select(func.count())
+                .select_from(model)
+                .where(model.user_id == api.user.value)
+            )
+            assert left == 0

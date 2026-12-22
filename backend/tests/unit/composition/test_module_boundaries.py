@@ -3,8 +3,8 @@
 Identity must not depend on User Profiles at all; User Profiles may use only
 the ``AccountProfiles`` port it implements (with the port's errors). Both take
 ``UserId`` from the shared kernel (``src.shared``), which must not import any
-module. Content Management may use only Learning's domain, and Learning no other
-module. Only the composition root (``src.composition``) may know both sides.
+module. Content Management may use only Learning's domain, and Learning and
+Solving no other module. Only the composition root (``src.composition``) may know both sides.
 
 These checks read source code with ``ast`` and guard against accidental
 regressions. They resolve relative imports and import aliases, but they do not
@@ -193,10 +193,11 @@ def test_shared_kernel_imports_no_module_or_wiring(path: Path) -> None:
     assert _module_or_composition_imports(_imported_modules(path)) == set()
 
 
-@pytest.mark.parametrize("module", ["learning", "content_management"])
-def test_learning_and_content_management_use_only_allowed_modules(module: str) -> None:
+@pytest.mark.parametrize("module", ["learning", "content_management", "solving"])
+def test_modules_use_only_allowed_modules(module: str) -> None:
     # Content Management writes course content through Learning's domain; the
-    # composition root supplies the repository. Learning knows nothing of it.
+    # composition root supplies the repository. Learning knows nothing of it,
+    # and Solving gets the caller's identity from the composition root.
     allowed = {f"src.modules.{module}"}
     if module == "content_management":
         allowed.add("src.modules.learning.domain")
