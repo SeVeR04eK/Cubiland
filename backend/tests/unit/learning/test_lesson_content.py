@@ -1,53 +1,58 @@
+from collections.abc import Callable
+from dataclasses import asdict
 from typing import Any
 
 import pytest
-from pydantic import ValidationError
+from pydantic import TypeAdapter
 
-from src.modules.learning.domain import LessonContent
+from src.modules.learning.domain import InvalidCourseContentError, LessonContent
+from src.modules.learning.domain.lesson_content import (
+    ContentBlock,
+    HeadingBlock,
+    ImageBlock,
+    ListBlock,
+    MovesBlock,
+    ParagraphBlock,
+    PracticeBlock,
+)
+from src.modules.learning.presentation.schemas import LessonContentResponse
+
+BLOCKS: tuple[ContentBlock, ...] = (
+    HeadingBlock("Make a daisy"),
+    ParagraphBlock("Find the white edges."),
+    ListBlock(style="ordered", items=("First", "Second")),
+    MovesBlock(notation="R U R' U'", description="One round."),
+    ImageBlock(src="/lessons/beginner-3x3x3/daisy.svg", alt="Four white edges"),
+    PracticeBlock("Build it three times."),
+)
 
 
-def _content(*blocks: dict[str, Any], **fields: Any) -> dict[str, Any]:
-    return {
-        "version": 1,
-        "objective": "Solve the cross.",
-        "blocks": list(blocks) or [{"type": "paragraph", "text": "Text."}],
-        **fields,
-    }
+def test_every_block_type_can_be_stored_and_served() -> None:
+    # The domain, the stored JSON and the API describe the blocks separately;
+    # this fails when a block type is missing from one of them.
+    content = LessonContent(version=1, objective="Solve the cross.", blocks=BLOCKS)
+    adapter = TypeAdapter(LessonContent)
 
+    stored = adapter.dump_python(content, mode="json")
+    served = LessonContentResponse.model_validate(content).model_dump(mode="json")
 
-def test_every_block_type_survives_the_round_trip_through_json() -> None:
-    raw = _content(
-        {"type": "heading", "text": "Make a daisy"},
-        {"type": "paragraph", "text": "Find the white edges."},
-        {"type": "list", "style": "ordered", "items": ["First", "Second"]},
-        {"type": "moves", "notation": "R U R' U'", "description": "One round."},
-        {
-            "type": "image",
-            "src": "/lessons/beginner-3x3x3/daisy.svg",
-            "alt": "Four white edges around the yellow centre",
-            "caption": None,
-        },
-        {"type": "practice", "text": "Build it three times."},
-    )
-
-    content = LessonContent.model_validate(raw)
-
-    assert content.model_dump(mode="json") == raw
+    assert adapter.validate_python(asdict(content)) == content
+    assert adapter.validate_python(stored) == content
+    assert served == stored
 
 
 @pytest.mark.parametrize("notation", ["R", "U2", "F'", "Rw2 M' x y'", "R U R' U'"])
 def test_valid_notation_is_accepted(notation: str) -> None:
-    LessonContent.model_validate(
-        _content({"type": "moves", "notation": notation, "description": "Turn."})
-    )
+    assert MovesBlock(notation, "Turn.").notation == notation
 
 
-@pytest.mark.parametrize("notation", ["", "R3", "RU", "r", "R  U", "R’", "Q", "R U,"])
+@pytest.mark.parametrize(
+    "notation",
+    ["", "R3", "RU", "r", "R  U", "R’", "Q", "R U,", "R\n", "R " * 100 + "R"],
+)
 def test_invalid_notation_is_rejected(notation: str) -> None:
-    with pytest.raises(ValidationError):
-        LessonContent.model_validate(
-            _content({"type": "moves", "notation": notation, "description": "Turn."})
-        )
+    with pytest.raises(InvalidCourseContentError):
+        MovesBlock(notation, "Turn.")
 
 
 @pytest.mark.parametrize(
@@ -61,26 +66,28 @@ def test_invalid_notation_is_rejected(notation: str) -> None:
     ],
 )
 def test_image_outside_the_lesson_folders_is_rejected(src: str) -> None:
-    with pytest.raises(ValidationError):
-        LessonContent.model_validate(
-            _content({"type": "image", "src": src, "alt": "Daisy"})
-        )
+    with pytest.raises(InvalidCourseContentError):
+        ImageBlock(src=src, alt="Daisy")
+
+
+VERSION_2: Any = 2
 
 
 @pytest.mark.parametrize(
-    "raw",
+    "build",
     [
-        _content(version=2),
-        _content(objective="  "),
-        _content(blocks=[]),
-        _content(extra="field"),
-        _content({"type": "video", "url": "x"}),
-        _content({"type": "paragraph", "text": "a\x00b"}),
-        _content({"type": "paragraph", "text": "Text.", "colour": "red"}),
-        _content({"type": "list", "style": "ordered", "items": []}),
-        _content({"type": "image", "src": "/lessons/beginner/daisy.svg"}),
+        lambda: HeadingBlock(" "),
+        lambda: ParagraphBlock("a\x00b"),
+        lambda: PracticeBlock("a" * 2001),
+        lambda: ListBlock(style="ordered", items=()),
+        lambda: ListBlock(style="ordered", items=("First", "")),
+        lambda: ImageBlock(src="/lessons/beginner/daisy.svg", alt=""),
+        lambda: ImageBlock(src="/lessons/beginner/daisy.svg", alt="A", caption=""),
+        lambda: LessonContent(version=1, objective=" ", blocks=BLOCKS),
+        lambda: LessonContent(version=1, objective="Solve.", blocks=()),
+        lambda: LessonContent(version=VERSION_2, objective="Solve.", blocks=BLOCKS),
     ],
 )
-def test_malformed_content_is_rejected(raw: dict[str, Any]) -> None:
-    with pytest.raises(ValidationError):
-        LessonContent.model_validate(raw)
+def test_malformed_content_is_rejected(build: Callable[[], object]) -> None:
+    with pytest.raises(InvalidCourseContentError):
+        build()

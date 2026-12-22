@@ -1,7 +1,7 @@
 """Reads course content from YAML files (see backend/content/README.md)."""
 
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 import yaml
 from pydantic import (
@@ -9,6 +9,7 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
+    PlainValidator,
     StringConstraints,
     ValidationError,
 )
@@ -29,6 +30,7 @@ from src.modules.learning.domain import (
     PublicationStatus,
     SkillLevel,
 )
+from src.modules.learning.domain.lesson_content import ContentBlock
 
 COURSE_FILE = "course.yaml"
 
@@ -65,8 +67,9 @@ _LessonName = Annotated[str, StringConstraints(pattern=r"^[a-z0-9]+(?:-[a-z0-9]+
 
 
 class _FileModel(BaseModel):
-    # A misspelt field must fail instead of being ignored.
-    model_config = ConfigDict(extra="forbid")
+    # A misspelt field must fail instead of being ignored. Pydantic applies this
+    # configuration to the domain's content dataclasses inside a lesson, too.
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
 
 class _SectionEntry(_FileModel):
@@ -88,11 +91,26 @@ class _CourseFile(_FileModel):
     sections: list[_SectionEntry]
 
 
+class _ContentEntry(_FileModel):
+    version: Literal[1]
+    objective: str
+    # The discriminator makes Pydantic check a block only against its own type.
+    # Without it, one mistake would be reported once for every block type.
+    blocks: tuple[Annotated[ContentBlock, Field(discriminator="type")], ...]
+
+
+def _lesson_content(value: Any) -> LessonContent:
+    entry = _ContentEntry.model_validate(value)
+    return LessonContent(
+        version=entry.version, objective=entry.objective, blocks=entry.blocks
+    )
+
+
 class _LessonFile(_FileModel):
     id: UUID4
     title: _Title
     status: PublicationStatus
-    content: LessonContent
+    content: Annotated[LessonContent, PlainValidator(_lesson_content)]
 
 
 class _UniqueKeyLoader(yaml.SafeLoader):

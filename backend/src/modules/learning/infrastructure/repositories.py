@@ -1,6 +1,8 @@
 from collections.abc import Sequence
+from dataclasses import asdict
 from uuid import UUID
 
+from pydantic import TypeAdapter
 from sqlalchemy import Select, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -21,6 +23,9 @@ from src.modules.learning.infrastructure.models import (
 _COURSE_IS_PUBLISHED = CourseModel.status == PublicationStatus.PUBLISHED
 _LESSON_IS_PUBLISHED = LessonModel.status == PublicationStatus.PUBLISHED
 _LESSON_SECTION_ID = select(LessonModel.section_id)
+
+# Rebuilds the domain's dataclasses from the JSONB column.
+_LESSON_CONTENT = TypeAdapter(LessonContent)
 
 
 class SqlAlchemyCourseContentRepository:
@@ -91,7 +96,7 @@ class SqlAlchemyCourseContentRepository:
                     id=lesson.id,
                     section_id=lesson.section_id,
                     title=lesson.title,
-                    content=lesson.content.model_dump(mode="json"),
+                    content=asdict(lesson.content),
                     status=lesson.status.value,
                     position=lesson.position,
                     created_at=lesson.created_at,
@@ -221,7 +226,7 @@ def _lesson_from_model(model: LessonModel) -> Lesson:
         id=model.id,
         section_id=model.section_id,
         title=model.title,
-        content=LessonContent.model_validate(model.content),
+        content=_LESSON_CONTENT.validate_python(model.content),
         status=PublicationStatus(model.status),
         position=model.position,
         created_at=model.created_at,

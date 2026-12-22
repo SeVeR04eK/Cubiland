@@ -210,6 +210,18 @@ def test_learning_and_content_management_use_only_allowed_modules(module: str) -
         assert foreign == set(), path
 
 
+@pytest.mark.parametrize(
+    "path",
+    [*sorted(MODULES.glob("*/domain/**/*.py")), *sorted(SHARED.rglob("*.py"))],
+    ids=lambda path: str(path.relative_to(BACKEND_ROOT / "src")),
+)
+def test_domain_code_imports_no_framework(path: Path) -> None:
+    frameworks = {"fastapi", "pydantic", "sqlalchemy", "starlette", "yaml"}
+    used = {name.partition(".")[0] for name in _imported_modules(path)}
+
+    assert used & frameworks == set()
+
+
 def test_only_the_composition_root_constructs_cross_module_wiring() -> None:
     offenders = []
     for root in PRODUCTION_ROOTS:

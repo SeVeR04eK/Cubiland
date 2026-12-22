@@ -1,15 +1,15 @@
 from datetime import datetime
-from typing import Self
+from typing import Annotated, Literal, Self
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from src.modules.learning.application.course_service import (
     CourseOverview,
     LessonInCourse,
     SectionOutline,
 )
-from src.modules.learning.domain import Lesson, LessonContent, SkillLevel
+from src.modules.learning.domain import Lesson, SkillLevel
 
 
 class CourseResponse(BaseModel):
@@ -94,13 +94,70 @@ class SectionListResponse(BaseModel):
     items: list[SectionResponse]
 
 
+class _ContentResponse(BaseModel):
+    # Read from the domain's content blocks. They are described again here, so
+    # that the stored format can change without changing the API.
+    model_config = ConfigDict(from_attributes=True)
+
+
+class HeadingBlockResponse(_ContentResponse):
+    type: Literal["heading"]
+    text: str
+
+
+class ParagraphBlockResponse(_ContentResponse):
+    type: Literal["paragraph"]
+    text: str
+
+
+class ListBlockResponse(_ContentResponse):
+    type: Literal["list"]
+    style: Literal["ordered", "unordered"]
+    items: list[str]
+
+
+class MovesBlockResponse(_ContentResponse):
+    type: Literal["moves"]
+    notation: str = Field(examples=["R U R' U'"])
+    description: str
+
+
+class ImageBlockResponse(_ContentResponse):
+    type: Literal["image"]
+    src: str = Field(description="Static path of the frontend, below /lessons/.")
+    alt: str
+    caption: str | None
+
+
+class PracticeBlockResponse(_ContentResponse):
+    type: Literal["practice"]
+    text: str
+
+
+type ContentBlockResponse = Annotated[
+    HeadingBlockResponse
+    | ParagraphBlockResponse
+    | ListBlockResponse
+    | MovesBlockResponse
+    | ImageBlockResponse
+    | PracticeBlockResponse,
+    Field(discriminator="type"),
+]
+
+
+class LessonContentResponse(_ContentResponse):
+    version: Literal[1]
+    objective: str = Field(description="What the learner can do after the lesson.")
+    blocks: list[ContentBlockResponse]
+
+
 class LessonResponse(BaseModel):
     id: UUID
     course_id: UUID
     section_id: UUID
     title: str
     position: int
-    content: LessonContent
+    content: LessonContentResponse
     published_at: datetime
 
     @classmethod
@@ -112,7 +169,7 @@ class LessonResponse(BaseModel):
             section_id=lesson.section_id,
             title=lesson.title,
             position=lesson.position,
-            content=lesson.content,
+            content=LessonContentResponse.model_validate(lesson.content),
             published_at=_publication_time(lesson.published_at),
         )
 

@@ -81,7 +81,10 @@ def test_problems_of_all_files_are_reported_together(root: Path) -> None:
     problems = _problems(root)
 
     assert "beginner/course.yaml: position:" in problems
-    assert "beginner/white-cross.yaml: content.blocks.0.moves.notation:" in problems
+    assert (
+        "beginner/white-cross.yaml: content.blocks.0.moves: "
+        'Value error, The notation "R U R3" is not valid.'
+    ) in problems
 
 
 @pytest.mark.parametrize(
@@ -104,6 +107,39 @@ def test_mistakes_in_the_course_file_are_reported(
     _edit(root / "beginner" / "course.yaml", old, new)
 
     assert problem in _problems(root)
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "problem"),
+    [
+        ("notation:", "notatoin:", "content.blocks.0.moves.notatoin"),
+        ("objective:", "objectiv:", "content.objectiv"),
+        ("version: 1", "version: 2", "content.version"),
+        ("type: moves", "type: video", "content.blocks.0"),
+        ("description: One round.", "description: 5", "blocks.0.moves.description"),
+        ("description: One round.", "description: ''", "description is empty"),
+    ],
+)
+def test_mistakes_in_the_lesson_content_are_reported(
+    root: Path, old: str, new: str, problem: str
+) -> None:
+    _edit(root / "beginner" / "white-cross.yaml", old, new)
+
+    assert problem in _problems(root)
+
+
+def test_whitespace_around_text_is_removed(root: Path) -> None:
+    # A folded YAML text without the "-" in ">-" ends with a line break.
+    _edit(
+        root / "beginner" / "white-cross.yaml",
+        "objective: Build a white cross.",
+        "objective: >\n    Build a white cross.",
+    )
+
+    (loaded,) = load_courses(root)
+
+    content = loaded.sections[0].lessons[0].content
+    assert content.objective == "Build a white cross."
 
 
 def test_course_folder_without_a_course_file_is_reported(root: Path) -> None:

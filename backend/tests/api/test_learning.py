@@ -16,6 +16,7 @@ from src.modules.learning.domain import (
     PublicationStatus,
     SkillLevel,
 )
+from src.modules.learning.domain.lesson_content import MovesBlock
 from src.modules.learning.presentation.dependencies import get_course_service
 
 PUBLISHED_AT = datetime(2026, 1, 1, tzinfo=UTC)
@@ -50,7 +51,11 @@ LESSON = Lesson(
     id=LESSON_ID,
     section_id=SECTION_ID,
     title="White cross",
-    content=LessonContent.model_validate(CONTENT),
+    content=LessonContent(
+        version=1,
+        objective="Build a white cross.",
+        blocks=(MovesBlock(notation="F2", description="Half turn."),),
+    ),
     status=PublicationStatus.PUBLISHED,
     position=1,
     created_at=PUBLISHED_AT,

@@ -6,15 +6,12 @@ from src.modules.content_management.application.course_content import (
     AuthoredSection,
 )
 from src.modules.learning.domain import LessonContent, PublicationStatus, SkillLevel
+from src.modules.learning.domain.lesson_content import ParagraphBlock
 
 
 def content(text: str = "Text.") -> LessonContent:
-    return LessonContent.model_validate(
-        {
-            "version": 1,
-            "objective": "Learn something.",
-            "blocks": [{"type": "paragraph", "text": text}],
-        }
+    return LessonContent(
+        version=1, objective="Learn something.", blocks=(ParagraphBlock(text),)
     )
 
 
