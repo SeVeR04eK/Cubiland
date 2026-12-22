@@ -16,7 +16,7 @@ export type AuthStatus = 'unknown' | 'authenticated' | 'anonymous' | 'error';
  * Why the user was signed out, so the UI can explain it. `logout-pending`:
  * signed out here, but the server could not be told yet.
  */
-export type SignOutReason = 'logout' | 'logout-pending' | 'expired' | 'other-tab';
+export type SignOutReason = 'logout' | 'logout-all' | 'logout-pending' | 'expired' | 'other-tab';
 
 interface AuthState {
   status: AuthStatus;
@@ -27,6 +27,10 @@ interface AuthState {
   /** Signs in; throws ApiError so the form can show what went wrong. */
   login: (credentials: LoginCredentials) => Promise<CurrentUser>;
   logout: () => Promise<void>;
+  /** Signs out on every device; throws ApiError and stays signed in on failure. */
+  logoutAll: () => Promise<void>;
+  /** Shows a changed profile across the app. */
+  updateUser: (user: CurrentUser) => void;
   /** Marks the session as gone without calling the API. */
   endSession: (reason: SignOutReason) => void;
 }
@@ -164,6 +168,20 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
     // Until the server confirms, block restoring this session on reload.
     setPendingLogout(!revoked);
     set({ ...anonymous, signOutReason: revoked ? 'logout' : 'logout-pending' });
+  },
+
+  logoutAll: async () => {
+    if (get().status !== 'authenticated') return;
+    await authApi.logoutAll();
+    generation += 1;
+    initializing = null;
+    set({ ...anonymous, signOutReason: 'logout-all' });
+  },
+
+  updateUser: (user) => {
+    // A response that arrives after a sign-out must not bring the user back.
+    const state = get();
+    if (state.status === 'authenticated' && state.user?.id === user.id) set({ user });
   },
 
   endSession: (reason) => {

@@ -32,7 +32,9 @@ export function startSessionSync(): () => void {
     } else if (
       state.status === 'anonymous' &&
       previous.status === 'authenticated' &&
-      (state.signOutReason === 'logout' || state.signOutReason === 'logout-pending')
+      (state.signOutReason === 'logout' ||
+        state.signOutReason === 'logout-all' ||
+        state.signOutReason === 'logout-pending')
     ) {
       channel.postMessage({ type: 'logout' } satisfies SessionMessage);
     }

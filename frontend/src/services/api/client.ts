@@ -2,6 +2,7 @@ import { env } from '@/shared/config/env';
 
 import { getAccessToken } from './accessToken';
 import { apiErrorFromResponse, networkError } from './ApiError';
+import { csrfHeaders } from './csrf';
 import { notifySessionExpired, refreshAccessToken } from './session';
 
 /**
@@ -19,6 +20,11 @@ export interface ApiRequestOptions {
   body?: unknown;
   /** Sends the in-memory access token as a bearer token. Defaults to true. */
   auth?: boolean;
+  /**
+   * Sends the CSRF header too. Read again for each attempt, because the
+   * refresh between two attempts replaces the CSRF cookie.
+   */
+  csrf?: boolean;
   headers?: Record<string, string>;
   signal?: AbortSignal;
 }
@@ -28,7 +34,7 @@ export function apiUrl(path: string): string {
 }
 
 function buildHeaders(options: ApiRequestOptions): Headers {
-  const headers = new Headers(options.headers);
+  const headers = new Headers({ ...options.headers, ...(options.csrf ? csrfHeaders() : {}) });
   headers.set('Accept', 'application/json');
   if (options.body !== undefined) {
     headers.set('Content-Type', 'application/json');
