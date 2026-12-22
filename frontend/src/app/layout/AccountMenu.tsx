@@ -1,13 +1,18 @@
 import { Ellipsis } from 'lucide-react';
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 
 import { useAuthStore } from '@/features/identity';
 
 import styles from './AccountMenu.module.css';
 
-/** The sidebar's account card: who is signed in, and a menu with Sign out. */
-export function AccountMenu() {
+interface AccountMenuProps {
+  /** Called when a destination is chosen. */
+  onNavigate: () => void;
+}
+
+/** The sidebar's account card: who is signed in, and a menu for the account. */
+export function AccountMenu({ onNavigate }: AccountMenuProps) {
   const navigate = useNavigate();
   const displayName = useAuthStore((state) => state.user?.display_name) ?? '';
   const logout = useAuthStore((state) => state.logout);
@@ -59,6 +64,16 @@ export function AccountMenu() {
         <Ellipsis aria-hidden="true" size={18} />
       </button>
       <div id={menuId} hidden={!open} className={styles.menu}>
+        <Link
+          to="/account"
+          className={styles.menuItem}
+          onClick={() => {
+            setOpen(false);
+            onNavigate();
+          }}
+        >
+          Account details
+        </Link>
         <button
           type="button"
           className={styles.menuItem}

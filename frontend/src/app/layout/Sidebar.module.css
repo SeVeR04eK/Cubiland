@@ -27,6 +27,10 @@
   text-decoration: none;
 }
 
+.item + .item {
+  margin-top: var(--space-1);
+}
+
 .item:hover {
   background-color: var(--color-surface-interactive);
 }
@@ -40,7 +44,7 @@
   color: var(--color-link);
 }
 
-/* The section's cube sticker; white stands for Overview. */
+/* The section's cube sticker; white stands for Overview and Settings. */
 .item[aria-current='page']::after {
   content: '';
   width: 8px;

@@ -1,0 +1,73 @@
+import { type CurrentUser, DISPLAY_NAME_MAX_LENGTH, validateUsername } from '@/features/identity';
+import { ApiError } from '@/services/api';
+
+import type { ProfileChanges } from '../api/profileApi';
+
+export interface ProfileForm {
+  username: string;
+  display_name: string;
+  bio: string;
+}
+
+export type ProfileField = keyof ProfileForm;
+export type ProfileErrors = Partial<Record<ProfileField, string>>;
+
+export const PROFILE_FIELDS: ProfileField[] = ['username', 'display_name', 'bio'];
+/** The backend's limit, counted in characters rather than UTF-16 units. */
+export const BIO_MAX_LENGTH = 500;
+
+export function profileToForm(user: CurrentUser): ProfileForm {
+  return { username: user.username, display_name: user.display_name, bio: user.bio ?? '' };
+}
+
+export function validateProfile(form: ProfileForm): ProfileErrors {
+  const errors: ProfileErrors = {};
+  const usernameError = validateUsername(form.username);
+  if (usernameError) errors.username = usernameError;
+
+  const displayName = form.display_name.trim();
+  if (!displayName) errors.display_name = 'Enter a display username.';
+  else if ([...displayName].length > DISPLAY_NAME_MAX_LENGTH) {
+    errors.display_name = `Use at most ${DISPLAY_NAME_MAX_LENGTH} characters.`;
+  }
+
+  if ([...form.bio.trim()].length > BIO_MAX_LENGTH) {
+    errors.bio = `Use at most ${BIO_MAX_LENGTH} characters.`;
+  }
+  return errors;
+}
+
+/** Only what changed, so that an edit made elsewhere is not overwritten. */
+export function profileChanges(user: CurrentUser, form: ProfileForm): ProfileChanges {
+  const changes: ProfileChanges = {};
+  // The backend stores usernames in lower case.
+  const username = form.username.trim().toLowerCase();
+  const displayName = form.display_name.trim();
+  const bio = form.bio.trim() || null;
+  if (username !== user.username) changes.username = username;
+  if (displayName !== user.display_name) changes.display_name = displayName;
+  if (bio !== user.bio) changes.bio = bio;
+  return changes;
+}
+
+/** The fields a rejected update names, if it names any. */
+export function serverProfileErrors(error: unknown): ProfileErrors {
+  if (!(error instanceof ApiError)) return {};
+  if (error.status === 409) return { username: 'This username is already taken.' };
+  const errors: ProfileErrors = {};
+  for (const field of PROFILE_FIELDS) {
+    const message = error.fieldError(field);
+    if (message) errors[field] = message;
+  }
+  return errors;
+}
+
+export function profileErrorMessage(error: unknown): string {
+  if (error instanceof ApiError && error.isNetworkError) {
+    return 'Your changes were not saved. The server could not be reached.';
+  }
+  if (error instanceof ApiError && error.status === 422) {
+    return 'Your changes were not saved. Review the fields.';
+  }
+  return 'Your changes were not saved. Try again in a moment.';
+}

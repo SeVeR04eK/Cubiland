@@ -12,6 +12,7 @@ import {
   ResetPasswordPage,
   VerifyEmailPage,
 } from '@/features/identity';
+import { AccountPage, EditProfilePage, SettingsPage } from '@/features/profile';
 
 import { AppLayout } from './layout/AppLayout';
 import { HomePage } from './pages/HomePage';
@@ -32,7 +33,12 @@ export const routes: RouteObject[] = [
         children: [
           {
             element: <AppLayout />,
-            children: [{ index: true, element: <HomePage /> }],
+            children: [
+              { index: true, element: <HomePage /> },
+              { path: 'account', element: <AccountPage /> },
+              { path: 'account/edit', element: <EditProfilePage /> },
+              { path: 'settings', element: <SettingsPage /> },
+            ],
           },
         ],
       },
