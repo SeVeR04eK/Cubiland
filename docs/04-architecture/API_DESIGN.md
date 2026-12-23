@@ -299,7 +299,7 @@ Email changes, if supported later, must use a separate verified account-security
 
 Both endpoints return `200 OK` with all settings of the authenticated user. `PATCH` accepts any subset of them and leaves the others unchanged. A user who has not changed any setting gets the defaults.
 
-So far the API only stores the settings. The settings form and the effects on the timer described below are planned.
+The API only stores the settings; the timer in the frontend applies them. A change takes effect with the next solve, never during one.
 
 | Field | Values | Default | Effect |
 |---|---|---|---|
