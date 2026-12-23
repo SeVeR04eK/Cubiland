@@ -134,7 +134,7 @@ Penalties, inspection settings, and millisecond precision are decided in the arc
 
 The solve history needs an account. It opens with the session that is current in the timer, newest solve first, and can show another session or all of them. A solve opens with its result, measured time, date, session and scramble. There the user can set or remove its penalty, or delete it after a confirmation; nothing else about a solve can be changed.
 
-Available statistics, filtering dimensions, aggregation rules, and Premium restrictions are TBD. Statistics must be calculated from the applicable valid solve records and clearly identify the selected scope.
+The available statistics, their formulas and the limit for very long histories are defined in section 6.1 of [BUSINESS_RULES.md](BUSINESS_RULES.md). They cover all solves or one session. Filtering by a time range and Premium restrictions are TBD. Statistics must be calculated from the applicable valid solve records and clearly identify the selected scope.
 
 ## 11. Flow: Progression, Stars, and Achievements
 
@@ -248,7 +248,7 @@ The following journey-related policies are tracked as TBD.
 | 3 | Learning | Lesson completion and course progression rules | **Decided** — see BR-LRN-004 in `BUSINESS_RULES.md` |
 | 4 | Practice | Algorithm practice modes and mastery criteria | Open |
 | 5 | Timer | Full offline support (controls decided in section 9, inspection and timer settings in `../04-architecture/API_DESIGN.md`, section 5.2, penalties decided in `../04-architecture/DOMAIN_AND_DATABASE.md`, scramble source in `../04-architecture/SYSTEM_ARCHITECTURE.md`) | Open |
-| 6 | History | Statistical recalculation after a change (editing and deleting solves decided in section 10) | Open |
+| 6 | History | Statistical recalculation after a change (editing and deleting solves decided in section 10) | **Decided** — statistics are calculated from the stored solves on every request |
 | 7 | Progression | Stars, levels, achievement, and currency calculation | **Decided 2026-11-22** | Excluded from MVP; retained for future phase. |
 | 8 | Shop | Shop catalogue, purchase confirmation, and refund policy | **Decided 2026-11-22** | Excluded from MVP; retained for future phase. |
 | 9 | Monetisation | Free/Premium entitlement matrix and subscription lifecycle | **Decided 2026-11-22** | Excluded from MVP; retained for future phase. |

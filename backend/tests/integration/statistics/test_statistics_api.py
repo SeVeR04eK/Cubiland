@@ -1,0 +1,390 @@
+"""The statistics endpoints against PostgreSQL."""
+
+from collections.abc import AsyncIterator, Sequence
+from datetime import UTC, datetime, timedelta
+from typing import Any
+from uuid import UUID, uuid4
+
+import httpx2
+import pytest
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from src.core.rate_limiting import limiter
+from src.infrastructure.database.session import get_session
+from src.main import api_app
+from src.modules.identity.domain.value_objects.role import Role
+from src.modules.identity.infrastructure.models import UserModel
+from src.modules.identity.presentation.dependencies import (
+    AuthenticatedUser,
+    get_current_user,
+)
+from src.modules.solving.infrastructure import repositories
+from src.modules.solving.infrastructure.models import SolveModel, SolveSessionModel
+from src.modules.statistics.application import statistics_service
+from src.shared.domain import UserId
+
+type Sessions = async_sessionmaker[AsyncSession]
+# A measured time, or one with its penalty.
+type Attempt = int | tuple[int, str]
+
+pytestmark = pytest.mark.anyio
+
+NOW = datetime(2026, 12, 23, 12, tzinfo=UTC)
+DNF: Attempt = (10_000, "DNF")
+EMPTY_OVERVIEW = {
+    "solve_count": 0,
+    "dnf_count": 0,
+    "personal_best": None,
+    "mean_ms": None,
+}
+
+
+class Api(httpx2.AsyncClient):
+    """Client whose requests are authenticated as ``user``."""
+
+    user: UserId
+    other_user: UserId
+    sessions: Sessions
+
+    async def add_session(self, user: UserId | None = None) -> UUID:
+        session_id = uuid4()
+        async with self.sessions.begin() as database:
+            database.add(
+                SolveSessionModel(
+                    id=session_id,
+                    user_id=(user or self.user).value,
+                    name="Session",
+                    created_at=NOW,
+                    updated_at=NOW,
+                )
+            )
+        return session_id
+
+    async def add_solves(
+        self,
+        session_id: UUID,
+        attempts: Sequence[Attempt],
+        *,
+        user: UserId | None = None,
+        start: datetime = NOW,
+        step: timedelta = timedelta(minutes=1),
+        ids: Sequence[UUID] | None = None,
+    ) -> list[UUID]:
+        """Store solves, oldest first, and return their ids."""
+        ids = ids or [uuid4() for _ in attempts]
+        async with self.sessions.begin() as database:
+            for number, (solve_id, attempt) in enumerate(
+                zip(ids, attempts, strict=True)
+            ):
+                duration_ms, penalty = (
+                    attempt if isinstance(attempt, tuple) else (attempt, "NONE")
+                )
+                database.add(
+                    SolveModel(
+                        id=solve_id,
+                        user_id=(user or self.user).value,
+                        session_id=session_id,
+                        duration_ms=duration_ms,
+                        penalty=penalty,
+                        scramble=None,
+                        solved_at=start + number * step,
+                        created_at=NOW,
+                        updated_at=NOW,
+                    )
+                )
+        return list(ids)
+
+    async def statistics(self, name: str, session_id: UUID | None = None) -> Any:
+        response = await self.get(
+            f"/api/v1/statistics/{name}",
+            params={} if session_id is None else {"session_id": str(session_id)},
+        )
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    async def metric(self, name: str, session_id: UUID | None = None) -> Any:
+        times = await self.statistics("times", session_id)
+        return next(item for item in times["metrics"] if item["metric"] == name)
+
+
+@pytest.fixture
+async def api(isolated_session_factory: Sessions) -> AsyncIterator[Api]:
+    async def session() -> AsyncIterator[AsyncSession]:
+        async with isolated_session_factory() as opened:
+            # As in production, authentication has already read through the
+            # session, so a transaction is open when the service starts.
+            await opened.execute(select(1))
+            yield opened
+
+    transport = httpx2.ASGITransport(app=api_app)
+    async with Api(transport=transport, base_url="http://test") as client:
+        client.user, client.other_user = UserId.new(), UserId.new()
+        client.sessions = isolated_session_factory
+        async with isolated_session_factory.begin() as setup:
+            setup.add_all(
+                UserModel(
+                    id=user.value,
+                    email=f"{user}@example.test",
+                    password_hash="hash",
+                    is_active=True,
+                    is_verified=True,
+                    created_at=NOW,
+                    updated_at=NOW,
+                )
+                for user in (client.user, client.other_user)
+            )
+        api_app.dependency_overrides[get_session] = session
+        api_app.dependency_overrides[get_current_user] = lambda: AuthenticatedUser(
+            id=client.user, roles=(Role.USER,)
+        )
+        limiter.reset()
+        try:
+            yield client
+        finally:
+            limiter.reset()
+            api_app.dependency_overrides.clear()
+
+
+def _time(time_ms: int) -> dict[str, Any]:
+    return {"is_dnf": False, "time_ms": time_ms}
+
+
+async def test_overview_applies_the_penalties(api: Api) -> None:
+    session = await api.add_session()
+    ids = await api.add_solves(
+        session, [(9_000, "PLUS_TWO"), 10_500, (1_000, "DNF"), 12_001]
+    )
+
+    assert await api.statistics("overview") == {
+        "solve_count": 4,
+        "dnf_count": 1,
+        # 9.000 + 2 s is slower, and the DNF does not count.
+        "personal_best": {
+            "solve_id": str(ids[1]),
+            "time_ms": 10_500,
+            "solved_at": "2026-12-23T12:01:00Z",
+        },
+        # (11 000 + 10 500 + 12 001) / 3 = 11 167
+        "mean_ms": 11_167,
+    }
+
+
+async def test_a_solve_with_a_penalty_can_be_the_personal_best(api: Api) -> None:
+    session = await api.add_session()
+    ids = await api.add_solves(session, [12_000, (9_000, "PLUS_TWO")])
+
+    best = (await api.statistics("overview"))["personal_best"]
+
+    assert (best["solve_id"], best["time_ms"]) == (str(ids[1]), 11_000)
+
+
+async def test_the_earliest_of_equally_fast_solves_is_the_personal_best(
+    api: Api,
+) -> None:
+    session = await api.add_session()
+    ids = await api.add_solves(session, [11_000, (8_000, "PLUS_TWO"), 10_000])
+
+    best = (await api.statistics("overview"))["personal_best"]
+
+    assert best["solve_id"] == str(ids[1])
+
+
+async def test_without_solves_nothing_has_a_value(api: Api) -> None:
+    assert await api.statistics("overview") == EMPTY_OVERVIEW
+    times = await api.statistics("times")
+    assert (times["solve_count"], times["mean_ms"]) == (0, None)
+    assert [item["metric"] for item in times["metrics"]] == [
+        "SINGLE",
+        "MO3",
+        "AO5",
+        "AO12",
+        "AO25",
+        "AO50",
+        "AO100",
+    ]
+    assert all(
+        item["current"] is None and item["best"] is None for item in times["metrics"]
+    )
+    assert await api.statistics("trends") == {"points": []}
+
+
+async def test_only_dnfs_have_no_personal_best_and_no_mean(api: Api) -> None:
+    session = await api.add_session()
+    await api.add_solves(session, [DNF, DNF])
+
+    assert await api.statistics("overview") == EMPTY_OVERVIEW | {
+        "solve_count": 2,
+        "dnf_count": 2,
+    }
+    dnf = {"is_dnf": True, "time_ms": None}
+    assert await api.metric("SINGLE") == {
+        "metric": "SINGLE",
+        "current": dnf,
+        "best": dnf,
+    }
+    [first, _second] = (await api.statistics("trends"))["points"]
+    assert (first["dnf_count"], first["mean_ms"], first["best_ms"]) == (1, None, None)
+
+
+async def test_times_show_current_and_best_averages(api: Api) -> None:
+    session = await api.add_session()
+    await api.add_solves(
+        session, [10_000, 11_000, 12_000, (13_000, "PLUS_TWO"), 20_000, DNF]
+    )
+
+    times = await api.statistics("times", session)
+
+    assert times["solve_count"] == 6
+    assert times["mean_ms"] == 13_600
+    assert times["metrics"][:4] == [
+        {
+            "metric": "SINGLE",
+            "current": {"is_dnf": True, "time_ms": None},
+            "best": _time(10_000),
+        },
+        {
+            "metric": "MO3",
+            "current": {"is_dnf": True, "time_ms": None},
+            "best": _time(11_000),
+        },
+        # Newest: 12, 15 and 20 of 11, 12, 15, 20, DNF. Before: 11, 12, 15.
+        {"metric": "AO5", "current": _time(15_667), "best": _time(12_667)},
+        {"metric": "AO12", "current": None, "best": None},
+    ]
+
+
+async def test_changed_and_deleted_solves_count_at_once(api: Api) -> None:
+    session = await api.add_session()
+    ids = await api.add_solves(session, [10_000, 11_000, 12_000, 13_000])
+
+    changed = await api.patch(f"/api/v1/solves/{ids[0]}", json={"penalty": "DNF"})
+    assert changed.status_code == 200
+    assert (await api.statistics("overview"))["personal_best"]["time_ms"] == 11_000
+    assert (await api.metric("MO3"))["best"] == _time(12_000)
+
+    assert (await api.delete(f"/api/v1/solves/{ids[3]}")).status_code == 204
+    assert (await api.metric("SINGLE"))["current"] == _time(12_000)
+    assert (await api.metric("MO3"))["best"] == {"is_dnf": True, "time_ms": None}
+    assert len((await api.statistics("trends"))["points"]) == 3
+
+
+async def test_solves_at_the_same_time_are_ordered_as_in_the_history(api: Api) -> None:
+    session = await api.add_session()
+    ids = sorted(uuid4() for _ in range(4))
+    # Stored in another order than the one that counts.
+    await api.add_solves(
+        session,
+        [40_000, 10_000, 30_000, 20_000],
+        ids=[ids[3], ids[0], ids[2], ids[1]],
+        step=timedelta(0),
+    )
+
+    history = (await api.get("/api/v1/solves")).json()["items"]
+    points = (await api.statistics("trends"))["points"]
+
+    assert [solve["duration_ms"] for solve in history] == [
+        40_000,
+        30_000,
+        20_000,
+        10_000,
+    ]
+    assert [point["mean_ms"] for point in points] == [10_000, 20_000, 30_000, 40_000]
+    assert await api.metric("MO3") == {
+        "metric": "MO3",
+        "current": _time(30_000),
+        "best": _time(20_000),
+    }
+
+
+@pytest.mark.parametrize("name", ["overview", "times", "trends"])
+async def test_statistics_of_one_session_leave_out_the_others(
+    api: Api, name: str
+) -> None:
+    first, second = await api.add_session(), await api.add_session()
+    await api.add_solves(first, [10_000, 11_000])
+    alone = await api.statistics(name)
+
+    await api.add_solves(second, [5_000], start=NOW + timedelta(hours=1))
+
+    assert await api.statistics(name, first) == alone
+    assert await api.statistics(name) != alone
+
+
+@pytest.mark.parametrize("name", ["overview", "times", "trends"])
+async def test_solves_of_another_user_never_count(api: Api, name: str) -> None:
+    empty = await api.statistics(name)
+    foreign = await api.add_session(api.other_user)
+    await api.add_solves(foreign, [5_000, 6_000, 7_000], user=api.other_user)
+
+    assert await api.statistics(name) == empty
+    # Answered like a session that does not exist.
+    assert await api.statistics(name, foreign) == empty
+    assert await api.statistics(name, uuid4()) == empty
+
+
+async def test_trend_shows_up_to_100_solves_one_by_one(api: Api) -> None:
+    session = await api.add_session()
+    attempts: list[Attempt] = [10_000 + number for number in range(98)]
+    await api.add_solves(session, [*attempts, (9_000, "PLUS_TWO"), DNF])
+
+    points = (await api.statistics("trends"))["points"]
+
+    assert [point["mean_ms"] for point in points] == [
+        *range(10_000, 10_098),
+        11_000,
+        None,
+    ]
+    assert points[0] == {
+        "first_solved_at": "2026-12-23T12:00:00Z",
+        "last_solved_at": "2026-12-23T12:00:00Z",
+        "solve_count": 1,
+        "dnf_count": 0,
+        "mean_ms": 10_000,
+        "best_ms": 10_000,
+    }
+
+
+async def test_trend_groups_a_longer_history(api: Api) -> None:
+    session = await api.add_session()
+    # The first group is 10 000, a DNF and 12 001; the last has one solve.
+    await api.add_solves(session, [10_000, DNF, 12_001, *[20_000] * 199])
+
+    points = (await api.statistics("trends"))["points"]
+
+    assert [point["solve_count"] for point in points] == [3] * 67 + [1]
+    assert points[0] == {
+        "first_solved_at": "2026-12-23T12:00:00Z",
+        "last_solved_at": "2026-12-23T12:02:00Z",
+        "solve_count": 3,
+        "dnf_count": 1,
+        "mean_ms": 11_001,
+        "best_ms": 10_000,
+    }
+    assert sum(point["solve_count"] for point in points) == 202
+
+
+async def test_a_history_read_in_parts_gives_the_same_times(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    session = await api.add_session()
+    await api.add_solves(session, [*range(20_000, 20_120), DNF, 15_000])
+    whole = await api.statistics("times")
+
+    monkeypatch.setattr(repositories, "_TIMES_PART", 7)
+
+    assert await api.statistics("times") == whole
+    assert whole["solve_count"] == 122
+
+
+async def test_times_cover_only_the_newest_solves_of_a_huge_history(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    session = await api.add_session()
+    await api.add_solves(session, [5_000, 11_000, 12_000, 13_000])
+    monkeypatch.setattr(statistics_service, "MAX_SOLVES_FOR_TIMES", 3)
+
+    times = await api.statistics("times")
+
+    assert (times["solve_count"], times["mean_ms"]) == (3, 12_000)
+    assert (await api.metric("SINGLE"))["best"] == _time(11_000)

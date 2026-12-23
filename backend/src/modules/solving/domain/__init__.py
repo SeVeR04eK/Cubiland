@@ -5,6 +5,7 @@ from src.modules.solving.domain.entities import (
     MAX_DURATION_MS,
     MAX_SCRAMBLE_LENGTH,
     MAX_SESSION_NAME_LENGTH,
+    PLUS_TWO_MS,
     Penalty,
     Solve,
     SolveSession,
@@ -15,10 +16,14 @@ from src.modules.solving.domain.exceptions import (
     SolvingDomainError,
 )
 from src.modules.solving.domain.repositories import (
+    FastestSolve,
     SolveFilter,
+    SolveGroup,
     SolveRepository,
+    SolveResultRepository,
     SolveSessionRepository,
     SolveSort,
+    SolveSummary,
     SortOrder,
 )
 
@@ -27,15 +32,20 @@ __all__ = [
     "MAX_DURATION_MS",
     "MAX_SCRAMBLE_LENGTH",
     "MAX_SESSION_NAME_LENGTH",
+    "PLUS_TWO_MS",
+    "FastestSolve",
     "InvalidSolveError",
     "InvalidSolveSessionError",
     "Penalty",
     "Solve",
     "SolveFilter",
+    "SolveGroup",
     "SolveRepository",
+    "SolveResultRepository",
     "SolveSession",
     "SolveSessionRepository",
     "SolveSort",
+    "SolveSummary",
     "SolvingDomainError",
     "SortOrder",
 ]

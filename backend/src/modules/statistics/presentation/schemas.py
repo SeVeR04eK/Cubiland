@@ -1,0 +1,119 @@
+from datetime import datetime
+from typing import Self
+from uuid import UUID
+
+from pydantic import BaseModel, Field
+
+from src.modules.statistics.application.statistics_service import (
+    StatisticsOverview,
+    TimeStatistics,
+    TrendPoint,
+)
+from src.modules.statistics.domain import Metric, MetricResult, Result
+
+_MEAN = "Mean of the solves that are not a DNF; null without any."
+
+
+class PersonalBestResponse(BaseModel):
+    solve_id: UUID
+    time_ms: int = Field(description="The time that counts, including a penalty.")
+    solved_at: datetime
+
+
+class StatisticsOverviewResponse(BaseModel):
+    solve_count: int = Field(description="Every solve, also a DNF.")
+    dnf_count: int
+    personal_best: PersonalBestResponse | None = Field(
+        description=(
+            "The fastest solve that is not a DNF; the earliest of equally fast ones."
+        )
+    )
+    mean_ms: int | None = Field(description=_MEAN)
+
+    @classmethod
+    def from_overview(cls, overview: StatisticsOverview) -> Self:
+        best = overview.personal_best
+        return cls(
+            solve_count=overview.solve_count,
+            dnf_count=overview.dnf_count,
+            personal_best=PersonalBestResponse(
+                solve_id=best.solve_id, time_ms=best.time_ms, solved_at=best.solved_at
+            )
+            if best is not None
+            else None,
+            mean_ms=overview.mean_ms,
+        )
+
+
+class ResultResponse(BaseModel):
+    is_dnf: bool
+    time_ms: int | None = Field(description="Null for a DNF.")
+
+    @classmethod
+    def from_result(cls, result: Result | None) -> Self | None:
+        if result is None:
+            return None
+        return cls(is_dnf=result.is_dnf, time_ms=result.time_ms)
+
+
+class MetricResponse(BaseModel):
+    metric: Metric
+    current: ResultResponse | None = Field(
+        description="Of the newest solves; null while there are too few."
+    )
+    best: ResultResponse | None = Field(
+        description="Of any consecutive solves; null while there are too few."
+    )
+
+    @classmethod
+    def from_metric(cls, item: MetricResult) -> Self:
+        return cls(
+            metric=item.metric,
+            current=ResultResponse.from_result(item.current),
+            best=ResultResponse.from_result(item.best),
+        )
+
+
+class TimeStatisticsResponse(BaseModel):
+    solve_count: int = Field(
+        description="The solves these statistics cover: at most the newest 50,000."
+    )
+    mean_ms: int | None = Field(description=_MEAN)
+    metrics: list[MetricResponse]
+
+    @classmethod
+    def from_statistics(cls, statistics: TimeStatistics) -> Self:
+        return cls(
+            solve_count=statistics.solve_count,
+            mean_ms=statistics.mean_ms,
+            metrics=[MetricResponse.from_metric(item) for item in statistics.metrics],
+        )
+
+
+class TrendPointResponse(BaseModel):
+    """One solve, or several consecutive ones in a longer history."""
+
+    first_solved_at: datetime
+    last_solved_at: datetime
+    solve_count: int
+    dnf_count: int
+    mean_ms: int | None = Field(description=_MEAN)
+    best_ms: int | None = Field(description="Null if every solve is a DNF.")
+
+    @classmethod
+    def from_point(cls, point: TrendPoint) -> Self:
+        return cls(
+            first_solved_at=point.first_solved_at,
+            last_solved_at=point.last_solved_at,
+            solve_count=point.solve_count,
+            dnf_count=point.dnf_count,
+            mean_ms=point.mean_ms,
+            best_ms=point.best_ms,
+        )
+
+
+class TrendResponse(BaseModel):
+    points: list[TrendPointResponse] = Field(
+        description="At most 100, oldest first, each with the same number of solves; "
+        "only the last can have fewer."
+    )

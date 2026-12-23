@@ -1,20 +1,36 @@
-from collections.abc import Sequence
+from collections.abc import AsyncIterator, Sequence
 from uuid import UUID
 
-from sqlalchemy import ColumnElement, Select, delete, func, select
+from sqlalchemy import ColumnElement, Select, case, delete, func, select, true
 from sqlalchemy.dialects.postgresql import insert
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import AsyncScalarResult, AsyncSession
 
 from src.modules.solving.domain import (
+    PLUS_TWO_MS,
+    FastestSolve,
     Penalty,
     Solve,
     SolveFilter,
+    SolveGroup,
     SolveSession,
     SolveSort,
+    SolveSummary,
     SortOrder,
 )
 from src.modules.solving.infrastructure.models import SolveModel, SolveSessionModel
 from src.shared.domain import UserId
+
+# The time that counts, with the penalty. A DNF has none.
+_RESULT_MS = case(
+    (SolveModel.penalty == Penalty.DNF.value, None),
+    (
+        SolveModel.penalty == Penalty.PLUS_TWO.value,
+        SolveModel.duration_ms + PLUS_TWO_MS,
+    ),
+    else_=SolveModel.duration_ms,
+)
+# How many solves are fetched and handed on at a time.
+_TIMES_PART = 1_000
 
 
 class SqlAlchemySolveRepository:
@@ -111,6 +127,104 @@ class SqlAlchemySolveRepository:
             .returning(SolveModel.id)
         )
         return deleted is not None
+
+
+class SqlAlchemySolveResultRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def summarize(self, user_id: UserId, session_id: UUID | None) -> SolveSummary:
+        conditions = _conditions(user_id, SolveFilter(session_id=session_id))
+        totals = (
+            select(
+                func.count().label("solve_count"),
+                func.count(_RESULT_MS).label("timed_count"),
+                func.coalesce(func.sum(_RESULT_MS), 0).label("total_ms"),
+            )
+            .where(*conditions)
+            .subquery()
+        )
+        fastest = (
+            select(SolveModel.id, _RESULT_MS.label("time_ms"), SolveModel.solved_at)
+            .where(*conditions, SolveModel.penalty != Penalty.DNF.value)
+            # Of equally fast solves, the one that was there first.
+            .order_by(_RESULT_MS, SolveModel.solved_at, SolveModel.id)
+            .limit(1)
+            .subquery()
+        )
+        # One statement, so that both parts see the same solves.
+        row = (
+            await self._session.execute(
+                select(totals, fastest).select_from(
+                    totals.outerjoin(fastest, true()),
+                )
+            )
+        ).one()
+        return SolveSummary(
+            solve_count=row.solve_count,
+            dnf_count=row.solve_count - row.timed_count,
+            total_ms=int(row.total_ms),
+            fastest=FastestSolve(
+                solve_id=row.id, time_ms=row.time_ms, solved_at=row.solved_at
+            )
+            if row.id is not None
+            else None,
+        )
+
+    async def summarize_groups(
+        self, user_id: UserId, session_id: UUID | None, *, max_groups: int
+    ) -> list[SolveGroup]:
+        order = (SolveModel.solved_at, SolveModel.id)
+        solves = (
+            select(
+                _RESULT_MS.label("result_ms"),
+                SolveModel.solved_at,
+                (func.row_number().over(order_by=order) - 1).label("position"),
+                func.count().over().label("solve_count"),
+            )
+            .where(*_conditions(user_id, SolveFilter(session_id=session_id)))
+            .subquery()
+        )
+        # Rounded up. Both divisions are integer divisions.
+        group_size = (solves.c.solve_count + max_groups - 1) // max_groups
+        rows = await self._session.execute(
+            select(
+                func.min(solves.c.solved_at).label("first_solved_at"),
+                func.max(solves.c.solved_at).label("last_solved_at"),
+                func.count().label("solve_count"),
+                func.count(solves.c.result_ms).label("timed_count"),
+                func.coalesce(func.sum(solves.c.result_ms), 0).label("total_ms"),
+                func.min(solves.c.result_ms).label("fastest_ms"),
+            )
+            .group_by(solves.c.position // group_size)
+            .order_by(func.min(solves.c.position))
+        )
+        return [
+            SolveGroup(
+                first_solved_at=row.first_solved_at,
+                last_solved_at=row.last_solved_at,
+                solve_count=row.solve_count,
+                dnf_count=row.solve_count - row.timed_count,
+                total_ms=int(row.total_ms),
+                fastest_ms=row.fastest_ms,
+            )
+            for row in rows
+        ]
+
+    async def newest_times(
+        self, user_id: UserId, session_id: UUID | None, *, limit: int
+    ) -> AsyncIterator[Sequence[int | None]]:
+        # Streamed through a cursor: the parts belong to one statement and thus
+        # to one state of the history, and only one part is in memory.
+        result: AsyncScalarResult[int | None] = await self._session.stream_scalars(
+            select(_RESULT_MS)
+            .where(*_conditions(user_id, SolveFilter(session_id=session_id)))
+            .order_by(SolveModel.solved_at.desc(), SolveModel.id.desc())
+            .limit(limit),
+            execution_options={"yield_per": _TIMES_PART},
+        )
+        async for part in result.partitions():
+            yield part
 
 
 class SqlAlchemySolveSessionRepository:

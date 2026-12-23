@@ -333,7 +333,7 @@ The solve duration is stored as an integer number of milliseconds (`duration_ms`
 
 Penalty is represented by a dedicated enum with `NONE`, `PLUS_TWO`, and `DNF` values. The raw measured duration remains unchanged; the penalty is applied by statistics calculations rather than by overwriting the measured duration.
 
-A solve may have a scramble, which is generated in the browser with cubing.js and stored as text. Every solve belongs to a `SolveSession`, which groups solves into user-owned practice sessions. Clients may choose the solve's `id`, so that a repeated save does not store it twice. Device metadata is not required for the MVP. Exact statistics eligibility and calculation rules are defined in the Statistics domain logic.
+A solve may have a scramble, which is generated in the browser with cubing.js and stored as text. Every solve belongs to a `SolveSession`, which groups solves into user-owned practice sessions. Clients may choose the solve's `id`, so that a repeated save does not store it twice. Device metadata is not required for the MVP. The Statistics domain logic implements the calculation rules in section 6.1 of `../02-requirements/BUSINESS_RULES.md`.
 
 ### 4.10 MediaAsset
 
@@ -544,9 +544,9 @@ The database must preserve the relationship between each solve and its owner.
 
 Statistics are derived from eligible solve records.
 
-The initial architecture should calculate statistics from persisted solve data rather than treating manually maintained aggregate values as the source of truth.
+Every request calculates them from the persisted solves. No aggregate values are stored or cached, so none can go stale. The existing indexes on (`user_id`, `solved_at`) and (`session_id`, `solved_at`) serve these reads.
 
-Redis may be used for caching selected statistics when appropriate.
+The amount of work is limited: PostgreSQL adds up the overview and the trend, and the averages read at most the newest 50,000 solves in parts of 1,000. With 10,000 solves in a session, the averages took about 200 ms and the other statistics about 30 ms on a development machine. Redis may be used for caching if that is not enough.
 
 ### 8.3 Data Consistency
 
@@ -554,7 +554,7 @@ When a solve is created, edited or deleted, affected statistics must reflect the
 
 Derived statistics must be reproducible from the underlying eligible solve records and approved calculation rules.
 
-Statistics formulas are implemented in the Statistics module and are derived from persisted solve records. The MVP exposes the agreed timer statistics (Single, PB, Ao5, Ao12, Ao50, Ao100) where applicable. DNF and +2 handling must follow the relevant metric's calculation rules; DNF is not treated as a numeric duration. The exact WCA-style trimming, rounding/display precision, eligibility filters, and time-window/session filters must be specified in the Statistics implementation contract before those metrics are released. These rules do not change the underlying solve records.
+Statistics formulas are implemented in the Statistics module and are derived from persisted solve records. The MVP exposes the personal best, the mean, and the current and best Single, Mo3, Ao5, Ao12, Ao25, Ao50 and Ao100, for all solves of a user or for one session. DNF is not treated as a numeric duration. The trimming, DNF and rounding rules are defined in section 6.1 of `../02-requirements/BUSINESS_RULES.md`. These rules do not change the underlying solve records.
 
 ## 9. Data Types and Storage Conventions
 
@@ -643,7 +643,7 @@ The following decisions are resolved at the domain-design level. Remaining imple
 | Solve duration storage precision | Integer milliseconds (`BIGINT`) — decided |
 | Solve penalties and DNF representation | `NONE`, `PLUS_TWO`, `DNF` enum; raw duration preserved — decided |
 | Solve metadata and session model | Optional scramble; every solve belongs to a `SolveSession`, and deleting a session deletes its solves — decided |
-| Statistics formulas and inclusion rules | Statistics derived in Statistics module; exact formulas, DNF trimming and rounding rules remain to be specified |
+| Statistics formulas and inclusion rules | Statistics derived in Statistics module; formulas, DNF trimming and rounding in `BUSINESS_RULES.md`, section 6.1 — decided |
 | Media upload and ownership model | Object Storage for files; PostgreSQL metadata and ownership reference — decided |
 | Data deletion and retention policies | Account deletion workflow, retention periods and anonymization requirements — open |
 | Exact role and permission model | `USER` and `ADMIN`; backend RBAC, no separate permission entity for MVP — decided |
