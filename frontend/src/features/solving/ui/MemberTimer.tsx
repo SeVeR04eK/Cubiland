@@ -1,13 +1,14 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
+import { cx } from '@/shared/lib/cx';
 import { Button, Spinner, StatusMessage, toast } from '@/shared/ui';
 
-import { RECENT_SOLVES, recentSolvesQuery, sessionsQuery, showSavedSolve } from '../api/queries';
+import { RECENT_SOLVES, recentSolvesQuery, showSavedSolve } from '../api/queries';
 import { updatePenalty } from '../api/solvingApi';
 import type { Penalty, TimedSolve } from '../api/types';
 import { formatMeasured } from '../lib/formatTime';
-import { selectSession, useSelectedSession } from '../model/selectedSession';
+import { selectSession } from '../model/selectedSession';
 import {
   addUnsavedSolve,
   changeUnsavedSolve,
@@ -15,11 +16,14 @@ import {
   saveUnsavedSolves,
   useUnsavedSolves,
 } from '../model/unsavedSolves';
+import { useCurrentSession } from '../model/useCurrentSession';
 import { SessionPanel } from './SessionPanel';
 import { SessionsDialog } from './SessionsDialog';
 import { SolveResult } from './SolveResult';
 import styles from './Timer.module.css';
 import { TimerScreen } from './TimerScreen';
+import { TimerTabs } from './TimerTabs';
+import { UnsavedNote } from './UnsavedNote';
 
 /** The timer of a signed-in user: every solve is saved in the chosen session. */
 export function MemberTimer({ userId }: { userId: string }) {
@@ -33,12 +37,7 @@ export function MemberTimer({ userId }: { userId: string }) {
   const allUnsaved = useUnsavedSolves((state) => state.solves);
   const unsaved = allUnsaved.filter((solve) => solve.user_id === userId);
 
-  const sessions = useQuery(sessionsQuery());
-  const chosen = useSelectedSession((state) => (state.userId === userId ? state.sessionId : null));
-  // The newest session is the best guess where the user has not chosen one.
-  // While the sessions are unknown, solves still go into the chosen one.
-  const session = sessions.data?.find(({ id }) => id === chosen) ?? sessions.data?.[0];
-  const sessionId = sessions.data ? (session?.id ?? null) : chosen;
+  const { sessions, session, sessionId } = useCurrentSession(userId);
   const recent = useQuery({
     ...recentSolvesQuery(sessionId ?? ''),
     enabled: sessionId !== null,
@@ -104,6 +103,7 @@ export function MemberTimer({ userId }: { userId: string }) {
     <>
       <TimerScreen
         lastSolve={lastSolve}
+        tabs={<TimerTabs />}
         paused={choosingSession}
         onSolve={(finished) => {
           const solve = { ...finished, session_id: sessionId };
@@ -121,12 +121,9 @@ export function MemberTimer({ userId }: { userId: string }) {
               disabled={lastUnsaved && saving}
               onPenalty={(penalty) => changePenalty(lastSolve, penalty)}
               status={
-                !lastUnsaved ? (
-                  <StatusMessage tone="success">
-                    Your {formatMeasured(lastSolve)} solve was saved to history.
-                  </StatusMessage>
-                ) : saving ? (
-                  <p role="status" className={styles.saving}>
+                lastUnsaved &&
+                (saving ? (
+                  <p role="status" className={cx(styles.saving, styles.slow)}>
                     <Spinner /> Saving your solve…
                   </p>
                 ) : kept ? (
@@ -137,7 +134,7 @@ export function MemberTimer({ userId }: { userId: string }) {
                   <StatusMessage tone="error">
                     Your {formatMeasured(lastSolve)} solve was not saved.
                   </StatusMessage>
-                )
+                ))
               }
               actions={
                 lastUnsaved &&
@@ -173,18 +170,7 @@ export function MemberTimer({ userId }: { userId: string }) {
             }
             note={
               unsavedElsewhere > 0 &&
-              !saving && (
-                <div className={styles.unsavedNote}>
-                  <StatusMessage tone="error">
-                    {unsavedElsewhere === 1
-                      ? '1 solve is not saved yet.'
-                      : `${unsavedElsewhere} solves are not saved yet.`}
-                  </StatusMessage>
-                  <Button kind="secondary" onClick={retry}>
-                    Retry save
-                  </Button>
-                </div>
-              )
+              !saving && <UnsavedNote count={unsavedElsewhere} onRetry={retry} />
             }
           />
         }

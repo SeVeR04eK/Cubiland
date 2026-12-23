@@ -217,7 +217,8 @@ missing course says so at once.
 
 ## Timer
 
-`src/features/solving` holds the timer at `/timer`, which is open to everyone.
+`src/features/solving` holds the timer at `/timer`, which is open to everyone,
+and the solve history at `/timer/history`, which needs an account.
 
 **Timing.** `useHoldTimer` starts the timer when the spacebar or the touch
 screen is held for 0.3 seconds and released, and stops it on any key, a touch
@@ -226,10 +227,10 @@ milliseconds. `formatTime` cuts off the digits that are not shown and never
 rounds. A penalty is kept beside the time and applied only when it is shown.
 
 **Focus.** From the moment the timer is held until the solve ends, the clock
-covers the page and is all there is to see. It rests in the middle of the
-screen, not of the page, so it does not move when the rest disappears. Where
-there is no room for that, it glides to the middle and back. This replaces the
-running frames of the design, which keep the scramble and a Stop button.
+covers the page and is all there is to see. It rests in the middle of its card,
+as in the design, and glides to the middle of the screen and back. This
+replaces the running frames of the design, which keep the scramble and a Stop
+button.
 
 **Saving.** `model/unsavedSolves.ts` puts a finished solve into `localStorage`
 before it is sent, and removes it once the API has confirmed it. Solves that
@@ -240,6 +241,14 @@ next visit. Each solve has its own ID, so sending it twice stores it once.
 The Sessions button opens a list to choose, create, rename and delete them. The
 choice is remembered in the browser. The panel shows the last ten solves of the
 session, newest first.
+
+**History.** The history lists the solves of the timer's current session,
+newest first and 50 at a time. `?session=<id>` shows another session and
+`?session=all` every solve. The details open over the list at
+`/timer/history/:solveId`. The penalty can be corrected there, and the solve
+deleted. Changes made in one place go through `showSavedSolve`,
+`showChangedSolve` or `forgetSolve` in `api/queries.ts`, which update every
+loaded list.
 
 **Visitors.** Their solves are kept in memory (`model/visitorSolves.ts`), so
 they are gone after a reload. They are not moved into an account.

@@ -5,11 +5,13 @@ import { expect, vi } from 'vitest';
 
 import { jsonResponse } from '@/features/identity/test/fixtures';
 import { Toaster } from '@/shared/ui';
+import { useToastStore } from '@/shared/ui/Toast/toastStore';
 
 import type { Solve, SolveSession, TimedSolve } from '../api/types';
 import { useSelectedSession } from '../model/selectedSession';
 import { useUnsavedSolves } from '../model/unsavedSolves';
 import { useVisitorSolves } from '../model/visitorSolves';
+import { SolveHistoryPage } from '../ui/SolveHistoryPage';
 import styles from '../ui/Timer.module.css';
 import { TimerPage } from '../ui/TimerPage';
 
@@ -76,16 +78,22 @@ export function stubSolvingApi(sessions = [session('session-1', 'Session 1')]) {
       return jsonResponse(204);
     }
 
-    if (method === 'GET') {
-      const all = api.solves.filter((solve) => solve.session_id === query.get('session_id'));
+    if (method === 'GET' && !id) {
+      const sessionId = query.get('session_id');
+      const all = api.solves.filter((solve) => !sessionId || solve.session_id === sessionId);
+      const [limit, offset] = [Number(query.get('limit')), Number(query.get('offset'))];
       return jsonResponse(200, {
-        items: all.slice(0, Number(query.get('limit'))),
-        pagination: { limit: Number(query.get('limit')), offset: 0, total: all.length },
+        items: all.slice(offset, offset + limit),
+        pagination: { limit, offset, total: all.length },
       });
     }
-    if (method === 'PATCH') {
+    if (id) {
       const solve = api.solves.find((item) => item.id === id);
-      return solve ? jsonResponse(200, Object.assign(solve, body)) : jsonResponse(404);
+      if (!solve) return jsonResponse(404);
+      if (method === 'PATCH') Object.assign(solve, body);
+      if (method !== 'DELETE') return jsonResponse(200, solve);
+      api.solves = api.solves.filter((item) => item.id !== id);
+      return jsonResponse(204);
     }
     const sent = body as TimedSolve & { session_id: string };
     const existing = api.solves.find((item) => item.id === sent.id);
@@ -132,19 +140,21 @@ export function resetSolvingStores(): void {
   useUnsavedSolves.setState({ solves: [], saving: false });
   useVisitorSolves.setState({ solves: [] });
   useSelectedSession.setState({ userId: null, sessionId: null });
+  useToastStore.setState({ toasts: [] });
 }
 
 export function createTestClient(): QueryClient {
   return new QueryClient({ defaultOptions: { queries: { retry: false } } });
 }
 
-export function renderTimer() {
+export function renderTimer(path = '/timer') {
   const router = createMemoryRouter(
     [
       { path: '/timer', element: <TimerPage /> },
+      { path: '/timer/history/:solveId?', element: <SolveHistoryPage /> },
       { path: '/login', element: <p>Sign-in page</p> },
     ],
-    { initialEntries: ['/timer'] },
+    { initialEntries: [path] },
   );
   const view = render(
     <QueryClientProvider client={createTestClient()}>

@@ -44,10 +44,8 @@
   gap: var(--space-3);
 }
 
-/* In the middle of the screen rather than of the page beside the sidebar. */
 .clock {
   position: relative;
-  left: var(--off-centre, 0);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -60,8 +58,8 @@
 
   width: 100%;
   height: var(--line);
-  /* As far down as the middle of the screen, unless the scramble is there. */
-  margin-top: max(25px, calc(50svh - var(--scramble-bottom, 50svh) - var(--line) / 2));
+  /* In the middle of the card, with as much above it as below. */
+  margin-top: 50px;
   font: var(--font-weight-bold) var(--digit-size) / var(--line) var(--font-mono);
   letter-spacing: 0.06em;
   text-align: center;
@@ -76,7 +74,7 @@
   z-index: 1100;
   inset: 0;
   background-color: var(--color-canvas);
-  animation: cover var(--duration-feedback) var(--easing-out);
+  animation: appear var(--duration-feedback) var(--easing-out);
 }
 
 .alone .face {
@@ -93,7 +91,7 @@ html:has(.alone) {
   scrollbar-color: var(--color-canvas) var(--color-canvas);
 }
 
-@keyframes cover {
+@keyframes appear {
   from {
     opacity: 0;
   }
@@ -166,7 +164,7 @@ html:has(.alone) {
 
 .result {
   display: flex;
-  /* Room for the first result, so that it does not move the session. */
+  /* Room for the buttons and a message, so that neither moves the session. */
   min-height: 72px;
   flex-direction: column;
   align-items: center;
@@ -179,6 +177,11 @@ html:has(.alone) {
   align-items: center;
   gap: var(--space-2);
   color: var(--color-text-secondary);
+}
+
+/* Most solves are saved in a moment. Only a slow save is worth a message. */
+.slow {
+  animation: appear var(--duration-feedback) var(--easing-out) 2s backwards;
 }
 
 .resultActions {
@@ -404,6 +407,10 @@ html:has(.alone) {
     min-width: 64px;
     height: 44px;
   }
+
+  .result {
+    min-height: 76px;
+  }
 }
 
 @media (max-width: 1279px) {
@@ -472,8 +479,7 @@ html:has(.alone) {
     --digit-size: 58px;
     --line: 66px;
 
-    /* 45px: the gap between the cards and the padding of the lower one. */
-    margin-top: max(0px, calc(50svh - var(--scramble-bottom, 50svh) - 45px - var(--line) / 2));
+    margin-top: 0;
     font-family: var(--font-sans);
     font-weight: var(--font-weight-semibold);
     font-variant-numeric: tabular-nums;
@@ -490,10 +496,6 @@ html:has(.alone) {
 
   .hint {
     margin-top: 18px;
-  }
-
-  .result {
-    min-height: 0;
   }
 
   .result:empty {

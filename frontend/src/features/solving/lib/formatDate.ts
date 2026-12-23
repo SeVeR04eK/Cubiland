@@ -1,0 +1,20 @@
+const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
+const DAY_AND_YEAR = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
+const TIME = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
+
+/** "11 Nov 2026 · 10:42", in the user's time zone. */
+export function formatDateTime(iso: string, separator = ' · '): string {
+  const date = new Date(iso);
+  return `${DAY_AND_YEAR.format(date)}${separator}${TIME.format(date)}`;
+}
+
+/** The same without the year, unless it is another year than the current one. */
+export function formatRecentDateTime(iso: string, now = new Date()): string {
+  const date = new Date(iso);
+  if (date.getFullYear() !== now.getFullYear()) return formatDateTime(iso);
+  return `${DAY.format(date)} · ${TIME.format(date)}`;
+}

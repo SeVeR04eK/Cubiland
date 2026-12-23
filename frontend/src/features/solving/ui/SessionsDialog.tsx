@@ -5,7 +5,7 @@ import { type FormEvent, useId, useState } from 'react';
 import { ApiError } from '@/services/api';
 import { Button, Dialog, IconButton, StatusMessage, TextField } from '@/shared/ui';
 
-import { sessionsQuery } from '../api/queries';
+import { forgetSessionSolves, sessionsQuery } from '../api/queries';
 import { createSession, deleteSession, renameSession } from '../api/solvingApi';
 import type { SolveSession } from '../api/types';
 import styles from './SessionsDialog.module.css';
@@ -84,7 +84,7 @@ export function SessionsDialog({
       }
     },
     onSuccess: (_, session) => {
-      queryClient.removeQueries({ queryKey: ['solves', 'recent', session.id] });
+      forgetSessionSolves(queryClient, session.id);
       update((current) => current.filter((item) => item.id !== session.id));
       onDeleted(session.id);
       show({ kind: 'list' });
