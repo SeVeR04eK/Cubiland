@@ -94,10 +94,12 @@ export function useHoldTimer({ surfaceRef, disabled, onFinish }: HoldTimerOption
     // Behind the open navigation of a small screen.
     if (surfaceRef.current?.checkVisibility?.() === false) return;
     // Space presses a control reached with Tab. After a click it is meant for
-    // the timer, although the clicked button still has the focus. The button
-    // gives it up, because the browser outlines it once a key is pressed.
+    // the timer, although the clicked button still has the focus. So it is on a
+    // link, which Space does not press: the one that led here keeps the focus.
+    // The control gives it up, because the browser outlines it once a key is
+    // pressed.
     const control = event.target instanceof Element ? event.target.closest(CONTROLS) : null;
-    if (control && !focusedByPointer) return;
+    if (control && !control.matches('a') && !focusedByPointer) return;
     if (control instanceof HTMLElement) control.blur();
     event.preventDefault();
     ownsSpace.current = true;
