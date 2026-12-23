@@ -33,6 +33,8 @@ const tiles = () =>
     .queryAllByRole('listitem')
     .map((item) => item.textContent);
 
+const saved = (measured: string) => screen.findByText(`Your ${measured} solve was saved to .`);
+
 describe('TimerPage', () => {
   beforeEach(() => {
     resetSolvingStores();
@@ -273,6 +275,7 @@ describe('TimerPage', () => {
 
       expect(tiles()).toEqual(['#29.87', '#112.34']);
       expect(screen.getByText(/These times aren't saved/)).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'History' })).not.toBeInTheDocument();
       expect(api.requests).toEqual([]);
 
       // Back from another page.
@@ -331,9 +334,7 @@ describe('TimerPage', () => {
 
       await timeSolve(12_349);
 
-      expect(
-        await screen.findByText('Your 12.34 s solve was saved to history.'),
-      ).toBeInTheDocument();
+      expect(await saved('12.34 s')).toBeInTheDocument();
       expect(api.solves).toMatchObject([
         { session_id: 'session-1', duration_ms: 12_349, penalty: 'NONE', scramble: "R U R'" },
       ]);
@@ -341,6 +342,25 @@ describe('TimerPage', () => {
       expect(screen.getByRole('heading', { name: /^Session 1/ })).toHaveTextContent(
         'Session 1 · 1 solve',
       );
+    });
+
+    it('leads to the solve history, with the tabs and from a saved solve', async () => {
+      const api = stubSolvingApi();
+      const { router } = renderTimer();
+      await timeSolve(12_340);
+      await saved('12.34 s');
+
+      await userEvent.click(screen.getByRole('link', { name: 'history' }));
+      expect(router.state.location.pathname).toBe('/timer/history');
+      expect(await screen.findByRole('link', { name: /^View details of 12\.34/ })).toHaveAttribute(
+        'href',
+        `/timer/history/${api.solves[0]?.id}`,
+      );
+
+      await userEvent.click(screen.getByRole('link', { name: 'Timer' }));
+      expect(await screen.findByRole('timer')).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('link', { name: 'History' }));
+      expect(router.state.location.pathname).toBe('/timer/history');
     });
 
     it('shows the last ten solves, newest first and numbered within the session', async () => {
@@ -377,9 +397,7 @@ describe('TimerPage', () => {
       delete api.failures['POST /solves'];
       await userEvent.click(screen.getByRole('button', { name: 'Retry save' }));
 
-      expect(
-        await screen.findByText('Your 12.34 s solve was saved to history.'),
-      ).toBeInTheDocument();
+      expect(await saved('12.34 s')).toBeInTheDocument();
       await waitFor(() => expect(tiles()).toEqual(['#112.34']));
       expect(api.solves).toHaveLength(1);
     });
@@ -440,7 +458,7 @@ describe('TimerPage', () => {
       renderTimer();
       await screen.findByText('Session 1');
       await timeSolve(12_340);
-      await screen.findByText('Your 12.34 s solve was saved to history.');
+      await saved('12.34 s');
 
       await userEvent.click(screen.getByRole('button', { name: '+2' }));
 
@@ -454,7 +472,7 @@ describe('TimerPage', () => {
       renderTimer();
       await screen.findByText('Session 1');
       await timeSolve(12_340);
-      await screen.findByText('Your 12.34 s solve was saved to history.');
+      await saved('12.34 s');
       api.failures[`PATCH /solves/${api.solves[0]?.id}`] = 'network-error';
 
       await userEvent.click(screen.getByRole('button', { name: 'DNF' }));

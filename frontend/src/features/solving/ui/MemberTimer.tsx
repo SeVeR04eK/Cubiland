@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 
 import { Button, Spinner, StatusMessage, toast } from '@/shared/ui';
 
@@ -20,6 +21,7 @@ import { SessionsDialog } from './SessionsDialog';
 import { SolveResult } from './SolveResult';
 import styles from './Timer.module.css';
 import { TimerScreen } from './TimerScreen';
+import { TimerTabs } from './TimerTabs';
 import { UnsavedNote } from './UnsavedNote';
 
 /** The timer of a signed-in user: every solve is saved in the chosen session. */
@@ -105,6 +107,7 @@ export function MemberTimer({ userId }: { userId: string }) {
     <>
       <TimerScreen
         lastSolve={lastSolve}
+        tabs={<TimerTabs />}
         paused={choosingSession}
         onSolve={(finished) => {
           const solve = { ...finished, session_id: sessionId };
@@ -124,7 +127,11 @@ export function MemberTimer({ userId }: { userId: string }) {
               status={
                 !lastUnsaved ? (
                   <StatusMessage tone="success">
-                    Your {formatMeasured(lastSolve)} solve was saved to history.
+                    Your {formatMeasured(lastSolve)} solve was saved to{' '}
+                    <Link to="/timer/history" className={styles.link}>
+                      history
+                    </Link>
+                    .
                   </StatusMessage>
                 ) : saving ? (
                   <p role="status" className={styles.saving}>

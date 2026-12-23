@@ -41,6 +41,8 @@ interface TimerScreenProps {
   result: ReactNode;
   /** The solves of the session, below the timer. */
   session: ReactNode;
+  /** Leads to the solve history, for those who have one. */
+  tabs?: ReactNode;
   /** Keeps the spacebar from starting the timer behind a dialog. */
   paused?: boolean;
 }
@@ -51,6 +53,7 @@ export function TimerScreen({
   onSolve,
   result,
   session,
+  tabs,
   paused = false,
 }: TimerScreenProps) {
   const { scramble, started, failures, next } = useScrambles();
@@ -97,6 +100,7 @@ export function TimerScreen({
 
   return (
     <WorkspacePage title="Timer" subtitle="3×3×3 solve timing">
+      {tabs}
       <section ref={stageRef} aria-label="Solve timer" className={styles.stage} {...surfaceProps}>
         <div ref={scrambleRef} data-no-hold className={styles.scramble}>
           <h2 id={scrambleTitleId} className={styles.scrambleTitle}>
