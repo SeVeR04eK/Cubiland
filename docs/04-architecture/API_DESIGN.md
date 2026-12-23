@@ -229,9 +229,8 @@ standard `error` envelope and may include `Retry-After`.
 
 ## 5. User Profiles and Settings
 
-The profile endpoints (Section 5.1) are implemented. The settings endpoints
-(Section 5.2) are part of the target API design but are not currently exposed
-by the backend.
+The profile endpoints (Section 5.1) and the settings endpoints (Section 5.2)
+are implemented.
 
 ### 5.1 Profile Endpoints
 
@@ -299,6 +298,8 @@ Email changes, if supported later, must use a separate verified account-security
 | PATCH | `/users/me/settings` | Update the user's settings | Authenticated |
 
 Both endpoints return `200 OK` with all settings of the authenticated user. `PATCH` accepts any subset of them and leaves the others unchanged. A user who has not changed any setting gets the defaults.
+
+So far the API only stores the settings. The settings form and the effects on the timer described below are planned.
 
 | Field | Values | Default | Effect |
 |---|---|---|---|

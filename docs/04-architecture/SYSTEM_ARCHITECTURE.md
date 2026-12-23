@@ -81,7 +81,7 @@ The backend is organized into business-oriented modules.
 | Module | Responsibility / implementation status |
 |---|---|
 | Identity & Access | Implemented authentication, registration, sessions, and email verification |
-| User Profiles | Implemented profile creation at registration and the current user's profile (`GET`/`PATCH /users/me`); settings planned |
+| User Profiles | Implemented profile creation at registration and the current user's profile (`GET`/`PATCH /users/me`) and settings (`GET`/`PATCH /users/me/settings`); the timer does not use the settings yet |
 | Learning | Implemented published courses, sections and lessons, and each user's progress in them |
 | Content Management | Implemented course content import; administrative course and lesson management follows after the MVP |
 | Solving | Implemented solve records, solve history and solve sessions |
