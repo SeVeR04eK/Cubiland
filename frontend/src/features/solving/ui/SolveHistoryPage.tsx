@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronDown, ChevronRight } from 'lucide-react';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 
 import { useAuthStore } from '@/features/identity';
@@ -30,6 +30,12 @@ import { UnsavedNote } from './UnsavedNote';
 /** Stands for every session in the address: /timer/history?session=all. */
 const ALL_SESSIONS = 'all';
 
+/** The state of the details that were opened from the list, which is one step back. */
+interface DetailsState {
+  fromList?: boolean;
+}
+const FROM_LIST: DetailsState = { fromList: true };
+
 const openTimer = <ButtonLink to="/timer">Open timer</ButtonLink>;
 
 /**
@@ -39,7 +45,7 @@ const openTimer = <ButtonLink to="/timer">Open timer</ButtonLink>;
  */
 export function SolveHistoryPage() {
   const { solveId } = useParams();
-  const { search } = useLocation();
+  const { key, search, state } = useLocation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
@@ -76,11 +82,27 @@ export function SolveHistoryPage() {
   const failed = !history.data && (isKnown ? history.isError : sessions.isError);
   const retry = () => void (isKnown ? history.refetch() : sessions.refetch());
 
+  // While another list loads, the one before it stays in place. That one being
+  // empty says nothing about the next.
+  const isEmpty = history.data && !history.isPlaceholderData && solves.length === 0;
+
+  // Going back takes a moment. A second click on Close must not go further.
+  const goingBack = useRef(false);
+  useEffect(() => {
+    goingBack.current = false;
+  }, [key]);
+
   function closeDetails() {
-    void navigate(
-      { pathname: '/timer/history', search },
-      { replace: true, preventScrollReset: true },
-    );
+    if ((state as DetailsState | null)?.fromList) {
+      if (goingBack.current) return;
+      goingBack.current = true;
+      void navigate(-1);
+    } else {
+      void navigate(
+        { pathname: '/timer/history', search },
+        { replace: true, preventScrollReset: true },
+      );
+    }
   }
 
   let page;
@@ -106,8 +128,7 @@ export function SolveHistoryPage() {
       </main>
     );
   } else if (
-    history.data &&
-    solves.length === 0 &&
+    isEmpty &&
     unsaved === 0 &&
     // Another session may have solves.
     (sessionId === null || sessions.data?.length === 1)
@@ -216,7 +237,7 @@ export function SolveHistoryPage() {
                 </div>
               )}
             </>
-          ) : history.data ? (
+          ) : isEmpty ? (
             <p className={styles.empty}>
               {sessionId !== null && sessions.data && sessions.data.length > 1
                 ? 'No solves in this session yet.'
@@ -281,6 +302,7 @@ function SolveRow({ solve, sessionName, search }: SolveRowProps) {
       <td>
         <Link
           to={{ pathname: `/timer/history/${solve.id}`, search }}
+          state={FROM_LIST}
           preventScrollReset
           className={styles.details}
         >

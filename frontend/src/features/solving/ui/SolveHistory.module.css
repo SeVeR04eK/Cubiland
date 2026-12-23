@@ -113,9 +113,12 @@ html:has(.card) {
   border-top: 1px solid var(--color-border-subtle);
 }
 
-/* The whole row opens the details; its link reaches over it. */
+/* The whole row opens the details; its link reaches over it. The transform does
+   nothing but keep the link inside the row in Safari before version 27, where
+   a position is ignored on table rows. */
 .table tbody tr {
   position: relative;
+  transform: translate(0);
   transition: background-color var(--duration-feedback) var(--easing-out);
 }
 

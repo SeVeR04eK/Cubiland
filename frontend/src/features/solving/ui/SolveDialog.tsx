@@ -62,21 +62,22 @@ export function SolveDialog({
   }
 
   const changePenalty = useMutation({
-    mutationFn: ({ id, penalty }: { id: string; penalty: Penalty }) => updatePenalty(id, penalty),
-    onMutate: ({ id }) => show(id, 'details'),
+    mutationFn: ({ solve, penalty }: { solve: Solve; penalty: Penalty }) =>
+      updatePenalty(solve.id, penalty),
+    onMutate: ({ solve }) => show(solve.id, 'details'),
     onSuccess: (changed) => {
       changeUnsavedSolve(changed.id, { penalty: changed.penalty });
       showChangedSolve(queryClient, changed);
     },
-    onError: (error, { id }) => {
+    onError: (error, { solve }) => {
       // Deleted meanwhile: loading it again shows that.
-      if (isMissing(error)) forgetSolve(queryClient, id);
-      else show(id, 'details', true);
+      if (isMissing(error)) forgetSolve(queryClient, solve);
+      else show(solve.id, 'details', true);
     },
   });
 
   const remove = useMutation({
-    mutationFn: async (id: string) => {
+    mutationFn: async ({ id }: Solve) => {
       try {
         await deleteSolve(id);
       } catch (error) {
@@ -84,16 +85,16 @@ export function SolveDialog({
         if (!isMissing(error)) throw error;
       }
     },
-    onMutate: (id) => show(id, 'delete'),
-    onSuccess: (_, id) => {
+    onMutate: ({ id }) => show(id, 'delete'),
+    onSuccess: (_, deleted) => {
       // Closed first, because there is no solve to show any more. Closing also
       // returns the focus to the solve's link, before onDeleted moves it on.
-      flushSync(() => show(id, 'deleted'));
-      dropUnsavedSolve(id);
-      forgetSolve(queryClient, id);
-      if (id === solveId) onDeleted();
+      flushSync(() => show(deleted.id, 'deleted'));
+      dropUnsavedSolve(deleted.id);
+      forgetSolve(queryClient, deleted);
+      if (deleted.id === solveId) onDeleted();
     },
-    onError: (_, id) => show(id, 'delete', true),
+    onError: (_, { id }) => show(id, 'delete', true),
   });
   const busy = changePenalty.isPending || remove.isPending;
 
@@ -171,7 +172,7 @@ export function SolveDialog({
               kind="destructive"
               loading={busy}
               loadingLabel="Deleting…"
-              onClick={() => remove.mutate(solve.id)}
+              onClick={() => remove.mutate(solve)}
             >
               Confirm delete
             </Button>
@@ -234,7 +235,7 @@ export function SolveDialog({
             <PenaltyButtons
               penalty={solve.penalty}
               disabled={busy}
-              onChange={(penalty) => changePenalty.mutate({ id: solve.id, penalty })}
+              onChange={(penalty) => changePenalty.mutate({ solve, penalty })}
             />
           </dd>
         </div>

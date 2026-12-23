@@ -1,9 +1,4 @@
-import {
-  type InfiniteData,
-  infiniteQueryOptions,
-  type QueryClient,
-  queryOptions,
-} from '@tanstack/react-query';
+import { infiniteQueryOptions, type QueryClient, queryOptions } from '@tanstack/react-query';
 
 import { fetchSessions, fetchSolve, fetchSolves } from './solvingApi';
 import type { Page, Solve } from './types';
@@ -32,9 +27,10 @@ export const historyQuery = (sessionId: string | null) =>
     queryFn: ({ pageParam, signal }) =>
       fetchSolves({ sessionId, limit: HISTORY_PAGE, offset: pageParam }, signal),
     initialPageParam: 0,
-    getNextPageParam: ({ items, pagination }) => {
-      const next = pagination.offset + items.length;
-      return items.length > 0 && next < pagination.total ? next : undefined;
+    getNextPageParam: ({ items, pagination }, pages) => {
+      // Counted, because the solves after a deleted one move up.
+      const loaded = pages.reduce((count, page) => count + page.items.length, 0);
+      return items.length > 0 && loaded < pagination.total ? loaded : undefined;
     },
   });
 
@@ -66,36 +62,44 @@ export function showSavedSolve(queryClient: QueryClient, solve: Solve): void {
   void queryClient.invalidateQueries({ queryKey: ['solve-sessions'] });
 }
 
-/** Changes the loaded solves in every list, and loads the lists again. */
-function changeSolves(queryClient: QueryClient, change: (solves: Solve[]) => Solve[]): void {
-  const changePage = ({ items, pagination }: Page<Solve>): Page<Solve> => {
-    const changed = change(items);
-    const total = pagination.total - (items.length - changed.length);
-    return { items: changed, pagination: { ...pagination, total } };
-  };
-  queryClient.setQueriesData<Page<Solve>>(
-    { queryKey: ['solves', 'recent'] },
+/** Changes every loaded page that belongs to a list with this solve, and loads the lists again. */
+function changeLists(
+  queryClient: QueryClient,
+  { session_id }: Solve,
+  changePage: (page: Page<Solve>) => Page<Solve>,
+): void {
+  queryClient.setQueryData(
+    recentSolvesQuery(session_id).queryKey,
     (page) => page && changePage(page),
   );
-  queryClient.setQueriesData<InfiniteData<Page<Solve>>>(
-    { queryKey: HISTORY_KEY },
-    (data) => data && { ...data, pages: data.pages.map(changePage) },
-  );
+  for (const list of [session_id, null]) {
+    queryClient.setQueryData(
+      historyQuery(list).queryKey,
+      (data) => data && { ...data, pages: data.pages.map(changePage) },
+    );
+  }
   void queryClient.invalidateQueries({ queryKey: ['solves'] });
 }
 
 /** Shows a changed solve wherever it is listed. */
 export function showChangedSolve(queryClient: QueryClient, solve: Solve): void {
   queryClient.setQueryData(solveQuery(solve.id).queryKey, solve);
-  changeSolves(queryClient, (solves) =>
-    solves.map((item) => (item.id === solve.id ? solve : item)),
-  );
+  changeLists(queryClient, solve, ({ items, pagination }) => ({
+    items: items.map((item) => (item.id === solve.id ? solve : item)),
+    pagination,
+  }));
 }
 
-/** Takes a deleted solve out of every list. */
-export function forgetSolve(queryClient: QueryClient, solveId: string): void {
-  queryClient.removeQueries({ queryKey: solveQuery(solveId).queryKey });
-  changeSolves(queryClient, (solves) => solves.filter((item) => item.id !== solveId));
+/**
+ * Takes a deleted solve out of every list. It counts towards the total of each
+ * page, also of those that do not show it.
+ */
+export function forgetSolve(queryClient: QueryClient, solve: Solve): void {
+  queryClient.removeQueries({ queryKey: solveQuery(solve.id).queryKey });
+  changeLists(queryClient, solve, ({ items, pagination }) => ({
+    items: items.filter((item) => item.id !== solve.id),
+    pagination: { ...pagination, total: pagination.total - 1 },
+  }));
   void queryClient.invalidateQueries({ queryKey: ['solve-sessions'] });
 }
 

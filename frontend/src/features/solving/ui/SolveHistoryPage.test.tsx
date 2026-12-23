@@ -221,6 +221,23 @@ describe('SolveHistoryPage', () => {
       expect(await detailsOf('1:04.45+')).toBeInTheDocument();
     });
 
+    it.each(['All sessions', 'Session 1'])(
+      'does not call %s empty while it loads after an empty session',
+      async (name) => {
+        const api = stubHistory();
+        api.sessions = [session('new', 'Feet'), ...api.sessions];
+        renderTimer(HISTORY);
+        await screen.findByText('No solves in this session yet.');
+
+        api.failures['GET /solves'] = 'pending';
+        await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Session' }), name);
+
+        expect(await screen.findByText('Loading these solves…')).toBeInTheDocument();
+        expect(screen.queryByText(/^No solves/)).not.toBeInTheDocument();
+        expect(screen.getByRole('combobox', { name: 'Session' })).toHaveDisplayValue(name);
+      },
+    );
+
     it('can retry a session that could not be loaded', async () => {
       const api = stubHistory();
       renderTimer(HISTORY);
@@ -247,7 +264,7 @@ describe('SolveHistoryPage', () => {
 
     it('does not show the solves of a session that was just deleted', async () => {
       const api = stubHistory();
-      renderTimer(ALL);
+      const { router } = renderTimer(ALL);
       await screen.findByRole('table');
 
       await userEvent.click(screen.getByRole('link', { name: 'Timer' }));
@@ -260,9 +277,10 @@ describe('SolveHistoryPage', () => {
         within(await dialog('Sessions')).getByRole('button', { name: 'Close' }),
       );
       api.failures['GET /solves'] = 'pending';
-      await userEvent.click(screen.getByRole('link', { name: 'History' }));
+      // The list that was loaded before.
+      await act(() => router.navigate(ALL));
 
-      expect(await screen.findByText('Loading your solve history…')).toBeInTheDocument();
+      expect(await screen.findByText('Loading these solves…')).toBeInTheDocument();
       expect(screen.queryByRole('table')).not.toBeInTheDocument();
     });
 
@@ -294,6 +312,31 @@ describe('SolveHistoryPage', () => {
       await act(() => router.navigate(-1));
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
       expect(rows()).toHaveLength(3);
+    });
+
+    it('leave nothing behind for Back when they are closed', async () => {
+      stubHistory();
+      const { router } = renderTimer('/timer');
+      await userEvent.click(await screen.findByRole('link', { name: 'History' }));
+
+      await userEvent.click(await detailsOf('1:04.45+'));
+      const close = within(await dialog()).getByRole('button', { name: 'Close' });
+      // A double click, before the list is back.
+      act(() => {
+        close.click();
+        close.click();
+      });
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      expect(router.state.location.pathname).toBe(HISTORY);
+
+      // Forward opens them again, and they can be closed again.
+      await act(() => router.navigate(1));
+      await userEvent.click(within(await dialog()).getByRole('button', { name: 'Close' }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      expect(router.state.location.pathname).toBe(HISTORY);
+
+      await act(() => router.navigate(-1));
+      expect(router.state.location.pathname).toBe('/timer');
     });
 
     it('open from an address for a solve that is not in the list', async () => {
@@ -381,8 +424,15 @@ describe('SolveHistoryPage', () => {
       'says when a solve opened from %s was deleted meanwhile',
       async (from) => {
         const api = stubHistory();
-        if (from === 'its address') api.failures['GET /solves'] = 'pending';
-        renderTimer(`${HISTORY}/solve-3`);
+        if (from === 'its address') {
+          api.failures['GET /solves'] = 'pending';
+          renderTimer(`${HISTORY}/solve-3`);
+        } else {
+          renderTimer(ALL);
+          await userEvent.click(await detailsOf('48.61'));
+          // It must not depend on the list being loaded again.
+          api.failures['GET /solves'] = 'pending';
+        }
         await screen.findByText('48.61', { selector: 'p' });
         api.solves = api.solves.filter(({ id }) => id !== 'solve-3');
 
@@ -427,6 +477,22 @@ describe('SolveHistoryPage', () => {
       expect(api.solves.map(({ id }) => id)).toEqual(['solve-2', 'solve-1']);
       // It is known to be gone, so it is not looked up.
       expect(requested(api, 'GET /solves/solve-3')).toBe(0);
+    });
+
+    it('is counted at once, also when more solves were loaded', async () => {
+      const api = stubSolvingApi();
+      api.solves = Array.from({ length: 2 * HISTORY_PAGE + 1 }, (_, index) =>
+        storedSolve(`solve-${index}`, 'session-1', { duration_ms: 10_000 + index * 10 }),
+      );
+      renderTimer(HISTORY);
+      await userEvent.click(await screen.findByRole('button', { name: 'Show more' }));
+      await screen.findByText('100 of 101 solves');
+
+      const confirm = await openDelete('10.00');
+      api.failures['GET /solves'] = 'pending';
+      await userEvent.click(confirm.getByRole('button', { name: 'Confirm delete' }));
+
+      expect(await screen.findByText('99 of 100 solves')).toBeInTheDocument();
     });
 
     it('ends in the empty state after the last solve', async () => {
