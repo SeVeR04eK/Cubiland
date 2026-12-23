@@ -16,7 +16,7 @@ interface SessionGateProps {
  * Restores the session from the refresh cookie before rendering the app, so
  * a reload neither flashes the sign-in page nor shows private pages before
  * the session is known. Also keeps the session in sync across tabs and drops
- * cached server data when the user is signed out.
+ * cached server data when the user is signed out or replaced by another.
  */
 export function SessionGate({ queryClient, children }: SessionGateProps) {
   const status = useAuthStore((state) => state.status);
@@ -25,8 +25,8 @@ export function SessionGate({ queryClient, children }: SessionGateProps) {
   useEffect(() => {
     const stopSync = startSessionSync();
     const stopCacheReset = useAuthStore.subscribe((state, previous) => {
-      if (previous.status === 'authenticated' && state.status !== 'authenticated') {
-        // Another user may sign in next; never show them this user's data.
+      if (previous.user && previous.user.id !== state.user?.id) {
+        // Never show the next user this user's data.
         queryClient.clear();
       }
     });

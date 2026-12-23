@@ -125,7 +125,9 @@ refresh cookie before the router renders, so a reload keeps the user signed
 in without flashing the sign-in page. When a session cannot be refreshed,
 the tab is signed out and the sign-in page says why. Signing in or out in
 one tab is mirrored in the others through a `BroadcastChannel`, and the
-TanStack Query cache is cleared on every sign-out.
+TanStack Query cache is cleared on every sign-out. When a new access token
+belongs to another account, the tab leaves the previous account before it
+sends anything with that token.
 
 **Routes.** Wrap signed-in pages in the `RequireAuth` layout route; it sends
 visitors to `/login` and back to the page afterwards. `RequireGuest` keeps

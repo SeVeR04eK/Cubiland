@@ -1,4 +1,4 @@
-export { clearAccessToken, getAccessToken, setAccessToken } from './accessToken';
+export { clearAccessToken, getAccessToken, onAccountChange, setAccessToken } from './accessToken';
 export { ApiError, type ApiFieldError, NETWORK_ERROR_STATUS } from './ApiError';
 export {
   apiRequest,

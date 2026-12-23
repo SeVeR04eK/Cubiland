@@ -7,6 +7,8 @@ import {
   isUnconfirmed,
   readCsrfToken,
   refreshAccessToken,
+  shareAccessToken,
+  type TokenResponse,
   withDeadline,
 } from '@/services/api';
 
@@ -159,8 +161,9 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
 
   login: async (credentials) => {
     const csrfBefore = readCsrfToken();
+    let tokens: TokenResponse;
     try {
-      await authApi.login(credentials);
+      tokens = await authApi.login(credentials);
     } catch (error) {
       // Cookies arrive before the body. If the answer broke off in between,
       // this browser holds a new session: show it now rather than on the
@@ -175,6 +178,11 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
     }
     // The new session replaced the cookies an unfinished sign-out was for.
     setPendingLogout(false);
+    // Meanwhile this tab may have followed a sign-in of another tab. Leave
+    // that account first, so its data is dropped.
+    if (get().status === 'authenticated') get().endSession('other-tab');
+    // The app's other tabs get the token too: they share the new cookies.
+    shareAccessToken(tokens.access_token);
     const started = generation;
     try {
       const user = await authApi.fetchCurrentUser();

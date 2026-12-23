@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { setCsrfCookie } from '@/test/cookies';
+import { accessTokenFor } from '@/test/tokens';
 
 import { clearAccessToken, setAccessToken } from './accessToken';
 import { ApiError } from './ApiError';
@@ -148,6 +149,26 @@ describe('apiRequest', () => {
     await expect(apiRequest('/x', { signal: controller.signal })).rejects.toMatchObject({
       name: 'AbortError',
     });
+  });
+
+  it('does not resend a request with a token of another account', async () => {
+    setAccessToken(accessTokenFor('first-user'));
+    setCsrfCookie('csrf-1');
+    fetchMock.mockImplementation(async (url) =>
+      String(url).endsWith('/auth/refresh')
+        ? jsonResponse(200, {
+            access_token: accessTokenFor('second-user'),
+            token_type: 'bearer',
+            expires_in: 900,
+          })
+        : jsonResponse(401),
+    );
+
+    const request = apiRequest('/lessons/cross/complete', { method: 'POST' });
+
+    await expect(request).rejects.toMatchObject({ status: 401 });
+    const paths = fetchMock.mock.calls.map(([url]) => String(url).replace('/api/v1', ''));
+    expect(paths).toEqual(['/lessons/cross/complete', '/auth/refresh']);
   });
 
   it('does not resend a request with the token of a later session', async () => {

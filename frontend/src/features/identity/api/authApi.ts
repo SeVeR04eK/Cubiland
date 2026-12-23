@@ -1,10 +1,4 @@
-import {
-  apiRequest,
-  csrfHeaders,
-  LATE_ANSWER_LIMIT_MS,
-  shareAccessToken,
-  type TokenResponse,
-} from '@/services/api';
+import { apiRequest, csrfHeaders, LATE_ANSWER_LIMIT_MS, type TokenResponse } from '@/services/api';
 
 import type {
   CurrentUser,
@@ -13,18 +7,13 @@ import type {
   RegistrationDetails,
 } from './types';
 
-/**
- * Signs in and keeps the access token in memory; the refresh cookie is set
- * by the server. The token is also handed to the app's other tabs, which
- * share the new session's cookies.
- */
-export async function login(credentials: LoginCredentials): Promise<void> {
-  const tokens = await apiRequest<TokenResponse>('/auth/login', {
+/** Signs in; the refresh cookie is set by the server. The caller keeps the access token. */
+export function login(credentials: LoginCredentials): Promise<TokenResponse> {
+  return apiRequest<TokenResponse>('/auth/login', {
     method: 'POST',
     body: credentials,
     auth: false,
   });
-  shareAccessToken(tokens.access_token);
 }
 
 /** Creates an account. It must verify its email before it can sign in. */
