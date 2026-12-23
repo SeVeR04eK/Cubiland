@@ -1,0 +1,11 @@
+import { useAuthStore } from '@/features/identity';
+
+import { MemberTimer } from './MemberTimer';
+import { VisitorTimer } from './VisitorTimer';
+
+/** The timer. Open to everyone; saving solves needs an account. */
+export function TimerPage() {
+  const userId = useAuthStore((state) => state.user?.id);
+
+  return userId ? <MemberTimer key={userId} userId={userId} /> : <VisitorTimer />;
+}
