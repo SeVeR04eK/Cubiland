@@ -1,0 +1,65 @@
+/* Two columns at the edges of the card, as in the design. */
+.form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 496px));
+  justify-content: space-between;
+  gap: 0 var(--space-6);
+  padding-top: var(--space-3);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 21px;
+}
+
+.switches {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hints {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+  font: var(--text-caption);
+  color: var(--color-text-secondary);
+}
+
+.save {
+  justify-self: start;
+  min-width: 163px;
+  margin-top: var(--space-6);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-height);
+  margin-top: var(--space-6);
+}
+
+.note {
+  font: var(--text-caption);
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 767px) {
+  .form {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 21px;
+  }
+
+  .hints,
+  .save,
+  .status {
+    margin-top: 0;
+  }
+
+  .save {
+    justify-self: stretch;
+  }
+}

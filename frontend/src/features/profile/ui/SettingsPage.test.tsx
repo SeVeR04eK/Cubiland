@@ -1,16 +1,25 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useAuthStore } from '@/features/identity';
-import { setAuthState } from '@/features/identity/test/fixtures';
+import { jsonResponse, setAuthState } from '@/features/identity/test/fixtures';
 import { renderRoutes } from '@/features/identity/test/renderRoutes';
+import { DEFAULT_TIMER_SETTINGS } from '@/features/settings';
 import { ApiError } from '@/services/api';
 
 import { SettingsPage } from './SettingsPage';
 
 const routes = [
-  { path: '/settings', element: <SettingsPage /> },
+  {
+    path: '/settings',
+    element: (
+      <QueryClientProvider client={new QueryClient()}>
+        <SettingsPage />
+      </QueryClientProvider>
+    ),
+  },
   { path: '/login', element: <p>Sign-in page</p> },
 ];
 
@@ -23,12 +32,29 @@ describe('SettingsPage', () => {
     logoutAll.mockReset().mockResolvedValue(undefined);
     setAuthState('authenticated');
     useAuthStore.setState({ logout, logoutAll });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => jsonResponse(200, DEFAULT_TIMER_SETTINGS)),
+    );
   });
+
+  afterEach(() => vi.unstubAllGlobals());
 
   async function openConfirmation() {
     await userEvent.click(screen.getByRole('button', { name: 'Sign out on all devices' }));
     return within(screen.getByRole('dialog', { name: 'Sign out on all devices?' }));
   }
+
+  it('has the timer preferences above the account', async () => {
+    renderRoutes(routes, '/settings');
+
+    await screen.findByLabelText('WCA Inspection');
+
+    expect(screen.getAllByRole('heading', { level: 2 }).map((item) => item.textContent)).toEqual([
+      'Timer preferences',
+      'Privacy and account',
+    ]);
+  });
 
   it('links to the account and signs out on this device', async () => {
     renderRoutes(routes, '/settings');

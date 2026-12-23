@@ -1,0 +1,40 @@
+import { queryOptions } from '@tanstack/react-query';
+
+import { apiRequest } from '@/services/api';
+
+/** How the timer works for a user. API_DESIGN.md, section 5.2, describes each setting. */
+export interface TimerSettings {
+  inspection: 'OFF' | '15S' | '17S';
+  inspection_alerts: boolean;
+  inspection_countdown: boolean;
+  time_penalties: 'INSPECTION_AND_MANUAL' | 'MANUAL';
+  hold_duration_ms: 0 | 300 | 550;
+  stop_trigger: 'ANY_KEY' | 'SPACE';
+  time_precision: 'SECONDS' | 'CENTISECONDS' | 'MILLISECONDS';
+  auto_save_solves: boolean;
+}
+
+/** The API's defaults, for visitors and while the saved settings are not known. */
+export const DEFAULT_TIMER_SETTINGS: TimerSettings = {
+  inspection: 'OFF',
+  inspection_alerts: true,
+  inspection_countdown: true,
+  time_penalties: 'INSPECTION_AND_MANUAL',
+  hold_duration_ms: 300,
+  stop_trigger: 'ANY_KEY',
+  time_precision: 'CENTISECONDS',
+  auto_save_solves: true,
+};
+
+const PATH = '/users/me/settings';
+
+export const timerSettingsQuery = () =>
+  queryOptions({
+    queryKey: ['timer-settings'],
+    queryFn: ({ signal }) => apiRequest<TimerSettings>(PATH, { signal }),
+  });
+
+/** A partial update: omitted settings keep their value. */
+export function updateTimerSettings(changes: Partial<TimerSettings>): Promise<TimerSettings> {
+  return apiRequest<TimerSettings>(PATH, { method: 'PATCH', body: changes });
+}
