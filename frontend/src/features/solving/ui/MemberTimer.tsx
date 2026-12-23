@@ -20,6 +20,7 @@ import { SessionsDialog } from './SessionsDialog';
 import { SolveResult } from './SolveResult';
 import styles from './Timer.module.css';
 import { TimerScreen } from './TimerScreen';
+import { UnsavedNote } from './UnsavedNote';
 
 /** The timer of a signed-in user: every solve is saved in the chosen session. */
 export function MemberTimer({ userId }: { userId: string }) {
@@ -173,18 +174,7 @@ export function MemberTimer({ userId }: { userId: string }) {
             }
             note={
               unsavedElsewhere > 0 &&
-              !saving && (
-                <div className={styles.unsavedNote}>
-                  <StatusMessage tone="error">
-                    {unsavedElsewhere === 1
-                      ? '1 solve is not saved yet.'
-                      : `${unsavedElsewhere} solves are not saved yet.`}
-                  </StatusMessage>
-                  <Button kind="secondary" onClick={retry}>
-                    Retry save
-                  </Button>
-                </div>
-              )
+              !saving && <UnsavedNote count={unsavedElsewhere} onRetry={retry} />
             }
           />
         }
