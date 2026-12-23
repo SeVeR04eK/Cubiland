@@ -53,6 +53,7 @@ export function stubSolvingApi(sessions = [session('session-1', 'Session 1')]) {
     if (collection === 'solve-sessions') {
       const found = api.sessions.find((item) => item.id === id);
       if (method === 'GET') {
+        if (api.sessions.length === 0) api.sessions = [session('session-new', 'Session 1')];
         const items = api.sessions.map((item) => ({
           ...item,
           solve_count: api.solves.filter((solve) => solve.session_id === item.id).length,

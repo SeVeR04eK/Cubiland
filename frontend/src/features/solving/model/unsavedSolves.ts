@@ -94,10 +94,14 @@ async function save(queryClient: QueryClient, solve: UnsavedSolve): Promise<Solv
   }
   // Requests use the current sign-in, which may be someone else's by now.
   if (useAuthStore.getState().user?.id !== solve.user_id) throw new Error('The user signed out.');
-  const saved = await createSolve({ ...solve, session_id: sessionId });
-  // An earlier attempt may have reached the server without its answer reaching
-  // us. The stored solve then lacks a penalty that was set in the meantime.
-  return saved.penalty === solve.penalty ? saved : updatePenalty(saved.id, solve.penalty);
+  let saved = await createSolve({ ...solve, session_id: sessionId });
+  // The stored solve can lack the latest penalty: an earlier attempt reached
+  // the server without its answer reaching us, or another tab has just set it.
+  for (;;) {
+    const latest = useUnsavedSolves.getState().solves.find(({ id }) => id === solve.id);
+    if (!latest || latest.penalty === saved.penalty) return saved;
+    saved = await updatePenalty(saved.id, latest.penalty);
+  }
 }
 
 /** Saves a solve whose session was deleted, for example in another tab. */

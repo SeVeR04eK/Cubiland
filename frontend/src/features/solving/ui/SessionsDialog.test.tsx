@@ -64,6 +64,18 @@ describe('SessionsDialog', () => {
     expect(api.sessions.map(({ name }) => name)).toEqual(['Big cubes', 'Evening', 'First']);
   });
 
+  it('waits for the new session before another one can be chosen', async () => {
+    const { api, user } = await openSessions();
+    api.failures['POST /solve-sessions'] = 'pending';
+
+    await user.type(dialog().getByLabelText('New session'), 'Big cubes');
+    await user.click(dialog().getByRole('button', { name: 'Create' }));
+
+    expect(dialog().getByRole('button', { name: /^First/ })).toBeDisabled();
+    expect(dialog().getByRole('button', { name: 'Rename First' })).toBeDisabled();
+    expect(dialog().getByRole('button', { name: 'Delete First' })).toBeDisabled();
+  });
+
   it('asks for a name before it creates a session', async () => {
     const { api, user } = await openSessions();
 
@@ -125,13 +137,11 @@ describe('SessionsDialog', () => {
     await screen.findByText('Session 1');
     await user.click(screen.getByRole('button', { name: 'Sessions' }));
     await user.click(dialog().getByRole('button', { name: 'Delete Session 1' }));
-    // As the API does when it lists no sessions.
-    api.sessions = [session('session-9', 'Session 1')];
-
     await user.click(dialog().getByRole('button', { name: 'Confirm delete' }));
 
+    // The API creates a session when it lists none.
+    await waitFor(() => expect(api.sessions.map(({ id }) => id)).toEqual(['session-new']));
     expect(await dialog().findByRole('button', { name: /^Session 1/ })).toBeInTheDocument();
-    expect(api.sessions.map(({ id }) => id)).toEqual(['session-9']);
   });
 
   it('stays open with a message when a session cannot be deleted', async () => {

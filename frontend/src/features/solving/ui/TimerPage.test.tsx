@@ -271,7 +271,7 @@ describe('TimerPage', () => {
       await timeSolve(12_340);
       await timeSolve(9_870);
 
-      expect(tiles()).toEqual(['#112.34', '#29.87']);
+      expect(tiles()).toEqual(['#29.87', '#112.34']);
       expect(screen.getByText(/These times aren't saved/)).toBeInTheDocument();
       expect(api.requests).toEqual([]);
 
@@ -279,7 +279,7 @@ describe('TimerPage', () => {
       view.unmount();
       renderTimer();
       await screen.findByRole('timer');
-      expect(tiles()).toEqual(['#112.34', '#29.87']);
+      expect(tiles()).toEqual(['#29.87', '#112.34']);
     });
 
     it('changes the penalty of the last solve and keeps its time', async () => {
@@ -343,7 +343,7 @@ describe('TimerPage', () => {
       );
     });
 
-    it('shows the last ten solves, numbered within the session', async () => {
+    it('shows the last ten solves, newest first and numbered within the session', async () => {
       const api = stubSolvingApi();
       api.solves = Array.from({ length: 12 }, (_, index) =>
         storedSolve(`solve-${12 - index}`, 'session-1', {
@@ -354,8 +354,12 @@ describe('TimerPage', () => {
       renderTimer();
 
       await waitFor(() => expect(tiles()).toHaveLength(10));
-      expect(tiles()[0]).toBe('#33.00');
-      expect(tiles()[9]).toBe('#1212.00');
+      expect(tiles()[0]).toBe('#1212.00');
+      expect(tiles()[9]).toBe('#33.00');
+
+      await timeSolve(9_870);
+      await waitFor(() => expect(tiles()[0]).toBe('#139.87'));
+      expect(tiles()[9]).toBe('#44.00');
     });
 
     it('keeps a solve that could not be saved, and saves it on request', async () => {

@@ -45,7 +45,7 @@ export function VisitorTimer() {
       session={
         <SessionPanel
           name="This session"
-          solves={solves}
+          solves={solves.toReversed()}
           total={solves.length}
           note={
             <>

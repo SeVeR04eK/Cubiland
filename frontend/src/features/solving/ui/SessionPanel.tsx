@@ -8,7 +8,7 @@ import styles from './Timer.module.css';
 
 interface SessionPanelProps {
   name: string;
-  /** Oldest first. They may be only the last ones of the session. */
+  /** Newest first. They may be only the last ones of the session. */
   solves: TimedSolve[];
   /** All solves of the session; unknown while they load. */
   total?: number;
@@ -22,7 +22,7 @@ interface SessionPanelProps {
   note?: ReactNode;
 }
 
-/** The solves of the current session, numbered and with the newest last. */
+/** The solves of the current session, numbered and with the newest first. */
 export function SessionPanel({
   name,
   solves,
@@ -48,9 +48,7 @@ export function SessionPanel({
           <ol className={styles.tiles}>
             {solves.map((solve, index) => (
               <li key={solve.id} className={styles.tile}>
-                {total !== undefined && (
-                  <span className={styles.number}>#{total - solves.length + index + 1}</span>
-                )}
+                {total !== undefined && <span className={styles.number}>#{total - index}</span>}
                 <span className={styles.tileTime}>{formatResult(solve)}</span>
                 {isUnsaved?.(solve) && <span className={styles.unsavedTag}>Not saved</span>}
               </li>

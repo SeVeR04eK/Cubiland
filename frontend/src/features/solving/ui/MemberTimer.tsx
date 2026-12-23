@@ -79,9 +79,9 @@ export function MemberTimer({ userId }: { userId: string }) {
   const total =
     recent.data &&
     recent.data.pagination.total - recent.data.items.length + saved.length + unsavedHere.length;
-  const solves = [...saved, ...unsavedHere]
-    .sort((a, b) => Date.parse(a.solved_at) - Date.parse(b.solved_at))
-    .slice(-RECENT_SOLVES);
+  const solves = [...unsavedHere, ...saved]
+    .sort((a, b) => Date.parse(b.solved_at) - Date.parse(a.solved_at))
+    .slice(0, RECENT_SOLVES);
 
   let message;
   if (solves.length === 0 && (sessions.isError || recent.isError)) {

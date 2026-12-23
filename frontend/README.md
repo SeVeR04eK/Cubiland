@@ -225,7 +225,8 @@ next visit. Each solve has its own ID, so sending it twice stores it once.
 
 **Sessions.** Solves go into the chosen session, by default the newest one.
 The Sessions button opens a list to choose, create, rename and delete them. The
-choice is remembered in the browser.
+choice is remembered in the browser. The panel shows the last ten solves of the
+session, newest first.
 
 **Visitors.** Their solves are kept in memory (`model/visitorSolves.ts`), so
 they are gone after a reload. They are not moved into an account.

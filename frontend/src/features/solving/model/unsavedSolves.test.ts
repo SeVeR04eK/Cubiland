@@ -153,6 +153,18 @@ describe('unsaved solves', () => {
     expect(waiting()).toEqual([]);
   });
 
+  it('keeps a penalty that another tab sets while the solve is sent', async () => {
+    const api = stubSolvingApi();
+    addUnsavedSolve(unsaved('a'));
+
+    const saving = save();
+    changeUnsavedSolve('a', { penalty: 'DNF' });
+    await saving;
+
+    expect(api.solves).toMatchObject([{ id: 'a', penalty: 'DNF' }]);
+    expect(waiting()).toEqual([]);
+  });
+
   it('uses the newest session for a solve that ended before they were loaded', async () => {
     const api = stubSolvingApi([session('session-2', 'Evening'), session('session-1', 'First')]);
     addUnsavedSolve(unsaved('a', { session_id: null }));

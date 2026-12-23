@@ -211,6 +211,8 @@ export function SessionsDialog({
       }
     >
       {sessions.data ? (
+        // A session that is being created is chosen once it exists, so nothing
+        // else can be chosen or opened until then.
         <ul className={styles.list}>
           {sessions.data.map((session) => (
             <li key={session.id} className={styles.row}>
@@ -218,6 +220,7 @@ export function SessionsDialog({
                 type="button"
                 aria-current={session.id === currentId || undefined}
                 className={styles.choice}
+                disabled={busy}
                 onClick={() => onSelect(session.id)}
               >
                 <span className={styles.name}>{session.name}</span>
@@ -227,12 +230,14 @@ export function SessionsDialog({
                 variant="ghost"
                 label={`Rename ${session.name}`}
                 icon={<Pencil size={18} />}
+                disabled={busy}
                 onClick={() => show({ kind: 'rename', session })}
               />
               <IconButton
                 variant="ghost"
                 label={`Delete ${session.name}`}
                 icon={<Trash2 size={18} />}
+                disabled={busy}
                 onClick={() => show({ kind: 'delete', session })}
               />
             </li>

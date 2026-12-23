@@ -30,7 +30,7 @@ Priorities:
 | NFR-PERF-004 | Statistics queries SHOULD remain responsive for the expected user history size. | TBD |
 | NFR-PERF-005 | The system SHOULD paginate or otherwise bound large histories and catalogues. | SHOULD |
 
-The timer measures whole milliseconds from the time of the key press or touch, and shows hundredths. Response-time percentiles, maximum history size, and expected load are TBD.
+The timer measures whole milliseconds, from the moment the spacebar or the finger is released to start it until the key press, touch or click that stops it, and shows hundredths. Response-time percentiles, maximum history size, and expected load are TBD.
 
 ## 4. Availability and Reliability
 

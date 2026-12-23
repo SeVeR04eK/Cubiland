@@ -32,6 +32,11 @@
   cursor: pointer;
 }
 
+.choice:disabled {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
 .choice:focus-visible {
   outline-offset: -2px;
 }
