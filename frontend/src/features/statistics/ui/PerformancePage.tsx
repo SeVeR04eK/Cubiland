@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router';
 
 import { useAuthStore } from '@/features/identity';
+import { useTimeDecimals } from '@/features/settings';
 import {
   DNF,
   METRICS,
@@ -34,6 +35,7 @@ const count = (value: number, name: string) =>
 /** The user's saved solves of all sessions in numbers and over time. */
 export function PerformancePage() {
   const queryClient = useQueryClient();
+  const decimals = useTimeDecimals();
   const userId = useAuthStore((state) => state.user?.id);
   const saving = useUnsavedSolves((state) => state.saving);
   const allUnsaved = useUnsavedSolves((state) => state.solves);
@@ -121,7 +123,7 @@ export function PerformancePage() {
       <div className={styles.numbers}>
         <section aria-labelledby="personal-best" className={styles.card}>
           <h2 id="personal-best">Personal best</h2>
-          <p className={styles.number}>{formatDuration(personal_best.time_ms)}</p>
+          <p className={styles.number}>{formatDuration(personal_best.time_ms, decimals)}</p>
           <p className={styles.caption}>
             Fastest of {count(solve_count, 'solve')} ·{' '}
             <Link to={`/timer/history/${personal_best.solve_id}?session=all`}>
@@ -131,7 +133,7 @@ export function PerformancePage() {
         </section>
         <section aria-labelledby="average" className={styles.card}>
           <h2 id="average">Average</h2>
-          <p className={styles.number}>{formatDuration(mean_ms)}</p>
+          <p className={styles.number}>{formatDuration(mean_ms, decimals)}</p>
           <p className={styles.caption}>
             {timed === 1 ? 'Your only solve' : `Mean of all ${count(timed, 'solve')}`} with a time
             {dnf_count > 0 && <> · {count(dnf_count, 'DNF')} left out</>}
@@ -146,7 +148,7 @@ export function PerformancePage() {
             {averages.map(({ label, best }) => (
               <div key={label}>
                 <dt>{label}</dt>
-                <dd>{best === DNF ? 'DNF' : formatDuration(best)}</dd>
+                <dd>{best === DNF ? 'DNF' : formatDuration(best, decimals)}</dd>
               </div>
             ))}
           </dl>
@@ -158,7 +160,7 @@ export function PerformancePage() {
         </section>
       )}
 
-      <SolveTimesChart points={points} mean={mean_ms} />
+      <SolveTimesChart points={points} mean={mean_ms} decimals={decimals} />
 
       <div className={styles.actions}>
         <ButtonLink to="/timer">Open timer</ButtonLink>

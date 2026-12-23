@@ -1,4 +1,4 @@
-import { formatTime } from '@/features/solving';
+import { type Decimals, formatTime } from '@/features/solving';
 
 const STEPS = [10, 20, 50, 100, 200, 500];
 const SECOND = 1_000;
@@ -13,8 +13,9 @@ const NICE_STEPS = [
 ];
 
 /** "42.81 s" or "1:02.45". */
-export function formatDuration(ms: number): string {
-  return ms < MINUTE ? `${formatTime(ms)} s` : formatTime(ms);
+export function formatDuration(ms: number, decimals: Decimals): string {
+  const time = formatTime(ms, decimals);
+  return ms < MINUTE ? `${time} s` : time;
 }
 
 /** The lines of the time axis: five or six at round times, around all values. */
@@ -36,7 +37,7 @@ export function timeTicks(values: readonly number[]): number[] {
 /** "50 s", "9.5 s" or "1:30", with only the decimals that the step needs. */
 export function formatTick(ms: number, step: number): string {
   const decimals = step % SECOND === 0 ? 0 : step % 100 === 0 ? 1 : 2;
-  const text = decimals === 0 ? formatTime(ms, 1).slice(0, -2) : formatTime(ms, decimals);
+  const text = formatTime(ms, decimals);
   return ms < MINUTE ? `${text} s` : text;
 }
 

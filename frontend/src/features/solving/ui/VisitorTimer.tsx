@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 
 import type { LoginLocationState } from '@/features/identity';
+import { useTimeDecimals } from '@/features/settings';
 
 import { useUnsavedSolves } from '../model/unsavedSolves';
 import { calculateStatistics, fastestOf } from '../model/useSessionStatistics';
@@ -22,6 +23,7 @@ export function VisitorTimer() {
   const [lastId, setLastId] = useState<string | null>(null);
   const lastSolve = solves.find((solve) => solve.id === lastId) ?? null;
 
+  const decimals = useTimeDecimals();
   const statistics = useMemo(() => calculateStatistics(solves), [solves]);
 
   const signIn = (
@@ -52,7 +54,7 @@ export function VisitorTimer() {
           solves={solves.toReversed()}
           total={solves.length}
           personalBestId={fastestOf(solves)?.id}
-          averages={<SessionAverages statistics={statistics} />}
+          averages={<SessionAverages statistics={statistics} decimals={decimals} />}
           note={
             <>
               {waiting > 0 && (

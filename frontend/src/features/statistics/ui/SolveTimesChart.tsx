@@ -1,5 +1,6 @@
 import { type PointerEvent, useEffect, useRef, useState } from 'react';
 
+import type { Decimals } from '@/features/solving';
 import { formatClock, formatRecentDateTime, formatRecentDay } from '@/shared/lib/formatDate';
 
 import type { TrendPoint } from '../api/trends';
@@ -19,6 +20,8 @@ const LABEL_WIDTH = 116;
 interface SolveTimesChartProps {
   /** Oldest first, with at least one time. */
   points: TrendPoint[];
+  /** How precise the times are shown. */
+  decimals: Decimals;
   /** The mean of all solves with a time. */
   mean: number;
 }
@@ -57,7 +60,7 @@ const dnfs = (count: number) => `${count} ${count === 1 ? 'DNF' : 'DNFs'}`;
  * because days without any would press the others together. With more than 100
  * solves a point is the mean of several in a row.
  */
-export function SolveTimesChart({ points, mean }: SolveTimesChartProps) {
+export function SolveTimesChart({ points, mean, decimals }: SolveTimesChartProps) {
   const { ref, width } = useWidth();
   const [active, setActive] = useState<number | null>(null);
 
@@ -154,7 +157,7 @@ export function SolveTimesChart({ points, mean }: SolveTimesChartProps) {
           role="img"
           aria-label={
             `${grouped ? `Means of ${first.solve_count} solves` : 'Solve times'}, ${days}. ` +
-            `Personal best ${formatDuration(personalBest)}, average ${formatDuration(mean)}. ` +
+            `Personal best ${formatDuration(personalBest, decimals)}, average ${formatDuration(mean, decimals)}. ` +
             'Every value is in the table below.'
           }
           width={width}
@@ -217,7 +220,7 @@ export function SolveTimesChart({ points, mean }: SolveTimesChartProps) {
                     textAnchor="middle"
                     className={styles.value}
                   >
-                    {formatDuration(mean_ms)}
+                    {formatDuration(mean_ms, decimals)}
                   </text>
                 ),
             )}
@@ -236,7 +239,7 @@ export function SolveTimesChart({ points, mean }: SolveTimesChartProps) {
             textAnchor="middle"
             className={styles.value}
           >
-            {formatDuration(personalBest)} · PB
+            {formatDuration(personalBest, decimals)} · PB
           </text>
         </svg>
         {shown && active !== null && (
@@ -247,11 +250,13 @@ export function SolveTimesChart({ points, mean }: SolveTimesChartProps) {
               x(active) > width / 2 ? { right: width - x(active) + 12 } : { left: x(active) + 12 }
             }
           >
-            <strong>{shown.mean_ms === null ? 'DNF' : formatDuration(shown.mean_ms)}</strong>
+            <strong>
+              {shown.mean_ms === null ? 'DNF' : formatDuration(shown.mean_ms, decimals)}
+            </strong>
             {shown.solve_count > 1 && (
               <span>
                 Mean of {shown.solve_count} solves
-                {shown.best_ms !== null && <> · Best {formatDuration(shown.best_ms)}</>}
+                {shown.best_ms !== null && <> · Best {formatDuration(shown.best_ms, decimals)}</>}
                 {shown.dnf_count > 0 && <> · {dnfs(shown.dnf_count)}</>}
               </span>
             )}
@@ -281,10 +286,12 @@ export function SolveTimesChart({ points, mean }: SolveTimesChartProps) {
               {points.toReversed().map((item, index) => (
                 <tr key={points.length - index}>
                   <td>{periodOf(item)}</td>
-                  <td>{item.mean_ms === null ? 'DNF' : formatDuration(item.mean_ms)}</td>
+                  <td>{item.mean_ms === null ? 'DNF' : formatDuration(item.mean_ms, decimals)}</td>
                   {grouped && (
                     <>
-                      <td>{item.best_ms === null ? 'DNF' : formatDuration(item.best_ms)}</td>
+                      <td>
+                        {item.best_ms === null ? 'DNF' : formatDuration(item.best_ms, decimals)}
+                      </td>
                       <td>{item.solve_count}</td>
                       <td>{item.dnf_count}</td>
                     </>

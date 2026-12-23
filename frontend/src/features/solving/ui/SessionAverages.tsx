@@ -2,12 +2,15 @@ import { cx } from '@/shared/lib/cx';
 import { Button, StatusMessage } from '@/shared/ui';
 
 import { type Average, formatAverage } from '../lib/averages';
+import type { Decimals } from '../lib/formatTime';
 import type { SessionStatistics } from '../model/useSessionStatistics';
 import styles from './SessionAverages.module.css';
 
 interface SessionAveragesProps {
   /** Unknown while the solves load. */
   statistics: SessionStatistics;
+  /** How precise the times are shown. */
+  decimals: Decimals;
   /** Loads what is missing again; set when that failed. */
   onRetry?: () => void;
 }
@@ -17,7 +20,7 @@ interface SessionAveragesProps {
  * screens the rows stand side by side as columns, as in the design. The roles
  * keep it a table for screen readers in either form.
  */
-export function SessionAverages({ statistics, onRetry }: SessionAveragesProps) {
+export function SessionAverages({ statistics, decimals, onRetry }: SessionAveragesProps) {
   const { metrics, mean, dnfs } = statistics;
 
   return (
@@ -42,15 +45,15 @@ export function SessionAverages({ statistics, onRetry }: SessionAveragesProps) {
               <th role="rowheader" scope="row">
                 {label}
               </th>
-              <Value value={current} />
-              <Value value={best} />
+              <Value value={current} decimals={decimals} />
+              <Value value={best} decimals={decimals} />
             </tr>
           ))}
           <tr role="row">
             <th role="rowheader" scope="row">
               Mean
             </th>
-            <Value value={mean} both />
+            <Value value={mean} decimals={decimals} both />
           </tr>
         </tbody>
       </table>
@@ -71,7 +74,13 @@ export function SessionAverages({ statistics, onRetry }: SessionAveragesProps) {
   );
 }
 
-function Value({ value, both = false }: { value: Average; both?: boolean }) {
+interface ValueProps {
+  value: Average;
+  decimals: Decimals;
+  both?: boolean;
+}
+
+function Value({ value, decimals, both = false }: ValueProps) {
   return (
     <td
       role="cell"
@@ -85,7 +94,7 @@ function Value({ value, both = false }: { value: Average; both?: boolean }) {
           <span className="visually-hidden">Too few solves</span>
         </>
       ) : (
-        formatAverage(value)
+        formatAverage(value, decimals)
       )}
     </td>
   );

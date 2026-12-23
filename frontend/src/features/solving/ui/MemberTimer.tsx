@@ -229,6 +229,7 @@ export function MemberTimer({ userId }: { userId: string }) {
               statistics && (
                 <SessionAverages
                   statistics={statistics}
+                  decimals={decimals}
                   onRetry={failed ? retryStatistics : undefined}
                 />
               )

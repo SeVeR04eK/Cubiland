@@ -435,6 +435,16 @@ describe('TimerPage', () => {
       expect(average('Mean')).toEqual(['10.50']);
     });
 
+    it('shows the averages in the precision the user wants', async () => {
+      const api = stubSolvingApi();
+      api.settings = { ...api.settings, time_precision: 'MILLISECONDS' };
+      api.solves = older([12_459, 12_459, 12_459]);
+      renderTimer();
+
+      await waitFor(() => expect(average('Mo3')).toEqual(['12.459', '12.459']));
+      expect(average('Mean')).toEqual(['12.459']);
+    });
+
     it('counts a solve that could not be saved', async () => {
       const api = stubSolvingApi();
       api.solves = older([11_000, 10_000]);

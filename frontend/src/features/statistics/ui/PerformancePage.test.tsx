@@ -107,6 +107,23 @@ describe('PerformancePage', () => {
     expect(screen.getByText(/in a row within one session/)).toBeInTheDocument();
   });
 
+  it.each([
+    ['SECONDS', '12 s'],
+    ['MILLISECONDS', '12.459 s'],
+  ] as const)('shows every time in %s when the user wants that', async (time_precision, time) => {
+    const api = stubSolvingApi();
+    api.settings = { ...api.settings, time_precision };
+    api.solves = solves([12_459, 12_459, 12_459]);
+    renderPage();
+
+    const best = await screen.findByRole('region', { name: 'Personal best' });
+    await waitFor(() => expect(best).toHaveTextContent(time));
+    expect(screen.getByRole('region', { name: 'Average' })).toHaveTextContent(time);
+    expect(averages()).toEqual([['Mo3', time]]);
+    expect(screen.getByText(`${time} · PB`)).toBeInTheDocument();
+    expect(rows()).toEqual([[time], [time], [time]]);
+  });
+
   it('draws one solve and says the same in words and in a table', async () => {
     const api = stubSolvingApi();
     api.solves = solves([42_810]);

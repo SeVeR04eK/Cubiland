@@ -1,5 +1,5 @@
 import type { TimedSolve } from '../api/types';
-import { formatTime, resultMs } from './formatTime';
+import { type Decimals, formatTime, resultMs } from './formatTime';
 
 /** The result of an attempt without a time. It is slower than every time. */
 export const DNF = Infinity;
@@ -107,8 +107,8 @@ export function calculateMean({ sum, timed }: { sum: number; timed: number }): n
 }
 
 /** Like "12.34", "DNF" or "—" for too few solves; nothing while it is unknown. */
-export function formatAverage(value: Average): string {
+export function formatAverage(value: Average, decimals: Decimals = 2): string {
   if (value === undefined) return '';
   if (value === null) return '—';
-  return value === DNF ? 'DNF' : formatTime(value);
+  return value === DNF ? 'DNF' : formatTime(value, decimals);
 }
