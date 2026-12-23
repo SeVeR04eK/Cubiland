@@ -1,0 +1,10 @@
+.label {
+  font: var(--text-label);
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 767px) {
+  .label {
+    font-size: 12px;
+  }
+}

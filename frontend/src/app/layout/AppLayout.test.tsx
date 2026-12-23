@@ -1,10 +1,11 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useAuthStore } from '@/features/identity';
 import { setAuthState } from '@/features/identity/test/fixtures';
+import { useFocusMode } from '@/shared/lib/focusMode';
 
 import { AppLayout } from './AppLayout';
 
@@ -68,6 +69,21 @@ describe('AppLayout', () => {
     await user.click(screen.getByRole('link', { name: 'Overview' }));
 
     expect(screen.getByRole('button', { name: 'Open navigation' })).toBeInTheDocument();
+  });
+
+  it('hides the navigation in focus mode, without loading the page again', () => {
+    renderLayout();
+    const page = screen.getByText('Page');
+
+    act(() => useFocusMode.setState({ active: true }));
+    expect(screen.getByText('Focus mode')).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Workspace' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Open navigation' })).not.toBeInTheDocument();
+    expect(screen.getByText('Page')).toBe(page);
+
+    act(() => useFocusMode.setState({ active: false }));
+    expect(screen.getByRole('navigation', { name: 'Workspace' })).toBeInTheDocument();
+    expect(screen.getByText('Page')).toBe(page);
   });
 
   it('closes the account menu on Escape and on a click outside', async () => {

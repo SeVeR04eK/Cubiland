@@ -16,7 +16,7 @@ import { CourseCatalogPage, CoursePage, LessonPage } from '@/features/learning';
 import { AccountPage, EditProfilePage, SettingsPage } from '@/features/profile';
 
 import { AppLayout } from './layout/AppLayout';
-import { CourseLayout } from './layout/CourseLayout';
+import { PublicLayout } from './layout/PublicLayout';
 import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { PageLoading } from './pages/PageLoading';
@@ -47,7 +47,7 @@ export const routes: RouteObject[] = [
       // Courses are open to everyone; reading a lesson needs an account.
       {
         path: 'courses',
-        element: <CourseLayout />,
+        element: <PublicLayout />,
         children: [
           { index: true, element: <CourseCatalogPage /> },
           { path: ':courseId', element: <CoursePage /> },
