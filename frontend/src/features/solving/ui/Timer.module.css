@@ -86,6 +86,26 @@
   justify-content: center;
 }
 
+/* Below the clock in the middle of the screen. */
+.inspection {
+  position: fixed;
+  z-index: 1101;
+  top: calc(50% + 86px);
+  right: var(--space-6);
+  left: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+/* Keeps its line while there is no alert, so that nothing below it moves. */
+.alert {
+  min-height: 24px;
+  font: var(--text-h2);
+  color: var(--color-warning);
+}
+
 /* The scrollbar keeps its width, so that nothing moves, but cannot be seen. */
 html:has(.alone) {
   scrollbar-color: var(--color-canvas) var(--color-canvas);
@@ -160,6 +180,46 @@ html:has(.alone) {
 
 .hint:has(+ .action :focus-visible) {
   visibility: hidden;
+}
+
+/* During the inspection it takes the place of the hint above Cancel. */
+.actionInspecting:has(:focus-visible) {
+  position: fixed;
+  z-index: 1102;
+  top: calc(50% + 124px);
+  left: 50%;
+  height: auto;
+  transform: translateX(-50%);
+}
+
+.actionInspecting:has(:focus-visible) button {
+  transform: none;
+}
+
+.actionInspecting:has(:focus-visible) ~ .inspection .hint {
+  visibility: hidden;
+}
+
+/* A phone on its side: what the inspection needs moves to the lower edge. */
+@media (max-height: 540px) {
+  .inspection {
+    top: auto;
+    bottom: var(--space-3);
+    gap: var(--space-2);
+  }
+
+  .inspection .hint {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: var(--control-height);
+    margin-top: 0;
+  }
+
+  .actionInspecting:has(:focus-visible) {
+    top: auto;
+    bottom: 60px;
+  }
 }
 
 .result {
@@ -410,6 +470,12 @@ html:has(.alone) {
 
   .result {
     min-height: 76px;
+  }
+}
+
+@media (pointer: coarse) and (max-height: 540px) {
+  .inspection .touchOnly + .touchOnly {
+    display: none;
   }
 }
 

@@ -158,8 +158,15 @@ saving sends only the changed fields to `PATCH /users/me` and puts the answer
 back in the store, so the sidebar and home page follow. Settings can end the
 session here or on every device (`POST /auth/logout-all`). Your activity on
 the account page is `LessonActivity` from the learning feature: when the user
-started and completed each lesson, the latest first. The design's timer
-preferences are not built yet.
+started and completed each lesson, the latest first.
+
+**Timer settings.** `src/features/settings` holds the form on `/settings` and
+what the app needs to follow the settings, which are described in
+[API_DESIGN.md](../docs/04-architecture/API_DESIGN.md), section 5.2.
+`useTimerSettings` returns the saved settings, or the defaults for visitors and
+for as long as the saved ones are loading or cannot be loaded.
+`useTimeDecimals` returns how many decimals to show; pass it to `formatTime`
+wherever a time is shown. Saving sends only what was changed.
 
 **Email verification.** New accounts must verify their email before they can
 sign in. After registering, `/check-email` shows the address and lets the
@@ -222,20 +229,31 @@ and the solve history at `/timer/history`, which needs an account.
 
 **Timing.** `useHoldTimer` starts the timer when the spacebar or the touch
 screen is held for 0.3 seconds and released, and stops it on any key, a touch
-or a click. It measures with the times of the input events, in whole
-milliseconds. `formatTime` cuts off the digits that are not shown and never
-rounds. A penalty is kept beside the time and applied only when it is shown.
+or a click. The user's settings can change both. Each attempt keeps the
+settings it began with, so a change never affects a solve that is running. The
+hook measures with the times of the input events, in whole milliseconds.
+`formatTime` cuts off the digits that are not shown and never rounds. A penalty
+is kept beside the time and applied only when it is shown.
+
+**Inspection.** When it is on, a first press or tap starts the inspection on
+release, and holding then starts the solve. Escape or Cancel inspection ends it
+without a solve. `lib/inspection.ts` has its rules: the seconds left, and the
++2 or DNF for starting too late. `useInspectionAlerts` beeps once after 8
+seconds and twice after 12, and shows it as text.
 
 **Focus.** From the moment the timer is held until the solve ends, the clock
-covers the page and is all there is to see. It rests in the middle of its card,
-as in the design, and glides to the middle of the screen and back. This
-replaces the running frames of the design, which keep the scramble and a Stop
-button.
+covers the page and is all there is to see. The inspection covers it too, with
+a hint and its cancel button under the clock. The clock rests in the middle of
+its card, as in the design, and glides to the middle of the screen and back.
+This replaces the running frames of the design, which keep the scramble and a
+Stop button.
 
 **Saving.** `model/unsavedSolves.ts` puts a finished solve into `localStorage`
 before it is sent, and removes it once the API has confirmed it. Solves that
 could not be saved are sent again on request, with the next solve and on the
-next visit. Each solve has its own ID, so sending it twice stores it once.
+next visit. Each solve has its own ID, so sending it twice stores it once. With
+auto-save off, a solve is kept nowhere until the user presses Save solve, and
+the next solve replaces it.
 
 **Sessions.** Solves go into the chosen session, by default the newest one.
 The Sessions button opens a list to choose, create, rename and delete them. The
@@ -284,7 +302,7 @@ build (`npm run build` and `npm run preview`).
 ```text
 src/
 ├── app/         # App root, providers, routes and app-level pages
-├── features/    # Feature modules (identity, learning, profile, solving)
+├── features/    # Feature modules (identity, learning, profile, settings, solving)
 ├── services/    # API client (tokens, refresh, CSRF) and other integrations
 ├── shared/
 │   ├── config/  # Environment configuration
@@ -334,6 +352,8 @@ part of the bundle.
 | `TextField`                                                | Labeled input with `hint`, `error`, `success` and `validating` messages                                                                                           |
 | `PasswordField`                                            | `TextField` for passwords with a show or hide button                                                                                                              |
 | `TextArea`                                                 | Multi-line text input styled as `TextField`, with a hint and error                                                                                                |
+| `SelectField`                                              | Labeled choice from a list on the native `<select>`; the list follows the design where the browser can style it                                                   |
+| `Switch`                                                   | Labeled on or off switch                                                                                                                                          |
 | `Card`                                                     | Content surface with optional title, description, metadata and loading state                                                                                      |
 | `Dialog`                                                   | Modal on the native `<dialog>`; controlled by `open` and `onClose`                                                                                                |
 | `toast`, `Toaster`                                         | `toast.success()`, `toast.error()`, `toast.info()`; `Toaster` is mounted in `App`                                                                                 |

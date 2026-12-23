@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type CSSProperties, useState } from 'react';
 import { flushSync } from 'react-dom';
 
+import { useTimeDecimals } from '@/features/settings';
 import { ApiError } from '@/services/api';
 import { Button, Dialog, StatusMessage } from '@/shared/ui';
 
@@ -49,6 +50,7 @@ export function SolveDialog({
   onDeleted,
 }: SolveDialogProps) {
   const queryClient = useQueryClient();
+  const decimals = useTimeDecimals();
   const [view, setView] = useState(opened(solveId));
   if (view.solveId !== solveId) setView(opened(solveId));
 
@@ -138,7 +140,7 @@ export function SolveDialog({
     );
   }
 
-  const result = formatResult(solve);
+  const result = formatResult(solve, decimals);
 
   if (view.step === 'delete') {
     return (
@@ -208,7 +210,7 @@ export function SolveDialog({
         {solve.penalty !== 'NONE' && (
           <p className={styles.message}>
             {solve.penalty === 'DNF' ? 'Did not finish' : 'With 2 seconds added'}. The timer stopped
-            at {formatMeasured(solve)}.
+            at {formatMeasured(solve, decimals)}.
           </p>
         )}
       </div>

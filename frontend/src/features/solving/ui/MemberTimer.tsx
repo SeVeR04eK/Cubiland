@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
+import { timerSettingsQuery, useTimeDecimals } from '@/features/settings';
 import { cx } from '@/shared/lib/cx';
 import { Button, Spinner, StatusMessage, toast } from '@/shared/ui';
 
@@ -25,17 +26,25 @@ import { TimerScreen } from './TimerScreen';
 import { TimerTabs } from './TimerTabs';
 import { UnsavedNote } from './UnsavedNote';
 
-/** The timer of a signed-in user: every solve is saved in the chosen session. */
+/**
+ * The timer of a signed-in user. Solves are saved in the chosen session, each
+ * one as it ends or, with auto-save off, only those the user wants to keep.
+ */
 export function MemberTimer({ userId }: { userId: string }) {
   const queryClient = useQueryClient();
   const [lastSolve, setLastSolve] = useState<TimedSolve | null>(null);
   // Whether the user answered the failed save of the last solve with Keep result.
   const [kept, setKept] = useState(false);
+  // Whether the last solve still waits for Save solve, because auto-save is off.
+  const [unrequested, setUnrequested] = useState(false);
   const [choosingSession, setChoosingSession] = useState(false);
 
   const saving = useUnsavedSolves((state) => state.saving);
   const allUnsaved = useUnsavedSolves((state) => state.solves);
   const unsaved = allUnsaved.filter((solve) => solve.user_id === userId);
+
+  const decimals = useTimeDecimals();
+  const settings = useQuery(timerSettingsQuery());
 
   const { sessions, session, sessionId } = useCurrentSession(userId);
   const recent = useQuery({
@@ -49,7 +58,9 @@ export function MemberTimer({ userId }: { userId: string }) {
   }, [queryClient, userId]);
 
   async function changePenalty(solve: TimedSolve, penalty: Penalty) {
-    if (unsaved.some(({ id }) => id === solve.id)) {
+    if (unrequested) {
+      // Not sent anywhere yet.
+    } else if (unsaved.some(({ id }) => id === solve.id)) {
       changeUnsavedSolve(solve.id, { penalty });
     } else {
       try {
@@ -61,6 +72,13 @@ export function MemberTimer({ userId }: { userId: string }) {
     }
     // Another solve may have ended while the server was answering.
     setLastSolve((current) => (current?.id === solve.id ? { ...current, penalty } : current));
+  }
+
+  function save(solve: TimedSolve) {
+    setUnrequested(false);
+    setKept(false);
+    addUnsavedSolve({ ...solve, user_id: userId });
+    void saveUnsavedSolves(queryClient, userId);
   }
 
   const retry = () => void saveUnsavedSolves(queryClient, userId);
@@ -81,6 +99,20 @@ export function MemberTimer({ userId }: { userId: string }) {
   const solves = [...unsavedHere, ...saved]
     .sort((a, b) => Date.parse(b.solved_at) - Date.parse(a.solved_at))
     .slice(0, RECENT_SOLVES);
+
+  const settingsNote = settings.isLoadingError && (
+    <div className={styles.unsavedNote}>
+      <StatusMessage tone="error">
+        Your timer settings could not be loaded. The timer uses the defaults.
+      </StatusMessage>
+      <Button kind="secondary" onClick={() => void settings.refetch()}>
+        Load settings
+      </Button>
+    </div>
+  );
+  const unsavedNote = unsavedElsewhere > 0 && !saving && (
+    <UnsavedNote count={unsavedElsewhere} onRetry={retry} />
+  );
 
   let message;
   if (solves.length === 0 && (sessions.isError || recent.isError)) {
@@ -105,12 +137,16 @@ export function MemberTimer({ userId }: { userId: string }) {
         lastSolve={lastSolve}
         tabs={<TimerTabs />}
         paused={choosingSession}
-        onSolve={(finished) => {
+        onSolve={(finished, { auto_save_solves }) => {
           const solve = { ...finished, session_id: sessionId };
           setLastSolve(solve);
-          setKept(false);
-          addUnsavedSolve({ ...solve, user_id: userId });
-          void saveUnsavedSolves(queryClient, userId);
+          if (auto_save_solves) {
+            save(solve);
+          } else {
+            setUnrequested(true);
+            // Those the user asked for earlier, but not this one.
+            retry();
+          }
         }}
         result={
           lastSolve && (
@@ -121,31 +157,41 @@ export function MemberTimer({ userId }: { userId: string }) {
               disabled={lastUnsaved && saving}
               onPenalty={(penalty) => changePenalty(lastSolve, penalty)}
               status={
-                lastUnsaved &&
-                (saving ? (
-                  <p role="status" className={cx(styles.saving, styles.slow)}>
-                    <Spinner /> Saving your solve…
-                  </p>
-                ) : kept ? (
+                unrequested ? (
                   <p role="status" className={styles.saving}>
-                    Kept in this browser. It will be saved with your next solve.
+                    Not saved. Your next solve replaces it.
                   </p>
                 ) : (
-                  <StatusMessage tone="error">
-                    Your {formatMeasured(lastSolve)} solve was not saved.
-                  </StatusMessage>
-                ))
+                  lastUnsaved &&
+                  (saving ? (
+                    <p role="status" className={cx(styles.saving, styles.slow)}>
+                      <Spinner /> Saving your solve…
+                    </p>
+                  ) : kept ? (
+                    <p role="status" className={styles.saving}>
+                      Kept in this browser. It will be saved with your next solve.
+                    </p>
+                  ) : (
+                    <StatusMessage tone="error">
+                      Your {formatMeasured(lastSolve, decimals)} solve was not saved.
+                    </StatusMessage>
+                  ))
+                )
               }
               actions={
-                lastUnsaved &&
-                !saving &&
-                !kept && (
-                  <>
-                    <Button kind="secondary" onClick={() => setKept(true)}>
-                      Keep result
-                    </Button>
-                    <Button onClick={retry}>Retry save</Button>
-                  </>
+                unrequested ? (
+                  <Button onClick={() => save(lastSolve)}>Save solve</Button>
+                ) : (
+                  lastUnsaved &&
+                  !saving &&
+                  !kept && (
+                    <>
+                      <Button kind="secondary" onClick={() => setKept(true)}>
+                        Keep result
+                      </Button>
+                      <Button onClick={retry}>Retry save</Button>
+                    </>
+                  )
                 )
               }
             />
@@ -169,8 +215,12 @@ export function MemberTimer({ userId }: { userId: string }) {
               </button>
             }
             note={
-              unsavedElsewhere > 0 &&
-              !saving && <UnsavedNote count={unsavedElsewhere} onRetry={retry} />
+              (settingsNote || unsavedNote) && (
+                <>
+                  {settingsNote}
+                  {unsavedNote}
+                </>
+              )
             }
           />
         }
@@ -186,8 +236,9 @@ export function MemberTimer({ userId }: { userId: string }) {
         }}
         onDeleted={(id) => {
           dropUnsavedSolves(id);
-          // Its time may belong to the session that is gone.
-          setLastSolve(null);
+          // Its time may belong to the session that is gone. A solve that waits
+          // for Save solve is nowhere else, so it goes only with its own session.
+          if (!unrequested || lastSolve?.session_id === id) setLastSolve(null);
         }}
       />
     </>

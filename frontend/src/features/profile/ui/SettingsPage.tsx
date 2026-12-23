@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { useAuthStore } from '@/features/identity';
+import { TimerPreferences } from '@/features/settings';
 import { ApiError } from '@/services/api';
 import { Button, ButtonLink, Card, Dialog, WorkspacePage } from '@/shared/ui';
 
 import styles from './Profile.module.css';
 
-/** Account access. The design's timer preferences are not built yet. */
+/** The timer's preferences and the access to the account. */
 export function SettingsPage() {
   const navigate = useNavigate();
   const logout = useAuthStore((state) => state.logout);
@@ -52,6 +53,7 @@ export function SettingsPage() {
 
   return (
     <WorkspacePage title="Settings" subtitle="Manage your preferences.">
+      <TimerPreferences />
       <Card as="section" className={styles.settings}>
         <div className={styles.row}>
           <div className={styles.rowText}>

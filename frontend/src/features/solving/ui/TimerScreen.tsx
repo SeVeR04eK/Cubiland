@@ -2,12 +2,14 @@ import {
   type CSSProperties,
   type ReactNode,
   useEffect,
+  useEffectEvent,
   useId,
   useLayoutEffect,
   useRef,
   useState,
 } from 'react';
 
+import { type TimerSettings, useTimeDecimals, useTimerSettings } from '@/features/settings';
 import { cubeStateFromMoves } from '@/shared/lib/cubeState';
 import { cx } from '@/shared/lib/cx';
 import {
@@ -20,9 +22,12 @@ import {
 } from '@/shared/ui';
 
 import type { TimedSolve } from '../api/types';
-import { formatMeasured, formatResult, formatTime } from '../lib/formatTime';
+import { type Decimals, formatMeasured, formatResult, formatTime } from '../lib/formatTime';
+import { formatInspection } from '../lib/inspection';
 import { newId } from '../lib/newId';
-import { HOLD_MS, type TimerPhase, useHoldTimer } from '../model/useHoldTimer';
+import { prepareSound } from '../lib/sound';
+import { type TimerPhase, useHoldTimer } from '../model/useHoldTimer';
+import { useInspectionAlerts } from '../model/useInspectionAlerts';
 import { useScrambles } from '../model/useScrambles';
 import styles from './Timer.module.css';
 
@@ -35,7 +40,8 @@ export type FinishedSolve = Omit<TimedSolve, 'session_id'>;
 interface TimerScreenProps {
   /** The solve that just ended; its time stays until the next one starts. */
   lastSolve: TimedSolve | null;
-  onSolve: (solve: FinishedSolve) => void;
+  /** The settings are those the solve began with. */
+  onSolve: (solve: FinishedSolve, settings: TimerSettings) => void;
   /** Shown under the last time, such as whether it was saved. */
   result: ReactNode;
   /** The solves of the session, below the timer. */
@@ -60,21 +66,54 @@ export function TimerScreen({
   const stageRef = useRef<HTMLElement>(null);
   const scrambleTitleId = useId();
 
-  const { phase, startedAt, surfaceProps, onToggleClick } = useHoldTimer({
+  const settings = useTimerSettings();
+  const decimals = useTimeDecimals();
+  const { attempt, cancelInspection, surfaceProps, onToggleClick } = useHoldTimer({
+    settings,
     surfaceRef: stageRef,
     disabled: paused || moves === null,
-    onFinish: (duration) => {
-      onSolve({
-        id: newId(),
-        duration_ms: Math.min(duration, MAX_DURATION_MS),
-        penalty: 'NONE',
-        scramble: moves,
-        solved_at: new Date().toISOString(),
-      });
+    onInspect: ({ inspection_alerts }) => {
+      if (inspection_alerts) prepareSound();
+    },
+    onFinish: ({ durationMs, penalty, settings }) => {
+      onSolve(
+        {
+          id: newId(),
+          duration_ms: Math.min(durationMs, MAX_DURATION_MS),
+          penalty,
+          scramble: moves,
+          solved_at: new Date().toISOString(),
+        },
+        settings,
+      );
       next();
     },
   });
+  const { phase, inspectedFrom, startedAt } = attempt;
   const running = phase === 'running';
+  const inspecting = inspectedFrom !== null;
+  const inspects = settings.inspection !== 'OFF';
+  const alert = useInspectionAlerts(attempt.settings.inspection_alerts ? inspectedFrom : null);
+
+  let clock;
+  if (running) {
+    // Tenths can still be read while they run.
+    const shown = attempt.settings.time_precision === 'SECONDS' ? 0 : 1;
+    clock = <LiveTime key={startedAt} from={startedAt} format={(ms) => formatTime(ms, shown)} />;
+  } else if (inspecting) {
+    clock = (
+      <LiveTime
+        key={inspectedFrom}
+        from={inspectedFrom}
+        format={(ms) => formatInspection(attempt.settings, ms)}
+      />
+    );
+  } else {
+    const atRest = phase === 'ready' || phase === 'pressed';
+    clock = (
+      <Time text={atRest && lastSolve ? formatResult(lastSolve, decimals) : zero(decimals)} />
+    );
+  }
 
   if (!started) {
     return (
@@ -118,27 +157,48 @@ export function TimerScreen({
         </div>
 
         <div className={styles.clock}>
-          <Digits
-            phase={phase}
-            text={phase === 'ready' && lastSolve ? formatResult(lastSolve) : '00.00'}
-            startedAt={startedAt}
-          />
+          <Digits phase={phase} holdMs={attempt.settings.hold_duration_ms}>
+            {clock}
+          </Digits>
           <p className={styles.hint}>
-            <span className={styles.keyboardOnly}>Hold the spacebar, then release to start.</span>
-            <span className={styles.touchOnly}>
-              Touch and hold the timer, then release to start.
-            </span>
-            <span className={styles.touchOnly}>Keyboard: hold Space, then release.</span>
+            {inspects ? (
+              <>
+                <span className={styles.keyboardOnly}>
+                  Press the spacebar to start the inspection.
+                </span>
+                <span className={styles.touchOnly}>Tap the timer to start the inspection.</span>
+                <span className={styles.touchOnly}>Keyboard: press Space.</span>
+              </>
+            ) : (
+              <StartHint />
+            )}
           </p>
-          <div className={styles.action}>
+          <div className={cx(styles.action, inspecting && styles.actionInspecting)}>
             <Button aria-disabled={!running && moves === null} onClick={onToggleClick}>
-              {running ? 'Stop solve' : 'Start solve'}
+              {running
+                ? 'Stop solve'
+                : inspects && !inspecting
+                  ? 'Start inspection'
+                  : 'Start solve'}
             </Button>
           </div>
           <div className={styles.result}>{lastSolve && result}</div>
+          {inspecting && (
+            <div className={styles.inspection}>
+              <p role="status" className={styles.alert}>
+                {alert}
+              </p>
+              <p className={styles.hint}>
+                <StartHint />
+              </p>
+              <Button kind="secondary" onClick={cancelInspection}>
+                Cancel inspection
+              </Button>
+            </div>
+          )}
         </div>
         <p role="status" className="visually-hidden">
-          {!running && lastSolve && `Stopped at ${formatMeasured(lastSolve)}`}
+          {!running && lastSolve && `Stopped at ${formatMeasured(lastSolve, decimals)}`}
         </p>
       </section>
 
@@ -154,22 +214,40 @@ export function TimerScreen({
   );
 }
 
+function StartHint() {
+  return (
+    <>
+      <span className={styles.keyboardOnly}>Hold the spacebar, then release to start.</span>
+      <span className={styles.touchOnly}>Touch and hold the timer, then release to start.</span>
+      <span className={styles.touchOnly}>Keyboard: hold Space, then release.</span>
+    </>
+  );
+}
+
+/** The clock before the first solve, such as "00.00". */
+function zero(decimals: Decimals): string {
+  return `0${formatTime(0, decimals)}`;
+}
+
+/** How long the clock takes to the middle of the screen and back, unless it is held. */
+const GLIDE_MS = 300;
+
 interface DigitsProps {
   phase: TimerPhase;
-  /** Shown while the timer is not running. */
-  text: string;
-  startedAt: number;
+  holdMs: number;
+  children: ReactNode;
 }
 
 /**
- * The large time. From the moment it is held until the solve ends it is all
- * there is to see, in the middle of the screen. While running it shows tenths,
- * which can still be read.
+ * The large time. From the moment it is held or the inspection begins until the
+ * solve ends it is in the middle of the screen, with nothing else around it but
+ * what the inspection needs.
  */
-function Digits({ phase, text, startedAt }: DigitsProps) {
+function Digits({ phase, holdMs, children }: DigitsProps) {
   const placeRef = useRef<HTMLParagraphElement>(null);
   const faceRef = useRef<HTMLSpanElement>(null);
-  const alone = phase !== 'ready';
+  const alone = phase !== 'ready' && phase !== 'pressed';
+  const glideMs = phase === 'holding' || phase === 'armed' ? holdMs : GLIDE_MS;
   const wasAlone = useRef(alone);
 
   // The clock glides from its card to the middle of the screen and back. It
@@ -192,10 +270,10 @@ function Digits({ phase, text, startedAt }: DigitsProps) {
     const side = alone ? 1 : -1;
     const from = `translate(${side * x + m41}px, ${side * y + m42}px)`;
     face.animate([{ transform: from }, { transform: 'none' }], {
-      duration: HOLD_MS,
+      duration: glideMs,
       easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
     });
-  }, [alone]);
+  }, [alone, glideMs]);
 
   return (
     <p
@@ -209,22 +287,30 @@ function Digits({ phase, text, startedAt }: DigitsProps) {
       )}
     >
       <span ref={faceRef} className={styles.face}>
-        {phase === 'running' ? <RunningTime startedAt={startedAt} /> : <Time text={text} />}
+        {children}
       </span>
     </p>
   );
 }
 
-function RunningTime({ startedAt }: { startedAt: number }) {
-  const [text, setText] = useState('0.0');
+interface LiveTimeProps {
+  /** On the clock of performance.now(). Another start needs another key. */
+  from: number;
+  format: (ms: number) => string;
+}
+
+/** The time since then, kept up to date. */
+function LiveTime({ from, format }: LiveTimeProps) {
+  const [text, setText] = useState(() => format(0));
+  const update = useEffectEvent(() => setText(format(Math.max(0, performance.now() - from))));
 
   useEffect(() => {
-    let frame = requestAnimationFrame(function update() {
-      setText(formatTime(Math.max(0, performance.now() - startedAt), 1));
-      frame = requestAnimationFrame(update);
+    let frame = requestAnimationFrame(function tick() {
+      update();
+      frame = requestAnimationFrame(tick);
     });
     return () => cancelAnimationFrame(frame);
-  }, [startedAt]);
+  }, []);
 
   return <Time text={text} />;
 }

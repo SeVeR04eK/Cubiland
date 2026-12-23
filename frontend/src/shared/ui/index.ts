@@ -5,6 +5,8 @@ export { Spinner } from './Spinner/Spinner';
 export { TextField, type TextFieldProps } from './TextField/TextField';
 export { PasswordField, type PasswordFieldProps } from './PasswordField/PasswordField';
 export { TextArea, type TextAreaProps } from './TextArea/TextArea';
+export { SelectField, type SelectFieldProps } from './SelectField/SelectField';
+export { Switch, type SwitchProps } from './Switch/Switch';
 export { Card, type CardProps } from './Card/Card';
 export { Dialog, type DialogProps } from './Dialog/Dialog';
 export {

@@ -51,4 +51,18 @@ describe('formatMeasured', () => {
     expect(formatMeasured(solve(48_610, 'PLUS_TWO'))).toBe('48.61 s');
     expect(formatMeasured(solve(62_450))).toBe('1:02.45');
   });
+
+  it.each([
+    [0, '1:02', '1:04+', '1:02'],
+    [3, '1:02.459', '1:04.459+', '1:02.459'],
+  ] as const)('shows %i digits after the point on request', (decimals, time, result, measured) => {
+    expect(formatTime(62_459, decimals)).toBe(time);
+    expect(formatResult(solve(62_459, 'PLUS_TWO'), decimals)).toBe(result);
+    expect(formatMeasured(solve(62_459), decimals)).toBe(measured);
+  });
+
+  it('cuts whole seconds off as well', () => {
+    expect(formatTime(9_999, 0)).toBe('9');
+    expect(formatMeasured(solve(9_999), 0)).toBe('9 s');
+  });
 });

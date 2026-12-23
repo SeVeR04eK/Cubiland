@@ -4,6 +4,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { expect, vi } from 'vitest';
 
 import { jsonResponse } from '@/features/identity/test/fixtures';
+import { DEFAULT_TIMER_SETTINGS } from '@/features/settings';
 import { Toaster } from '@/shared/ui';
 import { useToastStore } from '@/shared/ui/Toast/toastStore';
 
@@ -46,11 +47,13 @@ export function stubSolvingApi(sessions = [session('session-1', 'Session 1')]) {
     /** Newest first, as the API lists them. */
     sessions,
     solves: [] as Solve[],
+    settings: DEFAULT_TIMER_SETTINGS,
     failures: {} as Record<string, Failure>,
     requests: [] as { request: string; body?: unknown }[],
   };
 
   function answer(method: string, path: string, query: URLSearchParams, body: unknown): Response {
+    if (path === '/users/me/settings') return jsonResponse(200, api.settings);
     const [, collection, id] = path.split('/');
     if (collection === 'solve-sessions') {
       const found = api.sessions.find((item) => item.id === id);
@@ -156,13 +159,14 @@ export function renderTimer(path = '/timer') {
     ],
     { initialEntries: [path] },
   );
+  const client = createTestClient();
   const view = render(
-    <QueryClientProvider client={createTestClient()}>
+    <QueryClientProvider client={client}>
       <RouterProvider router={router} />
       <Toaster />
     </QueryClientProvider>,
   );
-  return { router, ...view };
+  return { router, client, ...view };
 }
 
 /** An input event with the time it happened, which the timer measures with. */
