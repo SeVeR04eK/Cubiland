@@ -122,7 +122,12 @@ Practice scoring and mastery criteria remain TBD until approved.
 - **When** the request is processed,
 - **Then** the system rejects the operation.
 
-Scrambles are generated in the browser with cubing.js. Timer precision, penalty, DNF, and scramble-specific criteria are TBD.
+### AC-TMR-07 — Timer without an account
+- **Given** a visitor who has not signed in,
+- **When** the visitor completes a solve,
+- **Then** the timer shows the result, says that it is not saved and sends nothing to the API; after a reload the result is gone.
+
+Scrambles are generated in the browser with cubing.js. Times are measured in whole milliseconds and shown to the hundredth, cut off rather than rounded. Scramble-specific criteria are TBD.
 
 ## 7. Statistics
 

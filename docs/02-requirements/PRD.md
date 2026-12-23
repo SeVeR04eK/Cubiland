@@ -176,7 +176,7 @@ The exact feature split, subscription plans, prices, billing intervals, trial po
 
 | Role | Description |
 |---|---|
-| Visitor | A person who has not authenticated; can browse published courses and their lesson lists, but needs an account to open a lesson. Other public access is TBD |
+| Visitor | A person who has not authenticated; can browse published courses and their lesson lists, but needs an account to open a lesson. Can use the timer without saving solves. Other public access is TBD |
 | Registered user | An authenticated Cubiland user |
 | Premium user | A registered user with an active Premium entitlement |
 | Administrator | An authorised person who manages platform content or operations; permissions are TBD |
@@ -242,9 +242,10 @@ The following questions are tracked as TBD decisions. Where a decision has alrea
 | 12 | What are the account, profile, and settings requirements? | Open | Only essential settings included in MVP. |
 | 13 | Which languages are supported initially? | Open | |
 | 14 | What administrative tools are required to manage courses, algorithms, and other content? | Open | The admin panel is excluded from MVP. MVP course content is loaded from repository files with an import command (decided 2026-12-22). |
-| 15 | Which timer capabilities and scramble sources are required for the first release? | Open | Scramble source decided 2026-12-22: cubing.js in the browser. Timer capabilities remain open. |
+| 15 | Which timer capabilities and scramble sources are required for the first release? | Open | Scramble source decided 2026-12-22: cubing.js in the browser. The first timer screen has hold-to-start with keyboard and touch, +2 and DNF, and solve sessions. Inspection and timer settings remain open. |
 | 16 | What are the initial success targets and analytics requirements? | Open | Target values and measurement windows to be set before the MVP validation period. |
 | 17 | What can a visitor without an account see of the courses? | **Decided 2026-12-22** | The course catalog and course pages. Opening a lesson requires an account. |
+| 18 | Can a visitor without an account use the timer? | **Decided 2026-12-22** | Yes, with as many solves as they like. The solves are not saved and are gone after a reload. |
 
 ## 16. Risks and Assumptions
 

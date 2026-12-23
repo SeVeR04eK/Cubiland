@@ -144,16 +144,19 @@ the design's fixed scramble, not served by the API.
 
 **Workspace.** Signed-in pages share the header and sidebar in
 `src/app/layout`. The sidebar lists only destinations that exist, currently
-Overview, Learning and Settings; the account card at its bottom has a menu with Account
+Overview, Learning, Timer and Settings; the account card at its bottom has a menu with Account
 details and Sign out. Below 1280 px the header's button shows the sidebar in
-place of the page.
+place of the page. A page that sets `useFocusMode` hides the navigation, as the
+timer does during a solve. `PublicLayout` frames the pages that are open to
+everyone: the workspace for signed-in users, and a header with a sign-in link
+for visitors.
 
 **Profile and settings.** `src/features/profile` holds `/account`,
 `/account/edit` and `/settings`. The profile is the auth store's `user`;
 saving sends only the changed fields to `PATCH /users/me` and puts the answer
 back in the store, so the sidebar and home page follow. Settings can end the
 session here or on every device (`POST /auth/logout-all`). The design's timer
-preferences are left out until there is a timer.
+preferences are not built yet.
 
 **Email verification.** New accounts must verify their email before they can
 sign in. After registering, `/check-email` shows the address and lets the
@@ -188,9 +191,8 @@ Query:
 | `/courses/:courseId`                   | A course and its lessons                | Yes, with the lessons locked     |
 | `/courses/:courseId/lessons/:lessonId` | A lesson                                | Sent to sign in, then back to it |
 
-`CourseLayout` frames these pages: the workspace for signed-in users, and a
-header with a sign-in link for visitors. Only the interface asks for an
-account; the API serves published lessons to everyone.
+Only the interface asks for an account; the API serves published lessons to
+everyone.
 
 `LessonBlocks` renders each block type of the lesson content described in
 [API_DESIGN.md](../docs/04-architecture/API_DESIGN.md) and leaves out types it
@@ -201,14 +203,36 @@ courses come from the backend's database, so load them first with the
 Queries are not retried after a 4xx answer (`src/app/queryClient.ts`), so a
 missing course says so at once.
 
+## Timer
+
+`src/features/solving` holds the timer at `/timer`, which is open to everyone.
+
+**Timing.** `useHoldTimer` starts the timer when the spacebar or the touch
+screen is held for 0.3 seconds and released, and stops it on any key, a touch
+or Stop solve. It measures with the times of the input events, in whole
+milliseconds. `formatTime` cuts off the digits that are not shown and never
+rounds. A penalty is kept beside the time and applied only when it is shown.
+
+**Saving.** `model/unsavedSolves.ts` puts a finished solve into `localStorage`
+before it is sent, and removes it once the API has confirmed it. Solves that
+could not be saved are sent again on request, with the next solve and on the
+next visit. Each solve has its own ID, so sending it twice stores it once.
+
+**Sessions.** Solves go into the chosen session, by default the newest one.
+The Sessions button opens a list to choose, create, rename and delete them. The
+choice is remembered in the browser.
+
+**Visitors.** Their solves are kept in memory (`model/visitorSolves.ts`), so
+they are gone after a reload. They are not moved into an account.
+
 ## Scrambles
 
-`generateScramble` from `@/features/solving` returns a random-state 3×3×3
-scramble as text. It is generated in the browser by
-[cubing.js](https://js.cubing.net/cubing/) in a web worker, and the library is
-loaded with the first scramble. It rejects when the library cannot be loaded or
-does not answer within 30 seconds. If the worker could not start, trying again
-fails too until the page is reloaded.
+`generateScramble` in `src/features/solving/lib` returns a random-state 3×3×3
+scramble as text. `useScrambles` keeps the next one ready during a solve. It is
+generated in the browser by [cubing.js](https://js.cubing.net/cubing/) in a web
+worker, and the library is loaded with the first scramble. It rejects when the
+library cannot be loaded or does not answer within 30 seconds. If the worker
+could not start, trying again fails too until the page is reloaded.
 
 `cubeStateFromMoves` from `@/shared/lib/cubeState` turns a scramble or an
 algorithm into the state that `CubeNet` draws:
