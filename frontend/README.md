@@ -214,10 +214,10 @@ milliseconds. `formatTime` cuts off the digits that are not shown and never
 rounds. A penalty is kept beside the time and applied only when it is shown.
 
 **Focus.** From the moment the timer is held until the solve ends, the clock
-covers the page and is all there is to see. It rests in the middle of the
-screen, not of the page, so it does not move when the rest disappears. Where
-there is no room for that, it glides to the middle and back. This replaces the
-running frames of the design, which keep the scramble and a Stop button.
+covers the page and is all there is to see. It rests in the middle of its card,
+as in the design, and glides to the middle of the screen and back. This
+replaces the running frames of the design, which keep the scramble and a Stop
+button.
 
 **Saving.** `model/unsavedSolves.ts` puts a finished solve into `localStorage`
 before it is sent, and removes it once the API has confirmed it. Solves that

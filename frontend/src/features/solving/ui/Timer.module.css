@@ -44,10 +44,8 @@
   gap: var(--space-3);
 }
 
-/* In the middle of the screen rather than of the page beside the sidebar. */
 .clock {
   position: relative;
-  left: var(--off-centre, 0);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -60,8 +58,8 @@
 
   width: 100%;
   height: var(--line);
-  /* As far down as the middle of the screen, unless the scramble is there. */
-  margin-top: max(25px, calc(50svh - var(--scramble-bottom, 50svh) - var(--line) / 2));
+  /* In the middle of the card, with as much above it as below. */
+  margin-top: 50px;
   font: var(--font-weight-bold) var(--digit-size) / var(--line) var(--font-mono);
   letter-spacing: 0.06em;
   text-align: center;
@@ -472,8 +470,7 @@ html:has(.alone) {
     --digit-size: 58px;
     --line: 66px;
 
-    /* 45px: the gap between the cards and the padding of the lower one. */
-    margin-top: max(0px, calc(50svh - var(--scramble-bottom, 50svh) - 45px - var(--line) / 2));
+    margin-top: 0;
     font-family: var(--font-sans);
     font-weight: var(--font-weight-semibold);
     font-variant-numeric: tabular-nums;

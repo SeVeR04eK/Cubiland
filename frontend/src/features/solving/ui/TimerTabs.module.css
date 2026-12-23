@@ -28,15 +28,6 @@
   color: var(--color-link);
 }
 
-/* On a low screen a row of its own would push the clock out of the middle, so
-   the tabs move up beside the heading: by their height and the gap below. */
-@media (min-width: 768px) and (max-height: 780px) {
-  .tabs {
-    align-self: flex-end;
-    margin-top: calc(-1 * (var(--control-height) + var(--space-4)));
-  }
-}
-
 @media (max-width: 767px) {
   .tabs {
     gap: var(--space-1);
