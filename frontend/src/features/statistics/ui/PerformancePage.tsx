@@ -14,6 +14,7 @@ import {
 } from '@/features/solving';
 import { formatRecentDateTime } from '@/shared/lib/formatDate';
 import {
+  Button,
   ButtonLink,
   EmptyState,
   ErrorState,
@@ -42,6 +43,9 @@ export function PerformancePage() {
   const times = useQuery(timesQuery(null));
   const trends = useQuery(trendsQuery());
   const queries = [overview, times, trends];
+  const retry = () => {
+    for (const query of queries) if (query.isError) void query.refetch();
+  };
 
   if (queries.some((query) => query.isError && !query.data)) {
     return (
@@ -50,9 +54,7 @@ export function PerformancePage() {
           headingLevel={1}
           title="Performance"
           message="Your performance could not be loaded. Try again."
-          onRetry={() => {
-            for (const query of queries) if (query.isError) void query.refetch();
-          }}
+          onRetry={retry}
         />
       </main>
     );
@@ -79,6 +81,16 @@ export function PerformancePage() {
     />
   );
 
+  // The numbers from before stay when loading them again fails.
+  const outdatedNote = queries.some((query) => query.isError) && (
+    <div className={styles.outdated}>
+      <StatusMessage tone="error">Your performance could not be updated.</StatusMessage>
+      <Button kind="secondary" onClick={retry}>
+        Retry
+      </Button>
+    </div>
+  );
+
   // A DNF has no time to show.
   if (!personal_best || mean_ms === null || !hasTimes) {
     return (
@@ -89,6 +101,7 @@ export function PerformancePage() {
           description="No eligible solves yet. Record a solve to review your performance."
           action={<ButtonLink to="/timer">Open timer</ButtonLink>}
         />
+        {outdatedNote}
         {unsavedNote}
       </main>
     );
@@ -104,11 +117,7 @@ export function PerformancePage() {
   return (
     <WorkspacePage title="Performance" subtitle="Review your recorded solve durations.">
       {unsavedNote}
-      {queries.some((query) => query.isError) && (
-        <StatusMessage tone="error">
-          These numbers could not be updated and may be out of date.
-        </StatusMessage>
-      )}
+      {outdatedNote}
       <div className={styles.numbers}>
         <section aria-labelledby="personal-best" className={styles.card}>
           <h2 id="personal-best">Personal best</h2>

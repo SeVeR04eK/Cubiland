@@ -45,6 +45,13 @@
   text-decoration: underline;
 }
 
+.outdated {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+}
+
 .averages {
   display: flex;
   flex-wrap: wrap;

@@ -35,11 +35,13 @@ function renderPage() {
     ],
     { initialEntries: ['/statistics'] },
   );
+  const client = createTestClient();
   render(
-    <QueryClientProvider client={createTestClient()}>
+    <QueryClientProvider client={client}>
       <RouterProvider router={router} />
     </QueryClientProvider>,
   );
+  return client;
 }
 
 const averages = () =>
@@ -164,5 +166,27 @@ describe('PerformancePage', () => {
       expect(screen.getByRole('region', { name: 'Personal best' })).toHaveTextContent('20.00 s'),
     );
     expect(api.requests.filter(({ request }) => request.endsWith('/overview'))).toHaveLength(1);
+  });
+
+  it.each([
+    ['with solves', [20_000]],
+    ['without any', []],
+  ])('says when it could not be updated, %s', async (_, times) => {
+    const api = stubSolvingApi();
+    api.solves = solves(times);
+    const client = renderPage();
+    await screen.findByRole('link', { name: 'Open timer' });
+
+    api.failures['GET /statistics/overview'] = { status: 500 };
+    await client.invalidateQueries({ queryKey: ['statistics'] });
+    expect(await screen.findByText('Your performance could not be updated.')).toBeInTheDocument();
+
+    delete api.failures['GET /statistics/overview'];
+    api.solves = solves([18_000]);
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    await waitFor(() =>
+      expect(screen.queryByText('Your performance could not be updated.')).not.toBeInTheDocument(),
+    );
   });
 });
