@@ -189,15 +189,25 @@ Query:
 | `/courses`                             | Course catalog, Learning in the sidebar | Yes, with Sign in to start       |
 | `/courses/:courseId`                   | A course and its lessons                | Yes, with the lessons locked     |
 | `/courses/:courseId/lessons/:lessonId` | A lesson                                | Sent to sign in, then back to it |
+| `…/lessons/:lessonId/complete`         | Confirms a completed lesson             | Sent to sign in, then back to it |
+| `/courses/progress`                    | Learning progress, linked in Account    | Sent to sign in, then back to it |
 
 Only the interface asks for an account; the API serves published lessons to
 everyone.
 
-`LessonBlocks` renders each block type of the lesson content described in
-[API_DESIGN.md](../docs/04-architecture/API_DESIGN.md) and leaves out types it
-does not know. Images are static files in `public/lessons/<course>/`. The
-courses come from the backend's database, so load them first with the
-[import command](../backend/content/README.md).
+**Progress.** Lessons are completed one by one. The API decides which lessons
+are locked; `lessonState` in `lib/course.ts` turns its answer into what a page
+shows. A locked lesson is not a link, and the page at its address says which
+lesson to complete first. Opening a lesson for the first time records it as in
+progress. After every save `useSaveProgress` loads the course progress again,
+because only the API knows what that unlocked. Opening the address of the
+completion page completes nothing.
+
+**Content.** `LessonBlocks` renders each block type of the lesson content
+described in [API_DESIGN.md](../docs/04-architecture/API_DESIGN.md) and leaves
+out types it does not know. Images are static files in
+`public/lessons/<course>/`. The courses come from the backend's database, so
+load them first with the [import command](../backend/content/README.md).
 
 Queries are not retried after a 4xx answer (`src/app/queryClient.ts`), so a
 missing course says so at once.

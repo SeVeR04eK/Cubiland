@@ -75,7 +75,7 @@ Sign-in uses email or username with a password; verification, session policy, an
 **Alternative paths**
 - Course requires Premium: show the access state and the approved Premium information.
 - Course is unavailable or unpublished: do not allow the user to start it.
-- User has existing progress: resume or open the course overview; exact default behaviour TBD.
+- User has existing progress: resuming opens the first lesson that is not completed; the course overview shows the state of every lesson.
 
 ## 7. Flow: Complete a Lesson
 
