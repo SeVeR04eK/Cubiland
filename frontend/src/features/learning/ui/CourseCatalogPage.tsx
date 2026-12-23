@@ -1,37 +1,39 @@
-import { useQueries, useQuery } from '@tanstack/react-query';
-
 import { type LoginLocationState, useAuthStore } from '@/features/identity';
+import { cx } from '@/shared/lib/cx';
 import { ButtonLink, Card, EmptyState, ErrorState, LoadingState, WorkspacePage } from '@/shared/ui';
 
-import { coursesQuery, sectionsQuery } from '../api/queries';
-import type { Course, CourseSection } from '../api/types';
-import { coursePath, lessonCount, lessonPath, lessonsInOrder, SKILL_LEVELS } from '../lib/course';
+import {
+  coursePath,
+  hasStarted,
+  lessonCount,
+  lessonPath,
+  nextLesson,
+  SKILL_LEVELS,
+} from '../lib/course';
+import { type CourseEntry, useCourseList } from '../model/useCourseList';
 import styles from './Learning.module.css';
 import { LessonTrack } from './LessonTrack';
 import { StateScreen } from './StateScreen';
 
 /** The published courses. Open to everyone; starting one needs an account. */
 export function CourseCatalogPage() {
-  const courses = useQuery(coursesQuery());
-  const sections = useQueries({
-    queries: (courses.data ?? []).map((course) => sectionsQuery(course.id)),
-  });
+  const { entries, isPending, isIncomplete, retry } = useCourseList();
 
-  // Data that is already here stays on screen when a later refresh fails.
-  if (courses.isError && !courses.data) {
+  // A course whose lessons or progress are missing can still be opened.
+  if (!entries && isIncomplete) {
     return (
       <StateScreen>
         <ErrorState
           headingLevel={1}
           title="Courses"
           message="Courses could not be loaded."
-          onRetry={() => void courses.refetch()}
+          onRetry={retry}
         />
       </StateScreen>
     );
   }
 
-  if (courses.isPending || sections.some((query) => query.isPending)) {
+  if (!entries || isPending) {
     return (
       <StateScreen>
         <LoadingState headingLevel={1} title="Courses" description="Loading courses…" />
@@ -39,7 +41,7 @@ export function CourseCatalogPage() {
     );
   }
 
-  if (courses.data.length === 0) {
+  if (entries.length === 0) {
     return (
       <StateScreen>
         <EmptyState
@@ -53,24 +55,17 @@ export function CourseCatalogPage() {
 
   return (
     <WorkspacePage title="Courses" subtitle="Learn to solve the 3×3×3 cube, step by step.">
-      {courses.data.map((course, index) => (
-        <CourseCard key={course.id} course={course} sections={sections[index]?.data} />
+      {entries.map((entry) => (
+        <CourseCard key={entry.course.id} {...entry} />
       ))}
     </WorkspacePage>
   );
 }
 
-interface CourseCardProps {
-  course: Course;
-  /** Missing when they could not be loaded; the course page can still be opened. */
-  sections: CourseSection[] | undefined;
-}
-
-function CourseCard({ course, sections }: CourseCardProps) {
+function CourseCard({ course, lessons, progress }: CourseEntry) {
   const signedIn = useAuthStore((state) => state.status === 'authenticated');
-  const lessons = lessonsInOrder(sections ?? []);
-  const start = lessons[0] && lessonPath(course.id, lessons[0].id);
-  const loginState: LoginLocationState = { from: start };
+  const next = nextLesson(lessons, progress);
+  const started = progress !== undefined && hasStarted(progress);
 
   return (
     <Card as="article">
@@ -82,21 +77,33 @@ function CourseCard({ course, sections }: CourseCardProps) {
         </p>
         <h2>{course.title}</h2>
         <p>{course.description}</p>
+        {started && (
+          <p className={cx(styles.overline, styles.done)}>
+            {progress.completed_lesson_count} of {lessonCount(progress.lesson_count)} done
+            {next && ` · Next: ${next.title}`}
+          </p>
+        )}
       </div>
       <div className={styles.actions}>
-        {start &&
-          (signedIn ? (
-            <ButtonLink to={start}>Start course</ButtonLink>
-          ) : (
-            <ButtonLink to="/login" state={loginState}>
-              Sign in to start
-            </ButtonLink>
-          ))}
+        {signedIn
+          ? next && (
+              <ButtonLink to={lessonPath(course.id, next.id)}>
+                {started ? 'Resume course' : 'Start course'}
+              </ButtonLink>
+            )
+          : lessons[0] && (
+              <ButtonLink
+                to="/login"
+                state={{ from: lessonPath(course.id, lessons[0].id) } satisfies LoginLocationState}
+              >
+                Sign in to start
+              </ButtonLink>
+            )}
         <ButtonLink to={coursePath(course.id)} kind="secondary">
           View course
         </ButtonLink>
       </div>
-      {lessons.length > 0 && <LessonTrack lessons={lessons} />}
+      {lessons.length > 0 && <LessonTrack lessons={lessons} progress={progress} />}
     </Card>
   );
 }

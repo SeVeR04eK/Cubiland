@@ -24,8 +24,27 @@
   background-color: var(--zinc-600);
 }
 
+.done,
+.next {
+  color: var(--color-text-primary);
+}
+
+.next {
+  font-weight: var(--font-weight-medium);
+}
+
+.done::before,
+.next::before {
+  background-color: var(--sticker-green);
+}
+
+.next::before {
+  opacity: 0.45;
+}
+
 .number {
   font: var(--text-overline);
+  color: var(--color-text-secondary);
 }
 
 @media (max-width: 1279px) {

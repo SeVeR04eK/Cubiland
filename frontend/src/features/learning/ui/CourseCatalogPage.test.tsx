@@ -18,10 +18,11 @@ describe('CourseCatalogPage', () => {
     expect(await screen.findByText('3×3×3 · Beginner · 3 lessons')).toBeInTheDocument();
     const items = within(screen.getByRole('list', { name: 'Lessons' })).getAllByRole('listitem');
     expect(items.map((item) => item.textContent)).toEqual([
-      '01Notation',
+      '01Notation, next lesson',
       '02White cross',
       '03First-layer corners',
     ]);
+    expect(screen.queryByText(/lessons done/)).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Start course' })).toHaveAttribute(
       'href',
       '/courses/course-1/lessons/notation',
@@ -32,20 +33,47 @@ describe('CourseCatalogPage', () => {
     );
   });
 
+  it('shows how far the user is, and resumes at the next lesson', async () => {
+    stubApi({}, { completed: ['notation'] });
+    renderLearning('/courses');
+
+    expect(await screen.findByText('1 of 3 lessons done · Next: White cross')).toBeInTheDocument();
+    const items = within(screen.getByRole('list', { name: 'Lessons' })).getAllByRole('listitem');
+    expect(items.map((item) => item.textContent)).toEqual([
+      '01Notation, done',
+      '02White cross, next lesson',
+      '03First-layer corners',
+    ]);
+    expect(screen.getByRole('link', { name: 'Resume course' })).toHaveAttribute(
+      'href',
+      '/courses/course-1/lessons/cross',
+    );
+  });
+
+  it('has nothing to resume when every lesson is completed', async () => {
+    stubApi({}, { completed: ['notation', 'cross', 'corners'] });
+    renderLearning('/courses');
+
+    expect(await screen.findByText('3 of 3 lessons done')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'View course' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Resume|Start/ })).not.toBeInTheDocument();
+  });
+
   it('asks a visitor to sign in, and remembers the lesson they wanted', async () => {
     setAuthState('anonymous');
-    stubApi();
+    const { requests } = stubApi();
     const router = renderLearning('/courses');
 
     await userEvent.click(await screen.findByRole('link', { name: 'Sign in to start' }));
 
+    expect(requests).not.toContain('GET /courses/course-1/progress');
     expect(screen.queryByRole('link', { name: 'Start course' })).not.toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/login');
     expect(router.state.location.state).toEqual({ from: '/courses/course-1/lessons/notation' });
   });
 
-  it('still offers the course when its lessons cannot be loaded', async () => {
-    stubApi({ '/courses/course-1/sections': { status: 500 } });
+  it.each(['sections', 'progress'])('still offers the course without its %s', async (missing) => {
+    stubApi({ [`/courses/course-1/${missing}`]: { status: 500 } });
     renderLearning('/courses');
 
     expect(await screen.findByRole('link', { name: 'View course' })).toBeInTheDocument();

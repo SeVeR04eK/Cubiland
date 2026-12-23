@@ -11,6 +11,10 @@
   color: var(--color-text-secondary);
 }
 
+.done {
+  color: var(--color-success);
+}
+
 .number {
   flex-shrink: 0;
   font: var(--text-overline);
@@ -75,11 +79,25 @@ a.row:hover {
   overflow-wrap: anywhere;
 }
 
-.locked {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
+.rowIcon {
+  flex-shrink: 0;
+}
+
+.rowState {
+  flex: 0 0 120px;
   font: var(--text-caption);
+  color: var(--color-text-secondary);
+}
+
+.inProgress {
+  background-color: var(--color-current-surface);
+}
+
+.inProgress .rowState {
+  color: var(--color-link);
+}
+
+.locked .rowIcon {
   color: var(--color-text-secondary);
 }
 
@@ -144,17 +162,18 @@ a.row:hover {
   text-decoration: none;
 }
 
-.outlineItem:hover,
+a.outlineItem:hover,
 .current {
   background-color: var(--color-surface-interactive);
 }
 
+.completed,
 .current,
-.current .overline {
+.current .overline:not(.done) {
   color: var(--color-text-primary);
 }
 
-/* A sticker of the cube per lesson, outlined in the section's green where you are. */
+/* A sticker of the cube per lesson: green when completed, outlined where you are. */
 .facelet {
   flex-shrink: 0;
   width: 12px;
@@ -166,6 +185,46 @@ a.row:hover {
 .current .facelet {
   border: 2px solid var(--sticker-green);
   background-color: transparent;
+}
+
+.completed .facelet {
+  background-color: var(--sticker-green);
+}
+
+/* Something about the page that did not work, above its content. */
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+}
+
+.saved {
+  gap: var(--space-6);
+  max-width: 560px;
+  padding: 25px;
+}
+
+.savedLesson {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.bar {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.bar > span {
+  flex: 1;
+  height: 6px;
+  border-radius: 1px;
+  background-color: var(--color-surface-interactive);
+}
+
+.bar > .barDone {
+  background-color: var(--color-action);
 }
 
 @media (max-width: 1279px) {
@@ -180,8 +239,13 @@ a.row:hover {
 }
 
 @media (max-width: 767px) {
-  .reading {
+  .reading,
+  .saved {
     padding: 21px;
+  }
+
+  .rowState {
+    flex-basis: auto;
   }
 
   .outlineItem {

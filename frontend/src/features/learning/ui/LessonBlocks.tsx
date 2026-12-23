@@ -1,3 +1,5 @@
+import { ButtonLink } from '@/shared/ui';
+
 import type { LessonBlock } from '../api/types';
 import learning from './Learning.module.css';
 import styles from './LessonBlocks.module.css';
@@ -49,6 +51,9 @@ function Block({ block }: { block: LessonBlock }) {
         <section className={styles.practice}>
           <h2 className={`${learning.overline} ${styles.heading}`}>Practice</h2>
           <p>{block.text}</p>
+          <ButtonLink to="/timer" kind="secondary" className={styles.practiceAction}>
+            Practise with timer
+          </ButtonLink>
         </section>
       );
     default:

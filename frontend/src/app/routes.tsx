@@ -12,7 +12,12 @@ import {
   ResetPasswordPage,
   VerifyEmailPage,
 } from '@/features/identity';
-import { CourseCatalogPage, CoursePage, LessonPage } from '@/features/learning';
+import {
+  CourseCatalogPage,
+  CoursePage,
+  LessonCompletionPage,
+  LessonPage,
+} from '@/features/learning';
 import { AccountPage, EditProfilePage, SettingsPage } from '@/features/profile';
 import { TimerPage } from '@/features/solving';
 
@@ -45,7 +50,7 @@ export const routes: RouteObject[] = [
           },
         ],
       },
-      // Courses are open to everyone; reading a lesson needs an account.
+      // Courses are open to everyone; lessons and progress need an account.
       {
         path: 'courses',
         element: <PublicLayout />,
@@ -54,7 +59,13 @@ export const routes: RouteObject[] = [
           { path: ':courseId', element: <CoursePage /> },
           {
             element: <RequireAuth />,
-            children: [{ path: ':courseId/lessons/:lessonId', element: <LessonPage /> }],
+            children: [
+              { path: ':courseId/lessons/:lessonId', element: <LessonPage /> },
+              {
+                path: ':courseId/lessons/:lessonId/complete',
+                element: <LessonCompletionPage />,
+              },
+            ],
           },
         ],
       },

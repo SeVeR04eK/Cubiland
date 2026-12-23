@@ -5,9 +5,11 @@ import { vi } from 'vitest';
 
 import { jsonResponse } from '@/features/identity/test/fixtures';
 
-import type { Course, CourseSection, Lesson } from '../api/types';
+import type { Course, CourseProgress, CourseSection, Lesson } from '../api/types';
+import { lessonsInOrder } from '../lib/course';
 import { CourseCatalogPage } from '../ui/CourseCatalogPage';
 import { CoursePage } from '../ui/CoursePage';
+import { LessonCompletionPage } from '../ui/LessonCompletionPage';
 import { LessonPage } from '../ui/LessonPage';
 
 export const course: Course = {
@@ -71,23 +73,76 @@ const DEFAULT_ANSWERS: Record<string, Answer> = {
   '/courses': { status: 200, body: { items: [course] } },
   '/courses/course-1': { status: 200, body: course },
   '/courses/course-1/sections': { status: 200, body: { items: sections } },
+  '/lessons/notation': { status: 200, body: { ...lesson, id: 'notation', title: 'Notation' } },
   '/lessons/cross': { status: 200, body: lesson },
+  '/lessons/corners': {
+    status: 200,
+    body: { ...lesson, id: 'corners', title: 'First-layer corners' },
+  },
 };
 
-/** Answers the API by path; the returned object can be changed between calls. */
-export function stubApi(overrides: Record<string, Answer> = {}) {
+/** What the user has done in the course; the API derives everything else from it. */
+interface SavedProgress {
+  completed?: string[];
+  opened?: string[];
+}
+
+/** The course progress as the API reports it, with the lessons unlocked one by one. */
+function courseProgress({ completed, opened }: Required<SavedProgress>): CourseProgress {
+  const ids = lessonsInOrder(sections).map((item) => item.id);
+  const next = ids.find((id) => !completed.includes(id)) ?? null;
+  return {
+    course_id: course.id,
+    lesson_count: ids.length,
+    completed_lesson_count: ids.filter((id) => completed.includes(id)).length,
+    next_lesson_id: next,
+    lessons: ids.map((id) => {
+      const done = completed.includes(id);
+      return {
+        lesson_id: id,
+        status: done ? 'COMPLETED' : opened.includes(id) ? 'IN_PROGRESS' : 'NOT_STARTED',
+        completed_at: done ? '2026-12-23T12:00:00Z' : null,
+        is_locked: !done && id !== next,
+      };
+    }),
+  };
+}
+
+/**
+ * Answers the API by path, and keeps the progress in the course as the server
+ * would. The returned answers and progress can be changed between calls; an
+ * answer for a path, such as a failure, comes before the saved progress.
+ */
+export function stubApi(overrides: Record<string, Answer> = {}, saved: SavedProgress = {}) {
   const answers: Record<string, Answer> = { ...DEFAULT_ANSWERS, ...overrides };
-  const fetchMock = vi.fn<typeof fetch>((input) => {
+  const progress = { completed: saved.completed ?? [], opened: saved.opened ?? [] };
+  const requests: string[] = [];
+
+  function answerProgress(path: string): Answer | undefined {
+    if (path === '/courses/course-1/progress') {
+      return { status: 200, body: courseProgress(progress) };
+    }
+    const [, id = '', action] = /^\/lessons\/([^/]+)\/(progress|complete)$/.exec(path) ?? [];
+    if (!action) return undefined;
+    const find = () => courseProgress(progress).lessons.find((item) => item.lesson_id === id);
+    if (find()?.is_locked) return { status: 409 };
+    if (action === 'complete') progress.completed = [...progress.completed, id];
+    else progress.opened = [...progress.opened, id];
+    return { status: 200, body: find() };
+  }
+
+  const fetchMock = vi.fn<typeof fetch>((input, init) => {
     const path = String(input)
       .replace(/^.*\/api\/v1/, '')
       .replace(/\?.*$/, '');
-    const answer = answers[path] ?? { status: 404 };
+    requests.push(`${init?.method ?? 'GET'} ${path}`);
+    const answer = answers[path] ?? answerProgress(path) ?? { status: 404 };
     if (answer === 'pending') return new Promise(() => {});
     if (answer === 'network-error') return Promise.reject(new TypeError('Failed to fetch'));
     return Promise.resolve(jsonResponse(answer.status, answer.body));
   });
   vi.stubGlobal('fetch', fetchMock);
-  return { answers, fetchMock };
+  return { answers, progress, requests };
 }
 
 export function renderLearning(path: string) {
@@ -96,6 +151,7 @@ export function renderLearning(path: string) {
       { path: '/courses', element: <CourseCatalogPage /> },
       { path: '/courses/:courseId', element: <CoursePage /> },
       { path: '/courses/:courseId/lessons/:lessonId', element: <LessonPage /> },
+      { path: '/courses/:courseId/lessons/:lessonId/complete', element: <LessonCompletionPage /> },
       { path: '/login', element: <p>Sign-in page</p> },
     ],
     { initialEntries: [path] },
