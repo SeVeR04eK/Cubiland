@@ -23,10 +23,11 @@ Identity, User Profiles, Learning, Content Management and Solving are the curren
 implemented modules. User Profiles implements Identity's `AccountProfiles` port, which
 Identity uses to create the profile during registration and to resolve
 usernames at login, and it exposes the authenticated user's own profile through
-`GET` and `PATCH /users/me`. Learning serves the published courses, sections and
+`GET` and `PATCH /users/me` and the user's settings through
+`GET` and `PATCH /users/me/settings`. Learning serves the published courses, sections and
 lessons and records each user's progress in them, and Content Management imports
 them from repository files. Solving stores solves in the user's solve sessions.
-User settings and statistics are target capabilities, not implemented features.
+Statistics are a target capability, not an implemented feature.
 
 ## 2. Technology Stack
 

@@ -16,8 +16,8 @@ The application is deployed on a single VPS using Docker Compose, with Nginx act
 This document describes the approved target architecture, not a claim that
 every listed product capability is implemented. Identity API/application
 flows are implemented; User Profiles creates the profile during registration
-and exposes the authenticated user's own profile (`GET`/`PATCH /users/me`);
-profile settings routes remain planned. Solving stores solves and solve
+and exposes the authenticated user's own profile (`GET`/`PATCH /users/me`)
+and settings (`GET`/`PATCH /users/me/settings`). Solving stores solves and solve
 sessions. Learning,
 Content Management, Statistics, and object-storage integration remain
 planned. Email verification and its Outbox/Celery delivery pipeline are

@@ -298,12 +298,29 @@ Email changes, if supported later, must use a separate verified account-security
 | GET | `/users/me/settings` | Retrieve the user's settings | Authenticated |
 | PATCH | `/users/me/settings` | Update the user's settings | Authenticated |
 
-MVP settings include the approved timer and appearance preferences, including:
+Both endpoints return `200 OK` with all settings of the authenticated user. `PATCH` accepts any subset of them and leaves the others unchanged. A user who has not changed any setting gets the defaults.
 
-- WCA inspection: `OFF`, `15S` or `17S`.
-- Inspection alerts.
-- Timer sound.
-- Theme.
+| Field | Values | Default | Effect |
+|---|---|---|---|
+| `inspection` | `OFF`, `15S`, `17S` | `OFF` | Time to inspect the cube before a solve. `15S` follows the WCA rules; `17S` is for practice and never gives a penalty |
+| `inspection_alerts` | boolean | `true` | Alerts after 8 and 12 seconds of inspection |
+| `inspection_countdown` | boolean | `true` | Shows the seconds that are left of the inspection |
+| `time_penalties` | `INSPECTION_AND_MANUAL`, `MANUAL` | `INSPECTION_AND_MANUAL` | With `INSPECTION_AND_MANUAL`, a solve started more than 15 seconds after a `15S` inspection began gets +2, and one started more than 17 seconds after it gets DNF. The user can still correct the penalty. With `MANUAL`, only the user sets penalties |
+| `hold_duration_ms` | `0`, `300`, `550` | `300` | How long the timer must be held before releasing it starts a solve |
+| `stop_trigger` | `ANY_KEY`, `SPACE` | `ANY_KEY` | `ANY_KEY`: any key, a touch or a click stops the timer. `SPACE`: only the spacebar or a touch does |
+| `time_precision` | `SECONDS`, `CENTISECONDS`, `MILLISECONDS` | `CENTISECONDS` | The smallest unit shown. Times are measured and stored in milliseconds regardless |
+| `auto_save_solves` | boolean | `true` | Saves every solve when it ends. If it is off, a solve is saved only on request |
+
+The three settings after `inspection` have an effect only while inspection is on. The defaults are how the timer works for visitors, who have no settings.
+
+| Status | When |
+|---|---|
+| `200 OK` | The current or updated settings are returned |
+| `401 Unauthorized` | Authentication is missing or invalid |
+| `403 Forbidden` | The account is inactive or unverified |
+| `422 Unprocessable Entity` | A value is not allowed, `null`, or belongs to an unknown setting; `details` names the field, and nothing is changed |
+
+Updates of the same user's settings sent at the same time are applied one after the other, so none loses the changes of another.
 
 The backend validates allowed values. The frontend must not be treated as the source of truth for validation.
 

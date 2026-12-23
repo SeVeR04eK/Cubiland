@@ -177,14 +177,23 @@ Stores user-specific application preferences.
 
 Settings are limited to the features approved for the MVP.
 
-MVP settings are stored as structured JSONB in `settings_data`, validated by the backend against a defined settings schema. The initial settings cover:
+MVP settings are stored as structured JSONB in `settings_data`, validated by the backend against a defined settings schema. They cover the timer: inspection with its alerts, countdown and penalties, the hold duration, what stops the timer, the shown precision and saving solves automatically. Their values, defaults and effects are listed in `API_DESIGN.md`, section 5.2.
 
-- Timer inspection: `OFF`, `15S`, or `17S` (the values used by the settings API).
-- Inspection alerts: enabled or disabled.
-- Timer sound: enabled or disabled.
-- Theme preference.
+Attributes (`user_profile_settings`):
 
-The settings record has a one-to-one relationship with `User`. New settings must receive documented defaults. Additional settings can be added through schema evolution without treating Redis as persistent storage.
+- `user_id` (primary key)
+- `settings_data`
+- `created_at`
+- `updated_at`
+
+Rules:
+
+- The settings record has a one-to-one relationship with `User`. It is created when the user first changes a setting; until then the defaults apply.
+- `settings_data` contains every setting that existed when the record was last changed. A later setting gets its documented default when the record is read, so adding one needs no migration. Removing or renaming an allowed value needs a migration of the stored data.
+- Updates lock the record, so that concurrent partial updates keep each other's changes.
+- Deleting the account deletes its settings.
+
+A theme and a timer sound are not part of the settings: the app has one theme, and the timer makes no sound apart from the inspection alerts. Redis is not used as persistent storage for settings.
 
 ### 4.5 Course
 
@@ -627,7 +636,7 @@ The following decisions are resolved at the domain-design level. Remaining imple
 | Primary key strategy | UUID v4 — decided |
 | Account identity and uniqueness policy | Normalized, case-insensitive unique email — decided |
 | Exact profile fields | Username, display name, avatar media reference, optional bio — proposed MVP schema |
-| Exact MVP settings | Inspection mode, inspection alerts, timer sound, theme — proposed MVP scope |
+| Exact MVP settings | Timer settings listed in `API_DESIGN.md`, section 5.2 — decided |
 | Lesson content representation | Versioned structured JSONB content blocks — decided |
 | Lesson completion conditions | Explicit completion action; `NOT_STARTED`, `IN_PROGRESS`, `COMPLETED` — decided |
 | Course and lesson publication states | `DRAFT`, `PUBLISHED`, `ARCHIVED`; lesson availability also depends on parent course — decided |
