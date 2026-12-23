@@ -8,6 +8,7 @@ from slowapi.errors import RateLimitExceeded
 
 from src.composition.learning import build_learning_router
 from src.composition.solving import build_solving_router
+from src.composition.statistics import build_statistics_router
 from src.composition.user_profiles import build_user_profiles_router
 from src.core.config import settings
 from src.core.exceptions import register_exception_handlers
@@ -72,6 +73,7 @@ api_router.include_router(identity_router)
 api_router.include_router(build_user_profiles_router())
 api_router.include_router(build_learning_router())
 api_router.include_router(build_solving_router())
+api_router.include_router(build_statistics_router())
 api_app.include_router(api_router)
 api_app.state.limiter = limiter
 api_app.add_exception_handler(
