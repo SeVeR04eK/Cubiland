@@ -229,10 +229,11 @@ The Sessions button opens a list to choose, create, rename and delete them. The
 choice is remembered in the browser. The panel shows the last ten solves of the
 session, newest first.
 
-**History.** The history lists the solves of all sessions, newest first and 50
-at a time; `?session=<id>` limits it to one session. The details open over the
-list at `/timer/history/:solveId`. The penalty can be corrected there, and the
-solve deleted. Changes made in one place go through `showSavedSolve`,
+**History.** The history lists the solves of the timer's current session,
+newest first and 50 at a time. `?session=<id>` shows another session and
+`?session=all` every solve. The details open over the list at
+`/timer/history/:solveId`. The penalty can be corrected there, and the solve
+deleted. Changes made in one place go through `showSavedSolve`,
 `showChangedSolve` or `forgetSolve` in `api/queries.ts`, which update every
 loaded list.
 

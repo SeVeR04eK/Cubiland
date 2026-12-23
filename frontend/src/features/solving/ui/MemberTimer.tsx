@@ -4,11 +4,11 @@ import { Link } from 'react-router';
 
 import { Button, Spinner, StatusMessage, toast } from '@/shared/ui';
 
-import { RECENT_SOLVES, recentSolvesQuery, sessionsQuery, showSavedSolve } from '../api/queries';
+import { RECENT_SOLVES, recentSolvesQuery, showSavedSolve } from '../api/queries';
 import { updatePenalty } from '../api/solvingApi';
 import type { Penalty, TimedSolve } from '../api/types';
 import { formatMeasured } from '../lib/formatTime';
-import { selectSession, useSelectedSession } from '../model/selectedSession';
+import { selectSession } from '../model/selectedSession';
 import {
   addUnsavedSolve,
   changeUnsavedSolve,
@@ -16,6 +16,7 @@ import {
   saveUnsavedSolves,
   useUnsavedSolves,
 } from '../model/unsavedSolves';
+import { useCurrentSession } from '../model/useCurrentSession';
 import { SessionPanel } from './SessionPanel';
 import { SessionsDialog } from './SessionsDialog';
 import { SolveResult } from './SolveResult';
@@ -36,12 +37,7 @@ export function MemberTimer({ userId }: { userId: string }) {
   const allUnsaved = useUnsavedSolves((state) => state.solves);
   const unsaved = allUnsaved.filter((solve) => solve.user_id === userId);
 
-  const sessions = useQuery(sessionsQuery());
-  const chosen = useSelectedSession((state) => (state.userId === userId ? state.sessionId : null));
-  // The newest session is the best guess where the user has not chosen one.
-  // While the sessions are unknown, solves still go into the chosen one.
-  const session = sessions.data?.find(({ id }) => id === chosen) ?? sessions.data?.[0];
-  const sessionId = sessions.data ? (session?.id ?? null) : chosen;
+  const { sessions, session, sessionId } = useCurrentSession(userId);
   const recent = useQuery({
     ...recentSolvesQuery(sessionId ?? ''),
     enabled: sessionId !== null,

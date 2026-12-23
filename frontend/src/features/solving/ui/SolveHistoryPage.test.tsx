@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setAuthState, testUser } from '@/features/identity/test/fixtures';
 
 import { HISTORY_PAGE } from '../api/queries';
+import { selectSession } from '../model/selectedSession';
 import { addUnsavedSolve, useUnsavedSolves } from '../model/unsavedSolves';
 import {
   renderTimer,
@@ -18,6 +19,8 @@ import {
 vi.mock('../lib/generateScramble', () => ({ generateScramble: async () => "R U R'" }));
 
 const HISTORY = '/timer/history';
+/** The history with the solves of every session. */
+const ALL = `${HISTORY}?session=all`;
 
 const rows = () =>
   within(screen.getByRole('table', { name: 'Saved solves' }))
@@ -62,9 +65,8 @@ describe('SolveHistoryPage', () => {
   describe('list', () => {
     it('shows the solves of every session, with their penalties applied', async () => {
       stubHistory();
-      renderTimer(HISTORY);
+      renderTimer(ALL);
 
-      expect(screen.getByRole('status')).toHaveTextContent('Loading your solve history…');
       await screen.findByRole('table');
       await waitFor(() =>
         expect(cells()).toEqual([
@@ -100,7 +102,7 @@ describe('SolveHistoryPage', () => {
       api.solves = Array.from({ length: HISTORY_PAGE + 1 }, (_, index) =>
         storedSolve(`solve-${index}`, 'main', { duration_ms: 10_000 + index * 10 }),
       );
-      renderTimer(HISTORY);
+      renderTimer(ALL);
       expect(
         await screen.findByText(`${HISTORY_PAGE} of ${HISTORY_PAGE + 1} solves`),
       ).toBeVisible();
@@ -135,7 +137,55 @@ describe('SolveHistoryPage', () => {
   });
 
   describe('sessions', () => {
-    it('shows the solves of one session and keeps the choice in the address', async () => {
+    it('starts with the session that is chosen in the timer', async () => {
+      stubHistory();
+      selectSession(testUser.id, 'main');
+      renderTimer(HISTORY);
+
+      expect(screen.getByRole('status')).toHaveTextContent('Loading your solve history…');
+      expect(await screen.findByRole('combobox', { name: 'Session' })).toHaveDisplayValue(
+        'Session 1',
+      );
+      await waitFor(() =>
+        expect(cells()).toEqual([
+          ['Session 1', '48.61'],
+          ['Session 1', 'DNF'],
+        ]),
+      );
+    });
+
+    it('starts with the newest session when none is chosen', async () => {
+      const api = stubHistory();
+      renderTimer(HISTORY);
+
+      await screen.findByRole('table');
+      expect(cells()).toEqual([['One-handed', '1:04.45+']]);
+      // The session was not known before, so nothing else was loaded first.
+      expect(requested(api, 'GET /solves')).toBe(1);
+    });
+
+    it('offers the other sessions when the current one is empty', async () => {
+      const api = stubHistory();
+      api.sessions = [session('new', 'Feet'), ...api.sessions];
+      renderTimer(HISTORY);
+
+      expect(await screen.findByText('No solves in this session yet.')).toBeInTheDocument();
+      expect(screen.getByRole('combobox', { name: 'Session' })).toHaveDisplayValue('Feet');
+    });
+
+    it('can be loaded again when the sessions could not be loaded', async () => {
+      const api = stubHistory();
+      api.failures['GET /solve-sessions'] = 'network-error';
+      renderTimer(HISTORY);
+      expect(await screen.findByText('Your solve history could not be loaded.')).toBeVisible();
+
+      api.failures = {};
+      await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+      expect(await screen.findByRole('table')).toBeInTheDocument();
+    });
+
+    it('shows the solves of another session and keeps the choice in the address', async () => {
       stubHistory();
       const { router } = renderTimer(HISTORY);
       const filter = await screen.findByRole('combobox', { name: 'Session' });
@@ -155,13 +205,13 @@ describe('SolveHistoryPage', () => {
 
       await userEvent.selectOptions(filter, 'All sessions');
       await waitFor(() => expect(rows()).toHaveLength(3));
-      expect(router.state.location.search).toBe('');
+      expect(router.state.location.search).toBe('?session=all');
     });
 
     it('can choose a session without solves, and another after it', async () => {
       const api = stubHistory();
       api.sessions = [session('new', 'Feet'), ...api.sessions];
-      renderTimer(HISTORY);
+      renderTimer(ALL);
       const filter = await screen.findByRole('combobox', { name: 'Session' });
 
       await userEvent.selectOptions(filter, 'Feet');
@@ -185,19 +235,19 @@ describe('SolveHistoryPage', () => {
       await waitFor(() => expect(rows()).toHaveLength(2));
     });
 
-    it('shows every solve when the address names a deleted session', async () => {
+    it('shows the current session when the address names a deleted one', async () => {
       stubHistory();
       renderTimer(`${HISTORY}?session=deleted`);
 
       expect(await screen.findByRole('combobox', { name: 'Session' })).toHaveDisplayValue(
-        'All sessions',
+        'One-handed',
       );
-      await waitFor(() => expect(rows()).toHaveLength(3));
+      await waitFor(() => expect(cells()).toEqual([['One-handed', '1:04.45+']]));
     });
 
     it('does not show the solves of a session that was just deleted', async () => {
       const api = stubHistory();
-      renderTimer(HISTORY);
+      renderTimer(ALL);
       await screen.findByRole('table');
 
       await userEvent.click(screen.getByRole('link', { name: 'Timer' }));
@@ -229,7 +279,7 @@ describe('SolveHistoryPage', () => {
   describe('details', () => {
     it('open over the list without another request, and close with Back', async () => {
       const api = stubHistory();
-      const { router } = renderTimer(HISTORY);
+      const { router } = renderTimer(ALL);
 
       await userEvent.click(await detailsOf('48.61'));
 
@@ -265,7 +315,7 @@ describe('SolveHistoryPage', () => {
 
     it('say when the solve does not exist', async () => {
       stubHistory();
-      const { router } = renderTimer(`${HISTORY}/unknown`);
+      const { router } = renderTimer(`${HISTORY}/unknown?session=all`);
 
       expect(await screen.findByText('This solve could not be found.')).toBeInTheDocument();
       await userEvent.click(screen.getByRole('button', { name: 'Back to history' }));
@@ -291,7 +341,7 @@ describe('SolveHistoryPage', () => {
   describe('penalty', () => {
     it('can be corrected, which keeps the measured time', async () => {
       const api = stubHistory();
-      renderTimer(HISTORY);
+      renderTimer(ALL);
       await userEvent.click(await detailsOf('48.61'));
       const details = within(await dialog());
 
@@ -309,7 +359,7 @@ describe('SolveHistoryPage', () => {
     it('stays as it was when it cannot be saved', async () => {
       const api = stubHistory();
       api.failures['PATCH /solves/solve-3'] = 'network-error';
-      renderTimer(HISTORY);
+      renderTimer(ALL);
       await userEvent.click(await detailsOf('48.61'));
       const details = within(await dialog());
 
@@ -352,7 +402,7 @@ describe('SolveHistoryPage', () => {
 
     it('asks first, and Cancel goes back to the details', async () => {
       const api = stubHistory();
-      renderTimer(HISTORY);
+      renderTimer(ALL);
 
       const confirm = await openDelete('48.61');
       expect(confirm.getByText(/48\.61 · 11 Nov 2026, 10:42/)).toBeInTheDocument();
@@ -364,7 +414,7 @@ describe('SolveHistoryPage', () => {
 
     it('removes the solve from the list and the session', async () => {
       const api = stubHistory();
-      const { router } = renderTimer(HISTORY);
+      const { router } = renderTimer(ALL);
 
       const confirm = await openDelete('48.61');
       await userEvent.click(confirm.getByRole('button', { name: 'Confirm delete' }));
@@ -382,7 +432,7 @@ describe('SolveHistoryPage', () => {
     it('ends in the empty state after the last solve', async () => {
       const api = stubSolvingApi();
       api.solves = [storedSolve('solve-1', 'session-1')];
-      renderTimer(HISTORY);
+      renderTimer(ALL);
 
       const confirm = await openDelete('12.34');
       await userEvent.click(confirm.getByRole('button', { name: 'Confirm delete' }));
@@ -393,7 +443,7 @@ describe('SolveHistoryPage', () => {
     it('keeps the solve and says so when it fails', async () => {
       const api = stubHistory();
       api.failures['DELETE /solves/solve-3'] = 'network-error';
-      renderTimer(HISTORY);
+      renderTimer(ALL);
 
       const confirm = await openDelete('48.61');
       await userEvent.click(confirm.getByRole('button', { name: 'Confirm delete' }));
@@ -406,7 +456,7 @@ describe('SolveHistoryPage', () => {
 
     it('counts a solve that was deleted meanwhile as deleted', async () => {
       const api = stubHistory();
-      renderTimer(HISTORY);
+      renderTimer(ALL);
       const confirm = await openDelete('48.61');
       api.solves = api.solves.filter(({ id }) => id !== 'solve-3');
 
@@ -417,7 +467,7 @@ describe('SolveHistoryPage', () => {
 
     it('asks again for the next solve after Back has closed the question', async () => {
       stubHistory();
-      const { router } = renderTimer(HISTORY);
+      const { router } = renderTimer(ALL);
       await openDelete('48.61');
 
       await act(() => router.navigate(-1));
@@ -431,7 +481,7 @@ describe('SolveHistoryPage', () => {
       const api = stubHistory();
       // Its save reached the server, but the answer was lost.
       addUnsavedSolve({ ...storedSolve('solve-3', 'main'), user_id: testUser.id });
-      renderTimer(HISTORY);
+      renderTimer(ALL);
 
       const confirm = await openDelete('48.61');
       await userEvent.click(confirm.getByRole('button', { name: 'Confirm delete' }));

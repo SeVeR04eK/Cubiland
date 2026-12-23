@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { useRef } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
@@ -16,21 +16,26 @@ import {
   WorkspacePage,
 } from '@/shared/ui';
 
-import { historyQuery, sessionsQuery } from '../api/queries';
+import { historyQuery } from '../api/queries';
 import type { Solve } from '../api/types';
 import { formatRecentDateTime } from '../lib/formatDate';
 import { formatResult } from '../lib/formatTime';
 import { saveUnsavedSolves, useUnsavedSolves } from '../model/unsavedSolves';
+import { useCurrentSession } from '../model/useCurrentSession';
 import { SolveDialog } from './SolveDialog';
 import styles from './SolveHistory.module.css';
 import { TimerTabs } from './TimerTabs';
 import { UnsavedNote } from './UnsavedNote';
 
+/** Stands for every session in the address: /timer/history?session=all. */
+const ALL_SESSIONS = 'all';
+
 const openTimer = <ButtonLink to="/timer">Open timer</ButtonLink>;
 
 /**
- * The user's saved solves, newest first. The details of one open over the list
- * and have their own address, /timer/history/:solveId.
+ * The user's saved solves, newest first: those of the timer's current session,
+ * unless another choice is in the address. The details of one open over the
+ * list and have their own address, /timer/history/:solveId.
  */
 export function SolveHistoryPage() {
   const { solveId } = useParams();
@@ -45,12 +50,18 @@ export function SolveHistoryPage() {
   const allUnsaved = useUnsavedSolves((state) => state.solves);
   const unsaved = allUnsaved.filter((solve) => solve.user_id === userId).length;
 
-  const sessions = useQuery(sessionsQuery());
+  const { sessions, sessionId: currentId } = useCurrentSession(userId);
   const wanted = searchParams.get('session');
   // An address can name a session that is deleted by now.
-  const sessionId = sessions.data?.some(({ id }) => id === wanted) === false ? null : wanted;
+  const isDeleted = sessions.data?.some(({ id }) => id === wanted) === false;
+  /** null for all sessions. */
+  const sessionId =
+    wanted === ALL_SESSIONS ? null : wanted === null || isDeleted ? currentId : wanted;
+  // Without a remembered choice, it takes the sessions to know the current one.
+  const isKnown = sessionId !== null || wanted === ALL_SESSIONS || sessions.isSuccess;
   const history = useInfiniteQuery({
     ...historyQuery(sessionId),
+    enabled: isKnown,
     // The table stays in place while another session loads.
     placeholderData: (previous) => previous,
   });
@@ -62,6 +73,8 @@ export function SolveHistoryPage() {
     ...new Map(pages.flatMap(({ items }) => items).map((solve) => [solve.id, solve])).values(),
   ];
   const total = pages.at(-1)?.pagination.total ?? 0;
+  const failed = !history.data && (isKnown ? history.isError : sessions.isError);
+  const retry = () => void (isKnown ? history.refetch() : sessions.refetch());
 
   function closeDetails() {
     void navigate(
@@ -71,18 +84,18 @@ export function SolveHistoryPage() {
   }
 
   let page;
-  if (history.isError && !history.data && sessionId === null) {
+  if (failed && wanted === null) {
     page = (
       <main className={styles.state}>
         <ErrorState
           headingLevel={1}
           title="Solve history"
           message="Your solve history could not be loaded."
-          onRetry={() => void history.refetch()}
+          onRetry={retry}
         />
       </main>
     );
-  } else if (history.isPending && sessionId === null) {
+  } else if (history.isPending && wanted === null) {
     page = (
       <main className={styles.state}>
         <LoadingState
@@ -92,7 +105,13 @@ export function SolveHistoryPage() {
         />
       </main>
     );
-  } else if (history.data && solves.length === 0 && sessionId === null && unsaved === 0) {
+  } else if (
+    history.data &&
+    solves.length === 0 &&
+    unsaved === 0 &&
+    // Another session may have solves.
+    (sessionId === null || sessions.data?.length === 1)
+  ) {
     page = (
       <main className={styles.state}>
         <EmptyState
@@ -116,15 +135,15 @@ export function SolveHistoryPage() {
               <div className={styles.filter}>
                 <select
                   aria-label="Session"
-                  value={sessionId ?? ''}
+                  value={sessionId ?? ALL_SESSIONS}
                   onChange={({ target }) =>
-                    setSearchParams(target.value ? { session: target.value } : {}, {
-                      replace: true,
-                      preventScrollReset: true,
-                    })
+                    setSearchParams(
+                      { session: target.value },
+                      { replace: true, preventScrollReset: true },
+                    )
                   }
                 >
-                  <option value="">All sessions</option>
+                  <option value={ALL_SESSIONS}>All sessions</option>
                   {sessions.data.map(({ id, name }) => (
                     <option key={id} value={id}>
                       {name}
@@ -199,12 +218,14 @@ export function SolveHistoryPage() {
             </>
           ) : history.data ? (
             <p className={styles.empty}>
-              {sessionId === null ? 'No solves saved yet.' : 'No solves in this session yet.'}
+              {sessionId !== null && sessions.data && sessions.data.length > 1
+                ? 'No solves in this session yet.'
+                : 'No solves saved yet.'}
             </p>
-          ) : history.isError ? (
+          ) : failed ? (
             <div className={styles.failed}>
               <StatusMessage tone="error">These solves could not be loaded.</StatusMessage>
-              <Button kind="secondary" onClick={() => void history.refetch()}>
+              <Button kind="secondary" onClick={retry}>
                 Retry
               </Button>
             </div>
