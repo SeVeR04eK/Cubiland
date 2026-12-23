@@ -121,7 +121,7 @@ Algorithm notation conventions, practice modes, attempt scoring, and mastery rul
 - User groups solves: every solve goes into the chosen session. The user can create, rename and delete sessions; deleting one deletes its solves.
 - User edits or deletes a solve: statistics must be recalculated or updated consistently.
 
-Penalties, inspection settings, and millisecond precision are decided in the architecture documents. Scrambles are generated in the browser with cubing.js. The timer is started by holding the spacebar or the touch screen for 0.3 seconds and releasing it, and is stopped by any key, a touch or the Stop solve button. Solve validation remains TBD.
+Penalties, inspection settings, and millisecond precision are decided in the architecture documents. Scrambles are generated in the browser with cubing.js. The timer is started by holding the spacebar or the touch screen for 0.3 seconds and releasing it, and is stopped by any key, a touch or a click. From the hold until the stop only the clock is shown, in the middle of the screen. Solve validation remains TBD.
 
 ## 10. Flow: Review Solve History and Statistics
 

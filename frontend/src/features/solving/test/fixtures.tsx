@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { vi } from 'vitest';
+import { expect, vi } from 'vitest';
 
 import { jsonResponse } from '@/features/identity/test/fixtures';
 import { Toaster } from '@/shared/ui';
@@ -10,6 +10,7 @@ import type { Solve, SolveSession, TimedSolve } from '../api/types';
 import { useSelectedSession } from '../model/selectedSession';
 import { useUnsavedSolves } from '../model/unsavedSolves';
 import { useVisitorSolves } from '../model/visitorSolves';
+import styles from '../ui/Timer.module.css';
 import { TimerPage } from '../ui/TimerPage';
 
 const DATE = '2026-12-22T10:00:00Z';
@@ -169,11 +170,21 @@ function press(type: 'keyDown' | 'keyUp', time: number) {
 export const holdSpace = (time = 0) => press('keyDown', time);
 export const releaseSpace = (time = 0) => press('keyUp', time);
 
+/** The clock has turned green: releasing it starts the solve. */
+export const untilArmed = () =>
+  waitFor(() => expect(screen.getByRole('timer')).toHaveClass(String(styles.armed)));
+
 /** Holds the spacebar until the timer is armed, solves, and stops it. */
 export async function timeSolve(durationMs: number) {
-  await screen.findByText('Hold the spacebar, then release to start.');
+  await screen.findByRole('timer');
+  await waitFor(() =>
+    expect(screen.getByRole('button', { name: 'Start solve' })).toHaveAttribute(
+      'aria-disabled',
+      'false',
+    ),
+  );
   holdSpace();
-  await screen.findByText('Release to start.');
+  await untilArmed();
   releaseSpace(1_000);
   await act(async () => {
     holdSpace(1_000 + durationMs);

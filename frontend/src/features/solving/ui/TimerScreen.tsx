@@ -1,6 +1,7 @@
 import {
   type CSSProperties,
   type ReactNode,
+  type RefObject,
   useEffect,
   useId,
   useLayoutEffect,
@@ -10,7 +11,6 @@ import {
 
 import { cubeStateFromMoves } from '@/shared/lib/cubeState';
 import { cx } from '@/shared/lib/cx';
-import { useFocusMode } from '@/shared/lib/focusMode';
 import {
   Button,
   CubeNet,
@@ -56,12 +56,11 @@ export function TimerScreen({
   const { scramble, started, failures, next } = useScrambles();
   const moves = scramble.status === 'ready' ? scramble.moves : null;
   const stageRef = useRef<HTMLElement>(null);
-  const actionRef = useRef<HTMLDivElement>(null);
+  const scrambleRef = useRef<HTMLDivElement>(null);
   const scrambleTitleId = useId();
 
   const { phase, startedAt, surfaceProps, onToggleClick } = useHoldTimer({
     surfaceRef: stageRef,
-    stopRef: actionRef,
     disabled: paused || moves === null,
     onFinish: (duration) => {
       onSolve({
@@ -75,12 +74,7 @@ export function TimerScreen({
     },
   });
   const running = phase === 'running';
-
-  // Before the first paint of the change, so the navigation does not linger.
-  useLayoutEffect(() => {
-    useFocusMode.setState({ active: running });
-    return () => useFocusMode.setState({ active: false });
-  }, [running]);
+  useCentredClock(stageRef, scrambleRef, started);
 
   if (!started) {
     return (
@@ -101,21 +95,10 @@ export function TimerScreen({
     );
   }
 
-  const resting = phase === 'ready';
-
   return (
-    <WorkspacePage
-      title="Timer"
-      subtitle="3×3×3 solve timing"
-      className={cx(running && styles.focus)}
-    >
-      <section
-        ref={stageRef}
-        aria-label="Solve timer"
-        className={cx(styles.stage, running && styles.running)}
-        {...surfaceProps}
-      >
-        <div data-no-hold className={styles.scramble}>
+    <WorkspacePage title="Timer" subtitle="3×3×3 solve timing">
+      <section ref={stageRef} aria-label="Solve timer" className={styles.stage} {...surfaceProps}>
+        <div ref={scrambleRef} data-no-hold className={styles.scramble}>
           <h2 id={scrambleTitleId} className={styles.scrambleTitle}>
             Scramble
           </h2>
@@ -134,66 +117,76 @@ export function TimerScreen({
         </div>
 
         <div className={styles.clock}>
-          <p className={styles.badge}>{running ? 'Running' : 'Ready'}</p>
           <Digits
             phase={phase}
-            text={resting && lastSolve ? formatResult(lastSolve) : '00.00'}
+            text={phase === 'ready' && lastSolve ? formatResult(lastSolve) : '00.00'}
             startedAt={startedAt}
           />
-          <Hint phase={phase} />
-          <div ref={actionRef} className={cx(styles.action, !running && styles.actionOnFocus)}>
+          <p className={styles.hint}>
+            <span className={styles.keyboardOnly}>Hold the spacebar, then release to start.</span>
+            <span className={styles.touchOnly}>
+              Touch and hold the timer, then release to start.
+            </span>
+            <span className={styles.touchOnly}>Keyboard: hold Space, then release.</span>
+          </p>
+          <div className={styles.action}>
             <Button aria-disabled={!running && moves === null} onClick={onToggleClick}>
               {running ? 'Stop solve' : 'Start solve'}
             </Button>
           </div>
-          {!running && lastSolve && (
-            // Keeps its place while the timer is held, so that nothing moves
-            // under the finger.
-            <div className={cx(styles.result, !resting && styles.hidden)}>{result}</div>
-          )}
+          <div className={styles.result}>{lastSolve && result}</div>
         </div>
         <p role="status" className="visually-hidden">
           {!running && lastSolve && `Stopped at ${formatMeasured(lastSolve)}`}
         </p>
       </section>
 
-      {!running && (
-        <div className={styles.panels}>
-          {session}
-          <section aria-label="Scramble preview" className={cx(styles.panel, styles.preview)}>
-            <p className={cx(styles.label, styles.previewLabel)}>Scramble preview</p>
-            {moves && <CubeNet state={cubeStateFromMoves(moves)} className={styles.net} />}
-            <p className={styles.caption}>Hold green in front, white on top.</p>
-          </section>
-        </div>
-      )}
+      <div className={styles.panels}>
+        {session}
+        <section aria-label="Scramble preview" className={cx(styles.panel, styles.preview)}>
+          <p className={cx(styles.label, styles.previewLabel)}>Scramble preview</p>
+          {moves && <CubeNet state={cubeStateFromMoves(moves)} className={styles.net} />}
+          <p className={styles.caption}>Hold green in front, white on top.</p>
+        </section>
+      </div>
     </WorkspacePage>
   );
 }
 
-const HOLD_HINTS: Partial<Record<TimerPhase, string>> = {
-  holding: 'Keep holding…',
-  armed: 'Release to start.',
-};
+/**
+ * Tells the styles where the middle of the screen is, seen from the stage. The
+ * clock rests there where the page has room for it, so that it stays where it
+ * is when everything else disappears for a solve.
+ */
+function useCentredClock(
+  stageRef: RefObject<HTMLElement | null>,
+  scrambleRef: RefObject<HTMLElement | null>,
+  shown: boolean,
+) {
+  useLayoutEffect(() => {
+    const stage = stageRef.current;
+    const scramble = scrambleRef.current;
+    if (!stage || !scramble) return;
 
-/** What to do next, worded for a keyboard or, on touch screens, for a finger. */
-function Hint({ phase }: { phase: TimerPhase }) {
-  if (HOLD_HINTS[phase]) return <p className={styles.hint}>{HOLD_HINTS[phase]}</p>;
-  if (phase === 'running') {
-    return (
-      <p className={styles.hint}>
-        <span className={styles.keyboardOnly}>Press the spacebar to stop.</span>
-        <span className={styles.touchOnly}>Tap Stop solve to finish.</span>
-      </p>
-    );
-  }
-  return (
-    <p className={styles.hint}>
-      <span className={styles.keyboardOnly}>Hold the spacebar, then release to start.</span>
-      <span className={styles.touchOnly}>Touch and hold the timer, then release to start.</span>
-      <span className={styles.touchOnly}>Keyboard: hold Space, then release.</span>
-    </p>
-  );
+    function measure(stage: HTMLElement, scramble: HTMLElement) {
+      const { left, width } = stage.getBoundingClientRect();
+      const offCentre = document.documentElement.clientWidth / 2 - (left + width / 2);
+      const scrambleBottom = scramble.getBoundingClientRect().bottom + window.scrollY;
+      stage.style.setProperty('--off-centre', `${offCentre}px`);
+      stage.style.setProperty('--scramble-bottom', `${scrambleBottom}px`);
+    }
+
+    const update = () => measure(stage, scramble);
+    update();
+    window.addEventListener('resize', update);
+    // A longer scramble can take another line.
+    const observer = 'ResizeObserver' in window ? new ResizeObserver(update) : undefined;
+    observer?.observe(scramble);
+    return () => {
+      window.removeEventListener('resize', update);
+      observer?.disconnect();
+    };
+  }, [stageRef, scrambleRef, shown]);
 }
 
 interface DigitsProps {
@@ -203,18 +196,51 @@ interface DigitsProps {
   startedAt: number;
 }
 
-/** The large time. While running it shows tenths, which can still be read. */
+/**
+ * The large time. From the moment it is held until the solve ends it is all
+ * there is to see, in the middle of the screen. While running it shows tenths,
+ * which can still be read.
+ */
 function Digits({ phase, text, startedAt }: DigitsProps) {
+  const placeRef = useRef<HTMLParagraphElement>(null);
+  const faceRef = useRef<HTMLSpanElement>(null);
+  const alone = phase !== 'ready';
+  const wasAlone = useRef(alone);
+
+  // Where the page has no room for it in the middle, the clock glides there
+  // and back instead of jumping.
+  useLayoutEffect(() => {
+    if (wasAlone.current === alone) return;
+    wasAlone.current = alone;
+    if (!placeRef.current || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+    const { left, top, width, height } = placeRef.current.getBoundingClientRect();
+    const { clientWidth, clientHeight } = document.documentElement;
+    const x = left + width / 2 - clientWidth / 2;
+    const y = top + height / 2 - clientHeight / 2;
+    if (Math.abs(x) < 1 && Math.abs(y) < 1) return;
+    const from = alone ? `translate(${x}px, ${y}px)` : `translate(${-x}px, ${-y}px)`;
+    faceRef.current?.animate?.([{ transform: from }, { transform: 'none' }], {
+      duration: 200,
+      easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+    });
+  }, [alone]);
+
   return (
     <p
+      ref={placeRef}
       role="timer"
       className={cx(
         styles.digits,
+        alone && styles.alone,
         phase === 'holding' && styles.holding,
         phase === 'armed' && styles.armed,
       )}
     >
-      {phase === 'running' ? <RunningTime startedAt={startedAt} /> : <Time text={text} />}
+      <span ref={faceRef} className={styles.face}>
+        {phase === 'running' ? <RunningTime startedAt={startedAt} /> : <Time text={text} />}
+      </span>
     </p>
   );
 }

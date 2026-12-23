@@ -19,8 +19,6 @@ const CONTROLS = 'a, button, input, select, textarea, [contenteditable]';
 interface HoldTimerOptions {
   /** The surface that is held on a touch screen. Its controls are left alone. */
   surfaceRef: RefObject<HTMLElement | null>;
-  /** Stops the running timer as soon as it is pressed. */
-  stopRef: RefObject<HTMLElement | null>;
   /** The timer cannot be started, for example while a dialog is open. */
   disabled: boolean;
   /** Receives the measured time in whole milliseconds. */
@@ -29,21 +27,21 @@ interface HoldTimerOptions {
 
 /**
  * Measures a solve: hold the spacebar or the touch surface, release to start,
- * and press any key or touch the screen to stop.
+ * and press any key, touch the screen or click to stop.
  *
  * Times come from the input events, not from when their handlers run, so a
  * busy page does not make a solve longer.
  */
-export function useHoldTimer({ surfaceRef, stopRef, disabled, onFinish }: HoldTimerOptions) {
+export function useHoldTimer({ surfaceRef, disabled, onFinish }: HoldTimerOptions) {
   const [phase, setPhase] = useState<TimerPhase>('ready');
   const [startedAt, setStartedAt] = useState(0);
   // The phase as the events see it: two of them can come before a render.
   const current = useRef<TimerPhase>('ready');
   const start = useRef(0);
   const holdTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  // The touch that held or stopped the timer must not also click what the
-  // page then shows under the finger.
-  const ownsTouch = useRef(false);
+  // The press that held or stopped the timer must not also click what the page
+  // then shows under it.
+  const ownsPress = useRef(false);
   // The same for the spacebar: Firefox clicks a focused button on keyup,
   // whatever happened to the keydown.
   const ownsSpace = useRef(false);
@@ -112,11 +110,8 @@ export function useHoldTimer({ surfaceRef, stopRef, disabled, onFinish }: HoldTi
   });
 
   const handlePointerDown = useEffectEvent((event: PointerEvent) => {
-    if (current.current !== 'running') return;
-    const onStop = event.target instanceof Node && stopRef.current?.contains(event.target);
-    if (event.pointerType === 'mouse' && !onStop) return;
-    ownsTouch.current = event.pointerType !== 'mouse';
-    stop(event.timeStamp);
+    ownsPress.current = current.current === 'running' && event.button === 0;
+    if (ownsPress.current) stop(event.timeStamp);
   });
 
   const handlePointerUp = useEffectEvent((event: PointerEvent) => {
@@ -124,12 +119,12 @@ export function useHoldTimer({ surfaceRef, stopRef, disabled, onFinish }: HoldTi
   });
 
   const handleTouchEnd = useEffectEvent((event: TouchEvent) => {
-    if (ownsTouch.current && event.cancelable) event.preventDefault();
-    ownsTouch.current = false;
+    if (ownsPress.current && event.cancelable) event.preventDefault();
+    ownsPress.current = false;
   });
 
   const handleInterruption = useEffectEvent(() => {
-    ownsTouch.current = false;
+    ownsPress.current = false;
     ownsSpace.current = false;
     cancel();
   });
@@ -154,7 +149,8 @@ export function useHoldTimer({ surfaceRef, stopRef, disabled, onFinish }: HoldTi
         focusedByPointer = true;
         handlePointerDown(event);
       },
-      { signal },
+      // Before the surface below, which must not be held by the press that stops.
+      { signal, capture: true },
     );
     window.addEventListener('pointerup', (event) => handlePointerUp(event), { signal });
     window.addEventListener('pointercancel', () => handleInterruption(), { signal });
@@ -162,6 +158,8 @@ export function useHoldTimer({ surfaceRef, stopRef, disabled, onFinish }: HoldTi
       signal,
       passive: false,
     });
+    // Comes after the click of the button below, which ends the press.
+    window.addEventListener('click', () => (ownsPress.current = false), { signal });
     // The release would go unnoticed in another window.
     window.addEventListener('blur', () => handleInterruption(), { signal });
 
@@ -177,10 +175,10 @@ export function useHoldTimer({ surfaceRef, stopRef, disabled, onFinish }: HoldTi
     startedAt,
     surfaceProps: {
       onPointerDown: (event: ReactPointerEvent) => {
-        if (event.pointerType === 'mouse' || !event.isPrimary) return;
+        if (event.pointerType === 'mouse' || !event.isPrimary || ownsPress.current) return;
         if (event.target instanceof Element && event.target.closest(`${CONTROLS}, [data-no-hold]`))
           return;
-        if (hold()) ownsTouch.current = true;
+        if (hold()) ownsPress.current = true;
       },
       // Holding a finger down would open the browser's menu.
       onContextMenu: (event: ReactMouseEvent) => {
@@ -189,9 +187,8 @@ export function useHoldTimer({ surfaceRef, stopRef, disabled, onFinish }: HoldTi
     },
     /** For a button that starts and stops without holding. */
     onToggleClick: (event: ReactMouseEvent) => {
-      // Only a click by keyboard or assistive technology. The pointer handlers
-      // above have already dealt with the others.
-      if (event.detail !== 0) return;
+      // Assistive technology may press the pointer as well, which has stopped it.
+      if (ownsPress.current) return;
       if (current.current === 'running') stop(event.timeStamp);
       else if (!disabled) begin(event.timeStamp);
     },

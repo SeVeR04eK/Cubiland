@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { setAuthState } from '@/features/identity/test/fixtures';
-import { useFocusMode } from '@/shared/lib/focusMode';
 
 import {
   holdSpace,
@@ -14,7 +13,9 @@ import {
   storedSolve,
   stubSolvingApi,
   timeSolve,
+  untilArmed,
 } from '../test/fixtures';
+import styles from './Timer.module.css';
 
 // jsdom has no web workers, so the scrambles are made up here.
 const { generateScramble } = vi.hoisted(() => ({ generateScramble: vi.fn() }));
@@ -23,6 +24,9 @@ vi.mock('../lib/generateScramble', () => ({ generateScramble }));
 const SCRAMBLES = ["R U R'", "F2 D L'", 'B2 U2 R', "L' D2 F"];
 
 const time = () => screen.getByRole('timer').textContent;
+const running = () => screen.queryByRole('button', { name: 'Stop solve' }) !== null;
+/** Whether the clock covers the page. */
+const alone = () => screen.getByRole('timer').classList.contains(String(styles.alone));
 const stage = () => screen.getByRole('region', { name: 'Solve timer' });
 const tiles = () =>
   within(screen.getByRole('region', { name: 'This session' }))
@@ -46,23 +50,24 @@ describe('TimerPage', () => {
       expect(await screen.findByText("R U R'")).toBeInTheDocument();
       expect(time()).toBe('00.00');
 
+      expect(alone()).toBe(false);
+
+      // Only the clock is left from the moment it is held.
       holdSpace(5_000);
-      expect(screen.getByText('Keep holding…')).toBeInTheDocument();
-      expect(await screen.findByText('Release to start.')).toBeInTheDocument();
+      expect(alone()).toBe(true);
+      expect(running()).toBe(false);
+      await untilArmed();
       releaseSpace(6_000);
 
-      expect(screen.getByText('Running')).toBeInTheDocument();
-      expect(useFocusMode.getState().active).toBe(true);
-      expect(screen.queryByRole('region', { name: 'This session' })).not.toBeInTheDocument();
-      // The scramble of the running solve stays in view.
-      expect(screen.getByText("R U R'")).toBeInTheDocument();
+      expect(running()).toBe(true);
+      expect(alone()).toBe(true);
 
       await act(async () => void holdSpace(18_459));
       releaseSpace(18_500);
 
       expect(time()).toBe('12.45');
-      expect(screen.getByText('Ready')).toBeInTheDocument();
-      expect(useFocusMode.getState().active).toBe(false);
+      expect(running()).toBe(false);
+      expect(alone()).toBe(false);
       expect(screen.getByText("F2 D L'")).toBeInTheDocument();
       expect(screen.getByText('Stopped at 12.45 s')).toBeInTheDocument();
     });
@@ -74,8 +79,8 @@ describe('TimerPage', () => {
       holdSpace(0);
       releaseSpace(100);
 
-      expect(screen.getByText('Ready')).toBeInTheDocument();
-      expect(screen.getByText('Hold the spacebar, then release to start.')).toBeInTheDocument();
+      expect(running()).toBe(false);
+      expect(alone()).toBe(false);
     });
 
     it('forgets the hold when the window loses the focus', async () => {
@@ -83,11 +88,11 @@ describe('TimerPage', () => {
       await screen.findByText("R U R'");
 
       holdSpace(0);
-      await screen.findByText('Release to start.');
+      await untilArmed();
       fireEvent.blur(window);
       releaseSpace(1_000);
 
-      expect(screen.getByText('Ready')).toBeInTheDocument();
+      expect(running()).toBe(false);
     });
 
     it('does not scroll the page with the spacebar', async () => {
@@ -102,14 +107,14 @@ describe('TimerPage', () => {
       renderTimer();
       await screen.findByText("R U R'");
       holdSpace();
-      await screen.findByText('Release to start.');
+      await untilArmed();
       releaseSpace();
 
       fireEvent.keyDown(document.body, { key: 'r', ctrlKey: true });
-      expect(screen.getByText('Running')).toBeInTheDocument();
+      expect(running()).toBe(true);
 
       await act(async () => void fireEvent.keyDown(document.body, { key: 'Enter' }));
-      expect(screen.getByText('Ready')).toBeInTheDocument();
+      expect(running()).toBe(false);
     });
 
     it('is held and stopped by touch', async () => {
@@ -118,12 +123,12 @@ describe('TimerPage', () => {
       const touch = { pointerType: 'touch', isPrimary: true, bubbles: true };
 
       fireEvent(screen.getByRole('timer'), new PointerEvent('pointerdown', touch));
-      await screen.findByText('Release to start.');
+      await untilArmed();
       fireEvent(screen.getByRole('timer'), new PointerEvent('pointerup', touch));
-      expect(screen.getByText('Running')).toBeInTheDocument();
+      expect(running()).toBe(true);
 
       await act(async () => void fireEvent(document.body, new PointerEvent('pointerdown', touch)));
-      expect(screen.getByText('Ready')).toBeInTheDocument();
+      expect(running()).toBe(false);
       // Lifting the finger must not click what is now under it.
       const lift = new TouchEvent('touchend', { bubbles: true, cancelable: true });
       fireEvent(document.body, lift);
@@ -139,7 +144,7 @@ describe('TimerPage', () => {
         new PointerEvent('pointerdown', { pointerType: 'touch', isPrimary: true, bubbles: true }),
       );
 
-      expect(screen.getByText('Hold the spacebar, then release to start.')).toBeInTheDocument();
+      expect(alone()).toBe(false);
     });
 
     it('can be used with buttons alone', async () => {
@@ -152,33 +157,55 @@ describe('TimerPage', () => {
       expect(screen.getByRole('button', { name: 'Stop solve' })).toHaveFocus();
       await user.keyboard('{Enter}');
 
-      expect(screen.getByText('Ready')).toBeInTheDocument();
+      expect(running()).toBe(false);
       expect(tiles()).toHaveLength(1);
     });
 
-    it('ends a solve with a click on Stop solve', async () => {
+    it('stops on a click anywhere, which does nothing else', async () => {
+      const { router } = renderTimer();
+      await screen.findByText("R U R'");
+      holdSpace();
+      await untilArmed();
+      releaseSpace();
+
+      await userEvent.click(document.body);
+      expect(running()).toBe(false);
+      expect(tiles()).toHaveLength(1);
+      expect(router.state.location.pathname).toBe('/timer');
+    });
+
+    it('is not started again by the press on Stop solve', async () => {
       renderTimer();
       await screen.findByText("R U R'");
       holdSpace();
-      await screen.findByText('Release to start.');
+      await untilArmed();
       releaseSpace();
 
+      // As assistive technology may do: a pointer press and a click.
       await userEvent.click(screen.getByRole('button', { name: 'Stop solve' }));
 
-      expect(await screen.findByText('Ready')).toBeInTheDocument();
+      expect(running()).toBe(false);
       expect(tiles()).toHaveLength(1);
     });
 
-    it('leaves focus mode when the user leaves the page', async () => {
-      const { unmount } = renderTimer();
-      await screen.findByText("R U R'");
-      holdSpace();
-      await screen.findByText('Release to start.');
-      releaseSpace();
+    it('starts with the button again after a click has stopped it', async () => {
+      renderTimer();
+      await userEvent.click(await screen.findByRole('button', { name: 'Start solve' }));
+      await userEvent.click(document.body);
+      expect(running()).toBe(false);
 
-      unmount();
+      screen.getByRole('button', { name: 'Start solve' }).focus();
+      await userEvent.keyboard('{Enter}');
 
-      expect(useFocusMode.getState().active).toBe(false);
+      expect(running()).toBe(true);
+    });
+
+    it('starts on a click on Start solve', async () => {
+      renderTimer();
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Start solve' }));
+
+      expect(running()).toBe(true);
     });
   });
 
@@ -214,7 +241,7 @@ describe('TimerPage', () => {
       ).toBeInTheDocument();
       expect(time()).toBe('8.76');
       holdSpace();
-      expect(screen.queryByText('Keep holding…')).not.toBeInTheDocument();
+      expect(alone()).toBe(false);
 
       generateScramble.mockResolvedValue('B2 U2');
       await userEvent.click(screen.getByRole('button', { name: 'Retry' }));

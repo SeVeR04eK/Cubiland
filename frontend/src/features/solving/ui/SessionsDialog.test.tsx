@@ -12,6 +12,7 @@ import {
   storedSolve,
   stubSolvingApi,
 } from '../test/fixtures';
+import styles from './Timer.module.css';
 
 vi.mock('../lib/generateScramble', () => ({ generateScramble: async () => "R U R'" }));
 
@@ -49,7 +50,7 @@ describe('SessionsDialog', () => {
     await openSessions();
 
     expect(holdSpace().defaultPrevented).toBe(false);
-    expect(screen.queryByText('Keep holding…')).not.toBeInTheDocument();
+    expect(screen.getByRole('timer')).not.toHaveClass(String(styles.alone));
   });
 
   it('creates a session and goes on in it', async () => {

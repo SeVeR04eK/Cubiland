@@ -2,47 +2,15 @@
   padding: var(--space-6) 76px var(--space-12);
 }
 
-/* Focus mode: the page moves to the middle, as wide as the scramble box. */
-@media (min-width: 1280px) {
-  .focus {
-    width: 100%;
-    max-width: 1232px;
-    margin: 0 auto;
-    padding-top: 114px;
-  }
-
-  .running {
-    margin-top: 22px;
-  }
-}
-
 /* Stage: one card with everything in it. Mobile splits it in two, see below. */
 .stage {
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-height: 446px;
   padding: var(--space-5);
   border-radius: var(--radius-surface);
   background-color: var(--color-surface-raised);
   box-shadow: inset 0 0 0 1px var(--color-border-subtle);
-}
-
-.clock {
-  display: contents;
-}
-
-.badge {
-  order: -1;
-  min-width: 100px;
-  margin-bottom: var(--space-4);
-  padding: 5px var(--space-3);
-  border-radius: var(--radius-pill);
-  background-color: var(--color-surface-interactive);
-  font: var(--text-overline);
-  letter-spacing: var(--tracking-overline);
-  text-align: center;
-  text-transform: uppercase;
 }
 
 .scramble {
@@ -76,21 +44,70 @@
   gap: var(--space-3);
 }
 
+/* In the middle of the screen rather than of the page beside the sidebar. */
+.clock {
+  position: relative;
+  left: var(--off-centre, 0);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
 .digits {
   --digit-size: 106px;
+  --line: 138px;
 
   width: 100%;
-  margin-top: 25px;
-  /* Lets a time of an hour or more shrink to the width there is. */
-  container-type: inline-size;
-  font: var(--font-weight-bold) 106px / 138px var(--font-mono);
+  height: var(--line);
+  /* As far down as the middle of the screen, unless the scramble is there. */
+  margin-top: max(25px, calc(50svh - var(--scramble-bottom, 50svh) - var(--line) / 2));
+  font: var(--font-weight-bold) var(--digit-size) / var(--line) var(--font-mono);
   letter-spacing: 0.06em;
   text-align: center;
   white-space: nowrap;
 }
 
+/* Covers the page, notifications included, and leaves only the clock. The page
+   keeps its layout underneath, so nothing moves when it comes back. */
+.alone::before {
+  content: '';
+  position: fixed;
+  z-index: 1100;
+  inset: 0;
+  background-color: var(--color-canvas);
+  animation: cover var(--duration-feedback) var(--easing-out);
+}
+
+.alone .face {
+  position: fixed;
+  z-index: 1101;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* The scrollbar keeps its width, so that nothing moves, but cannot be seen. */
+html:has(.alone) {
+  scrollbar-color: var(--color-canvas) var(--color-canvas);
+}
+
+@keyframes cover {
+  from {
+    opacity: 0;
+  }
+}
+
+.face {
+  display: block;
+}
+
 .time {
-  font-size: min(var(--digit-size), calc(160cqi / var(--characters)));
+  /* The space after the last digit would push the time to the left. */
+  margin-right: -0.06em;
+  /* Lets a time of an hour or more shrink to the width there is. */
+  font-size: min(var(--digit-size), calc((100vw - 90px) * 1.6 / var(--characters)));
 }
 
 /* The font gives a point as much room as a digit. */
@@ -121,18 +138,11 @@
   display: none;
 }
 
-.action {
-  margin-top: 33px;
-}
-
-.action button {
-  min-width: 136px;
-}
-
 /* Holding the spacebar is the usual way to start. The button is there for
    those who cannot. When Tab reaches it, it takes the place of the hint, so
-   that nothing moves when it goes: a click elsewhere would miss its target. */
-.actionOnFocus:not(:has(:focus-visible)) {
+   that nothing moves when it goes: a click elsewhere would miss its target.
+   During a solve it is covered like everything else. */
+.action:not(:has(:focus-visible)) {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -141,29 +151,27 @@
   clip-path: inset(50%);
 }
 
-.actionOnFocus:has(:focus-visible) {
+.action:has(:focus-visible) {
   height: 0;
   margin: 0;
 }
 
-.actionOnFocus:has(:focus-visible) button {
+.action:has(:focus-visible) button {
   transform: translateY(-30px);
 }
 
-.hint:has(+ .actionOnFocus :focus-visible) {
+.hint:has(+ .action :focus-visible) {
   visibility: hidden;
 }
 
 .result {
   display: flex;
+  /* Room for the first result, so that it does not move the session. */
+  min-height: 72px;
   flex-direction: column;
   align-items: center;
   gap: var(--space-3);
   margin-top: 18px;
-}
-
-.hidden {
-  visibility: hidden;
 }
 
 .saving {
@@ -456,33 +464,24 @@
   }
 
   .clock {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
     padding-top: 29px;
     padding-bottom: 29px;
   }
 
-  .running .clock {
-    justify-content: center;
-    min-height: 376px;
-  }
-
-  .badge {
-    min-width: 0;
-    margin-bottom: 0;
-    padding: var(--space-1) 10px;
-    background-color: var(--color-current-surface);
-    color: var(--color-link);
-  }
-
   .digits {
     --digit-size: 58px;
+    --line: 66px;
 
-    margin-top: var(--space-4);
-    font: var(--font-weight-semibold) 58px / 66px var(--font-sans);
+    /* 45px: the gap between the cards and the padding of the lower one. */
+    margin-top: max(0px, calc(50svh - var(--scramble-bottom, 50svh) - 45px - var(--line) / 2));
+    font-family: var(--font-sans);
+    font-weight: var(--font-weight-semibold);
     font-variant-numeric: tabular-nums;
     letter-spacing: normal;
+  }
+
+  .time {
+    margin-right: 0;
   }
 
   .separator {
@@ -493,14 +492,12 @@
     margin-top: 18px;
   }
 
-  .running .action {
-    order: 1;
-    margin-top: 18px;
+  .result {
+    min-height: 0;
   }
 
-  .running .hint {
-    order: 2;
-    margin-top: var(--space-4);
+  .result:empty {
+    display: none;
   }
 
   .panel {
