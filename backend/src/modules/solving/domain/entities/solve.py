@@ -10,6 +10,8 @@ from src.shared.domain import UserId
 MAX_DURATION_MS = timedelta(days=1) // timedelta(milliseconds=1)
 # The scramble column is unbounded text; this rule is its only limit.
 MAX_SCRAMBLE_LENGTH = 500
+# What the penalty PLUS_TWO adds to the measured time.
+PLUS_TWO_MS = 2_000
 
 
 class Penalty(StrEnum):
