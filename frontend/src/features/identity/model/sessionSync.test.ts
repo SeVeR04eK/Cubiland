@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { apiRequest, clearAccessToken, setAccessToken } from '@/services/api';
+import { setCsrfCookie } from '@/test/cookies';
+import { accessTokenFor } from '@/test/tokens';
 
-import { jsonResponse, setAuthState, testUser } from '../test/fixtures';
+import { jsonResponse, setAuthState, testUser, tokenResponse } from '../test/fixtures';
 import { useAuthStore } from './authStore';
 import { startSessionSync } from './sessionSync';
 
@@ -23,6 +25,7 @@ describe('startSessionSync', () => {
     fetchMock.mockReset();
     vi.unstubAllGlobals();
     clearAccessToken();
+    setCsrfCookie(null);
   });
 
   it('signs the tab out when a request finds the session expired', async () => {
@@ -114,6 +117,60 @@ describe('startSessionSync', () => {
     // The previous account was left first, so its cached data is dropped.
     expect(useAuthStore.getState()).toMatchObject({ status: 'anonymous', user: null });
     initialize.mockRestore();
+  });
+
+  it('leaves the account as soon as another tab shares a token of another one', async () => {
+    setAuthState('authenticated');
+    setAccessToken(accessTokenFor(testUser.id));
+    setCsrfCookie('csrf-2');
+    const initialize = vi.spyOn(useAuthStore.getState(), 'initialize').mockResolvedValue(undefined);
+    const tokens = new BroadcastChannel('cubiland-auth-token');
+
+    tokens.postMessage({ token: accessTokenFor(testUser.id), csrf: 'csrf-2' });
+    tokens.postMessage({ token: accessTokenFor('another-account'), csrf: 'csrf-2' });
+
+    await vi.waitFor(() => expect(initialize).toHaveBeenCalledOnce());
+    expect(useAuthStore.getState()).toMatchObject({ status: 'anonymous', user: null });
+    tokens.close();
+    initialize.mockRestore();
+  });
+
+  it('tells other tabs when a slow sign-in replaces the account this tab has now', async () => {
+    const other = { ...testUser, id: 'another-account' };
+    setCsrfCookie('csrf-1');
+    setAuthState('anonymous');
+    const statuses: string[] = [];
+    const stopRecording = useAuthStore.subscribe(({ status, user }) =>
+      statuses.push(`${status} ${user?.id ?? ''}`.trim()),
+    );
+    const received: unknown[] = [];
+    otherTab.onmessage = (event: MessageEvent) => received.push(event.data);
+    let answerLogin: (response: Response) => void = () => undefined;
+    fetchMock.mockImplementation((url) => {
+      if (String(url).endsWith('/auth/login')) {
+        return new Promise((resolve) => {
+          answerLogin = resolve;
+        });
+      }
+      return Promise.resolve(jsonResponse(200, other));
+    });
+
+    const login = useAuthStore.getState().login({ identifier: 'other', password: 'pw' });
+    // Meanwhile this tab followed a sign-in of another tab.
+    setAccessToken(accessTokenFor(testUser.id));
+    setAuthState('authenticated');
+    answerLogin(tokenResponse(accessTokenFor(other.id)));
+
+    await expect(login).resolves.toEqual(other);
+    stopRecording();
+    expect(statuses).toEqual([
+      `authenticated ${testUser.id}`,
+      'anonymous',
+      `authenticated ${other.id}`,
+    ]);
+    await vi.waitFor(() => expect(received).toContainEqual({ type: 'login', userId: other.id }));
+    // The new account is loaded once, by the sign-in.
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it('tells other tabs about a sign-out the server has not confirmed yet', async () => {

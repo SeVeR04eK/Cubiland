@@ -294,7 +294,7 @@ Course progress can be derived from the user's lesson progress records.
 
 For the MVP, a lesson is marked complete through an explicit user action. The states are `NOT_STARTED`, `IN_PROGRESS`, and `COMPLETED`. More complex completion rules, such as quizzes or required video watch time, are out of MVP scope.
 
-- The record is created when the user opens or completes the lesson. A lesson without a record is `NOT_STARTED`, so this state is never stored.
+- The record is created when the user opens or completes the lesson. A lesson without a record is `NOT_STARTED`, so this state is never stored. `created_at` is therefore also the time the lesson was started.
 - Lessons are completed one by one, in the order of the course. A lesson is locked until every published lesson before it is completed. Locks are derived from the progress records and are not stored.
 - Progress only moves forward. Opening or completing a completed lesson again changes nothing, and `completed_at` keeps the time of the first completion. A completed lesson stays open, also when a new lesson is added before it.
 - A unique constraint on (`user_id`, `lesson_id`) prevents duplicate progress records.

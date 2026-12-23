@@ -114,5 +114,9 @@ async def _started_record(
 
 def _unlocked_progress(record: UserLessonProgress) -> LessonProgress:
     return LessonProgress(
-        record.lesson_id, record.status, record.completed_at, is_locked=False
+        record.lesson_id,
+        record.status,
+        record.started_at,
+        record.completed_at,
+        is_locked=False,
     )

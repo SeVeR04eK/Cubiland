@@ -134,6 +134,7 @@ async def test_new_user_has_not_started_the_course(api: Api) -> None:
             {
                 "lesson_id": str(item.id),
                 "status": "NOT_STARTED",
+                "started_at": None,
                 "completed_at": None,
                 "is_locked": item is not NOTATION,
             }
@@ -150,7 +151,14 @@ async def test_course_follows_the_opened_and_completed_lessons(api: Api) -> None
 
     assert (opened["status"], opened["completed_at"]) == ("IN_PROGRESS", None)
     assert completed["status"] == "COMPLETED"
-    assert datetime.fromisoformat(completed["completed_at"]).utcoffset() is not None
+    # Completing the lesson keeps the time it was opened.
+    assert completed["started_at"] == opened["started_at"]
+    started_at, completed_at = (
+        datetime.fromisoformat(completed[field])
+        for field in ("started_at", "completed_at")
+    )
+    assert started_at.utcoffset() is not None
+    assert started_at < completed_at
     assert await api.lesson(NOTATION) == completed
     progress = await api.course()
     assert progress["lessons"][:2] == [completed, started]

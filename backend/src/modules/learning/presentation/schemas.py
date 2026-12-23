@@ -183,6 +183,9 @@ class LessonResponse(BaseModel):
 class LessonProgressResponse(BaseModel):
     lesson_id: UUID
     status: LessonProgressStatus
+    started_at: datetime | None = Field(
+        description="When the lesson was opened for the first time."
+    )
     completed_at: datetime | None = Field(
         description="When the lesson was completed for the first time."
     )
@@ -195,6 +198,7 @@ class LessonProgressResponse(BaseModel):
         return cls(
             lesson_id=progress.lesson_id,
             status=progress.status,
+            started_at=progress.started_at,
             completed_at=progress.completed_at,
             is_locked=progress.is_locked,
         )

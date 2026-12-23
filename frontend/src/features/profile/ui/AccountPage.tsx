@@ -1,4 +1,5 @@
 import { useAuthStore } from '@/features/identity';
+import { LessonActivity } from '@/features/learning';
 import { ButtonLink, Card, WorkspacePage } from '@/shared/ui';
 
 import styles from './Profile.module.css';
@@ -40,6 +41,9 @@ export function AccountPage() {
             Settings
           </ButtonLink>
         </div>
+      </Card>
+      <Card as="section" title="Your activity" headingLevel={2} className={styles.narrow}>
+        <LessonActivity />
       </Card>
     </WorkspacePage>
   );

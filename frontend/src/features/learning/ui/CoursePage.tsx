@@ -1,17 +1,23 @@
 import { useQuery } from '@tanstack/react-query';
-import { Lock } from 'lucide-react';
+import { Check, Lock, type LucideIcon, Play, Timer } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 
 import { type LoginLocationState, useAuthStore } from '@/features/identity';
+import { cx } from '@/shared/lib/cx';
 import { ButtonLink, Card, EmptyState, ErrorState, LoadingState, WorkspacePage } from '@/shared/ui';
 
-import { courseQuery, sectionsQuery } from '../api/queries';
+import { courseProgressQuery, courseQuery, sectionsQuery } from '../api/queries';
 import type { LessonSummary } from '../api/types';
 import {
   isUnavailable,
+  LESSON_STATES,
   lessonNumber,
   lessonPath,
   lessonsInOrder,
+  type LessonState,
+  lessonState,
+  nextLesson,
+  resumeLabel,
   SKILL_LEVELS,
 } from '../lib/course';
 import styles from './Learning.module.css';
@@ -25,8 +31,11 @@ export function CoursePage() {
   const course = useQuery(courseQuery(courseId));
   const sections = useQuery(sectionsQuery(courseId));
   const signedIn = useAuthStore((state) => state.status === 'authenticated');
+  const progress = useQuery({ ...courseProgressQuery(courseId), enabled: signedIn });
+  // A query that is not enabled stays pending.
+  const queries = signedIn ? [course, sections, progress] : [course, sections];
 
-  if (isUnavailable(course.error) || isUnavailable(sections.error)) {
+  if (queries.some((query) => isUnavailable(query.error))) {
     return (
       <StateScreen>
         <EmptyState
@@ -39,7 +48,7 @@ export function CoursePage() {
     );
   }
 
-  if ((course.isError && !course.data) || (sections.isError && !sections.data)) {
+  if (queries.some((query) => query.isError && !query.data)) {
     return (
       <StateScreen>
         <ErrorState
@@ -47,8 +56,7 @@ export function CoursePage() {
           title="Course lessons"
           message="This course could not be opened. You can also return to courses."
           onRetry={() => {
-            if (course.isError) void course.refetch();
-            if (sections.isError) void sections.refetch();
+            for (const query of queries) if (query.isError) void query.refetch();
           }}
           action={
             <ButtonLink to="/courses" kind="secondary">
@@ -60,7 +68,7 @@ export function CoursePage() {
     );
   }
 
-  if (course.isPending || sections.isPending) {
+  if (!course.data || !sections.data || (signedIn && !progress.data)) {
     return (
       <StateScreen>
         <LoadingState
@@ -87,8 +95,8 @@ export function CoursePage() {
     );
   }
 
-  const start = lessonPath(courseId, first.id);
-  const loginState: LoginLocationState = { from: start };
+  const next = nextLesson(lessons, progress.data);
+  const loginState: LoginLocationState = { from: lessonPath(courseId, first.id) };
 
   return (
     <WorkspacePage title={course.data.title} subtitle={course.data.description}>
@@ -107,7 +115,7 @@ export function CoursePage() {
                       courseId={courseId}
                       lesson={lesson}
                       number={lessonNumber(lessons.indexOf(lesson))}
-                      locked={!signedIn}
+                      state={lessonState(progress.data, lesson.id)}
                     />
                   </li>
                 ))}
@@ -116,9 +124,12 @@ export function CoursePage() {
           ))}
           {!signedIn && <p>Create an account or sign in to start this course.</p>}
           <div className={styles.actions}>
-            {signedIn ? (
-              <ButtonLink to={start}>Start course</ButtonLink>
-            ) : (
+            {progress.data && next && (
+              <ButtonLink to={lessonPath(courseId, next.id)}>
+                {resumeLabel(progress.data)}
+              </ButtonLink>
+            )}
+            {!signedIn && (
               <>
                 <ButtonLink to="/register" state={loginState}>
                   Create account
@@ -151,35 +162,40 @@ export function CoursePage() {
   );
 }
 
+const STATE_ICONS: Record<LessonState, LucideIcon> = {
+  COMPLETED: Check,
+  IN_PROGRESS: Timer,
+  NOT_STARTED: Play,
+  LOCKED: Lock,
+};
+
 interface LessonRowProps {
   courseId: string;
   lesson: LessonSummary;
   number: string;
-  locked: boolean;
+  state: LessonState;
 }
 
-function LessonRow({ courseId, lesson, number, locked }: LessonRowProps) {
-  const label = (
+function LessonRow({ courseId, lesson, number, state }: LessonRowProps) {
+  const Icon = STATE_ICONS[state];
+  const content = (
     <>
+      <Icon aria-hidden="true" size={20} className={styles.rowIcon} />
       <span className={styles.number}>{number}</span>
       <span className={styles.rowTitle}>{lesson.title}</span>
+      <span className={styles.rowState}>{LESSON_STATES[state]}</span>
     </>
   );
 
-  if (locked) {
-    return (
-      <div className={styles.row}>
-        {label}
-        <span className={styles.locked}>
-          <Lock aria-hidden="true" size={16} />
-          Locked
-        </span>
-      </div>
-    );
+  if (state === 'LOCKED') {
+    return <div className={cx(styles.row, styles.locked)}>{content}</div>;
   }
   return (
-    <Link to={lessonPath(courseId, lesson.id)} className={styles.row}>
-      {label}
+    <Link
+      to={lessonPath(courseId, lesson.id)}
+      className={cx(styles.row, state === 'IN_PROGRESS' && styles.inProgress)}
+    >
+      {content}
     </Link>
   );
 }

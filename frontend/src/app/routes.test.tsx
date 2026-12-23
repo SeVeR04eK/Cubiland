@@ -131,11 +131,17 @@ describe('routes', () => {
       },
     );
 
-    it('sends a visitor who opens a lesson to the sign-in page', () => {
+    it.each([
+      ['/courses/course-1/lessons/lesson-1', 'Loading the lesson…'],
+      ['/courses/course-1/lessons/lesson-1/complete', 'Loading your progress…'],
+    ])('opens %s for signed-in users only', (path, loading) => {
+      setAuthState('authenticated');
+      renderAt(path);
+      expect(screen.getByRole('status')).toHaveTextContent(loading);
+      cleanup();
+
       setAuthState('anonymous');
-
-      renderAt('/courses/course-1/lessons/lesson-1');
-
+      renderAt(path);
       expect(screen.getByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument();
     });
   });

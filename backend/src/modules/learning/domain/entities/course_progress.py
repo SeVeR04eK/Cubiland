@@ -18,6 +18,7 @@ class LessonProgress:
 
     lesson_id: UUID
     status: LessonProgressStatus
+    started_at: datetime | None
     completed_at: datetime | None
     # An earlier lesson of the course must be completed first.
     is_locked: bool
@@ -55,6 +56,7 @@ class CourseProgress:
                 LessonProgress(
                     lesson_id,
                     record.status if record else LessonProgressStatus.NOT_STARTED,
+                    record.started_at if record else None,
                     record.completed_at if record else None,
                     is_locked=lesson_id not in completed
                     and lesson_id != next_lesson_id,

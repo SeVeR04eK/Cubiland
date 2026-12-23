@@ -1,18 +1,23 @@
 import { apiRequest } from '@/services/api';
 
-import type { Course, CourseSection, Lesson } from './types';
+import type { Course, CourseProgress, CourseSection, Lesson, LessonProgress } from './types';
 
-/** The API's largest page; the catalog shows it whole. */
-const CATALOG_LIMIT = 100;
+/** The API's largest page. */
+const MAX_PAGE = 100;
 
 // Published content is public, so these work with and without a session.
 
+/** Every published course, in the order of the catalog. */
 export async function fetchCourses(signal?: AbortSignal): Promise<Course[]> {
-  const page = await apiRequest<{ items: Course[] }>(`/courses?limit=${CATALOG_LIMIT}`, {
-    auth: false,
-    signal,
-  });
-  return page.items;
+  const courses: Course[] = [];
+  for (;;) {
+    const page = await apiRequest<{ items: Course[]; pagination: { total: number } }>(
+      `/courses?limit=${MAX_PAGE}&offset=${courses.length}`,
+      { auth: false, signal },
+    );
+    courses.push(...page.items);
+    if (page.items.length === 0 || courses.length >= page.pagination.total) return courses;
+  }
 }
 
 export function fetchCourse(courseId: string, signal?: AbortSignal): Promise<Course> {
@@ -32,4 +37,27 @@ export async function fetchSections(
 
 export function fetchLesson(lessonId: string, signal?: AbortSignal): Promise<Lesson> {
   return apiRequest<Lesson>(`/lessons/${encodeURIComponent(lessonId)}`, { auth: false, signal });
+}
+
+// Progress belongs to the signed-in user.
+
+export function fetchCourseProgress(
+  courseId: string,
+  signal?: AbortSignal,
+): Promise<CourseProgress> {
+  return apiRequest<CourseProgress>(`/courses/${encodeURIComponent(courseId)}/progress`, {
+    signal,
+  });
+}
+
+export function recordLessonOpened(lessonId: string): Promise<LessonProgress> {
+  return apiRequest<LessonProgress>(`/lessons/${encodeURIComponent(lessonId)}/progress`, {
+    method: 'PUT',
+  });
+}
+
+export function completeLesson(lessonId: string): Promise<LessonProgress> {
+  return apiRequest<LessonProgress>(`/lessons/${encodeURIComponent(lessonId)}/complete`, {
+    method: 'POST',
+  });
 }

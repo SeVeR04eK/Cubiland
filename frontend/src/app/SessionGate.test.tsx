@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useAuthStore } from '@/features/identity';
-import { setAuthState } from '@/features/identity/test/fixtures';
+import { setAuthState, testUser } from '@/features/identity/test/fixtures';
 
 import { SessionGate } from './SessionGate';
 
@@ -63,6 +63,18 @@ describe('SessionGate', () => {
 
     act(() => setAuthState('anonymous'));
 
+    expect(queryClient.getQueryData(['private'])).toBeUndefined();
+  });
+
+  it('clears cached server data when another user takes over, but not when the profile changes', () => {
+    renderGate();
+    act(() => setAuthState('authenticated'));
+    queryClient.setQueryData(['private'], { secret: true });
+
+    act(() => setAuthState('authenticated', { ...testUser, bio: 'New' }));
+    expect(queryClient.getQueryData(['private'])).toEqual({ secret: true });
+
+    act(() => setAuthState('authenticated', { ...testUser, id: 'another-account' }));
     expect(queryClient.getQueryData(['private'])).toBeUndefined();
   });
 });

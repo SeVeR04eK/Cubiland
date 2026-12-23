@@ -1,6 +1,12 @@
 import { queryOptions } from '@tanstack/react-query';
 
-import { fetchCourse, fetchCourses, fetchLesson, fetchSections } from './learningApi';
+import {
+  fetchCourse,
+  fetchCourseProgress,
+  fetchCourses,
+  fetchLesson,
+  fetchSections,
+} from './learningApi';
 
 export const coursesQuery = () =>
   queryOptions({ queryKey: ['courses'], queryFn: ({ signal }) => fetchCourses(signal) });
@@ -21,4 +27,11 @@ export const lessonQuery = (lessonId: string) =>
   queryOptions({
     queryKey: ['lessons', lessonId],
     queryFn: ({ signal }) => fetchLesson(lessonId, signal),
+  });
+
+/** The signed-in user's progress. Signing out empties the cache, so the key needs no user. */
+export const courseProgressQuery = (courseId: string) =>
+  queryOptions({
+    queryKey: ['course-progress', courseId],
+    queryFn: ({ signal }) => fetchCourseProgress(courseId, signal),
   });
