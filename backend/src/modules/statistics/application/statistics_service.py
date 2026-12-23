@@ -66,10 +66,10 @@ class StatisticsService:
         calculator = MetricCalculator()
         # In parts, so that other requests are served between them: the
         # calculation itself blocks the event loop.
-        async for times_ms in self._solves.newest_times(
+        async for solve_session_id, times_ms in self._solves.newest_times(
             user_id, session_id, limit=MAX_SOLVES_FOR_TIMES
         ):
-            calculator.add(times_ms)
+            calculator.add(solve_session_id, times_ms)
         return TimeStatistics(
             solve_count=calculator.solve_count,
             mean_ms=calculator.mean_ms,

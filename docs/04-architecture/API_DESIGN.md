@@ -604,6 +604,7 @@ All times are whole milliseconds and include the penalty. Clients cut off the di
 ```
 
 - `metrics` always contains `SINGLE`, `MO3`, `AO5`, `AO12`, `AO25`, `AO50` and `AO100`, in this order.
+- An average never mixes sessions. Without `session_id`, `best` is the best of any session, and `current` belongs to the session with the newest solve.
 - `current` and `best` are null while there are too few solves. A DNF is a value, with `is_dnf` true and no time.
 - To limit the work of a request, the statistics cover at most the newest 50,000 solves. `solve_count` is the number they cover.
 

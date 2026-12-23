@@ -62,7 +62,9 @@ class MetricResponse(BaseModel):
         description="Of the newest solves; null while there are too few."
     )
     best: ResultResponse | None = Field(
-        description="Of any consecutive solves; null while there are too few."
+        description=(
+            "Of any consecutive solves of one session; null while there are too few."
+        )
     )
 
     @classmethod

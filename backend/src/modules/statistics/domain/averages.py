@@ -5,6 +5,7 @@ from collections import deque
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
+from uuid import UUID
 
 # Sorts after every real time, because a DNF counts as the worst result. Solving
 # limits a solve to 24 hours.
@@ -75,10 +76,11 @@ def mean_ms(total_ms: int, count: int) -> int | None:
 
 
 class MetricCalculator:
-    """Calculates every metric in one pass over the solves, newest first.
+    """Calculates every metric in one pass over the solves, session by session.
 
-    It keeps no more than the 100 solves of the longest average, so the history
-    can be read in parts.
+    An average never mixes sessions: ``current`` belongs to the first session
+    and ``best`` is the best of any. The calculator keeps no more than the 100
+    solves of the longest average, so the history can be read in parts.
     """
 
     def __init__(self) -> None:
@@ -86,12 +88,20 @@ class MetricCalculator:
             metric: _Window(rule.solves, rule.trim)
             for metric, rule in METRIC_RULES.items()
         }
+        self._session_id: UUID | None = None
         self._solve_count = 0
         self._timed_count = 0
         self._total_ms = 0
 
-    def add(self, times_ms: Sequence[int | None]) -> None:
-        """Add the next older solves. None stands for a DNF."""
+    def add(self, session_id: UUID, times_ms: Sequence[int | None]) -> None:
+        """Add the next older solves of a session. None stands for a DNF.
+
+        The solves of one session have to follow each other.
+        """
+        if self._session_id not in (None, session_id):
+            for window in self._windows.values():
+                window.start_older_session()
+        self._session_id = session_id
         timed = [time_ms for time_ms in times_ms if time_ms is not None]
         self._solve_count += len(times_ms)
         self._timed_count += len(timed)
@@ -121,18 +131,32 @@ class MetricCalculator:
 class _Window:
     """The consecutive solves of one average, moved along the history."""
 
-    __slots__ = ("_size", "_sorted", "_times", "_trim", "best", "current")
+    __slots__ = (
+        "_is_newest_session",
+        "_size",
+        "_sorted",
+        "_times",
+        "_trim",
+        "best",
+        "current",
+    )
 
     def __init__(self, size: int, trim: int) -> None:
         self._size = size
         self._trim = trim
         self._times: deque[int] = deque()
         self._sorted: list[int] = []
+        self._is_newest_session = True
         # Sums of the solves that count, or _DNF. Every sum of a window has the
         # same number of solves, so comparing sums compares the averages, and
         # before rounding.
         self.current: int | None = None
         self.best: int | None = None
+
+    def start_older_session(self) -> None:
+        self._times.clear()
+        self._sorted.clear()
+        self._is_newest_session = False
 
     def add(self, times_ms: Iterable[int]) -> None:
         # Runs for every solve of a history, so it looks up attributes only once.
@@ -145,7 +169,7 @@ class _Window:
             if len(times) < size:
                 continue
             total = _DNF if ordered[end - 1] == _DNF else sum(ordered[start:end])
-            if current is None:
+            if current is None and self._is_newest_session:
                 # The first full window holds the newest solves.
                 current = total
             if best is None or total < best:

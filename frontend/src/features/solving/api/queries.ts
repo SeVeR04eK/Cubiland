@@ -51,7 +51,7 @@ export const overviewQuery = (sessionId: string | null) =>
     queryFn: ({ signal }) => fetchOverview(sessionId, signal),
   });
 
-/** The averages of one session, or of all solves with null. */
+/** The averages of one session, or with null the best of any session. */
 export const timesQuery = (sessionId: string | null) =>
   queryOptions({
     queryKey: [...STATISTICS_KEY, 'times', sessionId],

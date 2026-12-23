@@ -151,7 +151,7 @@ export function PerformancePage() {
             ))}
           </dl>
           <p className={styles.caption}>
-            Your fastest solves in a row, across all sessions. Mo3 is a plain mean; the others leave
+            Your fastest solves in a row within one session. Mo3 is a plain mean; the others leave
             out the fastest and the slowest solves.
             {covered < solve_count && <> Only your newest {count(covered, 'solve')} count.</>}
           </p>

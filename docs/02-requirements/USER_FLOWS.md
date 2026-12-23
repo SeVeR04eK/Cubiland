@@ -136,7 +136,7 @@ The solve history needs an account. It opens with the session that is current in
 
 The available statistics, their formulas and the limit for very long histories are defined in section 6.1 of [BUSINESS_RULES.md](BUSINESS_RULES.md). They cover all solves or one session. Filtering by a time range and Premium restrictions are TBD. Statistics must be calculated from the applicable valid solve records and clearly identify the selected scope.
 
-The Performance page covers the saved solves of all sessions. The timer shows the current and best averages of the chosen session and marks the personal best of all solves. There, solves that are not saved yet count as well, and so do those of a visitor, so that the numbers match the solves on the screen.
+The Performance page covers the saved solves of all sessions; each best average there comes from one session. The timer shows the current and best averages of the chosen session and marks the personal best of all solves. There, solves that are not saved yet count as well, and so do those of a visitor, so that the numbers match the solves on the screen.
 
 ## 11. Flow: Progression, Stars, and Achievements
 

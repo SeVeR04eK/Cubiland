@@ -9,7 +9,7 @@ import { Toaster } from '@/shared/ui';
 import { useToastStore } from '@/shared/ui/Toast/toastStore';
 
 import type { Solve, SolveSession, TimedSolve } from '../api/types';
-import { DNF, resultOf } from '../lib/averages';
+import { byNewest, DNF, fasterOf, METRICS, resultOf } from '../lib/averages';
 import { useSelectedSession } from '../model/selectedSession';
 import { useUnsavedSolves } from '../model/unsavedSolves';
 import { calculateStatistics, fastestOf } from '../model/useSessionStatistics';
@@ -42,7 +42,7 @@ const toResult = (value: number | null | undefined) =>
   value == null ? null : { is_dnf: value === DNF, time_ms: value === DNF ? null : value };
 
 function statisticsOf(kind: string | undefined, solves: Solve[]): unknown {
-  const { metrics, mean, dnfs } = calculateStatistics(solves);
+  const { mean, dnfs } = calculateStatistics(solves);
   const solve_count = solves.length;
   if (kind === 'overview') {
     const best = fastestOf(solves);
@@ -56,13 +56,23 @@ function statisticsOf(kind: string | undefined, solves: Solve[]): unknown {
     };
   }
   if (kind === 'times') {
+    // An average never mixes sessions. The newest session has the current ones.
+    const newestFirst = solves.toSorted(byNewest);
+    const sessions = [...new Set(newestFirst.map((solve) => solve.session_id))].map(
+      (id) => calculateStatistics(solves.filter((solve) => solve.session_id === id)).metrics,
+    );
     return {
       solve_count,
       mean_ms: mean,
-      metrics: metrics.map(({ metric, current, best }) => ({
+      metrics: METRICS.map(({ metric }, index) => ({
         metric,
-        current: toResult(current),
-        best: toResult(best),
+        current: toResult(sessions[0]?.[index]?.current),
+        best: toResult(
+          sessions.reduce<number | null>(
+            (best, items) => fasterOf(best, items[index]?.best ?? null),
+            null,
+          ),
+        ),
       })),
     };
   }

@@ -1,4 +1,5 @@
 import random
+from uuid import uuid4
 
 import pytest
 
@@ -12,11 +13,12 @@ from src.modules.statistics.domain import (
 )
 
 DNF = Result(time_ms=None)
+SESSION = uuid4()
 
 
 def _calculate(times_oldest_first: list[int | None]) -> dict[Metric, MetricResult]:
     calculator = MetricCalculator()
-    calculator.add(times_oldest_first[::-1])
+    calculator.add(SESSION, times_oldest_first[::-1])
     return {item.metric: item for item in calculator.results()}
 
 
@@ -129,7 +131,7 @@ def test_mean_is_rounded_half_up(
 
 def test_mean_leaves_out_dnfs_but_the_count_does_not() -> None:
     calculator = MetricCalculator()
-    calculator.add([10_000, None, 20_001])
+    calculator.add(SESSION, [10_000, None, 20_001])
 
     assert calculator.mean_ms == 15_001
     assert calculator.solve_count == 3
@@ -137,7 +139,7 @@ def test_mean_leaves_out_dnfs_but_the_count_does_not() -> None:
 
 def test_mean_without_a_time_has_no_value() -> None:
     calculator = MetricCalculator()
-    calculator.add([None])
+    calculator.add(SESSION, [None])
 
     assert calculator.mean_ms is None
 
@@ -162,7 +164,7 @@ def test_history_in_parts_gives_the_results_of_the_definition() -> None:
     newest_first = times[::-1]
     calculator = MetricCalculator()
     for start in range(0, len(times), 7):
-        calculator.add(newest_first[start : start + 7])
+        calculator.add(SESSION, newest_first[start : start + 7])
 
     for item in calculator.results():
         rule = METRIC_RULES[item.metric]
@@ -174,3 +176,29 @@ def test_history_in_parts_gives_the_results_of_the_definition() -> None:
         assert timed, item.metric
         assert item.current == averages[-1]
         assert item.best == Result(min(timed))
+
+
+def test_no_average_mixes_the_solves_of_two_sessions() -> None:
+    calculator = MetricCalculator()
+    # Five solves in a row, but not in one session.
+    calculator.add(uuid4(), [8_000, 8_000, 9_000])
+    calculator.add(uuid4(), [7_000, 7_000])
+
+    results = {item.metric: item for item in calculator.results()}
+    assert results[Metric.SINGLE].best == Result(7_000)
+    assert results[Metric.MO3].best == Result(8_333)
+    assert results[Metric.AO5].best is None
+    assert calculator.solve_count == 5
+    assert calculator.mean_ms == 7_800
+
+
+def test_best_is_the_best_of_all_sessions_and_current_of_the_first() -> None:
+    calculator = MetricCalculator()
+    calculator.add(uuid4(), [20_000, 20_000])
+    calculator.add(uuid4(), [12_000, 12_000, 12_000])
+    calculator.add(uuid4(), [11_000, 11_000, 11_000, 30_000])
+    calculator.add(uuid4(), [13_000, 13_000, 13_000])
+
+    mo3 = {item.metric: item for item in calculator.results()}[Metric.MO3]
+    # The newest session has too few solves for one.
+    assert mo3 == MetricResult(Metric.MO3, current=None, best=Result(11_000))

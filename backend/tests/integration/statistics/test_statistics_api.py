@@ -311,6 +311,36 @@ async def test_statistics_of_one_session_leave_out_the_others(
     assert await api.statistics(name) != alone
 
 
+async def test_averages_of_all_solves_never_mix_sessions(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    older, newer = await api.add_session(), await api.add_session()
+    # The user goes back to the first session once: by time, the last five are
+    # 9, 9, 7, 7 and 7 seconds.
+    await api.add_solves(older, [12_000, 11_000, 10_000])
+    await api.add_solves(newer, [20_000], start=NOW + timedelta(hours=1))
+    await api.add_solves(older, [9_000, 9_000], start=NOW + timedelta(hours=2))
+    await api.add_solves(newer, [7_000] * 3, start=NOW + timedelta(hours=3))
+
+    for part in (1_000, 2):
+        monkeypatch.setattr(repositories, "_TIMES_PART", part)
+        times = await api.statistics("times")
+        metrics = {item["metric"]: item for item in times["metrics"]}
+
+        assert times["solve_count"] == 9
+        assert metrics["MO3"]["current"] == _time(7_000)
+        assert metrics["MO3"]["best"] == _time(7_000)
+        # Only the older session has five solves.
+        assert metrics["AO5"]["current"] is None
+        assert metrics["AO5"]["best"] == _time(10_000)
+        for name, metric in metrics.items():
+            alone = [await api.metric(name, session) for session in (older, newer)]
+            bests = [
+                item["best"]["time_ms"] for item in alone if item["best"] is not None
+            ]
+            assert metric["best"] == (_time(min(bests)) if bests else None)
+
+
 @pytest.mark.parametrize("name", ["overview", "times", "trends"])
 async def test_solves_of_another_user_never_count(api: Api, name: str) -> None:
     empty = await api.statistics(name)

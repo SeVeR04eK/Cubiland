@@ -95,6 +95,18 @@ describe('PerformancePage', () => {
     expect(averages()).toEqual(names.map((name) => [name, '20.00 s']));
   });
 
+  it('takes the best averages from one session each', async () => {
+    const api = stubSolvingApi();
+    const [newer, older] = [solves([9_000, 9_000, 9_000]), solves([10_000, 10_000])];
+    api.solves = [...newer, ...older.map((item) => ({ ...item, session_id: 'session-2' }))];
+    renderPage();
+    await screen.findByRole('region', { name: 'Personal best' });
+
+    // Five solves, but no session has five.
+    expect(averages()).toEqual([['Mo3', '9.00 s']]);
+    expect(screen.getByText(/in a row within one session/)).toBeInTheDocument();
+  });
+
   it('draws one solve and says the same in words and in a table', async () => {
     const api = stubSolvingApi();
     api.solves = solves([42_810]);
