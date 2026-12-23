@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { overviewQuery, RECENT_SOLVES, timesQuery } from '../api/queries';
 import type { Page, Solve, StatisticsResult, TimedSolve } from '../api/types';
 import {
+  addUp,
   type Average,
   byNewest,
   calculateMean,
@@ -33,11 +34,11 @@ const calculateMetrics = (results: readonly number[]) =>
 /** Calculated from every solve there is. */
 export function calculateStatistics(solves: readonly TimedSolve[]): SessionStatistics {
   const results = solves.toSorted(byNewest).map(resultOf);
-  const { mean, timed } = calculateMean(results);
+  const total = addUp(results);
   return {
     metrics: calculateMetrics(results),
-    mean,
-    dnfs: results.length - timed,
+    mean: calculateMean(total),
+    dnfs: results.length - total.timed,
   };
 }
 
@@ -78,10 +79,11 @@ export function useSessionStatistics({ sessionId, recent, unsavedHere, unsaved }
 
   const statistics = useMemo((): SessionStatistics | undefined => {
     if (!recent) return undefined;
-    const { pagination } = recent;
-    // A solve whose save went through without an answer is in both lists.
-    const items = recent.items.filter((solve) => !unsavedHere.some(({ id }) => id === solve.id));
-    if (recent.items.length >= pagination.total) {
+    // A solve whose save went through without an answer is in both lists. The
+    // one that waits here has the latest penalty.
+    const waiting = new Map(unsavedHere.map((solve) => [solve.id, solve]));
+    const items = recent.items.filter(({ id }) => !waiting.has(id));
+    if (recent.items.length >= recent.pagination.total) {
       return calculateStatistics([...items, ...unsavedHere]);
     }
 
@@ -89,45 +91,63 @@ export function useSessionStatistics({ sessionId, recent, unsavedHere, unsaved }
     const oldest = recent.items.at(-1);
     const newer = unsavedHere.filter((solve) => oldest && byNewest(solve, oldest) <= 0);
     const loaded = calculateMetrics([...items, ...newer].sort(byNewest).map(resultOf));
-    const saved = overview.data;
-    const unlisted = unsavedHere.filter((solve) => !recent.items.some(({ id }) => id === solve.id));
-    const added = calculateMean(unlisted.map(resultOf));
-    const timed = saved ? saved.solve_count - saved.dnf_count : 0;
+
+    const replaced = recent.items.filter(({ id }) => waiting.has(id));
+    const saved = new Set(replaced.map(({ id }) => id));
+    // The saved best can be one with the old penalty, or of solves that are no
+    // longer in a row. Then it is not known until all are saved.
+    const isChanged = replaced.some((old) => resultOf(old) !== resultOf(waiting.get(old.id)!));
+    const isBetween = unsavedHere.some(
+      (solve) => !saved.has(solve.id) && byNewest(solve, recent.items[0]!) > 0,
+    );
+    const fastestUnsaved = Math.min(DNF, ...unsavedHere.map(resultOf));
+
+    const added = addUp(unsavedHere.map(resultOf));
+    const removed = addUp(replaced.map(resultOf));
+    let mean: Average;
+    let dnfs: number | undefined;
+    if (overview.data) {
+      const { solve_count, dnf_count, mean_ms } = overview.data;
+      const savedTimed = solve_count - dnf_count;
+      const timed = savedTimed + added.timed - removed.timed;
+      mean = calculateMean({ sum: (mean_ms ?? 0) * savedTimed + added.sum - removed.sum, timed });
+      dnfs = solve_count + unsavedHere.length - replaced.length - timed;
+    }
     return {
       metrics: loaded.map(({ metric, label, current, best }) => {
+        const isSingle = metric === 'SINGLE';
         const apiBest = times.data?.metrics.find((item) => item.metric === metric)?.best;
+        const isKnown = times.data && !isChanged && (isSingle || !isBetween);
         return {
           metric,
           label,
           current: current ?? undefined,
-          best: times.data && fasterOf(toAverage(apiBest), best),
+          best: isKnown
+            ? fasterOf(toAverage(apiBest), isSingle ? fasterOf(best, fastestUnsaved) : best)
+            : undefined,
         };
       }),
-      mean:
-        saved &&
-        (timed + added.timed > 0
-          ? Math.floor(
-              ((saved.mean_ms ?? 0) * timed + (added.mean ?? 0) * added.timed) /
-                (timed + added.timed) +
-                0.5,
-            )
-          : null),
-      dnfs: saved && saved.dnf_count + unlisted.length - added.timed,
+      mean,
+      dnfs,
     };
   }, [recent, unsavedHere, times.data, overview.data]);
 
   let personalBestId: string | undefined;
   if (all.data) {
-    const here = fastestOf([...(recent?.items ?? []), ...unsaved]);
+    const saved = (recent?.items ?? []).filter((item) => !unsaved.some(({ id }) => id === item.id));
+    const here = fastestOf([...saved, ...unsaved]);
     const best = all.data.personal_best;
-    // Equally fast solves later on do not take the place of the first.
-    const beaten =
-      here &&
-      (!best ||
-        resultOf(here) < best.time_ms ||
-        (resultOf(here) === best.time_ms &&
-          Date.parse(here.solved_at) < Date.parse(best.solved_at)));
-    personalBestId = beaten ? here.id : best?.solve_id;
+    const latest = best && unsaved.find(({ id }) => id === best.solve_id);
+    if (!best || !latest || resultOf(latest) === best.time_ms) {
+      // Equally fast solves later on do not take the place of the first.
+      const isBeaten =
+        here &&
+        (!best ||
+          resultOf(here) < best.time_ms ||
+          (resultOf(here) === best.time_ms &&
+            Date.parse(here.solved_at) < Date.parse(best.solved_at)));
+      personalBestId = isBeaten ? here.id : best?.solve_id;
+    }
   }
 
   const failed = long && [times, overview].some((query) => query.isError && !query.data);

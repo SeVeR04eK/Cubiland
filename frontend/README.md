@@ -266,7 +266,8 @@ change both together. The timer calculates in the browser so that solves that
 are not saved yet, and those of visitors, count at once.
 `useSessionStatistics` uses the newest 100 solves, which every current average
 fits in. In a longer session `/statistics/times` and `/statistics/overview` add
-the best averages and the mean. The PB badge marks the fastest of all the
+the best averages and the mean. A best average that an unsaved solve may have
+changed stays empty there until the solve is saved. The PB badge marks the fastest of all the
 user's solves, not only of the session.
 
 **History.** The history lists the solves of the timer's current session,

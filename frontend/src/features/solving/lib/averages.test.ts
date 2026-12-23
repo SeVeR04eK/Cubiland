@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   type Average,
+  addUp,
   calculateMean,
   calculateMetric,
   DNF,
@@ -70,7 +71,7 @@ describe('calculateMetric', () => {
   it('rounds to whole milliseconds, half up', () => {
     expect(calculate('MO3', [1_000, 1_000, 1_001]).current).toBe(1_000);
     expect(calculate('MO3', [1_000, 1_001, 1_001]).current).toBe(1_001);
-    expect(calculateMean([1_000, 1_001]).mean).toBe(1_001);
+    expect(calculateMean(addUp([1_000, 1_001]))).toBe(1_001);
   });
 
   it('gives the results of the definition for a long session', () => {
@@ -89,8 +90,8 @@ describe('calculateMetric', () => {
 
 describe('calculateMean', () => {
   it('leaves out DNFs and has no value without a time', () => {
-    expect(calculateMean([1_484, 2_114, DNF])).toEqual({ mean: 1_799, timed: 2 });
-    expect(calculateMean([DNF])).toEqual({ mean: null, timed: 0 });
+    expect(calculateMean(addUp([1_484, 2_114, DNF]))).toBe(1_799);
+    expect(calculateMean(addUp([DNF]))).toBeNull();
   });
 });
 

@@ -95,11 +95,15 @@ export function calculateMetric(
   return { current, best };
 }
 
-/** The mean of all solves that have a time, and how many do. */
-export function calculateMean(results: readonly number[]): { mean: number | null; timed: number } {
+/** How many solves have a time, and all these times together. */
+export function addUp(results: readonly number[]): { sum: number; timed: number } {
   const times = results.filter((result) => result !== DNF);
-  const sum = times.reduce((total, time) => total + time, 0);
-  return { mean: times.length > 0 ? mean(sum, times.length) : null, timed: times.length };
+  return { sum: times.reduce((total, time) => total + time, 0), timed: times.length };
+}
+
+/** The mean of the solves that have a time; null without any. */
+export function calculateMean({ sum, timed }: { sum: number; timed: number }): number | null {
+  return timed > 0 ? mean(sum, timed) : null;
 }
 
 /** Like "12.34", "DNF" or "—" for too few solves; nothing while it is unknown. */
