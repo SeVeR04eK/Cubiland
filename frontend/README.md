@@ -194,7 +194,6 @@ Query:
 | `/courses/:courseId`                   | A course and its lessons                | Yes, with the lessons locked     |
 | `/courses/:courseId/lessons/:lessonId` | A lesson                                | Sent to sign in, then back to it |
 | `…/lessons/:lessonId/complete`         | Confirms a completed lesson             | Sent to sign in, then back to it |
-| `/courses/progress`                    | Learning progress, linked in Account    | Sent to sign in, then back to it |
 
 Only the interface asks for an account; the API serves published lessons to
 everyone.

@@ -7,7 +7,7 @@ import type { Course, LessonSummary } from '../api/types';
 import { lessonNumber, lessonPath } from '../lib/course';
 import { type CourseEntry, useCourseList } from '../model/useCourseList';
 import styles from './Learning.module.css';
-import tableStyles from './LessonTable.module.css';
+import tableStyles from './LessonActivity.module.css';
 
 /** The lessons the user has started and completed, the latest first. */
 export function LessonActivity() {

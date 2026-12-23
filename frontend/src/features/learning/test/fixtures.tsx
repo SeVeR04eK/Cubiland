@@ -10,7 +10,6 @@ import { lessonsInOrder } from '../lib/course';
 import { CourseCatalogPage } from '../ui/CourseCatalogPage';
 import { CoursePage } from '../ui/CoursePage';
 import { LessonActivity } from '../ui/LessonActivity';
-import { LearningProgressPage } from '../ui/LearningProgressPage';
 import { LessonCompletionPage } from '../ui/LessonCompletionPage';
 import { LessonPage } from '../ui/LessonPage';
 
@@ -154,7 +153,6 @@ export function renderLearning(path: string) {
     [
       { path: '/account', element: <LessonActivity /> },
       { path: '/courses', element: <CourseCatalogPage /> },
-      { path: '/courses/progress', element: <LearningProgressPage /> },
       { path: '/courses/:courseId', element: <CoursePage /> },
       { path: '/courses/:courseId/lessons/:lessonId', element: <LessonPage /> },
       { path: '/courses/:courseId/lessons/:lessonId/complete', element: <LessonCompletionPage /> },

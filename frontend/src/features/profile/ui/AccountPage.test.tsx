@@ -21,7 +21,7 @@ describe('AccountPage', () => {
   beforeEach(() => stubApi({}, { opened: ['notation'] }));
   afterEach(() => vi.unstubAllGlobals());
 
-  it('shows the profile and links to editing, settings and progress', () => {
+  it('shows the profile and links to editing and settings', () => {
     setAuthState('authenticated', { ...testUser, bio: 'CFOP, mostly 3×3×3.' });
     renderAccount();
 
@@ -34,10 +34,6 @@ describe('AccountPage', () => {
       '/account/edit',
     );
     expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
-    expect(screen.getByRole('link', { name: 'Learning progress' })).toHaveAttribute(
-      'href',
-      '/courses/progress',
-    );
   });
 
   it('says when there is no bio', () => {

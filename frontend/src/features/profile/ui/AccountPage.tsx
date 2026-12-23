@@ -44,11 +44,6 @@ export function AccountPage() {
       </Card>
       <Card as="section" title="Your activity" headingLevel={2} className={styles.narrow}>
         <LessonActivity />
-        <div className={styles.actions}>
-          <ButtonLink to="/courses/progress" kind="secondary">
-            Learning progress
-          </ButtonLink>
-        </div>
       </Card>
     </WorkspacePage>
   );

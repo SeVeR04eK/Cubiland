@@ -20,7 +20,7 @@
   border-top: 0;
 }
 
-/* The design's columns start at 0, 604 and 1156 of 1520 px. */
+/* The column widths of the design's table of lessons. */
 .table thead th:nth-child(1) {
   width: 40%;
 }
@@ -35,10 +35,6 @@
 
 .table tbody th > span {
   margin-right: var(--space-3);
-}
-
-.table .notStarted {
-  color: var(--color-text-secondary);
 }
 
 .course {

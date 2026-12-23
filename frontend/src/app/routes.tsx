@@ -15,7 +15,6 @@ import {
 import {
   CourseCatalogPage,
   CoursePage,
-  LearningProgressPage,
   LessonCompletionPage,
   LessonPage,
 } from '@/features/learning';
@@ -51,7 +50,7 @@ export const routes: RouteObject[] = [
           },
         ],
       },
-      // Courses are open to everyone; lessons and progress need an account.
+      // Courses are open to everyone; reading a lesson needs an account.
       {
         path: 'courses',
         element: <PublicLayout />,
@@ -61,7 +60,6 @@ export const routes: RouteObject[] = [
           {
             element: <RequireAuth />,
             children: [
-              { path: 'progress', element: <LearningProgressPage /> },
               { path: ':courseId/lessons/:lessonId', element: <LessonPage /> },
               {
                 path: ':courseId/lessons/:lessonId/complete',
