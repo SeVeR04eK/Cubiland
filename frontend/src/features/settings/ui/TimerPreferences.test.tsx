@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -13,18 +13,21 @@ describe('TimerPreferences', () => {
   let stored: TimerSettings;
   let failing: boolean;
   let updates: unknown[];
+  let answered: Promise<void>;
 
   beforeEach(() => {
     setAuthState('authenticated');
     stored = DEFAULT_TIMER_SETTINGS;
     failing = false;
     updates = [];
+    answered = Promise.resolve();
     vi.stubGlobal(
       'fetch',
       vi.fn<typeof fetch>(async (_input, init) => {
         if (init?.method === 'PATCH') {
           const changes = JSON.parse(String(init.body)) as Partial<TimerSettings>;
           updates.push(changes);
+          await answered;
           if (!failing) stored = { ...stored, ...changes };
         }
         return failing ? jsonResponse(400) : jsonResponse(200, stored);
@@ -33,6 +36,13 @@ describe('TimerPreferences', () => {
   });
 
   afterEach(() => vi.unstubAllGlobals());
+
+  /** Updates are not answered until the returned function is called. */
+  function holdUpdates() {
+    let answer = () => {};
+    answered = new Promise((resolve) => (answer = resolve));
+    return () => answer();
+  }
 
   function renderForm() {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -87,6 +97,55 @@ describe('TimerPreferences', () => {
     await save();
 
     await waitFor(() => expect(updates[1]).toEqual({ time_precision: 'MILLISECONDS' }));
+  });
+
+  it('does not send a setting that was put back', async () => {
+    renderForm();
+    await screen.findByLabelText('WCA Inspection');
+
+    await choose('Hold duration', '0.55 seconds');
+    await choose('Hold duration', '0.30 seconds');
+    await choose('Precision', '1 second');
+    await save();
+
+    expect(await screen.findByText('Your preferences have been saved.')).toBeInTheDocument();
+    expect(updates).toEqual([{ time_precision: 'SECONDS' }]);
+  });
+
+  it('does not call a change saved that was made during the save', async () => {
+    renderForm();
+    await screen.findByLabelText('WCA Inspection');
+    await choose('Hold duration', '0.55 seconds');
+    const answer = holdUpdates();
+    await save();
+    await choose('Hold duration', '0.30 seconds');
+
+    answer();
+
+    const button = await screen.findByRole('button', { name: 'Save preferences' });
+    expect(screen.queryByText('Your preferences have been saved.')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Hold duration')).toHaveDisplayValue('0.30 seconds');
+    await userEvent.click(button);
+    await waitFor(() => expect(updates[1]).toEqual({ hold_duration_ms: 300 }));
+  });
+
+  it('saves one after the other when the form is left and opened again', async () => {
+    const router = renderForm();
+    await screen.findByLabelText('WCA Inspection');
+    await choose('Precision', '0.001 seconds');
+    const answer = holdUpdates();
+    await save();
+    await act(() => router.navigate('/elsewhere'));
+    await act(() => router.navigate('/'));
+    await choose('Precision', '1 second');
+    await save();
+    expect(updates).toHaveLength(1);
+
+    answer();
+
+    expect(await screen.findByText('Your preferences have been saved.')).toBeInTheDocument();
+    expect(updates).toEqual([{ time_precision: 'MILLISECONDS' }, { time_precision: 'SECONDS' }]);
+    expect(screen.getByLabelText('Precision')).toHaveDisplayValue('1 second');
   });
 
   it('offers what depends on the inspection only together with it', async () => {

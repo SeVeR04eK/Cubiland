@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 
 import { useAuthStore } from '@/features/identity';
@@ -63,6 +63,15 @@ export function TimerPreferences() {
   return <LoadingState title={TITLE} description="Loading your preferences…" />;
 }
 
+/** The changes that differ from these settings. */
+function without(changes: Partial<TimerSettings>, settings: TimerSettings): Partial<TimerSettings> {
+  return Object.fromEntries(
+    Object.entries(changes).filter(
+      ([name, value]) => value !== settings[name as keyof TimerSettings],
+    ),
+  );
+}
+
 function PreferencesForm({ saved }: { saved: TimerSettings }) {
   const queryClient = useQueryClient();
   const isMounted = useMounted();
@@ -76,38 +85,43 @@ function PreferencesForm({ saved }: { saved: TimerSettings }) {
     if (status !== 'saving') setStatus('editing');
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (Object.keys(changes).length === 0) {
-      setStatus('saved');
-      return;
-    }
-
-    // Someone else may have signed in by the time the server answers.
-    const userId = useAuthStore.getState().user?.id;
-    const isSignedIn = () => useAuthStore.getState().user?.id === userId;
-
-    setStatus('saving');
-    try {
-      const updated = await updateTimerSettings(changes);
-      if (!isSignedIn()) return;
+  // One after the other, also from a form that was left and opened again, so
+  // that the answers come in the order in which the server saved them.
+  const update = useMutation({
+    mutationFn: updateTimerSettings,
+    scope: { id: 'timer-settings' },
+    networkMode: 'always',
+    onMutate: () => useAuthStore.getState().user?.id,
+    onSuccess: async (updated, _sent, userId) => {
+      // Someone else may have signed in by the time the server answers.
+      if (useAuthStore.getState().user?.id !== userId) return;
       const { queryKey } = timerSettingsQuery();
       // An answer from before the change must not replace this one.
       await queryClient.cancelQueries({ queryKey });
       queryClient.setQueryData(queryKey, updated);
+    },
+  });
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const sent = without(changes, saved);
+    if (Object.keys(sent).length === 0) {
+      setChanges({});
+      setStatus('saved');
+      return;
+    }
+
+    const userId = useAuthStore.getState().user?.id;
+    setStatus('saving');
+    try {
+      const updated = await update.mutateAsync(sent);
       // Keeps what the user changed again in the meantime.
-      setChanges((current) =>
-        Object.fromEntries(
-          Object.entries(current).filter(
-            ([name, value]) => value !== updated[name as keyof TimerSettings],
-          ),
-        ),
-      );
+      setChanges((current) => without(current, updated));
       setStatus('saved');
     } catch {
       if (isMounted()) setStatus('failed');
       // The form is gone, so say it where the user is now.
-      else if (isSignedIn()) toast.error(NOT_SAVED);
+      else if (useAuthStore.getState().user?.id === userId) toast.error(NOT_SAVED);
     }
   }
 
@@ -188,7 +202,7 @@ function PreferencesForm({ saved }: { saved: TimerSettings }) {
           Save preferences
         </Button>
         <div className={styles.status}>
-          {status === 'saved' ? (
+          {status === 'saved' && Object.keys(changes).length === 0 ? (
             <StatusMessage tone="success">Your preferences have been saved.</StatusMessage>
           ) : status === 'failed' ? (
             <StatusMessage tone="error">{NOT_SAVED}</StatusMessage>
