@@ -22,7 +22,10 @@ from src.modules.learning.infrastructure.models import (
     UserLessonProgressModel,
 )
 from src.modules.solving.infrastructure.models import SolveModel, SolveSessionModel
-from src.modules.user_profiles.infrastructure.models import UserProfileModel
+from src.modules.user_profiles.infrastructure.models import (
+    UserProfileModel,
+    UserSettingsModel,
+)
 
 __all__ = [
     "Base",
@@ -40,4 +43,5 @@ __all__ = [
     "UserModel",
     "UserProfileModel",
     "UserRoleModel",
+    "UserSettingsModel",
 ]

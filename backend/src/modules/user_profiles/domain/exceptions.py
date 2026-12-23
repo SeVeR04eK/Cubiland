@@ -10,6 +10,10 @@ class InvalidUserProfileError(UserProfileDomainError):
     """Raised when a UserProfile is constructed or changed to an invalid state."""
 
 
+class InvalidUserSettingsError(UserProfileDomainError):
+    """Raised when settings contain a value that is not supported."""
+
+
 class InvalidUsernameError(UserProfileDomainError):
     """Raised when a username violates the profile username policy."""
 

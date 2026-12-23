@@ -247,13 +247,13 @@ The following journey-related policies are tracked as TBD.
 | 2 | Onboarding | Onboarding questions and learning-path selection logic | Open |
 | 3 | Learning | Lesson completion and course progression rules | **Decided** — see BR-LRN-004 in `BUSINESS_RULES.md` |
 | 4 | Practice | Algorithm practice modes and mastery criteria | Open |
-| 5 | Timer | Inspection, timer settings and full offline support (controls decided in section 9, penalties decided in `../04-architecture/DOMAIN_AND_DATABASE.md`, scramble source in `../04-architecture/SYSTEM_ARCHITECTURE.md`) | Open |
+| 5 | Timer | Full offline support (controls decided in section 9, inspection and timer settings in `../04-architecture/API_DESIGN.md`, section 5.2, penalties decided in `../04-architecture/DOMAIN_AND_DATABASE.md`, scramble source in `../04-architecture/SYSTEM_ARCHITECTURE.md`) | Open |
 | 6 | History | Statistical recalculation after a change (editing and deleting solves decided in section 10) | Open |
 | 7 | Progression | Stars, levels, achievement, and currency calculation | **Decided 2026-11-22** | Excluded from MVP; retained for future phase. |
 | 8 | Shop | Shop catalogue, purchase confirmation, and refund policy | **Decided 2026-11-22** | Excluded from MVP; retained for future phase. |
 | 9 | Monetisation | Free/Premium entitlement matrix and subscription lifecycle | **Decided 2026-11-22** | Excluded from MVP; retained for future phase. |
 | 10 | Social | Challenge, competition, and community scope | Open |
-| 11 | Settings | User settings, privacy, and account deletion | Open |
+| 11 | Settings | Privacy and account deletion (timer settings decided in `../04-architecture/API_DESIGN.md`, section 5.2) | Open |
 | 12 | Administration | Administrator permissions and content workflows | **Decided 2026-12-22** | Excluded from MVP; retained for future phase. |
 
 **Document status:** Initial Draft.

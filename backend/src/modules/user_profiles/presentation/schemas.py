@@ -1,20 +1,27 @@
 from datetime import datetime
-from typing import Self
+from typing import Any, Literal, Self
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator
 from pydantic.json_schema import JsonDict
 from pydantic_core import PydanticCustomError
 
 from src.modules.user_profiles.domain import (
     MAX_BIO_LENGTH,
     MAX_DISPLAY_NAME_LENGTH,
+    Inspection,
+    StopTrigger,
+    TimePenalties,
+    TimePrecision,
     UserProfile,
 )
 
+# The domain's HOLD_DURATIONS_MS, spelled out for the OpenAPI contract.
+type HoldDurationMs = Literal[0, 300, 550]
+
 
 def _omit_null_from_schema(schema: JsonDict) -> None:
-    """Document an optional, non-nullable field as a plain string.
+    """Document an optional, non-nullable field without ``null``.
 
     The field's None default would otherwise put ``null`` (and a null
     default) into the OpenAPI contract, although the API rejects it.
@@ -97,6 +104,78 @@ class UpdateUserProfileRequest(BaseModel):
     def _reject_null(cls, value: str | None) -> str:
         # Defaults are not validated, so this sees only a null the client sent.
         # Both fields are required on the profile: null cannot mean "clear".
+        if value is None:
+            raise PydanticCustomError("null_not_allowed", "Field cannot be null.")
+        return value
+
+
+class UserSettingsResponse(BaseModel):
+    """All settings: those the user chose, and the defaults of the others."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    inspection: Inspection
+    inspection_alerts: bool
+    inspection_countdown: bool
+    time_penalties: TimePenalties
+    hold_duration_ms: HoldDurationMs
+    stop_trigger: StopTrigger
+    time_precision: TimePrecision
+    auto_save_solves: bool
+
+
+def _setting(description: str) -> Any:
+    # None only marks an omitted setting; null itself is rejected below.
+    return Field(
+        default=None, description=description, json_schema_extra=_omit_null_from_schema
+    )
+
+
+class UpdateUserSettingsRequest(BaseModel):
+    """A partial update: omitted settings keep their value."""
+
+    # As for the profile, a misspelt setting must not seem to succeed.
+    model_config = ConfigDict(extra="forbid")
+
+    inspection: Inspection | None = _setting(
+        "Time to inspect the cube before a solve. 15S follows the WCA rules, "
+        "17S is for practice and never gives a penalty."
+    )
+    inspection_alerts: StrictBool | None = _setting(
+        "Alert after 8 and 12 seconds of inspection."
+    )
+    inspection_countdown: StrictBool | None = _setting(
+        "Show the seconds that are left of the inspection."
+    )
+    time_penalties: TimePenalties | None = _setting(
+        "Whether starting late after a 15S inspection sets +2 or DNF, or "
+        "penalties are only set by hand."
+    )
+    hold_duration_ms: HoldDurationMs | None = _setting(
+        "How long the timer must be held before releasing it starts a solve."
+    )
+    stop_trigger: StopTrigger | None = _setting(
+        "Which keys stop the timer. A touch always stops it."
+    )
+    time_precision: TimePrecision | None = _setting(
+        "The smallest unit shown. It does not change how times are measured and stored."
+    )
+    auto_save_solves: StrictBool | None = _setting(
+        "Save every solve when it ends, instead of on request."
+    )
+
+    @field_validator("hold_duration_ms", mode="before")
+    @classmethod
+    def _reject_boolean(cls, value: object) -> object:
+        # Python's False equals 0, so the literal would accept it.
+        if isinstance(value, bool):
+            raise PydanticCustomError("int_type", "Input should be a valid integer.")
+        return value
+
+    @field_validator("*")
+    @classmethod
+    def _reject_null(cls, value: object) -> object:
+        # Defaults are not validated, so this sees only a null the client sent.
         if value is None:
             raise PydanticCustomError("null_not_allowed", "Field cannot be null.")
         return value

@@ -16,8 +16,8 @@ The application is deployed on a single VPS using Docker Compose, with Nginx act
 This document describes the approved target architecture, not a claim that
 every listed product capability is implemented. Identity API/application
 flows are implemented; User Profiles creates the profile during registration
-and exposes the authenticated user's own profile (`GET`/`PATCH /users/me`);
-profile settings routes remain planned. Solving stores solves and solve
+and exposes the authenticated user's own profile (`GET`/`PATCH /users/me`)
+and settings (`GET`/`PATCH /users/me/settings`). Solving stores solves and solve
 sessions. Learning,
 Content Management, Statistics, and object-storage integration remain
 planned. Email verification and its Outbox/Celery delivery pipeline are
@@ -81,7 +81,7 @@ The backend is organized into business-oriented modules.
 | Module | Responsibility / implementation status |
 |---|---|
 | Identity & Access | Implemented authentication, registration, sessions, and email verification |
-| User Profiles | Implemented profile creation at registration and the current user's profile (`GET`/`PATCH /users/me`); settings planned |
+| User Profiles | Implemented profile creation at registration and the current user's profile (`GET`/`PATCH /users/me`) and settings (`GET`/`PATCH /users/me/settings`); the timer does not use the settings yet |
 | Learning | Implemented published courses, sections and lessons, and each user's progress in them |
 | Content Management | Implemented course content import; administrative course and lesson management follows after the MVP |
 | Solving | Implemented solve records, solve history and solve sessions |
