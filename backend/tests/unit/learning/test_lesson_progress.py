@@ -103,3 +103,14 @@ def test_lessons_are_unlocked_one_by_one(
     assert progress.completed_lesson_count == completed
     expected = None if next_index is None else lesson_ids[next_index]
     assert progress.next_lesson_id == expected
+
+
+def test_course_progress_says_when_each_lesson_was_started_and_completed() -> None:
+    completed = _started().completed(LATER)
+    started = _started(created_at=LATER, updated_at=LATER)
+    lesson_ids = [completed.lesson_id, started.lesson_id, uuid4()]
+
+    progress = CourseProgress.from_records(uuid4(), lesson_ids, [started, completed])
+
+    times = [(lesson.started_at, lesson.completed_at) for lesson in progress.lessons]
+    assert times == [(NOW, LATER), (LATER, None), (None, None)]

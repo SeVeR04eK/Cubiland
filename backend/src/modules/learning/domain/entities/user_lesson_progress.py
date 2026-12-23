@@ -39,6 +39,11 @@ class UserLessonProgress:
             )
 
     @property
+    def started_at(self) -> datetime:
+        """When the user opened the lesson, or completed it without opening it."""
+        return self.created_at
+
+    @property
     def is_completed(self) -> bool:
         return self.status is LessonProgressStatus.COMPLETED
 

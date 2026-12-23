@@ -369,6 +369,7 @@ The progress endpoints return the user's progress in the lesson:
 {
   "lesson_id": "a3d1c1de-95a7-4f0b-8a53-0c1f0d0e6b2a",
   "status": "COMPLETED",
+  "started_at": "2026-12-23T12:10:00Z",
   "completed_at": "2026-12-23T12:30:00Z",
   "is_locked": false
 }
@@ -383,6 +384,7 @@ The progress endpoints return the user's progress in the lesson:
 - PUT and POST take no request body and return 200 with the stored progress.
 - Both can be repeated safely, also at the same time. A user has at most one progress record per lesson.
 - Progress only moves forward. Opening or completing a completed lesson changes nothing, so `completed_at` stays the time of the first completion. It is null in the other states.
+- `started_at` is the time the lesson was first opened, or completed if it was never opened. It is null for `NOT_STARTED`.
 - Lessons are completed one by one, in the order of the course (BR-LRN-004). A lesson is locked until every lesson before it is completed, and `is_locked` says so. PUT and POST return 409 for a locked lesson and store nothing.
 - A completed lesson is never locked, also when a new lesson is added before it.
 - The lesson whose turn it is can be completed without an earlier PUT request.
@@ -406,9 +408,9 @@ Course progress is derived from the progress records of lessons belonging to the
   "completed_lesson_count": 1,
   "next_lesson_id": "5d0c7e0a-3f0b-4c43-8a3e-2f8a1f0f6b11",
   "lessons": [
-    { "lesson_id": "a3d1c1de-95a7-4f0b-8a53-0c1f0d0e6b2a", "status": "COMPLETED", "completed_at": "2026-12-23T12:30:00Z", "is_locked": false },
-    { "lesson_id": "5d0c7e0a-3f0b-4c43-8a3e-2f8a1f0f6b11", "status": "IN_PROGRESS", "completed_at": null, "is_locked": false },
-    { "lesson_id": "c4b7a5f2-1d3e-4c6b-9f20-7e8d9a0b1c2d", "status": "NOT_STARTED", "completed_at": null, "is_locked": true }
+    { "lesson_id": "a3d1c1de-95a7-4f0b-8a53-0c1f0d0e6b2a", "status": "COMPLETED", "started_at": "2026-12-23T12:10:00Z", "completed_at": "2026-12-23T12:30:00Z", "is_locked": false },
+    { "lesson_id": "5d0c7e0a-3f0b-4c43-8a3e-2f8a1f0f6b11", "status": "IN_PROGRESS", "started_at": "2026-12-23T12:31:00Z", "completed_at": null, "is_locked": false },
+    { "lesson_id": "c4b7a5f2-1d3e-4c6b-9f20-7e8d9a0b1c2d", "status": "NOT_STARTED", "started_at": null, "completed_at": null, "is_locked": true }
   ]
 }
 ```
