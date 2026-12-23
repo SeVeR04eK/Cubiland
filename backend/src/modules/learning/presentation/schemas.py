@@ -9,11 +9,13 @@ from src.modules.learning.application.course_service import (
     LessonInCourse,
     SectionOutline,
 )
-from src.modules.learning.application.progress_service import (
+from src.modules.learning.domain import (
     CourseProgress,
+    Lesson,
     LessonProgress,
+    LessonProgressStatus,
+    SkillLevel,
 )
-from src.modules.learning.domain import Lesson, LessonProgressStatus, SkillLevel
 
 
 class CourseResponse(BaseModel):
@@ -184,6 +186,9 @@ class LessonProgressResponse(BaseModel):
     completed_at: datetime | None = Field(
         description="When the lesson was completed for the first time."
     )
+    is_locked: bool = Field(
+        description="Whether an earlier lesson of the course must be completed first."
+    )
 
     @classmethod
     def from_progress(cls, progress: LessonProgress) -> Self:
@@ -191,6 +196,7 @@ class LessonProgressResponse(BaseModel):
             lesson_id=progress.lesson_id,
             status=progress.status,
             completed_at=progress.completed_at,
+            is_locked=progress.is_locked,
         )
 
 

@@ -131,7 +131,12 @@ async def test_new_user_has_not_started_the_course(api: Api) -> None:
         "completed_lesson_count": 0,
         "next_lesson_id": str(NOTATION.id),
         "lessons": [
-            {"lesson_id": str(item.id), "status": "NOT_STARTED", "completed_at": None}
+            {
+                "lesson_id": str(item.id),
+                "status": "NOT_STARTED",
+                "completed_at": None,
+                "is_locked": item is not NOTATION,
+            }
             for item in (NOTATION, CROSS, CORNERS)
         ],
     }
@@ -153,27 +158,47 @@ async def test_course_follows_the_opened_and_completed_lessons(api: Api) -> None
     assert progress["next_lesson_id"] == str(CROSS.id)
 
 
-async def test_lessons_can_be_completed_in_any_order(api: Api) -> None:
-    # Also without having reported that they were opened.
-    await api.complete(CORNERS)
-    await api.complete(NOTATION)
-    assert (await api.course())["next_lesson_id"] == str(CROSS.id)
+async def test_lessons_are_completed_one_by_one(
+    api: Api, isolated_session_factory: Sessions
+) -> None:
+    await _assert_locked(api, CROSS, CORNERS)
+    assert await _stored(isolated_session_factory, api.user) == []
+    # Opening a lesson is not enough to go on.
+    await api.open(NOTATION)
+    await _assert_locked(api, CROSS, CORNERS)
 
+    await api.complete(NOTATION)
+    await _assert_locked(api, CORNERS)
+    # Completed without having reported that it was opened.
     await api.complete(CROSS)
+    # The first lesson of the next section.
+    await api.complete(CORNERS)
 
     progress = await api.course()
     assert progress["completed_lesson_count"] == 3
     assert progress["next_lesson_id"] is None
+    assert not any(item["is_locked"] for item in progress["lessons"])
+
+
+async def _assert_locked(api: Api, *lessons: AuthoredLesson) -> None:
+    for item in lessons:
+        for response in (
+            await api.put(f"lessons/{item.id}/progress"),
+            await api.post(f"lessons/{item.id}/complete"),
+        ):
+            assert response.status_code == 409
+        progress = await api.lesson(item)
+        assert (progress["status"], progress["is_locked"]) == ("NOT_STARTED", True)
 
 
 async def test_repeating_a_completion_changes_nothing(
     api: Api, isolated_session_factory: Sessions
 ) -> None:
-    completed = await api.complete(CROSS)
+    completed = await api.complete(NOTATION)
     stored = await _stored(isolated_session_factory, api.user)
 
-    assert await api.complete(CROSS) == completed
-    assert await api.open(CROSS) == completed
+    assert await api.complete(NOTATION) == completed
+    assert await api.open(NOTATION) == completed
 
     assert await _stored(isolated_session_factory, api.user) == stored
 
@@ -182,23 +207,23 @@ async def test_requests_sent_at_once_store_one_completion(
     api: Api, isolated_session_factory: Sessions
 ) -> None:
     answers = await asyncio.gather(
-        *(api.complete(CROSS) for _ in range(5)),
-        *(api.open(CROSS) for _ in range(3)),
+        *(api.complete(NOTATION) for _ in range(5)),
+        *(api.open(NOTATION) for _ in range(3)),
     )
 
     assert len({answer["completed_at"] for answer in answers[:5]}) == 1
-    assert await api.lesson(CROSS) == answers[0]
+    assert await api.lesson(NOTATION) == answers[0]
     assert len(await _stored(isolated_session_factory, api.user)) == 1
 
 
 async def test_completion_uses_the_record_of_a_simultaneous_first_request(
     api: Api, isolated_session_factory: Sessions
 ) -> None:
-    record = _record(user_id=api.user.value, lesson_id=CROSS.id)
+    record = _record(user_id=api.user.value, lesson_id=NOTATION.id)
     async with isolated_session_factory() as other_request:
         other_request.add(record)
         await other_request.flush()
-        completion = await _start_blocked(api.complete(CROSS), other_request)
+        completion = await _start_blocked(api.complete(NOTATION), other_request)
         await other_request.commit()
 
     assert (await completion)["status"] == "COMPLETED"
@@ -209,7 +234,7 @@ async def test_completion_uses_the_record_of_a_simultaneous_first_request(
 async def test_first_of_two_simultaneous_completions_wins(
     api: Api, isolated_session_factory: Sessions
 ) -> None:
-    await api.open(CROSS)
+    await api.open(NOTATION)
     async with isolated_session_factory() as other_request:
         # The other completion has read the record, but not saved it yet.
         records = await other_request.scalars(
@@ -218,7 +243,7 @@ async def test_first_of_two_simultaneous_completions_wins(
             .with_for_update()
         )
         record = records.one()
-        completion = await _start_blocked(api.complete(CROSS), other_request)
+        completion = await _start_blocked(api.complete(NOTATION), other_request)
         record.status, record.completed_at = "COMPLETED", NOW
         await other_request.commit()
 
@@ -249,6 +274,7 @@ async def test_users_have_separate_progress(
 
     assert (await api.course())["completed_lesson_count"] == 0
     assert (await api.lesson(NOTATION))["status"] == "NOT_STARTED"
+    await _assert_locked(api, CROSS)
     assert (await api.open(NOTATION))["status"] == "IN_PROGRESS"
 
     api.user = owner
@@ -283,8 +309,8 @@ async def test_unavailable_content_has_no_progress(
 async def test_progress_returns_with_a_withdrawn_lesson(
     api: Api, isolated_session_factory: Sessions
 ) -> None:
-    kept, withdrawn = lesson("Kept"), lesson("Withdrawn")
-    group = section(kept, withdrawn)
+    withdrawn, kept = lesson("Withdrawn"), lesson("Kept")
+    group = section(withdrawn, kept)
     full = course(group, position=2)
     reduced = replace(full, sections=(replace(group, lessons=(kept,)),))
     await import_courses(isolated_session_factory, COURSE, full)
@@ -300,6 +326,26 @@ async def test_progress_returns_with_a_withdrawn_lesson(
 
     assert await api.lesson(withdrawn) == completed
     assert (await api.course(full))["completed_lesson_count"] == 1
+
+
+async def test_locks_follow_changes_of_the_course(
+    api: Api, isolated_session_factory: Sessions
+) -> None:
+    first, second = lesson("First"), lesson("Second")
+    group = section(first, second)
+    full = course(group, position=2)
+    reduced = replace(full, sections=(replace(group, lessons=(second,)),))
+    await import_courses(isolated_session_factory, COURSE, full)
+    await _assert_locked(api, second)
+
+    # Without the first lesson, the second one is the next.
+    await import_courses(isolated_session_factory, COURSE, reduced)
+    completed = await api.complete(second)
+
+    # A lesson added before a completed one does not lock it again.
+    await import_courses(isolated_session_factory, COURSE, full)
+    assert await api.open(second) == completed
+    assert (await api.course(full))["next_lesson_id"] == str(first.id)
 
 
 async def test_deleting_the_account_deletes_its_progress(

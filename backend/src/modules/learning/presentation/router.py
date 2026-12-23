@@ -5,7 +5,10 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from src.modules.learning.application.course_service import CourseService
-from src.modules.learning.application.exceptions import ContentNotAvailableError
+from src.modules.learning.application.exceptions import (
+    ContentNotAvailableError,
+    LessonLockedError,
+)
 from src.modules.learning.application.progress_service import LearningProgressService
 from src.modules.learning.presentation.dependencies import (
     get_course_service,
@@ -132,7 +135,8 @@ def build_router(current_user_id: CurrentUserIdDependency) -> APIRouter:
         "/lessons/{lesson_id}/progress",
         description=(
             "Records that the user opened the lesson. Repeating it changes "
-            "nothing, and a completed lesson stays completed."
+            "nothing, and a completed lesson stays completed. A locked lesson "
+            "is refused with 409."
         ),
     )
     async def start_lesson(
@@ -144,11 +148,16 @@ def build_router(current_user_id: CurrentUserIdDependency) -> APIRouter:
             progress = await service.start_lesson(user_id, lesson_id)
         except ContentNotAvailableError:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND) from None
+        except LessonLockedError:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT) from None
         return LessonProgressResponse.from_progress(progress)
 
     @router.post(
         "/lessons/{lesson_id}/complete",
-        description="Completes the lesson. Repeating it changes nothing.",
+        description=(
+            "Completes the lesson. Repeating it changes nothing. A locked lesson "
+            "is refused with 409."
+        ),
     )
     async def complete_lesson(
         lesson_id: UUID,
@@ -159,6 +168,8 @@ def build_router(current_user_id: CurrentUserIdDependency) -> APIRouter:
             progress = await service.complete_lesson(user_id, lesson_id)
         except ContentNotAvailableError:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND) from None
+        except LessonLockedError:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT) from None
         return LessonProgressResponse.from_progress(progress)
 
     return router

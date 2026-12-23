@@ -8,6 +8,10 @@ from src.modules.learning.domain.entities.course import (
     PublicationStatus,
     SkillLevel,
 )
+from src.modules.learning.domain.entities.course_progress import (
+    CourseProgress,
+    LessonProgress,
+)
 from src.modules.learning.domain.entities.user_lesson_progress import (
     LessonProgressStatus,
     UserLessonProgress,
@@ -18,8 +22,10 @@ __all__ = [
     "MAX_PUZZLE_LENGTH",
     "MAX_TITLE_LENGTH",
     "Course",
+    "CourseProgress",
     "CourseSection",
     "Lesson",
+    "LessonProgress",
     "LessonProgressStatus",
     "PublicationStatus",
     "SkillLevel",

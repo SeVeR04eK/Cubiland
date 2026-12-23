@@ -1,43 +1,18 @@
-from dataclasses import dataclass
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
-from src.modules.learning.application.exceptions import ContentNotAvailableError
+from src.modules.learning.application.exceptions import (
+    ContentNotAvailableError,
+    LessonLockedError,
+)
 from src.modules.learning.application.unit_of_work import LearningUnitOfWork
-from src.modules.learning.domain import LessonProgressStatus, UserLessonProgress
+from src.modules.learning.domain import (
+    CourseProgress,
+    LessonProgress,
+    LessonProgressStatus,
+    UserLessonProgress,
+)
 from src.shared.domain import UserId
-
-
-@dataclass(frozen=True, slots=True)
-class LessonProgress:
-    """How far the user is in one lesson, also if they never opened it."""
-
-    lesson_id: UUID
-    status: LessonProgressStatus
-    completed_at: datetime | None
-
-    @property
-    def is_completed(self) -> bool:
-        return self.status is LessonProgressStatus.COMPLETED
-
-
-@dataclass(frozen=True, slots=True)
-class CourseProgress:
-    """The user's progress in the published lessons of a course, in their order."""
-
-    course_id: UUID
-    lessons: list[LessonProgress]
-
-    @property
-    def completed_lesson_count(self) -> int:
-        return sum(lesson.is_completed for lesson in self.lessons)
-
-    @property
-    def next_lesson_id(self) -> UUID | None:
-        """The lesson to continue with: the first one that is not completed."""
-        return next(
-            (item.lesson_id for item in self.lessons if not item.is_completed), None
-        )
 
 
 class LearningProgressService:
@@ -53,60 +28,76 @@ class LearningProgressService:
     async def get_lesson_progress(
         self, user_id: UserId, lesson_id: UUID
     ) -> LessonProgress:
-        if await self._unit_of_work.courses.get_lesson(lesson_id) is None:
-            raise ContentNotAvailableError()
-        progress = await self._unit_of_work.progress.get(user_id, lesson_id)
-        return _lesson_progress(lesson_id, progress)
+        return await _lesson_progress(self._unit_of_work, user_id, lesson_id)
 
     async def get_course_progress(
         self, user_id: UserId, course_id: UUID
     ) -> CourseProgress:
         work = self._unit_of_work
-        lesson_ids = await work.courses.list_lesson_ids(course_id)
+        progress = await _course_progress(work, user_id, course_id)
         # Only a published course has visible lessons, so the course itself is
         # checked only when there are none. If it were checked first, an import
         # could archive it before the lessons are read, and the user would be
         # told that nothing is left to learn.
-        if not lesson_ids and await work.courses.get_course(course_id) is None:
+        if not progress.lessons and await work.courses.get_course(course_id) is None:
             raise ContentNotAvailableError()
-        records = await work.progress.list_for_lessons(user_id, lesson_ids)
-        by_lesson = {record.lesson_id: record for record in records}
-        return CourseProgress(
-            course_id,
-            [
-                _lesson_progress(lesson_id, by_lesson.get(lesson_id))
-                for lesson_id in lesson_ids
-            ],
-        )
+        return progress
 
     async def start_lesson(self, user_id: UserId, lesson_id: UUID) -> LessonProgress:
-        """Record that the user opened the lesson.
+        """Record that the user opened the lesson, unless it is locked.
 
         Opening it again changes nothing, also after it was completed.
         """
         async with self._unit_of_work.transaction() as work:
-            progress = await _started_progress(work, user_id, lesson_id)
-        return _lesson_progress(lesson_id, progress)
+            record = await _started_record(work, user_id, lesson_id)
+        return _unlocked_progress(record)
 
     async def complete_lesson(self, user_id: UserId, lesson_id: UUID) -> LessonProgress:
         """Complete the lesson, however often the request is repeated.
 
-        The lesson need not have been started: a client may have failed to
-        report that, which must not keep the user from completing it.
+        The lesson must not be locked, but it need not have been started: a
+        client may have failed to report that, which must not keep the user
+        from completing it.
         """
         async with self._unit_of_work.transaction() as work:
-            progress = await _started_progress(work, user_id, lesson_id)
-            progress = progress.completed(datetime.now(UTC))
-            await work.progress.update(progress)
-        return _lesson_progress(lesson_id, progress)
+            record = await _started_record(work, user_id, lesson_id)
+            record = record.completed(datetime.now(UTC))
+            await work.progress.update(record)
+        return _unlocked_progress(record)
 
 
-async def _started_progress(
+async def _course_progress(
+    work: LearningUnitOfWork, user_id: UserId, course_id: UUID
+) -> CourseProgress:
+    lesson_ids = await work.courses.list_lesson_ids(course_id)
+    records = await work.progress.list_for_lessons(user_id, lesson_ids)
+    return CourseProgress.from_records(course_id, lesson_ids, records)
+
+
+async def _lesson_progress(
+    work: LearningUnitOfWork, user_id: UserId, lesson_id: UUID
+) -> LessonProgress:
+    course_id = await work.courses.get_lesson_course_id(lesson_id)
+    if course_id is None:
+        raise ContentNotAvailableError()
+    # The other lessons of the course decide whether this one is locked.
+    course = await _course_progress(work, user_id, course_id)
+    for lesson in course.lessons:
+        if lesson.lesson_id == lesson_id:
+            return lesson
+    # The lesson was withdrawn between the two reads.
+    raise ContentNotAvailableError()
+
+
+async def _started_record(
     work: LearningUnitOfWork, user_id: UserId, lesson_id: UUID
 ) -> UserLessonProgress:
-    """Return the user's progress in the lesson, locked, starting it if needed."""
-    if await work.courses.get_lesson(lesson_id) is None:
-        raise ContentNotAvailableError()
+    """Return the user's record of the lesson for an update, adding it if needed."""
+    # Needs no database lock: completions are never taken back, so a lesson
+    # that is open now cannot become locked by another request of this user.
+    lesson = await _lesson_progress(work, user_id, lesson_id)
+    if lesson.is_locked:
+        raise LessonLockedError()
     now = datetime.now(UTC)
     return await work.progress.get_or_add_for_update(
         UserLessonProgress(
@@ -121,11 +112,7 @@ async def _started_progress(
     )
 
 
-def _lesson_progress(
-    lesson_id: UUID, progress: UserLessonProgress | None
-) -> LessonProgress:
-    if progress is None:
-        return LessonProgress(
-            lesson_id, LessonProgressStatus.NOT_STARTED, completed_at=None
-        )
-    return LessonProgress(lesson_id, progress.status, progress.completed_at)
+def _unlocked_progress(record: UserLessonProgress) -> LessonProgress:
+    return LessonProgress(
+        record.lesson_id, record.status, record.completed_at, is_locked=False
+    )

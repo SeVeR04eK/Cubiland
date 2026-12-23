@@ -4,11 +4,8 @@ from uuid import uuid4
 
 import pytest
 
-from src.modules.learning.application.progress_service import (
-    CourseProgress,
-    LessonProgress,
-)
 from src.modules.learning.domain import (
+    CourseProgress,
     InvalidLessonProgressError,
     LessonProgressStatus,
     UserLessonProgress,
@@ -70,22 +67,39 @@ def test_contradictory_progress_is_rejected(changes: dict[str, Any]) -> None:
 
 
 @pytest.mark.parametrize(
-    ("statuses", "completed", "next_index"),
+    ("statuses", "completed", "next_index", "locked"),
     [
-        ([NOT_STARTED, NOT_STARTED], 0, 0),
-        ([COMPLETED, NOT_STARTED, IN_PROGRESS], 1, 1),
-        ([IN_PROGRESS, COMPLETED], 1, 0),
-        ([COMPLETED, COMPLETED], 2, None),
-        ([], 0, None),
+        ([NOT_STARTED, NOT_STARTED, NOT_STARTED], 0, 0, [False, True, True]),
+        ([IN_PROGRESS, NOT_STARTED], 0, 0, [False, True]),
+        ([COMPLETED, NOT_STARTED, NOT_STARTED], 1, 1, [False, False, True]),
+        # The first lesson was added after the user had reached the third one.
+        ([NOT_STARTED, COMPLETED, IN_PROGRESS], 1, 0, [False, False, True]),
+        ([COMPLETED, COMPLETED], 2, None, [False, False]),
+        ([], 0, None, []),
     ],
 )
-def test_course_continues_with_its_first_unfinished_lesson(
-    statuses: list[LessonProgressStatus], completed: int, next_index: int | None
+def test_lessons_are_unlocked_one_by_one(
+    statuses: list[LessonProgressStatus],
+    completed: int,
+    next_index: int | None,
+    locked: list[bool],
 ) -> None:
-    lessons = [LessonProgress(uuid4(), status, None) for status in statuses]
+    lesson_ids = [uuid4() for _ in statuses]
+    records = [
+        _started(
+            lesson_id=lesson_id,
+            status=status,
+            completed_at=NOW if status is COMPLETED else None,
+        )
+        for lesson_id, status in zip(lesson_ids, statuses, strict=True)
+        if status is not NOT_STARTED
+    ]
 
-    progress = CourseProgress(uuid4(), lessons)
+    progress = CourseProgress.from_records(uuid4(), lesson_ids, records)
 
+    assert [lesson.lesson_id for lesson in progress.lessons] == lesson_ids
+    assert [lesson.status for lesson in progress.lessons] == statuses
+    assert [lesson.is_locked for lesson in progress.lessons] == locked
     assert progress.completed_lesson_count == completed
-    expected = None if next_index is None else lessons[next_index].lesson_id
+    expected = None if next_index is None else lesson_ids[next_index]
     assert progress.next_lesson_id == expected

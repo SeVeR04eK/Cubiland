@@ -197,14 +197,17 @@ class SqlAlchemyPublishedCourseRepository:
         )
         return _lesson_from_model(model) if model is not None else None
 
+    async def get_lesson_course_id(self, lesson_id: UUID) -> UUID | None:
+        return await self._session.scalar(
+            _visible_lessons(select(CourseSectionModel.course_id)).where(
+                LessonModel.id == lesson_id
+            )
+        )
+
 
 class SqlAlchemyUserLessonProgressRepository:
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
-
-    async def get(self, user_id: UserId, lesson_id: UUID) -> UserLessonProgress | None:
-        model = await self._session.scalar(_owned_progress(user_id, lesson_id))
-        return _progress_from_model(model) if model is not None else None
 
     async def list_for_lessons(
         self, user_id: UserId, lesson_ids: Sequence[UUID]
@@ -245,7 +248,11 @@ class SqlAlchemyUserLessonProgressRepository:
         # populate_existing: without it a copy of the row read earlier in this
         # session would be returned instead of the state read under the lock.
         models = await self._session.scalars(
-            _owned_progress(progress.user_id, progress.lesson_id)
+            select(UserLessonProgressModel)
+            .where(
+                UserLessonProgressModel.user_id == progress.user_id.value,
+                UserLessonProgressModel.lesson_id == progress.lesson_id,
+            )
             .with_for_update()
             .execution_options(populate_existing=True)
         )
@@ -272,15 +279,6 @@ def _visible_lessons[*Ts](query: Select[*Ts]) -> Select[*Ts]:
         .join(CourseSectionModel, LessonModel.section_id == CourseSectionModel.id)
         .join(CourseModel, CourseSectionModel.course_id == CourseModel.id)
         .where(_LESSON_IS_PUBLISHED, _COURSE_IS_PUBLISHED)
-    )
-
-
-def _owned_progress(
-    user_id: UserId, lesson_id: UUID
-) -> Select[UserLessonProgressModel]:
-    return select(UserLessonProgressModel).where(
-        UserLessonProgressModel.user_id == user_id.value,
-        UserLessonProgressModel.lesson_id == lesson_id,
     )
 
 
