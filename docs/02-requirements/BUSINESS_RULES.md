@@ -83,6 +83,7 @@ The formulas follow the [WCA Regulations](https://www.worldcubeassociation.org/r
 - **Personal best** is the fastest solve that is not a DNF. Of equally fast solves it is the earliest.
 - **Current** is the result of the newest solves. **Best** is the best result of any consecutive solves, and a DNF only if every result is one.
 - **Order:** by the time a solve was completed (`solved_at`), and by `id` where that is equal, as in the solve history.
+- **Limit:** the current and best Single and averages, and the mean shown with them, cover at most the newest 50,000 solves. The personal best, the mean and the number of solves in the overview, and the solve times over time, always cover all of them. In a longer history, the personal best can therefore be faster than the best Single.
 - **Rounding:** everything is calculated from whole milliseconds. Means and averages are rounded to whole milliseconds, half a millisecond up. The best average is chosen before rounding. The WCA instead cuts every time to hundredths and rounds the average to hundredths, so an average can differ from the official one by a hundredth.
 
 ## 7. Stars

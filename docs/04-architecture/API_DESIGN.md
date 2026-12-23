@@ -551,7 +551,7 @@ Statistics are calculated from the authenticated user's solve records on every r
 | GET | `/statistics/times` | Retrieve the current and best single and averages | Authenticated |
 | GET | `/statistics/trends` | Retrieve the solve times over time | Authenticated |
 
-All three cover every solve of the authenticated user, or one session with the query parameter `session_id`. A session the user does not have contains no solves, as in the solve history.
+All three cover every solve of the authenticated user, or one session with the query parameter `session_id`. A session the user does not have contains no solves, as in the solve history. Only `/statistics/times` has a limit: the newest 50,000 of these solves (see Section 8.3).
 
 All times are whole milliseconds and include the penalty. Clients cut off the digits they do not show, as for solves.
 
@@ -585,7 +585,20 @@ All times are whole milliseconds and include the penalty. Clients cut off the di
       "current": { "is_dnf": true, "time_ms": null },
       "best": { "is_dnf": false, "time_ms": 10000 }
     },
-    { "metric": "AO12", "current": null, "best": null }
+    {
+      "metric": "MO3",
+      "current": { "is_dnf": true, "time_ms": null },
+      "best": { "is_dnf": false, "time_ms": 11000 }
+    },
+    {
+      "metric": "AO5",
+      "current": { "is_dnf": false, "time_ms": 15667 },
+      "best": { "is_dnf": false, "time_ms": 12667 }
+    },
+    { "metric": "AO12", "current": null, "best": null },
+    { "metric": "AO25", "current": null, "best": null },
+    { "metric": "AO50", "current": null, "best": null },
+    { "metric": "AO100", "current": null, "best": null }
   ]
 }
 ```

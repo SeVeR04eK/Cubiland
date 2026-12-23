@@ -134,7 +134,7 @@ Penalties, inspection settings, and millisecond precision are decided in the arc
 
 The solve history needs an account. It opens with the session that is current in the timer, newest solve first, and can show another session or all of them. A solve opens with its result, measured time, date, session and scramble. There the user can set or remove its penalty, or delete it after a confirmation; nothing else about a solve can be changed.
 
-The available statistics and their formulas are defined in section 6.1 of [BUSINESS_RULES.md](BUSINESS_RULES.md). They cover all solves or one session. Filtering by a time range and Premium restrictions are TBD. Statistics must be calculated from the applicable valid solve records and clearly identify the selected scope.
+The available statistics, their formulas and the limit for very long histories are defined in section 6.1 of [BUSINESS_RULES.md](BUSINESS_RULES.md). They cover all solves or one session. Filtering by a time range and Premium restrictions are TBD. Statistics must be calculated from the applicable valid solve records and clearly identify the selected scope.
 
 ## 11. Flow: Progression, Stars, and Achievements
 
