@@ -75,6 +75,9 @@ describe('SolveHistoryPage', () => {
           ['Session 1', 'DNF'],
         ]),
       );
+      // The tabs lead back to the timer.
+      expect(screen.getByRole('link', { name: 'Timer' })).toHaveAttribute('href', '/timer');
+      expect(screen.queryByRole('link', { name: 'Open timer' })).not.toBeInTheDocument();
     });
 
     it('sends a user without solves to the timer', async () => {

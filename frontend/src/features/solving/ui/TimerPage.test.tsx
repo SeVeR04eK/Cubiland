@@ -208,6 +208,36 @@ describe('TimerPage', () => {
       expect(penalty).not.toHaveFocus();
     });
 
+    it('is held although the link that led here still has the focus', async () => {
+      // Clicked before the timer was there, like the one in the sidebar.
+      const link = document.createElement('a');
+      link.href = '/timer';
+      document.body.append(link);
+      try {
+        link.focus();
+        renderTimer();
+        await screen.findByText("R U R'");
+
+        expect(holdSpace(0).defaultPrevented).toBe(true);
+
+        expect(alone()).toBe(true);
+        expect(link).not.toHaveFocus();
+      } finally {
+        link.remove();
+      }
+    });
+
+    it('leaves the spacebar to a button reached with the keyboard', async () => {
+      renderTimer();
+      const start = await screen.findByRole('button', { name: 'Start solve' });
+      start.focus();
+
+      expect(holdSpace(0).defaultPrevented).toBe(false);
+
+      expect(alone()).toBe(false);
+      expect(start).toHaveFocus();
+    });
+
     it('starts with the button again after a click has stopped it', async () => {
       renderTimer();
       await userEvent.click(await screen.findByRole('button', { name: 'Start solve' }));

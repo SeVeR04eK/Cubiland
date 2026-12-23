@@ -36,8 +36,6 @@ interface DetailsState {
 }
 const FROM_LIST: DetailsState = { fromList: true };
 
-const openTimer = <ButtonLink to="/timer">Open timer</ButtonLink>;
-
 /**
  * The user's saved solves, newest first: those of the timer's current session,
  * unless another choice is in the address. The details of one open over the
@@ -139,7 +137,7 @@ export function SolveHistoryPage() {
           headingLevel={1}
           title="Solve history"
           description="No solves saved yet. Use the timer to record your first solve."
-          action={openTimer}
+          action={<ButtonLink to="/timer">Open timer</ButtonLink>}
         />
       </main>
     );
@@ -174,7 +172,6 @@ export function SolveHistoryPage() {
                 <ChevronDown aria-hidden="true" size={20} />
               </div>
             )}
-            {openTimer}
           </div>
 
           {unsaved > 0 && !saving && (
