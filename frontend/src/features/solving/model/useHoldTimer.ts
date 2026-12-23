@@ -8,36 +8,75 @@ import {
   useState,
 } from 'react';
 
-/** ready → holding (too short to start) → armed (starts on release) → running → ready */
-export type TimerPhase = 'ready' | 'holding' | 'armed' | 'running';
+import type { TimerSettings } from '@/features/settings';
 
-/** The design's default hold duration. */
-export const HOLD_MS = 300;
+import type { Penalty } from '../api/types';
+import { inspectionPenalty } from '../lib/inspection';
+
+/**
+ * ready → holding (too short to start) → armed (starts on release) → running → ready
+ *
+ * With inspection, a first press comes before that:
+ * ready → pressed (inspects on release) → inspecting → holding → …
+ */
+export type TimerPhase = 'ready' | 'pressed' | 'inspecting' | 'holding' | 'armed' | 'running';
+
+interface Attempt {
+  phase: TimerPhase;
+  /** Those the attempt began with. A change counts from the next one. */
+  settings: TimerSettings;
+  /** When its inspection began; null without one and once the solve runs. */
+  inspectedFrom: number | null;
+  /** When the solve began. */
+  startedAt: number;
+  /** For starting too late after the inspection. */
+  penalty: Penalty;
+}
+
+export interface FinishedAttempt {
+  /** The measured time in whole milliseconds, without the penalty. */
+  durationMs: number;
+  penalty: Penalty;
+  settings: TimerSettings;
+}
 
 const CONTROLS = 'a, button, input, select, textarea, [contenteditable]';
 
 interface HoldTimerOptions {
+  settings: TimerSettings;
   /** The surface that is held on a touch screen. Its controls are left alone. */
   surfaceRef: RefObject<HTMLElement | null>;
   /** The timer cannot be started, for example while a dialog is open. */
   disabled: boolean;
-  /** Receives the measured time in whole milliseconds. */
-  onFinish: (durationMs: number) => void;
+  /** Called while the input that began the inspection is handled. */
+  onInspect: (settings: TimerSettings) => void;
+  onFinish: (attempt: FinishedAttempt) => void;
 }
 
 /**
  * Measures a solve: hold the spacebar or the touch surface, release to start,
- * and press any key, touch the screen or click to stop.
+ * and press any key, touch the screen or click to stop. The settings decide how
+ * long to hold, what stops it, and whether a press starts an inspection first.
  *
  * Times come from the input events, not from when their handlers run, so a
  * busy page does not make a solve longer.
  */
-export function useHoldTimer({ surfaceRef, disabled, onFinish }: HoldTimerOptions) {
-  const [phase, setPhase] = useState<TimerPhase>('ready');
-  const [startedAt, setStartedAt] = useState(0);
-  // The phase as the events see it: two of them can come before a render.
-  const current = useRef<TimerPhase>('ready');
-  const start = useRef(0);
+export function useHoldTimer({
+  settings,
+  surfaceRef,
+  disabled,
+  onInspect,
+  onFinish,
+}: HoldTimerOptions) {
+  const [attempt, setAttempt] = useState<Attempt>({
+    phase: 'ready',
+    settings,
+    inspectedFrom: null,
+    startedAt: 0,
+    penalty: 'NONE',
+  });
+  // The attempt as the events see it: two of them can come before a render.
+  const current = useRef(attempt);
   const holdTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   // The press that held or stopped the timer must not also click what the page
   // then shows under it.
@@ -46,49 +85,91 @@ export function useHoldTimer({ surfaceRef, disabled, onFinish }: HoldTimerOption
   // whatever happened to the keydown.
   const ownsSpace = useRef(false);
 
-  function move(next: TimerPhase) {
+  function move(phase: TimerPhase, changes?: Partial<Attempt>) {
     clearTimeout(holdTimer.current);
-    current.current = next;
-    setPhase(next);
+    current.current = { ...current.current, ...changes, phase };
+    setAttempt(current.current);
   }
 
-  function hold() {
-    if (disabled || current.current !== 'ready') return false;
-    move('holding');
-    holdTimer.current = setTimeout(() => move('armed'), HOLD_MS);
+  function reset() {
+    move('ready', { inspectedFrom: null });
+  }
+
+  /** The spacebar goes down, or a finger. */
+  function press() {
+    const { phase } = current.current;
+    if (disabled || (phase !== 'ready' && phase !== 'inspecting')) return false;
+    if (phase === 'ready' && settings.inspection !== 'OFF') {
+      move('pressed', { settings });
+      return true;
+    }
+    move('holding', phase === 'ready' ? { settings } : undefined);
+    const holdMs = current.current.settings.hold_duration_ms;
+    if (holdMs === 0) move('armed');
+    else holdTimer.current = setTimeout(() => move('armed'), holdMs);
     return true;
   }
 
+  function inspect(time: number) {
+    move('inspecting', { inspectedFrom: time });
+    onInspect(current.current.settings);
+  }
+
   function begin(time: number) {
-    start.current = time;
-    setStartedAt(time);
-    move('running');
+    const { inspectedFrom, settings: chosen } = current.current;
+    move('running', {
+      startedAt: time,
+      inspectedFrom: null,
+      penalty: inspectedFrom === null ? 'NONE' : inspectionPenalty(chosen, time - inspectedFrom),
+    });
   }
 
   function release(time: number) {
-    if (current.current === 'armed') begin(time);
-    else if (current.current === 'holding') move('ready');
+    const { phase } = current.current;
+    if (phase === 'pressed') inspect(time);
+    else if (phase === 'armed') begin(time);
+    else cancelHold();
   }
 
-  function cancel() {
-    if (current.current === 'holding' || current.current === 'armed') move('ready');
+  /** The inspection goes on, as its time does. */
+  function cancelHold() {
+    const { phase, inspectedFrom } = current.current;
+    if (phase === 'pressed' || phase === 'holding' || phase === 'armed') {
+      move(inspectedFrom === null ? 'ready' : 'inspecting');
+    }
   }
 
   function stop(time: number) {
-    if (current.current !== 'running') return;
-    move('ready');
-    onFinish(Math.max(0, Math.floor(time - start.current)));
+    const { phase, startedAt, penalty, settings: chosen } = current.current;
+    if (phase !== 'running') return;
+    reset();
+    onFinish({
+      durationMs: Math.max(0, Math.floor(time - startedAt)),
+      penalty,
+      settings: chosen,
+    });
   }
 
   const handleKeyDown = useEffectEvent((event: KeyboardEvent, focusedByPointer: boolean) => {
-    if (current.current === 'running') {
+    const { phase, inspectedFrom, settings: chosen } = current.current;
+    if (phase === 'running') {
       // Leave the browser's and the system's shortcuts alone.
       if (event.ctrlKey || event.altKey || event.metaKey) return;
       // Also a repeated Enter, which would click a focused button again.
       event.preventDefault();
       if (event.code === 'Space') ownsSpace.current = true;
-      if (!event.repeat) stop(event.timeStamp);
+      const stops = chosen.stop_trigger === 'ANY_KEY' || event.code === 'Space';
+      if (stops && !event.repeat) stop(event.timeStamp);
       return;
+    }
+    if (inspectedFrom !== null) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        reset();
+        return;
+      }
+      // The Enter that began the inspection must not start the solve as well.
+      if (event.key === 'Enter' && event.repeat) event.preventDefault();
     }
     if (event.code !== 'Space' || disabled) return;
     // Behind the open navigation of a small screen.
@@ -103,7 +184,7 @@ export function useHoldTimer({ surfaceRef, disabled, onFinish }: HoldTimerOption
     if (control instanceof HTMLElement) control.blur();
     event.preventDefault();
     ownsSpace.current = true;
-    if (!event.repeat) hold();
+    if (!event.repeat) press();
   });
 
   const handleKeyUp = useEffectEvent((event: KeyboardEvent) => {
@@ -114,7 +195,11 @@ export function useHoldTimer({ surfaceRef, disabled, onFinish }: HoldTimerOption
   });
 
   const handlePointerDown = useEffectEvent((event: PointerEvent) => {
-    ownsPress.current = current.current === 'running' && event.button === 0;
+    const { phase, settings: chosen } = current.current;
+    ownsPress.current =
+      phase === 'running' &&
+      event.button === 0 &&
+      (chosen.stop_trigger === 'ANY_KEY' || event.pointerType !== 'mouse');
     if (ownsPress.current) stop(event.timeStamp);
   });
 
@@ -130,7 +215,7 @@ export function useHoldTimer({ surfaceRef, disabled, onFinish }: HoldTimerOption
   const handleInterruption = useEffectEvent(() => {
     ownsPress.current = false;
     ownsSpace.current = false;
-    cancel();
+    cancelHold();
   });
 
   useEffect(() => {
@@ -174,27 +259,33 @@ export function useHoldTimer({ surfaceRef, disabled, onFinish }: HoldTimerOption
   }, []);
 
   return {
-    phase,
-    /** When the running solve began, on the clock of performance.now(). */
-    startedAt,
+    /** The attempt under way. Its times are on the clock of performance.now(). */
+    attempt,
+    cancelInspection: reset,
     surfaceProps: {
       onPointerDown: (event: ReactPointerEvent) => {
         if (event.pointerType === 'mouse' || !event.isPrimary || ownsPress.current) return;
         if (event.target instanceof Element && event.target.closest(`${CONTROLS}, [data-no-hold]`))
           return;
-        if (hold()) ownsPress.current = true;
+        if (press()) ownsPress.current = true;
       },
       // Holding a finger down would open the browser's menu.
       onContextMenu: (event: ReactMouseEvent) => {
-        if (current.current !== 'ready') event.preventDefault();
+        if (current.current.phase !== 'ready') event.preventDefault();
       },
     },
     /** For a button that starts and stops without holding. */
     onToggleClick: (event: ReactMouseEvent) => {
       // Assistive technology may press the pointer as well, which has stopped it.
       if (ownsPress.current) return;
-      if (current.current === 'running') stop(event.timeStamp);
-      else if (!disabled) begin(event.timeStamp);
+      const { phase } = current.current;
+      if (phase === 'running') {
+        stop(event.timeStamp);
+      } else if (!disabled) {
+        if (phase === 'ready') move('ready', { settings });
+        if (phase === 'ready' && settings.inspection !== 'OFF') inspect(event.timeStamp);
+        else begin(event.timeStamp);
+      }
     },
   };
 }

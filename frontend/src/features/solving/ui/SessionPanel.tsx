@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { useTimeDecimals } from '@/features/settings';
 import { cx } from '@/shared/lib/cx';
 
 import type { TimedSolve } from '../api/types';
@@ -32,6 +33,8 @@ export function SessionPanel({
   message,
   note,
 }: SessionPanelProps) {
+  const decimals = useTimeDecimals();
+
   return (
     <section aria-label="This session" className={cx(styles.panel, styles.session)}>
       <div className={styles.sessionHeading}>
@@ -49,7 +52,7 @@ export function SessionPanel({
             {solves.map((solve, index) => (
               <li key={solve.id} className={styles.tile}>
                 {total !== undefined && <span className={styles.number}>#{total - index}</span>}
-                <span className={styles.tileTime}>{formatResult(solve)}</span>
+                <span className={styles.tileTime}>{formatResult(solve, decimals)}</span>
                 {isUnsaved?.(solve) && <span className={styles.unsavedTag}>Not saved</span>}
               </li>
             ))}

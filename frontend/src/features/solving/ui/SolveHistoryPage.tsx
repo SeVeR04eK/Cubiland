@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 
 import { useAuthStore } from '@/features/identity';
+import { useTimeDecimals } from '@/features/settings';
 import { cx } from '@/shared/lib/cx';
 import {
   Button,
@@ -285,8 +286,9 @@ interface SolveRowProps {
 }
 
 function SolveRow({ solve, sessionName, search }: SolveRowProps) {
+  const decimals = useTimeDecimals();
   const recordedAt = formatRecentDateTime(solve.solved_at);
-  const result = formatResult(solve);
+  const result = formatResult(solve, decimals);
 
   return (
     <tr>
