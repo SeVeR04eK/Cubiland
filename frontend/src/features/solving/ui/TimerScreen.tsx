@@ -173,7 +173,7 @@ export function TimerScreen({
               <StartHint />
             )}
           </p>
-          <div className={styles.action}>
+          <div className={cx(styles.action, inspecting && styles.actionInspecting)}>
             <Button aria-disabled={!running && moves === null} onClick={onToggleClick}>
               {running
                 ? 'Stop solve'

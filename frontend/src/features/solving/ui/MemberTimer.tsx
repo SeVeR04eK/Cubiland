@@ -140,8 +140,13 @@ export function MemberTimer({ userId }: { userId: string }) {
         onSolve={(finished, { auto_save_solves }) => {
           const solve = { ...finished, session_id: sessionId };
           setLastSolve(solve);
-          if (auto_save_solves) save(solve);
-          else setUnrequested(true);
+          if (auto_save_solves) {
+            save(solve);
+          } else {
+            setUnrequested(true);
+            // Those the user asked for earlier, but not this one.
+            retry();
+          }
         }}
         result={
           lastSolve && (
@@ -231,8 +236,9 @@ export function MemberTimer({ userId }: { userId: string }) {
         }}
         onDeleted={(id) => {
           dropUnsavedSolves(id);
-          // Its time may belong to the session that is gone.
-          setLastSolve(null);
+          // Its time may belong to the session that is gone. A solve that waits
+          // for Save solve is nowhere else, so it goes only with its own session.
+          if (!unrequested || lastSolve?.session_id === id) setLastSolve(null);
         }}
       />
     </>

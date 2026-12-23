@@ -10,6 +10,7 @@ import {
   releaseSpace,
   renderTimer,
   resetSolvingStores,
+  session,
   stubSolvingApi,
   timeSolve,
   untilArmed,
@@ -306,6 +307,52 @@ describe('the timer with settings', () => {
 
       await waitFor(() => expect(api.solves).toHaveLength(1));
       expect(api.solves[0]).toMatchObject({ duration_ms: 8_000 });
+    });
+  });
+
+  describe('without auto-save, a solve that waits for Save solve', () => {
+    async function deleteSession(name: string) {
+      await userEvent.click(screen.getByRole('button', { name: 'Sessions' }));
+      await userEvent.click(await screen.findByRole('button', { name: `Delete ${name}` }));
+      await userEvent.click(await screen.findByRole('button', { name: 'Confirm delete' }));
+    }
+
+    it.each([
+      ['stays when another session is deleted', 'Session 1', true],
+      ['goes with its own session', 'Session 2', false],
+    ])('%s', async (_what, deleted, stays) => {
+      const api = stubSolvingApi([
+        session('session-2', 'Session 2'),
+        session('session-1', 'Session 1'),
+      ]);
+      api.settings = { ...DEFAULT_TIMER_SETTINGS, auto_save_solves: false };
+      renderTimer();
+      await screen.findByText(/· 0 solves/);
+      await timeSolve(9_000);
+
+      await deleteSession(deleted);
+      await waitFor(() => expect(api.sessions).toHaveLength(1));
+      await waitFor(() =>
+        expect(screen.queryByRole('button', { name: 'Confirm delete' })).not.toBeInTheDocument(),
+      );
+
+      expect(screen.queryByRole('button', { name: 'Save solve', hidden: true }) !== null).toBe(
+        stays,
+      );
+    });
+
+    it('does not keep an earlier one from being sent again', async () => {
+      const { api } = await openTimer({ auto_save_solves: false });
+      api.failures['POST /solves'] = { status: 503 };
+      await timeSolve(9_000);
+      await userEvent.click(screen.getByRole('button', { name: 'Save solve' }));
+      await userEvent.click(await screen.findByRole('button', { name: 'Keep result' }));
+
+      api.failures = {};
+      await timeSolve(8_000);
+
+      await waitFor(() => expect(api.solves).toMatchObject([{ duration_ms: 9_000 }]));
+      expect(screen.getByRole('button', { name: 'Save solve' })).toBeInTheDocument();
     });
   });
 
