@@ -199,7 +199,6 @@ html:has(.card) {
 /* The session moves below the date, and the words give way to an arrow. */
 @media (max-width: 767px) {
   .filter {
-    order: 1;
     width: 100%;
   }
 
