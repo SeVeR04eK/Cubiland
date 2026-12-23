@@ -1,3 +1,4 @@
+from collections.abc import Awaitable, Callable
 from typing import Annotated
 from uuid import UUID
 
@@ -5,25 +6,37 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from src.modules.learning.application.course_service import CourseService
 from src.modules.learning.application.exceptions import ContentNotAvailableError
-from src.modules.learning.presentation.dependencies import get_course_service
+from src.modules.learning.application.progress_service import LearningProgressService
+from src.modules.learning.presentation.dependencies import (
+    get_course_service,
+    get_learning_progress_service,
+)
 from src.modules.learning.presentation.schemas import (
     CourseListResponse,
+    CourseProgressResponse,
     CourseResponse,
     LessonListResponse,
+    LessonProgressResponse,
     LessonResponse,
     LessonSummaryResponse,
     PaginationResponse,
     SectionListResponse,
     SectionResponse,
 )
+from src.shared.domain import UserId
 
-# These routes are public: signed-out visitors can read published courses.
-router = APIRouter(tags=["learning"])
-
+type CurrentUserIdDependency = Callable[..., Awaitable[UserId]]
 type Service = Annotated[CourseService, Depends(get_course_service)]
+type ProgressService = Annotated[
+    LearningProgressService, Depends(get_learning_progress_service)
+]
+
+# Signed-out visitors can read published courses. Everything that belongs to a
+# user is added in build_router.
+public_router = APIRouter()
 
 
-@router.get("/courses")
+@public_router.get("/courses")
 async def list_courses(
     service: Service,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
@@ -37,7 +50,7 @@ async def list_courses(
     )
 
 
-@router.get("/courses/{course_id}")
+@public_router.get("/courses/{course_id}")
 async def get_course(course_id: UUID, service: Service) -> CourseResponse:
     try:
         course = await service.get_course(course_id)
@@ -46,7 +59,7 @@ async def get_course(course_id: UUID, service: Service) -> CourseResponse:
     return CourseResponse.from_overview(course)
 
 
-@router.get("/courses/{course_id}/sections")
+@public_router.get("/courses/{course_id}/sections")
 async def list_course_sections(
     course_id: UUID, service: Service
 ) -> SectionListResponse:
@@ -59,7 +72,7 @@ async def list_course_sections(
     )
 
 
-@router.get("/sections/{section_id}/lessons")
+@public_router.get("/sections/{section_id}/lessons")
 async def list_section_lessons(
     section_id: UUID, service: Service
 ) -> LessonListResponse:
@@ -72,10 +85,80 @@ async def list_section_lessons(
     )
 
 
-@router.get("/lessons/{lesson_id}")
+@public_router.get("/lessons/{lesson_id}")
 async def get_lesson(lesson_id: UUID, service: Service) -> LessonResponse:
     try:
         lesson = await service.get_lesson(lesson_id)
     except ContentNotAvailableError:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND) from None
     return LessonResponse.from_lesson(lesson)
+
+
+def build_router(current_user_id: CurrentUserIdDependency) -> APIRouter:
+    """Build the Learning routes around the caller's authentication.
+
+    As in User Profiles, the composition root passes in ``current_user_id``, a
+    dependency that authenticates the request and returns the caller's id. The
+    progress routes take the user from it alone, never from the request.
+    """
+    router = APIRouter(tags=["learning"])
+    router.include_router(public_router)
+
+    @router.get("/courses/{course_id}/progress")
+    async def get_course_progress(
+        course_id: UUID,
+        user_id: Annotated[UserId, Depends(current_user_id)],
+        service: ProgressService,
+    ) -> CourseProgressResponse:
+        try:
+            progress = await service.get_course_progress(user_id, course_id)
+        except ContentNotAvailableError:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND) from None
+        return CourseProgressResponse.from_progress(progress)
+
+    @router.get("/lessons/{lesson_id}/progress")
+    async def get_lesson_progress(
+        lesson_id: UUID,
+        user_id: Annotated[UserId, Depends(current_user_id)],
+        service: ProgressService,
+    ) -> LessonProgressResponse:
+        try:
+            progress = await service.get_lesson_progress(user_id, lesson_id)
+        except ContentNotAvailableError:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND) from None
+        return LessonProgressResponse.from_progress(progress)
+
+    @router.put(
+        "/lessons/{lesson_id}/progress",
+        description=(
+            "Records that the user opened the lesson. Repeating it changes "
+            "nothing, and a completed lesson stays completed."
+        ),
+    )
+    async def start_lesson(
+        lesson_id: UUID,
+        user_id: Annotated[UserId, Depends(current_user_id)],
+        service: ProgressService,
+    ) -> LessonProgressResponse:
+        try:
+            progress = await service.start_lesson(user_id, lesson_id)
+        except ContentNotAvailableError:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND) from None
+        return LessonProgressResponse.from_progress(progress)
+
+    @router.post(
+        "/lessons/{lesson_id}/complete",
+        description="Completes the lesson. Repeating it changes nothing.",
+    )
+    async def complete_lesson(
+        lesson_id: UUID,
+        user_id: Annotated[UserId, Depends(current_user_id)],
+        service: ProgressService,
+    ) -> LessonProgressResponse:
+        try:
+            progress = await service.complete_lesson(user_id, lesson_id)
+        except ContentNotAvailableError:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND) from None
+        return LessonProgressResponse.from_progress(progress)
+
+    return router

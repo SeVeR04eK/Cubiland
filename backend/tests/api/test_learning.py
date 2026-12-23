@@ -202,3 +202,20 @@ def test_unavailable_content_is_not_found(client: TestClient, path: str) -> None
     assert response.status_code == 404
     assert response.json()["error"]["code"] == "NOT_FOUND"
     assert client.get(f"/api/v1/{path.format('not-a-uuid')}").status_code == 422
+
+
+@pytest.mark.parametrize(
+    ("method", "path"),
+    [
+        ("GET", "courses/{}/progress"),
+        ("GET", "lessons/{}/progress"),
+        ("PUT", "lessons/{}/progress"),
+        ("POST", "lessons/{}/complete"),
+    ],
+)
+def test_progress_needs_a_signed_in_user(
+    client: TestClient, method: str, path: str
+) -> None:
+    response = client.request(method, f"/api/v1/{path.format(LESSON_ID)}")
+
+    assert response.status_code == 401

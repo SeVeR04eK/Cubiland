@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi.errors import RateLimitExceeded
 
+from src.composition.learning import build_learning_router
 from src.composition.solving import build_solving_router
 from src.composition.user_profiles import build_user_profiles_router
 from src.core.config import settings
@@ -19,7 +20,6 @@ from src.core.rate_limiting import (
 from src.infrastructure.database.engine import engine
 from src.infrastructure.redis import close_redis_client, initialize_redis_client
 from src.modules.identity.presentation.router import router as identity_router
-from src.modules.learning.presentation.router import router as learning_router
 
 configure_logging()
 
@@ -70,7 +70,7 @@ api_app = FastAPI(
 
 api_router.include_router(identity_router)
 api_router.include_router(build_user_profiles_router())
-api_router.include_router(learning_router)
+api_router.include_router(build_learning_router())
 api_router.include_router(build_solving_router())
 api_app.include_router(api_router)
 api_app.state.limiter = limiter
