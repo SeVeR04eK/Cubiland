@@ -188,6 +188,19 @@ describe('TimerPage', () => {
       expect(tiles()).toHaveLength(1);
     });
 
+    it('takes the focus from a clicked button, which would get an outline', async () => {
+      renderTimer();
+      await timeSolve(9_000);
+      const penalty = screen.getByRole('button', { name: '+2' });
+      await userEvent.click(penalty);
+      expect(penalty).toHaveFocus();
+
+      await userEvent.keyboard('[Space>]');
+
+      expect(alone()).toBe(true);
+      expect(penalty).not.toHaveFocus();
+    });
+
     it('starts with the button again after a click has stopped it', async () => {
       renderTimer();
       await userEvent.click(await screen.findByRole('button', { name: 'Start solve' }));
