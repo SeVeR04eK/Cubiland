@@ -43,7 +43,7 @@ A rule marked **TBD** is intentionally unresolved. It must not be implemented ba
 | BR-LRN-001 | The initial learning focus is the 3×3×3 cube. |
 | BR-LRN-002 | The beginner course is part of the confirmed MVP scope. |
 | BR-LRN-003 | A user may access a course or lesson only if it is published and the user has the required entitlement. |
-| BR-LRN-004 | A user completes a lesson with an explicit action. A completed lesson can be opened again and stays completed. Course order and prerequisites are **TBD**. |
+| BR-LRN-004 | **Decision confirmed 2026-12-23:** Users complete the lessons of a course one by one, in the order of the course. A lesson stays locked until every lesson before it is completed. A lesson is completed with an explicit action, can then be opened again and stays completed. |
 | BR-LRN-005 | **Decision confirmed 2026-11-22:** CFOP and Full CFOP are explicitly excluded from the MVP. They will be considered for future phases. |
 | BR-LRN-006 | Additional puzzle types and methods may be added in later product stages; exact scope is **TBD**. |
 
