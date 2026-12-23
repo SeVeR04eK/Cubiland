@@ -49,3 +49,23 @@ export interface Lesson {
   published_at: string;
   content: LessonContent;
 }
+
+export type LessonStatus = 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETED';
+
+export interface LessonProgress {
+  lesson_id: string;
+  status: LessonStatus;
+  completed_at: string | null;
+  /** Whether a lesson before it still has to be completed. */
+  is_locked: boolean;
+}
+
+export interface CourseProgress {
+  course_id: string;
+  lesson_count: number;
+  completed_lesson_count: number;
+  /** The first lesson that is not completed; null when there is none left. */
+  next_lesson_id: string | null;
+  /** Every published lesson, in the order of the course. */
+  lessons: LessonProgress[];
+}

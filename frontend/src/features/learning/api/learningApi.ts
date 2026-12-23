@@ -1,6 +1,6 @@
 import { apiRequest } from '@/services/api';
 
-import type { Course, CourseSection, Lesson } from './types';
+import type { Course, CourseProgress, CourseSection, Lesson, LessonProgress } from './types';
 
 /** The API's largest page; the catalog shows it whole. */
 const CATALOG_LIMIT = 100;
@@ -32,4 +32,27 @@ export async function fetchSections(
 
 export function fetchLesson(lessonId: string, signal?: AbortSignal): Promise<Lesson> {
   return apiRequest<Lesson>(`/lessons/${encodeURIComponent(lessonId)}`, { auth: false, signal });
+}
+
+// Progress belongs to the signed-in user.
+
+export function fetchCourseProgress(
+  courseId: string,
+  signal?: AbortSignal,
+): Promise<CourseProgress> {
+  return apiRequest<CourseProgress>(`/courses/${encodeURIComponent(courseId)}/progress`, {
+    signal,
+  });
+}
+
+export function recordLessonOpened(lessonId: string): Promise<LessonProgress> {
+  return apiRequest<LessonProgress>(`/lessons/${encodeURIComponent(lessonId)}/progress`, {
+    method: 'PUT',
+  });
+}
+
+export function completeLesson(lessonId: string): Promise<LessonProgress> {
+  return apiRequest<LessonProgress>(`/lessons/${encodeURIComponent(lessonId)}/complete`, {
+    method: 'POST',
+  });
 }
