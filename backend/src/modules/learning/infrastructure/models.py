@@ -9,6 +9,7 @@ from sqlalchemy import (
     Integer,
     String,
     Text,
+    UniqueConstraint,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
@@ -105,4 +106,47 @@ class LessonModel(Base):
         CheckConstraint(_STATUS_CHECK, name="status_valid"),
         CheckConstraint("position >= 1", name="position_positive"),
         CheckConstraint(_PUBLISHED_AT_CHECK, name="published_at_set"),
+    )
+
+
+class UserLessonProgressModel(Base):
+    __tablename__ = "learning_user_lesson_progress"
+
+    id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True)
+    user_id: Mapped[UUID] = mapped_column(
+        PGUUID(as_uuid=True),
+        ForeignKey("identity_users.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    # Lessons are archived instead of deleted, so that this progress is kept.
+    lesson_id: Mapped[UUID] = mapped_column(
+        PGUUID(as_uuid=True),
+        ForeignKey("learning_lessons.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    status: Mapped[str] = mapped_column(String(20), nullable=False)
+    completed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+
+    __table_args__ = (
+        # It starts with user_id, so it also serves as the index for reading a
+        # user's progress.
+        UniqueConstraint(
+            "user_id",
+            "lesson_id",
+            name="uq_learning_user_lesson_progress_user_id_lesson_id",
+        ),
+        # NOT_STARTED is missing on purpose: such a lesson has no row.
+        CheckConstraint("status IN ('IN_PROGRESS', 'COMPLETED')", name="status_valid"),
+        CheckConstraint(
+            "(status = 'COMPLETED') = (completed_at IS NOT NULL)",
+            name="completed_at_set",
+        ),
     )

@@ -8,3 +8,7 @@ class InvalidCourseContentError(LearningDomainError, ValueError):
     It is a ValueError so that code parsing content files can report it at the
     place in the file where it occurred, like any other invalid value.
     """
+
+
+class InvalidLessonProgressError(LearningDomainError):
+    """Raised when a user's lesson progress is built with an invalid state."""

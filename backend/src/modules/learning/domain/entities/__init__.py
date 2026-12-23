@@ -8,6 +8,10 @@ from src.modules.learning.domain.entities.course import (
     PublicationStatus,
     SkillLevel,
 )
+from src.modules.learning.domain.entities.user_lesson_progress import (
+    LessonProgressStatus,
+    UserLessonProgress,
+)
 
 __all__ = [
     "MAX_DESCRIPTION_LENGTH",
@@ -16,6 +20,8 @@ __all__ = [
     "Course",
     "CourseSection",
     "Lesson",
+    "LessonProgressStatus",
     "PublicationStatus",
     "SkillLevel",
+    "UserLessonProgress",
 ]

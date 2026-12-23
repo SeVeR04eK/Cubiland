@@ -4,6 +4,7 @@ from uuid import UUID
 
 from pydantic import TypeAdapter
 from sqlalchemy import Select, func, select, text
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.modules.learning.domain import (
@@ -11,14 +12,18 @@ from src.modules.learning.domain import (
     CourseSection,
     Lesson,
     LessonContent,
+    LessonProgressStatus,
     PublicationStatus,
     SkillLevel,
+    UserLessonProgress,
 )
 from src.modules.learning.infrastructure.models import (
     CourseModel,
     CourseSectionModel,
     LessonModel,
+    UserLessonProgressModel,
 )
+from src.shared.domain import UserId
 
 _COURSE_IS_PUBLISHED = CourseModel.status == PublicationStatus.PUBLISHED
 _LESSON_IS_PUBLISHED = LessonModel.status == PublicationStatus.PUBLISHED
@@ -173,11 +178,87 @@ class SqlAlchemyPublishedCourseRepository:
         )
         return [_lesson_from_model(model) for model in models]
 
+    async def list_lesson_ids(self, course_id: UUID) -> list[UUID]:
+        lesson_ids = await self._session.scalars(
+            _visible_lessons(select(LessonModel.id))
+            .where(CourseSectionModel.course_id == course_id)
+            .order_by(
+                CourseSectionModel.position,
+                CourseSectionModel.id,
+                LessonModel.position,
+                LessonModel.id,
+            )
+        )
+        return list(lesson_ids)
+
     async def get_lesson(self, lesson_id: UUID) -> Lesson | None:
         model = await self._session.scalar(
             _visible_lessons(select(LessonModel)).where(LessonModel.id == lesson_id)
         )
         return _lesson_from_model(model) if model is not None else None
+
+
+class SqlAlchemyUserLessonProgressRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def get(self, user_id: UserId, lesson_id: UUID) -> UserLessonProgress | None:
+        model = await self._session.scalar(_owned_progress(user_id, lesson_id))
+        return _progress_from_model(model) if model is not None else None
+
+    async def list_for_lessons(
+        self, user_id: UserId, lesson_ids: Sequence[UUID]
+    ) -> list[UserLessonProgress]:
+        models = await self._session.scalars(
+            select(UserLessonProgressModel).where(
+                UserLessonProgressModel.user_id == user_id.value,
+                UserLessonProgressModel.lesson_id.in_(lesson_ids),
+            )
+        )
+        return [_progress_from_model(model) for model in models]
+
+    async def get_or_add_for_update(
+        self, progress: UserLessonProgress
+    ) -> UserLessonProgress:
+        # Inserted before it is read, because a row that does not exist yet
+        # cannot be locked. If the same request is sent twice at once, one
+        # INSERT waits for the other and then does nothing, and the SELECT
+        # returns the row that the other one stored.
+        await self._session.execute(
+            insert(UserLessonProgressModel)
+            .values(
+                id=progress.id,
+                user_id=progress.user_id.value,
+                lesson_id=progress.lesson_id,
+                status=progress.status.value,
+                completed_at=progress.completed_at,
+                created_at=progress.created_at,
+                updated_at=progress.updated_at,
+            )
+            .on_conflict_do_nothing(
+                index_elements=[
+                    UserLessonProgressModel.user_id,
+                    UserLessonProgressModel.lesson_id,
+                ]
+            )
+        )
+        # populate_existing: without it a copy of the row read earlier in this
+        # session would be returned instead of the state read under the lock.
+        models = await self._session.scalars(
+            _owned_progress(progress.user_id, progress.lesson_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        return _progress_from_model(models.one())
+
+    async def update(self, progress: UserLessonProgress) -> None:
+        model = await self._session.get(UserLessonProgressModel, progress.id)
+        if model is None:
+            return
+        model.status = progress.status.value
+        model.completed_at = progress.completed_at
+        model.updated_at = progress.updated_at
+        await self._session.flush()
 
 
 def _visible_lessons[*Ts](query: Select[*Ts]) -> Select[*Ts]:
@@ -191,6 +272,15 @@ def _visible_lessons[*Ts](query: Select[*Ts]) -> Select[*Ts]:
         .join(CourseSectionModel, LessonModel.section_id == CourseSectionModel.id)
         .join(CourseModel, CourseSectionModel.course_id == CourseModel.id)
         .where(_LESSON_IS_PUBLISHED, _COURSE_IS_PUBLISHED)
+    )
+
+
+def _owned_progress(
+    user_id: UserId, lesson_id: UUID
+) -> Select[UserLessonProgressModel]:
+    return select(UserLessonProgressModel).where(
+        UserLessonProgressModel.user_id == user_id.value,
+        UserLessonProgressModel.lesson_id == lesson_id,
     )
 
 
@@ -232,4 +322,16 @@ def _lesson_from_model(model: LessonModel) -> Lesson:
         created_at=model.created_at,
         updated_at=model.updated_at,
         published_at=model.published_at,
+    )
+
+
+def _progress_from_model(model: UserLessonProgressModel) -> UserLessonProgress:
+    return UserLessonProgress(
+        id=model.id,
+        user_id=UserId(model.user_id),
+        lesson_id=model.lesson_id,
+        status=LessonProgressStatus(model.status),
+        completed_at=model.completed_at,
+        created_at=model.created_at,
+        updated_at=model.updated_at,
     )

@@ -5,17 +5,21 @@ from src.modules.learning.domain.entities import (
     Course,
     CourseSection,
     Lesson,
+    LessonProgressStatus,
     PublicationStatus,
     SkillLevel,
+    UserLessonProgress,
 )
 from src.modules.learning.domain.exceptions import (
     InvalidCourseContentError,
+    InvalidLessonProgressError,
     LearningDomainError,
 )
 from src.modules.learning.domain.lesson_content import LessonContent
 from src.modules.learning.domain.repositories import (
     CourseContentRepository,
     PublishedCourseRepository,
+    UserLessonProgressRepository,
 )
 
 __all__ = [
@@ -26,10 +30,14 @@ __all__ = [
     "CourseContentRepository",
     "CourseSection",
     "InvalidCourseContentError",
+    "InvalidLessonProgressError",
     "LearningDomainError",
     "Lesson",
     "LessonContent",
+    "LessonProgressStatus",
     "PublicationStatus",
     "PublishedCourseRepository",
     "SkillLevel",
+    "UserLessonProgress",
+    "UserLessonProgressRepository",
 ]
