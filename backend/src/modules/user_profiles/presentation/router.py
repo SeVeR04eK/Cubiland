@@ -9,6 +9,10 @@ from src.modules.user_profiles.application.profile_service import (
     ProfileChanges,
     UserProfileService,
 )
+from src.modules.user_profiles.application.settings_service import (
+    SettingsChanges,
+    UserSettingsService,
+)
 from src.modules.user_profiles.domain import (
     InvalidUsernameError,
     InvalidUserProfileError,
@@ -16,10 +20,13 @@ from src.modules.user_profiles.domain import (
 )
 from src.modules.user_profiles.presentation.dependencies import (
     get_user_profile_service,
+    get_user_settings_service,
 )
 from src.modules.user_profiles.presentation.schemas import (
     UpdateUserProfileRequest,
+    UpdateUserSettingsRequest,
     UserProfileResponse,
+    UserSettingsResponse,
 )
 from src.shared.domain import UserId
 
@@ -33,8 +40,8 @@ def build_router(current_user_id: CurrentUserIdDependency) -> APIRouter:
     depend on ``get_current_user`` itself. The composition root passes in
     ``current_user_id``: a FastAPI dependency that authenticates the request
     (raising 401/403 on failure) and returns the caller's ``UserId``. Routes
-    resolve the profile from that id alone and take no user or profile id
-    from the client, so a caller can reach only their own profile.
+    resolve the profile and the settings from that id alone and take no user
+    or profile id from the client, so a caller can reach only their own.
     """
     router = APIRouter(prefix="/users", tags=["users"])
 
@@ -71,6 +78,26 @@ def build_router(current_user_id: CurrentUserIdDependency) -> APIRouter:
                 status_code=status.HTTP_422_UNPROCESSABLE_CONTENT
             ) from None
         return UserProfileResponse.from_profile(profile)
+
+    @router.get("/me/settings")
+    async def get_current_user_settings(
+        user_id: Annotated[UserId, Depends(current_user_id)],
+        service: Annotated[UserSettingsService, Depends(get_user_settings_service)],
+    ) -> UserSettingsResponse:
+        settings = await service.get_settings(user_id)
+        return UserSettingsResponse.model_validate(settings)
+
+    @router.patch("/me/settings")
+    async def update_current_user_settings(
+        body: UpdateUserSettingsRequest,
+        user_id: Annotated[UserId, Depends(current_user_id)],
+        service: Annotated[UserSettingsService, Depends(get_user_settings_service)],
+    ) -> UserSettingsResponse:
+        # The request schema allows exactly the values the domain accepts, so
+        # there is no domain error left to map.
+        changes = SettingsChanges(**body.model_dump(exclude_unset=True))
+        settings = await service.update_settings(user_id, changes)
+        return UserSettingsResponse.model_validate(settings)
 
     return router
 

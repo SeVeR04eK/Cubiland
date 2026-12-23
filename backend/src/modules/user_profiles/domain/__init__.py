@@ -1,28 +1,48 @@
 from src.modules.user_profiles.domain.entities import (
+    HOLD_DURATIONS_MS,
     MAX_BIO_LENGTH,
     MAX_DISPLAY_NAME_LENGTH,
+    Inspection,
+    SettingsData,
+    StopTrigger,
+    TimePenalties,
+    TimePrecision,
     UserProfile,
+    UserSettings,
 )
 from src.modules.user_profiles.domain.exceptions import (
     InvalidUsernameError,
     InvalidUserProfileError,
     InvalidUserProfileIdError,
+    InvalidUserSettingsError,
     UsernameAlreadyExistsError,
     UserProfileDomainError,
 )
-from src.modules.user_profiles.domain.repositories import UserProfileRepository
+from src.modules.user_profiles.domain.repositories import (
+    UserProfileRepository,
+    UserSettingsRepository,
+)
 from src.modules.user_profiles.domain.value_objects import Username, UserProfileId
 
 __all__ = [
+    "HOLD_DURATIONS_MS",
     "MAX_BIO_LENGTH",
     "MAX_DISPLAY_NAME_LENGTH",
+    "Inspection",
     "InvalidUserProfileError",
     "InvalidUserProfileIdError",
+    "InvalidUserSettingsError",
     "InvalidUsernameError",
+    "SettingsData",
+    "StopTrigger",
+    "TimePenalties",
+    "TimePrecision",
     "UserProfile",
     "UserProfileDomainError",
     "UserProfileId",
     "UserProfileRepository",
+    "UserSettings",
+    "UserSettingsRepository",
     "Username",
     "UsernameAlreadyExistsError",
 ]
