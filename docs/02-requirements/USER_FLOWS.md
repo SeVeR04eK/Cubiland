@@ -87,7 +87,7 @@ Sign-in uses email or username with a password; verification, session policy, an
 6. System records progress.
 7. System displays the next recommended step or returns the user to the course.
 
-Lesson completion rules, progress persistence, content formats, and whether completion can be repeated are TBD.
+The completion rule and the stored progress are defined in `../04-architecture/DOMAIN_AND_DATABASE.md`. Lessons are completed one by one: the next lesson opens once the one before it is completed (BR-LRN-004). Completing a lesson again changes nothing. Content formats are TBD.
 
 ## 8. Flow: Learn and Practise an Algorithm
 
@@ -241,7 +241,7 @@ The following journey-related policies are tracked as TBD.
 |---|---|---|---|
 | 1 | Authentication | Registration fields and verification policy | **Decided** — see `../04-architecture/AUTHENTICATION_AND_SECURITY.md` |
 | 2 | Onboarding | Onboarding questions and learning-path selection logic | Open |
-| 3 | Learning | Lesson completion and course progression rules | Open |
+| 3 | Learning | Lesson completion and course progression rules | **Decided** — see BR-LRN-004 in `BUSINESS_RULES.md` |
 | 4 | Practice | Algorithm practice modes and mastery criteria | Open |
 | 5 | Timer | Timer controls and offline support (penalties decided in `../04-architecture/DOMAIN_AND_DATABASE.md`, scramble source in `../04-architecture/SYSTEM_ARCHITECTURE.md`) | Open |
 | 6 | History | Solve edit/delete policy and statistical recalculation | Open |

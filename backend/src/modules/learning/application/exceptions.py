@@ -8,3 +8,7 @@ class ContentNotAvailableError(LearningApplicationError):
     The two cases are not told apart, so that callers cannot reveal the
     existence of unpublished content.
     """
+
+
+class LessonLockedError(LearningApplicationError):
+    """Raised when the user must complete an earlier lesson of the course first."""

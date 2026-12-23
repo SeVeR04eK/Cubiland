@@ -135,6 +135,7 @@ Implemented Identity functionality includes:
 Implemented Learning functionality includes:
 
 - Public endpoints for published courses, sections and lessons.
+- Progress of signed-in users, who complete the lessons of a course one by one.
 - Course content as YAML files in [`backend/content/`](backend/content/README.md), loaded with an import command.
 
 Implemented Solving functionality includes:

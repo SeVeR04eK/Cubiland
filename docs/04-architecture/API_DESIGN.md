@@ -335,8 +335,8 @@ A lesson is available only when both the lesson and its parent course are publis
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
 | GET | `/lessons/{lesson_id}` | Retrieve published lesson content | Public |
-| GET | `/lessons/{lesson_id}/progress` | Retrieve the user's progress for a lesson | Authenticated |
-| PUT | `/lessons/{lesson_id}/progress` | Create or update lesson progress | Authenticated |
+| GET | `/lessons/{lesson_id}/progress` | Retrieve the user's progress in a lesson | Authenticated |
+| PUT | `/lessons/{lesson_id}/progress` | Record that the user opened a lesson | Authenticated |
 | POST | `/lessons/{lesson_id}/complete` | Explicitly mark a lesson as completed | Authenticated |
 
 `GET /lessons/{lesson_id}` returns `id`, `course_id`, `section_id`, `title`, `position`, `published_at` and `content`:
@@ -363,25 +363,59 @@ Texts are plain text. New block types may be added within version 1.
 
 The web app opens lessons only for signed-in users and invites visitors to create an account. This is a product choice in the interface (DEC-020), not access control: the lesson content itself is public.
 
-The course, section and lesson content endpoints are implemented. The progress endpoints below and in Section 6.3 are part of the target API but are not exposed yet.
+The progress endpoints return the user's progress in the lesson:
 
-Lesson progress uses these states:
+```json
+{
+  "lesson_id": "a3d1c1de-95a7-4f0b-8a53-0c1f0d0e6b2a",
+  "status": "COMPLETED",
+  "completed_at": "2026-12-23T12:30:00Z",
+  "is_locked": false
+}
+```
 
-- `NOT_STARTED`
-- `IN_PROGRESS`
-- `COMPLETED`
+| `status` | Meaning |
+|---|---|
+| `NOT_STARTED` | The user has not opened the lesson |
+| `IN_PROGRESS` | The user has opened the lesson |
+| `COMPLETED` | The user has completed the lesson |
 
-The completion endpoint performs the explicit completion action. Repeating the completion request must be safe and must not create duplicate progress records.
+- PUT and POST take no request body and return 200 with the stored progress.
+- Both can be repeated safely, also at the same time. A user has at most one progress record per lesson.
+- Progress only moves forward. Opening or completing a completed lesson changes nothing, so `completed_at` stays the time of the first completion. It is null in the other states.
+- Lessons are completed one by one, in the order of the course (BR-LRN-004). A lesson is locked until every lesson before it is completed, and `is_locked` says so. PUT and POST return 409 for a locked lesson and store nothing.
+- A completed lesson is never locked, also when a new lesson is added before it.
+- The lesson whose turn it is can be completed without an earlier PUT request.
+- The lock concerns progress only. The content of a locked lesson is as public as that of any other lesson.
+- A lesson that is missing or not available returns 404.
 
-Progress belongs to the authenticated user. A client cannot read or modify another user's progress.
+Progress belongs to the authenticated user, who is known from the access token alone. A client cannot read or modify another user's progress.
 
 ### 6.3 Course Progress
 
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
-| GET | `/courses/{course_id}/progress` | Retrieve the user's progress for a course | Authenticated |
+| GET | `/courses/{course_id}/progress` | Retrieve the user's progress in a course | Authenticated |
 
 Course progress is derived from the progress records of lessons belonging to the course. It is not independently editable through the API.
+
+```json
+{
+  "course_id": "0b9c1a52-6a0e-4f0e-9a53-0f4b7c1d2e3f",
+  "lesson_count": 3,
+  "completed_lesson_count": 1,
+  "next_lesson_id": "5d0c7e0a-3f0b-4c43-8a3e-2f8a1f0f6b11",
+  "lessons": [
+    { "lesson_id": "a3d1c1de-95a7-4f0b-8a53-0c1f0d0e6b2a", "status": "COMPLETED", "completed_at": "2026-12-23T12:30:00Z", "is_locked": false },
+    { "lesson_id": "5d0c7e0a-3f0b-4c43-8a3e-2f8a1f0f6b11", "status": "IN_PROGRESS", "completed_at": null, "is_locked": false },
+    { "lesson_id": "c4b7a5f2-1d3e-4c6b-9f20-7e8d9a0b1c2d", "status": "NOT_STARTED", "completed_at": null, "is_locked": true }
+  ]
+}
+```
+
+- `lessons` contains every published lesson in the order of the course, also those the user has not opened.
+- `next_lesson_id` is the lesson to continue with: the first one that is not completed. It is null when there is none left. The lessons after it are locked, unless they are already completed.
+- Only published lessons count. Progress in an archived lesson is kept, and counts again if the lesson returns.
 
 ## 7. Timer and Solve Records API
 

@@ -9,7 +9,13 @@ from src.modules.learning.application.course_service import (
     LessonInCourse,
     SectionOutline,
 )
-from src.modules.learning.domain import Lesson, SkillLevel
+from src.modules.learning.domain import (
+    CourseProgress,
+    Lesson,
+    LessonProgress,
+    LessonProgressStatus,
+    SkillLevel,
+)
 
 
 class CourseResponse(BaseModel):
@@ -171,6 +177,54 @@ class LessonResponse(BaseModel):
             position=lesson.position,
             content=LessonContentResponse.model_validate(lesson.content),
             published_at=_publication_time(lesson.published_at),
+        )
+
+
+class LessonProgressResponse(BaseModel):
+    lesson_id: UUID
+    status: LessonProgressStatus
+    completed_at: datetime | None = Field(
+        description="When the lesson was completed for the first time."
+    )
+    is_locked: bool = Field(
+        description="Whether an earlier lesson of the course must be completed first."
+    )
+
+    @classmethod
+    def from_progress(cls, progress: LessonProgress) -> Self:
+        return cls(
+            lesson_id=progress.lesson_id,
+            status=progress.status,
+            completed_at=progress.completed_at,
+            is_locked=progress.is_locked,
+        )
+
+
+class CourseProgressResponse(BaseModel):
+    course_id: UUID
+    lesson_count: int = Field(description="Number of published lessons.")
+    completed_lesson_count: int
+    next_lesson_id: UUID | None = Field(
+        description=(
+            "The lesson to continue with: the first one that is not completed. "
+            "Null when there is none left."
+        )
+    )
+    lessons: list[LessonProgressResponse] = Field(
+        description="Every published lesson, in the order of the course."
+    )
+
+    @classmethod
+    def from_progress(cls, progress: CourseProgress) -> Self:
+        return cls(
+            course_id=progress.course_id,
+            lesson_count=len(progress.lessons),
+            completed_lesson_count=progress.completed_lesson_count,
+            next_lesson_id=progress.next_lesson_id,
+            lessons=[
+                LessonProgressResponse.from_progress(lesson)
+                for lesson in progress.lessons
+            ],
         )
 
 

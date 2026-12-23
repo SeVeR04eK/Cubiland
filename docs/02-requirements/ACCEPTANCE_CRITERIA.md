@@ -76,6 +76,11 @@ Criteria use a Given/When/Then style where practical. These criteria are initial
 - **When** the user returns to that course,
 - **Then** the system displays the persisted progress and the approved continuation option.
 
+### AC-LRN-06 — Lesson order
+- **Given** a user has not completed an earlier lesson of a course,
+- **When** the user attempts to open or complete a later lesson,
+- **Then** the system refuses it and shows which lesson to complete first.
+
 ## 5. Algorithms and Exercises
 
 ### AC-ALG-01 — Algorithm presentation
@@ -260,7 +265,7 @@ Exact reward amounts and triggers are TBD.
 ## 13. Criteria Requiring Further Definition
 
 The following cannot be finalised until business rules are approved:
-- Exact course completion and prerequisite conditions.
+- Exact course completion conditions.
 - **Decision confirmed 2026-11-22:** CFOP and Full CFOP are excluded from MVP.
 - Algorithm exercise scoring and mastery.
 - Timer precision, penalties, DNF, and scramble behaviour.
