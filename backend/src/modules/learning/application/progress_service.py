@@ -62,9 +62,13 @@ class LearningProgressService:
         self, user_id: UserId, course_id: UUID
     ) -> CourseProgress:
         work = self._unit_of_work
-        if await work.courses.get_course(course_id) is None:
-            raise ContentNotAvailableError()
         lesson_ids = await work.courses.list_lesson_ids(course_id)
+        # Only a published course has visible lessons, so the course itself is
+        # checked only when there are none. If it were checked first, an import
+        # could archive it before the lessons are read, and the user would be
+        # told that nothing is left to learn.
+        if not lesson_ids and await work.courses.get_course(course_id) is None:
+            raise ContentNotAvailableError()
         records = await work.progress.list_for_lessons(user_id, lesson_ids)
         by_lesson = {record.lesson_id: record for record in records}
         return CourseProgress(
