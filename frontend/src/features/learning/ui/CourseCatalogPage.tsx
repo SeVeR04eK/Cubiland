@@ -1,6 +1,15 @@
 import { type LoginLocationState, useAuthStore } from '@/features/identity';
 import { cx } from '@/shared/lib/cx';
-import { ButtonLink, Card, EmptyState, ErrorState, LoadingState, WorkspacePage } from '@/shared/ui';
+import {
+  Button,
+  ButtonLink,
+  Card,
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  StatusMessage,
+  WorkspacePage,
+} from '@/shared/ui';
 
 import {
   coursePath,
@@ -17,7 +26,7 @@ import { StateScreen } from './StateScreen';
 
 /** The published courses. Open to everyone; starting one needs an account. */
 export function CourseCatalogPage() {
-  const { entries, isPending, isIncomplete, retry } = useCourseList();
+  const { entries, isPending, isIncomplete, isRetrying, retry } = useCourseList();
 
   // A course whose lessons or progress are missing can still be opened.
   if (!entries && isIncomplete) {
@@ -33,7 +42,7 @@ export function CourseCatalogPage() {
     );
   }
 
-  if (!entries || isPending) {
+  if (!entries || (isPending && !isRetrying)) {
     return (
       <StateScreen>
         <LoadingState headingLevel={1} title="Courses" description="Loading courses…" />
@@ -55,6 +64,14 @@ export function CourseCatalogPage() {
 
   return (
     <WorkspacePage title="Courses" subtitle="Learn to solve the 3×3×3 cube, step by step.">
+      {(isIncomplete || isRetrying) && (
+        <div className={styles.notice}>
+          <StatusMessage tone="error">Some course details could not be loaded.</StatusMessage>
+          <Button kind="secondary" loading={isRetrying} onClick={retry}>
+            Retry
+          </Button>
+        </div>
+      )}
       {entries.map((entry) => (
         <CourseCard key={entry.course.id} {...entry} />
       ))}

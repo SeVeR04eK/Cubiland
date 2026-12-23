@@ -73,8 +73,11 @@ export function LessonCompletionPage() {
     );
   }
 
+  // Without a connection, loading is paused and goes on once there is one.
+  const isOffline = queries.some((query) => query.isPaused);
+
   // Not completed according to old data; wait for what is being loaded.
-  if (queries.some((query) => query.isPending || query.isFetching)) {
+  if (!isOffline && queries.some((query) => query.isPending || query.isFetching)) {
     return (
       <StateScreen>
         <LoadingState
@@ -86,7 +89,7 @@ export function LessonCompletionPage() {
     );
   }
 
-  if (queries.some((query) => query.isError && !isUnavailable(query.error))) {
+  if (isOffline || queries.some((query) => query.isError && !isUnavailable(query.error))) {
     return (
       <StateScreen>
         <ErrorState
@@ -94,7 +97,9 @@ export function LessonCompletionPage() {
           title="Lesson complete"
           message="Your progress could not be loaded."
           onRetry={() => {
-            for (const query of queries) if (query.isError) void query.refetch();
+            for (const query of queries) {
+              if (query.isError || query.isPaused) void query.refetch();
+            }
           }}
           action={
             <ButtonLink to={coursePath(courseId)} kind="secondary">

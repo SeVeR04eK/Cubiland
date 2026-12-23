@@ -1,4 +1,5 @@
-import { screen } from '@testing-library/react';
+import { onlineManager } from '@tanstack/react-query';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -10,7 +11,10 @@ const PATH = '/courses/course-1/lessons/cross/complete';
 
 describe('LessonCompletionPage', () => {
   beforeEach(() => setAuthState('authenticated'));
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    onlineManager.setOnline(true);
+  });
 
   it('confirms the lesson and leads to the course and the next lesson', async () => {
     stubApi({}, { completed: ['notation', 'cross'] });
@@ -49,6 +53,23 @@ describe('LessonCompletionPage', () => {
 
     expect(await screen.findByText('No lesson completion has been recorded.')).toBeInTheDocument();
     expect(requests.filter((item) => !item.startsWith('GET'))).toEqual([]);
+  });
+
+  it('does not deny a completion when the connection is lost right after it', async () => {
+    const { progress } = stubApi({}, { completed: ['notation'], opened: ['cross'] });
+    renderLearning('/courses/course-1/lessons/cross');
+
+    const complete = await screen.findByRole('button', { name: 'Complete lesson' });
+    onlineManager.setOnline(false);
+    await userEvent.click(complete);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Your progress could not be loaded.',
+    );
+    expect(progress.completed).toContain('cross');
+    act(() => onlineManager.setOnline(true));
+
+    expect(await screen.findByText('2 / 3 lessons')).toBeInTheDocument();
   });
 
   it('shows the loading state, then an error that can be retried', async () => {

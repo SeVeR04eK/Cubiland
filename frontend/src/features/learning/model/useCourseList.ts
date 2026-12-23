@@ -35,6 +35,8 @@ export function useCourseList() {
     isPending: queries.some((query) => query.isPending),
     /** Data that is already here stays when a later refresh fails. */
     isIncomplete: queries.some((query) => query.isError && !query.data),
+    /** Loading again what failed before. */
+    isRetrying: queries.some((query) => query.isPending && query.isFetched),
     retry: () => {
       for (const query of queries) if (query.isError) void query.refetch();
     },

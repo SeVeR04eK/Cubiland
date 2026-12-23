@@ -72,7 +72,7 @@ export const lesson: Lesson = {
 type Answer = { status: number; body?: unknown } | 'network-error' | 'pending';
 
 const DEFAULT_ANSWERS: Record<string, Answer> = {
-  '/courses': { status: 200, body: { items: [course] } },
+  '/courses': { status: 200, body: { items: [course], pagination: { total: 1 } } },
   '/courses/course-1': { status: 200, body: course },
   '/courses/course-1/sections': { status: 200, body: { items: sections } },
   '/lessons/notation': { status: 200, body: { ...lesson, id: 'notation', title: 'Notation' } },

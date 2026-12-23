@@ -72,12 +72,40 @@ describe('CourseCatalogPage', () => {
     expect(router.state.location.state).toEqual({ from: '/courses/course-1/lessons/notation' });
   });
 
-  it.each(['sections', 'progress'])('still offers the course without its %s', async (missing) => {
-    stubApi({ [`/courses/course-1/${missing}`]: { status: 500 } });
+  it.each(['sections', 'progress'])(
+    'still offers the course without its %s, and loads them again',
+    async (missing) => {
+      const path = `/courses/course-1/${missing}`;
+      const { answers } = stubApi({ [path]: { status: 500 } });
+      renderLearning('/courses');
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Some course details could not be loaded.',
+      );
+      expect(screen.getByRole('link', { name: 'View course' })).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'Start course' })).not.toBeInTheDocument();
+
+      // The course stays in place while the rest is loaded again.
+      answers[path] = 'pending';
+      await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+      expect(await screen.findByRole('button', { name: 'Loading…' })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'View course' })).toBeInTheDocument();
+    },
+  );
+
+  it('completes the cards once the progress could be loaded', async () => {
+    const { answers } = stubApi(
+      { '/courses/course-1/progress': { status: 500 } },
+      { completed: ['notation'] },
+    );
     renderLearning('/courses');
 
-    expect(await screen.findByRole('link', { name: 'View course' })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Start course' })).not.toBeInTheDocument();
+    const retry = await screen.findByRole('button', { name: 'Retry' });
+    delete answers['/courses/course-1/progress'];
+    await userEvent.click(retry);
+
+    expect(await screen.findByRole('link', { name: 'Resume course' })).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('shows the loading state', () => {
