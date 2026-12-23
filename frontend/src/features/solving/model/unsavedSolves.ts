@@ -1,0 +1,154 @@
+import type { QueryClient } from '@tanstack/react-query';
+import { create } from 'zustand';
+
+import { useAuthStore } from '@/features/identity';
+import { ApiError } from '@/services/api';
+import { toast } from '@/shared/ui';
+
+import { sessionsQuery, showSavedSolve } from '../api/queries';
+import { createSolve, updatePenalty } from '../api/solvingApi';
+import type { Solve, SolveSession, TimedSolve } from '../api/types';
+
+/** A signed-in user's solve that the API has not confirmed yet. */
+export interface UnsavedSolve extends TimedSolve {
+  user_id: string;
+}
+
+interface UnsavedSolvesState {
+  solves: UnsavedSolve[];
+  /** Whether solves are being sent right now. */
+  saving: boolean;
+}
+
+export const UNSAVED_SOLVES_KEY = 'cubiland-unsaved-solves';
+
+/** null when the browser's storage cannot be read. */
+function readStored(): UnsavedSolve[] | null {
+  try {
+    const stored: unknown = JSON.parse(localStorage.getItem(UNSAVED_SOLVES_KEY) ?? '[]');
+    return Array.isArray(stored) ? (stored as UnsavedSolve[]) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Solves wait here from the moment the timer stops until the API confirms
+ * them. They are also kept in localStorage, so that neither a failed request
+ * nor a closed tab loses a result.
+ */
+export const useUnsavedSolves = create<UnsavedSolvesState>()(() => ({
+  solves: readStored() ?? [],
+  saving: false,
+}));
+
+// Set once the storage refuses a change; the solves then live in this tab only.
+let memoryOnly = false;
+
+// Another tab saved some of the solves, or added its own.
+window.addEventListener('storage', (event) => {
+  if (memoryOnly || event.key !== UNSAVED_SOLVES_KEY) return;
+  const solves = readStored();
+  if (solves) useUnsavedSolves.setState({ solves });
+});
+
+function change(update: (solves: UnsavedSolve[]) => UnsavedSolve[]): void {
+  // Read again, because another tab may have added or saved solves since.
+  const current = (memoryOnly ? null : readStored()) ?? useUnsavedSolves.getState().solves;
+  const solves = update(current);
+  try {
+    if (solves.length > 0) localStorage.setItem(UNSAVED_SOLVES_KEY, JSON.stringify(solves));
+    else localStorage.removeItem(UNSAVED_SOLVES_KEY);
+  } catch {
+    memoryOnly = true;
+  }
+  useUnsavedSolves.setState({ solves });
+}
+
+export function addUnsavedSolve(solve: UnsavedSolve): void {
+  change((solves) => [...solves, solve]);
+}
+
+export function changeUnsavedSolve(id: string, changes: Partial<TimedSolve>): void {
+  change((solves) => solves.map((solve) => (solve.id === id ? { ...solve, ...changes } : solve)));
+}
+
+/** Drops the solves of a session that the user deleted. */
+export function dropUnsavedSolves(sessionId: string): void {
+  change((solves) => solves.filter((solve) => solve.session_id !== sessionId));
+}
+
+/** The newest session, which the timer uses until the user chooses one. */
+function newest([session]: SolveSession[]): SolveSession {
+  // The API creates a session for a user without any.
+  if (!session) throw new Error('The API returned no session.');
+  return session;
+}
+
+async function save(queryClient: QueryClient, solve: UnsavedSolve): Promise<Solve> {
+  let sessionId = solve.session_id;
+  if (sessionId === null) {
+    // It ended before the sessions were loaded.
+    sessionId = newest(await queryClient.ensureQueryData(sessionsQuery())).id;
+    changeUnsavedSolve(solve.id, { session_id: sessionId });
+  }
+  // Requests use the current sign-in, which may be someone else's by now.
+  if (useAuthStore.getState().user?.id !== solve.user_id) throw new Error('The user signed out.');
+  const saved = await createSolve({ ...solve, session_id: sessionId });
+  // An earlier attempt may have reached the server without its answer reaching
+  // us. The stored solve then lacks a penalty that was set in the meantime.
+  return saved.penalty === solve.penalty ? saved : updatePenalty(saved.id, solve.penalty);
+}
+
+/** Saves a solve whose session was deleted, for example in another tab. */
+async function saveInNewestSession(queryClient: QueryClient, solve: UnsavedSolve): Promise<Solve> {
+  const session = newest(await queryClient.fetchQuery({ ...sessionsQuery(), staleTime: 0 }));
+  changeUnsavedSolve(solve.id, { session_id: session.id });
+  const saved = await save(queryClient, { ...solve, session_id: session.id });
+  toast.info('Session not found', {
+    description: `It was deleted, so your solve was saved in ${session.name}.`,
+  });
+  return saved;
+}
+
+async function saveAll(queryClient: QueryClient, userId: string): Promise<void> {
+  const tried = new Set<string>();
+  for (;;) {
+    // Looked up again each time: a solve may finish while others are sent.
+    const solve = useUnsavedSolves
+      .getState()
+      .solves.find((item) => item.user_id === userId && !tried.has(item.id));
+    if (!solve) return;
+    tried.add(solve.id);
+    try {
+      const saved = await save(queryClient, solve).catch((error: unknown) => {
+        if (error instanceof ApiError && error.fieldError('session_id')) {
+          return saveInNewestSession(queryClient, solve);
+        }
+        throw error;
+      });
+      change((solves) => solves.filter((item) => item.id !== saved.id));
+      showSavedSolve(queryClient, saved);
+    } catch (error) {
+      // Only these two are about this solve alone. After any other failure the
+      // next ones would fail as well, each after its own wait.
+      if (!(error instanceof ApiError) || ![409, 422].includes(error.status)) return;
+    }
+  }
+}
+
+let running: Promise<void> | null = null;
+
+/**
+ * Sends the user's unsaved solves, oldest first. Resolves when all were tried;
+ * those that failed stay in the store.
+ */
+export function saveUnsavedSolves(queryClient: QueryClient, userId: string): Promise<void> {
+  if (running) return running;
+  useUnsavedSolves.setState({ saving: true });
+  running = saveAll(queryClient, userId).finally(() => {
+    running = null;
+    useUnsavedSolves.setState({ saving: false });
+  });
+  return running;
+}
