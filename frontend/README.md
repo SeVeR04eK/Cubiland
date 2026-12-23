@@ -204,7 +204,8 @@ missing course says so at once.
 
 ## Timer
 
-`src/features/solving` holds the timer at `/timer`, which is open to everyone.
+`src/features/solving` holds the timer at `/timer`, which is open to everyone,
+and the solve history at `/timer/history`, which needs an account.
 
 **Timing.** `useHoldTimer` starts the timer when the spacebar or the touch
 screen is held for 0.3 seconds and released, and stops it on any key, a touch
@@ -227,6 +228,13 @@ next visit. Each solve has its own ID, so sending it twice stores it once.
 The Sessions button opens a list to choose, create, rename and delete them. The
 choice is remembered in the browser. The panel shows the last ten solves of the
 session, newest first.
+
+**History.** The history lists the solves of all sessions, newest first and 50
+at a time; `?session=<id>` limits it to one session. The details open over the
+list at `/timer/history/:solveId`. The penalty can be corrected there, and the
+solve deleted. Changes made in one place go through `showSavedSolve`,
+`showChangedSolve` or `forgetSolve` in `api/queries.ts`, which update every
+loaded list.
 
 **Visitors.** Their solves are kept in memory (`model/visitorSolves.ts`), so
 they are gone after a reload. They are not moved into an account.
