@@ -1,0 +1,33 @@
+.time {
+  /* 1.6: the font's digits are 0.6em wide. An hour or more shrinks to fit. */
+  font: var(--font-weight-bold) min(64px, calc((100vw - 72px) * 1.6 / var(--characters))) / 76px
+    var(--font-mono);
+}
+
+.message {
+  color: var(--color-text-secondary);
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--color-text-secondary);
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.facts dd [role='group'] {
+  margin-top: var(--space-2);
+}
+
+.scramble {
+  font: var(--text-scramble);
+}

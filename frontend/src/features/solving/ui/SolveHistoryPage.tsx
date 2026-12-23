@@ -1,0 +1,275 @@
+import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ChevronDown, ChevronRight } from 'lucide-react';
+import { useRef } from 'react';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
+
+import { useAuthStore } from '@/features/identity';
+import { cx } from '@/shared/lib/cx';
+import {
+  Button,
+  ButtonLink,
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  StatusMessage,
+  toast,
+  WorkspacePage,
+} from '@/shared/ui';
+
+import { historyQuery, sessionsQuery } from '../api/queries';
+import type { Solve } from '../api/types';
+import { formatRecentDateTime } from '../lib/formatDate';
+import { formatResult } from '../lib/formatTime';
+import { saveUnsavedSolves, useUnsavedSolves } from '../model/unsavedSolves';
+import { SolveDialog } from './SolveDialog';
+import styles from './SolveHistory.module.css';
+import { TimerTabs } from './TimerTabs';
+import { UnsavedNote } from './UnsavedNote';
+
+const openTimer = <ButtonLink to="/timer">Open timer</ButtonLink>;
+
+/**
+ * The user's saved solves, newest first. The details of one open over the list
+ * and have their own address, /timer/history/:solveId.
+ */
+export function SolveHistoryPage() {
+  const { solveId } = useParams();
+  const { search } = useLocation();
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const queryClient = useQueryClient();
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  const userId = useAuthStore((state) => state.user?.id);
+  const saving = useUnsavedSolves((state) => state.saving);
+  const allUnsaved = useUnsavedSolves((state) => state.solves);
+  const unsaved = allUnsaved.filter((solve) => solve.user_id === userId).length;
+
+  const sessions = useQuery(sessionsQuery());
+  const wanted = searchParams.get('session');
+  // An address can name a session that is deleted by now.
+  const sessionId = sessions.data?.some(({ id }) => id === wanted) === false ? null : wanted;
+  const history = useInfiniteQuery({
+    ...historyQuery(sessionId),
+    // The table stays in place while another session loads.
+    placeholderData: (previous) => previous,
+  });
+
+  const sessionNames = new Map(sessions.data?.map(({ id, name }) => [id, name]));
+  const pages = history.data?.pages ?? [];
+  // A solve saved meanwhile moves the others on, so that a page can repeat one.
+  const solves = [
+    ...new Map(pages.flatMap(({ items }) => items).map((solve) => [solve.id, solve])).values(),
+  ];
+  const total = pages.at(-1)?.pagination.total ?? 0;
+
+  function closeDetails() {
+    void navigate(
+      { pathname: '/timer/history', search },
+      { replace: true, preventScrollReset: true },
+    );
+  }
+
+  let page;
+  if (history.isError && !history.data && sessionId === null) {
+    page = (
+      <main className={styles.state}>
+        <ErrorState
+          headingLevel={1}
+          title="Solve history"
+          message="Your solve history could not be loaded."
+          onRetry={() => void history.refetch()}
+        />
+      </main>
+    );
+  } else if (history.isPending && sessionId === null) {
+    page = (
+      <main className={styles.state}>
+        <LoadingState
+          headingLevel={1}
+          title="Solve history"
+          description="Loading your solve history…"
+        />
+      </main>
+    );
+  } else if (history.data && solves.length === 0 && sessionId === null && unsaved === 0) {
+    page = (
+      <main className={styles.state}>
+        <EmptyState
+          headingLevel={1}
+          title="Solve history"
+          description="No solves saved yet. Use the timer to record your first solve."
+          action={openTimer}
+        />
+      </main>
+    );
+  } else {
+    page = (
+      <WorkspacePage title="Solve history" subtitle="Your saved solves, all in one place.">
+        <TimerTabs />
+        <section aria-labelledby="saved-solves" className={styles.card}>
+          <div className={styles.heading}>
+            <h2 id="saved-solves" ref={headingRef} tabIndex={-1} className={styles.title}>
+              Saved solves
+            </h2>
+            {sessions.data && sessions.data.length > 1 && (
+              <div className={styles.filter}>
+                <select
+                  aria-label="Session"
+                  value={sessionId ?? ''}
+                  onChange={({ target }) =>
+                    setSearchParams(target.value ? { session: target.value } : {}, {
+                      replace: true,
+                      preventScrollReset: true,
+                    })
+                  }
+                >
+                  <option value="">All sessions</option>
+                  {sessions.data.map(({ id, name }) => (
+                    <option key={id} value={id}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown aria-hidden="true" size={20} />
+              </div>
+            )}
+            {openTimer}
+          </div>
+
+          {unsaved > 0 && !saving && (
+            <UnsavedNote
+              count={unsaved}
+              onRetry={() => userId && void saveUnsavedSolves(queryClient, userId)}
+            />
+          )}
+
+          {solves.length > 0 ? (
+            <>
+              <table
+                aria-labelledby="saved-solves"
+                aria-busy={history.isPlaceholderData}
+                className={cx(styles.table, history.isPlaceholderData && styles.outdated)}
+              >
+                <thead>
+                  <tr>
+                    <th scope="col">Recorded at</th>
+                    <th scope="col" className={styles.sessionColumn}>
+                      Session
+                    </th>
+                    <th scope="col" className={styles.durationColumn}>
+                      Duration
+                    </th>
+                    <th scope="col" className={styles.detailsColumn}>
+                      <span className="visually-hidden">Details</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {solves.map((solve) => (
+                    <SolveRow
+                      key={solve.id}
+                      solve={solve}
+                      sessionName={sessionNames.get(solve.session_id)}
+                      search={search}
+                    />
+                  ))}
+                </tbody>
+              </table>
+              {history.hasNextPage && (
+                <div className={styles.more}>
+                  <Button
+                    kind="secondary"
+                    loading={history.isFetchingNextPage}
+                    disabled={history.isPlaceholderData}
+                    loadingLabel="Loading…"
+                    onClick={() => void history.fetchNextPage()}
+                  >
+                    Show more
+                  </Button>
+                  {history.isFetchNextPageError ? (
+                    <StatusMessage tone="error">More solves could not be loaded.</StatusMessage>
+                  ) : (
+                    <p>
+                      {solves.length} of {total} solves
+                    </p>
+                  )}
+                </div>
+              )}
+            </>
+          ) : history.data ? (
+            <p className={styles.empty}>
+              {sessionId === null ? 'No solves saved yet.' : 'No solves in this session yet.'}
+            </p>
+          ) : history.isError ? (
+            <div className={styles.failed}>
+              <StatusMessage tone="error">These solves could not be loaded.</StatusMessage>
+              <Button kind="secondary" onClick={() => void history.refetch()}>
+                Retry
+              </Button>
+            </div>
+          ) : (
+            <p role="status" className={styles.empty}>
+              Loading these solves…
+            </p>
+          )}
+        </section>
+      </WorkspacePage>
+    );
+  }
+
+  return (
+    <>
+      {page}
+      <SolveDialog
+        solveId={solveId}
+        listed={solves.find(({ id }) => id === solveId)}
+        sessionNames={sessionNames}
+        onClose={closeDetails}
+        onDeleted={() => {
+          closeDetails();
+          // The link that opened the details goes with its row.
+          headingRef.current?.focus({ preventScroll: true });
+          toast.success('Solve deleted');
+        }}
+      />
+    </>
+  );
+}
+
+interface SolveRowProps {
+  solve: Solve;
+  /** Unknown while the sessions load. */
+  sessionName: string | undefined;
+  /** Keeps the chosen session in the address. */
+  search: string;
+}
+
+function SolveRow({ solve, sessionName, search }: SolveRowProps) {
+  const recordedAt = formatRecentDateTime(solve.solved_at);
+  const result = formatResult(solve);
+
+  return (
+    <tr>
+      <td>
+        <time dateTime={solve.solved_at}>{recordedAt}</time>
+        <span className={styles.sessionBelow}>{sessionName}</span>
+      </td>
+      <td className={styles.sessionColumn}>{sessionName}</td>
+      <td className={styles.duration}>{result}</td>
+      <td>
+        <Link
+          to={{ pathname: `/timer/history/${solve.id}`, search }}
+          preventScrollReset
+          className={styles.details}
+        >
+          <span className={styles.detailsText}>View details</span>{' '}
+          <span className="visually-hidden">
+            of {result}, {recordedAt}
+          </span>
+          <ChevronRight aria-hidden="true" size={20} className={styles.chevron} />
+        </Link>
+      </td>
+    </tr>
+  );
+}
