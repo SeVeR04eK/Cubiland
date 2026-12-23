@@ -1,4 +1,4 @@
-import { GraduationCap, House, Settings, Timer } from 'lucide-react';
+import { ChartNoAxesColumnIncreasing, GraduationCap, House, Settings, Timer } from 'lucide-react';
 import { NavLink } from 'react-router';
 
 import { cx } from '@/shared/lib/cx';
@@ -35,6 +35,14 @@ export function Sidebar({ id, className, onNavigate }: SidebarProps) {
         <NavLink to="/timer" className={cx(styles.item, styles.timer)} onClick={onNavigate}>
           <Timer aria-hidden="true" size={20} className={styles.icon} />
           Timer
+        </NavLink>
+        <NavLink
+          to="/statistics"
+          className={cx(styles.item, styles.statistics)}
+          onClick={onNavigate}
+        >
+          <ChartNoAxesColumnIncreasing aria-hidden="true" size={20} className={styles.icon} />
+          Statistics
         </NavLink>
         <NavLink to="/settings" className={styles.item} onClick={onNavigate}>
           <Settings aria-hidden="true" size={20} className={styles.icon} />

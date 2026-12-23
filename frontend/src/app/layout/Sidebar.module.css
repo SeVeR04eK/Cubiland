@@ -62,6 +62,10 @@
   --section-sticker: var(--sticker-blue);
 }
 
+.statistics {
+  --section-sticker: var(--sticker-yellow);
+}
+
 /* Collapsed navigation: plain rows on the page's own background. */
 @media (max-width: 1279px) {
   .sidebar {

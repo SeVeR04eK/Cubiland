@@ -20,6 +20,7 @@ import {
 } from '@/features/learning';
 import { AccountPage, EditProfilePage, SettingsPage } from '@/features/profile';
 import { SolveHistoryPage, TimerPage } from '@/features/solving';
+import { PerformancePage } from '@/features/statistics';
 
 import { AppLayout } from './layout/AppLayout';
 import { PublicLayout } from './layout/PublicLayout';
@@ -46,6 +47,7 @@ export const routes: RouteObject[] = [
               { path: 'account', element: <AccountPage /> },
               { path: 'account/edit', element: <EditProfilePage /> },
               { path: 'settings', element: <SettingsPage /> },
+              { path: 'statistics', element: <PerformancePage /> },
             ],
           },
         ],
