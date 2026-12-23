@@ -1,11 +1,9 @@
 import { Outlet, ScrollRestoration, useLocation } from 'react-router';
 
 import { type LoginLocationState, useAuthStore } from '@/features/identity';
-import { useFocusMode } from '@/shared/lib/focusMode';
 import { AppHeader, HeaderLink } from '@/shared/ui';
 
 import { AppLayout } from './AppLayout';
-import { FocusModeLabel } from './FocusModeLabel';
 import styles from './PublicLayout.module.css';
 
 /**
@@ -28,18 +26,13 @@ export function PublicLayout() {
 function VisitorLayout() {
   const { pathname } = useLocation();
   const loginState: LoginLocationState = { from: pathname };
-  const focused = useFocusMode((state) => state.active);
 
   return (
     <div className={styles.layout}>
       <AppHeader>
-        {focused ? (
-          <FocusModeLabel />
-        ) : (
-          <HeaderLink to="/login" state={loginState}>
-            Sign in
-          </HeaderLink>
-        )}
+        <HeaderLink to="/login" state={loginState}>
+          Sign in
+        </HeaderLink>
       </AppHeader>
       <div className={styles.content}>
         <Outlet />

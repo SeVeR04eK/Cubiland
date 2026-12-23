@@ -146,10 +146,9 @@ the design's fixed scramble, not served by the API.
 `src/app/layout`. The sidebar lists only destinations that exist, currently
 Overview, Learning, Timer and Settings; the account card at its bottom has a menu with Account
 details and Sign out. Below 1280 px the header's button shows the sidebar in
-place of the page. A page that sets `useFocusMode` hides the navigation, as the
-timer does during a solve. `PublicLayout` frames the pages that are open to
-everyone: the workspace for signed-in users, and a header with a sign-in link
-for visitors.
+place of the page. `PublicLayout` frames the pages that are open to everyone:
+the workspace for signed-in users, and a header with a sign-in link for
+visitors.
 
 **Profile and settings.** `src/features/profile` holds `/account`,
 `/account/edit` and `/settings`. The profile is the auth store's `user`;

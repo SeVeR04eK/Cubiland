@@ -1,10 +1,9 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { createMemoryRouter, type RouteObject, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { setAuthState } from '@/features/identity/test/fixtures';
-import { useFocusMode } from '@/shared/lib/focusMode';
 
 import { RouteErrorPage } from './pages/RouteErrorPage';
 import { routes } from './routes';
@@ -157,13 +156,6 @@ describe('routes', () => {
       expect(
         within(screen.getByRole('banner')).getByRole('link', { name: 'Sign in' }),
       ).toHaveAttribute('href', '/login');
-
-      // Nothing leads away from a running solve.
-      act(() => useFocusMode.setState({ active: true }));
-      expect(within(screen.getByRole('banner')).getByText('Focus mode')).toBeInTheDocument();
-      expect(
-        within(screen.getByRole('banner')).queryByRole('link', { name: 'Sign in' }),
-      ).not.toBeInTheDocument();
     });
 
     it('is part of the workspace for a signed-in user', async () => {
