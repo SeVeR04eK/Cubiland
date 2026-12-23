@@ -9,7 +9,7 @@ interface SolveResultProps {
   /** The penalty cannot be changed right now. */
   disabled?: boolean;
   onPenalty: (penalty: Penalty) => Promise<void> | void;
-  /** Whether the solve was saved. */
+  /** Below the buttons, so that they stay in place when it goes. */
   status?: ReactNode;
   /** What else can be done, after the penalties. */
   actions?: ReactNode;
@@ -33,7 +33,6 @@ export function SolveResult({
 
   return (
     <>
-      {status}
       <div className={styles.resultActions}>
         <PenaltyButtons
           penalty={solve.penalty}
@@ -42,6 +41,7 @@ export function SolveResult({
         />
         {actions}
       </div>
+      {status}
     </>
   );
 }

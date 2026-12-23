@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
 
+import { cx } from '@/shared/lib/cx';
 import { Button, Spinner, StatusMessage, toast } from '@/shared/ui';
 
 import { RECENT_SOLVES, recentSolvesQuery, showSavedSolve } from '../api/queries';
@@ -121,16 +121,9 @@ export function MemberTimer({ userId }: { userId: string }) {
               disabled={lastUnsaved && saving}
               onPenalty={(penalty) => changePenalty(lastSolve, penalty)}
               status={
-                !lastUnsaved ? (
-                  <StatusMessage tone="success">
-                    Your {formatMeasured(lastSolve)} solve was saved to{' '}
-                    <Link to="/timer/history" className={styles.link}>
-                      history
-                    </Link>
-                    .
-                  </StatusMessage>
-                ) : saving ? (
-                  <p role="status" className={styles.saving}>
+                lastUnsaved &&
+                (saving ? (
+                  <p role="status" className={cx(styles.saving, styles.slow)}>
                     <Spinner /> Saving your solve…
                   </p>
                 ) : kept ? (
@@ -141,7 +134,7 @@ export function MemberTimer({ userId }: { userId: string }) {
                   <StatusMessage tone="error">
                     Your {formatMeasured(lastSolve)} solve was not saved.
                   </StatusMessage>
-                )
+                ))
               }
               actions={
                 lastUnsaved &&
