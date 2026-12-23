@@ -55,6 +55,7 @@ export type LessonStatus = 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETED';
 export interface LessonProgress {
   lesson_id: string;
   status: LessonStatus;
+  started_at: string | null;
   completed_at: string | null;
   /** Whether a lesson before it still has to be completed. */
   is_locked: boolean;

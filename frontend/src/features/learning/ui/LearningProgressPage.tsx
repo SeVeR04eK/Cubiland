@@ -16,7 +16,7 @@ import {
 } from '../lib/course';
 import { type CourseEntry, useCourseList } from '../model/useCourseList';
 import styles from './Learning.module.css';
-import tableStyles from './LearningProgressPage.module.css';
+import tableStyles from './LessonTable.module.css';
 import { StateScreen } from './StateScreen';
 
 /** The user's progress, lesson by lesson, in every course they have started. */

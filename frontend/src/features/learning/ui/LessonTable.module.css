@@ -41,6 +41,12 @@
   color: var(--color-text-secondary);
 }
 
+.course {
+  margin-left: var(--space-3);
+  font: var(--text-caption);
+  color: var(--color-text-secondary);
+}
+
 .table a {
   color: var(--color-text-primary);
   text-decoration-color: var(--color-border-control);

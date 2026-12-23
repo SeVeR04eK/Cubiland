@@ -9,6 +9,7 @@ import type { Course, CourseProgress, CourseSection, Lesson } from '../api/types
 import { lessonsInOrder } from '../lib/course';
 import { CourseCatalogPage } from '../ui/CourseCatalogPage';
 import { CoursePage } from '../ui/CoursePage';
+import { LessonActivity } from '../ui/LessonActivity';
 import { LearningProgressPage } from '../ui/LearningProgressPage';
 import { LessonCompletionPage } from '../ui/LessonCompletionPage';
 import { LessonPage } from '../ui/LessonPage';
@@ -97,12 +98,14 @@ function courseProgress({ completed, opened }: Required<SavedProgress>): CourseP
     lesson_count: ids.length,
     completed_lesson_count: ids.filter((id) => completed.includes(id)).length,
     next_lesson_id: next,
-    lessons: ids.map((id) => {
+    lessons: ids.map((id, index) => {
       const done = completed.includes(id);
       return {
         lesson_id: id,
         status: done ? 'COMPLETED' : opened.includes(id) ? 'IN_PROGRESS' : 'NOT_STARTED',
-        completed_at: done ? '2026-12-23T12:00:00Z' : null,
+        // Every lesson takes the user a day: started at 10:00, completed at 12:00.
+        started_at: done || opened.includes(id) ? `2026-12-${21 + index}T10:00:00` : null,
+        completed_at: done ? `2026-12-${21 + index}T12:00:00` : null,
         is_locked: !done && id !== next,
       };
     }),
@@ -149,6 +152,7 @@ export function stubApi(overrides: Record<string, Answer> = {}, saved: SavedProg
 export function renderLearning(path: string) {
   const router = createMemoryRouter(
     [
+      { path: '/account', element: <LessonActivity /> },
       { path: '/courses', element: <CourseCatalogPage /> },
       { path: '/courses/progress', element: <LearningProgressPage /> },
       { path: '/courses/:courseId', element: <CoursePage /> },

@@ -154,7 +154,9 @@ visitors.
 `/account/edit` and `/settings`. The profile is the auth store's `user`;
 saving sends only the changed fields to `PATCH /users/me` and puts the answer
 back in the store, so the sidebar and home page follow. Settings can end the
-session here or on every device (`POST /auth/logout-all`). The design's timer
+session here or on every device (`POST /auth/logout-all`). Your activity on
+the account page is `LessonActivity` from the learning feature: when the user
+started and completed each lesson, the latest first. The design's timer
 preferences are not built yet.
 
 **Email verification.** New accounts must verify their email before they can

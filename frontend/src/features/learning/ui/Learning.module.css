@@ -1,4 +1,4 @@
-/* Shared by the course catalog, course and lesson pages. */
+/* Shared by the course catalog, course, lesson and progress screens. */
 
 .state {
   padding: var(--space-6) 76px var(--space-12);
@@ -13,6 +13,17 @@
 
 .done {
   color: var(--color-success);
+}
+
+.secondary,
+.loading {
+  color: var(--color-text-secondary);
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .number {
