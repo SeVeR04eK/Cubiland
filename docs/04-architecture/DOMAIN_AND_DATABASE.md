@@ -292,7 +292,12 @@ A user may have only one progress record for a particular lesson.
 
 Course progress can be derived from the user's lesson progress records.
 
-For the MVP, a lesson is marked complete through an explicit user action after the user has accessed the lesson. Completion is persisted in `UserLessonProgress`; the initial states are `NOT_STARTED`, `IN_PROGRESS`, and `COMPLETED`. A unique constraint on (`user_id`, `lesson_id`) prevents duplicate progress records. More complex completion rules, such as quizzes or required video watch time, are out of MVP scope.
+For the MVP, a lesson is marked complete through an explicit user action. The states are `NOT_STARTED`, `IN_PROGRESS`, and `COMPLETED`. More complex completion rules, such as quizzes or required video watch time, are out of MVP scope.
+
+- The record is created when the user opens or completes the lesson. A lesson without a record is `NOT_STARTED`, so this state is never stored.
+- Progress only moves forward. Opening or completing a completed lesson again changes nothing, and `completed_at` keeps the time of the first completion.
+- A unique constraint on (`user_id`, `lesson_id`) prevents duplicate progress records.
+- Deleting the account deletes its progress. A lesson with progress cannot be deleted, only archived.
 
 ### 4.9 Solve
 
