@@ -15,6 +15,10 @@ interface SessionPanelProps {
   total?: number;
   /** Marks solves that are not saved. */
   isUnsaved?: (solve: TimedSolve) => boolean;
+  /** The user's fastest solve ever, which may be among these. */
+  personalBestId?: string;
+  /** The averages, shown under the solves. */
+  averages?: ReactNode;
   /** Button in the panel's corner. */
   action?: ReactNode;
   /** Shown in place of the solves, for example when they could not be loaded. */
@@ -29,6 +33,8 @@ export function SessionPanel({
   solves,
   total,
   isUnsaved,
+  personalBestId,
+  averages,
   action,
   message,
   note,
@@ -48,15 +54,23 @@ export function SessionPanel({
         (solves.length === 0 ? (
           <p className={styles.empty}>Ready to begin a solve. Your times will appear here.</p>
         ) : (
-          <ol className={styles.tiles}>
-            {solves.map((solve, index) => (
-              <li key={solve.id} className={styles.tile}>
-                {total !== undefined && <span className={styles.number}>#{total - index}</span>}
-                <span className={styles.tileTime}>{formatResult(solve, decimals)}</span>
-                {isUnsaved?.(solve) && <span className={styles.unsavedTag}>Not saved</span>}
-              </li>
-            ))}
-          </ol>
+          <>
+            <ol className={styles.tiles}>
+              {solves.map((solve, index) => (
+                <li key={solve.id} className={styles.tile}>
+                  {total !== undefined && <span className={styles.number}>#{total - index}</span>}
+                  <span className={styles.tileTime}>{formatResult(solve, decimals)}</span>
+                  {solve.id === personalBestId && (
+                    <abbr title="Personal best" className={styles.personalBest}>
+                      PB
+                    </abbr>
+                  )}
+                  {isUnsaved?.(solve) && <span className={styles.unsavedTag}>Not saved</span>}
+                </li>
+              ))}
+            </ol>
+            {averages}
+          </>
         ))}
       {note && <div className={styles.note}>{note}</div>}
     </section>

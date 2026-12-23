@@ -24,6 +24,12 @@ export function formatTime(ms: number, decimals: Decimals = 2): string {
   return `${seconds}${fraction}`;
 }
 
+/** The time that counts, in milliseconds and with the penalty; null for a DNF. */
+export function resultMs({ duration_ms, penalty }: TimedSolve): number | null {
+  if (penalty === 'DNF') return null;
+  return penalty === 'PLUS_TWO' ? duration_ms + PENALTY_MS : duration_ms;
+}
+
 /** The time that counts: with +2 s and a "+" after it, or "DNF". */
 export function formatResult({ duration_ms, penalty }: TimedSolve, decimals: Decimals = 2): string {
   if (penalty === 'DNF') return 'DNF';

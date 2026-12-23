@@ -1,6 +1,14 @@
 import { apiRequest } from '@/services/api';
 
-import type { Page, Penalty, Solve, SolveSession, TimedSolve } from './types';
+import type {
+  Page,
+  Penalty,
+  Solve,
+  SolveSession,
+  StatisticsOverview,
+  StatisticsTimes,
+  TimedSolve,
+} from './types';
 
 /** The API's largest page. */
 const MAX_PAGE = 100;
@@ -68,4 +76,23 @@ export function deleteSession(sessionId: string): Promise<void> {
   return apiRequest<void>(`/solve-sessions/${encodeURIComponent(sessionId)}`, {
     method: 'DELETE',
   });
+}
+
+const ofSession = (sessionId: string | null) =>
+  sessionId === null ? '' : `?${new URLSearchParams({ session_id: sessionId })}`;
+
+/** Personal best and mean of all solves, or of those in one session. */
+export function fetchOverview(
+  sessionId: string | null,
+  signal?: AbortSignal,
+): Promise<StatisticsOverview> {
+  return apiRequest<StatisticsOverview>(`/statistics/overview${ofSession(sessionId)}`, { signal });
+}
+
+/** The single and every average, current and best. */
+export function fetchTimes(
+  sessionId: string | null,
+  signal?: AbortSignal,
+): Promise<StatisticsTimes> {
+  return apiRequest<StatisticsTimes>(`/statistics/times${ofSession(sessionId)}`, { signal });
 }

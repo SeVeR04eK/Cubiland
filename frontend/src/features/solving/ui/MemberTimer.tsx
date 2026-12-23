@@ -1,13 +1,14 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { timerSettingsQuery, useTimeDecimals } from '@/features/settings';
 import { cx } from '@/shared/lib/cx';
 import { Button, Spinner, StatusMessage, toast } from '@/shared/ui';
 
-import { RECENT_SOLVES, recentSolvesQuery, showSavedSolve } from '../api/queries';
+import { recentSolvesQuery, showSavedSolve } from '../api/queries';
 import { updatePenalty } from '../api/solvingApi';
 import type { Penalty, TimedSolve } from '../api/types';
+import { byNewest } from '../lib/averages';
 import { formatMeasured } from '../lib/formatTime';
 import { selectSession } from '../model/selectedSession';
 import {
@@ -18,6 +19,8 @@ import {
   useUnsavedSolves,
 } from '../model/unsavedSolves';
 import { useCurrentSession } from '../model/useCurrentSession';
+import { useSessionStatistics } from '../model/useSessionStatistics';
+import { SessionAverages } from './SessionAverages';
 import { SessionPanel } from './SessionPanel';
 import { SessionsDialog } from './SessionsDialog';
 import { SolveResult } from './SolveResult';
@@ -25,6 +28,9 @@ import styles from './Timer.module.css';
 import { TimerScreen } from './TimerScreen';
 import { TimerTabs } from './TimerTabs';
 import { UnsavedNote } from './UnsavedNote';
+
+/** Two rows of five in the session panel. */
+const SHOWN_SOLVES = 10;
 
 /**
  * The timer of a signed-in user. Solves are saved in the chosen session, each
@@ -41,7 +47,10 @@ export function MemberTimer({ userId }: { userId: string }) {
 
   const saving = useUnsavedSolves((state) => state.saving);
   const allUnsaved = useUnsavedSolves((state) => state.solves);
-  const unsaved = allUnsaved.filter((solve) => solve.user_id === userId);
+  const unsaved = useMemo(
+    () => allUnsaved.filter((solve) => solve.user_id === userId),
+    [allUnsaved, userId],
+  );
 
   const decimals = useTimeDecimals();
   const settings = useQuery(timerSettingsQuery());
@@ -88,7 +97,10 @@ export function MemberTimer({ userId }: { userId: string }) {
   const unsavedElsewhere = unsaved.length - (lastUnsaved && !kept ? 1 : 0);
 
   // Without a session it ended before they were loaded, and goes into this one.
-  const unsavedHere = unsaved.filter((solve) => (solve.session_id ?? sessionId) === sessionId);
+  const unsavedHere = useMemo(
+    () => unsaved.filter((solve) => (solve.session_id ?? sessionId) === sessionId),
+    [unsaved, sessionId],
+  );
   // A solve whose save went through without an answer is in both lists.
   const saved = (recent.data?.items ?? []).filter(
     (solve) => !unsavedHere.some(({ id }) => id === solve.id),
@@ -96,9 +108,19 @@ export function MemberTimer({ userId }: { userId: string }) {
   const total =
     recent.data &&
     recent.data.pagination.total - recent.data.items.length + saved.length + unsavedHere.length;
-  const solves = [...unsavedHere, ...saved]
-    .sort((a, b) => Date.parse(b.solved_at) - Date.parse(a.solved_at))
-    .slice(0, RECENT_SOLVES);
+  const solves = [...unsavedHere, ...saved].sort(byNewest).slice(0, SHOWN_SOLVES);
+
+  const {
+    statistics,
+    personalBestId,
+    failed,
+    retry: retryStatistics,
+  } = useSessionStatistics({
+    sessionId,
+    recent: recent.data,
+    unsavedHere,
+    unsaved,
+  });
 
   const settingsNote = settings.isLoadingError && (
     <div className={styles.unsavedNote}>
@@ -202,6 +224,15 @@ export function MemberTimer({ userId }: { userId: string }) {
             name={session?.name ?? 'This session'}
             solves={solves}
             total={total}
+            personalBestId={personalBestId}
+            averages={
+              statistics && (
+                <SessionAverages
+                  statistics={statistics}
+                  onRetry={failed ? retryStatistics : undefined}
+                />
+              )
+            }
             isUnsaved={(solve) => !saving && unsavedHere.some(({ id }) => id === solve.id)}
             message={message}
             action={

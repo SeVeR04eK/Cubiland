@@ -1,10 +1,11 @@
 import { infiniteQueryOptions, type QueryClient, queryOptions } from '@tanstack/react-query';
 
-import { fetchSessions, fetchSolve, fetchSolves } from './solvingApi';
+import { resultMs } from '../lib/formatTime';
+import { fetchOverview, fetchSessions, fetchSolve, fetchSolves, fetchTimes } from './solvingApi';
 import type { Page, Solve } from './types';
 
-/** Two rows of five in the session panel. */
-export const RECENT_SOLVES = 10;
+/** As many as the longest average needs, and the most the API gives at once. */
+export const RECENT_SOLVES = 100;
 
 /** What the history loads at a time. */
 export const HISTORY_PAGE = 50;
@@ -40,13 +41,56 @@ export const solveQuery = (solveId: string) =>
     queryFn: ({ signal }) => fetchSolve(solveId, signal),
   });
 
+/** Everything that is calculated from saved solves. */
+const STATISTICS_KEY = ['statistics'];
+
+/** Personal best and mean of one session, or of all solves with null. */
+export const overviewQuery = (sessionId: string | null) =>
+  queryOptions({
+    queryKey: [...STATISTICS_KEY, 'overview', sessionId],
+    queryFn: ({ signal }) => fetchOverview(sessionId, signal),
+  });
+
+/** The averages of one session, or of all solves with null. */
+export const timesQuery = (sessionId: string | null) =>
+  queryOptions({
+    queryKey: [...STATISTICS_KEY, 'times', sessionId],
+    queryFn: ({ signal }) => fetchTimes(sessionId, signal),
+  });
+
+/** Counts a new solve at once, then loads the statistics again. */
+function addToStatistics(queryClient: QueryClient, solve: Solve): void {
+  const time = resultMs(solve);
+  queryClient.setQueryData(overviewQuery(solve.session_id).queryKey, (overview) => {
+    if (!overview) return undefined;
+    const solve_count = overview.solve_count + 1;
+    if (time === null) return { ...overview, solve_count, dnf_count: overview.dnf_count + 1 };
+    const timed = overview.solve_count - overview.dnf_count;
+    const mean_ms = ((overview.mean_ms ?? 0) * timed + time) / (timed + 1);
+    return { ...overview, solve_count, mean_ms };
+  });
+  void queryClient.invalidateQueries({ queryKey: STATISTICS_KEY });
+}
+
+/**
+ * Drops the statistics after a solve was changed or deleted: a best that it was
+ * part of is wrong from then on. Those on the screen are loaded again.
+ */
+function resetStatistics(queryClient: QueryClient): void {
+  void queryClient.resetQueries({ queryKey: STATISTICS_KEY });
+}
+
 /**
  * Shows a solve the API just answered with at once, then loads the lists that
  * contain it again.
  */
 export function showSavedSolve(queryClient: QueryClient, solve: Solve): void {
+  const { queryKey } = recentSolvesQuery(solve.session_id);
+  const listed = queryClient.getQueryData(queryKey)?.items.some(({ id }) => id === solve.id);
+  if (listed) resetStatistics(queryClient);
+  else addToStatistics(queryClient, solve);
   queryClient.setQueryData<Page<Solve>>(
-    recentSolvesQuery(solve.session_id).queryKey,
+    queryKey,
     (page) =>
       page && {
         items: [solve, ...page.items.filter((item) => item.id !== solve.id)]
@@ -72,6 +116,7 @@ function changeLists(
     recentSolvesQuery(session_id).queryKey,
     (page) => page && changePage(page),
   );
+  resetStatistics(queryClient);
   for (const list of [session_id, null]) {
     queryClient.setQueryData(
       historyQuery(list).queryKey,
@@ -107,4 +152,5 @@ export function forgetSolve(queryClient: QueryClient, solve: Solve): void {
 export function forgetSessionSolves(queryClient: QueryClient, sessionId: string): void {
   queryClient.removeQueries({ queryKey: recentSolvesQuery(sessionId).queryKey });
   queryClient.removeQueries({ queryKey: HISTORY_KEY });
+  resetStatistics(queryClient);
 }

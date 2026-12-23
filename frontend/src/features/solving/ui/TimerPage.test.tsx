@@ -33,6 +33,21 @@ const tiles = () =>
     .queryAllByRole('listitem')
     .map((item) => item.textContent);
 
+/** What the table shows for a metric: current and best. */
+const average = (metric: string) =>
+  within(screen.getByRole('row', { name: new RegExp(`^${metric}\\b`) }))
+    .getAllByRole('cell')
+    .map((cell) => cell.textContent);
+
+/** Older solves of a session, given newest first. */
+const older = (times: number[], sessionId = 'session-1', day = '2026-12-01') =>
+  times.map((duration_ms, index) =>
+    storedSolve(`${sessionId}-${String(index).padStart(4, '0')}`, sessionId, {
+      duration_ms,
+      solved_at: new Date(Date.parse(`${day}T12:00:00Z`) - index * 60_000).toISOString(),
+    }),
+  );
+
 /** The last solve is saved: nothing is said about it any more. */
 const saved = () =>
   waitFor(() => {
@@ -308,7 +323,7 @@ describe('TimerPage', () => {
       await timeSolve(12_340);
       await timeSolve(9_870);
 
-      expect(tiles()).toEqual(['#29.87', '#112.34']);
+      expect(tiles()).toEqual(['#29.87PB', '#112.34']);
       expect(screen.getByText(/These times aren't saved/)).toBeInTheDocument();
       expect(screen.queryByRole('link', { name: 'History' })).not.toBeInTheDocument();
       expect(api.requests).toEqual([]);
@@ -317,7 +332,7 @@ describe('TimerPage', () => {
       view.unmount();
       renderTimer();
       await screen.findByRole('timer');
-      expect(tiles()).toEqual(['#29.87', '#112.34']);
+      expect(tiles()).toEqual(['#29.87PB', '#112.34']);
     });
 
     it('changes the penalty of the last solve and keeps its time', async () => {
@@ -332,7 +347,28 @@ describe('TimerPage', () => {
       await userEvent.click(screen.getByRole('button', { name: 'DNF' }));
 
       expect(time()).toBe('12.34');
-      expect(tiles()).toEqual(['#112.34']);
+      expect(tiles()).toEqual(['#112.34PB']);
+    });
+
+    it('calculates the averages of the solves on the page', async () => {
+      const api = stubSolvingApi();
+      renderTimer();
+      await timeSolve(12_000);
+      await timeSolve(10_000);
+      await timeSolve(14_000);
+
+      expect(average('Single')).toEqual(['14.00', '10.00']);
+      expect(average('Mo3')).toEqual(['12.00', '12.00']);
+      expect(average('Ao5')).toEqual(['—Too few solves', '—Too few solves']);
+      expect(average('Mean')).toEqual(['12.00']);
+
+      await userEvent.click(screen.getByRole('button', { name: 'DNF' }));
+
+      expect(average('Single')).toEqual(['DNF', '10.00']);
+      expect(average('Mo3')).toEqual(['DNF', 'DNF']);
+      expect(average('Mean')).toEqual(['11.00']);
+      expect(screen.getByText('The mean leaves out 1 DNF.')).toBeInTheDocument();
+      expect(api.requests).toEqual([]);
     });
 
     it('leads to the sign-in page and back', async () => {
@@ -373,10 +409,101 @@ describe('TimerPage', () => {
       expect(api.solves).toMatchObject([
         { session_id: 'session-1', duration_ms: 12_349, penalty: 'NONE', scramble: "R U R'" },
       ]);
-      await waitFor(() => expect(tiles()).toEqual(['#112.34']));
+      await waitFor(() => expect(tiles()).toEqual(['#112.34PB']));
       expect(screen.getByRole('heading', { name: /^Session 1/ })).toHaveTextContent(
         'Session 1 · 1 solve',
       );
+    });
+
+    it('keeps the averages and the PB in step with the solves', async () => {
+      const api = stubSolvingApi();
+      api.solves = older([11_000, 10_000]);
+      renderTimer();
+      await waitFor(() => expect(tiles()).toEqual(['#211.00', '#110.00PB']));
+
+      await timeSolve(9_000);
+      expect(average('Single')).toEqual(['9.00', '9.00']);
+      expect(average('Mo3')).toEqual(['10.00', '10.00']);
+      expect(tiles()).toEqual(['#39.00PB', '#211.00', '#110.00']);
+      await saved();
+
+      await userEvent.click(within(stage()).getByRole('button', { name: 'DNF' }));
+
+      await waitFor(() => expect(tiles()).toEqual(['#3DNF', '#211.00', '#110.00PB']));
+      expect(average('Single')).toEqual(['DNF', '10.00']);
+      expect(average('Mo3')).toEqual(['DNF', 'DNF']);
+      expect(average('Mean')).toEqual(['10.50']);
+    });
+
+    it('counts a solve that could not be saved', async () => {
+      const api = stubSolvingApi();
+      api.solves = older([11_000, 10_000]);
+      api.failures['POST /solves'] = 'network-error';
+      renderTimer();
+      await waitFor(() => expect(tiles()).toHaveLength(2));
+
+      await timeSolve(9_000);
+
+      expect(await screen.findByText(/was not saved/)).toBeInTheDocument();
+      await waitFor(() => expect(tiles()[0]).toBe('#39.00PBNot saved'));
+      expect(average('Mo3')).toEqual(['10.00', '10.00']);
+      expect(average('Mean')).toEqual(['10.00']);
+    });
+
+    it('asks the API for what a long session has besides the loaded solves', async () => {
+      const api = stubSolvingApi();
+      // The three fastest are the oldest, which are not loaded.
+      api.solves = older([...Array<number>(120).fill(20_000), 10_000, 10_000, 10_000]);
+      api.failures['POST /solves'] = 'network-error';
+      renderTimer();
+
+      await waitFor(() => expect(average('Mo3')).toEqual(['20.00', '10.00']));
+      // The three are among the five fastest that it leaves out.
+      expect(average('Ao100')).toEqual(['20.00', '20.00']);
+      expect(average('Mean')).toEqual(['19.75']);
+
+      await timeSolve(8_000);
+      expect(average('Single')).toEqual(['8.00', '8.00']);
+      expect(average('Mo3')).toEqual(['16.00', '10.00']);
+      // (120 × 20 + 3 × 10 + 8) / 124
+      expect(average('Mean')).toEqual(['19.66']);
+    });
+
+    it('says when the averages of a long session could not be loaded', async () => {
+      const api = stubSolvingApi();
+      api.solves = older(Array<number>(120).fill(20_000));
+      api.failures['GET /statistics/times'] = { status: 500 };
+      renderTimer();
+
+      expect(await screen.findByText('Not all averages could be loaded.')).toBeInTheDocument();
+      // The current ones are known, and nothing is made up for the best.
+      expect(average('Mo3')).toEqual(['20.00', '']);
+
+      delete api.failures['GET /statistics/times'];
+      await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+      await waitFor(() => expect(average('Mo3')).toEqual(['20.00', '20.00']));
+      expect(screen.queryByText('Not all averages could be loaded.')).not.toBeInTheDocument();
+    });
+
+    it('shows the averages of the session that is chosen, but the PB of all', async () => {
+      const api = stubSolvingApi([
+        session('session-2', 'Session 2'),
+        session('session-1', 'Session 1'),
+      ]);
+      api.solves = [
+        ...older([12_000, 12_000, 12_000], 'session-2'),
+        ...older([9_000, 9_500, 10_000], 'session-1', '2026-11-01'),
+      ];
+      renderTimer();
+      await waitFor(() => expect(average('Mo3')).toEqual(['12.00', '12.00']));
+      expect(tiles().join()).not.toContain('PB');
+
+      await userEvent.click(screen.getByRole('button', { name: 'Sessions' }));
+      await userEvent.click(within(screen.getByRole('dialog')).getByText('Session 1'));
+
+      await waitFor(() => expect(average('Mo3')).toEqual(['9.50', '9.50']));
+      expect(tiles()).toEqual(['#39.00PB', '#29.50', '#110.00']);
     });
 
     it('leads to the solve history and back', async () => {
@@ -425,13 +552,13 @@ describe('TimerPage', () => {
 
       expect(await screen.findByText('Your 12.34 s solve was not saved.')).toBeInTheDocument();
       expect(time()).toBe('12.34');
-      expect(tiles()).toEqual(['#112.34Not saved']);
+      expect(tiles()).toEqual(['#112.34PBNot saved']);
 
       delete api.failures['POST /solves'];
       await userEvent.click(screen.getByRole('button', { name: 'Retry save' }));
 
       await saved();
-      await waitFor(() => expect(tiles()).toEqual(['#112.34']));
+      await waitFor(() => expect(tiles()).toEqual(['#112.34PB']));
       expect(api.solves).toHaveLength(1);
     });
 
@@ -497,7 +624,7 @@ describe('TimerPage', () => {
 
       await waitFor(() => expect(time()).toBe('14.34+'));
       expect(api.solves).toMatchObject([{ duration_ms: 12_340, penalty: 'PLUS_TWO' }]);
-      await waitFor(() => expect(tiles()).toEqual(['#114.34+']));
+      await waitFor(() => expect(tiles()).toEqual(['#114.34+PB']));
     });
 
     it('takes a penalty back that could not be stored', async () => {
@@ -539,7 +666,7 @@ describe('TimerPage', () => {
       expect(await screen.findByText('Your solves could not be loaded.')).toBeInTheDocument();
       await timeSolve(12_340);
       expect(await screen.findByText('Your 12.34 s solve was not saved.')).toBeInTheDocument();
-      expect(tiles()).toEqual(['12.34Not saved']);
+      expect(tiles()).toEqual(['12.34PBNot saved']);
 
       delete api.failures['GET /solve-sessions'];
       await userEvent.click(within(stage()).getByRole('button', { name: 'Retry save' }));

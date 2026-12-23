@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 
 import type { LoginLocationState } from '@/features/identity';
 
 import { useUnsavedSolves } from '../model/unsavedSolves';
+import { calculateStatistics, fastestOf } from '../model/useSessionStatistics';
 import { addVisitorSolve, changeVisitorPenalty, useVisitorSolves } from '../model/visitorSolves';
+import { SessionAverages } from './SessionAverages';
 import { SessionPanel } from './SessionPanel';
 import { SolveResult } from './SolveResult';
 import styles from './Timer.module.css';
@@ -19,6 +21,8 @@ export function VisitorTimer() {
   const waiting = useUnsavedSolves((state) => state.solves.length);
   const [lastId, setLastId] = useState<string | null>(null);
   const lastSolve = solves.find((solve) => solve.id === lastId) ?? null;
+
+  const statistics = useMemo(() => calculateStatistics(solves), [solves]);
 
   const signIn = (
     <Link to="/login" state={LOGIN_STATE} className={styles.link}>
@@ -47,6 +51,8 @@ export function VisitorTimer() {
           name="This session"
           solves={solves.toReversed()}
           total={solves.length}
+          personalBestId={fastestOf(solves)?.id}
+          averages={<SessionAverages statistics={statistics} />}
           note={
             <>
               {waiting > 0 && (
