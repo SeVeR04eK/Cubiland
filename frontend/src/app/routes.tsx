@@ -14,6 +14,7 @@ import {
 } from '@/features/identity';
 import { CourseCatalogPage, CoursePage, LessonPage } from '@/features/learning';
 import { AccountPage, EditProfilePage, SettingsPage } from '@/features/profile';
+import { TimerPage } from '@/features/solving';
 
 import { AppLayout } from './layout/AppLayout';
 import { PublicLayout } from './layout/PublicLayout';
@@ -56,6 +57,12 @@ export const routes: RouteObject[] = [
             children: [{ path: ':courseId/lessons/:lessonId', element: <LessonPage /> }],
           },
         ],
+      },
+      // The timer is open to everyone; saving solves needs an account.
+      {
+        path: 'timer',
+        element: <PublicLayout />,
+        children: [{ index: true, element: <TimerPage /> }],
       },
       // Sign-in and registration, for signed-out visitors only.
       {

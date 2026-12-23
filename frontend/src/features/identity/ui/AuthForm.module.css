@@ -50,6 +50,10 @@
   color: var(--color-text-secondary);
 }
 
+.footerLine {
+  flex-basis: 100%;
+}
+
 .verificationHint {
   display: flex;
   flex-wrap: wrap;
