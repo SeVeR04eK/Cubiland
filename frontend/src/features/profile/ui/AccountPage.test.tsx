@@ -9,7 +9,7 @@ import { AccountPage } from './AccountPage';
 const routes = [{ path: '/account', element: <AccountPage /> }];
 
 describe('AccountPage', () => {
-  it('shows the profile and links to editing and settings', () => {
+  it('shows the profile and links to editing, settings and progress', () => {
     setAuthState('authenticated', { ...testUser, bio: 'CFOP, mostly 3×3×3.' });
     renderRoutes(routes, '/account');
 
@@ -22,6 +22,10 @@ describe('AccountPage', () => {
       '/account/edit',
     );
     expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
+    expect(screen.getByRole('link', { name: 'Learning progress' })).toHaveAttribute(
+      'href',
+      '/courses/progress',
+    );
   });
 
   it('says when there is no bio', () => {

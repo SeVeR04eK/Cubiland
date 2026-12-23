@@ -15,6 +15,7 @@ import {
 import {
   CourseCatalogPage,
   CoursePage,
+  LearningProgressPage,
   LessonCompletionPage,
   LessonPage,
 } from '@/features/learning';
@@ -60,6 +61,7 @@ export const routes: RouteObject[] = [
           {
             element: <RequireAuth />,
             children: [
+              { path: 'progress', element: <LearningProgressPage /> },
               { path: ':courseId/lessons/:lessonId', element: <LessonPage /> },
               {
                 path: ':courseId/lessons/:lessonId/complete',
