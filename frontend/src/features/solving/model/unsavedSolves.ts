@@ -73,6 +73,14 @@ export function changeUnsavedSolve(id: string, changes: Partial<TimedSolve>): vo
   change((solves) => solves.map((solve) => (solve.id === id ? { ...solve, ...changes } : solve)));
 }
 
+/**
+ * Drops a solve that the user deleted. It can still wait here when the answer
+ * to its save was lost, and sending it again would bring it back.
+ */
+export function dropUnsavedSolve(id: string): void {
+  change((solves) => solves.filter((solve) => solve.id !== id));
+}
+
 /** Drops the solves of a session that the user deleted. */
 export function dropUnsavedSolves(sessionId: string): void {
   change((solves) => solves.filter((solve) => solve.session_id !== sessionId));

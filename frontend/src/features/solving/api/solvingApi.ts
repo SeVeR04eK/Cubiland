@@ -21,13 +21,21 @@ export function updatePenalty(solveId: string, penalty: Penalty): Promise<Solve>
   });
 }
 
-/** The newest solves of a session, newest first. */
-export function fetchRecentSolves(
-  sessionId: string,
-  limit: number,
+export function fetchSolve(solveId: string, signal?: AbortSignal): Promise<Solve> {
+  return apiRequest<Solve>(`/solves/${encodeURIComponent(solveId)}`, { signal });
+}
+
+export function deleteSolve(solveId: string): Promise<void> {
+  return apiRequest<void>(`/solves/${encodeURIComponent(solveId)}`, { method: 'DELETE' });
+}
+
+/** Part of the user's solves, or of those in one session, newest first. */
+export function fetchSolves(
+  { sessionId, limit, offset = 0 }: { sessionId: string | null; limit: number; offset?: number },
   signal?: AbortSignal,
 ): Promise<Page<Solve>> {
-  const query = new URLSearchParams({ session_id: sessionId, limit: String(limit) });
+  const query = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+  if (sessionId !== null) query.set('session_id', sessionId);
   return apiRequest<Page<Solve>>(`/solves?${query}`, { signal });
 }
 
