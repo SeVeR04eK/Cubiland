@@ -57,8 +57,33 @@ A rule marked **TBD** is intentionally unresolved. It must not be implemented ba
 | BR-SLV-004 | Penalised and DNF attempts keep their raw duration and carry a penalty value; a DNF is never stored as a fabricated duration. Handling of cancelled or invalid attempts is **TBD**. |
 | BR-SLV-005 | Statistics must be calculated using explicitly defined inclusion and exclusion rules. |
 | BR-SLV-006 | When an eligible solve is edited or deleted, dependent statistics must reflect the updated dataset. |
-| BR-SLV-007 | Exact statistical formulas, sample sizes, rounding, and time-window definitions are **TBD**. |
+| BR-SLV-007 | **Decision confirmed 2026-12-23:** Statistics are calculated as described in section 6.1, for all of a user's solves or for one session. |
 | BR-SLV-008 | A visitor's solves are never saved: they stay in the open page until it is reloaded (DEC-021). |
+
+### 6.1 Statistics Formulas
+
+The formulas follow the [WCA Regulations](https://www.worldcubeassociation.org/regulations/) of April 1, 2026 (9f8 to 9f11) where these define them. For the longer averages, which the WCA does not have, they follow [csTimer](https://github.com/cs0x7f/cstimer/blob/master/src/js/stats/timestat.js) and [Twisty Timer](https://github.com/aricneto/TwistyTimer).
+
+**Time of a solve.** `PLUS_TWO` adds 2 seconds to the measured time. A `DNF` has no time and counts as the worst result.
+
+| Statistic | Solves | Left out at each end | DNFs allowed | Calculation |
+|---|---|---|---|---|
+| Single | 1 | 0 | 0 | The time of the solve |
+| Mo3 | 3 | 0 | 0 | Mean of all 3 |
+| Ao5 | 5 | 1 | 1 | Mean of the middle 3 |
+| Ao12 | 12 | 1 | 1 | Mean of the middle 10 |
+| Ao25 | 25 | 2 | 2 | Mean of the middle 21 |
+| Ao50 | 50 | 3 | 3 | Mean of the middle 44 |
+| Ao100 | 100 | 5 | 5 | Mean of the middle 90 |
+| Mean | All | DNFs only | Any number | Mean of every solve that is not a DNF |
+
+- The averages of 5 to 100 leave out the best and the worst 5 % of their solves, rounded up to whole solves.
+- With more DNFs than allowed, the average is a DNF.
+- With too few solves, an average has no value. That is not a DNF, and is shown differently.
+- **Personal best** is the fastest solve that is not a DNF. Of equally fast solves it is the earliest.
+- **Current** is the result of the newest solves. **Best** is the best result of any consecutive solves, and a DNF only if every result is one.
+- **Order:** by the time a solve was completed (`solved_at`), and by `id` where that is equal, as in the solve history.
+- **Rounding:** everything is calculated from whole milliseconds. Means and averages are rounded to whole milliseconds, half a millisecond up. The best average is chosen before rounding. The WCA instead cuts every time to hundredths and rounds the average to hundredths, so an average can differ from the official one by a hundredth.
 
 ## 7. Stars
 
@@ -166,7 +191,7 @@ A rule marked **TBD** is intentionally unresolved. It must not be implemented ba
 | DEC-008 | Free/Premium feature matrix | **Decided 2026-11-22** | Premium excluded from MVP. |
 | DEC-009 | Statistics included in Free and Premium | TBD |
 | DEC-010 | Shop catalogue and prices | **Decided 2026-11-22** | Excluded from MVP. |
-| DEC-011 | Solve penalties and DNF treatment | **Storage decided; statistics TBD** | Storage representation decided per BR-SLV-003: `NONE`, `PLUS_TWO`, `DNF` enum with the raw measured duration preserved. Statistics treatment of +2 and DNF remains open. |
+| DEC-011 | Solve penalties and DNF treatment | **Decided 2026-12-23** | Stored per BR-SLV-003: `NONE`, `PLUS_TWO`, `DNF` enum with the raw measured duration preserved. Counted in statistics per section 6.1. |
 | DEC-012 | Competition and leaderboard rules | **Decided 2026-11-22** | Excluded from MVP. |
 | DEC-013 | Challenge formats and rewards | TBD |
 | DEC-014 | Community moderation policy | TBD |

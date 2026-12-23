@@ -156,6 +156,11 @@ Scrambles are generated in the browser with cubing.js. Times are measured in who
 - **When** a user without the required entitlement requests it,
 - **Then** the system does not disclose the restricted result and displays the approved access state.
 
+### AC-STA-05 — Averages
+- **Given** a user has too few solves for an average, or more DNFs in it than allowed,
+- **When** the average is calculated,
+- **Then** it has no value in the first case and is a DNF in the second.
+
 ## 8. Stars, Achievements, and Currency
 
 **Decision confirmed 2026-11-22:** Stars, achievements, progression levels, and in-game currency are explicitly excluded from the MVP. The criteria in this section are retained for future phase planning.
@@ -274,7 +279,6 @@ The following cannot be finalised until business rules are approved:
 - **Decision confirmed 2026-11-22:** CFOP and Full CFOP are excluded from MVP.
 - Algorithm exercise scoring and mastery.
 - Timer precision, penalties, DNF, and scramble behaviour.
-- Exact statistics formulas and record inclusion.
 - **Decision confirmed 2026-11-22:** Star thresholds, levels, achievement catalogue, and reward amounts are excluded from MVP.
 - **Decision confirmed 2026-11-22:** Currency earning limits and shop catalogue/prices are excluded from MVP.
 - **Decision confirmed 2026-11-22:** Free/Premium feature matrix and subscription lifecycle are excluded from MVP.

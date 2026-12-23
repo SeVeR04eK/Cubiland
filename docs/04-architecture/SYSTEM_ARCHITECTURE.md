@@ -18,9 +18,8 @@ every listed product capability is implemented. Identity API/application
 flows are implemented; User Profiles creates the profile during registration
 and exposes the authenticated user's own profile (`GET`/`PATCH /users/me`)
 and settings (`GET`/`PATCH /users/me/settings`). Solving stores solves and solve
-sessions. Learning,
-Content Management, Statistics, and object-storage integration remain
-planned. Email verification and its Outbox/Celery delivery pipeline are
+sessions, and Statistics calculates averages and trends from them. Object-storage
+integration remains planned. Email verification and its Outbox/Celery delivery pipeline are
 implemented.
 
 ## 2. High-Level Architecture
@@ -85,7 +84,7 @@ The backend is organized into business-oriented modules.
 | Learning | Implemented published courses, sections and lessons, and each user's progress in them |
 | Content Management | Implemented course content import; administrative course and lesson management follows after the MVP |
 | Solving | Implemented solve records, solve history and solve sessions |
-| Statistics | Planned: performance metrics and solving statistics |
+| Statistics | Implemented personal best, averages and trends of all solves or one session |
 
 Modules should maintain clear boundaries and communicate through well-defined interfaces.
 

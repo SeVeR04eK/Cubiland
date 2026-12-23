@@ -19,15 +19,15 @@ The architecture aims to provide:
 - Independent development of business capabilities.
 - Extensibility for future functionality.
 
-Identity, User Profiles, Learning, Content Management and Solving are the currently
-implemented modules. User Profiles implements Identity's `AccountProfiles` port, which
+Identity, User Profiles, Learning, Content Management, Solving and Statistics are
+the currently implemented modules. User Profiles implements Identity's `AccountProfiles` port, which
 Identity uses to create the profile during registration and to resolve
 usernames at login, and it exposes the authenticated user's own profile through
 `GET` and `PATCH /users/me` and the user's settings through
 `GET` and `PATCH /users/me/settings`. Learning serves the published courses, sections and
 lessons and records each user's progress in them, and Content Management imports
-them from repository files. Solving stores solves in the user's solve sessions.
-Statistics are a target capability, not an implemented feature.
+them from repository files. Solving stores solves in the user's solve sessions,
+and Statistics calculates the personal best, averages and trends from them.
 
 ## 2. Technology Stack
 
@@ -174,9 +174,9 @@ Background task infrastructure is organized separately to maintain clean boundar
 ## 5. Backend Business Modules
 
 The following describes the target module responsibilities. At present,
-Identity, User Profiles, Learning, Content Management, and Solving contain application
-implementations. The administrative operations of Content Management are not
-implemented yet, and the Statistics directory is scaffolding.
+Identity, User Profiles, Learning, Content Management, Solving and Statistics contain
+application implementations. The administrative operations of Content Management are
+not implemented yet.
 
 ### 5.1 Identity & Access
 
@@ -264,7 +264,7 @@ Main responsibilities:
 - Calculating performance metrics.
 - Providing personal best results.
 - Calculating averages.
-- Providing statistics over selected periods.
+- Providing statistics of all solves or of one session (selected periods are not implemented).
 - Supporting statistics visualization in the frontend.
 
 Statistics must be based on persisted solve records and follow consistent calculation rules.
@@ -330,7 +330,7 @@ Examples:
 - Learning provides course and lesson information to the user-facing application.
 - Content Management manages course content through its import command and, after the MVP, its own administrative operations. Learning owns the course tables: Content Management imports only Learning's domain package, and `src/composition/content_management.py` supplies the repository. Learning does not depend on Content Management.
 - Solving owns solve records.
-- Statistics uses solve data through an explicitly defined module interface.
+- Statistics uses solve data through an explicitly defined module interface: the `SolveResultRepository` in Solving's domain package, the only package of Solving it imports. Solving implements it and `src/composition/statistics.py` connects the two, as for Content Management and Learning. Solving applies the penalty and adds up; the formulas belong to Statistics. Solving does not depend on Statistics.
 
 ## 7. Database Access
 

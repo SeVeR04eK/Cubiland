@@ -487,7 +487,7 @@ Fields:
 
 The raw measured duration is preserved independently of the penalty. The API must not overwrite `duration_ms` with a penalty-adjusted value.
 
-The effective time used for display or statistics is derived from `duration_ms` and `penalty` according to the statistics/business rules. A `DNF` remains represented as a penalty value, not as a fabricated duration.
+The effective time used for display or statistics is derived from `duration_ms` and `penalty` according to section 6.1 of `../02-requirements/BUSINESS_RULES.md`. A `DNF` remains represented as a penalty value, not as a fabricated duration.
 
 The database stores duration as a `BIGINT`. API validation rejects negative durations, invalid enum values and unknown fields.
 
@@ -541,29 +541,79 @@ A solve session is a named group of solves, such as "One-handed". Every solve be
 
 ## 8. Statistics API
 
-Statistics are calculated from the authenticated user's solve records.
+Statistics are calculated from the authenticated user's solve records on every request, so a saved, corrected or deleted solve counts at once. The formulas, the DNF rules, the order of the solves and the rounding are defined in section 6.1 of `../02-requirements/BUSINESS_RULES.md`.
 
 ### 8.1 Statistics Endpoints
 
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
-| GET | `/statistics/overview` | Retrieve the user's main statistics | Authenticated |
-| GET | `/statistics/times` | Retrieve solve-time statistics | Authenticated |
-| GET | `/statistics/trends` | Retrieve performance trends | Authenticated |
+| GET | `/statistics/overview` | Retrieve the personal best, the mean and the number of solves | Authenticated |
+| GET | `/statistics/times` | Retrieve the current and best single and averages | Authenticated |
+| GET | `/statistics/trends` | Retrieve the solve times over time | Authenticated |
 
-The planned statistics include:
+All three cover every solve of the authenticated user, or one session with the query parameter `session_id`. A session the user does not have contains no solves, as in the solve history.
 
-- Single.
-- Personal best.
-- Average of 5.
-- Average of 12.
-- Average of 50.
-- Average of 100.
-- Current and best averages.
+All times are whole milliseconds and include the penalty. Clients cut off the digits they do not show, as for solves.
 
-The exact calculation formulas, DNF trimming rules, rounding and minimum sample requirements are product/statistics rules and must be specified before those calculations are implemented. This API document does not define or assume those formulas.
+### 8.2 Overview
 
-All statistics are scoped to the authenticated user.
+```json
+{
+  "solve_count": 4,
+  "dnf_count": 1,
+  "personal_best": {
+    "solve_id": "0b9c1a52-6a0e-4f0e-9a53-0f4b7c1d2e3f",
+    "time_ms": 10500,
+    "solved_at": "2026-12-23T12:01:00Z"
+  },
+  "mean_ms": 11167
+}
+```
+
+- `solve_count` includes the DNFs.
+- `personal_best` and `mean_ms` are null if every solve is a DNF or there is none. With `session_id`, `personal_best` is the best solve of that session.
+
+### 8.3 Times
+
+```json
+{
+  "solve_count": 6,
+  "mean_ms": 13600,
+  "metrics": [
+    {
+      "metric": "SINGLE",
+      "current": { "is_dnf": true, "time_ms": null },
+      "best": { "is_dnf": false, "time_ms": 10000 }
+    },
+    { "metric": "AO12", "current": null, "best": null }
+  ]
+}
+```
+
+- `metrics` always contains `SINGLE`, `MO3`, `AO5`, `AO12`, `AO25`, `AO50` and `AO100`, in this order.
+- `current` and `best` are null while there are too few solves. A DNF is a value, with `is_dnf` true and no time.
+- To limit the work of a request, the statistics cover at most the newest 50,000 solves. `solve_count` is the number they cover.
+
+### 8.4 Trends
+
+```json
+{
+  "points": [
+    {
+      "first_solved_at": "2026-12-23T12:00:00Z",
+      "last_solved_at": "2026-12-23T12:02:00Z",
+      "solve_count": 3,
+      "dnf_count": 1,
+      "mean_ms": 11001,
+      "best_ms": 10000
+    }
+  ]
+}
+```
+
+- `points` covers the whole history, oldest first, with at most 100 points.
+- Up to 100 solves have a point each. In a longer history, a point stands for several consecutive solves: always the same number, except that the last point can have fewer.
+- `mean_ms` and `best_ms` leave out DNFs. Both are null if every solve of the point is a DNF.
 
 ## 9. Admin API
 
@@ -752,7 +802,7 @@ The following items are intentionally outside the scope of this API contract or 
 |---|---|
 | Access and refresh token lifetimes and refresh-token transport | Defined in `AUTHENTICATION_AND_SECURITY.md` |
 | Password policy and account verification requirements | Defined in `AUTHENTICATION_AND_SECURITY.md` |
-| Exact statistics formulas, DNF trimming and rounding | Requires statistics/business rules |
+| Exact statistics formulas, DNF trimming and rounding | Defined in `../02-requirements/BUSINESS_RULES.md`, section 6.1 |
 | Account deletion and data-retention policy | Requires product/security decision |
 | Final allowed media MIME types and maximum file sizes | Deployment/product configuration |
 | Exact rate-limit thresholds | Deployment/security configuration |
