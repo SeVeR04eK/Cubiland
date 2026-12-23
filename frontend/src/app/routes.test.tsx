@@ -22,6 +22,10 @@ function renderAt(path: string, routeTable = routes) {
   );
 }
 
+/** A link of the sidebar; the page can have one with the same name. */
+const workspaceLink = (name: string) =>
+  within(screen.getByRole('navigation', { name: 'Workspace' })).getByRole('link', { name });
+
 function Broken(): never {
   throw new Error('Broken screen');
 }
@@ -163,8 +167,23 @@ describe('routes', () => {
       renderAt('/timer');
 
       expect(await screen.findByRole('timer')).toBeInTheDocument();
-      expect(screen.getByRole('link', { name: 'Timer' })).toHaveAttribute('aria-current', 'page');
+      expect(workspaceLink('Timer')).toHaveAttribute('aria-current', 'page');
     });
+
+    it.each(['/timer/history', '/timer/history/solve-1'])(
+      'opens %s for a signed-in user and sends a visitor to sign in',
+      (path) => {
+        setAuthState('authenticated');
+        renderAt(path);
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Solve history');
+        expect(workspaceLink('Timer')).toHaveAttribute('aria-current', 'page');
+        cleanup();
+
+        setAuthState('anonymous');
+        renderAt(path);
+        expect(screen.getByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument();
+      },
+    );
   });
 
   it('renders the not found page for an unknown path', () => {

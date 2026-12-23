@@ -14,7 +14,7 @@ import {
 } from '@/features/identity';
 import { CourseCatalogPage, CoursePage, LessonPage } from '@/features/learning';
 import { AccountPage, EditProfilePage, SettingsPage } from '@/features/profile';
-import { TimerPage } from '@/features/solving';
+import { SolveHistoryPage, TimerPage } from '@/features/solving';
 
 import { AppLayout } from './layout/AppLayout';
 import { PublicLayout } from './layout/PublicLayout';
@@ -62,7 +62,14 @@ export const routes: RouteObject[] = [
       {
         path: 'timer',
         element: <PublicLayout />,
-        children: [{ index: true, element: <TimerPage /> }],
+        children: [
+          { index: true, element: <TimerPage /> },
+          {
+            element: <RequireAuth />,
+            // One route, so that the list stays when the details open over it.
+            children: [{ path: 'history/:solveId?', element: <SolveHistoryPage /> }],
+          },
+        ],
       },
       // Sign-in and registration, for signed-out visitors only.
       {

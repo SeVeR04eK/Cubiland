@@ -1,7 +1,6 @@
 import {
   type CSSProperties,
   type ReactNode,
-  type RefObject,
   useEffect,
   useId,
   useLayoutEffect,
@@ -23,7 +22,7 @@ import {
 import type { TimedSolve } from '../api/types';
 import { formatMeasured, formatResult, formatTime } from '../lib/formatTime';
 import { newId } from '../lib/newId';
-import { type TimerPhase, useHoldTimer } from '../model/useHoldTimer';
+import { HOLD_MS, type TimerPhase, useHoldTimer } from '../model/useHoldTimer';
 import { useScrambles } from '../model/useScrambles';
 import styles from './Timer.module.css';
 
@@ -41,6 +40,8 @@ interface TimerScreenProps {
   result: ReactNode;
   /** The solves of the session, below the timer. */
   session: ReactNode;
+  /** Leads to the solve history, for those who have one. */
+  tabs?: ReactNode;
   /** Keeps the spacebar from starting the timer behind a dialog. */
   paused?: boolean;
 }
@@ -51,12 +52,12 @@ export function TimerScreen({
   onSolve,
   result,
   session,
+  tabs,
   paused = false,
 }: TimerScreenProps) {
   const { scramble, started, failures, next } = useScrambles();
   const moves = scramble.status === 'ready' ? scramble.moves : null;
   const stageRef = useRef<HTMLElement>(null);
-  const scrambleRef = useRef<HTMLDivElement>(null);
   const scrambleTitleId = useId();
 
   const { phase, startedAt, surfaceProps, onToggleClick } = useHoldTimer({
@@ -74,7 +75,6 @@ export function TimerScreen({
     },
   });
   const running = phase === 'running';
-  useCentredClock(stageRef, scrambleRef, started);
 
   if (!started) {
     return (
@@ -97,8 +97,9 @@ export function TimerScreen({
 
   return (
     <WorkspacePage title="Timer" subtitle="3×3×3 solve timing">
+      {tabs}
       <section ref={stageRef} aria-label="Solve timer" className={styles.stage} {...surfaceProps}>
-        <div ref={scrambleRef} data-no-hold className={styles.scramble}>
+        <div data-no-hold className={styles.scramble}>
           <h2 id={scrambleTitleId} className={styles.scrambleTitle}>
             Scramble
           </h2>
@@ -153,42 +154,6 @@ export function TimerScreen({
   );
 }
 
-/**
- * Tells the styles where the middle of the screen is, seen from the stage. The
- * clock rests there where the page has room for it, so that it stays where it
- * is when everything else disappears for a solve.
- */
-function useCentredClock(
-  stageRef: RefObject<HTMLElement | null>,
-  scrambleRef: RefObject<HTMLElement | null>,
-  shown: boolean,
-) {
-  useLayoutEffect(() => {
-    const stage = stageRef.current;
-    const scramble = scrambleRef.current;
-    if (!stage || !scramble) return;
-
-    function measure(stage: HTMLElement, scramble: HTMLElement) {
-      const { left, width } = stage.getBoundingClientRect();
-      const offCentre = document.documentElement.clientWidth / 2 - (left + width / 2);
-      const scrambleBottom = scramble.getBoundingClientRect().bottom + window.scrollY;
-      stage.style.setProperty('--off-centre', `${offCentre}px`);
-      stage.style.setProperty('--scramble-bottom', `${scrambleBottom}px`);
-    }
-
-    const update = () => measure(stage, scramble);
-    update();
-    window.addEventListener('resize', update);
-    // A longer scramble can take another line.
-    const observer = 'ResizeObserver' in window ? new ResizeObserver(update) : undefined;
-    observer?.observe(scramble);
-    return () => {
-      window.removeEventListener('resize', update);
-      observer?.disconnect();
-    };
-  }, [stageRef, scrambleRef, shown]);
-}
-
 interface DigitsProps {
   phase: TimerPhase;
   /** Shown while the timer is not running. */
@@ -207,8 +172,8 @@ function Digits({ phase, text, startedAt }: DigitsProps) {
   const alone = phase !== 'ready';
   const wasAlone = useRef(alone);
 
-  // Where the page has no room for it in the middle, the clock glides there
-  // and back instead of jumping.
+  // The clock glides from its card to the middle of the screen and back. It
+  // arrives when it has been held for long enough to start.
   useLayoutEffect(() => {
     if (wasAlone.current === alone) return;
     wasAlone.current = alone;
@@ -220,10 +185,15 @@ function Digits({ phase, text, startedAt }: DigitsProps) {
     const x = left + width / 2 - clientWidth / 2;
     const y = top + height / 2 - clientHeight / 2;
     if (Math.abs(x) < 1 && Math.abs(y) < 1) return;
-    const from = alone ? `translate(${x}px, ${y}px)` : `translate(${-x}px, ${-y}px)`;
-    faceRef.current?.animate?.([{ transform: from }, { transform: 'none' }], {
-      duration: 200,
-      easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+    const face = faceRef.current;
+    if (!face?.animate) return;
+    // Released on the way there, it turns round where it is.
+    const { m41, m42 } = new DOMMatrix(getComputedStyle(face).transform);
+    const side = alone ? 1 : -1;
+    const from = `translate(${side * x + m41}px, ${side * y + m42}px)`;
+    face.animate([{ transform: from }, { transform: 'none' }], {
+      duration: HOLD_MS,
+      easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
     });
   }, [alone]);
 

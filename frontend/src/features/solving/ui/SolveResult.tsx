@@ -1,23 +1,17 @@
 import { type ReactNode, useState } from 'react';
 
-import { cx } from '@/shared/lib/cx';
-
 import type { Penalty, TimedSolve } from '../api/types';
+import { PenaltyButtons } from './PenaltyButtons';
 import styles from './Timer.module.css';
-
-const PENALTIES: { value: Penalty; label: string; description: string }[] = [
-  { value: 'PLUS_TWO', label: '+2', description: 'Add 2 seconds' },
-  { value: 'DNF', label: 'DNF', description: 'Did not finish' },
-];
 
 interface SolveResultProps {
   solve: TimedSolve;
   /** The penalty cannot be changed right now. */
   disabled?: boolean;
   onPenalty: (penalty: Penalty) => Promise<void> | void;
-  /** Whether the solve was saved. */
+  /** Below the buttons, so that they stay in place when it goes. */
   status?: ReactNode;
-  /** Buttons after the penalties. */
+  /** What else can be done, after the penalties. */
   actions?: ReactNode;
 }
 
@@ -31,33 +25,23 @@ export function SolveResult({
 }: SolveResultProps) {
   const [changing, setChanging] = useState(false);
 
-  async function toggle(penalty: Penalty) {
+  async function change(penalty: Penalty) {
     setChanging(true);
-    await onPenalty(solve.penalty === penalty ? 'NONE' : penalty);
+    await onPenalty(penalty);
     setChanging(false);
   }
 
   return (
     <>
-      {status}
       <div className={styles.resultActions}>
-        <div role="group" aria-label="Penalty" className={styles.penalties}>
-          {PENALTIES.map(({ value, label, description }) => (
-            <button
-              key={value}
-              type="button"
-              title={description}
-              aria-pressed={solve.penalty === value}
-              disabled={disabled || changing}
-              className={cx(styles.penalty, solve.penalty === value && styles.penaltySet)}
-              onClick={() => void toggle(value)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <PenaltyButtons
+          penalty={solve.penalty}
+          disabled={disabled || changing}
+          onChange={(penalty) => void change(penalty)}
+        />
         {actions}
       </div>
+      {status}
     </>
   );
 }
