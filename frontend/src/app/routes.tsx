@@ -14,9 +14,10 @@ import {
 } from '@/features/identity';
 import { CourseCatalogPage, CoursePage, LessonPage } from '@/features/learning';
 import { AccountPage, EditProfilePage, SettingsPage } from '@/features/profile';
+import { TimerPage } from '@/features/solving';
 
 import { AppLayout } from './layout/AppLayout';
-import { CourseLayout } from './layout/CourseLayout';
+import { PublicLayout } from './layout/PublicLayout';
 import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { PageLoading } from './pages/PageLoading';
@@ -47,7 +48,7 @@ export const routes: RouteObject[] = [
       // Courses are open to everyone; reading a lesson needs an account.
       {
         path: 'courses',
-        element: <CourseLayout />,
+        element: <PublicLayout />,
         children: [
           { index: true, element: <CourseCatalogPage /> },
           { path: ':courseId', element: <CoursePage /> },
@@ -56,6 +57,12 @@ export const routes: RouteObject[] = [
             children: [{ path: ':courseId/lessons/:lessonId', element: <LessonPage /> }],
           },
         ],
+      },
+      // The timer is open to everyone; saving solves needs an account.
+      {
+        path: 'timer',
+        element: <PublicLayout />,
+        children: [{ index: true, element: <TimerPage /> }],
       },
       // Sign-in and registration, for signed-out visitors only.
       {

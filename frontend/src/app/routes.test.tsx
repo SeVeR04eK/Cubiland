@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { createMemoryRouter, type RouteObject, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -7,6 +7,11 @@ import { setAuthState } from '@/features/identity/test/fixtures';
 
 import { RouteErrorPage } from './pages/RouteErrorPage';
 import { routes } from './routes';
+
+// jsdom has no web workers for the real generator.
+vi.mock('cubing/scramble', () => ({
+  randomScrambleForEvent: async () => ({ toString: () => "R U R'" }),
+}));
 
 function renderAt(path: string, routeTable = routes) {
   const router = createMemoryRouter(routeTable, { initialEntries: [path] });
@@ -128,6 +133,37 @@ describe('routes', () => {
       renderAt('/courses/course-1/lessons/lesson-1');
 
       expect(screen.getByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument();
+    });
+  });
+
+  describe('timer', () => {
+    beforeEach(() => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn<typeof fetch>(() => new Promise(() => {})),
+      );
+      vi.stubGlobal('scrollTo', vi.fn());
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('is open to a visitor, who can sign in from it', async () => {
+      setAuthState('anonymous');
+      renderAt('/timer');
+
+      expect(await screen.findByRole('timer')).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Cubiland' })).toBeInTheDocument();
+      expect(screen.queryByRole('navigation', { name: 'Workspace' })).not.toBeInTheDocument();
+      expect(
+        within(screen.getByRole('banner')).getByRole('link', { name: 'Sign in' }),
+      ).toHaveAttribute('href', '/login');
+    });
+
+    it('is part of the workspace for a signed-in user', async () => {
+      setAuthState('authenticated');
+      renderAt('/timer');
+
+      expect(await screen.findByRole('timer')).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Timer' })).toHaveAttribute('aria-current', 'page');
     });
   });
 

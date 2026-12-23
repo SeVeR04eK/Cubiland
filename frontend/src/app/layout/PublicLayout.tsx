@@ -4,13 +4,14 @@ import { type LoginLocationState, useAuthStore } from '@/features/identity';
 import { AppHeader, HeaderLink } from '@/shared/ui';
 
 import { AppLayout } from './AppLayout';
-import styles from './CourseLayout.module.css';
+import styles from './PublicLayout.module.css';
 
 /**
- * Frame of the course pages, which are open to everyone: the workspace for a
- * signed-in user, and the signed-out header with a sign-in link for a visitor.
+ * Frame of the pages that are open to everyone, the courses and the timer: the
+ * workspace for a signed-in user, and the signed-out header with a sign-in link
+ * for a visitor.
  */
-export function CourseLayout() {
+export function PublicLayout() {
   const signedIn = useAuthStore((state) => state.status === 'authenticated');
 
   return (

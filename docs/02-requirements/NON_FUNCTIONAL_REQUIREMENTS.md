@@ -30,7 +30,7 @@ Priorities:
 | NFR-PERF-004 | Statistics queries SHOULD remain responsive for the expected user history size. | TBD |
 | NFR-PERF-005 | The system SHOULD paginate or otherwise bound large histories and catalogues. | SHOULD |
 
-Response-time percentiles, timer precision, maximum history size, and expected load are TBD.
+The timer measures whole milliseconds, from the moment the spacebar or the finger is released to start it until the key press, touch or click that stops it, and shows hundredths. Response-time percentiles, maximum history size, and expected load are TBD.
 
 ## 4. Availability and Reliability
 
@@ -158,7 +158,7 @@ The following quality attributes and operational constraints are tracked as TBD.
 |---|---|---|---|
 | 1 | What availability target is appropriate for the first public release? | Open | |
 | 2 | What response-time targets and load assumptions should be used? | Open | |
-| 3 | What timer accuracy and display precision are required? | Open | Critical for speedcubing timing integrity. |
+| 3 | What timer accuracy and display precision are required? | Open | Critical for speedcubing timing integrity. Milliseconds are stored and hundredths shown; the required accuracy remains open. |
 | 4 | Which browsers, devices, and viewport sizes are supported? | Open | |
 | 5 | Which accessibility standard will be targeted? | Open | |
 | 6 | What are the backup, retention, RPO, and RTO targets? | Open | |

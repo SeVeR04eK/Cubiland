@@ -1,0 +1,61 @@
+import type { ReactNode } from 'react';
+
+import { cx } from '@/shared/lib/cx';
+
+import type { TimedSolve } from '../api/types';
+import { formatResult } from '../lib/formatTime';
+import styles from './Timer.module.css';
+
+interface SessionPanelProps {
+  name: string;
+  /** Newest first. They may be only the last ones of the session. */
+  solves: TimedSolve[];
+  /** All solves of the session; unknown while they load. */
+  total?: number;
+  /** Marks solves that are not saved. */
+  isUnsaved?: (solve: TimedSolve) => boolean;
+  /** Button in the panel's corner. */
+  action?: ReactNode;
+  /** Shown in place of the solves, for example when they could not be loaded. */
+  message?: ReactNode;
+  /** Shown under the solves. */
+  note?: ReactNode;
+}
+
+/** The solves of the current session, numbered and with the newest first. */
+export function SessionPanel({
+  name,
+  solves,
+  total,
+  isUnsaved,
+  action,
+  message,
+  note,
+}: SessionPanelProps) {
+  return (
+    <section aria-label="This session" className={cx(styles.panel, styles.session)}>
+      <div className={styles.sessionHeading}>
+        <h2 className={cx(styles.label, styles.sessionLabel)}>
+          <span className={styles.sessionName}>{name}</span>
+          {total !== undefined && <span>{` · ${total} ${total === 1 ? 'solve' : 'solves'}`}</span>}
+        </h2>
+        {action}
+      </div>
+      {message ??
+        (solves.length === 0 ? (
+          <p className={styles.empty}>Ready to begin a solve. Your times will appear here.</p>
+        ) : (
+          <ol className={styles.tiles}>
+            {solves.map((solve, index) => (
+              <li key={solve.id} className={styles.tile}>
+                {total !== undefined && <span className={styles.number}>#{total - index}</span>}
+                <span className={styles.tileTime}>{formatResult(solve)}</span>
+                {isUnsaved?.(solve) && <span className={styles.unsavedTag}>Not saved</span>}
+              </li>
+            ))}
+          </ol>
+        ))}
+      {note && <div className={styles.note}>{note}</div>}
+    </section>
+  );
+}

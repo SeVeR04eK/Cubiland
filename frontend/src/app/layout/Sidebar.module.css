@@ -58,6 +58,10 @@
   --section-sticker: var(--sticker-green);
 }
 
+.timer {
+  --section-sticker: var(--sticker-blue);
+}
+
 /* Collapsed navigation: plain rows on the page's own background. */
 @media (max-width: 1279px) {
   .sidebar {

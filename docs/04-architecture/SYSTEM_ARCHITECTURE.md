@@ -31,7 +31,7 @@ The system consists of the following components:
 |---|---|---|
 | Frontend | React, TypeScript, Vite | User interface and client-side interactions |
 | Admin Panel | React | Post-MVP: course and lesson content management |
-| Scramble Generator | cubing.js | Generates 3×3×3 timer scrambles in the browser; the timer screen is planned |
+| Scramble Generator | cubing.js | Generates 3×3×3 timer scrambles in the browser |
 | Backend | Python, FastAPI | Business logic and API |
 | Database | PostgreSQL | Persistent application data |
 | ORM | SQLAlchemy 2.0 AsyncIO | Database access |
@@ -84,7 +84,7 @@ The backend is organized into business-oriented modules.
 | User Profiles | Implemented profile creation at registration and the current user's profile (`GET`/`PATCH /users/me`); settings planned |
 | Learning | Implemented published courses, sections and lessons, and each user's progress in them |
 | Content Management | Implemented course content import; administrative course and lesson management follows after the MVP |
-| Solving | Solve records, solve history and solve sessions; the timer and history screens are planned |
+| Solving | Solve records, solve history and solve sessions; the history screen is planned |
 | Statistics | Planned: performance metrics and solving statistics |
 
 Modules should maintain clear boundaries and communicate through well-defined interfaces.
@@ -184,6 +184,8 @@ WebSockets are not required for the MVP.
 
 The timer runs on the client side. Completed solve results are sent to the backend for persistence and subsequent statistical analysis.
 
+**Decision confirmed 2026-12-22:** The timer also works without an account. A visitor's solves stay in the page's memory and are never sent to the backend (DEC-021).
+
 **Decision confirmed 2026-12-22:** Timer scrambles are generated in the browser with [cubing.js](https://js.cubing.net/cubing/) (npm package `cubing`), using `randomScrambleForEvent("333")`. It produces random-state scrambles in the style of the WCA. TNoodle was not chosen because it is a Java program and would need a separate service.
 
 ## 8. Authentication and Authorization
@@ -259,8 +261,8 @@ Object Storage is accessed as an external service.
 ## 12. High-Level Request Flow
 
 The following describes the intended architecture. The email verification
-flow and the course content import are implemented; solve recording is
-planned, and course content management in the admin panel follows after the MVP.
+flow, the course content import and solve recording are implemented; course
+content management in the admin panel follows after the MVP.
 
 ### 12.1 Standard API Request
 
@@ -276,9 +278,9 @@ planned, and course content management in the admin panel follows after the MVP.
 
 1. The frontend generates a scramble with cubing.js and shows it to the user.
 2. The user completes a solve using the client-side timer.
-3. The frontend sends the completed solve, with its scramble, to the backend.
-4. The backend validates and persists the solve in PostgreSQL.
-5. The frontend receives the response and updates the solve history and relevant statistics.
+3. The frontend stores the completed solve in the browser, with an ID of its own, and sends it to the backend.
+4. The backend validates and persists the solve in PostgreSQL. A repeated request with the same ID does not store it twice.
+5. The frontend receives the response, removes its copy and updates the solves on screen. Until then the solve can be sent again.
 
 ### 12.3 Course Content Management
 

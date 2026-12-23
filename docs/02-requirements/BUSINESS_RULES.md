@@ -58,6 +58,7 @@ A rule marked **TBD** is intentionally unresolved. It must not be implemented ba
 | BR-SLV-005 | Statistics must be calculated using explicitly defined inclusion and exclusion rules. |
 | BR-SLV-006 | When an eligible solve is edited or deleted, dependent statistics must reflect the updated dataset. |
 | BR-SLV-007 | Exact statistical formulas, sample sizes, rounding, and time-window definitions are **TBD**. |
+| BR-SLV-008 | A visitor's solves are never saved: they stay in the open page until it is reloaded (DEC-021). |
 
 ## 7. Stars
 
@@ -175,5 +176,6 @@ A rule marked **TBD** is intentionally unresolved. It must not be implemented ba
 | DEC-018 | Timer scramble source | **Decided 2026-12-22** | Generated in the browser with cubing.js. |
 | DEC-019 | MVP course content source | **Decided 2026-12-22** | Repository files loaded with a backend import command. |
 | DEC-020 | Course access without an account | **Decided 2026-12-22** | Visitors can see published courses and their lesson lists. Opening a lesson requires an account. |
+| DEC-021 | Timer access without an account | **Decided 2026-12-22** | Visitors can use the timer. Their solves stay in the open page, are gone after a reload and are not moved into an account. |
 
 **Document status:** Initial Draft.

@@ -114,12 +114,14 @@ Algorithm notation conventions, practice modes, attempt scoring, and mastery rul
 8. System updates relevant statistics after a valid record is saved.
 
 **Alternative paths**
+- User has no account: the timer works, but the solves stay in the open page and are gone after a reload. The page says so and offers to sign in.
 - User cancels or abandons a solve: exact handling TBD.
 - User records a penalty: stored as `NONE`, `PLUS_TWO`, or `DNF` alongside the raw duration. Invalid-solve handling is TBD.
-- Save fails: system informs the user and provides a safe retry path; avoid silently losing the result.
+- Save fails: system informs the user, keeps the result in the browser and saves it on request, with the next solve or on the next visit.
+- User groups solves: every solve goes into the chosen session. The user can create, rename and delete sessions; deleting one deletes its solves.
 - User edits or deletes a solve: statistics must be recalculated or updated consistently.
 
-Penalties, inspection settings, and millisecond precision are decided in the architecture documents. Scrambles are generated in the browser with cubing.js. Timer input methods, offline behaviour, and solve validation remain TBD.
+Penalties, inspection settings, and millisecond precision are decided in the architecture documents. Scrambles are generated in the browser with cubing.js. The timer is started by holding the spacebar or the touch screen for 0.3 seconds and releasing it, and is stopped by any key, a touch or a click. From the hold until the stop only the clock is shown, in the middle of the screen. Solve validation remains TBD.
 
 ## 10. Flow: Review Solve History and Statistics
 
@@ -243,7 +245,7 @@ The following journey-related policies are tracked as TBD.
 | 2 | Onboarding | Onboarding questions and learning-path selection logic | Open |
 | 3 | Learning | Lesson completion and course progression rules | **Decided** — see BR-LRN-004 in `BUSINESS_RULES.md` |
 | 4 | Practice | Algorithm practice modes and mastery criteria | Open |
-| 5 | Timer | Timer controls and offline support (penalties decided in `../04-architecture/DOMAIN_AND_DATABASE.md`, scramble source in `../04-architecture/SYSTEM_ARCHITECTURE.md`) | Open |
+| 5 | Timer | Inspection, timer settings and full offline support (controls decided in section 9, penalties decided in `../04-architecture/DOMAIN_AND_DATABASE.md`, scramble source in `../04-architecture/SYSTEM_ARCHITECTURE.md`) | Open |
 | 6 | History | Solve edit/delete policy and statistical recalculation | Open |
 | 7 | Progression | Stars, levels, achievement, and currency calculation | **Decided 2026-11-22** | Excluded from MVP; retained for future phase. |
 | 8 | Shop | Shop catalogue, purchase confirmation, and refund policy | **Decided 2026-11-22** | Excluded from MVP; retained for future phase. |

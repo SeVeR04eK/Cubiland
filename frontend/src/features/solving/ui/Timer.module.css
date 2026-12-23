@@ -1,0 +1,516 @@
+.state {
+  padding: var(--space-6) 76px var(--space-12);
+}
+
+/* Stage: one card with everything in it. Mobile splits it in two, see below. */
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-5);
+  border-radius: var(--radius-surface);
+  background-color: var(--color-surface-raised);
+  box-shadow: inset 0 0 0 1px var(--color-border-subtle);
+}
+
+.scramble {
+  width: 100%;
+  max-width: 1040px;
+  min-height: 72px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface-base);
+  box-shadow: inset 0 0 0 1px var(--color-border-subtle);
+  text-align: center;
+}
+
+.scrambleTitle {
+  margin-bottom: var(--space-2);
+  font: var(--text-overline);
+  letter-spacing: var(--tracking-overline);
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.moves {
+  font: var(--text-scramble);
+}
+
+.scrambleError {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+/* In the middle of the screen rather than of the page beside the sidebar. */
+.clock {
+  position: relative;
+  left: var(--off-centre, 0);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.digits {
+  --digit-size: 106px;
+  --line: 138px;
+
+  width: 100%;
+  height: var(--line);
+  /* As far down as the middle of the screen, unless the scramble is there. */
+  margin-top: max(25px, calc(50svh - var(--scramble-bottom, 50svh) - var(--line) / 2));
+  font: var(--font-weight-bold) var(--digit-size) / var(--line) var(--font-mono);
+  letter-spacing: 0.06em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Covers the page, notifications included, and leaves only the clock. The page
+   keeps its layout underneath, so nothing moves when it comes back. */
+.alone::before {
+  content: '';
+  position: fixed;
+  z-index: 1100;
+  inset: 0;
+  background-color: var(--color-canvas);
+  animation: cover var(--duration-feedback) var(--easing-out);
+}
+
+.alone .face {
+  position: fixed;
+  z-index: 1101;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* The scrollbar keeps its width, so that nothing moves, but cannot be seen. */
+html:has(.alone) {
+  scrollbar-color: var(--color-canvas) var(--color-canvas);
+}
+
+@keyframes cover {
+  from {
+    opacity: 0;
+  }
+}
+
+.face {
+  display: block;
+}
+
+.time {
+  /* The space after the last digit would push the time to the left. */
+  margin-right: -0.06em;
+  /* Lets a time of an hour or more shrink to the width there is. */
+  font-size: min(var(--digit-size), calc((100vw - 90px) * 1.6 / var(--characters)));
+}
+
+/* The font gives a point as much room as a digit. */
+.separator {
+  margin: 0 -0.193em;
+}
+
+.holding {
+  color: var(--color-danger);
+}
+
+.armed {
+  color: var(--color-success);
+}
+
+.hint {
+  margin-top: var(--space-2);
+  color: var(--color-text-secondary);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.hint span {
+  display: block;
+}
+
+.hint .touchOnly {
+  display: none;
+}
+
+/* Holding the spacebar is the usual way to start. The button is there for
+   those who cannot. When Tab reaches it, it takes the place of the hint, so
+   that nothing moves when it goes: a click elsewhere would miss its target.
+   During a solve it is covered like everything else. */
+.action:not(:has(:focus-visible)) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.action:has(:focus-visible) {
+  height: 0;
+  margin: 0;
+}
+
+.action:has(:focus-visible) button {
+  transform: translateY(-30px);
+}
+
+.hint:has(+ .action :focus-visible) {
+  visibility: hidden;
+}
+
+.result {
+  display: flex;
+  /* Room for the first result, so that it does not move the session. */
+  min-height: 72px;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: 18px;
+}
+
+.saving {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+}
+
+.resultActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.penalties {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.penalty {
+  min-width: 56px;
+  height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-control);
+  background: none;
+  font: var(--text-scramble);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-feedback) var(--easing-out),
+    border-color var(--duration-feedback) var(--easing-out);
+}
+
+.penalty:hover {
+  border-color: var(--color-border-control-hover);
+}
+
+.penaltySet {
+  border-color: var(--color-link);
+  background-color: var(--color-current-surface);
+  color: var(--color-link);
+}
+
+.penalty:disabled {
+  border-color: var(--color-border-subtle);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+/* Below the stage: the session and the scrambled cube. */
+.panels {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-4);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: 198px;
+  padding: 21px;
+  border-radius: var(--radius-surface);
+  background-color: var(--color-surface-raised);
+  box-shadow: inset 0 0 0 1px var(--color-border-subtle);
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  font: var(--text-overline);
+  letter-spacing: var(--tracking-overline);
+  text-transform: uppercase;
+  white-space: pre;
+  color: var(--color-text-secondary);
+}
+
+.label::before {
+  content: '';
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  margin-right: var(--space-2);
+  border-radius: 2px;
+  background-color: var(--sticker);
+}
+
+.session {
+  flex: 1;
+}
+
+.sessionLabel {
+  --sticker: var(--sticker-blue);
+}
+
+.sessionHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.sessionName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sessionButton {
+  flex-shrink: 0;
+  /* A finger-sized target around the text, without making the row taller. */
+  margin: -12px -8px;
+  padding: 12px 8px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  font: var(--text-label);
+  color: var(--color-link);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.sessionButton:hover {
+  text-decoration: underline;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-2);
+  min-height: 64px;
+  padding: 10px var(--space-3);
+  border-radius: var(--radius-control);
+  background-color: var(--color-canvas);
+}
+
+.number {
+  flex-basis: 100%;
+  font: var(--text-overline);
+  color: var(--color-text-secondary);
+}
+
+.tileTime {
+  font: var(--font-weight-bold) 18px / 24px var(--font-mono);
+}
+
+.unsavedTag {
+  font: var(--text-caption);
+  color: var(--color-error-text);
+}
+
+.empty {
+  color: var(--color-text-secondary);
+}
+
+.panelError,
+.unsavedNote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+}
+
+.note {
+  margin-top: auto;
+  color: var(--color-text-secondary);
+}
+
+.link {
+  border-radius: 4px;
+  text-underline-offset: 4px;
+}
+
+.preview {
+  flex: 0 0 300px;
+}
+
+.previewLabel {
+  --sticker: var(--sticker-red);
+}
+
+.net {
+  width: 146px;
+  height: 108px;
+}
+
+.caption {
+  margin-top: auto;
+  font: var(--text-caption);
+  color: var(--color-text-secondary);
+}
+
+/* Fingers: other hints, and holding must not scroll or select anything. */
+@media (pointer: coarse) {
+  .hint .touchOnly {
+    display: block;
+  }
+
+  .hint .touchOnly + .touchOnly {
+    margin-top: 14px;
+  }
+
+  .hint .keyboardOnly {
+    display: none;
+  }
+
+  .stage {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .penalty {
+    min-width: 64px;
+    height: 44px;
+  }
+}
+
+@media (max-width: 1279px) {
+  .state {
+    padding: var(--space-6);
+  }
+
+  .panels {
+    flex-direction: column;
+  }
+
+  .preview {
+    flex: none;
+  }
+}
+
+/* Two cards. Only the lower one is held, so the page scrolls from the scramble. */
+@media (max-width: 767px) {
+  .stage {
+    align-items: stretch;
+    gap: var(--space-4);
+    min-height: 0;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    touch-action: auto;
+  }
+
+  .scramble,
+  .clock {
+    padding: 21px;
+    border-radius: var(--radius-surface);
+    background-color: var(--color-surface-raised);
+    box-shadow: inset 0 0 0 1px var(--color-border-subtle);
+  }
+
+  .scramble {
+    text-align: left;
+  }
+
+  .scrambleTitle {
+    margin-bottom: 14px;
+    font: var(--text-h2);
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--color-text-primary);
+  }
+
+  .moves {
+    /* Two lines, so that a shorter text does not move the timer. */
+    min-height: 48px;
+    line-height: 24px;
+  }
+
+  .scrambleError {
+    justify-content: flex-start;
+  }
+
+  .clock {
+    padding-top: 29px;
+    padding-bottom: 29px;
+  }
+
+  .digits {
+    --digit-size: 58px;
+    --line: 66px;
+
+    /* 45px: the gap between the cards and the padding of the lower one. */
+    margin-top: max(0px, calc(50svh - var(--scramble-bottom, 50svh) - 45px - var(--line) / 2));
+    font-family: var(--font-sans);
+    font-weight: var(--font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: normal;
+  }
+
+  .time {
+    margin-right: 0;
+  }
+
+  .separator {
+    margin: 0;
+  }
+
+  .hint {
+    margin-top: 18px;
+  }
+
+  .result {
+    min-height: 0;
+  }
+
+  .result:empty {
+    display: none;
+  }
+
+  .panel {
+    min-height: 0;
+  }
+
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) and (pointer: coarse) {
+  .clock {
+    touch-action: none;
+  }
+}

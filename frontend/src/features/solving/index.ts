@@ -1,1 +1,1 @@
-export { generateScramble } from './lib/generateScramble';
+export { TimerPage } from './ui/TimerPage';

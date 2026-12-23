@@ -186,6 +186,12 @@ export function LoginPage() {
           <Link to="/register" className={styles.link}>
             Create an account
           </Link>
+          <span className={styles.footerLine}>
+            Just want to time a solve?{' '}
+            <Link to="/timer" className={styles.link}>
+              Try the timer
+            </Link>
+          </span>
         </p>
       </section>
     );

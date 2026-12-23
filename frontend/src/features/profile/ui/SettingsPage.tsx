@@ -7,7 +7,7 @@ import { Button, ButtonLink, Card, Dialog, WorkspacePage } from '@/shared/ui';
 
 import styles from './Profile.module.css';
 
-/** Account access. The design's timer preferences join with the timer. */
+/** Account access. The design's timer preferences are not built yet. */
 export function SettingsPage() {
   const navigate = useNavigate();
   const logout = useAuthStore((state) => state.logout);

@@ -61,6 +61,7 @@ describe('LoginPage', () => {
       'href',
       '/register',
     );
+    expect(screen.getByRole('link', { name: 'Try the timer' })).toHaveAttribute('href', '/timer');
   });
 
   it('asks for missing fields without calling the API', async () => {
