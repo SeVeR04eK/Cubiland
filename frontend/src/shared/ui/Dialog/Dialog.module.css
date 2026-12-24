@@ -78,3 +78,44 @@
   gap: 12px;
   margin-top: 24px;
 }
+
+.sheet {
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
+  border-radius: 14px 14px 0 0;
+}
+
+/* It leaves by the way it came, and is never seen through. */
+.sheet,
+.sheet[open] {
+  opacity: 1;
+  transform: translateY(100%);
+  transition-duration: var(--duration-transition);
+  transition-timing-function: var(--easing-panel);
+}
+
+.sheet[open] {
+  transform: none;
+  transition-duration: var(--duration-panel);
+
+  @starting-style {
+    opacity: 1;
+    transform: translateY(100%);
+  }
+}
+
+.sheet::backdrop {
+  background-color: transparent;
+}
+
+.sheet .close {
+  margin-bottom: -7px;
+}
+
+.sheet .title {
+  font: var(--type-section-title);
+  letter-spacing: var(--tracking-section-title);
+}

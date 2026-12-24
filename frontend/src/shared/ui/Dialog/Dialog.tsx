@@ -34,6 +34,8 @@ export interface DialogProps {
   closeLabel?: string;
   /** Whether a close button stands beside the title. */
   closeButton?: boolean;
+  /** Rises from the foot of a phone instead, and leaves the page above it as it is. */
+  sheet?: boolean;
   className?: string;
 }
 
@@ -42,10 +44,18 @@ export interface DialogProps {
  * focus, makes the page inert and returns focus to the opener on close.
  * The open prop stays the source of truth; Escape and backdrop clicks only
  * request closing through onClose. While the dialog fades out it keeps the
- * content it had, even if the parent has none left.
+ * content it had, even if the parent has none left. An element with
+ * data-autofocus gets the focus instead of the first control.
  */
 export function Dialog(props: DialogProps) {
-  const { open, onClose, closeLabel = 'Close', closeButton = true, className } = props;
+  const {
+    open,
+    onClose,
+    closeLabel = 'Close',
+    closeButton = true,
+    sheet = false,
+    className,
+  } = props;
   const { ref: dialogRef, present } = usePresence<HTMLDialogElement>(open);
   // The same elements stay on the page while it closes, so a field in the
   // dialog also keeps what was typed in it.
@@ -62,7 +72,10 @@ export function Dialog(props: DialogProps) {
     const dialog = dialogRef.current;
     if (!dialog) return;
     if (open) {
-      if (!dialog.open) dialog.showModal();
+      if (!dialog.open) {
+        dialog.showModal();
+        dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus();
+      }
       return lockScroll();
     }
     if (dialog.open) dialog.close();
@@ -109,7 +122,7 @@ export function Dialog(props: DialogProps) {
     <dialog
       ref={dialogRef}
       data-ground="sheet"
-      className={cx(styles.dialog, className)}
+      className={cx(styles.dialog, sheet && styles.sheet, className)}
       aria-labelledby={titleId}
       aria-describedby={present && description ? descriptionId : undefined}
       onCancel={handleCancel}
@@ -127,7 +140,7 @@ export function Dialog(props: DialogProps) {
               <IconButton
                 label={closeLabel}
                 variant="ghost"
-                icon={<X size={20} />}
+                icon={<X size={sheet ? 24 : 20} />}
                 className={styles.close}
                 onClick={onClose}
               />

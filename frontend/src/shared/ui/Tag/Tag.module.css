@@ -9,3 +9,7 @@
   letter-spacing: 0;
   white-space: nowrap;
 }
+
+.record > abbr {
+  text-decoration: none;
+}
