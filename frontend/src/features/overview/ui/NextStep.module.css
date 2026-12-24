@@ -1,0 +1,190 @@
+/* The cube leaves the mat at the foot. */
+.mat {
+  position: relative;
+  min-height: clamp(420px, 35.8333vw, 516px);
+  padding: 60px var(--page-gutter) 60px;
+  overflow: hidden;
+}
+
+.course {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.stickers {
+  flex: none;
+  width: calc(52px * var(--stickers-share));
+}
+
+.courseText {
+  min-width: 0;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.courseTitle {
+  display: block;
+  color: var(--ink);
+  font: var(--type-label);
+  overflow-wrap: anywhere;
+}
+
+.about {
+  position: relative;
+  max-width: min(640px, 44.4444vw);
+}
+
+.title {
+  font: var(--type-lesson-title);
+  letter-spacing: var(--tracking-lesson-title);
+  overflow-wrap: anywhere;
+}
+
+.course + .title {
+  margin-top: 28px;
+}
+
+.lead {
+  max-width: 520px;
+  margin-top: 16px;
+  color: var(--text-light);
+  font: var(--type-lead);
+}
+
+.actions {
+  display: flex;
+  gap: 16px;
+  margin-top: 36px;
+}
+
+.phoneOnly {
+  display: none;
+}
+
+.cube {
+  position: absolute;
+  top: 31px;
+  right: calc(var(--page-gutter) + min(44.9px, 3.1181vw));
+  width: min(537.2px, 37.3056vw);
+  height: auto;
+}
+
+/* Smaller, so that its turned layer has room, and on the same left edge. */
+.turned {
+  top: 55px;
+  right: calc(var(--page-gutter) + min(80px, 5.5556vw));
+  width: min(503.1px, 34.9375vw);
+}
+
+.stickersShape {
+  width: 52px;
+  height: 52px;
+}
+
+.titleShape {
+  width: min(532px, 100%);
+  height: 54px;
+  margin-top: 34px;
+}
+
+.leadShape {
+  width: min(520px, 100%);
+  height: 56px;
+  margin-top: 26px;
+}
+
+.actionShape {
+  width: 180px;
+  height: 52px;
+  margin-top: 40px;
+}
+
+@media (max-width: 959px) {
+  .mat {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 556px;
+    padding-block: 20px 0;
+  }
+
+  .course {
+    gap: 12px;
+  }
+
+  .stickers {
+    width: calc(40px * var(--stickers-share));
+  }
+
+  .courseText,
+  .courseTitle {
+    font: var(--type-tile-title-quiet);
+  }
+
+  .courseTitle {
+    font-weight: 500;
+  }
+
+  .about {
+    max-width: none;
+  }
+
+  .course + .title {
+    margin-top: 18px;
+  }
+
+  .lead {
+    max-width: none;
+    margin-top: 8px;
+  }
+
+  .actions {
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .largeOnly {
+    display: none;
+  }
+
+  .phoneOnly {
+    display: inline;
+  }
+
+  .picture {
+    flex: none;
+    height: 218.2px;
+    margin-top: 33.8px;
+  }
+
+  .cube {
+    position: static;
+    display: block;
+    width: 315.4px;
+    margin-left: calc(50% - 131.2px);
+  }
+
+  .turned {
+    width: 295.4px;
+    margin-top: 14px;
+  }
+
+  .stickersShape {
+    width: 40px;
+    height: 40px;
+  }
+
+  .titleShape {
+    height: 78px;
+    margin-top: 24px;
+  }
+
+  .leadShape {
+    margin-top: 14px;
+  }
+
+  .actionShape {
+    margin-top: 20px;
+  }
+}

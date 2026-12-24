@@ -2,12 +2,7 @@ import { Globe } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link } from 'react-router';
 
-import {
-  BEGINNER_COURSE_ID,
-  BEGINNER_LESSONS,
-  FIRST_LESSON_ID,
-  lessonPath,
-} from '@/features/learning';
+import { BEGINNER_COURSE_ID, BEGINNER_LESSONS, LESSON_IDS, lessonPath } from '@/features/learning';
 import { BigTime, type TimerLocationState } from '@/features/solving';
 import { SolveTimesChart } from '@/features/statistics';
 import { cubeStateFromMoves, SOLVED_CUBE, spacedMoves } from '@/shared/lib/cubeState';
@@ -52,7 +47,9 @@ function Opening() {
         how fast you get.
       </p>
       <div className={styles.actions}>
-        <ButtonLink to={lessonPath(BEGINNER_COURSE_ID, FIRST_LESSON_ID)}>Start lesson 1</ButtonLink>
+        <ButtonLink to={lessonPath(BEGINNER_COURSE_ID, LESSON_IDS.notation)}>
+          Start lesson 1
+        </ButtonLink>
         <ButtonLink to="/timer" kind="secondary">
           Open the timer
         </ButtonLink>

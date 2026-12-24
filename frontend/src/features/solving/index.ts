@@ -1,5 +1,6 @@
 export {
   historyQuery,
+  LATEST_SOLVES,
   latestSolvesQuery,
   overviewQuery,
   sessionsQuery,
@@ -26,7 +27,6 @@ export {
   resultOf,
 } from './lib/averages';
 export { type Decimals, formatMeasured, formatResult, formatTime } from './lib/formatTime';
-export { localDay } from './lib/localDay';
 export { saveUnsavedSolves, useUnsavedSolves } from './model/unsavedSolves';
 export { toAverage } from './model/useSessionStatistics';
 export type { TimerLocationState } from './model/useGivenScramble';
@@ -36,4 +36,3 @@ export { PenaltyButtons } from './ui/PenaltyButtons';
 export { PersonalBestBadge } from './ui/PersonalBestBadge';
 export { SessionChoices } from './ui/SessionChoices';
 export { TimerPage } from './ui/TimerPage';
-export { UnsavedNote } from './ui/UnsavedNote';

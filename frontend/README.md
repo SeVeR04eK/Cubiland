@@ -212,13 +212,19 @@ server: nothing on it is loaded, so nothing on it can fail or move.
 ## Overview
 
 `src/features/overview` is the home page at `/` of a signed-in user. It shows the
-course to continue, the best single and Ao5, the solves of today, the learning
-streak and the three newest solves. It has no data of its own: it uses the queries
-of the learning, solving and statistics features, so a new solve or a completed
-lesson shows here as well.
+next lesson with its cube, the last solves, the best results, the solves of today,
+the days in a row with a lesson, and what to practise from the lessons so far. It
+has no data of its own: it uses the queries of the learning and solving features,
+so a new solve or a completed lesson shows here as well.
 
-- **Course to continue:** the one used last, or the first in the catalog that is
+- **Next lesson:** from the course used last, or the first in the catalog that is
   not completed (`courseToContinue`).
+- **Last solves:** at most twelve, all from the session used last, because the
+  average in the chart never mixes sessions (`latestSolvesQuery`). The best results
+  beside them are of all sessions.
+- **Practice:** `lib/exercises.ts` has one exercise for each lesson that has a cube.
+  It appears once the lesson is started. There is no page for drills yet, so an
+  exercise without a scramble leads to its lesson.
 - **Today and streak** follow the time zone of the browser. `localDay` gives the
   limits of the day for `GET /solves`, and `GET /learning/streak` gets the name of
   the zone. Both are loaded again at midnight while the page is open.

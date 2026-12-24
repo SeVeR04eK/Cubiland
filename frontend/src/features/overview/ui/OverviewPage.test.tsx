@@ -4,17 +4,21 @@ import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useAuthStore } from '@/features/identity';
 import { setAuthState } from '@/features/identity/test/fixtures';
-import { LessonCompletionPage, LessonPage } from '@/features/learning';
+import { LESSON_IDS, LessonCompletionPage, LessonPage } from '@/features/learning';
 import { course, stubApi } from '@/features/learning/test/fixtures';
 import type { Solve } from '@/features/solving/api/types';
 import { useUnsavedSolves } from '@/features/solving/model/unsavedSolves';
 import {
   createTestClient,
   resetSolvingStores,
+  session,
   storedSolve,
   stubSolvingApi,
 } from '@/features/solving/test/fixtures';
+import { Toaster } from '@/shared/ui';
+import { useToastStore } from '@/shared/ui/Toast/toastStore';
 
 import { OverviewPage } from './OverviewPage';
 
@@ -64,24 +68,29 @@ function renderPage(client = createTestClient()) {
   render(
     <QueryClientProvider client={client}>
       <RouterProvider router={router} />
+      <Toaster />
     </QueryClientProvider>,
   );
   return router;
 }
 
-/** Value and caption of a number, such as "Solves today". */
-function stat(name: string): (string | null)[] {
-  const term = screen.getAllByRole('term').find((item) => item.textContent === name);
-  return [...term!.parentElement!.children].slice(1).map((item) => item.textContent);
-}
-const learningCard = () =>
-  screen.getByRole('heading', { level: 2, name: /learn|course/i }).closest('section')!;
+/** What stands beside a number, such as "Solves today". */
+const number = (name: string) =>
+  screen.getAllByRole('term').find((item) => item.textContent === name)?.nextElementSibling
+    ?.textContent;
 const link = (name: string) => screen.getByRole('link', { name });
+const title = (name: string) => screen.findByRole('heading', { level: 1, name });
+/** The solves of the chart, oldest first. */
+const chart = (name: string) =>
+  within(screen.getByRole('list', { name }))
+    .getAllByRole('listitem')
+    .map((item) => item.textContent);
 
 describe('OverviewPage', () => {
   beforeEach(() => {
     vi.useFakeTimers({ now: NOW, toFake: ['Date'] });
     resetSolvingStores();
+    useToastStore.setState({ toasts: [] });
     setAuthState('authenticated');
   });
 
@@ -95,38 +104,67 @@ describe('OverviewPage', () => {
     solving.solves = solves(47_300, 45_130, 48_000, 46_000, 42_810);
     renderPage();
 
-    await screen.findByRole('heading', { name: 'Continue learning' });
-    expect(learningCard()).toHaveTextContent('Beginner 3×3×3');
-    expect(learningCard()).toHaveTextContent('Lesson 02 · In progress');
-    expect(learningCard()).toHaveTextContent('1 / 3 lessons');
-    expect(link('Resume course')).toHaveAttribute('href', '/courses/course-1/lessons/cross');
-    expect(link('View course')).toHaveAttribute('href', '/courses/course-1');
-    expect(link('Open timer')).toHaveAttribute('href', '/timer');
+    await title('White cross');
+    expect(screen.getByText('Beginner 3×3×3').parentElement).toHaveTextContent('Lesson 2 of 3');
+    expect(screen.getByRole('img', { name: '1 of 3 lessons done' })).toBeInTheDocument();
+    expect(screen.getByText('Build a white cross.')).toBeInTheDocument();
+    expect(link('Continue lesson')).toHaveAttribute('href', '/courses/course-1/lessons/cross');
+    expect(screen.getByRole('link', { name: /Time a solve/ })).toHaveAttribute('href', '/timer');
 
-    expect(stat('Best single')).toEqual(['42.81 s', '11 Nov · 12:00']);
-    expect(stat('Best Ao5')).toEqual(['46.14 s', '11 Nov · 12:00']);
-    expect(stat('Solves today')).toEqual(['5', 'Keep the session going']);
-    expect(stat('Learning streak')).toEqual(['2 days', 'Lesson 02 next']);
+    expect(number('Best single')).toBe('New today42.81');
+    expect(number('Best average of 5')).toBe('46.14');
+    expect(number('Best average of 12')).toBe('after 12 solves');
+    expect(number('Solves today')).toBe('5');
+    expect(number('Days in a row')).toBe('2');
   });
 
-  it('lists the three newest solves and marks the personal best', async () => {
+  it('shows the last twelve solves, the best of them and their average', async () => {
     const { solving } = stubApis();
-    solving.solves = solves(50_000, 42_810, 'DNF', 47_300);
-    renderPage();
-
-    const rows = within(await screen.findByRole('table', { name: 'Recent solves' }))
-      .getAllByRole('row')
-      .slice(1);
-    expect(rows.map((row) => [...row.children].map((cell) => cell.textContent))).toEqual([
-      ['11 Nov · 12:00', '47.30'],
-      ['11 Nov · 11:55', 'DNF'],
-      ['11 Nov · 11:50', 'PB42.81'],
-    ]);
-    expect(within(rows[0]!).getByRole('link')).toHaveAttribute(
-      'href',
-      '/statistics/history/solve-3',
+    solving.solves = solves(
+      ...([30_000, 40_000, 'DNF', 44_000, 45_000, 46_000, 47_000] as const),
+      ...([48_000, 42_810, 50_000, 51_000, 52_000, 43_000] as const),
     );
-    expect(link('Open solve history')).toHaveAttribute('href', '/statistics/history');
+    renderPage();
+    await title('Notation');
+
+    // The solve before them was faster, and does not count here.
+    expect(chart('Last 12 solves')).toEqual([
+      ...['40.00, the best', 'DNF', '44.00', '45.00', '46.00', '47.00'],
+      ...['48.00', '42.81', '50.00', '51.00', '52.00', '43.00'],
+    ]);
+    expect(screen.getByText(/your average of/)).toHaveTextContent('12, 46.88.');
+    expect(screen.getByRole('link', { name: /^Solve history/ })).toHaveAttribute(
+      'href',
+      '/statistics/history',
+    );
+  });
+
+  it('keeps to the session of the newest solve, because an average does', async () => {
+    const { solving } = stubApis();
+    solving.sessions.push(session('session-2', 'Session 2'));
+    solving.solves = solves(40_000, 41_000, 42_000).map((solve, index) =>
+      index === 1 ? { ...solve, session_id: 'session-2' } : solve,
+    );
+    renderPage();
+    await title('Notation');
+
+    expect(chart('Last 2 solves')).toEqual(['40.00, the best', '42.00']);
+    expect(
+      screen.getByText('Your first average of 12 comes after 10 more solves.'),
+    ).toBeInTheDocument();
+    expect(number('Solves today')).toBe('3');
+  });
+
+  it('has no best solve and no average when none has a time', async () => {
+    const { solving } = stubApis();
+    solving.solves = solves(...Array.from({ length: 12 }, () => 'DNF' as const));
+    renderPage();
+    await title('Notation');
+
+    expect(chart('Last 12 solves')).toEqual(Array(12).fill('DNF'));
+    expect(screen.getByText(/^No average of the last 12/)).toBeInTheDocument();
+    expect(number('Best single')).toBe('–');
+    expect(number('Best average of 5')).toBe('DNF');
   });
 
   it('counts only the solves of the local day', async () => {
@@ -136,21 +174,43 @@ describe('OverviewPage', () => {
       storedSolve(`solve-${index}`, 'session-1', { solved_at: new Date(time).toISOString() }),
     );
     renderPage();
-    await screen.findByRole('table');
+    await title('Notation');
 
-    expect(stat('Solves today')).toEqual(['1', 'Keep the session going']);
+    expect(number('Solves today')).toBe('1');
   });
 
-  it.each([
-    ['nothing yet', 0, false, [], ['0 days', 'Lesson 02 next']],
-    ['a day that is not over', 1, false, [], ['1 day', 'Start lesson 02 today to keep it']],
-    ['an open lesson', 3, false, ['cross'], ['3 days', 'Complete lesson 02 today to keep it']],
-  ])('says how to go on with a streak: %s', async (_, days, includesToday, opened, expected) => {
-    stubApis(streak(days, includesToday), { completed: ['notation'], opened });
+  it('suggests practice only from the lessons that the user knows', async () => {
+    const ids = [LESSON_IDS.notation, LESSON_IDS.whiteCross, LESSON_IDS.firstLayerCorners];
+    const { learning } = stubApis();
+    learning.answers['/courses/course-1/progress'] = {
+      status: 200,
+      body: {
+        course_id: 'course-1',
+        lesson_count: 3,
+        completed_lesson_count: 1,
+        next_lesson_id: 'cross',
+        lessons: ids.map((lesson_id, index) => ({
+          lesson_id,
+          status: ['COMPLETED', 'IN_PROGRESS', 'NOT_STARTED'][index],
+          started_at: null,
+          completed_at: null,
+          is_locked: index === 2,
+        })),
+      },
+    };
     renderPage();
-    await screen.findByRole('heading', { name: 'Continue learning' });
+    await title('White cross');
 
-    expect(stat('Learning streak')).toEqual(expected);
+    const practice = within(screen.getByRole('region', { name: 'Practice from your lessons' }));
+    expect(practice.getAllByRole('heading', { level: 3 }).map((item) => item.textContent)).toEqual([
+      'White cross, three times',
+      "R U R' U', six times",
+    ]);
+    expect(link('Get a scramble: White cross, three times')).toHaveAttribute('href', '/timer');
+    expect(link("Open the lesson: R U R' U', six times")).toHaveAttribute(
+      'href',
+      `/courses/course-1/lessons/${LESSON_IDS.notation}`,
+    );
   });
 
   it('shows a lesson completed since the last visit', async () => {
@@ -159,18 +219,16 @@ describe('OverviewPage', () => {
     const router = renderPage(
       new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } }),
     );
-    await userEvent.click(await screen.findByRole('link', { name: 'Resume course' }));
+    await userEvent.click(await screen.findByRole('link', { name: 'Continue lesson' }));
 
-    learning.answers['/learning/streak'] = {
-      status: 200,
-      body: { day_count: 1, includes_today: true },
-    };
+    Object.assign(learning.answers, streak(1, true));
     await userEvent.click(await screen.findByRole('button', { name: 'Complete lesson' }));
     await screen.findByRole('heading', { name: 'Lesson 2 is done' });
     await act(() => router.navigate('/'));
 
-    expect(await screen.findByText('2 / 3 lessons')).toBeInTheDocument();
-    await waitFor(() => expect(stat('Learning streak')).toEqual(['1 day', 'Lesson 03 next']));
+    await title('First-layer corners');
+    expect(link('Start lesson 3')).toHaveAttribute('href', '/courses/course-1/lessons/corners');
+    await waitFor(() => expect(number('Days in a row')).toBe('1'));
   });
 
   it('starts a new day at midnight while the page is open', async () => {
@@ -183,79 +241,66 @@ describe('OverviewPage', () => {
     const { learning, solving } = stubApis(streak(1, true), { completed: ['notation'] });
     solving.solves = solves(42_810);
     renderPage();
-    await screen.findByRole('table');
-    expect(stat('Solves today')[0]).toBe('1');
+    await title('White cross');
+    expect(number('Solves today')).toBe('1');
+    expect(number('Best single')).toBe('New today42.81');
 
-    Object.assign(learning.answers, streak(1, false));
+    Object.assign(learning.answers, streak(0, false));
     await act(() => vi.advanceTimersByTimeAsync(15_000));
 
-    await waitFor(() => expect(stat('Solves today')[0]).toBe('0'));
-    await waitFor(() =>
-      expect(stat('Learning streak')).toEqual(['1 day', 'Start lesson 02 today to keep it']),
-    );
+    await waitFor(() => expect(number('Solves today')).toBe('0'));
+    await waitFor(() => expect(number('Days in a row')).toBe('0'));
+    expect(number('Best single')).toBe('42.81');
   });
 
-  it('does not lead from an average of DNFs to a page without results', async () => {
-    const { solving } = stubApis();
-    solving.solves = solves('DNF', 'DNF', 'DNF', 'DNF', 'DNF');
-    renderPage();
-    await screen.findByRole('table');
-
-    expect(stat('Best Ao5')).toEqual(['DNF', '11 Nov · 12:00']);
-    const links = screen.getAllByRole('link').map((item) => item.getAttribute('href'));
-    expect(links).not.toContain('/statistics/ao5');
-  });
-
-  it('offers the first course when the user has only solves', async () => {
-    const { solving } = stubApis();
-    solving.solves = solves('DNF');
-    renderPage();
-
-    await screen.findByRole('heading', { name: 'Start learning' });
-    expect(learningCard()).toHaveTextContent('3 lessons · from Notation to First-layer corners');
-    expect(link('Start course')).toHaveAttribute('href', '/courses/course-1/lessons/notation');
-    expect(link('Browse courses')).toHaveAttribute('href', '/courses');
-    expect(stat('Best single')).toEqual(['—', 'Only DNFs so far']);
-    expect(stat('Best Ao5')).toEqual(['—', 'Needs 5 solves in one session']);
-  });
-
-  it('says when every lesson is completed', async () => {
+  it('leads to the timer when every lesson is completed', async () => {
     stubApis(streak(3, true), { completed: ['notation', 'cross', 'corners'] });
     renderPage();
 
-    await screen.findByRole('heading', { name: 'Course completed' });
-    expect(learningCard()).toHaveTextContent('3 / 3 lessons');
-    expect(screen.queryByRole('link', { name: 'Resume course' })).not.toBeInTheDocument();
-    expect(stat('Learning streak')).toEqual(['3 days', 'Every lesson completed']);
-    expect(stat('Solves today')).toEqual(['0', 'No solves yet today']);
-    expect(screen.getByText('Solves you save will appear here.')).toBeInTheDocument();
+    await title('Every lesson is done');
+    expect(screen.getByText('Beginner 3×3×3').parentElement).toHaveTextContent('3 of 3 done');
+    expect(link('Time a solve')).toHaveAttribute('href', '/timer');
+    expect(screen.getByRole('link', { name: /^See the course/ })).toHaveAttribute(
+      'href',
+      '/courses/course-1',
+    );
+    expect(number('Days in a row')).toBe('3');
   });
 
-  it('shows a new user the two ways to begin', async () => {
+  it('shows a new user how to begin', async () => {
     stubApis();
     renderPage();
 
-    expect(
-      await screen.findByText(
-        'No learning progress or solves yet. Start a course or open the timer.',
-      ),
-    ).toBeInTheDocument();
-    expect(link('Browse courses')).toHaveAttribute('href', '/courses');
-    expect(link('Open timer')).toHaveAttribute('href', '/timer');
-    expect(screen.queryByRole('term')).not.toBeInTheDocument();
+    await title('Notation');
+    expect(link('Start lesson 1')).toHaveAttribute('href', '/courses/course-1/lessons/notation');
+    expect(screen.getByRole('heading', { name: 'No solves yet' })).toBeInTheDocument();
+    expect(link('Open the timer')).toHaveAttribute('href', '/timer');
+    expect(number('Best single')).toBe('–');
+    expect(number('Best average of 5')).toBe('after 5 solves');
+    expect(number('Solves today')).toBeUndefined();
+    expect(screen.queryByRole('region', { name: /^Practice/ })).not.toBeInTheDocument();
+  });
+
+  it('offers the timer when there are no courses', async () => {
+    stubApis({ '/courses': { status: 200, body: { items: [], pagination: { total: 0 } } } });
+    renderPage();
+
+    await title('Ready for a solve?');
+    expect(link('Time a solve')).toHaveAttribute('href', '/timer');
   });
 
   it('says when solves are not saved yet', async () => {
     stubApis();
-    setAuthState('authenticated');
     renderPage();
-    await screen.findByText(/No learning progress/);
-    const { useAuthStore } = await import('@/features/identity');
-    useUnsavedSolves.setState({
-      solves: [{ ...storedSolve('late', 'session-1'), user_id: useAuthStore.getState().user!.id }],
-    });
+    await title('Notation');
+    const solve = {
+      ...storedSolve('late', 'session-1'),
+      user_id: useAuthStore.getState().user!.id,
+    };
+    act(() => useUnsavedSolves.setState({ solves: [solve] }));
 
-    expect(await screen.findByText('1 solve is not saved yet.')).toBeInTheDocument();
+    expect(await screen.findByText('1 solve is not saved yet')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save again' })).toBeInTheDocument();
   });
 
   it('keeps the rest of the page when a part cannot be loaded, and loads it again', async () => {
@@ -264,53 +309,62 @@ describe('OverviewPage', () => {
       { completed: ['notation'] },
     );
     solving.solves = solves(42_810);
-    solving.failures['GET /statistics/times/AO5/best'] = { status: 404 };
+    solving.failures['GET /solves'] = { status: 404 };
     renderPage();
 
+    await title('White cross');
     expect(
-      await screen.findByText('Some of your activity could not be loaded.'),
+      await screen.findByText('Some of your activity could not be loaded'),
     ).toBeInTheDocument();
-    expect(link('Resume course')).toBeInTheDocument();
-    expect(stat('Best single')[0]).toBe('42.81 s');
-    expect(stat('Best Ao5')).toEqual(['—', 'Could not be loaded']);
-    expect(stat('Learning streak')).toEqual(['—', 'Could not be loaded']);
+    expect(screen.getByText('Your last solves could not be loaded.')).toBeInTheDocument();
+    expect(number('Best single')).toBe('New today42.81');
+    expect(number('Days in a row')).toBe('–');
 
-    learning.answers['/learning/streak'] = {
-      status: 200,
-      body: { day_count: 1, includes_today: true },
-    };
+    Object.assign(learning.answers, streak(1, true));
     solving.failures = {};
-    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
 
-    await waitFor(() => expect(stat('Learning streak')[0]).toBe('1 day'));
-    expect(stat('Best Ao5')[1]).toBe('Needs 5 solves in one session');
-    expect(
-      screen.queryByText('Some of your activity could not be loaded.'),
-    ).not.toBeInTheDocument();
+    await waitFor(() => expect(number('Days in a row')).toBe('1'));
+    expect(chart('Your last solve')).toEqual(['42.81, the best']);
+    expect(screen.queryByText('Some of your activity could not be loaded')).not.toBeInTheDocument();
   });
 
   it('keeps the numbers while the lessons load after a retry of the courses', async () => {
     const { learning, solving } = stubApis({ '/courses': { status: 404 } });
     solving.solves = solves(42_810);
     renderPage();
-    expect(await screen.findByText('Your courses could not be loaded.')).toBeInTheDocument();
+    await title('Your lessons did not load');
 
     learning.answers['/courses'] = COURSES;
     learning.answers['/courses/course-1/sections'] = 'pending';
-    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Try again' }));
 
-    expect(await screen.findByText('Loading your courses…')).toBeInTheDocument();
-    expect(stat('Best single')[0]).toBe('42.81 s');
+    expect(await screen.findByText('Loading your lessons')).toBeInTheDocument();
+    expect(number('Best single')).toBe('New today42.81');
   });
 
-  it('still opens the course when its progress cannot be loaded', async () => {
-    const { solving } = stubApis({ '/courses/course-1/progress': { status: 404 } });
-    solving.solves = solves(42_810);
+  it.each(['progress', 'sections'])(
+    'still opens the course when its %s cannot be loaded',
+    async (part) => {
+      stubApis({ [`/courses/course-1/${part}`]: { status: 404 } }, { completed: ['notation'] });
+      renderPage();
+
+      await title('Beginner 3×3×3');
+      expect(link('Open the course')).toHaveAttribute('href', '/courses/course-1');
+      expect(screen.queryByText('Every lesson is done')).not.toBeInTheDocument();
+    },
+  );
+
+  it('still counts the lessons of a completed course that cannot be loaded', async () => {
+    stubApis(
+      { '/courses/course-1/sections': { status: 404 } },
+      { completed: ['notation', 'cross', 'corners'] },
+    );
     renderPage();
 
-    await screen.findByRole('heading', { name: 'Continue learning' });
-    expect(learningCard()).toHaveTextContent('Your progress could not be loaded.');
-    expect(link('View course')).toHaveAttribute('href', '/courses/course-1');
+    await title('Every lesson is done');
+    expect(screen.getByRole('img', { name: '3 of 3 lessons done' })).toBeInTheDocument();
+    expect(screen.getByText('Beginner 3×3×3').parentElement).toHaveTextContent('3 of 3 done');
   });
 
   it('shows an error when nothing can be loaded, and tries again', async () => {
@@ -320,21 +374,19 @@ describe('OverviewPage', () => {
     });
     solving.failures = {
       'GET /solves': 'network-error',
-      'GET /statistics/overview': 'network-error',
-      'GET /statistics/times/AO5/best': 'network-error',
+      'GET /statistics/times': 'network-error',
     };
     renderPage();
-    expect(await screen.findByText('Your activity could not be loaded.')).toBeInTheDocument();
+    await title('Your overview did not load');
+    expect(screen.queryByText('Some of your activity could not be loaded')).not.toBeInTheDocument();
 
-    delete learning.answers['/courses'];
-    learning.answers['/learning/streak'] = {
-      status: 200,
-      body: { day_count: 0, includes_today: false },
-    };
+    learning.answers['/courses'] = COURSES;
+    Object.assign(learning.answers, streak(0, false));
     solving.failures = {};
     solving.solves = solves(42_810);
-    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Load again' }));
 
-    expect(await screen.findByRole('table', { name: 'Recent solves' })).toBeInTheDocument();
+    await title('Notation');
+    expect(chart('Your last solve')).toEqual(['42.81, the best']);
   });
 });

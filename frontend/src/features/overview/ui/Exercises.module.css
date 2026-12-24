@@ -1,0 +1,74 @@
+.heading {
+  font: var(--type-section-title);
+  letter-spacing: var(--tracking-section-title);
+}
+
+.exercises {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 3.3333vw, 48px);
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.exercise {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.cube {
+  flex: none;
+  width: 112px;
+  height: auto;
+}
+
+/* The layer that stands out makes the cube wider, not larger. */
+.turned {
+  width: 108px;
+  margin-right: 4px;
+}
+
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.title {
+  font: var(--type-row-title-quiet);
+}
+
+.text {
+  margin-bottom: 6px;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+@media (max-width: 959px) {
+  .exercises {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .exercise {
+    gap: 16px;
+    align-items: center;
+  }
+
+  .cube {
+    width: 86.3px;
+  }
+
+  .turned {
+    width: 83.2px;
+    margin-right: 1.3px;
+  }
+
+  .text {
+    display: none;
+  }
+}

@@ -56,4 +56,8 @@ export const BEGINNER_LESSONS: readonly { title: string; cube: CubePose }[] = [
 
 /** From backend/content/courses, where the ids are the same everywhere. */
 export const BEGINNER_COURSE_ID = '27bae468-cb26-4ba9-ade5-fdb35b84b733';
-export const FIRST_LESSON_ID = '87fd83df-e0e7-4f9a-a4b5-1a81cd8c3b34';
+export const LESSON_IDS = {
+  notation: '87fd83df-e0e7-4f9a-a4b5-1a81cd8c3b34',
+  whiteCross: '0d2c9c94-593c-415b-9cfc-9a701885b696',
+  firstLayerCorners: '41ba4854-44e2-440a-b5db-9630f0dd4a8f',
+};

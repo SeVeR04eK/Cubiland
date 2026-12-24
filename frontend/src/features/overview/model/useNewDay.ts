@@ -1,26 +1,21 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { learningStreakQuery } from '@/features/learning';
-import { localDay, solvesTodayQuery } from '@/features/solving';
+import { solvesTodayQuery } from '@/features/solving';
+import { useToday } from '@/shared/lib/useToday';
 
-/** Loads what belongs to today again at midnight, while the page stays open. */
+/** Loads what belongs to today again when a new day begins, while the page stays open. */
 export function useNewDay(): void {
   const queryClient = useQueryClient();
+  const today = useToday();
+  const loadedOn = useRef(today);
 
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout>;
-    const waitForMidnight = () => {
-      // One second late, because a timer that fires early would ask for the old day.
-      const delay = Date.parse(localDay().to) - Date.now() + 1000;
-      timer = setTimeout(() => {
-        for (const { queryKey } of [learningStreakQuery(), solvesTodayQuery()]) {
-          void queryClient.invalidateQueries({ queryKey });
-        }
-        waitForMidnight();
-      }, delay);
-    };
-    waitForMidnight();
-    return () => clearTimeout(timer);
-  }, [queryClient]);
+    if (loadedOn.current === today) return;
+    loadedOn.current = today;
+    for (const { queryKey } of [learningStreakQuery(), solvesTodayQuery()]) {
+      void queryClient.invalidateQueries({ queryKey });
+    }
+  }, [queryClient, today]);
 }

@@ -41,12 +41,26 @@ export const historyQuery = (sessionId: string | null) =>
     },
   });
 
-/** The newest solves of all sessions, as many as the overview lists. */
+/** What the overview shows, which is one average of 12. */
+export const LATEST_SOLVES = 12;
+
+/** The newest solves of the session that was used last, because an average never mixes sessions. */
 export const latestSolvesQuery = () =>
   queryOptions({
     queryKey: ['solves', 'latest'],
-    queryFn: ({ signal }) => fetchSolves({ sessionId: null, limit: 3 }, signal),
+    queryFn: ({ signal }) => fetchLatestSolves(signal),
   });
+
+async function fetchLatestSolves(signal: AbortSignal): Promise<Page<Solve>> {
+  const latest = await fetchSolves({ sessionId: null, limit: LATEST_SOLVES }, signal);
+  const sessionId = latest.items[0]?.session_id;
+  if (sessionId === undefined || latest.items.every((solve) => solve.session_id === sessionId)) {
+    return latest;
+  }
+  const ofSession = await fetchSolves({ sessionId, limit: LATEST_SOLVES }, signal);
+  // Its only solve may have been deleted on another device in the meantime.
+  return ofSession.items.length > 0 ? ofSession : fetchLatestSolves(signal);
+}
 
 /** How many solves the user has saved today, in any session. */
 export const solvesTodayQuery = () =>
