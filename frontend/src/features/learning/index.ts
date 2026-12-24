@@ -1,14 +1,6 @@
-export { learningStreakQuery } from './api/queries';
-export type { CourseProgress, LearningStreak, LessonProgress } from './api/types';
-export {
-  coursePath,
-  courseToContinue,
-  hasStarted,
-  LESSON_STATES,
-  lessonCount,
-  lessonNumber,
-  lessonPath,
-} from './lib/course';
+export { learningStreakQuery, lessonQuery } from './api/queries';
+export { coursePath, courseToContinue, lessonPath, nextLesson, startLabel } from './lib/course';
+export { lessonGuide } from './lib/lessonGuides';
 export { BEGINNER_COURSE_ID, BEGINNER_LESSONS, LESSON_IDS } from './lib/lessonCubes';
 export { type CourseEntry, useCourseList } from './model/useCourseList';
 export { CourseCatalogPage } from './ui/CourseCatalogPage';
@@ -16,3 +8,4 @@ export { CoursePage } from './ui/CoursePage';
 export { LessonActivity } from './ui/LessonActivity';
 export { LessonCompletionPage } from './ui/LessonCompletionPage';
 export { LessonPage } from './ui/LessonPage';
+export { LessonStickers } from './ui/LessonStickers';

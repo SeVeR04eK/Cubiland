@@ -1,0 +1,221 @@
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.heading {
+  font: var(--type-section-title);
+  letter-spacing: var(--tracking-section-title);
+}
+
+.history {
+  margin-bottom: 1px;
+}
+
+.phoneOnly {
+  display: none;
+}
+
+.chart {
+  --top: 25.4px;
+  --span: 131.6px;
+
+  position: relative;
+  margin-top: 20px;
+  container-type: inline-size;
+}
+
+/* From the slowest to the fastest of the solves. */
+.lines {
+  position: absolute;
+  top: var(--top);
+  left: 0;
+  width: 100%;
+  height: var(--span);
+  overflow: visible;
+}
+
+.line,
+.average {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.line {
+  stroke: var(--line);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.average {
+  stroke: var(--control-border);
+  stroke-width: 2;
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
+}
+
+.solves {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.solves > li {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 220px;
+}
+
+.sticker,
+.cross {
+  position: absolute;
+  top: calc(var(--top) + var(--height) * var(--span));
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background-color: var(--action-ground);
+  box-shadow: 0 0 0 2px var(--ground);
+  transform: translate(-50%, -50%);
+}
+
+.best > .sticker {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--ink);
+  border-radius: 5px;
+  background-color: var(--signal-record);
+  box-shadow: none;
+}
+
+/* Above every time. */
+.cross {
+  top: 14px;
+  width: 12.5px;
+  height: 12.5px;
+  background: none;
+  box-shadow: none;
+}
+
+.cross > path {
+  fill: none;
+  stroke: var(--error);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.time {
+  font: 400 clamp(13px, 1.9947cqi, 15px) / 22px var(--font);
+  white-space: nowrap;
+}
+
+.best > .time {
+  font-weight: 600;
+}
+
+.dnf > .time {
+  color: var(--error);
+}
+
+.note,
+.failure {
+  margin-top: 20px;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.firstDay {
+  max-width: 560px;
+  margin-top: 10px;
+  color: var(--text-quiet);
+  font: var(--type-reading);
+}
+
+.places {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  margin-block: 36px 32px;
+}
+
+.places > span {
+  flex: 0 1 44px;
+  aspect-ratio: 1;
+  border: 2px solid var(--line);
+  border-radius: 20%;
+}
+
+.chartShape {
+  height: 220px;
+  margin-top: 20px;
+}
+
+/* The times would touch each other. */
+@container (max-width: 590px) {
+  .time {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .solves > li {
+    height: 190px;
+  }
+}
+
+@media (max-width: 959px) {
+  .largeOnly {
+    display: none;
+  }
+
+  .phoneOnly {
+    display: inline;
+  }
+
+  .history {
+    margin-bottom: 0;
+  }
+
+  .chart {
+    --top: 21.2px;
+    --span: 82.9px;
+
+    margin-top: 12px;
+  }
+
+  .solves > li {
+    height: 130px;
+  }
+
+  .time {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .note {
+    margin-top: 10px;
+  }
+
+  .places {
+    display: grid;
+    grid-template-columns: repeat(6, 44px);
+    gap: 12px;
+    justify-content: space-between;
+    margin-block: 28px 24px;
+  }
+
+  .chartShape {
+    height: 130px;
+    margin-top: 12px;
+  }
+}

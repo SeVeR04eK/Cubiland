@@ -1,0 +1,84 @@
+import type { ReactNode } from 'react';
+
+import { useTimeDecimals } from '@/features/settings';
+import { DNF, formatAverage, toAverage } from '@/features/solving';
+import { cx } from '@/shared/lib/cx';
+import { isToday } from '@/shared/lib/formatDate';
+import { RecordTag } from '@/shared/ui';
+
+import type { Overview } from '../model/useOverview';
+import styles from './Numbers.module.css';
+
+interface NumbersProps extends Pick<Overview, 'times' | 'solvesToday' | 'streak'> {
+  /** Whether there are no solves yet, and so nothing to count. */
+  isFirstDay: boolean;
+}
+
+/** The best of all sessions, and what the user has done today. */
+export function Numbers({ isFirstDay, times, solvesToday, streak }: NumbersProps) {
+  const decimals = useTimeDecimals();
+  const bestOf = (name: string) => times?.metrics.find(({ metric }) => metric === name)?.best;
+  const single = bestOf('SINGLE');
+
+  /** Without a value, it says when there will be one. */
+  const average = (metric: string, solves: number) => {
+    const best = toAverage(bestOf(metric));
+    if (best !== null) return <Value>{formatAverage(best, decimals)}</Value>;
+    return <Value isQuiet>{times ? `after ${solves} solves` : '–'}</Value>;
+  };
+
+  return (
+    <section aria-labelledby="your-numbers" className={cx(isFirstDay && styles.isFirstDay)}>
+      <h2 id="your-numbers" className={styles.heading}>
+        Your numbers
+      </h2>
+      <dl className={styles.rows}>
+        <Row name="Best single">
+          {single && single.time_ms !== null && toAverage(single) !== DNF ? (
+            <>
+              {isToday(single.last_solved_at) && <RecordTag>New today</RecordTag>}
+              <Value>{formatAverage(single.time_ms, decimals)}</Value>
+            </>
+          ) : (
+            <Value isQuiet>–</Value>
+          )}
+        </Row>
+        <Row name="Best average of 5">{average('AO5', 5)}</Row>
+        <Row name="Best average of 12">{average('AO12', 12)}</Row>
+        {!isFirstDay && (
+          <Row name="Solves today">
+            <Value isQuiet={solvesToday === undefined}>
+              {solvesToday?.toLocaleString('en-GB') ?? '–'}
+            </Value>
+          </Row>
+        )}
+        {!(isFirstDay && !streak?.day_count) && (
+          <Row name="Days in a row" className={styles.largeOnly}>
+            <Value isQuiet={!streak}>{streak?.day_count.toLocaleString('en-GB') ?? '–'}</Value>
+          </Row>
+        )}
+      </dl>
+    </section>
+  );
+}
+
+function Row({
+  name,
+  className,
+  children,
+}: {
+  name: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={cx(styles.row, className)}>
+      <dt>{name}</dt>
+      <dd className={styles.values}>{children}</dd>
+    </div>
+  );
+}
+
+function Value({ isQuiet = false, children }: { isQuiet?: boolean; children: ReactNode }) {
+  return <span className={isQuiet ? styles.quiet : styles.value}>{children}</span>;
+}
