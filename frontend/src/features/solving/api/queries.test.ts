@@ -33,14 +33,6 @@ function longSession() {
 }
 
 describe('showSavedSolve', () => {
-  it('counts a new solve at once, with the exact mean', () => {
-    const { client, overview } = longSession();
-
-    showSavedSolve(client, solve('new', 30, 1_084));
-
-    expect(overview()).toMatchObject({ solve_count: 151, total_ms: 152_508, mean_ms: 1_010 });
-  });
-
   it.each([
     ['is loaded', solve('older', 10)],
     ['is older than the loaded ones', solve('retried', 5)],

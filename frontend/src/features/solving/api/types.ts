@@ -24,6 +24,9 @@ export interface SolveSession {
   id: string;
   name: string;
   solve_count: number;
+  /** With the penalty; null without a solve that has a time. */
+  best_ms: number | null;
+  last_solved_at: string | null;
   created_at: string;
   updated_at: string;
 }

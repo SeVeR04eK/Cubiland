@@ -1,0 +1,32 @@
+.penalties {
+  display: flex;
+  gap: 12px;
+}
+
+.penalty {
+  min-width: 76px;
+}
+
+/* The opposite of its ground, so that it can be told apart without the colour. */
+.set,
+.set:hover {
+  border-color: transparent;
+  background-color: var(--ink);
+  color: var(--ground);
+}
+
+/* Stronger than what the button has on a sheet. */
+[data-ground] .penalty.set {
+  background-color: var(--ink);
+  color: var(--ground);
+}
+
+@media (max-width: 959px) {
+  .penalties {
+    gap: 10px;
+  }
+
+  .penalty {
+    min-width: 72px;
+  }
+}

@@ -1,0 +1,86 @@
+.scramble {
+  grid-area: moves;
+  min-width: 0;
+  min-height: 100px;
+}
+
+.moves {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 69px));
+  color: var(--ink);
+  font: var(--type-scramble);
+}
+
+/* A scramble is usually there at once, so its shapes wait for a moment. */
+.shapes {
+  align-items: center;
+  grid-auto-rows: 50px;
+  animation: appear var(--duration-transition) ease 300ms backwards;
+}
+
+.shapes > :not(p) {
+  width: 32px;
+  height: 24px;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.failure {
+  max-width: 480px;
+}
+
+.next {
+  grid-area: next;
+  align-self: start;
+  white-space: nowrap;
+}
+
+@media (max-width: 1399px) {
+  .moves {
+    font: 500 28px / 50px var(--font);
+  }
+}
+
+@media (max-width: 1239px) {
+  .scramble {
+    min-height: 80px;
+  }
+
+  .moves {
+    grid-template-columns: repeat(11, minmax(0, 52px));
+    font: 500 24px / 40px var(--font);
+  }
+
+  .shapes {
+    grid-auto-rows: 40px;
+  }
+}
+
+@media (max-width: 959px) {
+  .scramble {
+    min-height: 114px;
+  }
+
+  .moves {
+    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+    max-width: 550px;
+    font: var(--type-scramble);
+  }
+
+  .shapes {
+    grid-auto-rows: 38px;
+  }
+
+  .shapes > :not(p) {
+    width: 26px;
+    height: 20px;
+  }
+
+  .dimmed .moves {
+    color: var(--mat-line);
+  }
+}

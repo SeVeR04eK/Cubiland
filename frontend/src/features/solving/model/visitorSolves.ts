@@ -10,8 +10,17 @@ import type { Penalty, TimedSolve } from '../api/types';
  */
 export const useVisitorSolves = create<{ solves: TimedSolve[] }>()(() => ({ solves: [] }));
 
+/** Oldest first; one that was deleted returns to its place. */
 export function addVisitorSolve(solve: TimedSolve): void {
-  useVisitorSolves.setState(({ solves }) => ({ solves: [...solves, solve] }));
+  useVisitorSolves.setState(({ solves }) => ({
+    solves: [...solves, solve].sort((a, b) => Date.parse(a.solved_at) - Date.parse(b.solved_at)),
+  }));
+}
+
+export function deleteVisitorSolve(id: string): void {
+  useVisitorSolves.setState(({ solves }) => ({
+    solves: solves.filter((solve) => solve.id !== id),
+  }));
 }
 
 export function changeVisitorPenalty(id: string, penalty: Penalty): void {

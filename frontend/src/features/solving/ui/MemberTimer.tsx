@@ -1,36 +1,48 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import { timerSettingsQuery, useTimeDecimals } from '@/features/settings';
-import { cx } from '@/shared/lib/cx';
-import { Button, Spinner, StatusMessage, toast } from '@/shared/ui';
+import { timerSettingsQuery, useTimeDecimals, useTimerSettings } from '@/features/settings';
+import { countOf } from '@/shared/lib/countOf';
+import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
+import {
+  LinkButton,
+  Skeleton,
+  StatusMessage,
+  TextLink,
+  toast,
+  useFailureMessage,
+} from '@/shared/ui';
 
-import { recentSolvesQuery, showSavedSolve } from '../api/queries';
-import { updatePenalty } from '../api/solvingApi';
 import type { Penalty, TimedSolve } from '../api/types';
-import { byNewest } from '../lib/averages';
-import { formatMeasured } from '../lib/formatTime';
+import { resultOf } from '../lib/averages';
+import { remarkOn, type Standing } from '../lib/remark';
+import { changePenalty } from '../model/changePenalty';
+import { deleteSolve, restoreSolve } from '../model/deleteSolve';
 import { selectSession } from '../model/selectedSession';
 import {
   addUnsavedSolve,
-  changeUnsavedSolve,
-  dropUnsavedSolves,
+  dropUnsavedSolve,
   saveUnsavedSolves,
   useUnsavedSolves,
 } from '../model/unsavedSolves';
-import { useCurrentSession } from '../model/useCurrentSession';
-import { useSessionStatistics } from '../model/useSessionStatistics';
-import { SessionAverages } from './SessionAverages';
-import { SessionPanel } from './SessionPanel';
-import { SessionsDialog } from './SessionsDialog';
-import { SolveResult } from './SolveResult';
-import styles from './Timer.module.css';
+import { useMemberSolves } from '../model/useMemberSolves';
+import { useOfflineNote } from '../model/useOfflineNote';
+import { LeaveQuestion } from './LeaveQuestion';
+import { SessionPicker } from './SessionPicker';
+import { Sessions } from './Sessions';
+import { SessionSheet } from './SessionSheet';
+import styles from './SessionSheet.module.css';
+import { OptionalResult, SolveResult, UnsavedResult } from './SolveResult';
 import { TimerScreen } from './TimerScreen';
-import { TimerTabs } from './TimerTabs';
-import { UnsavedNote } from './UnsavedNote';
 
-/** Two rows of five in the session panel. */
-const SHOWN_SOLVES = 10;
+/** The solve that has just ended. */
+interface LastSolve {
+  solve: TimedSolve;
+  /** How the user stood before it, to tell what is new about it. */
+  before: Standing;
+  /** With auto-save off it waits until the user saves it, and is nowhere else. */
+  isOptional: boolean;
+}
 
 /**
  * The timer of a signed-in user. Solves are saved in the chosen session, each
@@ -38,241 +50,237 @@ const SHOWN_SOLVES = 10;
  */
 export function MemberTimer({ userId }: { userId: string }) {
   const queryClient = useQueryClient();
-  const [lastSolve, setLastSolve] = useState<TimedSolve | null>(null);
-  // Whether the user answered the failed save of the last solve with Keep result.
-  const [kept, setKept] = useState(false);
-  // Whether the last solve still waits for Save solve, because auto-save is off.
-  const [unrequested, setUnrequested] = useState(false);
-  const [choosingSession, setChoosingSession] = useState(false);
-
-  const saving = useUnsavedSolves((state) => state.saving);
-  const allUnsaved = useUnsavedSolves((state) => state.solves);
-  const unsaved = useMemo(
-    () => allUnsaved.filter((solve) => solve.user_id === userId),
-    [allUnsaved, userId],
-  );
-
+  const isPhone = usePhoneLayout();
   const decimals = useTimeDecimals();
+  const inspects = useTimerSettings().inspection !== 'OFF';
   const settings = useQuery(timerSettingsQuery());
 
-  const { sessions, session, sessionId } = useCurrentSession(userId);
-  const recent = useQuery({
-    ...recentSolvesQuery(sessionId ?? ''),
-    enabled: sessionId !== null,
-  });
+  const [last, setLast] = useState<LastSolve | null>(null);
+  const [sessionsIntent, setSessionsIntent] = useState<'new' | 'change' | null>(null);
+  const [retrying, setRetrying] = useState(false);
+  const nameRef = useRef<HTMLDivElement>(null);
+
+  const isSaving = useUnsavedSolves((state) => state.saving);
+  const member = useMemberSolves(userId);
+  const { sessions, session, sessionId, solves, total, metrics, personalBest, failed } = member;
+  const now: Standing = { personalBest: personalBest && personalBest.time, metrics, total };
 
   // Solves left by an earlier visit, such as a tab closed before the answer.
   useEffect(() => {
     void saveUnsavedSolves(queryClient, userId);
   }, [queryClient, userId]);
-
-  async function changePenalty(solve: TimedSolve, penalty: Penalty) {
-    if (unrequested) {
-      // Not sent anywhere yet.
-    } else if (unsaved.some(({ id }) => id === solve.id)) {
-      changeUnsavedSolve(solve.id, { penalty });
-    } else {
-      try {
-        showSavedSolve(queryClient, await updatePenalty(solve.id, penalty));
-      } catch {
-        toast.error('Penalty not changed', { description: 'Try again in a moment.' });
-        return;
-      }
-    }
-    // Another solve may have ended while the server was answering.
-    setLastSolve((current) => (current?.id === solve.id ? { ...current, penalty } : current));
-  }
+  useOfflineNote(() => void saveUnsavedSolves(queryClient, userId));
 
   function save(solve: TimedSolve) {
-    setUnrequested(false);
-    setKept(false);
     addUnsavedSolve({ ...solve, user_id: userId });
     void saveUnsavedSolves(queryClient, userId);
   }
 
-  const retry = () => void saveUnsavedSolves(queryClient, userId);
-
-  const lastUnsaved = unsaved.some(({ id }) => id === lastSolve?.id);
-  // The failed save of the last solve is reported under its time.
-  const unsavedElsewhere = unsaved.length - (lastUnsaved && !kept ? 1 : 0);
-
-  // Without a session it ended before they were loaded, and goes into this one.
-  const unsavedHere = useMemo(
-    () => unsaved.filter((solve) => (solve.session_id ?? sessionId) === sessionId),
-    [unsaved, sessionId],
-  );
-  // A solve whose save went through without an answer is in both lists.
-  const saved = (recent.data?.items ?? []).filter(
-    (solve) => !unsavedHere.some(({ id }) => id === solve.id),
-  );
-  const total =
-    recent.data &&
-    recent.data.pagination.total - recent.data.items.length + saved.length + unsavedHere.length;
-  const solves = [...unsavedHere, ...saved].sort(byNewest).slice(0, SHOWN_SOLVES);
-
-  const {
-    statistics,
-    personalBestId,
-    failed,
-    retry: retryStatistics,
-  } = useSessionStatistics({
-    sessionId,
-    recent: recent.data,
-    unsavedHere,
-    unsaved,
-  });
-
-  const settingsNote = settings.isLoadingError && (
-    <div className={styles.unsavedNote}>
-      <StatusMessage tone="error">
-        Your timer settings could not be loaded. The timer uses the defaults.
-      </StatusMessage>
-      <Button kind="secondary" onClick={() => void settings.refetch()}>
-        Load settings
-      </Button>
-    </div>
-  );
-  const unsavedNote = unsavedElsewhere > 0 && !saving && (
-    <UnsavedNote count={unsavedElsewhere} onRetry={retry} />
-  );
-
-  let message;
-  if (solves.length === 0 && (sessions.isError || recent.isError)) {
-    message = (
-      <div className={styles.panelError}>
-        <StatusMessage tone="error">Your solves could not be loaded.</StatusMessage>
-        <Button
-          kind="secondary"
-          onClick={() => void (sessions.isError ? sessions.refetch() : recent.refetch())}
-        >
-          Retry
-        </Button>
-      </div>
-    );
-  } else if (solves.length === 0 && recent.isPending) {
-    message = <p className={styles.empty}>Loading your solves…</p>;
+  async function retry() {
+    setRetrying(true);
+    await saveUnsavedSolves(queryClient, userId);
+    setRetrying(false);
   }
 
+  const isLast = (id: string) => (current: LastSolve | null) => current?.solve.id === id;
+  /** Unless another solve has ended in the meantime. */
+  const changeLast = (id: string, change: (current: LastSolve) => LastSolve | null) =>
+    setLast((current) => (current && isLast(id)(current) ? change(current) : current));
+
+  async function setPenalty({ solve, isOptional }: LastSolve, penalty: Penalty) {
+    const show = (value: Penalty) =>
+      changeLast(solve.id, (current) => ({
+        ...current,
+        solve: { ...current.solve, penalty: value },
+      }));
+    show(penalty);
+    if (isOptional) return;
+    if (await changePenalty(queryClient, { ...solve, user_id: userId }, penalty)) return;
+    show(solve.penalty);
+    toast.error('The penalty could not be changed');
+  }
+
+  async function remove({ solve }: LastSolve) {
+    try {
+      await deleteSolve(queryClient, solve);
+    } catch {
+      toast.error('The solve could not be deleted');
+      return;
+    }
+    changeLast(solve.id, () => null);
+    const undo = () =>
+      void restoreSolve(queryClient, solve).catch(() =>
+        toast.error('The solve could not be restored', {
+          action: { label: 'Try again', onSelect: undo },
+        }),
+      );
+    toast.success('Solve deleted', { action: { label: 'Undo', onSelect: undo } });
+  }
+
+  function closeSessions() {
+    setSessionsIntent(null);
+    // The sheet of the timer returns with the name that led to the sessions.
+    if (!isPhone) requestAnimationFrame(() => nameRef.current?.querySelector('button')?.focus());
+  }
+
+  function choose(id: string) {
+    if (id !== sessionId) {
+      selectSession(userId, id);
+      // Its time belongs to the other session. One that is not saved stays.
+      setLast((current) => (current?.isOptional ? current : null));
+    }
+    closeSessions();
+  }
+
+  const lastSolve = last?.solve ?? null;
+  const isLastUnsaved = failed.some(({ id }) => id === lastSolve?.id);
+  const others = failed.length - (isLastUnsaved ? 1 : 0);
+  useFailureMessage(
+    {
+      title: others === 1 ? '1 solve is not saved yet' : `${others} solves are not saved yet`,
+      retryLabel: 'Save again',
+    },
+    others > 0 && !retrying,
+    () => void retry(),
+  );
+  useFailureMessage(
+    {
+      title: 'Your timer settings could not be loaded',
+      description: 'The timer uses the usual ones.',
+    },
+    settings.isLoadingError,
+    () => void settings.refetch(),
+  );
+  useFailureMessage(
+    { title: 'Some averages could not be loaded' },
+    member.lacksAverages,
+    member.reloadAverages,
+  );
+
+  const isHere = (last?.solve.session_id ?? sessionId) === sessionId;
+  const remark =
+    last && isHere && !last.isOptional
+      ? remarkOn(resultOf(last.solve), last.before, now, decimals)
+      : undefined;
+
+  let result;
+  if (last?.isOptional) {
+    result = (
+      <OptionalResult
+        solve={last.solve}
+        onPenalty={(penalty) => void setPenalty(last, penalty)}
+        onSave={() => {
+          setLast({ ...last, isOptional: false });
+          save(last.solve);
+        }}
+      />
+    );
+  } else if (last && isLastUnsaved) {
+    result = (
+      <UnsavedResult
+        saving={isSaving}
+        onSave={() => void retry()}
+        onThrowAway={() => {
+          dropUnsavedSolve(last.solve.id);
+          setLast(null);
+        }}
+      />
+    );
+  } else if (last) {
+    result = (
+      <SolveResult
+        key={last.solve.id}
+        solve={last.solve}
+        remark={remark}
+        inspects={inspects}
+        onPenalty={(penalty) => void setPenalty(last, penalty)}
+        onDelete={() => remove(last)}
+      />
+    );
+  }
+
+  const isAway = sessionsIntent !== null && !isPhone;
   return (
     <>
       <TimerScreen
         lastSolve={lastSolve}
-        tabs={<TimerTabs />}
-        paused={choosingSession}
+        isRecord={remark?.kind === 'record'}
+        paused={sessionsIntent !== null && isPhone}
+        isChoosing={sessionsIntent !== null && isPhone}
         onSolve={(finished, { auto_save_solves }) => {
           const solve = { ...finished, session_id: sessionId };
-          setLastSolve(solve);
-          if (auto_save_solves) {
-            save(solve);
-          } else {
-            setUnrequested(true);
-            // Those the user asked for earlier, but not this one.
-            retry();
-          }
+          setLast({ solve, before: now, isOptional: !auto_save_solves });
+          if (auto_save_solves) save(solve);
+          // Those the user asked for earlier, but not this one.
+          else void saveUnsavedSolves(queryClient, userId);
         }}
-        result={
-          lastSolve && (
-            <SolveResult
-              key={lastSolve.id}
-              solve={lastSolve}
-              // The request that is under way carries the old penalty.
-              disabled={lastUnsaved && saving}
-              onPenalty={(penalty) => changePenalty(lastSolve, penalty)}
-              status={
-                unrequested ? (
-                  <p role="status" className={styles.saving}>
-                    Not saved. Your next solve replaces it.
-                  </p>
-                ) : (
-                  lastUnsaved &&
-                  (saving ? (
-                    <p role="status" className={cx(styles.saving, styles.slow)}>
-                      <Spinner /> Saving your solve…
-                    </p>
-                  ) : kept ? (
-                    <p role="status" className={styles.saving}>
-                      Kept in this browser. It will be saved with your next solve.
-                    </p>
+        result={result}
+        sheet={
+          <>
+            {!isAway && (
+              <SessionSheet
+                name={
+                  session && sessions.data ? (
+                    <div ref={nameRef} className={styles.name}>
+                      <SessionPicker
+                        sessions={sessions.data}
+                        current={session}
+                        total={total}
+                        onSelect={choose}
+                        onManage={setSessionsIntent}
+                      />
+                    </div>
+                  ) : member.hasFailedToLoad ? (
+                    <h2 className={styles.title}>Your session</h2>
                   ) : (
-                    <StatusMessage tone="error">
-                      Your {formatMeasured(lastSolve, decimals)} solve was not saved.
-                    </StatusMessage>
-                  ))
-                )
-              }
-              actions={
-                unrequested ? (
-                  <Button onClick={() => save(lastSolve)}>Save solve</Button>
-                ) : (
-                  lastUnsaved &&
-                  !saving &&
-                  !kept && (
-                    <>
-                      <Button kind="secondary" onClick={() => setKept(true)}>
-                        Keep result
-                      </Button>
-                      <Button onClick={retry}>Retry save</Button>
-                    </>
+                    <Skeleton width={120} height={24} />
                   )
-                )
+                }
+                solves={solves}
+                total={total}
+                metrics={metrics}
+                personalBestId={personalBest?.id}
+                lastId={last?.isOptional ? undefined : lastSolve?.id}
+                unsavedIds={failed.map(({ id }) => id)}
+                link={
+                  total ? (
+                    <TextLink to="/timer/history">
+                      {total === 1 ? 'See this solve' : `All ${countOf(total, 'solve')}`}
+                    </TextLink>
+                  ) : undefined
+                }
+                failure={
+                  member.hasFailedToLoad && total === undefined ? (
+                    <div className={styles.failure}>
+                      <StatusMessage tone="error">Your solves could not be loaded.</StatusMessage>
+                      <LinkButton onClick={member.reload}>Try again</LinkButton>
+                    </div>
+                  ) : undefined
+                }
+              />
+            )}
+            <Sessions
+              intent={sessionsIntent}
+              sessions={sessions}
+              currentId={sessionId}
+              onClose={closeSessions}
+              onSelect={choose}
+              onDeleted={(id) =>
+                setLast((current) => (current?.solve.session_id === id ? null : current))
               }
             />
-          )
-        }
-        session={
-          <SessionPanel
-            name={session?.name ?? 'This session'}
-            solves={solves}
-            total={total}
-            personalBestId={personalBestId}
-            averages={
-              statistics && (
-                <SessionAverages
-                  statistics={statistics}
-                  decimals={decimals}
-                  onRetry={failed ? retryStatistics : undefined}
-                />
-              )
-            }
-            isUnsaved={(solve) => !saving && unsavedHere.some(({ id }) => id === solve.id)}
-            message={message}
-            action={
-              <button
-                type="button"
-                aria-haspopup="dialog"
-                className={styles.sessionButton}
-                onClick={() => setChoosingSession(true)}
-              >
-                Sessions
-              </button>
-            }
-            note={
-              (settingsNote || unsavedNote) && (
-                <>
-                  {settingsNote}
-                  {unsavedNote}
-                </>
-              )
-            }
-          />
+          </>
         }
       />
-      <SessionsDialog
-        open={choosingSession}
-        sessions={sessions}
-        currentId={sessionId}
-        onClose={() => setChoosingSession(false)}
-        onSelect={(id) => {
-          selectSession(userId, id);
-          setChoosingSession(false);
-        }}
-        onDeleted={(id) => {
-          dropUnsavedSolves(id);
-          // Its time may belong to the session that is gone. A solve that waits
-          // for Save solve is nowhere else, so it goes only with its own session.
-          if (!unrequested || lastSolve?.session_id === id) setLastSolve(null);
-        }}
-      />
+      {last?.isOptional && (
+        <LeaveQuestion
+          solve={last.solve}
+          onSave={() => {
+            setLast({ ...last, isOptional: false });
+            save(last.solve);
+          }}
+        />
+      )}
     </>
   );
 }

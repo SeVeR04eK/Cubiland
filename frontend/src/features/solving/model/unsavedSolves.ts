@@ -18,6 +18,8 @@ interface UnsavedSolvesState {
   solves: UnsavedSolve[];
   /** Whether solves are being sent right now. */
   saving: boolean;
+  /** Those that could not be saved, until a later attempt succeeds. */
+  failed: readonly string[];
 }
 
 export const UNSAVED_SOLVES_KEY = 'cubiland-unsaved-solves';
@@ -40,6 +42,7 @@ function readStored(): UnsavedSolve[] | null {
 export const useUnsavedSolves = create<UnsavedSolvesState>()(() => ({
   solves: readStored() ?? [],
   saving: false,
+  failed: [],
 }));
 
 // Set once the storage refuses a change; the solves then live in this tab only.
@@ -139,8 +142,12 @@ async function saveAll(queryClient: QueryClient, userId: string): Promise<void> 
         }
         throw error;
       });
+      // Deleted while it was being sent: whoever did that deletes it there too.
+      const isKept = useUnsavedSolves.getState().solves.some(({ id }) => id === saved.id);
       change((solves) => solves.filter((item) => item.id !== saved.id));
-      showSavedSolve(queryClient, saved);
+      if (isKept) showSavedSolve(queryClient, saved);
+      // It can come back at once, with another penalty.
+      tried.delete(solve.id);
     } catch (error) {
       // Only these two are about this solve alone. After any other failure the
       // next ones would fail as well, each after its own wait.
@@ -160,7 +167,11 @@ export function saveUnsavedSolves(queryClient: QueryClient, userId: string): Pro
   useUnsavedSolves.setState({ saving: true });
   running = saveAll(queryClient, userId).finally(() => {
     running = null;
-    useUnsavedSolves.setState({ saving: false });
+    // Whatever still waits was tried, or would have failed as well.
+    useUnsavedSolves.setState(({ solves }) => ({
+      saving: false,
+      failed: solves.map(({ id }) => id),
+    }));
   });
   return running;
 }

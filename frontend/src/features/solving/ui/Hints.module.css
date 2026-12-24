@@ -1,0 +1,13 @@
+.touch {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .keyboard {
+    display: none;
+  }
+
+  .touch {
+    display: inline;
+  }
+}

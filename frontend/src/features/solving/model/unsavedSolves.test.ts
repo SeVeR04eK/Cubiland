@@ -187,6 +187,20 @@ describe('unsaved solves', () => {
     ]);
   });
 
+  it('knows which solves could not be saved', async () => {
+    const api = stubSolvingApi();
+    api.failures['POST /solves'] = 'network-error';
+    addUnsavedSolve(unsaved('a'));
+    expect(useUnsavedSolves.getState().failed).toEqual([]);
+
+    await save();
+    expect(useUnsavedSolves.getState().failed).toEqual(['a']);
+
+    delete api.failures['POST /solves'];
+    await save();
+    expect(useUnsavedSolves.getState().failed).toEqual([]);
+  });
+
   it('drops the solves of a session that the user deleted', () => {
     addUnsavedSolve(unsaved('a'));
     addUnsavedSolve(unsaved('b', { session_id: 'session-2' }));

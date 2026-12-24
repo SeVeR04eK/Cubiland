@@ -15,7 +15,6 @@ import {
   timeSolve,
   untilArmed,
 } from '../test/fixtures';
-import styles from './Timer.module.css';
 
 // jsdom has no web workers, so the scrambles are made up here.
 vi.mock('../lib/generateScramble', () => ({ generateScramble: async () => "R U R'" }));
@@ -24,8 +23,8 @@ vi.mock('../lib/sound', () => ({ beep, prepareSound: vi.fn() }));
 
 const time = () => screen.getByRole('timer').textContent;
 const running = () => screen.queryByRole('button', { name: 'Stop solve' }) !== null;
-const inspecting = () => screen.queryByRole('button', { name: 'Cancel inspection' }) !== null;
-const armed = () => screen.getByRole('timer').classList.contains(String(styles.armed));
+const inspecting = () => screen.queryByRole('button', { name: 'Cancel' }) !== null;
+const armed = () => screen.getByRole('timer').dataset.phase === 'armed';
 const saves = (api: ReturnType<typeof stubSolvingApi>) =>
   api.requests.filter(({ request }) => request === 'POST /solves').map(({ body }) => body);
 
@@ -35,7 +34,7 @@ async function openTimer(settings: Partial<TimerSettings>) {
   api.settings = { ...DEFAULT_TIMER_SETTINGS, ...settings };
   const view = renderTimer();
   await screen.findByRole('timer');
-  await waitFor(() => expect(screen.getByText(/· 0 solves/)).toBeInTheDocument());
+  await screen.findByRole('button', { name: 'Session 1' });
   await act(async () => {});
   return { api, ...view };
 }
@@ -112,12 +111,13 @@ describe('the timer with settings', () => {
       await stop(26_500);
       const plusTwo = screen.getByRole('button', { name: '+2' });
       expect(plusTwo).toHaveAttribute('aria-pressed', 'true');
-      await waitFor(() => expect(plusTwo).toBeEnabled());
 
       await userEvent.click(plusTwo);
 
-      await waitFor(() => expect(time()).toBe('10.00'));
-      expect(api.solves[0]).toMatchObject({ duration_ms: 10_000, penalty: 'NONE' });
+      expect(time()).toBe('10.00');
+      await waitFor(() =>
+        expect(api.solves).toMatchObject([{ duration_ms: 10_000, penalty: 'NONE' }]),
+      );
     });
 
     it.each([{ inspection: '17S' }, { inspection: '15S', time_penalties: 'MANUAL' }] as const)(
@@ -150,10 +150,10 @@ describe('the timer with settings', () => {
       expect(inspecting()).toBe(false);
 
       tapSpace(1_000);
-      await userEvent.click(screen.getByRole('button', { name: 'Cancel inspection' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
       expect(inspecting()).toBe(false);
-      expect(time()).toBe('00.00');
+      expect(time()).toBe('0.00');
       expect(saves(api)).toEqual([]);
     });
 
@@ -195,13 +195,13 @@ describe('the timer with settings', () => {
       expect(beep).not.toHaveBeenCalled();
 
       await pass(1_000);
-      expect(screen.getByText('8 seconds used')).toBeInTheDocument();
+      expect(screen.getByText('8 seconds')).toBeInTheDocument();
       expect(beep).toHaveBeenLastCalledWith(1);
       await pass(2_000);
-      expect(screen.queryByText('8 seconds used')).not.toBeInTheDocument();
+      expect(screen.queryByText('8 seconds')).not.toBeInTheDocument();
 
       await pass(2_000);
-      expect(screen.getByText('12 seconds used')).toBeInTheDocument();
+      expect(screen.getByText('12 seconds')).toBeInTheDocument();
       expect(beep).toHaveBeenLastCalledWith(2);
       await pass(3_000);
       expect(time()).toBe('+2');
@@ -222,7 +222,7 @@ describe('the timer with settings', () => {
       await act(async () => void vi.advanceTimersByTime(12_500));
 
       expect(time()).toBe('Inspect');
-      expect(screen.queryByText(/seconds used/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/^\d+ seconds$/)).not.toBeInTheDocument();
       expect(beep).not.toHaveBeenCalled();
     });
   });
@@ -268,8 +268,8 @@ describe('the timer with settings', () => {
   });
 
   it.each([
-    ['SECONDS', '00', '12'],
-    ['MILLISECONDS', '00.000', '12.459'],
+    ['SECONDS', '0', '12'],
+    ['MILLISECONDS', '0.000', '12.459'],
   ] as const)('shows times in %s', async (time_precision, before, after) => {
     await openTimer({ time_precision });
     expect(time()).toBe(before);
@@ -277,15 +277,17 @@ describe('the timer with settings', () => {
     await timeSolve(12_459);
 
     expect(time()).toBe(after);
-    const session = screen.getByRole('region', { name: 'This session' });
-    expect(within(session).getByRole('listitem')).toHaveTextContent(after);
+    const [, solve] = within(screen.getByRole('table', { name: 'Last solves' })).getAllByRole(
+      'row',
+    );
+    expect(within(solve!).getAllByRole('cell')[0]).toHaveTextContent(`PB${after}`);
   });
 
   describe('without auto-save', () => {
     it('saves a solve only on request, with the penalty it has by then', async () => {
       const { api } = await openTimer({ auto_save_solves: false });
       await timeSolve(9_000);
-      expect(screen.getByText('Not saved. Your next solve replaces it.')).toBeInTheDocument();
+      expect(screen.getByText('This solve is not saved.')).toBeInTheDocument();
       await userEvent.click(screen.getByRole('button', { name: '+2' }));
       expect(time()).toBe('11.00+');
       expect(saves(api)).toEqual([]);
@@ -310,11 +312,64 @@ describe('the timer with settings', () => {
     });
   });
 
+  describe('without auto-save, on the way to another page', () => {
+    async function leaveWithSolve() {
+      const view = await openTimer({ auto_save_solves: false });
+      await timeSolve(9_000);
+      act(() => void view.router.navigate('/login'));
+      const question = within(
+        await screen.findByRole('dialog', { name: 'One solve is not saved' }),
+      );
+      expect(question.getByText(/9\.00 s is lost/)).toBeInTheDocument();
+      expect(view.router.state.location.pathname).toBe('/timer');
+      return { ...view, question };
+    }
+
+    it('saves the solve on request', async () => {
+      const { api, router, question } = await leaveWithSolve();
+
+      await userEvent.click(question.getByRole('button', { name: 'Save and leave' }));
+
+      expect(router.state.location.pathname).toBe('/login');
+      await waitFor(() => expect(api.solves).toMatchObject([{ duration_ms: 9_000 }]));
+    });
+
+    it('leaves the solve behind on request', async () => {
+      const { api, router, question } = await leaveWithSolve();
+
+      await userEvent.click(question.getByRole('button', { name: 'Leave without it' }));
+
+      expect(router.state.location.pathname).toBe('/login');
+      expect(saves(api)).toEqual([]);
+    });
+
+    it('stays with Escape', async () => {
+      const { router } = await leaveWithSolve();
+
+      fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }));
+
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      expect(router.state.location.pathname).toBe('/timer');
+      expect(screen.getByRole('button', { name: 'Save solve' })).toBeInTheDocument();
+    });
+
+    it('asks nothing when every solve is saved', async () => {
+      const { router, api } = await openTimer({});
+      await timeSolve(9_000);
+      await waitFor(() => expect(api.solves).toHaveLength(1));
+
+      await act(() => router.navigate('/login'));
+
+      expect(router.state.location.pathname).toBe('/login');
+    });
+  });
+
   describe('without auto-save, a solve that waits for Save solve', () => {
     async function deleteSession(name: string) {
-      await userEvent.click(screen.getByRole('button', { name: 'Sessions' }));
-      await userEvent.click(await screen.findByRole('button', { name: `Delete ${name}` }));
-      await userEvent.click(await screen.findByRole('button', { name: 'Confirm delete' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Session 2' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Rename or delete' }));
+      await userEvent.click(screen.getByRole('button', { name: `Delete ${name}` }));
+      await userEvent.click(screen.getByRole('button', { name: 'Delete session' }));
     }
 
     it.each([
@@ -327,18 +382,14 @@ describe('the timer with settings', () => {
       ]);
       api.settings = { ...DEFAULT_TIMER_SETTINGS, auto_save_solves: false };
       renderTimer();
-      await screen.findByText(/· 0 solves/);
+      await screen.findByRole('button', { name: 'Session 2' });
       await timeSolve(9_000);
 
       await deleteSession(deleted);
       await waitFor(() => expect(api.sessions).toHaveLength(1));
-      await waitFor(() =>
-        expect(screen.queryByRole('button', { name: 'Confirm delete' })).not.toBeInTheDocument(),
-      );
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
-      expect(screen.queryByRole('button', { name: 'Save solve', hidden: true }) !== null).toBe(
-        stays,
-      );
+      expect(screen.queryByRole('button', { name: 'Save solve' }) !== null).toBe(stays);
     });
 
     it('does not keep an earlier one from being sent again', async () => {
@@ -346,7 +397,7 @@ describe('the timer with settings', () => {
       api.failures['POST /solves'] = { status: 503 };
       await timeSolve(9_000);
       await userEvent.click(screen.getByRole('button', { name: 'Save solve' }));
-      await userEvent.click(await screen.findByRole('button', { name: 'Keep result' }));
+      await screen.findByText('This solve is not saved yet.');
 
       api.failures = {};
       await timeSolve(8_000);
@@ -377,10 +428,12 @@ describe('the timer with settings', () => {
       api.settings = { ...DEFAULT_TIMER_SETTINGS, inspection: '15S' };
       api.failures['GET /users/me/settings'] = 'network-error';
       renderTimer();
-      expect(await screen.findByText(/^Your timer settings could not be loaded/)).toBeVisible();
+      expect(
+        await screen.findByText('Your timer settings could not be loaded'),
+      ).toBeInTheDocument();
 
       api.failures = {};
-      await userEvent.click(screen.getByRole('button', { name: 'Load settings' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
 
       expect(await screen.findByRole('button', { name: 'Start inspection' })).toBeInTheDocument();
       expect(screen.queryByText(/could not be loaded/)).not.toBeInTheDocument();
@@ -398,17 +451,16 @@ describe('the timer with settings', () => {
   });
 
   it('leaves a running solve alone when the settings change', async () => {
-    const { client } = await openTimer({});
+    const { api, client } = await openTimer({});
     await start(2_000);
 
-    act(() => {
-      client.setQueryData(['timer-settings'], {
-        ...DEFAULT_TIMER_SETTINGS,
-        stop_trigger: 'SPACE',
-        auto_save_solves: false,
-        inspection: '15S',
-      });
-    });
+    api.settings = {
+      ...DEFAULT_TIMER_SETTINGS,
+      stop_trigger: 'SPACE',
+      auto_save_solves: false,
+      inspection: '15S',
+    };
+    act(() => void client.setQueryData(['timer-settings'], api.settings));
     await act(async () => void fireEvent.keyDown(document.body, { key: 'Enter', code: 'Enter' }));
 
     // Any key still stopped it, and it was saved.
