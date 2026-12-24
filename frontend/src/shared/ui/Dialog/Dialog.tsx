@@ -3,12 +3,15 @@ import {
   type MouseEvent,
   type ReactNode,
   type SyntheticEvent,
-  useEffect,
   useId,
+  useLayoutEffect,
   useRef,
+  useState,
 } from 'react';
 
 import { cx } from '@/shared/lib/cx';
+import { lockScroll } from '@/shared/lib/scrollLock';
+import { usePresence } from '@/shared/lib/usePresence';
 
 import { IconButton } from '../IconButton/IconButton';
 import { StatusMessage, type StatusTone } from '../StatusMessage/StatusMessage';
@@ -25,10 +28,12 @@ export interface DialogProps {
   description?: ReactNode;
   /** Explicit outcome shown above the actions, e.g. after a failed request. */
   status?: { tone: StatusTone; message: ReactNode };
-  /** Buttons, secondary first and primary last. */
+  /** Buttons. The first one does what the title says. */
   actions?: ReactNode;
   children?: ReactNode;
   closeLabel?: string;
+  /** Whether a close button stands beside the title. */
+  closeButton?: boolean;
   className?: string;
 }
 
@@ -36,35 +41,32 @@ export interface DialogProps {
  * Modal dialog built on the native <dialog> element: showModal() traps
  * focus, makes the page inert and returns focus to the opener on close.
  * The open prop stays the source of truth; Escape and backdrop clicks only
- * request closing through onClose.
+ * request closing through onClose. While the dialog fades out it keeps the
+ * content it had, even if the parent has none left.
  */
-export function Dialog({
-  open,
-  onClose,
-  title,
-  description,
-  status,
-  actions,
-  children,
-  closeLabel = 'Close',
-  className,
-}: DialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+export function Dialog(props: DialogProps) {
+  const { open, onClose, closeLabel = 'Close', closeButton = true, className } = props;
+  const { ref: dialogRef, present } = usePresence<HTMLDialogElement>(open);
+  // The same elements stay on the page while it closes, so a field in the
+  // dialog also keeps what was typed in it.
+  const [lastOpen, setLastOpen] = useState(props);
+  if (open && lastOpen !== props) setLastOpen(props);
+  const { title, description, status, actions, children } = open ? props : lastOpen;
   const titleId = useId();
   const descriptionId = useId();
   // Whether the current press began on the backdrop, so a drag that starts
   // inside the dialog and ends outside it does not close it.
   const pressOnBackdrop = useRef(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    if (open && !dialog.open) {
-      dialog.showModal();
-    } else if (!open && dialog.open) {
-      dialog.close();
+    if (open) {
+      if (!dialog.open) dialog.showModal();
+      return lockScroll();
     }
-  }, [open]);
+    if (dialog.open) dialog.close();
+  }, [open, dialogRef]);
 
   function handleCancel(event: SyntheticEvent<HTMLDialogElement>) {
     // Escape: let the parent decide instead of closing behind its back.
@@ -106,26 +108,30 @@ export function Dialog({
   return (
     <dialog
       ref={dialogRef}
+      data-ground="sheet"
       className={cx(styles.dialog, className)}
       aria-labelledby={titleId}
-      aria-describedby={description ? descriptionId : undefined}
+      aria-describedby={present && description ? descriptionId : undefined}
       onCancel={handleCancel}
       onMouseDown={handleMouseDown}
       onClick={handleClick}
       onClose={handleClose}
     >
-      {open && (
+      {present && (
         <>
           <div className={styles.heading}>
             <h2 id={titleId} className={styles.title}>
               {title}
             </h2>
-            <IconButton
-              label={closeLabel}
-              variant="ghost"
-              icon={<X size={20} />}
-              onClick={onClose}
-            />
+            {closeButton && (
+              <IconButton
+                label={closeLabel}
+                variant="ghost"
+                icon={<X size={20} />}
+                className={styles.close}
+                onClick={onClose}
+              />
+            )}
           </div>
           {description && (
             <p id={descriptionId} className={styles.description}>
@@ -133,7 +139,11 @@ export function Dialog({
             </p>
           )}
           {children}
-          {status && <StatusMessage tone={status.tone}>{status.message}</StatusMessage>}
+          {status && (
+            <StatusMessage tone={status.tone} className={styles.status}>
+              {status.message}
+            </StatusMessage>
+          )}
           {actions && <div className={styles.actions}>{actions}</div>}
         </>
       )}

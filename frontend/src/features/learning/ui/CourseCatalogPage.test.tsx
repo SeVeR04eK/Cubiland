@@ -88,7 +88,7 @@ describe('CourseCatalogPage', () => {
       // The course stays in place while the rest is loaded again.
       answers[path] = 'pending';
       await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
-      expect(await screen.findByRole('button', { name: 'Loading…' })).toBeInTheDocument();
+      expect(await screen.findByRole('button', { name: 'Loading' })).toBeInTheDocument();
       expect(screen.getByRole('link', { name: 'View course' })).toBeInTheDocument();
     },
   );

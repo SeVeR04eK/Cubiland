@@ -1,0 +1,66 @@
+.choice,
+.selected {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+  padding: 3px;
+}
+
+.choice {
+  position: relative;
+  max-width: 100%;
+  border-radius: var(--radius-control);
+  background-color: var(--sheet-soft);
+  color: var(--sheet-ink);
+}
+
+.option {
+  position: relative;
+  display: block;
+  flex: 0 1 auto;
+  min-width: 38px;
+  padding: 7px 16px;
+  overflow-x: clip;
+  border-radius: var(--radius-selected);
+  font: var(--type-label);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+.option:has(:focus-visible) {
+  outline: 3px solid var(--action-ground);
+  outline-offset: 3px;
+}
+
+.option:has(:disabled) {
+  cursor: default;
+}
+
+/* The area that can be touched is as high as the row. */
+.input {
+  position: absolute;
+  inset: -3px 0;
+  width: 100%;
+  height: calc(100% + 6px);
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+/* Set by script. Until then nothing of the copy is shown. */
+.selected {
+  position: absolute;
+  inset: 0;
+  background-color: var(--sheet-ink);
+  color: #fff;
+  clip-path: inset(50%);
+  pointer-events: none;
+  transition: clip-path var(--duration-transition) var(--easing-out);
+}
+
+.selected .option::before {
+  content: attr(data-label);
+}

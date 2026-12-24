@@ -1,127 +1,120 @@
 .field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  min-width: 0;
+  width: 100%;
+}
+
+.labelRow {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
 }
 
 .label {
-  font: var(--text-label);
-  color: var(--color-text-primary);
+  color: var(--ink);
+  font: var(--type-label);
 }
 
+.count {
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A field is always white, also where it stands on the mat. */
 .control {
   display: flex;
+  gap: 12px;
   align-items: center;
-  gap: var(--space-2);
-  min-height: var(--control-height);
-  padding: 0 var(--space-3);
+  min-height: 52px;
+  padding-inline: 17px;
   border-radius: var(--radius-control);
-  background-color: var(--color-surface-base);
-  box-shadow: inset 0 0 0 1px var(--color-border-control);
-  transition: box-shadow var(--duration-feedback) var(--easing-out);
+  background-color: var(--sheet-ground);
+  box-shadow: inset 0 0 0 1px var(--sheet-border);
+  color: var(--sheet-ink);
+  cursor: text;
+  transition: box-shadow var(--duration-feedback) ease;
 }
 
-.control:hover {
-  box-shadow: inset 0 0 0 1px var(--color-border-control-hover);
+@media (hover: hover) and (pointer: fine) {
+  .control:hover {
+    box-shadow: inset 0 0 0 1px var(--sheet-text);
+  }
 }
 
-/* The ring is drawn on the control, so the input itself needs no outline. */
-.control:focus-within {
-  box-shadow: inset 0 0 0 2px var(--color-focus-ring);
+/* The border grows inwards, so the text does not move. */
+.control:focus-within:has(.input:focus) {
+  box-shadow: inset 0 0 0 2px var(--action-ground);
+}
+
+.control:has([aria-invalid='true']) {
+  box-shadow: inset 0 0 0 2px var(--signal-stop);
+}
+
+.disabled {
+  background-color: var(--sheet-soft);
+  color: var(--sheet-text);
+  cursor: default;
 }
 
 .input {
   flex: 1;
+  width: 100%;
   min-width: 0;
-  padding: 10px 0;
+  min-height: 52px;
+  padding: 0;
   border: 0;
-  background: transparent;
-  font: var(--text-body);
-  color: var(--color-text-primary);
+  background: none;
+  color: inherit;
+  font: var(--type-field);
+  text-overflow: ellipsis;
 }
 
-.input:focus,
-.input:focus-visible {
+.input:focus {
   outline: none;
 }
 
-/* The control of a TextArea; the text sets its own height. */
+.input::placeholder {
+  color: var(--sheet-text);
+  opacity: 1;
+}
+
+/* The padding is inside, so that the handle for resizing stays in the corner. */
+.control:has(.multiline) {
+  padding: 0;
+}
+
 .multiline {
-  min-height: 96px;
+  min-height: 116px;
+  padding: 14px 17px;
+  border-radius: inherit;
+  font: var(--type-reading);
   resize: vertical;
 }
 
-/* Forced colours drop box shadows, so draw a real outline instead. */
-@media (forced-colors: active) {
-  .control:focus-within {
-    outline: 2px solid CanvasText;
-    outline-offset: 2px;
-  }
-}
-
-.input::placeholder {
-  color: var(--color-text-secondary);
-}
-
-/* On the control itself, as TextArea does not use the .disabled wrapper. */
-.input:disabled::placeholder {
-  color: var(--color-text-muted);
-}
-
-.success,
-.success:hover {
-  box-shadow: inset 0 0 0 1px var(--color-success);
-}
-
-.success:focus-within {
-  box-shadow: inset 0 0 0 2px var(--color-focus-ring);
-}
-
-.disabled,
-.disabled:hover {
-  box-shadow: inset 0 0 0 1px var(--color-border-control);
-}
-
-.disabled .input {
-  color: var(--color-text-muted);
-  cursor: not-allowed;
-}
-
-.statusIcon {
-  display: inline-flex;
-  flex-shrink: 0;
-}
-
-.statusIconSuccess {
-  color: var(--color-success);
-}
-
-.statusIconValidating {
-  color: var(--color-text-secondary);
-}
-
-/* Cancels the field's gap while the live region is empty. */
-.messageRegion:empty {
-  margin-top: -6px;
-}
-
 .message {
-  font: var(--text-caption);
-  color: var(--color-text-secondary);
+  display: flex;
+  gap: 8px;
+  padding-top: 8px;
+  color: var(--text-quiet);
+  font: var(--type-small);
+  overflow-wrap: anywhere;
+  opacity: 1;
+  transition: opacity var(--duration-transition) ease;
 }
 
 .messageError {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--color-error-text);
+  color: var(--error);
+  font: var(--type-small-strong);
+
+  @starting-style {
+    opacity: 0;
+  }
 }
 
 .messageIcon {
-  flex-shrink: 0;
-}
-
-.messageSuccess {
-  color: var(--color-success);
+  flex: none;
+  margin-top: 1px;
 }

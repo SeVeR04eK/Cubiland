@@ -16,7 +16,7 @@ export interface IconButtonProps extends Omit<
   pressed?: boolean;
 }
 
-/** Icon-only button: 44 × 44 px, or 40 × 40 px when outlined. */
+/** Icon-only button, 44 × 44 px. */
 export function IconButton({
   label,
   icon,

@@ -1,72 +1,54 @@
 .iconButton {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: var(--icon-button-size);
-  height: var(--icon-button-size);
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
   border-radius: var(--radius-control);
-  color: var(--color-text-primary);
+  background-color: transparent;
+  color: var(--ink);
   cursor: pointer;
-  transition: background-color var(--duration-feedback) var(--easing-out);
+  touch-action: manipulation;
+  transition:
+    background-color var(--duration-feedback) ease,
+    transform var(--duration-feedback) var(--easing-out);
+}
+
+.iconButton:active:not(:disabled) {
+  transform: scale(0.95);
 }
 
 .filled {
-  background-color: var(--color-surface-interactive);
+  background-color: var(--soft);
 }
 
-.filled:hover {
-  background-color: var(--color-surface-interactive-hover);
-}
-
-/* Borderless, e.g. a dialog's close button. */
-.ghost {
-  background-color: transparent;
-  color: var(--color-text-secondary);
-}
-
-.ghost:hover {
-  background-color: var(--color-surface-interactive);
-  color: var(--color-text-primary);
-}
-
-/* Bordered 40 px square, e.g. the header's navigation toggle. */
 .outline {
-  width: var(--control-height);
-  height: var(--control-height);
-  background-color: transparent;
-  box-shadow: inset 0 0 0 1px var(--color-border-subtle);
-  color: var(--color-text-secondary);
+  box-shadow: inset 0 0 0 1px var(--control-border);
 }
 
-.outline:hover,
-.outline[aria-expanded='true'] {
-  color: var(--color-text-primary);
+@media (hover: hover) and (pointer: fine) {
+  .ghost:hover,
+  .outline:hover {
+    background-color: var(--soft);
+  }
+
+  .filled:hover {
+    background-color: var(--line);
+  }
 }
 
-/* Selected toggle: dark blue fill with an inner blue border. */
+/* After the hover styles, so that it also holds under the pointer. */
 .iconButton[aria-pressed='true'] {
-  background-color: var(--color-selected-surface);
-  box-shadow: inset 0 0 0 2px var(--color-focus-ring);
-}
-
-.iconButton:focus-visible {
-  outline-offset: -2px;
+  background-color: var(--ink);
+  color: var(--ground);
 }
 
 .iconButton:disabled {
-  color: var(--color-text-muted);
-  cursor: not-allowed;
-}
-
-.filled:disabled:hover {
-  background-color: var(--color-surface-interactive);
-}
-
-.ghost:disabled:hover {
-  background-color: transparent;
+  color: var(--text-quiet);
+  opacity: 0.5;
+  pointer-events: none;
 }
 
 .icon {

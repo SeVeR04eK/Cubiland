@@ -1,5 +1,5 @@
 import { TriangleAlert } from 'lucide-react';
-import { type ComponentPropsWithRef, useId } from 'react';
+import { type ComponentPropsWithRef, type ReactNode, useId } from 'react';
 
 import { cx } from '@/shared/lib/cx';
 
@@ -12,6 +12,8 @@ export interface TextAreaProps extends Omit<ComponentPropsWithRef<'textarea'>, '
   hint?: string;
   /** Error message; marks the text invalid and replaces the hint. */
   error?: string;
+  /** Text at the end of the label's row, such as how much of the limit is used. */
+  count?: ReactNode;
 }
 
 /** Labeled multi-line text input, styled as TextField. */
@@ -19,6 +21,7 @@ export function TextArea({
   label,
   hint,
   error,
+  count,
   id,
   className,
   'aria-invalid': ariaInvalid,
@@ -34,9 +37,12 @@ export function TextArea({
 
   return (
     <div className={cx(styles.field, className)}>
-      <label className={styles.label} htmlFor={inputId}>
-        {label}
-      </label>
+      <div className={styles.labelRow}>
+        <label className={styles.label} htmlFor={inputId}>
+          {label}
+        </label>
+        {count != null && <span className={styles.count}>{count}</span>}
+      </div>
       <div className={styles.control}>
         <textarea
           {...textareaProps}
@@ -48,8 +54,12 @@ export function TextArea({
       </div>
       <div aria-live="polite" className={styles.messageRegion}>
         {message && (
-          <p id={messageId} className={cx(styles.message, error && styles.messageError)}>
-            {error && <TriangleAlert aria-hidden="true" size={19} className={styles.messageIcon} />}
+          <p
+            key={error ? 'error' : 'hint'}
+            id={messageId}
+            className={cx(styles.message, error && styles.messageError)}
+          >
+            {error && <TriangleAlert aria-hidden="true" size={18} className={styles.messageIcon} />}
             {message}
           </p>
         )}

@@ -28,7 +28,7 @@ describe('Button', () => {
       </Button>,
     );
 
-    const button = screen.getByRole('button', { name: 'Loading…' });
+    const button = screen.getByRole('button', { name: 'Loading' });
     await userEvent.click(button);
 
     expect(onClick).not.toHaveBeenCalled();

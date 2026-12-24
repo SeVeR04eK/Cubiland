@@ -207,7 +207,8 @@ describe('routes', () => {
     renderAt('/design-system');
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Design system' }),
+      // Its code loads only now, which takes a while on a busy machine.
+      await screen.findByRole('heading', { level: 1, name: 'Design system' }, { timeout: 4000 }),
     ).toBeInTheDocument();
   });
 

@@ -12,6 +12,7 @@ import {
 import { type TimerSettings, useTimeDecimals, useTimerSettings } from '@/features/settings';
 import { cubeStateFromMoves } from '@/shared/lib/cubeState';
 import { cx } from '@/shared/lib/cx';
+import { prefersReducedMotion } from '@/shared/lib/prefersReducedMotion';
 import {
   Button,
   CubeNet,
@@ -255,7 +256,7 @@ function Digits({ phase, holdMs, children }: DigitsProps) {
   useLayoutEffect(() => {
     if (wasAlone.current === alone) return;
     wasAlone.current = alone;
-    if (!placeRef.current || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    if (!placeRef.current || prefersReducedMotion()) {
       return;
     }
     const { left, top, width, height } = placeRef.current.getBoundingClientRect();

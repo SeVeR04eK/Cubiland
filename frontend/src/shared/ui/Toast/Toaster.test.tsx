@@ -29,7 +29,7 @@ describe('Toaster', () => {
     liveRegions.forEach((item) => expect(item).toBeEmptyDOMElement());
   });
 
-  it('announces a success toast politely and closes it after the default duration', () => {
+  it('announces a success toast politely and closes it after the default duration', async () => {
     render(<Toaster />);
 
     act(() => {
@@ -40,8 +40,8 @@ describe('Toaster', () => {
     expect(live).toHaveAttribute('aria-live', 'polite');
     expect(live).toHaveTextContent('Your changes are live.');
 
-    act(() => {
-      vi.advanceTimersByTime(DEFAULT_TOAST_DURATION);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(DEFAULT_TOAST_DURATION);
     });
 
     expect(screen.queryByText('Profile saved')).not.toBeInTheDocument();
@@ -53,8 +53,8 @@ describe('Toaster', () => {
     act(() => {
       toast.error('Could not save your profile');
     });
-    act(() => {
-      vi.advanceTimersByTime(DEFAULT_TOAST_DURATION * 10);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(DEFAULT_TOAST_DURATION * 10);
     });
 
     expect(screen.getByText('Could not save your profile').closest('[aria-live]')).toHaveAttribute(
@@ -97,16 +97,29 @@ describe('Toaster', () => {
     ]);
   });
 
-  it('honours a custom duration', () => {
+  it('honours a custom duration', async () => {
     render(<Toaster />);
 
     act(() => {
       toast.info('Copied', { duration: 1000 });
     });
-    act(() => {
-      vi.advanceTimersByTime(1000);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000);
     });
 
     expect(screen.queryByText('Copied')).not.toBeInTheDocument();
+  });
+
+  it('offers an action, which also closes the message', async () => {
+    const onSelect = vi.fn();
+    render(<Toaster />);
+    act(() => {
+      toast.error('The settings could not be saved', { action: { label: 'Try again', onSelect } });
+    });
+
+    await act(async () => screen.getByRole('button', { name: 'Try again' }).click());
+
+    expect(onSelect).toHaveBeenCalledOnce();
+    expect(screen.queryByText('The settings could not be saved')).not.toBeInTheDocument();
   });
 });

@@ -1,0 +1,170 @@
+/*
+ * Tokens of the "Cubing Dark" design, version 1.0. Only the screens that are not
+ * rebuilt yet use them; the file goes away with the last of these.
+ */
+:root {
+  /* Primitives: neutral */
+  --zinc-950: #09090b;
+  --zinc-900: #111114;
+  --zinc-800: #18181b;
+  --zinc-700: #27272a;
+  --zinc-600: #3f3f46;
+  --zinc-500: #71717a;
+  --zinc-400: #a1a1aa;
+  --zinc-300: #d4d4d8;
+  --zinc-50: #fafafa;
+
+  /* Primitives: screen surfaces, between the zinc steps */
+  --ink-900: #131316;
+  --ink-800: #1c1c20;
+
+  /* Primitives: brand blue */
+  --blue-50: #eff6ff;
+  --blue-100: #dbeafe;
+  --blue-200: #bfdbfe;
+  --blue-300: #93c5fd;
+  --blue-400: #60a5fa;
+  --blue-500: #3b82f6;
+  --blue-600: #2563eb;
+  --blue-700: #1d4ed8;
+  --blue-800: #1e40af;
+  --blue-900: #1e3a8a;
+
+  /* Primitives: Rubik yellow (achievements and rewards only) */
+  --yellow-50: #fefce8;
+  --yellow-100: #fef9c3;
+  --yellow-200: #fef08a;
+  --yellow-300: #fde047;
+  --yellow-400: #facc15;
+  --yellow-500: #eab308;
+  --yellow-600: #ca8a04;
+  --yellow-700: #a16207;
+
+  /* Primitives: Rubik red */
+  --red-50: #fef2f2;
+  --red-100: #fee2e2;
+  --red-200: #fecaca;
+  --red-300: #fca5a5;
+  --red-400: #f87171;
+  --red-500: #ef4444;
+  --red-600: #dc2626;
+  --red-700: #b91c1c;
+
+  /* Primitives: status */
+  --green-500: #22c55e;
+  --amber-500: #f59e0b;
+
+  /* Primitives: cube stickers */
+  --sticker-white: #f4f4f5;
+  --sticker-yellow: #facc15;
+  --sticker-red: #ef4444;
+  --sticker-orange: #f97316;
+  --sticker-blue: #3b82f6;
+  --sticker-green: #22c55e;
+
+  /* Roles: surfaces, from darkest to lightest */
+  --color-canvas: var(--zinc-950);
+  --color-surface-base: var(--ink-900);
+  --color-surface-raised: var(--ink-800);
+  --color-surface-interactive: var(--zinc-700);
+  --color-surface-interactive-hover: var(--zinc-600);
+
+  /* Roles: borders */
+  --color-border-subtle: var(--zinc-700);
+  --color-border-control: var(--zinc-500);
+  --color-border-control-hover: var(--zinc-300);
+
+  /* Roles: text */
+  --color-text-primary: var(--zinc-50);
+  --color-text-secondary: var(--zinc-400);
+  --color-text-muted: var(--zinc-500); /* disabled labels only */
+  --color-text-on-action: #fff;
+  --color-text-on-accent: var(--zinc-950); /* on yellow and red fills */
+
+  /* Roles: actions, links and focus */
+  --color-action: var(--blue-600);
+  --color-action-hover: var(--blue-500);
+  --color-action-pressed: var(--blue-600);
+  --color-link: var(--blue-400);
+  --color-focus-ring: var(--blue-400);
+  --color-selected-surface: var(--blue-900);
+  --color-current-surface: rgb(96 165 250 / 13%); /* current navigation item */
+
+  /* Roles: achievements */
+  --color-achievement: var(--yellow-400);
+  --color-achievement-hover: var(--yellow-300);
+  --color-achievement-pressed: var(--yellow-500);
+
+  /* Roles: feedback */
+  --color-success: var(--green-500);
+  --color-warning: var(--amber-500);
+  --color-info: var(--blue-500);
+  --color-danger: var(--red-400);
+  --color-danger-hover: var(--red-300);
+  --color-danger-pressed: var(--red-400);
+  --color-error-text: var(--red-400);
+
+  /* Spacing: 4 px base */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+
+  /* Shapes */
+  --radius-surface: 12px; /* cards and dialogs */
+  --radius-pill: 999px; /* badges */
+  --control-height: 40px; /* buttons and inputs */
+  --icon-button-size: 44px;
+  --icon-size: 24px;
+  --icon-size-sm: 20px;
+
+  /* Elevation: reserved for selected surfaces and dialogs */
+  --shadow-subtle: 0 4px 16px 0 rgb(9 9 11 / 24%);
+
+  /* Typography: Inter, with JetBrains Mono for scrambles, times and overlines */
+  --font-sans:
+    'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --text-h1: var(--font-weight-bold) 24px / 30px var(--font-sans);
+  --text-h2: var(--font-weight-semibold) 18px / 24px var(--font-sans);
+  --text-body: var(--font-weight-regular) 14px / 20px var(--font-sans);
+  --text-label: var(--font-weight-medium) 14px / 20px var(--font-sans);
+  --text-caption: var(--font-weight-regular) 12px / 16px var(--font-sans);
+  --text-scramble: var(--font-weight-medium) 14px / 22px var(--font-mono);
+  --text-overline: var(--font-weight-medium) 12px / 16px var(--font-mono);
+  --tracking-overline: 0.03em;
+}
+
+/* Old content inside a new dialog, which is a white sheet. */
+[data-ground='sheet'] {
+  --color-surface-base: var(--sheet-soft);
+  --color-surface-raised: var(--sheet-ground);
+  --color-surface-interactive: var(--sheet-soft);
+  --color-surface-interactive-hover: var(--sheet-line);
+  --color-border-subtle: var(--sheet-line);
+  --color-border-control: var(--sheet-border);
+  --color-border-control-hover: var(--sheet-text);
+  --color-text-primary: var(--sheet-ink);
+  --color-text-secondary: var(--sheet-text);
+  --color-text-muted: var(--sheet-text);
+  --color-link: var(--brand-cobalt);
+  --color-selected-surface: var(--sheet-soft);
+  --color-current-surface: var(--sheet-soft);
+  --color-achievement: var(--sheet-ink);
+  --color-success: var(--signal-ready);
+  --color-danger: var(--signal-stop);
+  --color-error-text: var(--signal-stop);
+}

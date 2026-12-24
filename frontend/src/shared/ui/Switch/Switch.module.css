@@ -1,72 +1,44 @@
 .switch {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 44px;
-  font: var(--text-body);
-  color: var(--color-text-primary);
-  cursor: pointer;
-}
-
-.track {
-  appearance: none;
-  flex-shrink: 0;
-  width: 40px;
-  height: 24px;
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 28px;
   margin: 0;
-  padding: 4px;
-  border-radius: var(--radius-pill);
-  background-color: var(--color-surface-interactive-hover);
-  cursor: inherit;
-  transition: background-color var(--duration-feedback) var(--easing-out);
+  border-radius: var(--radius-control);
+  background-color: var(--sheet-border);
+  appearance: none;
+  cursor: pointer;
+  transition: background-color var(--duration-feedback) ease;
 }
 
-.track::before {
+/* The area that can be touched is 44 px high. */
+.switch::before {
+  position: absolute;
+  inset: -8px 0;
   content: '';
-  display: block;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background-color: var(--color-text-primary);
-  transition: transform var(--duration-feedback) var(--easing-out);
 }
 
-.track:checked {
-  background-color: var(--color-info);
+.switch::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  background-color: #fff;
+  content: '';
+  transition: transform var(--duration-transition) var(--easing-out);
 }
 
-.track:checked::before {
-  background-color: var(--color-canvas);
-  transform: translateX(16px);
+.switch:checked {
+  background-color: var(--action-ground);
 }
 
-.track:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 2px;
+.switch:checked::after {
+  transform: translateX(20px);
 }
 
-.switch:has(:disabled) {
-  color: var(--color-text-muted);
-  cursor: not-allowed;
-}
-
-.track:disabled {
-  background-color: var(--color-surface-interactive);
-}
-
-.track:disabled::before {
-  background-color: var(--color-text-muted);
-}
-
-/* Forced colours drop the backgrounds that tell on from off. */
-@media (forced-colors: active) {
-  .track {
-    border: 1px solid ButtonText;
-    padding: 3px;
-  }
-
-  .track::before,
-  .track:checked::before {
-    background-color: ButtonText;
-  }
+.switch:disabled {
+  opacity: 0.5;
+  cursor: default;
 }

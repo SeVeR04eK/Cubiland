@@ -1,4 +1,6 @@
+@import './fonts.css';
 @import './tokens.css';
+@import './tokens-v1.css';
 
 *,
 *::before,
@@ -8,6 +10,7 @@
 
 html {
   color-scheme: dark;
+  background-color: var(--mat-ground);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -15,9 +18,9 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: var(--color-canvas);
-  color: var(--color-text-primary);
-  font: var(--text-body);
+  background-color: var(--mat-ground);
+  color: var(--ink);
+  font: var(--type-label-quiet);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -42,7 +45,17 @@ h3 {
 }
 
 a {
-  color: var(--color-link);
+  color: var(--link);
+  text-underline-offset: 3px;
+}
+
+[data-ground] {
+  background-color: var(--ground);
+  color: var(--ink);
+}
+
+[data-ground='sheet'] {
+  color-scheme: light;
 }
 
 button,
@@ -60,8 +73,8 @@ svg {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 2px;
+  outline: 3px solid var(--action-ground);
+  outline-offset: 3px;
 }
 
 /* Hidden visually but still announced by screen readers. */
