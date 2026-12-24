@@ -1,11 +1,12 @@
-import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronDown, ChevronRight } from 'lucide-react';
-import { useEffect, useRef } from 'react';
-import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
+import { useRef } from 'react';
+import { Link, useLocation, useParams, useSearchParams } from 'react-router';
 
 import { useAuthStore } from '@/features/identity';
 import { useTimeDecimals } from '@/features/settings';
 import { cx } from '@/shared/lib/cx';
+import { FROM_PAGE, useDialogRoute } from '@/shared/lib/useDialogRoute';
 import {
   Button,
   ButtonLink,
@@ -17,12 +18,13 @@ import {
   WorkspacePage,
 } from '@/shared/ui';
 
-import { historyQuery } from '../api/queries';
+import { historyQuery, overviewQuery } from '../api/queries';
 import type { Solve } from '../api/types';
 import { formatRecentDateTime } from '../lib/formatDate';
 import { formatResult } from '../lib/formatTime';
 import { saveUnsavedSolves, useUnsavedSolves } from '../model/unsavedSolves';
 import { useCurrentSession } from '../model/useCurrentSession';
+import { PersonalBestBadge } from './PersonalBestBadge';
 import { SolveDialog } from './SolveDialog';
 import styles from './SolveHistory.module.css';
 import { TimerTabs } from './TimerTabs';
@@ -31,12 +33,6 @@ import { UnsavedNote } from './UnsavedNote';
 /** Stands for every session in the address: /timer/history?session=all. */
 const ALL_SESSIONS = 'all';
 
-/** The state of the details that were opened from the list, which is one step back. */
-interface DetailsState {
-  fromList?: boolean;
-}
-const FROM_LIST: DetailsState = { fromList: true };
-
 /**
  * The user's saved solves, newest first: those of the timer's current session,
  * unless another choice is in the address. The details of one open over the
@@ -44,8 +40,8 @@ const FROM_LIST: DetailsState = { fromList: true };
  */
 export function SolveHistoryPage() {
   const { solveId } = useParams();
-  const { key, search, state } = useLocation();
-  const navigate = useNavigate();
+  const { search } = useLocation();
+  const closeDetails = useDialogRoute({ pathname: '/timer/history', search });
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -71,6 +67,9 @@ export function SolveHistoryPage() {
     placeholderData: (previous) => previous,
   });
 
+  // Of all sessions, whichever is shown.
+  const personalBestId = useQuery(overviewQuery(null)).data?.personal_best?.solve_id;
+
   const sessionNames = new Map(sessions.data?.map(({ id, name }) => [id, name]));
   const pages = history.data?.pages ?? [];
   // A solve saved meanwhile moves the others on, so that a page can repeat one.
@@ -84,25 +83,6 @@ export function SolveHistoryPage() {
   // While another list loads, the one before it stays in place. That one being
   // empty says nothing about the next.
   const isEmpty = history.data && !history.isPlaceholderData && solves.length === 0;
-
-  // Going back takes a moment. A second click on Close must not go further.
-  const goingBack = useRef(false);
-  useEffect(() => {
-    goingBack.current = false;
-  }, [key]);
-
-  function closeDetails() {
-    if ((state as DetailsState | null)?.fromList) {
-      if (goingBack.current) return;
-      goingBack.current = true;
-      void navigate(-1);
-    } else {
-      void navigate(
-        { pathname: '/timer/history', search },
-        { replace: true, preventScrollReset: true },
-      );
-    }
-  }
 
   let page;
   if (failed && wanted === null) {
@@ -210,6 +190,7 @@ export function SolveHistoryPage() {
                       solve={solve}
                       sessionName={sessionNames.get(solve.session_id)}
                       search={search}
+                      isPersonalBest={solve.id === personalBestId}
                     />
                   ))}
                 </tbody>
@@ -265,6 +246,7 @@ export function SolveHistoryPage() {
         solveId={solveId}
         listed={solves.find(({ id }) => id === solveId)}
         sessionNames={sessionNames}
+        personalBestId={personalBestId}
         onClose={closeDetails}
         onDeleted={() => {
           closeDetails();
@@ -283,9 +265,10 @@ interface SolveRowProps {
   sessionName: string | undefined;
   /** Keeps the chosen session in the address. */
   search: string;
+  isPersonalBest: boolean;
 }
 
-function SolveRow({ solve, sessionName, search }: SolveRowProps) {
+function SolveRow({ solve, sessionName, search, isPersonalBest }: SolveRowProps) {
   const decimals = useTimeDecimals();
   const recordedAt = formatRecentDateTime(solve.solved_at);
   const result = formatResult(solve, decimals);
@@ -297,11 +280,14 @@ function SolveRow({ solve, sessionName, search }: SolveRowProps) {
         <span className={styles.sessionBelow}>{sessionName}</span>
       </td>
       <td className={styles.sessionColumn}>{sessionName}</td>
-      <td className={styles.duration}>{result}</td>
+      <td className={styles.duration}>
+        {result}
+        {isPersonalBest && <PersonalBestBadge />}
+      </td>
       <td>
         <Link
           to={{ pathname: `/timer/history/${solve.id}`, search }}
-          state={FROM_LIST}
+          state={FROM_PAGE}
           preventScrollReset
           className={styles.details}
         >

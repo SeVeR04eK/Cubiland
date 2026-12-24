@@ -258,7 +258,18 @@ the next solve replaces it.
 **Sessions.** Solves go into the chosen session, by default the newest one.
 The Sessions button opens a list to choose, create, rename and delete them. The
 choice is remembered in the browser. The panel shows the last ten solves of the
-session, newest first.
+session, newest first, and its current and best averages.
+
+**Averages.** `lib/averages.ts` follows the same rules as the API, which are in
+[BUSINESS_RULES.md](../docs/02-requirements/BUSINESS_RULES.md), section 6.1;
+change both together. The timer calculates in the browser so that solves that
+are not saved yet, and those of visitors, count at once.
+`useSessionStatistics` uses the newest 100 solves, which every current average
+fits in. In a longer session `/statistics/times` and `/statistics/overview` add
+the best averages and the mean. A best average that an unsaved solve may have
+changed stays empty there until the solve is saved. So do the mean and every best while an
+unsaved solve is older than the loaded ones, because it may already be stored. The PB badge marks the fastest of all the
+user's solves, not only of the session.
 
 **History.** The history lists the solves of the timer's current session,
 newest first and 50 at a time. `?session=<id>` shows another session and
@@ -266,7 +277,7 @@ newest first and 50 at a time. `?session=<id>` shows another session and
 `/timer/history/:solveId`. The penalty can be corrected there, and the solve
 deleted. Changes made in one place go through `showSavedSolve`,
 `showChangedSolve` or `forgetSolve` in `api/queries.ts`, which update every
-loaded list.
+loaded list and the statistics.
 
 **Visitors.** Their solves are kept in memory (`model/visitorSolves.ts`), so
 they are gone after a reload. They are not moved into an account.
@@ -297,12 +308,29 @@ production, and the dev server and the unit tests do not show when they stop
 working. After updating Vite or `cubing`, generate a scramble in a production
 build (`npm run build` and `npm run preview`).
 
+## Statistics
+
+`src/features/statistics` holds the Performance page at `/statistics`. It shows
+the personal best, the mean, the best averages there are enough solves for, and
+the solve times over time, for the saved solves of all sessions. A best average
+always comes from one session, and `/statistics/ao5` opens a dialog with its solves.
+`useDialogRoute` closes such a dialog; the solve details use it as well.
+
+The chart is an SVG without a library. Solves stand at equal distances, because
+days without any would press the others together. A DNF breaks the line and is
+marked below it. With more than 100 solves each point is the mean of several in
+a row. The same values are in a table under the chart.
+
+Query keys start with `statistics`, so that the functions in
+`features/solving/api/queries.ts` reach them after every change. The feature
+imports from solving, never the other way round.
+
 ## Project structure
 
 ```text
 src/
 ├── app/         # App root, providers, routes and app-level pages
-├── features/    # Feature modules (identity, learning, profile, settings, solving)
+├── features/    # Feature modules (identity, learning, profile, settings, solving, statistics)
 ├── services/    # API client (tokens, refresh, CSRF) and other integrations
 ├── shared/
 │   ├── config/  # Environment configuration

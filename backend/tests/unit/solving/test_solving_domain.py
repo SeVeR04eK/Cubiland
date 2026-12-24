@@ -96,3 +96,13 @@ def test_session_rejects_invalid_names(name: str) -> None:
         _session(name)
     with pytest.raises(InvalidSolveSessionError):
         _session("Morning").renamed(name, LATER)
+
+
+@pytest.mark.parametrize(
+    ("penalty", "expected"),
+    [(Penalty.NONE, 12_500), (Penalty.PLUS_TWO, 14_500), (Penalty.DNF, None)],
+)
+def test_the_result_includes_the_penalty(
+    penalty: Penalty, expected: int | None
+) -> None:
+    assert _solve(penalty=penalty).result_ms == expected

@@ -549,9 +549,10 @@ Statistics are calculated from the authenticated user's solve records on every r
 |---|---|---|---|
 | GET | `/statistics/overview` | Retrieve the personal best, the mean and the number of solves | Authenticated |
 | GET | `/statistics/times` | Retrieve the current and best single and averages | Authenticated |
+| GET | `/statistics/times/{metric}/best` | Retrieve the solves of a best single or average | Authenticated |
 | GET | `/statistics/trends` | Retrieve the solve times over time | Authenticated |
 
-All three cover every solve of the authenticated user, or one session with the query parameter `session_id`. A session the user does not have contains no solves, as in the solve history. Only `/statistics/times` has a limit: the newest 50,000 of these solves (see Section 8.3).
+They cover every solve of the authenticated user, or one session with the query parameter `session_id`. A session the user does not have contains no solves, as in the solve history. Only `/statistics/times` and `/statistics/times/{metric}/best` have a limit: the newest 50,000 of these solves (see Section 8.3).
 
 All times are whole milliseconds and include the penalty. Clients cut off the digits they do not show, as for solves.
 
@@ -561,6 +562,7 @@ All times are whole milliseconds and include the penalty. Clients cut off the di
 {
   "solve_count": 4,
   "dnf_count": 1,
+  "total_ms": 33501,
   "personal_best": {
     "solve_id": "0b9c1a52-6a0e-4f0e-9a53-0f4b7c1d2e3f",
     "time_ms": 10500,
@@ -571,6 +573,7 @@ All times are whole milliseconds and include the penalty. Clients cut off the di
 ```
 
 - `solve_count` includes the DNFs.
+- `total_ms` adds up the times of the solves that are not a DNF. With it, a client can add solves that are not saved yet to the mean without a rounding error.
 - `personal_best` and `mean_ms` are null if every solve is a DNF or there is none. With `session_id`, `personal_best` is the best solve of that session.
 
 ### 8.3 Times
@@ -604,10 +607,38 @@ All times are whole milliseconds and include the penalty. Clients cut off the di
 ```
 
 - `metrics` always contains `SINGLE`, `MO3`, `AO5`, `AO12`, `AO25`, `AO50` and `AO100`, in this order.
+- An average never mixes sessions. Without `session_id`, `best` is the best of any session, and `current` belongs to the session with the newest solve.
 - `current` and `best` are null while there are too few solves. A DNF is a value, with `is_dnf` true and no time.
 - To limit the work of a request, the statistics cover at most the newest 50,000 solves. `solve_count` is the number they cover.
 
-### 8.4 Trends
+### 8.4 Solves of a Best Result
+
+`GET /statistics/times/AO5/best` returns the solves that the best Ao5 of Section 8.3 consists of. `metric` is one of the names listed there.
+
+```json
+{
+  "metric": "AO5",
+  "result": { "is_dnf": false, "time_ms": 12667 },
+  "solves": [
+    {
+      "id": "0b9c1a52-6a0e-4f0e-9a53-0f4b7c1d2e3f",
+      "session_id": "5f3c2b1a-7d6e-4c5b-8a99-1e2d3c4b5a69",
+      "duration_ms": 10000,
+      "penalty": "NONE",
+      "solved_at": "2026-12-23T12:00:00Z",
+      "is_left_out": true
+    }
+  ]
+}
+```
+
+- `solves` has as many solves as the average needs, all of one session and oldest first. The example shows only the first.
+- `duration_ms` is the measured time. The penalty is not added, as for solves.
+- `is_left_out` marks the fastest and slowest solves, which the average leaves out.
+- Of equally good averages, the newest one of the session with the newest solve is returned.
+- With too few solves, `result` is null and `solves` is empty.
+
+### 8.5 Trends
 
 ```json
 {

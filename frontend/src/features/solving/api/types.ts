@@ -28,6 +28,36 @@ export interface SolveSession {
   updated_at: string;
 }
 
+/** A time or a DNF, as the statistics return it. */
+export interface StatisticsResult {
+  is_dnf: boolean;
+  time_ms: number | null;
+}
+
+/** All solves of the user, or of one session, in short. */
+export interface StatisticsOverview {
+  solve_count: number;
+  dnf_count: number;
+  /** The times of the solves that have one, added up. */
+  total_ms: number;
+  /** null without a solve that has a time. */
+  personal_best: { solve_id: string; time_ms: number; solved_at: string } | null;
+  /** Of the solves that have a time. */
+  mean_ms: number | null;
+}
+
+export interface StatisticsTimes {
+  /** At most the newest 50,000 solves count. */
+  solve_count: number;
+  mean_ms: number | null;
+  /** null with too few solves. */
+  metrics: {
+    metric: 'SINGLE' | 'MO3' | 'AO5' | 'AO12' | 'AO25' | 'AO50' | 'AO100';
+    current: StatisticsResult | null;
+    best: StatisticsResult | null;
+  }[];
+}
+
 export interface Page<Item> {
   items: Item[];
   pagination: { limit: number; offset: number; total: number };

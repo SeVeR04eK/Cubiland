@@ -1,9 +1,12 @@
 from collections.abc import AsyncIterator, Sequence
+from itertools import groupby
+from operator import itemgetter
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import ColumnElement, Select, case, delete, func, select, true
 from sqlalchemy.dialects.postgresql import insert
-from sqlalchemy.ext.asyncio import AsyncScalarResult, AsyncSession
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.modules.solving.domain import (
     PLUS_TWO_MS,
@@ -213,18 +216,40 @@ class SqlAlchemySolveResultRepository:
 
     async def newest_times(
         self, user_id: UserId, session_id: UUID | None, *, limit: int
-    ) -> AsyncIterator[Sequence[int | None]]:
-        # Streamed through a cursor: the parts belong to one statement and thus
-        # to one state of the history, and only one part is in memory.
-        result: AsyncScalarResult[int | None] = await self._session.stream_scalars(
-            select(_RESULT_MS)
+    ) -> AsyncIterator[tuple[UUID, Sequence[int | None]]]:
+        newest = (
+            select(
+                SolveModel.session_id,
+                SolveModel.solved_at,
+                SolveModel.id,
+                _RESULT_MS.label("result_ms"),
+            )
             .where(*_conditions(user_id, SolveFilter(session_id=session_id)))
             .order_by(SolveModel.solved_at.desc(), SolveModel.id.desc())
-            .limit(limit),
+            .limit(limit)
+            .subquery()
+        )
+        # The newest solve of the session, which decides the place of all of them.
+        in_session: dict[str, Any] = {
+            "partition_by": newest.c.session_id,
+            "order_by": (newest.c.solved_at.desc(), newest.c.id.desc()),
+        }
+        session_newest = func.first_value(newest.c.solved_at).over(**in_session)
+        session_newest_id = func.first_value(newest.c.id).over(**in_session)
+        # Streamed through a cursor: the parts belong to one statement and thus
+        # to one state of the history, and only one part is in memory.
+        result = await self._session.stream(
+            select(newest.c.session_id, newest.c.result_ms).order_by(
+                session_newest.desc(),
+                session_newest_id.desc(),
+                newest.c.solved_at.desc(),
+                newest.c.id.desc(),
+            ),
             execution_options={"yield_per": _TIMES_PART},
         )
-        async for part in result.partitions():
-            yield part
+        async for rows in result.partitions():
+            for solve_session_id, solves in groupby(rows, key=itemgetter(0)):
+                yield solve_session_id, [row.result_ms for row in solves]
 
 
 class SqlAlchemySolveSessionRepository:

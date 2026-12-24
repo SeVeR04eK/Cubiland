@@ -48,6 +48,15 @@ class Solve:
             if timestamp.utcoffset() is None:
                 raise InvalidSolveError("Solve timestamps must be timezone-aware.")
 
+    @property
+    def result_ms(self) -> int | None:
+        """The time that counts: with the penalty, and None for a DNF."""
+        if self.penalty is Penalty.DNF:
+            return None
+        if self.penalty is Penalty.PLUS_TWO:
+            return self.duration_ms + PLUS_TWO_MS
+        return self.duration_ms
+
     def corrected(self, penalty: Penalty, at: datetime) -> Solve:
         """Return the solve with another penalty; the measured time stays as it is."""
         if penalty == self.penalty:

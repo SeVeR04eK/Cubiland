@@ -9,8 +9,18 @@ import { Toaster } from '@/shared/ui';
 import { useToastStore } from '@/shared/ui/Toast/toastStore';
 
 import type { Solve, SolveSession, TimedSolve } from '../api/types';
+import {
+  addUp,
+  byNewest,
+  calculateMetric,
+  DNF,
+  fasterOf,
+  METRICS,
+  resultOf,
+} from '../lib/averages';
 import { useSelectedSession } from '../model/selectedSession';
 import { useUnsavedSolves } from '../model/unsavedSolves';
+import { calculateStatistics, fastestOf } from '../model/useSessionStatistics';
 import { useVisitorSolves } from '../model/visitorSolves';
 import { SolveHistoryPage } from '../ui/SolveHistoryPage';
 import styles from '../ui/Timer.module.css';
@@ -36,6 +46,91 @@ export function storedSolve(id: string, sessionId: string, changes: Partial<Solv
   };
 }
 
+const toResult = (value: number | null | undefined) =>
+  value == null ? null : { is_dnf: value === DNF, time_ms: value === DNF ? null : value };
+
+function statisticsOf(kind: string | undefined, solves: Solve[]): unknown {
+  const { mean, dnfs } = calculateStatistics(solves);
+  const total_ms = addUp(solves.map(resultOf)).sum;
+  const solve_count = solves.length;
+  if (kind === 'overview') {
+    const best = fastestOf(solves);
+    return {
+      solve_count,
+      dnf_count: dnfs,
+      total_ms,
+      personal_best: best
+        ? { solve_id: best.id, time_ms: resultOf(best), solved_at: best.solved_at }
+        : null,
+      mean_ms: mean,
+    };
+  }
+  if (kind === 'times') {
+    // An average never mixes sessions. The newest session has the current ones.
+    const newestFirst = solves.toSorted(byNewest);
+    const sessions = [...new Set(newestFirst.map((solve) => solve.session_id))].map(
+      (id) => calculateStatistics(solves.filter((solve) => solve.session_id === id)).metrics,
+    );
+    return {
+      solve_count,
+      mean_ms: mean,
+      metrics: METRICS.map(({ metric }, index) => ({
+        metric,
+        current: toResult(sessions[0]?.[index]?.current),
+        best: toResult(
+          sessions.reduce<number | null>(
+            (best, items) => fasterOf(best, items[index]?.best ?? null),
+            null,
+          ),
+        ),
+      })),
+    };
+  }
+  const size = Math.ceil(solve_count / 100);
+  const oldestFirst = solves.toSorted((a, b) => Date.parse(a.solved_at) - Date.parse(b.solved_at));
+  const points = [];
+  for (let start = 0; start < solve_count; start += size) {
+    const group = oldestFirst.slice(start, start + size);
+    const best = fastestOf(group);
+    const { mean: mean_ms, dnfs: dnf_count } = calculateStatistics(group);
+    points.push({
+      first_solved_at: group[0]!.solved_at,
+      last_solved_at: group.at(-1)!.solved_at,
+      solve_count: group.length,
+      dnf_count,
+      mean_ms,
+      best_ms: best ? resultOf(best) : null,
+    });
+  }
+  return { points };
+}
+
+/** The solves of the best average, as the API finds them. */
+function bestSolvesOf(metric: string | undefined, solves: Solve[]): unknown {
+  const rule = METRICS.find((item) => item.metric === metric)!;
+  const newestFirst = solves.toSorted(byNewest);
+  let best: { total: number; range: Solve[]; counting: Solve[] } | undefined;
+  for (const id of new Set(newestFirst.map((solve) => solve.session_id))) {
+    const own = newestFirst.filter((solve) => solve.session_id === id);
+    for (let start = 0; start + rule.solves <= own.length; start += 1) {
+      const range = own.slice(start, start + rule.solves);
+      const ranked = range.toSorted((a, b) => resultOf(a) - resultOf(b));
+      const counting = ranked.slice(rule.trim, ranked.length - rule.trim);
+      // Not rounded, as in the API. A DNF makes it infinite.
+      const total = counting.reduce((sum, solve) => sum + resultOf(solve), 0);
+      if (!best || total < best.total) best = { total, range, counting };
+    }
+  }
+  const range = best?.range ?? [];
+  return {
+    metric,
+    result: toResult(calculateMetric(range.map(resultOf), rule).current),
+    solves: range
+      .map((solve) => ({ ...solve, is_left_out: !best!.counting.includes(solve) }))
+      .reverse(),
+  };
+}
+
 type Failure = { status: number; field?: string } | 'network-error' | 'pending';
 
 /**
@@ -54,7 +149,7 @@ export function stubSolvingApi(sessions = [session('session-1', 'Session 1')]) {
 
   function answer(method: string, path: string, query: URLSearchParams, body: unknown): Response {
     if (path === '/users/me/settings') return jsonResponse(200, api.settings);
-    const [, collection, id] = path.split('/');
+    const [, collection, id, metric] = path.split('/');
     if (collection === 'solve-sessions') {
       const found = api.sessions.find((item) => item.id === id);
       if (method === 'GET') {
@@ -79,6 +174,12 @@ export function stubSolvingApi(sessions = [session('session-1', 'Session 1')]) {
       api.sessions = api.sessions.filter((item) => item.id !== id);
       api.solves = api.solves.filter((solve) => solve.session_id !== id);
       return jsonResponse(204);
+    }
+
+    if (collection === 'statistics') {
+      const sessionId = query.get('session_id');
+      const solves = api.solves.filter((solve) => !sessionId || solve.session_id === sessionId);
+      return jsonResponse(200, metric ? bestSolvesOf(metric, solves) : statisticsOf(id, solves));
     }
 
     if (method === 'GET' && !id) {

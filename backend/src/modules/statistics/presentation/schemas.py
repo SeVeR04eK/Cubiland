@@ -4,7 +4,10 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
+from src.modules.solving.domain import Penalty
 from src.modules.statistics.application.statistics_service import (
+    BestSolves,
+    SolveOfAverage,
     StatisticsOverview,
     TimeStatistics,
     TrendPoint,
@@ -23,6 +26,9 @@ class PersonalBestResponse(BaseModel):
 class StatisticsOverviewResponse(BaseModel):
     solve_count: int = Field(description="Every solve, also a DNF.")
     dnf_count: int
+    total_ms: int = Field(
+        description="The times of the solves that are not a DNF, added up."
+    )
     personal_best: PersonalBestResponse | None = Field(
         description=(
             "The fastest solve that is not a DNF; the earliest of equally fast ones."
@@ -36,6 +42,7 @@ class StatisticsOverviewResponse(BaseModel):
         return cls(
             solve_count=overview.solve_count,
             dnf_count=overview.dnf_count,
+            total_ms=overview.total_ms,
             personal_best=PersonalBestResponse(
                 solve_id=best.solve_id, time_ms=best.time_ms, solved_at=best.solved_at
             )
@@ -62,7 +69,9 @@ class MetricResponse(BaseModel):
         description="Of the newest solves; null while there are too few."
     )
     best: ResultResponse | None = Field(
-        description="Of any consecutive solves; null while there are too few."
+        description=(
+            "Of any consecutive solves of one session; null while there are too few."
+        )
     )
 
     @classmethod
@@ -87,6 +96,46 @@ class TimeStatisticsResponse(BaseModel):
             solve_count=statistics.solve_count,
             mean_ms=statistics.mean_ms,
             metrics=[MetricResponse.from_metric(item) for item in statistics.metrics],
+        )
+
+
+class SolveOfAverageResponse(BaseModel):
+    id: UUID
+    session_id: UUID
+    duration_ms: int = Field(description="The measured time, without the penalty.")
+    penalty: Penalty
+    solved_at: datetime
+    is_left_out: bool = Field(
+        description="Among the fastest or slowest solves, which do not count."
+    )
+
+    @classmethod
+    def from_solve(cls, item: SolveOfAverage) -> Self:
+        return cls(
+            id=item.solve.id,
+            session_id=item.solve.session_id,
+            duration_ms=item.solve.duration_ms,
+            penalty=item.solve.penalty,
+            solved_at=item.solve.solved_at,
+            is_left_out=item.is_left_out,
+        )
+
+
+class BestSolvesResponse(BaseModel):
+    metric: Metric
+    result: ResultResponse | None = Field(
+        description="Null while there are too few solves."
+    )
+    solves: list[SolveOfAverageResponse] = Field(
+        description="Consecutive solves of one session, oldest first."
+    )
+
+    @classmethod
+    def from_best(cls, best: BestSolves) -> Self:
+        return cls(
+            metric=best.metric,
+            result=ResultResponse.from_result(best.result),
+            solves=[SolveOfAverageResponse.from_solve(item) for item in best.solves],
         )
 
 

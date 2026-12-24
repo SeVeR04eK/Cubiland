@@ -2,6 +2,8 @@ import type { TimedSolve } from '../api/types';
 
 const PENALTY_MS = 2_000;
 
+type MeasuredTime = Pick<TimedSolve, 'duration_ms' | 'penalty'>;
+
 /** Digits after the point. */
 export type Decimals = 0 | 1 | 2 | 3;
 
@@ -24,8 +26,17 @@ export function formatTime(ms: number, decimals: Decimals = 2): string {
   return `${seconds}${fraction}`;
 }
 
+/** The time that counts, in milliseconds and with the penalty; null for a DNF. */
+export function resultMs({ duration_ms, penalty }: MeasuredTime): number | null {
+  if (penalty === 'DNF') return null;
+  return penalty === 'PLUS_TWO' ? duration_ms + PENALTY_MS : duration_ms;
+}
+
 /** The time that counts: with +2 s and a "+" after it, or "DNF". */
-export function formatResult({ duration_ms, penalty }: TimedSolve, decimals: Decimals = 2): string {
+export function formatResult(
+  { duration_ms, penalty }: MeasuredTime,
+  decimals: Decimals = 2,
+): string {
   if (penalty === 'DNF') return 'DNF';
   if (penalty === 'PLUS_TWO') return `${formatTime(duration_ms + PENALTY_MS, decimals)}+`;
   return formatTime(duration_ms, decimals);

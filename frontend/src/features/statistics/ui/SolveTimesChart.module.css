@@ -1,0 +1,158 @@
+.card {
+  padding: 20px 20px var(--space-3);
+  border-radius: var(--radius-surface);
+  background-color: var(--color-surface-raised);
+  box-shadow: inset 0 0 0 1px var(--color-border-subtle);
+}
+
+.title {
+  font: var(--text-h2);
+}
+
+.about {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+  margin: var(--space-4) 0 var(--space-6);
+  color: var(--color-text-secondary);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-6);
+  margin: 0;
+  padding: 0;
+  font: var(--text-caption);
+  line-height: 20px;
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.plot {
+  position: relative;
+}
+
+.plot svg {
+  display: block;
+  overflow: visible;
+  /* A finger still scrolls the page up and down. */
+  touch-action: pan-y;
+}
+
+.grid {
+  stroke: var(--color-border-subtle);
+}
+
+.axis {
+  font: var(--text-caption);
+  fill: var(--color-text-secondary);
+}
+
+.crosshair {
+  stroke: var(--color-border-control);
+}
+
+.line {
+  fill: none;
+  stroke: var(--color-text-primary);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.mean {
+  stroke: var(--color-text-secondary);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.point {
+  fill: var(--color-text-primary);
+}
+
+.cross {
+  stroke: var(--color-text-secondary);
+  stroke-width: 1.5;
+}
+
+.best {
+  fill: var(--color-surface-raised);
+  stroke: var(--color-text-primary);
+  stroke-width: 3;
+}
+
+.bestLabel {
+  fill: var(--color-surface-interactive);
+}
+
+.value {
+  font: var(--text-overline);
+  fill: var(--color-text-primary);
+}
+
+.tooltip {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  max-width: 60%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface-interactive);
+  font: var(--text-caption);
+  pointer-events: none;
+}
+
+.tooltip strong {
+  font: var(--font-weight-bold) 16px / 24px var(--font-mono);
+}
+
+.details {
+  margin-top: var(--space-2);
+}
+
+.details summary {
+  width: fit-content;
+  padding: var(--space-2) 0;
+  border-radius: 4px;
+  font: var(--text-label);
+  color: var(--color-link);
+  cursor: pointer;
+}
+
+.scroll {
+  max-height: 320px;
+  margin-bottom: var(--space-2);
+  overflow: auto;
+}
+
+.scroll table {
+  width: 100%;
+  border-spacing: 0;
+}
+
+.scroll th {
+  position: sticky;
+  top: 0;
+  background-color: var(--color-surface-raised);
+  font: var(--text-caption);
+  color: var(--color-text-secondary);
+}
+
+.scroll th,
+.scroll td {
+  padding: var(--space-2) var(--space-4) var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+  text-align: left;
+}
+
+.scroll td + td {
+  font: var(--text-scramble);
+  white-space: nowrap;
+}

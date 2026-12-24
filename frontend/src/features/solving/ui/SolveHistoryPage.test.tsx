@@ -26,13 +26,13 @@ const rows = () =>
   within(screen.getByRole('table', { name: 'Saved solves' }))
     .getAllByRole('row')
     .slice(1);
-/** What the rows say, without the hidden text of their links. */
+/** What the rows say, without the hidden text of their links and the badge. */
 const cells = () =>
   rows().map((row) =>
     within(row)
       .getAllByRole('cell')
       .slice(1, 3)
-      .map((cell) => cell.textContent),
+      .map((cell) => cell.textContent?.replace(/PB$/, '')),
   );
 const detailsOf = (result: string) =>
   screen.findByRole('link', {
@@ -61,6 +61,45 @@ describe('SolveHistoryPage', () => {
   });
 
   afterEach(() => vi.unstubAllGlobals());
+
+  describe('the personal best', () => {
+    const badges = () =>
+      rows()
+        .filter((row) => within(row).queryByTitle('Personal best'))
+        .map((row) => within(row).getAllByRole('cell')[2]?.textContent);
+
+    it('has a badge in the list and in its details', async () => {
+      stubHistory();
+      renderTimer(ALL);
+      await waitFor(() => expect(badges()).toEqual(['48.61PB']));
+
+      await userEvent.click(await detailsOf('48.61'));
+      expect(within(await dialog()).getByTitle('Personal best')).toBeInTheDocument();
+    });
+
+    it('is that of all sessions, so other solves have no badge', async () => {
+      const api = stubHistory();
+      renderTimer('/timer/history?session=one-handed');
+      await screen.findByRole('table');
+      await waitFor(() => expect(requested(api, 'GET /statistics/overview')).toBe(1));
+      expect(badges()).toEqual([]);
+
+      await userEvent.click(await detailsOf('1:04.45+'));
+      expect(within(await dialog()).queryByTitle('Personal best')).not.toBeInTheDocument();
+    });
+
+    it('moves to the next fastest solve when it becomes a DNF', async () => {
+      stubHistory();
+      renderTimer(ALL);
+      await userEvent.click(await detailsOf('48.61'));
+      const details = within(await dialog());
+
+      await userEvent.click(details.getByRole('button', { name: 'DNF' }));
+
+      await waitFor(() => expect(badges()).toEqual(['1:04.45+PB']));
+      expect(details.queryByTitle('Personal best')).not.toBeInTheDocument();
+    });
+  });
 
   describe('list', () => {
     it('shows the solves of every session, with their penalties applied', async () => {

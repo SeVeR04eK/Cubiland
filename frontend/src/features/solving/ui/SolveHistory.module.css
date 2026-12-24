@@ -130,6 +130,10 @@ html:has(.card) {
   font-family: var(--font-mono);
 }
 
+.duration abbr {
+  margin-left: var(--space-2);
+}
+
 .sessionBelow,
 .chevron {
   display: none;
@@ -233,6 +237,13 @@ html:has(.card) {
 
   .table .detailsColumn {
     width: 44px;
+  }
+
+  /* Below the time, as the session is below the date. */
+  .duration abbr {
+    display: block;
+    width: fit-content;
+    margin: 2px 0 0;
   }
 
   .sessionBelow {

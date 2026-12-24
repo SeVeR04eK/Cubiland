@@ -35,6 +35,7 @@ DNF: Attempt = (10_000, "DNF")
 EMPTY_OVERVIEW = {
     "solve_count": 0,
     "dnf_count": 0,
+    "total_ms": 0,
     "personal_best": None,
     "mean_ms": None,
 }
@@ -159,6 +160,7 @@ async def test_overview_applies_the_penalties(api: Api) -> None:
     assert await api.statistics("overview") == {
         "solve_count": 4,
         "dnf_count": 1,
+        "total_ms": 33_501,
         # 9.000 + 2 s is slower, and the DNF does not count.
         "personal_best": {
             "solve_id": str(ids[1]),
@@ -216,6 +218,7 @@ async def test_only_dnfs_have_no_personal_best_and_no_mean(api: Api) -> None:
     assert await api.statistics("overview") == EMPTY_OVERVIEW | {
         "solve_count": 2,
         "dnf_count": 2,
+        "total_ms": 0,
     }
     dnf = {"is_dnf": True, "time_ms": None}
     assert await api.metric("SINGLE") == {
@@ -311,7 +314,120 @@ async def test_statistics_of_one_session_leave_out_the_others(
     assert await api.statistics(name) != alone
 
 
-@pytest.mark.parametrize("name", ["overview", "times", "trends"])
+async def test_averages_of_all_solves_never_mix_sessions(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    older, newer = await api.add_session(), await api.add_session()
+    # The user goes back to the first session once: by time, the last five are
+    # 9, 9, 7, 7 and 7 seconds.
+    await api.add_solves(older, [12_000, 11_000, 10_000])
+    await api.add_solves(newer, [20_000], start=NOW + timedelta(hours=1))
+    await api.add_solves(older, [9_000, 9_000], start=NOW + timedelta(hours=2))
+    await api.add_solves(newer, [7_000] * 3, start=NOW + timedelta(hours=3))
+
+    for part in (1_000, 2):
+        monkeypatch.setattr(repositories, "_TIMES_PART", part)
+        times = await api.statistics("times")
+        metrics = {item["metric"]: item for item in times["metrics"]}
+
+        assert times["solve_count"] == 9
+        assert metrics["MO3"]["current"] == _time(7_000)
+        assert metrics["MO3"]["best"] == _time(7_000)
+        # Only the older session has five solves.
+        assert metrics["AO5"]["current"] is None
+        assert metrics["AO5"]["best"] == _time(10_000)
+        for name, metric in metrics.items():
+            alone = [await api.metric(name, session) for session in (older, newer)]
+            bests = [
+                item["best"]["time_ms"] for item in alone if item["best"] is not None
+            ]
+            assert metric["best"] == (_time(min(bests)) if bests else None)
+
+
+async def test_the_solves_of_a_best_average_are_returned(api: Api) -> None:
+    session, other = await api.add_session(), await api.add_session()
+    ids = await api.add_solves(
+        session, [30_000, 12_000, (8_000, "PLUS_TWO"), 9_000, DNF, 11_000, 30_000]
+    )
+    await api.add_solves(other, [8_000] * 4, start=NOW + timedelta(hours=1))
+
+    best = await api.statistics("times/AO5/best")
+
+    assert best["metric"] == "AO5"
+    assert best["result"] == _time(11_000) == (await api.metric("AO5"))["best"]
+    assert best["solves"][1] == {
+        "id": str(ids[2]),
+        "session_id": str(session),
+        "duration_ms": 8_000,
+        "penalty": "PLUS_TWO",
+        "solved_at": "2026-12-23T12:02:00Z",
+        "is_left_out": False,
+    }
+    # Oldest first. The fastest solve and the DNF do not count.
+    assert [(item["id"], item["is_left_out"]) for item in best["solves"]] == [
+        (str(ids[1]), False),
+        (str(ids[2]), False),
+        (str(ids[3]), True),
+        (str(ids[4]), True),
+        (str(ids[5]), False),
+    ]
+    assert await api.statistics("times/AO5/best", session) == best
+    # Too few solves, in one session and in any.
+    for name, chosen in (("AO5", other), ("AO12", None)):
+        assert await api.statistics(f"times/{name}/best", chosen) == {
+            "metric": name,
+            "result": None,
+            "solves": [],
+        }
+
+
+async def test_a_solve_saved_meanwhile_does_not_move_the_best_ones(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    session = await api.add_session()
+    ids = await api.add_solves(session, [10_000, 20_000])
+    list_solves = repositories.SqlAlchemySolveRepository.list_solves
+    reads = 0
+
+    async def after_another_save(*args: Any, **options: Any) -> Any:
+        nonlocal reads
+        reads += 1
+        if reads == 1:
+            await api.add_solves(session, [30_000], start=NOW + timedelta(hours=1))
+        return await list_solves(*args, **options)
+
+    monkeypatch.setattr(
+        repositories.SqlAlchemySolveRepository, "list_solves", after_another_save
+    )
+
+    best = await api.statistics("times/SINGLE/best")
+
+    assert reads == 2
+    assert best["result"] == _time(10_000)
+    assert [item["id"] for item in best["solves"]] == [str(ids[0])]
+
+
+@pytest.mark.parametrize("newest", [0, 1])
+async def test_the_solve_id_decides_which_session_has_the_newest_solve(
+    api: Api, newest: int
+) -> None:
+    # Once with the smaller session id and once with the larger one.
+    sessions = sorted([await api.add_session(), await api.add_session()])
+    low, high = sorted([uuid4(), uuid4()])
+    await api.add_solves(sessions[newest], [15_000], ids=[high])
+    # Three solves, the last of them at the same time.
+    await api.add_solves(
+        sessions[1 - newest],
+        [20_000] * 3,
+        start=NOW - timedelta(minutes=2),
+        ids=[uuid4(), uuid4(), low],
+    )
+
+    assert (await api.metric("SINGLE"))["current"] == _time(15_000)
+    assert (await api.metric("MO3"))["current"] is None
+
+
+@pytest.mark.parametrize("name", ["overview", "times", "times/SINGLE/best", "trends"])
 async def test_solves_of_another_user_never_count(api: Api, name: str) -> None:
     empty = await api.statistics(name)
     foreign = await api.add_session(api.other_user)

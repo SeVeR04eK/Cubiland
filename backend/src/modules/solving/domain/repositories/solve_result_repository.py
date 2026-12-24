@@ -62,9 +62,11 @@ class SolveResultRepository(Protocol):
 
     def newest_times(
         self, user_id: UserId, session_id: UUID | None, *, limit: int
-    ) -> AsyncIterator[Sequence[int | None]]:
-        """Read the times of the newest solves in parts, newest first.
+    ) -> AsyncIterator[tuple[UUID, Sequence[int | None]]]:
+        """Read the times of the newest solves in parts, session by session.
 
+        Each part belongs to the session it is given with. The session with the
+        newest solve comes first, and the solves of a session are newest first.
         None stands for a DNF.
         """
         ...

@@ -7,6 +7,8 @@ from src.modules.statistics.domain.averages import (
     MetricResult,
     MetricRule,
     Result,
+    SolveRange,
+    left_out,
     mean_ms,
 )
 
@@ -17,5 +19,7 @@ __all__ = [
     "MetricResult",
     "MetricRule",
     "Result",
+    "SolveRange",
+    "left_out",
     "mean_ms",
 ]

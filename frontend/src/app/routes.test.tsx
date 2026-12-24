@@ -48,6 +48,7 @@ describe('routes', () => {
     ['/account', 'Account details'],
     ['/account/edit', 'Edit profile'],
     ['/settings', 'Settings'],
+    ['/statistics', 'Performance'],
   ])('shows %s to signed-in users only', (path, heading) => {
     setAuthState('authenticated');
     renderAt(path);
