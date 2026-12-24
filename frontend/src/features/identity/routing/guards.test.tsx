@@ -54,8 +54,8 @@ describe('RequireAuth', () => {
 
     renderRoutes(routes, '/progress');
 
-    expect(screen.getByRole('status')).toHaveTextContent('Checking your session…');
     expect(screen.queryByText('Progress')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Sign-in page/)).not.toBeInTheDocument();
   });
 
   it('leaves the page when the session ends', () => {

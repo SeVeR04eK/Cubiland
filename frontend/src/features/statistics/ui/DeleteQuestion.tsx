@@ -41,7 +41,6 @@ export function DeleteQuestion({ solve, sessionName, onDelete, onClose }: Delete
     <Dialog
       open={solve !== null}
       onClose={close}
-      closeButton={false}
       title="Delete this solve?"
       description={
         solve &&

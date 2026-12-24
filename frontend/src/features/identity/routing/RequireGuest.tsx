@@ -2,7 +2,6 @@ import { Navigate, Outlet, useLocation } from 'react-router';
 
 import { safeRedirectPath } from '../lib/redirect';
 import { useAuthStore } from '../model/authStore';
-import { SessionPending } from './SessionPending';
 
 /**
  * Layout route for the sign-in and registration screens. A signed-in user
@@ -12,7 +11,8 @@ export function RequireGuest() {
   const status = useAuthStore((state) => state.status);
   const location = useLocation();
 
-  if (status === 'unknown') return <SessionPending />;
+  // The app waits for the session before it shows any page.
+  if (status === 'unknown') return null;
 
   if (status === 'authenticated') {
     return <Navigate to={safeRedirectPath(location.state)} replace />;

@@ -32,8 +32,6 @@ export interface DialogProps {
   actions?: ReactNode;
   children?: ReactNode;
   closeLabel?: string;
-  /** Whether a close button stands beside the title. */
-  closeButton?: boolean;
   /** Rises from the foot of a phone instead, and leaves the page above it as it is. */
   sheet?: boolean;
   className?: string;
@@ -48,14 +46,7 @@ export interface DialogProps {
  * data-autofocus gets the focus instead of the first control.
  */
 export function Dialog(props: DialogProps) {
-  const {
-    open,
-    onClose,
-    closeLabel = 'Close',
-    closeButton = true,
-    sheet = false,
-    className,
-  } = props;
+  const { open, onClose, closeLabel = 'Close', sheet = false, className } = props;
   const { ref: dialogRef, present } = usePresence<HTMLDialogElement>(open);
   // The same elements stay on the page while it closes, so a field in the
   // dialog also keeps what was typed in it.
@@ -136,7 +127,7 @@ export function Dialog(props: DialogProps) {
             <h2 id={titleId} className={styles.title}>
               {title}
             </h2>
-            {closeButton && (
+            {sheet && (
               <IconButton
                 label={closeLabel}
                 variant="ghost"

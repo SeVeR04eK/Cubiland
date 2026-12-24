@@ -1,4 +1,4 @@
-import { type Decimals, formatTime } from '@/features/solving';
+import { formatTime } from '@/features/solving';
 import { numberWord } from '@/shared/lib/numberWords';
 
 const STEPS = [10, 20, 50, 100, 200, 500];
@@ -16,12 +16,6 @@ const NICE_STEPS = [
 const MOST_STEPS = 5;
 /** How far below the lowest line there is room for a time, in parts of the height. */
 const ROOM_BELOW = 0.13;
-
-/** "42.81 s" or "1:02.45". */
-export function formatDuration(ms: number, decimals: Decimals): string {
-  const time = formatTime(ms, decimals);
-  return ms < MINUTE ? `${time} s` : time;
-}
 
 /**
  * The lines of the time axis, at round times and none above them all. The

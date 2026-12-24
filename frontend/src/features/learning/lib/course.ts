@@ -39,11 +39,6 @@ export function whatOpens(
   return `Lessons open one after another. Lesson ${lessons.indexOf(next) + 1}, ${next.title}, is next.`;
 }
 
-/** Whether the user has opened or completed any lesson of the course. */
-export function hasStarted(progress: CourseProgress): boolean {
-  return progress.lessons.some((lesson) => lesson.status !== 'NOT_STARTED');
-}
-
 /** What a button does with the next lesson: "Start" or "Continue". */
 export function startLabel(progress: CourseProgress, next: LessonSummary): 'Start' | 'Continue' {
   const lesson = progress.lessons.find((item) => item.lesson_id === next.id);

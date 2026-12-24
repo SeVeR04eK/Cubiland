@@ -1,13 +1,8 @@
 export * as authApi from './api/authApi';
-export type {
-  CurrentUser,
-  LoginCredentials,
-  RegisteredAccount,
-  RegistrationDetails,
-} from './api/types';
+export type { CurrentUser } from './api/types';
 export type { LoginLocationState } from './lib/redirect';
 export { DISPLAY_NAME_MAX_LENGTH, validateUsername } from './lib/registrationValidation';
-export { type AuthStatus, type SignOutReason, useAuthStore } from './model/authStore';
+export { useAuthStore } from './model/authStore';
 export { startSessionSync } from './model/sessionSync';
 export { LoginPage } from './ui/LoginPage';
 export { CheckEmailPage } from './ui/CheckEmailPage';

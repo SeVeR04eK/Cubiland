@@ -71,13 +71,15 @@ describe('Dialog', () => {
     expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus();
   });
 
-  it('closes from the close button', async () => {
-    render(<DeleteDialog />);
-    await userEvent.click(screen.getByRole('button', { name: 'Delete solve' }));
+  it('has a close button only as a sheet', async () => {
+    const onClose = vi.fn();
+    const { rerender } = render(<Dialog open onClose={onClose} title="Sessions" />);
+    expect(screen.queryByRole('button', { name: 'Close' })).not.toBeInTheDocument();
 
+    rerender(<Dialog open sheet onClose={onClose} title="Sessions" />);
     await userEvent.click(screen.getByRole('button', { name: 'Close' }));
 
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(onClose).toHaveBeenCalledOnce();
   });
 
   it('asks the parent to close on Escape instead of closing itself', () => {
