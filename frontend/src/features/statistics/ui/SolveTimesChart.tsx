@@ -137,9 +137,9 @@ export function SolveTimesChart({ points, mean, decimals }: SolveTimesChartProps
           </li>
           <li>
             <Sample>
-              <line x1="0" x2="20" y1="6" y2="6" className={styles.average} />
+              <line x1="0" x2="20" y1="6" y2="6" className={styles.mean} />
             </Sample>
-            Average
+            Mean of all solves
           </li>
           {allDnf && (
             <li>
@@ -157,7 +157,7 @@ export function SolveTimesChart({ points, mean, decimals }: SolveTimesChartProps
           role="img"
           aria-label={
             `${grouped ? `Means of ${first.solve_count} solves` : 'Solve times'}, ${days}. ` +
-            `Personal best ${formatDuration(personalBest, decimals)}, average ${formatDuration(mean, decimals)}. ` +
+            `Personal best ${formatDuration(personalBest, decimals)}, mean ${formatDuration(mean, decimals)}. ` +
             'Every value is in the table below.'
           }
           width={width}
@@ -189,7 +189,7 @@ export function SolveTimesChart({ points, mean, decimals }: SolveTimesChartProps
           {active !== null && (
             <line x1={x(active)} x2={x(active)} y1={TOP} y2={BOTTOM} className={styles.crosshair} />
           )}
-          <line x1={LEFT} x2={width} y1={y(mean)} y2={y(mean)} className={styles.average} />
+          <line x1={LEFT} x2={width} y1={y(mean)} y2={y(mean)} className={styles.mean} />
           <path d={line} className={styles.line} />
           {points.map(({ mean_ms }, index) =>
             mean_ms === null ? (

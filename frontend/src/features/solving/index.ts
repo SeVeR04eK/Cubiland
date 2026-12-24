@@ -1,8 +1,10 @@
-export { overviewQuery, timesQuery } from './api/queries';
+export { overviewQuery, sessionsQuery, timesQuery } from './api/queries';
+export type { Penalty, StatisticsResult, StatisticsTimes } from './api/types';
 export { type Average, DNF, formatAverage, METRICS } from './lib/averages';
-export { type Decimals, formatTime } from './lib/formatTime';
+export { type Decimals, formatResult, formatTime } from './lib/formatTime';
 export { saveUnsavedSolves, useUnsavedSolves } from './model/unsavedSolves';
 export { toAverage } from './model/useSessionStatistics';
+export { PersonalBestBadge } from './ui/PersonalBestBadge';
 export { UnsavedNote } from './ui/UnsavedNote';
 export { TimerPage } from './ui/TimerPage';
 export { SolveHistoryPage } from './ui/SolveHistoryPage';

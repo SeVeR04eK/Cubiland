@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link } from 'react-router';
+import { Link, useParams } from 'react-router';
 
 import { useAuthStore } from '@/features/identity';
 import { useTimeDecimals } from '@/features/settings';
@@ -14,6 +14,7 @@ import {
   useUnsavedSolves,
 } from '@/features/solving';
 import { formatRecentDateTime } from '@/shared/lib/formatDate';
+import { FROM_PAGE, useDialogRoute } from '@/shared/lib/useDialogRoute';
 import {
   Button,
   ButtonLink,
@@ -26,14 +27,21 @@ import {
 
 import { trendsQuery } from '../api/trends';
 import { formatDuration } from '../lib/chart';
+import { BestAverageDialog } from './BestAverageDialog';
 import styles from './PerformancePage.module.css';
 import { SolveTimesChart } from './SolveTimesChart';
 
 const count = (value: number, name: string) =>
   `${value.toLocaleString('en-GB')} ${value === 1 ? name : `${name}s`}`;
 
-/** The user's saved solves of all sessions in numbers and over time. */
+/**
+ * The user's saved solves of all sessions in numbers and over time. The solves
+ * of a best average open over it and have their own address, such as
+ * /statistics/ao5.
+ */
 export function PerformancePage() {
+  const { average: opened } = useParams();
+  const closeAverage = useDialogRoute('/statistics');
   const queryClient = useQueryClient();
   const decimals = useTimeDecimals();
   const userId = useAuthStore((state) => state.user?.id);
@@ -111,8 +119,11 @@ export function PerformancePage() {
 
   const averages = METRICS.flatMap(({ metric, label, solves }) => {
     const best = toAverage(times.data.metrics.find((item) => item.metric === metric)?.best);
-    return solves === 1 || best === null ? [] : [{ label, best }];
+    return solves === 1 || best === null ? [] : [{ metric, label, best }];
   });
+  const shown = METRICS.find(
+    ({ metric, solves }) => solves > 1 && metric.toLowerCase() === opened?.toLowerCase(),
+  );
   const timed = solve_count - dnf_count;
   const covered = times.data.solve_count;
 
@@ -131,11 +142,11 @@ export function PerformancePage() {
             </Link>
           </p>
         </section>
-        <section aria-labelledby="average" className={styles.card}>
-          <h2 id="average">Average</h2>
+        <section aria-labelledby="mean" className={styles.card}>
+          <h2 id="mean">Mean</h2>
           <p className={styles.number}>{formatDuration(mean_ms, decimals)}</p>
           <p className={styles.caption}>
-            {timed === 1 ? 'Your only solve' : `Mean of all ${count(timed, 'solve')}`} with a time
+            {timed === 1 ? 'Your only solve' : `Of all ${count(timed, 'solve')}`} with a time
             {dnf_count > 0 && <> · {count(dnf_count, 'DNF')} left out</>}
           </p>
         </section>
@@ -145,10 +156,20 @@ export function PerformancePage() {
         <section aria-labelledby="best-averages" className={styles.card}>
           <h2 id="best-averages">Best averages</h2>
           <dl className={styles.averages}>
-            {averages.map(({ label, best }) => (
+            {averages.map(({ metric, label, best }) => (
               <div key={label}>
                 <dt>{label}</dt>
                 <dd>{best === DNF ? 'DNF' : formatDuration(best, decimals)}</dd>
+                <dd className={styles.view}>
+                  <Link
+                    to={`/statistics/${metric.toLowerCase()}`}
+                    state={FROM_PAGE}
+                    preventScrollReset
+                    className={styles.link}
+                  >
+                    View solves <span className="visually-hidden">of the best {label}</span>
+                  </Link>
+                </dd>
               </div>
             ))}
           </dl>
@@ -168,6 +189,11 @@ export function PerformancePage() {
           Solve history
         </Link>
       </div>
+      <BestAverageDialog
+        average={shown}
+        personalBestId={personal_best.solve_id}
+        onClose={closeAverage}
+      />
     </WorkspacePage>
   );
 }

@@ -47,7 +47,7 @@ export const routes: RouteObject[] = [
               { path: 'account', element: <AccountPage /> },
               { path: 'account/edit', element: <EditProfilePage /> },
               { path: 'settings', element: <SettingsPage /> },
-              { path: 'statistics', element: <PerformancePage /> },
+              { path: 'statistics/:average?', element: <PerformancePage /> },
             ],
           },
         ],

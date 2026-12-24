@@ -9,7 +9,15 @@ import { Toaster } from '@/shared/ui';
 import { useToastStore } from '@/shared/ui/Toast/toastStore';
 
 import type { Solve, SolveSession, TimedSolve } from '../api/types';
-import { byNewest, DNF, fasterOf, METRICS, resultOf } from '../lib/averages';
+import {
+  type Average,
+  byNewest,
+  calculateMetric,
+  DNF,
+  fasterOf,
+  METRICS,
+  resultOf,
+} from '../lib/averages';
 import { useSelectedSession } from '../model/selectedSession';
 import { useUnsavedSolves } from '../model/unsavedSolves';
 import { calculateStatistics, fastestOf } from '../model/useSessionStatistics';
@@ -95,6 +103,29 @@ function statisticsOf(kind: string | undefined, solves: Solve[]): unknown {
   return { points };
 }
 
+/** The solves of the best average, as the API finds them. */
+function bestSolvesOf(metric: string | undefined, solves: Solve[]): unknown {
+  const rule = METRICS.find((item) => item.metric === metric)!;
+  const newestFirst = solves.toSorted(byNewest);
+  let best: { average: Average; range: Solve[] } | undefined;
+  for (const id of new Set(newestFirst.map((solve) => solve.session_id))) {
+    const own = newestFirst.filter((solve) => solve.session_id === id);
+    for (let start = 0; start + rule.solves <= own.length; start += 1) {
+      const range = own.slice(start, start + rule.solves);
+      const average = calculateMetric(range.map(resultOf), rule).current;
+      if (!best || average! < best.average!) best = { average, range };
+    }
+  }
+  const range = best?.range ?? [];
+  const ranked = range.toSorted((a, b) => resultOf(a) - resultOf(b));
+  const counting = ranked.slice(rule.trim, ranked.length - rule.trim);
+  return {
+    metric,
+    result: toResult(best?.average),
+    solves: range.map((solve) => ({ ...solve, is_left_out: !counting.includes(solve) })).reverse(),
+  };
+}
+
 type Failure = { status: number; field?: string } | 'network-error' | 'pending';
 
 /**
@@ -113,7 +144,7 @@ export function stubSolvingApi(sessions = [session('session-1', 'Session 1')]) {
 
   function answer(method: string, path: string, query: URLSearchParams, body: unknown): Response {
     if (path === '/users/me/settings') return jsonResponse(200, api.settings);
-    const [, collection, id] = path.split('/');
+    const [, collection, id, metric] = path.split('/');
     if (collection === 'solve-sessions') {
       const found = api.sessions.find((item) => item.id === id);
       if (method === 'GET') {
@@ -143,7 +174,7 @@ export function stubSolvingApi(sessions = [session('session-1', 'Session 1')]) {
     if (collection === 'statistics') {
       const sessionId = query.get('session_id');
       const solves = api.solves.filter((solve) => !sessionId || solve.session_id === sessionId);
-      return jsonResponse(200, statisticsOf(id, solves));
+      return jsonResponse(200, metric ? bestSolvesOf(metric, solves) : statisticsOf(id, solves));
     }
 
     if (method === 'GET' && !id) {

@@ -312,7 +312,8 @@ build (`npm run build` and `npm run preview`).
 `src/features/statistics` holds the Performance page at `/statistics`. It shows
 the personal best, the mean, the best averages there are enough solves for, and
 the solve times over time, for the saved solves of all sessions. A best average
-always comes from one session.
+always comes from one session, and `/statistics/ao5` opens a dialog with its solves.
+`useDialogRoute` closes such a dialog; the solve details use it as well.
 
 The chart is an SVG without a library. Solves stand at equal distances, because
 days without any would press the others together. A DNF breaks the line and is
