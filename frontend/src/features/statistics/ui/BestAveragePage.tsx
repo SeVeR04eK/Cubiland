@@ -1,0 +1,269 @@
+import { useQuery } from '@tanstack/react-query';
+import { ArrowLeft } from 'lucide-react';
+import { Link, useParams } from 'react-router';
+
+import { useTimeDecimals } from '@/features/settings';
+import {
+  BigTime,
+  formatAverage,
+  formatResult,
+  METRICS,
+  overviewQuery,
+  PersonalBestBadge,
+  sessionsQuery,
+  solveNumberQuery,
+  toAverage,
+} from '@/features/solving';
+import { cubeStateFromMoves } from '@/shared/lib/cubeState';
+import { cx } from '@/shared/lib/cx';
+import { formatClock, formatLongDay, formatRecentDay, isToday } from '@/shared/lib/formatDate';
+import { loadFailure } from '@/shared/lib/loadFailure';
+import { numberWord } from '@/shared/lib/numberWords';
+import { Button, ButtonLink, Cube, MatPage, Skeleton } from '@/shared/ui';
+
+import { bestSolvesQuery, type SolveOfAverage } from '../api/bestSolves';
+import { type LeftOut, leftOutOf } from '../lib/leftOut';
+import { useSessionFilter } from '../model/useSessionFilter';
+import styles from './BestAveragePage.module.css';
+
+type Average = (typeof METRICS)[number];
+
+/** A cube for each solve, as long as they stand beside each other. */
+const MOST_CUBES = 5;
+
+/** The solves of a best average, such as /statistics/ao5. */
+export function BestAveragePage() {
+  const { average: wanted } = useParams();
+  const { search } = useSessionFilter();
+  const average = METRICS.find(
+    ({ metric, solves }) => solves > 1 && metric.toLowerCase() === wanted?.toLowerCase(),
+  );
+  const back = <ButtonLink to={`/statistics${search}`}>Go to Performance</ButtonLink>;
+
+  if (!average) {
+    return (
+      <MatPage
+        cube="lostCorner"
+        title="There is no such average"
+        text="Performance lists all of them, from Mo3 to Ao100."
+        actions={back}
+      />
+    );
+  }
+  return <SolvesOfAverage key={average.metric} average={average} />;
+}
+
+function SolvesOfAverage({ average }: { average: Average }) {
+  const { sessionId, search } = useSessionFilter();
+  const decimals = useTimeDecimals();
+  const best = useQuery(bestSolvesQuery(average.metric, sessionId));
+  const sessions = useQuery(sessionsQuery());
+  const personalBestId = useQuery(overviewQuery(null)).data?.personal_best?.solve_id;
+  const first = best.data?.solves[0];
+  const number = useQuery(solveNumberQuery(first));
+
+  const failure = loadFailure([best]);
+  if (failure.hasFailed) {
+    return (
+      <MatPage
+        cube="stuck"
+        title="These solves did not load"
+        text="They are safe. Check your connection, then load them again."
+        actions={
+          <>
+            <Button loading={failure.isRetrying} loadingLabel="Loading" onClick={failure.retry}>
+              Load again
+            </Button>
+            <ButtonLink to={`/statistics${search}`} kind="secondary">
+              Go to Performance
+            </ButtonLink>
+          </>
+        }
+      />
+    );
+  }
+  if (!best.data) return <AverageLoading average={average} search={search} />;
+
+  const { result, solves } = best.data;
+  if (!result || solves.length === 0) {
+    return (
+      <MatPage
+        cube="lostCorner"
+        title={`No ${nameOf(average)} yet`}
+        text={`It takes ${numberWord(average.solves)} solves in a row in one session.`}
+        actions={
+          <>
+            <ButtonLink to="/timer">Open timer</ButtonLink>
+            <ButtonLink to={`/statistics${search}`} kind="secondary">
+              Go to Performance
+            </ButtonLink>
+          </>
+        }
+      />
+    );
+  }
+
+  const leftOut = leftOutOf(solves);
+  const isLong = solves.some((solve) => formatResult(solve, decimals).length > 9);
+  const sessionName = sessions.data?.find(({ id }) => id === solves[0]!.session_id)?.name;
+  return (
+    <main className={styles.page}>
+      <section data-ground="mat" className={styles.mat}>
+        <BackLink search={search} />
+        <h1 className={styles.title}>Best {nameOf(average)}</h1>
+        <div className={styles.result}>
+          <BigTime text={formatAverage(toAverage(result), decimals)} className={styles.time} />
+          <p className={styles.rule}>{ruleOf(average)}</p>
+        </div>
+        {solves.length <= MOST_CUBES && (
+          <ol className={cx(styles.cubes, isLong && styles.long)}>
+            {solves.map((solve) => (
+              <CubeOf
+                key={solve.id}
+                solve={solve}
+                leftOut={leftOut.get(solve.id)}
+                isPersonalBest={solve.id === personalBestId}
+              />
+            ))}
+          </ol>
+        )}
+      </section>
+      <section data-ground="sheet" aria-labelledby="solves" className={styles.sheet}>
+        <h2 id="solves" className={styles.heading}>
+          The {numberWord(solves.length)} solves
+        </h2>
+        <ol className={styles.rows}>
+          {solves.map((solve, index) => (
+            <SolveRow
+              key={solve.id}
+              solve={solve}
+              // They follow each other in their session.
+              number={number.data && number.data + index}
+              sessionName={sessionName}
+              isPersonalBest={solve.id === personalBestId}
+            />
+          ))}
+        </ol>
+      </section>
+    </main>
+  );
+}
+
+const nameOf = ({ metric, solves }: Average) =>
+  metric === 'MO3' ? 'mean of 3' : `average of ${solves}`;
+
+function ruleOf({ solves, trim }: Average): string {
+  if (trim === 0) return 'Every solve counts. The three together make the mean.';
+  const others = `The other ${numberWord(solves - 2 * trim)} make the average.`;
+  return trim === 1
+    ? `The fastest and the slowest solve are left out. ${others}`
+    : `The ${numberWord(trim)} fastest and the ${numberWord(trim)} slowest solves are left out. ${others}`;
+}
+
+/** Beside the title on a phone, where the top bar has it. */
+function BackLink({ search }: { search: string }) {
+  return (
+    <Link to={`/statistics${search}`} className={styles.back}>
+      <ArrowLeft aria-hidden="true" size={20} />
+      Performance
+    </Link>
+  );
+}
+
+interface SolveProps {
+  solve: SolveOfAverage;
+  isPersonalBest: boolean;
+}
+
+function CubeOf({ solve, leftOut, isPersonalBest }: SolveProps & { leftOut: LeftOut | undefined }) {
+  const decimals = useTimeDecimals();
+  const result = formatResult(solve, decimals);
+  const role = leftOut ? `${leftOut === 'fastest' ? 'Fastest' : 'Slowest'}, left out` : 'Counts';
+  return (
+    <li className={cx(leftOut && styles.leftOut)}>
+      {solve.scramble ? (
+        <Cube state={cubeStateFromMoves(solve.scramble)} className={styles.cube} />
+      ) : (
+        <span className={styles.cube} />
+      )}
+      <p className={styles.cubeTime}>{leftOut ? `(${result})` : result}</p>
+      <p className={styles.role}>
+        {role}
+        {isPersonalBest && ', personal best'}
+      </p>
+    </li>
+  );
+}
+
+interface SolveRowProps extends SolveProps {
+  /** Which one it is in its session; unknown while it loads. */
+  number: number | undefined;
+  sessionName: string | undefined;
+}
+
+function SolveRow({ solve, number, sessionName, isPersonalBest }: SolveRowProps) {
+  const decimals = useTimeDecimals();
+  const result = formatResult(solve, decimals);
+  const clock = formatClock(solve.solved_at);
+  return (
+    <li className={styles.row}>
+      <span className={styles.number}>{number}</span>
+      <span className={cx(styles.rowTime, solve.is_left_out && styles.notCounted)}>
+        {solve.is_left_out ? `(${result})` : result}
+        {isPersonalBest && <PersonalBestBadge />}
+      </span>
+      <span className={styles.scramble}>{solve.scramble?.replaceAll(' ', '\u00a0 ')}</span>
+      <span className={styles.session} title={sessionName}>
+        {sessionName}
+      </span>
+      <time dateTime={solve.solved_at} className={styles.date}>
+        {isToday(solve.solved_at) ? (
+          'Today'
+        ) : (
+          <>
+            <span className={styles.largeOnly}>{formatLongDay(solve.solved_at)}</span>
+            <span className={styles.phoneOnly}>{formatRecentDay(solve.solved_at)}</span>
+          </>
+        )}
+        , {clock}
+      </time>
+    </li>
+  );
+}
+
+function AverageLoading({ average, search }: { average: Average; search: string }) {
+  return (
+    <main className={styles.page}>
+      <p role="status" className="visually-hidden">
+        Loading the solves
+      </p>
+      <div data-ground="mat" className={styles.mat}>
+        <BackLink search={search} />
+        <h1 className={styles.title}>Best {nameOf(average)}</h1>
+        <div className={styles.result}>
+          <Skeleton className={styles.timeShape} />
+          <p className={styles.rule}>{ruleOf(average)}</p>
+        </div>
+        {average.solves <= MOST_CUBES && (
+          <div className={styles.cubes}>
+            {Array.from({ length: average.solves }, (_, index) => (
+              <Skeleton key={index} className={styles.cubeShape} />
+            ))}
+          </div>
+        )}
+      </div>
+      <div data-ground="sheet" className={styles.sheet}>
+        <h2 className={styles.heading}>The {numberWord(average.solves)} solves</h2>
+        <div className={styles.rows}>
+          {Array.from({ length: average.solves }, (_, index) => (
+            <div key={index} className={styles.row}>
+              <Skeleton width={24} className={styles.number} />
+              <Skeleton width={84} className={styles.rowTime} />
+              <Skeleton width="80%" className={styles.scramble} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </main>
+  );
+}

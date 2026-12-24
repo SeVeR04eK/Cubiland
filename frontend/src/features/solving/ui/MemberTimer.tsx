@@ -254,7 +254,7 @@ export function MemberTimer({ userId }: { userId: string }) {
                 unsavedIds={failed.map(({ id }) => id)}
                 link={
                   total ? (
-                    <TextLink to="/timer/history">
+                    <TextLink to={`/statistics/history${sessionId ? `?session=${sessionId}` : ''}`}>
                       {total === 1 ? 'See this solve' : `All ${countOf(total, 'solve')}`}
                     </TextLink>
                   ) : undefined

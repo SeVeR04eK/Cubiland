@@ -1,0 +1,135 @@
+import { Trash2 } from 'lucide-react';
+
+import { useTimeDecimals } from '@/features/settings';
+import {
+  BigTime,
+  formatAverage,
+  formatMeasured,
+  formatResult,
+  type Penalty,
+  PenaltyButtons,
+  type Solve,
+} from '@/features/solving';
+import { cubeStateFromMoves, splitMoves } from '@/shared/lib/cubeState';
+import { formatClock, formatDay } from '@/shared/lib/formatDate';
+import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
+import { Button, Cube, RecordTag, Skeleton, TextLink } from '@/shared/ui';
+
+import { useAveragesOf } from '../model/useAveragesOf';
+import styles from './SolveDetails.module.css';
+
+interface SolveDetailsProps {
+  solve: Solve;
+  /** Which one it is in its session, if that is known. */
+  number: number | undefined;
+  sessionName: string | undefined;
+  /** More about it is on its way: its number, its session or whether it is the best. */
+  isLoading: boolean;
+  /** The session that the statistics are about; null for all. */
+  sessionId: string | null;
+  /** Keeps the chosen session in the address. */
+  search: string;
+  isPersonalBest: boolean;
+  onPenalty: (penalty: Penalty) => void;
+  onDelete: () => void;
+}
+
+/** A solve in full, where its penalty can be corrected and the solve deleted. */
+export function SolveDetails({
+  solve,
+  number,
+  sessionName,
+  isLoading,
+  sessionId,
+  search,
+  isPersonalBest,
+  onPenalty,
+  onDelete,
+}: SolveDetailsProps) {
+  const decimals = useTimeDecimals();
+  const averages = useAveragesOf(solve, sessionId);
+  // On a phone it is a page of its own, without the averages.
+  const isPhone = usePhoneLayout();
+  const Heading = isPhone ? 'h1' : 'h2';
+  const { penalty, scramble, solved_at } = solve;
+
+  return (
+    <article>
+      <Heading>
+        <BigTime text={formatResult(solve, decimals)} className={styles.time} />
+      </Heading>
+      {isLoading ? (
+        <Skeleton width={248} height={24} className={styles.aboutShape} />
+      ) : (
+        <p className={styles.about}>
+          {isPersonalBest && <RecordTag>Personal best</RecordTag>}
+          <span className={styles.origin}>
+            {sessionName && `${sessionName}, `}
+            {number !== undefined && <span className={styles.number}>solve {number}, </span>}
+            <time dateTime={solved_at} className={styles.date}>
+              {formatDay(solved_at)} at {formatClock(solved_at)}
+            </time>
+          </span>
+        </p>
+      )}
+      {scramble && (
+        <>
+          <div className={styles.picture}>
+            <Cube state={cubeStateFromMoves(scramble)} shadow className={styles.cube} />
+          </div>
+          <p className="visually-hidden">Scramble: {scramble}</p>
+          <p aria-hidden="true" className={styles.moves}>
+            {splitMoves(scramble).map((move, index) => (
+              <span key={index}>{move}</span>
+            ))}
+          </p>
+        </>
+      )}
+      <div className={styles.actions}>
+        <PenaltyButtons penalty={penalty} onChange={onPenalty} />
+        <Button kind="secondary" size="small" icon={<Trash2 size={18} />} onClick={onDelete}>
+          Delete
+        </Button>
+        {penalty !== 'NONE' && (
+          <p className={styles.measured}>The clock stopped at {formatMeasured(solve, decimals)}.</p>
+        )}
+      </div>
+      {!isPhone && averages.length > 0 && (
+        <section aria-labelledby="averages" className={styles.averages}>
+          <h3 id="averages" className={styles.heading}>
+            Averages it belongs to
+          </h3>
+          <ul>
+            {averages.map(({ metric, label, value, role }) => (
+              <li key={metric}>
+                <span className={styles.average}>
+                  Best {label}
+                  {role && `, ${role}`}
+                </span>
+                <span className={styles.value}>{formatAverage(value, decimals)}</span>
+                <TextLink to={`/statistics/${metric.toLowerCase()}${search}`}>
+                  See solves<span className="visually-hidden"> of the best {label}</span>
+                </TextLink>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </article>
+  );
+}
+
+export function SolveDetailsLoading() {
+  return (
+    <div>
+      <p role="status" className="visually-hidden">
+        Loading the solve
+      </p>
+      <Skeleton className={styles.timeShape} />
+      <Skeleton width={248} height={24} className={styles.aboutShape} />
+      <div className={styles.picture}>
+        <Skeleton className={styles.cubeShape} />
+      </div>
+    </div>
+  );
+}

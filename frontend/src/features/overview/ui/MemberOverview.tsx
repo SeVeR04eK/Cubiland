@@ -171,7 +171,7 @@ export function MemberOverview() {
               ? {
                   value: formatDuration(personalBest.time_ms, decimals),
                   caption: (
-                    <Link to={`/timer/history/${personalBest.solve_id}?session=all`}>
+                    <Link to={`/statistics/history/${personalBest.solve_id}`}>
                       {formatRecentDateTime(personalBest.solved_at)}
                     </Link>
                   ),

@@ -1,197 +1,188 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link, useParams } from 'react-router';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
-import { useAuthStore } from '@/features/identity';
 import { useTimeDecimals } from '@/features/settings';
-import {
-  DNF,
-  METRICS,
-  overviewQuery,
-  saveUnsavedSolves,
-  timesQuery,
-  toAverage,
-  UnsavedNote,
-  useUnsavedSolves,
-} from '@/features/solving';
+import { formatTime, overviewQuery, timesQuery } from '@/features/solving';
 import { countOf } from '@/shared/lib/countOf';
-import { formatRecentDateTime } from '@/shared/lib/formatDate';
-import { FROM_PAGE, useDialogRoute } from '@/shared/lib/useDialogRoute';
-import {
-  Button,
-  ButtonLink,
-  EmptyState,
-  ErrorState,
-  LoadingState,
-  StatusMessage,
-  WorkspacePage,
-} from '@/shared/ui';
+import { cx } from '@/shared/lib/cx';
+import { isToday } from '@/shared/lib/formatDate';
+import { loadFailure } from '@/shared/lib/loadFailure';
+import { Button, ButtonLink, MatPage, RecordTag, useFailureMessage } from '@/shared/ui';
 
-import { trendsQuery } from '../api/trends';
-import { formatDuration } from '../lib/chart';
-import { BestAverageDialog } from './BestAverageDialog';
+import { type TrendPoint, trendsQuery } from '../api/trends';
+import { nextAverageTitle, progressOf, progressTitle } from '../lib/progress';
+import { useSessionFilter } from '../model/useSessionFilter';
+import { BestTimes, FirstTimes } from './BestTimes';
+import { Distribution } from './Distribution';
 import styles from './PerformancePage.module.css';
+import { PerformanceLoading } from './PerformanceLoading';
 import { SolveTimesChart } from './SolveTimesChart';
 
-/**
- * The user's saved solves of all sessions in numbers and over time. The solves
- * of a best average open over it and have their own address, such as
- * /statistics/ao5.
- */
+/** The user's saved solves in numbers and over time, of one session or of all. */
 export function PerformancePage() {
-  const { average: opened } = useParams();
-  const closeAverage = useDialogRoute('/statistics');
-  const queryClient = useQueryClient();
+  const { sessions, session, sessionId, search } = useSessionFilter();
   const decimals = useTimeDecimals();
-  const userId = useAuthStore((state) => state.user?.id);
-  const saving = useUnsavedSolves((state) => state.saving);
-  const allUnsaved = useUnsavedSolves((state) => state.solves);
-  const unsaved = allUnsaved.filter((solve) => solve.user_id === userId).length;
 
-  const overview = useQuery(overviewQuery(null));
-  const times = useQuery(timesQuery(null));
-  const trends = useQuery(trendsQuery());
+  // The numbers of the session before stay until those of the next are there.
+  const overview = useQuery({
+    ...overviewQuery(sessionId),
+    placeholderData: keepPreviousData,
+  });
+  const times = useQuery({ ...timesQuery(sessionId), placeholderData: keepPreviousData });
+  const trends = useQuery({ ...trendsQuery(sessionId), placeholderData: keepPreviousData });
+  const personalBest = useQuery(overviewQuery(null)).data?.personal_best;
+
   const queries = [overview, times, trends];
-  const retry = () => {
-    for (const query of queries) if (query.isError) void query.refetch();
+  const failure = loadFailure(queries);
+  useFailureMessage(
+    { title: 'Your statistics could not be updated' },
+    !failure.hasFailed && queries.some((query) => query.isError),
+    failure.retry,
+  );
+
+  if (failure.hasFailed) {
+    return (
+      <MatPage
+        cube="stuck"
+        title="Your statistics did not load"
+        text="Your solves are safe. Check your connection, then load them again."
+        actions={
+          <>
+            <Button loading={failure.isRetrying} loadingLabel="Loading" onClick={failure.retry}>
+              Load again
+            </Button>
+            <ButtonLink to="/timer" kind="secondary">
+              Open timer
+            </ButtonLink>
+          </>
+        }
+      />
+    );
+  }
+  if (!overview.data || !times.data || !trends.data) return <PerformanceLoading />;
+
+  const { solve_count, dnf_count, personal_best: best, mean_ms } = overview.data;
+  const { metrics, distribution, solve_count: covered } = times.data;
+  const { points } = trends.data;
+  const isOutdated = queries.some((query) => query.isPlaceholderData);
+  const pageProps = {
+    'aria-busy': isOutdated,
+    className: cx(styles.page, isOutdated && styles.outdated),
   };
 
-  if (queries.some((query) => query.isError && !query.data)) {
-    return (
-      <main className={styles.state}>
-        <ErrorState
-          headingLevel={1}
-          title="Performance"
-          message="Your performance could not be loaded. Try again."
-          onRetry={retry}
-        />
-      </main>
-    );
-  }
-  if (!overview.data || !times.data || !trends.data) {
-    return (
-      <main className={styles.state}>
-        <LoadingState
-          headingLevel={1}
-          title="Performance"
-          description="Loading your performance…"
-        />
-      </main>
-    );
-  }
+  // An average never has solves of several sessions, so only the longest counts.
+  const longest = sessionId === null ? longestOf(sessions) : undefined;
+  const solveCount = longest ? longest.solve_count : solve_count;
+  const list = {
+    title: session ? 'Best times in this session' : 'Best times',
+    metrics,
+    solveCount,
+    bestSolveId: best?.solve_id,
+    search,
+  };
 
-  const { solve_count, dnf_count, personal_best, mean_ms } = overview.data;
-  const { points } = trends.data;
-  const hasTimes = points.some((point) => point.mean_ms !== null);
-  const unsavedNote = unsaved > 0 && !saving && (
-    <UnsavedNote
-      count={unsaved}
-      onRetry={() => userId && void saveUnsavedSolves(queryClient, userId)}
-    />
-  );
-
-  // The numbers from before stay when loading them again fails.
-  const outdatedNote = queries.some((query) => query.isError) && (
-    <div className={styles.outdated}>
-      <StatusMessage tone="error">Your performance could not be updated.</StatusMessage>
-      <Button kind="secondary" onClick={retry}>
-        Retry
-      </Button>
-    </div>
-  );
-
-  // A DNF has no time to show.
-  if (!personal_best || mean_ms === null || !hasTimes) {
+  if (!best || mean_ms === null || !points.some(({ ao12 }) => ao12)) {
+    const isSpread = longest !== undefined && longest.solve_count < solve_count;
     return (
-      <main className={styles.state}>
-        <EmptyState
-          headingLevel={1}
-          title="Performance"
-          description="No eligible solves yet. Record a solve to review your performance."
-          action={<ButtonLink to="/timer">Open timer</ButtonLink>}
-        />
-        {outdatedNote}
-        {unsavedNote}
+      <main {...pageProps}>
+        <section data-ground="mat" className={styles.first}>
+          <div className={styles.about}>
+            <h1 className={styles.firstTitle}>
+              {solve_count === 0
+                ? session
+                  ? 'No solves in this session yet'
+                  : 'No solves yet'
+                : nextAverageTitle(metrics, solveCount)}
+            </h1>
+            <p className={styles.lead}>
+              {solve_count === 0
+                ? 'Your best times and how much faster you get show up here.'
+                : best
+                  ? isLast(best.solved_at, points)
+                    ? `Your last solve was your fastest so far: ${formatTime(best.time_ms, decimals)}.`
+                    : `Your fastest solve so far is ${formatTime(best.time_ms, decimals)}.`
+                  : 'So far every solve is a DNF, so there is no time to show.'}
+              {isSpread &&
+                ` An average takes its solves from one session, and ${longest.name} has the most.`}
+            </p>
+          </div>
+          <ButtonLink to="/timer" className={styles.action}>
+            Open timer
+          </ButtonLink>
+        </section>
+        <div data-ground="sheet" className={styles.firstSheet}>
+          <FirstTimes {...list} />
+        </div>
       </main>
     );
   }
 
-  const averages = METRICS.flatMap(({ metric, label, solves }) => {
-    const best = toAverage(times.data.metrics.find((item) => item.metric === metric)?.best);
-    return solves === 1 || best === null ? [] : [{ metric, label, best }];
-  });
-  const shown = METRICS.find(
-    ({ metric, solves }) => solves > 1 && metric.toLowerCase() === opened?.toLowerCase(),
-  );
   const timed = solve_count - dnf_count;
-  const covered = times.data.solve_count;
-
+  const progress = progressOf(points);
+  const largest = Math.max(...points.map((point) => point.solve_count));
   return (
-    <WorkspacePage title="Performance" subtitle="Review your recorded solve durations.">
-      {unsavedNote}
-      {outdatedNote}
-      <div className={styles.numbers}>
-        <section aria-labelledby="personal-best" className={styles.card}>
-          <h2 id="personal-best">Personal best</h2>
-          <p className={styles.number}>{formatDuration(personal_best.time_ms, decimals)}</p>
-          <p className={styles.caption}>
-            Fastest of {countOf(solve_count, 'solve')} ·{' '}
-            <Link to={`/timer/history/${personal_best.solve_id}?session=all`}>
-              {formatRecentDateTime(personal_best.solved_at)}
-            </Link>
+    <main {...pageProps}>
+      <section data-ground="mat" className={styles.mat}>
+        <div className={styles.about}>
+          <h1 className={styles.title}>
+            {progress ? progressTitle(progress) : 'No average of 12 with a time yet'}
+          </h1>
+          <p className={styles.lead}>
+            {!progress
+              ? 'Two DNFs among 12 solves in a row leave the average without one.'
+              : progress.isFirst
+                ? `It is ${formatTime(progress.to, decimals)}. The next solves show whether you get faster.`
+                : `Your average of 12 went from ${formatTime(progress.from, decimals)} to ${formatTime(progress.to, decimals)}.`}
+            {largest > 1 && ` A sticker is the mean of up to ${largest} solves.`}
           </p>
-        </section>
-        <section aria-labelledby="mean" className={styles.card}>
-          <h2 id="mean">Mean</h2>
-          <p className={styles.number}>{formatDuration(mean_ms, decimals)}</p>
-          <p className={styles.caption}>
-            {timed === 1 ? 'Your only solve' : `Of all ${countOf(timed, 'solve')}`} with a time
-            {dnf_count > 0 && <> · {countOf(dnf_count, 'DNF')} left out</>}
-          </p>
-        </section>
+        </div>
+        <dl className={styles.numbers}>
+          <div>
+            <dt>
+              {!personalBest || personalBest.solve_id === best.solve_id
+                ? 'Personal best'
+                : 'Best in this session'}
+            </dt>
+            <dd>
+              {formatTime(best.time_ms, decimals)}
+              {isToday(best.solved_at) && (
+                <RecordTag className={styles.tag}>
+                  New<span className={styles.largeOnly}> today</span>
+                </RecordTag>
+              )}
+            </dd>
+          </div>
+          <div>
+            <dt>
+              Mean of {timed.toLocaleString('en-GB')}
+              <span className={styles.largeOnly}> {timed === 1 ? 'solve' : 'solves'}</span>
+            </dt>
+            <dd>{formatTime(mean_ms, decimals)}</dd>
+          </div>
+        </dl>
+        <SolveTimesChart
+          points={points}
+          best={best.time_ms}
+          decimals={decimals}
+          className={styles.chart}
+        />
+      </section>
+      <div data-ground="sheet" className={styles.sheet}>
+        <div>
+          <BestTimes {...list} />
+          {covered < solve_count && (
+            <p className={styles.note}>
+              The averages are those of your newest {countOf(covered, 'solve')}.
+            </p>
+          )}
+        </div>
+        {distribution && <Distribution {...distribution} />}
       </div>
-
-      {averages.length > 0 && (
-        <section aria-labelledby="best-averages" className={styles.card}>
-          <h2 id="best-averages">Best averages</h2>
-          <dl className={styles.averages}>
-            {averages.map(({ metric, label, best }) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{best === DNF ? 'DNF' : formatDuration(best, decimals)}</dd>
-                <dd className={styles.view}>
-                  <Link
-                    to={`/statistics/${metric.toLowerCase()}`}
-                    state={FROM_PAGE}
-                    preventScrollReset
-                    className={styles.link}
-                  >
-                    View solves <span className="visually-hidden">of the best {label}</span>
-                  </Link>
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <p className={styles.caption}>
-            Your fastest solves in a row within one session. Mo3 is a plain mean; the others leave
-            out the fastest and the slowest solves.
-            {covered < solve_count && <> Only your newest {countOf(covered, 'solve')} count.</>}
-          </p>
-        </section>
-      )}
-
-      <SolveTimesChart points={points} mean={mean_ms} decimals={decimals} />
-
-      <div className={styles.actions}>
-        <ButtonLink to="/timer">Open timer</ButtonLink>
-        <Link to="/timer/history?session=all" className={styles.link}>
-          Solve history
-        </Link>
-      </div>
-      <BestAverageDialog
-        average={shown}
-        personalBestId={personal_best.solve_id}
-        onClose={closeAverage}
-      />
-    </WorkspacePage>
+    </main>
   );
 }
+
+const longestOf = <Session extends { solve_count: number }>(sessions: Session[] | undefined) =>
+  sessions?.toSorted((a, b) => b.solve_count - a.solve_count)[0];
+
+const isLast = (solvedAt: string, points: TrendPoint[]) =>
+  Date.parse(points.at(-1)?.last_solved_at ?? '') === Date.parse(solvedAt);

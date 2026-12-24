@@ -1,0 +1,20 @@
+.head {
+  display: flex;
+  gap: 32px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 60px;
+  padding: 8px var(--page-gutter) 0;
+}
+
+@media (max-width: 959px) {
+  /* The sessions stand below the tabs, and have their place before they are loaded. */
+  .head {
+    flex-direction: column;
+    gap: 18px;
+    align-items: stretch;
+    justify-content: flex-start;
+    min-height: 130px;
+    padding-block: 0 20px;
+  }
+}

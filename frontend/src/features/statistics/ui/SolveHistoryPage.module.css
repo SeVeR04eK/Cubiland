@@ -1,0 +1,264 @@
+/* The mat takes what is left beside the list, up to the edge of the window. */
+.page {
+  display: grid;
+  flex: 1;
+  grid-template-columns:
+    calc(var(--page-gutter) + 0.57813 * (100% - 2 * var(--page-gutter)))
+    minmax(0, 1fr);
+}
+
+/* Inside a column, 100% is its own width, so its margin comes from what is left. */
+.sheet {
+  min-width: 0;
+  padding: 44px 56px 64px max(var(--page-margin), 100% - 740px);
+}
+
+.outdated > .day {
+  opacity: 0.5;
+  transition: opacity var(--duration-transition) ease 200ms;
+}
+
+.title {
+  font: var(--type-page-title);
+  letter-spacing: var(--tracking-page-title);
+}
+
+.day {
+  margin-top: 36px;
+}
+
+.dayHead {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  height: 36px;
+}
+
+.dayTitle {
+  flex: none;
+  font: var(--type-row-title);
+}
+
+.about {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+  white-space: nowrap;
+}
+
+.sessions {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mean {
+  flex: none;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.solves {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.solve {
+  display: grid;
+  grid-template-columns: minmax(132px, auto) minmax(0, 1fr) auto;
+  align-items: center;
+  height: 44px;
+  margin-inline: -16px;
+  padding-inline: 16px;
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.solve:focus-visible {
+  outline-offset: -3px;
+}
+
+.open {
+  background-color: var(--ground);
+}
+
+.time {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding-right: 12px;
+  font: var(--type-reading-strong);
+  white-space: nowrap;
+}
+
+.dnf {
+  color: var(--error);
+}
+
+.scramble {
+  overflow: hidden;
+  color: var(--text-quiet);
+  font: var(--type-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clock {
+  padding-left: 16px;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.open .scramble {
+  color: var(--text-light);
+}
+
+.open .clock {
+  color: var(--ink);
+}
+
+.chevron {
+  display: none;
+}
+
+.more {
+  margin-top: 36px;
+}
+
+.mat {
+  min-width: 0;
+  border-top: 1px solid var(--line);
+}
+
+.details {
+  position: sticky;
+  top: 0;
+  max-height: 100dvh;
+  padding: 44px max(var(--page-margin), 100% - 540px) 64px 56px;
+  overflow-y: auto;
+  scrollbar-color: var(--line) transparent;
+  scrollbar-width: thin;
+}
+
+.problem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.problem > h2 {
+  font: var(--type-section-title);
+  letter-spacing: var(--tracking-section-title);
+}
+
+.problem > p {
+  margin: 8px 0 24px;
+  color: var(--text-light);
+  font: var(--type-label-quiet);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .solve[href]:not(.open):hover {
+    background-color: var(--soft);
+  }
+}
+
+@media (width >= 960px) and (max-width: 1199px) {
+  .sheet {
+    padding-right: 32px;
+  }
+
+  .details {
+    padding-left: 32px;
+  }
+
+  .solve {
+    grid-template-columns: minmax(124px, auto) minmax(0, 1fr) auto;
+  }
+}
+
+@media (max-width: 959px) {
+  .page {
+    display: block;
+    background-color: var(--sheet-ground);
+  }
+
+  .sheet {
+    padding: 0 var(--page-gutter) 36px;
+  }
+
+  /* The tab above already says it. */
+  .title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .day {
+    margin-top: 0;
+    padding-top: 28px;
+  }
+
+  .dayHead {
+    flex-wrap: wrap;
+    gap: 0 12px;
+    height: auto;
+    min-height: 34px;
+    align-content: start;
+  }
+
+  .about > * {
+    display: none;
+  }
+
+  .about {
+    font-size: 0;
+  }
+
+  .item {
+    border-top: 1px solid var(--line);
+  }
+
+  .solve {
+    grid-template-columns: minmax(0, 1fr) auto 20px;
+    gap: 12px;
+    height: 51px;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+
+  .time {
+    padding-right: 0;
+    font: var(--type-row-title-quiet);
+  }
+
+  .scramble {
+    display: none;
+  }
+
+  .clock {
+    padding-left: 0;
+  }
+
+  .more {
+    margin-top: 28px;
+  }
+
+  .chevron {
+    display: block;
+    color: var(--text-quiet);
+  }
+
+  .phoneDetails {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 12px var(--page-gutter) 28px;
+  }
+}

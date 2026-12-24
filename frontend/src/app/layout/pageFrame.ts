@@ -1,9 +1,9 @@
-import { type Params, useMatches } from 'react-router';
+import { type Params, useLocation, useMatches } from 'react-router';
 
 /** What the frame around a page looks like on a phone. Set it as a route's handle. */
 export interface PageFrame {
-  /** A way back that stands in place of the logo. */
-  back?: { label: string; to: (params: Params) => string };
+  /** A way back that stands in place of the logo. It can keep what is after the "?". */
+  back?: { label: string; to: (params: Params, search: string) => string };
   /** Pages that need the whole height, such as a lesson, have no tab bar. */
   tabBar?: boolean;
   /** Whether the account stands at the end of the top bar. */
@@ -13,6 +13,7 @@ export interface PageFrame {
 /** The frame of the current page: every route adds to those above it. */
 export function usePageFrame() {
   const matches = useMatches();
+  const { search } = useLocation();
   const frame: PageFrame = Object.assign(
     { tabBar: true, account: true },
     ...matches.map((match) => match.handle),
@@ -21,6 +22,6 @@ export function usePageFrame() {
   return {
     tabBar: frame.tabBar,
     account: frame.account,
-    back: frame.back && { label: frame.back.label, to: frame.back.to(params) },
+    back: frame.back && { label: frame.back.label, to: frame.back.to(params, search) },
   };
 }
