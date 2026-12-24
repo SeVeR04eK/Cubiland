@@ -1,0 +1,12 @@
+/* The parent sets the width of the box and of the cube in it. */
+.box {
+  display: flex;
+  flex: none;
+  justify-content: var(--lesson-align, center);
+  width: var(--lesson-box);
+}
+
+.box > svg {
+  width: var(--lesson-cube);
+  height: auto;
+}
