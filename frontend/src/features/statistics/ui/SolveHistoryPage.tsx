@@ -45,6 +45,16 @@ export function SolveHistoryPage() {
   const [asked, setAsked] = useState<Solve | null>(null);
   /** The list forgets a deleted solve a moment before the address leaves it. */
   const [deleted, setDeleted] = useState<Solve | null>(null);
+  // Whoever comes back to that address finds that it does not exist.
+  if (deleted && deleted.id !== solveId) setDeleted(null);
+  /** Where the user is when a request ends. */
+  const placeRef = useRef<string>(undefined);
+  useEffect(() => {
+    placeRef.current = solveId;
+    return () => {
+      placeRef.current = undefined;
+    };
+  }, [solveId]);
 
   const history = useInfiniteQuery({
     ...historyQuery(sessionId),
@@ -96,10 +106,15 @@ export function SolveHistoryPage() {
   );
 
   async function removeAsked(solve: Solve) {
-    setDeleted(solve);
-    await remove(solve);
+    if (solve.id === solveId) setDeleted(solve);
+    try {
+      await remove(solve);
+    } catch (error) {
+      setDeleted(null);
+      throw error;
+    }
     setAsked(null);
-    if (solve.id !== solveId) return;
+    if (placeRef.current !== solve.id) return;
     const next = index < 0 ? undefined : (solves[index + 1] ?? solves[index - 1]);
     if (isPhone || !next) close();
     else {

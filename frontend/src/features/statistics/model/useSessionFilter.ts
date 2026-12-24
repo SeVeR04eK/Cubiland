@@ -3,6 +3,10 @@ import { useSearchParams } from 'react-router';
 
 import { sessionsQuery } from '@/features/solving';
 
+/** Keeps the chosen session in the address of another page of the statistics. */
+export const sessionSearch = (id: string | null) =>
+  id === null ? '' : `?${new URLSearchParams({ session: id })}`;
+
 /** The session that the statistics are about, from the address: ?session=<id>. */
 export function useSessionFilter() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -18,8 +22,7 @@ export function useSessionFilter() {
     session,
     /** null for all sessions. */
     sessionId,
-    /** Keeps the choice in the address of another page of the statistics. */
-    search: sessionId === null ? '' : `?${new URLSearchParams({ session: sessionId })}`,
+    search: sessionSearch(sessionId),
     select: (id: string | null) =>
       setSearchParams(id === null ? {} : { session: id }, {
         replace: true,

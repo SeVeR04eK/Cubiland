@@ -10,35 +10,39 @@ import type { Penalty, Solve } from '../api/types';
 import { deleteSolve, restoreSolve } from './deleteSolve';
 import { changeUnsavedSolve } from './unsavedSolves';
 
+interface PenaltyChange {
+  solve: Solve;
+  penalty: Penalty;
+}
+
 /** Corrects and deletes saved solves. A new penalty is shown at once. */
 export function useSolveChanges() {
   const queryClient = useQueryClient();
-  /** The penalties that the API does not have yet, by solve. */
-  const [penalties, setPenalties] = useState<ReadonlyMap<string, Penalty>>(new Map());
+  /** The last change of each solve that the API does not have yet. */
+  const [pending, setPending] = useState<ReadonlyMap<string, PenaltyChange>>(new Map());
 
-  /** Unless the user has chosen another one meanwhile. */
-  const settle = (id: string, penalty: Penalty) =>
-    setPenalties((current) =>
-      current.get(id) === penalty
-        ? new Map([...current].filter(([solveId]) => solveId !== id))
+  /** Unless there is a later change of the same solve, also to the same penalty. */
+  const settle = (change: PenaltyChange) =>
+    setPending((current) =>
+      current.get(change.solve.id) === change
+        ? new Map([...current].filter(([solveId]) => solveId !== change.solve.id))
         : current,
     );
 
   const change = useMutation({
     // Several changes in a row arrive in their order.
     scope: { id: 'solve-penalty' },
-    mutationFn: ({ solve, penalty }: { solve: Solve; penalty: Penalty }) =>
-      updatePenalty(solve.id, penalty),
-    onSuccess: (changed) => {
+    mutationFn: ({ solve, penalty }: PenaltyChange) => updatePenalty(solve.id, penalty),
+    onSuccess: (changed, change) => {
       changeUnsavedSolve(changed.id, { penalty: changed.penalty });
       showChangedSolve(queryClient, changed);
-      settle(changed.id, changed.penalty);
+      settle(change);
     },
-    onError: (error, { solve, penalty }) => {
+    onError: (error, change) => {
       // Deleted meanwhile, for example in another tab.
-      if (error instanceof ApiError && error.status === 404) forgetSolve(queryClient, solve);
+      if (error instanceof ApiError && error.status === 404) forgetSolve(queryClient, change.solve);
       else toast.error('The penalty could not be changed');
-      settle(solve.id, penalty);
+      settle(change);
     },
   });
 
@@ -55,12 +59,13 @@ export function useSolveChanges() {
   return {
     /** The solve with the penalty that the user has just chosen. */
     withChanges: (solve: Solve): Solve => {
-      const penalty = penalties.get(solve.id);
-      return penalty === undefined ? solve : { ...solve, penalty };
+      const change = pending.get(solve.id);
+      return change ? { ...solve, penalty: change.penalty } : solve;
     },
     setPenalty: (solve: Solve, penalty: Penalty) => {
-      setPenalties((current) => new Map(current).set(solve.id, penalty));
-      change.mutate({ solve, penalty });
+      const next = { solve, penalty };
+      setPending((current) => new Map(current).set(solve.id, next));
+      change.mutate(next);
     },
     /** Rejects when that failed. Afterwards a message offers to bring it back. */
     remove: async (solve: Solve) => {

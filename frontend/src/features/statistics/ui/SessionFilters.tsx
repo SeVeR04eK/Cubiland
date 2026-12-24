@@ -73,6 +73,8 @@ function OtherSessions({ sessions, onSelect }: Pick<SessionFiltersProps, 'sessio
             currentId={undefined}
             onSelect={(sessionId) => {
               setOpen(false);
+              // The chosen session leaves the menu, and the keyboard must not get lost with it.
+              toggleRef.current?.focus();
               onSelect(sessionId);
             }}
           />

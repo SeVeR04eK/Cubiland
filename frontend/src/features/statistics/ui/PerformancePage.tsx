@@ -1,16 +1,16 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
 import { useTimeDecimals } from '@/features/settings';
-import { formatTime, overviewQuery, timesQuery } from '@/features/solving';
+import { formatTime, overviewQuery } from '@/features/solving';
 import { countOf } from '@/shared/lib/countOf';
 import { cx } from '@/shared/lib/cx';
 import { isToday } from '@/shared/lib/formatDate';
-import { loadFailure } from '@/shared/lib/loadFailure';
 import { Button, ButtonLink, MatPage, RecordTag, useFailureMessage } from '@/shared/ui';
 
-import { type TrendPoint, trendsQuery } from '../api/trends';
+import type { TrendPoint } from '../api/trends';
 import { nextAverageTitle, progressOf, progressTitle } from '../lib/progress';
-import { useSessionFilter } from '../model/useSessionFilter';
+import { sessionSearch, useSessionFilter } from '../model/useSessionFilter';
+import { useStatistics } from '../model/useStatistics';
 import { BestTimes, FirstTimes } from './BestTimes';
 import { Distribution } from './Distribution';
 import styles from './PerformancePage.module.css';
@@ -19,23 +19,14 @@ import { SolveTimesChart } from './SolveTimesChart';
 
 /** The user's saved solves in numbers and over time, of one session or of all. */
 export function PerformancePage() {
-  const { sessions, session, sessionId, search } = useSessionFilter();
+  const { sessions, sessionId: chosenId } = useSessionFilter();
   const decimals = useTimeDecimals();
-
-  // The numbers of the session before stay until those of the next are there.
-  const overview = useQuery({
-    ...overviewQuery(sessionId),
-    placeholderData: keepPreviousData,
-  });
-  const times = useQuery({ ...timesQuery(sessionId), placeholderData: keepPreviousData });
-  const trends = useQuery({ ...trendsQuery(sessionId), placeholderData: keepPreviousData });
+  const { statistics, isOutdated, failure, isError } = useStatistics(chosenId);
   const personalBest = useQuery(overviewQuery(null)).data?.personal_best;
 
-  const queries = [overview, times, trends];
-  const failure = loadFailure(queries);
   useFailureMessage(
     { title: 'Your statistics could not be updated' },
-    !failure.hasFailed && queries.some((query) => query.isError),
+    !failure.hasFailed && isError,
     failure.retry,
   );
 
@@ -58,12 +49,13 @@ export function PerformancePage() {
       />
     );
   }
-  if (!overview.data || !times.data || !trends.data) return <PerformanceLoading />;
+  if (!statistics) return <PerformanceLoading />;
 
-  const { solve_count, dnf_count, personal_best: best, mean_ms } = overview.data;
-  const { metrics, distribution, solve_count: covered } = times.data;
-  const { points } = trends.data;
-  const isOutdated = queries.some((query) => query.isPlaceholderData);
+  const { sessionId, overview, times, trends } = statistics;
+  const session = sessions?.find(({ id }) => id === sessionId);
+  const { solve_count, dnf_count, personal_best: best, mean_ms } = overview;
+  const { metrics, distribution, solve_count: covered } = times;
+  const { points } = trends;
   const pageProps = {
     'aria-busy': isOutdated,
     className: cx(styles.page, isOutdated && styles.outdated),
@@ -77,7 +69,7 @@ export function PerformancePage() {
     metrics,
     solveCount,
     bestSolveId: best?.solve_id,
-    search,
+    search: sessionSearch(sessionId),
   };
 
   if (!best || mean_ms === null || !points.some(({ ao12 }) => ao12)) {

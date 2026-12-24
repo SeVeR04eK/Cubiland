@@ -47,7 +47,6 @@ export function SolveDetails({
   onDelete,
 }: SolveDetailsProps) {
   const decimals = useTimeDecimals();
-  const averages = useAveragesOf(solve, sessionId);
   // On a phone it is a page of its own, without the averages.
   const isPhone = usePhoneLayout();
   const Heading = isPhone ? 'h1' : 'h2';
@@ -94,28 +93,41 @@ export function SolveDetails({
           <p className={styles.measured}>The clock stopped at {formatMeasured(solve, decimals)}.</p>
         )}
       </div>
-      {!isPhone && averages.length > 0 && (
-        <section aria-labelledby="averages" className={styles.averages}>
-          <h3 id="averages" className={styles.heading}>
-            Averages it belongs to
-          </h3>
-          <ul>
-            {averages.map(({ metric, label, value, role }) => (
-              <li key={metric}>
-                <span className={styles.average}>
-                  Best {label}
-                  {role && `, ${role}`}
-                </span>
-                <span className={styles.value}>{formatAverage(value, decimals)}</span>
-                <TextLink to={`/statistics/${metric.toLowerCase()}${search}`}>
-                  See solves<span className="visually-hidden"> of the best {label}</span>
-                </TextLink>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {!isPhone && <Averages solve={solve} sessionId={sessionId} search={search} />}
     </article>
+  );
+}
+
+/** A component of its own, so that a phone does not load what it does not show. */
+function Averages({
+  solve,
+  sessionId,
+  search,
+}: Pick<SolveDetailsProps, 'solve' | 'sessionId' | 'search'>) {
+  const decimals = useTimeDecimals();
+  const averages = useAveragesOf(solve, sessionId);
+  if (averages.length === 0) return null;
+
+  return (
+    <section aria-labelledby="averages" className={styles.averages}>
+      <h3 id="averages" className={styles.heading}>
+        Averages it belongs to
+      </h3>
+      <ul>
+        {averages.map(({ metric, label, value, role }) => (
+          <li key={metric}>
+            <span className={styles.average}>
+              Best {label}
+              {role && `, ${role}`}
+            </span>
+            <span className={styles.value}>{formatAverage(value, decimals)}</span>
+            <TextLink to={`/statistics/${metric.toLowerCase()}${search}`}>
+              See solves<span className="visually-hidden"> of the best {label}</span>
+            </TextLink>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

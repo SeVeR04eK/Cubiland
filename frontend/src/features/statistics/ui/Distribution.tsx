@@ -41,12 +41,13 @@ export function Distribution({ step_ms, ranges }: TimeDistribution) {
                   )}
                 />
               ))}
-              <span className={styles.label}>
+              <span aria-hidden="true" className={styles.label}>
                 {labels[index]}
-                <span className="visually-hidden">
-                  {to_ms === null ? ' or more' : ` to ${formatTick(to_ms, step_ms)}`}:{' '}
-                  {countOf(solve_count, 'solve')}
-                </span>
+              </span>
+              <span className="visually-hidden">
+                {formatTick(from_ms, step_ms)}{' '}
+                {to_ms === null ? 'or more' : `to ${formatTick(to_ms, step_ms)}`}:{' '}
+                {countOf(solve_count, 'solve')}
               </span>
             </li>
           );

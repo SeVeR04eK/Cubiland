@@ -196,22 +196,27 @@ export function SolveTimesChart({ points, best, decimals, className }: SolveTime
           ),
         )}
         <path d={line} className={styles.average} />
-        <rect
-          x={bestX - BEST / 2}
-          y={bestY - BEST / 2}
-          width={BEST}
-          height={BEST}
-          rx={3}
-          className={styles.best}
-        />
-        <text
-          x={isBestAtStart ? bestX + 20 : bestX - 20}
-          y={bestY + 1}
-          textAnchor={isBestAtStart ? 'start' : 'end'}
-          className={styles.bestLabel}
-        >
-          {formatTime(best, decimals)}
-        </text>
+        {/* The points can be a moment behind the fastest solve. */}
+        {bestIndex >= 0 && (
+          <>
+            <rect
+              x={bestX - BEST / 2}
+              y={bestY - BEST / 2}
+              width={BEST}
+              height={BEST}
+              rx={3}
+              className={styles.best}
+            />
+            <text
+              x={isBestAtStart ? bestX + 20 : bestX - 20}
+              y={bestY + 1}
+              textAnchor={isBestAtStart ? 'start' : 'end'}
+              className={styles.bestLabel}
+            >
+              {formatTime(best, decimals)}
+            </text>
+          </>
+        )}
       </svg>
       {!isPhone && lastAverage !== null && (
         <p
@@ -227,7 +232,10 @@ export function SolveTimesChart({ points, best, decimals, className }: SolveTime
           aria-hidden="true"
           className={styles.tooltip}
           style={
-            x(active) > width / 2 ? { right: width - x(active) + 14 } : { left: x(active) + 14 }
+            // Beside the point, on the side with more room.
+            x(active) > width / 2
+              ? { right: width - x(active) + 14, maxWidth: x(active) - 14 }
+              : { left: x(active) + 14, maxWidth: width - x(active) - 14 }
           }
         >
           <strong>{shown.mean_ms === null ? 'DNF' : formatTime(shown.mean_ms, decimals)}</strong>

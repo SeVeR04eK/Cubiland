@@ -23,6 +23,7 @@
 
 /* From the foot up. The label is the last child, so that it is read after nothing. */
 .pile {
+  position: relative;
   display: flex;
   flex: 1 1 0;
   min-width: 0;
@@ -47,7 +48,6 @@
 }
 
 .label {
-  position: relative;
   margin-top: 4px;
   color: var(--text-quiet);
   font: var(--type-small);

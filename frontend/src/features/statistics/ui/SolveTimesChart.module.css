@@ -90,12 +90,12 @@
   z-index: 1;
   display: flex;
   flex-direction: column;
+  width: max-content;
   padding: 10px 14px;
   border-radius: var(--radius-control);
   background-color: var(--mat-raised);
   color: var(--text-quiet);
   font: var(--type-small);
-  white-space: nowrap;
   pointer-events: none;
 }
 
