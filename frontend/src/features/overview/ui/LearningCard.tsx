@@ -17,12 +17,21 @@ import styles from './Overview.module.css';
 interface LearningCardProps {
   /** The course to continue; undefined when there is none. */
   entry: CourseEntry | undefined;
+  /** Whether the courses are loaded for the first time. */
+  loading: boolean;
   /** Whether the courses could not be loaded. */
   failed: boolean;
 }
 
 /** The user's course with the way to their next lesson. */
-export function LearningCard({ entry, failed }: LearningCardProps) {
+export function LearningCard({ entry, loading, failed }: LearningCardProps) {
+  if (loading) {
+    return (
+      <LearningCardFrame title="Learning">
+        <p role="status">Loading your courses…</p>
+      </LearningCardFrame>
+    );
+  }
   if (!entry) {
     return (
       <LearningCardFrame title="Learning">

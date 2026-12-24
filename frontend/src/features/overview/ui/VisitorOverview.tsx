@@ -1,6 +1,6 @@
 import type { LoginLocationState } from '@/features/identity';
 import { courseToContinue, lessonPath, useCourseList } from '@/features/learning';
-import { ButtonLink, WorkspacePage } from '@/shared/ui';
+import { Button, ButtonLink, StatusMessage, WorkspacePage } from '@/shared/ui';
 
 import { courseContents } from '../lib/learning';
 import { LearningCardFrame } from './LearningCard';
@@ -33,12 +33,15 @@ export function VisitorOverview() {
 }
 
 function FirstCourseCard() {
-  const { entries, isPending } = useCourseList();
+  const { entries, isPending, isIncomplete, isRetrying, retry } = useCourseList();
   const entry = courseToContinue(entries ?? []);
   const firstLesson = entry?.lessons[0];
 
+  // Lessons of another course that are missing do not matter here.
+  const failed = !firstLesson && (isIncomplete || isRetrying);
+
   // Without buttons, because the first one would push the other aside.
-  if (isPending) {
+  if (isPending && !isRetrying) {
     return (
       <LearningCardFrame title="Start learning">
         <p role="status">Loading courses…</p>
@@ -61,19 +64,24 @@ function FirstCourseCard() {
               Sign in to start
             </ButtonLink>
           )}
+          {failed && (
+            <Button kind="secondary" loading={isRetrying} onClick={retry}>
+              Retry
+            </Button>
+          )}
           <ButtonLink to="/courses" kind="secondary">
             Browse courses
           </ButtonLink>
         </>
       }
     >
-      {entry ? (
-        <>
-          <p>{entry.course.title}</p>
-          <p>{courseContents(entry)}</p>
-        </>
+      {entry && <p>{entry.course.title}</p>}
+      {failed ? (
+        <StatusMessage tone="error">
+          {entry ? 'The lessons could not be loaded.' : 'The courses could not be loaded.'}
+        </StatusMessage>
       ) : (
-        <p>Step-by-step courses, open to everyone.</p>
+        <p>{entry ? courseContents(entry) : 'Step-by-step courses, open to everyone.'}</p>
       )}
     </LearningCardFrame>
   );

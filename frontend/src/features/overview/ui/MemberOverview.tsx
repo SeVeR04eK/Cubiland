@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { Link } from 'react-router';
 
 import { useAuthStore } from '@/features/identity';
@@ -32,6 +33,7 @@ import {
 } from '@/shared/ui';
 
 import { streakCaption } from '../lib/learning';
+import { useNewDay } from '../model/useNewDay';
 import { LearningCard } from './LearningCard';
 import styles from './Overview.module.css';
 import { PractiseCard } from './PractiseCard';
@@ -53,6 +55,8 @@ export function MemberOverview() {
   const allUnsaved = useUnsavedSolves((state) => state.solves);
   const unsaved = allUnsaved.filter((solve) => solve.user_id === userId).length;
 
+  useNewDay();
+
   const courses = useCourseList();
   const streak = useQuery(learningStreakQuery());
   const overview = useQuery(overviewQuery(null));
@@ -64,9 +68,9 @@ export function MemberOverview() {
   // A part that is loaded again after it failed does not hide the page.
   const isRetrying =
     courses.isRetrying || queries.some((query) => query.isPending && query.isFetched);
-  const isLoading =
-    (courses.isPending && !courses.isRetrying) ||
-    queries.some((query) => query.isPending && !query.isFetched);
+  // The lessons and the progress are asked for only once the courses are here.
+  const coursesLoading = courses.isPending && !courses.isRetrying;
+  const isLoading = coursesLoading || queries.some((query) => query.isPending && !query.isFetched);
   const hasData =
     courses.entries !== undefined || queries.some((query) => query.data !== undefined);
   const isIncomplete = courses.isIncomplete || queries.some((query) => query.isError);
@@ -75,7 +79,12 @@ export function MemberOverview() {
     for (const query of queries) if (query.isError) void query.refetch();
   };
 
-  if (isLoading || (!hasData && isRetrying)) {
+  // Once shown, the page stays while a part of it is loaded for the first time,
+  // such as the lessons after a retry of the courses.
+  const [isShown, setIsShown] = useState(false);
+  if (!isShown && !isLoading && hasData) setIsShown(true);
+
+  if ((isLoading && !isShown) || (!hasData && (isLoading || isRetrying))) {
     return (
       <main className={styles.state}>
         <LoadingState headingLevel={1} title="Overview" description="Loading your activity…" />
@@ -105,6 +114,7 @@ export function MemberOverview() {
   const isNew =
     !isIncomplete &&
     !isRetrying &&
+    !isLoading &&
     overview.data?.solve_count === 0 &&
     !courses.entries?.some(({ progress }) => progress && hasStarted(progress));
   if (isNew) {
@@ -146,7 +156,11 @@ export function MemberOverview() {
         </div>
       )}
       <div className={styles.cards}>
-        <LearningCard entry={entry} failed={courses.entries === undefined} />
+        <LearningCard
+          entry={entry}
+          loading={coursesLoading}
+          failed={courses.entries === undefined}
+        />
         <PractiseCard>Time a 3×3×3 solve and save your result.</PractiseCard>
       </div>
       <StatCards
@@ -170,7 +184,13 @@ export function MemberOverview() {
             : average !== null && averagedAt
               ? {
                   value: average === DNF ? 'DNF' : formatDuration(average, decimals),
-                  caption: <Link to="/statistics/ao5">{formatRecentDateTime(averagedAt)}</Link>,
+                  // The Performance page has nothing to show for DNFs alone.
+                  caption:
+                    overview.data && !personalBest ? (
+                      formatRecentDateTime(averagedAt)
+                    ) : (
+                      <Link to="/statistics/ao5">{formatRecentDateTime(averagedAt)}</Link>
+                    ),
                 }
               : { caption: 'Needs 5 solves in one session' }
         }

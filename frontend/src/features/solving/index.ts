@@ -14,3 +14,4 @@ export { PersonalBestBadge } from './ui/PersonalBestBadge';
 export { UnsavedNote } from './ui/UnsavedNote';
 export { TimerPage } from './ui/TimerPage';
 export { SolveHistoryPage } from './ui/SolveHistoryPage';
+export { localDay } from './lib/localDay';

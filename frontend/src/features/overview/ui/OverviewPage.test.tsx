@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { setAuthState } from '@/features/identity/test/fixtures';
 import { LessonCompletionPage, LessonPage } from '@/features/learning';
-import { stubApi } from '@/features/learning/test/fixtures';
+import { course, stubApi } from '@/features/learning/test/fixtures';
 import type { Solve } from '@/features/solving/api/types';
 import { useUnsavedSolves } from '@/features/solving/model/unsavedSolves';
 import {
@@ -50,6 +50,7 @@ function stubApis(...learningOptions: Parameters<typeof stubApi>) {
   return { learning, solving };
 }
 
+const COURSES = { status: 200, body: { items: [course], pagination: { total: 1 } } };
 const streak = (day_count: number, includes_today: boolean) => ({
   '/learning/streak': { status: 200, body: { day_count, includes_today } },
 });
@@ -177,6 +178,39 @@ describe('OverviewPage', () => {
     await waitFor(() => expect(stat('Learning streak')).toEqual(['1 day', 'Lesson 03 next']));
   });
 
+  it('starts a new day at midnight while the page is open', async () => {
+    vi.useRealTimers();
+    vi.useFakeTimers({
+      now: new Date(2026, 10, 11, 23, 59, 50),
+      toFake: ['Date', 'setTimeout', 'clearTimeout'],
+      shouldAdvanceTime: true,
+    });
+    const { learning, solving } = stubApis(streak(1, true), { completed: ['notation'] });
+    solving.solves = solves(42_810);
+    renderPage();
+    await screen.findByRole('table');
+    expect(stat('Solves today')[0]).toBe('1');
+
+    Object.assign(learning.answers, streak(1, false));
+    await act(() => vi.advanceTimersByTimeAsync(15_000));
+
+    await waitFor(() => expect(stat('Solves today')[0]).toBe('0'));
+    await waitFor(() =>
+      expect(stat('Learning streak')).toEqual(['1 day', 'Start lesson 02 today to keep it']),
+    );
+  });
+
+  it('does not lead from an average of DNFs to a page without results', async () => {
+    const { solving } = stubApis();
+    solving.solves = solves('DNF', 'DNF', 'DNF', 'DNF', 'DNF');
+    renderPage();
+    await screen.findByRole('table');
+
+    expect(stat('Best Ao5')).toEqual(['DNF', '11 Nov · 12:00']);
+    const links = screen.getAllByRole('link').map((item) => item.getAttribute('href'));
+    expect(links).not.toContain('/statistics/ao5');
+  });
+
   it('offers the first course when the user has only solves', async () => {
     const { solving } = stubApis();
     solving.solves = solves('DNF');
@@ -260,6 +294,20 @@ describe('OverviewPage', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('keeps the numbers while the lessons load after a retry of the courses', async () => {
+    const { learning, solving } = stubApis({ '/courses': { status: 404 } });
+    solving.solves = solves(42_810);
+    renderPage();
+    expect(await screen.findByText('Your courses could not be loaded.')).toBeInTheDocument();
+
+    learning.answers['/courses'] = COURSES;
+    learning.answers['/courses/course-1/sections'] = 'pending';
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    expect(await screen.findByText('Loading your courses…')).toBeInTheDocument();
+    expect(stat('Best single')[0]).toBe('42.81 s');
+  });
+
   it('still opens the course when its progress cannot be loaded', async () => {
     const { solving } = stubApis({ '/courses/course-1/progress': { status: 404 } });
     solving.solves = solves(42_810);
@@ -315,12 +363,27 @@ describe('OverviewPage', () => {
       ).toBeInTheDocument();
     });
 
-    it('still leads on when the courses cannot be loaded', async () => {
-      stubApis({ '/courses': { status: 404 } });
+    it('can load the courses again, and still leads on meanwhile', async () => {
+      const { learning } = stubApis({ '/courses': { status: 404 } });
       renderPage();
 
-      expect(await screen.findByRole('link', { name: 'Browse courses' })).toBeInTheDocument();
-      expect(screen.queryByRole('link', { name: 'Sign in to start' })).not.toBeInTheDocument();
+      expect(await screen.findByText('The courses could not be loaded.')).toBeInTheDocument();
+      expect(link('Browse courses')).toBeInTheDocument();
+
+      learning.answers['/courses'] = COURSES;
+      await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+      expect(await screen.findByRole('link', { name: 'Sign in to start' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
+    });
+
+    it('says when the lessons of the course cannot be loaded', async () => {
+      stubApis({ '/courses/course-1/sections': { status: 404 } });
+      renderPage();
+
+      expect(await screen.findByText('The lessons could not be loaded.')).toBeInTheDocument();
+      expect(learningCard()).toHaveTextContent('Beginner 3×3×3');
+      expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
     });
   });
 });

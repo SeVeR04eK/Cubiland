@@ -202,7 +202,7 @@ lesson shows here as well.
   not completed (`courseToContinue`).
 - **Today and streak** follow the time zone of the browser. `localDay` gives the
   limits of the day for `GET /solves`, and `GET /learning/streak` gets the name of
-  the zone.
+  the zone. Both are loaded again at midnight while the page is open.
 - **Failures:** a part that cannot be loaded says so, and the rest of the page
   stays. Only if nothing can be loaded, the page is replaced by an error.
 - **Visitors** see the first course, the timer and empty numbers. Only the public
