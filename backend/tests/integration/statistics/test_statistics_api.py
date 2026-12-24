@@ -151,6 +151,11 @@ def _time(time_ms: int) -> dict[str, Any]:
     return {"is_dnf": False, "time_ms": time_ms}
 
 
+def _result(best: dict[str, Any] | None) -> dict[str, Any] | None:
+    """The time of a best result, without its solves."""
+    return best and {name: best[name] for name in ("is_dnf", "time_ms")}
+
+
 async def test_overview_applies_the_penalties(api: Api) -> None:
     session = await api.add_session()
     ids = await api.add_solves(
@@ -221,11 +226,8 @@ async def test_only_dnfs_have_no_personal_best_and_no_mean(api: Api) -> None:
         "total_ms": 0,
     }
     dnf = {"is_dnf": True, "time_ms": None}
-    assert await api.metric("SINGLE") == {
-        "metric": "SINGLE",
-        "current": dnf,
-        "best": dnf,
-    }
+    single = await api.metric("SINGLE")
+    assert single["current"] == _result(single["best"]) == dnf
     [first, _second] = (await api.statistics("trends"))["points"]
     assert (first["dnf_count"], first["mean_ms"], first["best_ms"]) == (1, None, None)
 
@@ -236,6 +238,14 @@ async def test_times_show_current_and_best_averages(api: Api) -> None:
         session, [10_000, 11_000, 12_000, (13_000, "PLUS_TWO"), 20_000, DNF]
     )
 
+    def best(time_ms: int, last_minute: int) -> Any:
+        return {
+            **_time(time_ms),
+            "session_id": str(session),
+            "first_solved_at": "2026-12-23T12:00:00Z",
+            "last_solved_at": f"2026-12-23T12:0{last_minute}:00Z",
+        }
+
     times = await api.statistics("times", session)
 
     assert times["solve_count"] == 6
@@ -244,17 +254,37 @@ async def test_times_show_current_and_best_averages(api: Api) -> None:
         {
             "metric": "SINGLE",
             "current": {"is_dnf": True, "time_ms": None},
-            "best": _time(10_000),
+            "best": best(10_000, 0),
         },
         {
             "metric": "MO3",
             "current": {"is_dnf": True, "time_ms": None},
-            "best": _time(11_000),
+            "best": best(11_000, 2),
         },
         # Newest: 12, 15 and 20 of 11, 12, 15, 20, DNF. Before: 11, 12, 15.
-        {"metric": "AO5", "current": _time(15_667), "best": _time(12_667)},
+        {"metric": "AO5", "current": _time(15_667), "best": best(12_667, 4)},
         {"metric": "AO12", "current": None, "best": None},
     ]
+
+
+async def test_times_are_counted_in_ranges(api: Api) -> None:
+    session, other = await api.add_session(), await api.add_session()
+    await api.add_solves(session, [10_000, 11_900, (10_100, "PLUS_TWO"), DNF, 16_000])
+    await api.add_solves(other, [12_000])
+    empty = await api.add_session()
+
+    assert (await api.statistics("times", session))["distribution"] == {
+        "step_ms": 1_000,
+        "ranges": [
+            {"from_ms": from_ms, "to_ms": from_ms + 1_000, "solve_count": count}
+            for from_ms, count in zip(
+                range(10_000, 17_000, 1_000), (1, 1, 1, 0, 0, 0, 1), strict=True
+            )
+        ],
+    }
+    ranges = (await api.statistics("times"))["distribution"]["ranges"]
+    assert [item["solve_count"] for item in ranges] == [1, 1, 2, 0, 0, 0, 1]
+    assert (await api.statistics("times", empty))["distribution"] is None
 
 
 async def test_changed_and_deleted_solves_count_at_once(api: Api) -> None:
@@ -264,11 +294,11 @@ async def test_changed_and_deleted_solves_count_at_once(api: Api) -> None:
     changed = await api.patch(f"/api/v1/solves/{ids[0]}", json={"penalty": "DNF"})
     assert changed.status_code == 200
     assert (await api.statistics("overview"))["personal_best"]["time_ms"] == 11_000
-    assert (await api.metric("MO3"))["best"] == _time(12_000)
+    assert _result((await api.metric("MO3"))["best"]) == _time(12_000)
 
     assert (await api.delete(f"/api/v1/solves/{ids[3]}")).status_code == 204
     assert (await api.metric("SINGLE"))["current"] == _time(12_000)
-    assert (await api.metric("MO3"))["best"] == {"is_dnf": True, "time_ms": None}
+    assert (await api.metric("MO3"))["best"]["is_dnf"] is True
     assert len((await api.statistics("trends"))["points"]) == 3
 
 
@@ -293,11 +323,9 @@ async def test_solves_at_the_same_time_are_ordered_as_in_the_history(api: Api) -
         10_000,
     ]
     assert [point["mean_ms"] for point in points] == [10_000, 20_000, 30_000, 40_000]
-    assert await api.metric("MO3") == {
-        "metric": "MO3",
-        "current": _time(30_000),
-        "best": _time(20_000),
-    }
+    mo3 = await api.metric("MO3")
+    assert mo3["current"] == _time(30_000)
+    assert _result(mo3["best"]) == _time(20_000)
 
 
 @pytest.mark.parametrize("name", ["overview", "times", "trends"])
@@ -332,16 +360,22 @@ async def test_averages_of_all_solves_never_mix_sessions(
 
         assert times["solve_count"] == 9
         assert metrics["MO3"]["current"] == _time(7_000)
-        assert metrics["MO3"]["best"] == _time(7_000)
+        assert _result(metrics["MO3"]["best"]) == _time(7_000)
         # Only the older session has five solves.
         assert metrics["AO5"]["current"] is None
-        assert metrics["AO5"]["best"] == _time(10_000)
+        # Its first solve was made two hours before the last.
+        assert metrics["AO5"]["best"] == {
+            **_time(10_000),
+            "session_id": str(older),
+            "first_solved_at": "2026-12-23T12:00:00Z",
+            "last_solved_at": "2026-12-23T14:01:00Z",
+        }
         for name, metric in metrics.items():
             alone = [await api.metric(name, session) for session in (older, newer)]
             bests = [
                 item["best"]["time_ms"] for item in alone if item["best"] is not None
             ]
-            assert metric["best"] == (_time(min(bests)) if bests else None)
+            assert _result(metric["best"]) == (_time(min(bests)) if bests else None)
 
 
 async def test_the_solves_of_a_best_average_are_returned(api: Api) -> None:
@@ -354,12 +388,14 @@ async def test_the_solves_of_a_best_average_are_returned(api: Api) -> None:
     best = await api.statistics("times/AO5/best")
 
     assert best["metric"] == "AO5"
-    assert best["result"] == _time(11_000) == (await api.metric("AO5"))["best"]
+    assert best["result"] == _time(11_000)
+    assert _result((await api.metric("AO5"))["best"]) == best["result"]
     assert best["solves"][1] == {
         "id": str(ids[2]),
         "session_id": str(session),
         "duration_ms": 8_000,
         "penalty": "PLUS_TWO",
+        "scramble": None,
         "solved_at": "2026-12-23T12:02:00Z",
         "is_left_out": False,
     }
@@ -458,6 +494,7 @@ async def test_trend_shows_up_to_100_solves_one_by_one(api: Api) -> None:
         "dnf_count": 0,
         "mean_ms": 10_000,
         "best_ms": 10_000,
+        "ao12": None,
     }
 
 
@@ -476,8 +513,47 @@ async def test_trend_groups_a_longer_history(api: Api) -> None:
         "dnf_count": 1,
         "mean_ms": 11_001,
         "best_ms": 10_000,
+        "ao12": None,
     }
     assert sum(point["solve_count"] for point in points) == 202
+
+
+async def test_trend_shows_the_average_of_12_at_each_solve(api: Api) -> None:
+    session = await api.add_session()
+    await api.add_solves(session, [*range(10_000, 23_000, 1_000), DNF, DNF])
+
+    points = (await api.statistics("trends", session))["points"]
+
+    # Without the fastest and the slowest of the last twelve.
+    dnf = {"is_dnf": True, "time_ms": None}
+    assert [point["ao12"] for point in points] == [
+        *[None] * 11,
+        _time(15_500),
+        _time(16_500),
+        _time(17_500),
+        dnf,
+    ]
+
+
+async def test_averages_of_a_trend_never_mix_sessions(api: Api) -> None:
+    session, other = await api.add_session(), await api.add_session()
+    # One solve of each session after the other.
+    await api.add_solves(session, [10_000] * 120, step=timedelta(minutes=2))
+    await api.add_solves(
+        other,
+        [20_000] * 120,
+        start=NOW + timedelta(minutes=1),
+        step=timedelta(minutes=2),
+    )
+
+    points = (await api.statistics("trends"))["points"]
+
+    # Three solves in each point, so the last ones alternate as well.
+    assert [point["solve_count"] for point in points] == [3] * 80
+    assert [point["ao12"] for point in points[:7]] == [None] * 7
+    assert [point["ao12"] for point in points[7:]] == [
+        _time(20_000 if number % 2 else 10_000) for number in range(7, 80)
+    ]
 
 
 async def test_a_history_read_in_parts_gives_the_same_times(
@@ -503,4 +579,4 @@ async def test_times_cover_only_the_newest_solves_of_a_huge_history(
     times = await api.statistics("times")
 
     assert (times["solve_count"], times["mean_ms"]) == (3, 12_000)
-    assert (await api.metric("SINGLE"))["best"] == _time(11_000)
+    assert _result((await api.metric("SINGLE"))["best"]) == _time(11_000)

@@ -6,13 +6,15 @@ from pydantic import BaseModel, Field
 
 from src.modules.solving.domain import Penalty
 from src.modules.statistics.application.statistics_service import (
+    BestResult,
     BestSolves,
+    MetricTimes,
     SolveOfAverage,
     StatisticsOverview,
     TimeStatistics,
     TrendPoint,
 )
-from src.modules.statistics.domain import Metric, MetricResult, Result
+from src.modules.statistics.domain import Metric, Result, TimeDistribution
 
 _MEAN = "Mean of the solves that are not a DNF; null without any."
 
@@ -63,23 +65,76 @@ class ResultResponse(BaseModel):
         return cls(is_dnf=result.is_dnf, time_ms=result.time_ms)
 
 
+class BestResultResponse(BaseModel):
+    is_dnf: bool
+    time_ms: int | None = Field(description="Null for a DNF.")
+    session_id: UUID
+    first_solved_at: datetime = Field(description="When its first solve was made.")
+    last_solved_at: datetime = Field(description="When its last solve was made.")
+
+    @classmethod
+    def from_best(cls, best: BestResult | None) -> Self | None:
+        if best is None:
+            return None
+        return cls(
+            is_dnf=best.result.is_dnf,
+            time_ms=best.result.time_ms,
+            session_id=best.session_id,
+            first_solved_at=best.first_solved_at,
+            last_solved_at=best.last_solved_at,
+        )
+
+
 class MetricResponse(BaseModel):
     metric: Metric
     current: ResultResponse | None = Field(
         description="Of the newest solves; null while there are too few."
     )
-    best: ResultResponse | None = Field(
+    best: BestResultResponse | None = Field(
         description=(
             "Of any consecutive solves of one session; null while there are too few."
         )
     )
 
     @classmethod
-    def from_metric(cls, item: MetricResult) -> Self:
+    def from_metric(cls, item: MetricTimes) -> Self:
         return cls(
             metric=item.metric,
             current=ResultResponse.from_result(item.current),
-            best=ResultResponse.from_result(item.best),
+            best=BestResultResponse.from_best(item.best),
+        )
+
+
+class TimeRangeResponse(BaseModel):
+    from_ms: int
+    to_ms: int | None = Field(
+        description="Exclusive; null if the last range holds every slower solve."
+    )
+    solve_count: int
+
+
+class TimeDistributionResponse(BaseModel):
+    """How many solves took how long, without the DNFs."""
+
+    step_ms: int = Field(description="The size of each range.")
+    ranges: list[TimeRangeResponse] = Field(
+        description="At most 10, from the fastest solve on, also those without one."
+    )
+
+    @classmethod
+    def from_distribution(cls, distribution: TimeDistribution | None) -> Self | None:
+        if distribution is None:
+            return None
+        return cls(
+            step_ms=distribution.step_ms,
+            ranges=[
+                TimeRangeResponse(
+                    from_ms=item.from_ms,
+                    to_ms=item.to_ms,
+                    solve_count=item.solve_count,
+                )
+                for item in distribution.ranges
+            ],
         )
 
 
@@ -89,6 +144,9 @@ class TimeStatisticsResponse(BaseModel):
     )
     mean_ms: int | None = Field(description=_MEAN)
     metrics: list[MetricResponse]
+    distribution: TimeDistributionResponse | None = Field(
+        description="Null without a solve that is not a DNF."
+    )
 
     @classmethod
     def from_statistics(cls, statistics: TimeStatistics) -> Self:
@@ -96,6 +154,9 @@ class TimeStatisticsResponse(BaseModel):
             solve_count=statistics.solve_count,
             mean_ms=statistics.mean_ms,
             metrics=[MetricResponse.from_metric(item) for item in statistics.metrics],
+            distribution=TimeDistributionResponse.from_distribution(
+                statistics.distribution
+            ),
         )
 
 
@@ -104,6 +165,7 @@ class SolveOfAverageResponse(BaseModel):
     session_id: UUID
     duration_ms: int = Field(description="The measured time, without the penalty.")
     penalty: Penalty
+    scramble: str | None
     solved_at: datetime
     is_left_out: bool = Field(
         description="Among the fastest or slowest solves, which do not count."
@@ -116,6 +178,7 @@ class SolveOfAverageResponse(BaseModel):
             session_id=item.solve.session_id,
             duration_ms=item.solve.duration_ms,
             penalty=item.solve.penalty,
+            scramble=item.solve.scramble,
             solved_at=item.solve.solved_at,
             is_left_out=item.is_left_out,
         )
@@ -148,6 +211,12 @@ class TrendPointResponse(BaseModel):
     dnf_count: int
     mean_ms: int | None = Field(description=_MEAN)
     best_ms: int | None = Field(description="Null if every solve is a DNF.")
+    ao12: ResultResponse | None = Field(
+        description=(
+            "The Ao12 that ends with the last solve, in its session; null while "
+            "there are too few."
+        )
+    )
 
     @classmethod
     def from_point(cls, point: TrendPoint) -> Self:
@@ -158,6 +227,7 @@ class TrendPointResponse(BaseModel):
             dnf_count=point.dnf_count,
             mean_ms=point.mean_ms,
             best_ms=point.best_ms,
+            ao12=ResultResponse.from_result(point.average),
         )
 
 

@@ -1,4 +1,4 @@
-from collections.abc import Iterable
+from collections import defaultdict
 from dataclasses import dataclass
 from datetime import datetime
 from uuid import UUID
@@ -13,12 +13,16 @@ from src.modules.solving.domain import (
     SortOrder,
 )
 from src.modules.statistics.domain import (
+    METRIC_RULES,
     Metric,
     MetricCalculator,
-    MetricResult,
     Result,
+    SolveRange,
+    TimeDistribution,
+    distribute,
     left_out,
     mean_ms,
+    result_of,
 )
 from src.shared.domain import UserId
 
@@ -29,6 +33,8 @@ MAX_SOLVES_FOR_TIMES = 50_000
 MAX_BEST_READS = 3
 # As many as a chart can show apart from each other.
 MAX_TREND_POINTS = 100
+# The average that shows the progress in a trend.
+TREND_METRIC = Metric.AO12
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -41,10 +47,31 @@ class StatisticsOverview:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class BestResult:
+    """The best result of a metric, and when its solves were made."""
+
+    result: Result
+    session_id: UUID
+    first_solved_at: datetime
+    last_solved_at: datetime
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class MetricTimes:
+    """Both are None while there are too few solves, which is not a DNF."""
+
+    metric: Metric
+    current: Result | None
+    best: BestResult | None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class TimeStatistics:
     solve_count: int
     mean_ms: int | None
-    metrics: list[MetricResult]
+    metrics: list[MetricTimes]
+    # None without a solve that is not a DNF.
+    distribution: TimeDistribution | None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -71,6 +98,8 @@ class TrendPoint:
     dnf_count: int
     mean_ms: int | None
     best_ms: int | None
+    # The average that ends with the last solve; None with too few solves.
+    average: Result | None
 
 
 class StatisticsService:
@@ -100,11 +129,40 @@ class StatisticsService:
     async def get_times(
         self, user_id: UserId, session_id: UUID | None
     ) -> TimeStatistics:
-        calculator = await self._calculate(user_id, session_id, Metric)
+        calculator = MetricCalculator()
+        times_ms: list[int] = []
+        # Newest first, as the calculator counts them.
+        solved_at: defaultdict[UUID, list[datetime]] = defaultdict(list)
+        async for part in self._results.newest_times(
+            user_id, session_id, limit=MAX_SOLVES_FOR_TIMES
+        ):
+            calculator.add(part.session_id, part.times_ms)
+            times_ms += [time_ms for time_ms in part.times_ms if time_ms is not None]
+            solved_at[part.session_id] += part.solved_at
+
+        def best(result: Result | None, solves: SolveRange | None) -> BestResult | None:
+            if result is None or solves is None:
+                return None
+            dates = solved_at[solves.session_id]
+            return BestResult(
+                result=result,
+                session_id=solves.session_id,
+                first_solved_at=dates[solves.offset + solves.count - 1],
+                last_solved_at=dates[solves.offset],
+            )
+
         return TimeStatistics(
             solve_count=calculator.solve_count,
             mean_ms=calculator.mean_ms,
-            metrics=calculator.results(),
+            metrics=[
+                MetricTimes(
+                    metric=item.metric,
+                    current=item.current,
+                    best=best(item.best, calculator.best_range(item.metric)),
+                )
+                for item in calculator.results()
+            ],
+            distribution=distribute(times_ms),
         )
 
     async def get_best_solves(
@@ -112,7 +170,13 @@ class StatisticsService:
     ) -> BestSolves:
         """Return the solves that the best result of a metric consists of."""
         for _ in range(MAX_BEST_READS):
-            calculator = await self._calculate(user_id, session_id, [metric])
+            calculator = MetricCalculator([metric])
+            # In parts, so that other requests are served between them: the
+            # calculation itself blocks the event loop.
+            async for part in self._results.newest_times(
+                user_id, session_id, limit=MAX_SOLVES_FOR_TIMES
+            ):
+                calculator.add(part.session_id, part.times_ms)
             best = calculator.best_range(metric)
             if best is None:
                 break
@@ -128,9 +192,7 @@ class StatisticsService:
             # Calculated again from these solves. Another result means that the
             # history changed between the two reads, so that they are not the
             # solves of the best one.
-            checked = MetricCalculator([metric])
-            checked.add(best.session_id, times_ms)
-            result = checked.results()[0].best
+            result = result_of(metric, times_ms)
             if result == calculator.results()[0].best:
                 return self._best_solves(metric, result, solves)
         return BestSolves(metric=metric, result=None, solves=[])
@@ -149,24 +211,15 @@ class StatisticsService:
             ][::-1],
         )
 
-    async def _calculate(
-        self, user_id: UserId, session_id: UUID | None, metrics: Iterable[Metric]
-    ) -> MetricCalculator:
-        calculator = MetricCalculator(metrics)
-        # In parts, so that other requests are served between them: the
-        # calculation itself blocks the event loop.
-        async for solve_session_id, times_ms in self._results.newest_times(
-            user_id, session_id, limit=MAX_SOLVES_FOR_TIMES
-        ):
-            calculator.add(solve_session_id, times_ms)
-        return calculator
-
     async def get_trend(
         self, user_id: UserId, session_id: UUID | None
     ) -> list[TrendPoint]:
         """Return the solves, oldest first, in at most ``MAX_TREND_POINTS`` points."""
         groups = await self._results.summarize_groups(
-            user_id, session_id, max_groups=MAX_TREND_POINTS
+            user_id,
+            session_id,
+            max_groups=MAX_TREND_POINTS,
+            last_times=METRIC_RULES[TREND_METRIC].solves,
         )
         return [
             TrendPoint(
@@ -176,6 +229,7 @@ class StatisticsService:
                 dnf_count=group.dnf_count,
                 mean_ms=mean_ms(group.total_ms, group.solve_count - group.dnf_count),
                 best_ms=group.fastest_ms,
+                average=result_of(TREND_METRIC, group.last_times_ms),
             )
             for group in groups
         ]
