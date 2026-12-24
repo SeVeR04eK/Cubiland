@@ -25,6 +25,8 @@ from src.shared.domain import UserId
 # The best average can be anywhere in the history, so every solve has to be read
 # to find it. This keeps the work of one request limited.
 MAX_SOLVES_FOR_TIMES = 50_000
+# How often to look for a best result while its solves keep changing.
+MAX_BEST_READS = 3
 # As many as a chart can show apart from each other.
 MAX_TREND_POINTS = 100
 
@@ -33,6 +35,7 @@ MAX_TREND_POINTS = 100
 class StatisticsOverview:
     solve_count: int
     dnf_count: int
+    total_ms: int
     personal_best: FastestSolve | None
     mean_ms: int | None
 
@@ -89,6 +92,7 @@ class StatisticsService:
         return StatisticsOverview(
             solve_count=summary.solve_count,
             dnf_count=summary.dnf_count,
+            total_ms=summary.total_ms,
             personal_best=summary.fastest,
             mean_ms=mean_ms(summary.total_ms, summary.solve_count - summary.dnf_count),
         )
@@ -107,27 +111,38 @@ class StatisticsService:
         self, user_id: UserId, session_id: UUID | None, metric: Metric
     ) -> BestSolves:
         """Return the solves that the best result of a metric consists of."""
-        calculator = await self._calculate(user_id, session_id, [metric])
-        best = calculator.best_range(metric)
-        if best is None:
-            return BestSolves(metric=metric, result=None, solves=[])
-        solves = await self._solves.list_solves(
-            user_id,
-            SolveFilter(session_id=best.session_id),
-            sort_by=SolveSort.SOLVED_AT,
-            sort_order=SortOrder.DESC,
-            limit=best.count,
-            offset=best.offset,
-        )
-        times_ms = [solve.result_ms for solve in solves]
-        # Calculated from the solves that are returned. A change since the
-        # history was read can never make the two contradict each other.
-        checked = MetricCalculator([metric])
-        checked.add(best.session_id, times_ms)
-        trimmed = left_out(metric, times_ms)
+        for _ in range(MAX_BEST_READS):
+            calculator = await self._calculate(user_id, session_id, [metric])
+            best = calculator.best_range(metric)
+            if best is None:
+                break
+            solves = await self._solves.list_solves(
+                user_id,
+                SolveFilter(session_id=best.session_id),
+                sort_by=SolveSort.SOLVED_AT,
+                sort_order=SortOrder.DESC,
+                limit=best.count,
+                offset=best.offset,
+            )
+            times_ms = [solve.result_ms for solve in solves]
+            # Calculated again from these solves. Another result means that the
+            # history changed between the two reads, so that they are not the
+            # solves of the best one.
+            checked = MetricCalculator([metric])
+            checked.add(best.session_id, times_ms)
+            result = checked.results()[0].best
+            if result == calculator.results()[0].best:
+                return self._best_solves(metric, result, solves)
+        return BestSolves(metric=metric, result=None, solves=[])
+
+    @staticmethod
+    def _best_solves(
+        metric: Metric, result: Result | None, solves: list[Solve]
+    ) -> BestSolves:
+        trimmed = left_out(metric, [solve.result_ms for solve in solves])
         return BestSolves(
             metric=metric,
-            result=checked.results()[0].best,
+            result=result,
             solves=[
                 SolveOfAverage(solve=solve, is_left_out=position in trimmed)
                 for position, solve in enumerate(solves)

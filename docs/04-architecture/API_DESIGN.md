@@ -562,6 +562,7 @@ All times are whole milliseconds and include the penalty. Clients cut off the di
 {
   "solve_count": 4,
   "dnf_count": 1,
+  "total_ms": 33501,
   "personal_best": {
     "solve_id": "0b9c1a52-6a0e-4f0e-9a53-0f4b7c1d2e3f",
     "time_ms": 10500,
@@ -572,6 +573,7 @@ All times are whole milliseconds and include the penalty. Clients cut off the di
 ```
 
 - `solve_count` includes the DNFs.
+- `total_ms` adds up the times of the solves that are not a DNF. With it, a client can add solves that are not saved yet to the mean without a rounding error.
 - `personal_best` and `mean_ms` are null if every solve is a DNF or there is none. With `session_id`, `personal_best` is the best solve of that session.
 
 ### 8.3 Times

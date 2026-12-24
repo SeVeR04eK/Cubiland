@@ -1,6 +1,7 @@
 from collections.abc import AsyncIterator, Sequence
 from itertools import groupby
 from operator import itemgetter
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import ColumnElement, Select, case, delete, func, select, true
@@ -228,15 +229,19 @@ class SqlAlchemySolveResultRepository:
             .limit(limit)
             .subquery()
         )
-        session_newest = func.max(newest.c.solved_at).over(
-            partition_by=newest.c.session_id
-        )
+        # The newest solve of the session, which decides the place of all of them.
+        in_session: dict[str, Any] = {
+            "partition_by": newest.c.session_id,
+            "order_by": (newest.c.solved_at.desc(), newest.c.id.desc()),
+        }
+        session_newest = func.first_value(newest.c.solved_at).over(**in_session)
+        session_newest_id = func.first_value(newest.c.id).over(**in_session)
         # Streamed through a cursor: the parts belong to one statement and thus
         # to one state of the history, and only one part is in memory.
         result = await self._session.stream(
             select(newest.c.session_id, newest.c.result_ms).order_by(
                 session_newest.desc(),
-                newest.c.session_id,
+                session_newest_id.desc(),
                 newest.c.solved_at.desc(),
                 newest.c.id.desc(),
             ),

@@ -35,6 +35,7 @@ DNF: Attempt = (10_000, "DNF")
 EMPTY_OVERVIEW = {
     "solve_count": 0,
     "dnf_count": 0,
+    "total_ms": 0,
     "personal_best": None,
     "mean_ms": None,
 }
@@ -159,6 +160,7 @@ async def test_overview_applies_the_penalties(api: Api) -> None:
     assert await api.statistics("overview") == {
         "solve_count": 4,
         "dnf_count": 1,
+        "total_ms": 33_501,
         # 9.000 + 2 s is slower, and the DNF does not count.
         "personal_best": {
             "solve_id": str(ids[1]),
@@ -216,6 +218,7 @@ async def test_only_dnfs_have_no_personal_best_and_no_mean(api: Api) -> None:
     assert await api.statistics("overview") == EMPTY_OVERVIEW | {
         "solve_count": 2,
         "dnf_count": 2,
+        "total_ms": 0,
     }
     dnf = {"is_dnf": True, "time_ms": None}
     assert await api.metric("SINGLE") == {
@@ -376,6 +379,52 @@ async def test_the_solves_of_a_best_average_are_returned(api: Api) -> None:
             "result": None,
             "solves": [],
         }
+
+
+async def test_a_solve_saved_meanwhile_does_not_move_the_best_ones(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    session = await api.add_session()
+    ids = await api.add_solves(session, [10_000, 20_000])
+    list_solves = repositories.SqlAlchemySolveRepository.list_solves
+    reads = 0
+
+    async def after_another_save(*args: Any, **options: Any) -> Any:
+        nonlocal reads
+        reads += 1
+        if reads == 1:
+            await api.add_solves(session, [30_000], start=NOW + timedelta(hours=1))
+        return await list_solves(*args, **options)
+
+    monkeypatch.setattr(
+        repositories.SqlAlchemySolveRepository, "list_solves", after_another_save
+    )
+
+    best = await api.statistics("times/SINGLE/best")
+
+    assert reads == 2
+    assert best["result"] == _time(10_000)
+    assert [item["id"] for item in best["solves"]] == [str(ids[0])]
+
+
+@pytest.mark.parametrize("newest", [0, 1])
+async def test_the_solve_id_decides_which_session_has_the_newest_solve(
+    api: Api, newest: int
+) -> None:
+    # Once with the smaller session id and once with the larger one.
+    sessions = sorted([await api.add_session(), await api.add_session()])
+    low, high = sorted([uuid4(), uuid4()])
+    await api.add_solves(sessions[newest], [15_000], ids=[high])
+    # Three solves, the last of them at the same time.
+    await api.add_solves(
+        sessions[1 - newest],
+        [20_000] * 3,
+        start=NOW - timedelta(minutes=2),
+        ids=[uuid4(), uuid4(), low],
+    )
+
+    assert (await api.metric("SINGLE"))["current"] == _time(15_000)
+    assert (await api.metric("MO3"))["current"] is None
 
 
 @pytest.mark.parametrize("name", ["overview", "times", "times/SINGLE/best", "trends"])

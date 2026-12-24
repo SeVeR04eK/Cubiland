@@ -26,6 +26,9 @@ class PersonalBestResponse(BaseModel):
 class StatisticsOverviewResponse(BaseModel):
     solve_count: int = Field(description="Every solve, also a DNF.")
     dnf_count: int
+    total_ms: int = Field(
+        description="The times of the solves that are not a DNF, added up."
+    )
     personal_best: PersonalBestResponse | None = Field(
         description=(
             "The fastest solve that is not a DNF; the earliest of equally fast ones."
@@ -39,6 +42,7 @@ class StatisticsOverviewResponse(BaseModel):
         return cls(
             solve_count=overview.solve_count,
             dnf_count=overview.dnf_count,
+            total_ms=overview.total_ms,
             personal_best=PersonalBestResponse(
                 solve_id=best.solve_id, time_ms=best.time_ms, solved_at=best.solved_at
             )
