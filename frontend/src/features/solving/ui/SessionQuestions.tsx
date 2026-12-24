@@ -71,7 +71,6 @@ function RenameDialog({ session, onClose }: QuestionProps) {
     <Dialog
       open={session !== null}
       onClose={close}
-      closeButton={false}
       title="Rename session"
       status={
         rename.isError
@@ -139,7 +138,6 @@ function DeleteDialog({
     <Dialog
       open={session !== null}
       onClose={close}
-      closeButton={false}
       title={session && `Delete ${session.name}?`}
       description={session && `${lossOf(session.solve_count + waiting)} This cannot be undone.`}
       status={

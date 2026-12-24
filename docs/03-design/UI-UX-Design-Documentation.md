@@ -1,6 +1,6 @@
 # Cubiland — UI/UX Design Documentation
 
-**Status:** Redesigned; not yet implemented in the frontend  
+**Status:** Implemented for the pages that exist; see the [Sitemap](Sitemap.md), section 4  
 **Version:** 2.0  
 **Last Updated:** 2026-12-24
 

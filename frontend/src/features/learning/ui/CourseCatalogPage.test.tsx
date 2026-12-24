@@ -102,6 +102,18 @@ describe('CourseCatalogPage', () => {
     expect(router.state.location.state).toEqual({ from: '/courses/course-1/lessons/notation' });
   });
 
+  it('lets a visitor go on without an account', async () => {
+    setAuthState('anonymous');
+    stubApi();
+    const router = renderLearning('/courses');
+    await userEvent.click(await screen.findByRole('button', { name: 'Locked White cross' }));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Stay here' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/courses');
+  });
+
   it('lists the other courses, and no longer announces one that is there', async () => {
     const other = { ...course, id: 'course-2', title: 'CFOP', lesson_count: 1, position: 2 };
     stubApi({

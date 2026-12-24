@@ -1,6 +1,5 @@
 @import './fonts.css';
 @import './tokens.css';
-@import './tokens-v1.css';
 
 *,
 *::before,
@@ -33,15 +32,15 @@ p {
 }
 
 h1 {
-  font: var(--text-h1);
+  font: var(--type-page-title);
 }
 
 h2 {
-  font: var(--text-h2);
+  font: var(--type-section-title);
 }
 
 h3 {
-  font: var(--text-label);
+  font: var(--type-row-title);
 }
 
 a {

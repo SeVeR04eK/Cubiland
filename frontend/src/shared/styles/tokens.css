@@ -82,6 +82,7 @@
   --type-moves: 500 32px / 44px var(--font);
   --type-algorithm: 400 15px / 22px var(--font);
   --type-wordmark: 600 21px / 28px var(--font);
+  --tracking-wordmark: -0.2px;
 
   --type-button: 500 17px / 24px var(--font);
   --type-field: 400 17px / 24px var(--font);

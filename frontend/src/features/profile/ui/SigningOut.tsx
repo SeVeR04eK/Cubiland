@@ -76,7 +76,6 @@ export function SigningOut() {
       <Dialog
         open={confirming}
         onClose={closeDialog}
-        closeButton={false}
         title="Sign out on every device?"
         description="You sign in again on each device you use. Your solves and lessons stay."
         status={failure ? { tone: 'error', message: failure } : undefined}

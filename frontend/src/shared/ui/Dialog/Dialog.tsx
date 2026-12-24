@@ -31,9 +31,12 @@ export interface DialogProps {
   /** Buttons. The first one does what the title says. */
   actions?: ReactNode;
   children?: ReactNode;
+  /**
+   * Names the close button. Only a sheet always shows one. Another dialog needs
+   * it when none of its actions just closes it; the button then shows while it
+   * has the focus, for people who can neither press Escape nor click beside it.
+   */
   closeLabel?: string;
-  /** Whether a close button stands beside the title. */
-  closeButton?: boolean;
   /** Rises from the foot of a phone instead, and leaves the page above it as it is. */
   sheet?: boolean;
   className?: string;
@@ -48,20 +51,13 @@ export interface DialogProps {
  * data-autofocus gets the focus instead of the first control.
  */
 export function Dialog(props: DialogProps) {
-  const {
-    open,
-    onClose,
-    closeLabel = 'Close',
-    closeButton = true,
-    sheet = false,
-    className,
-  } = props;
+  const { open, onClose, sheet = false, className } = props;
   const { ref: dialogRef, present } = usePresence<HTMLDialogElement>(open);
   // The same elements stay on the page while it closes, so a field in the
   // dialog also keeps what was typed in it.
   const [lastOpen, setLastOpen] = useState(props);
   if (open && lastOpen !== props) setLastOpen(props);
-  const { title, description, status, actions, children } = open ? props : lastOpen;
+  const { title, description, status, actions, children, closeLabel } = open ? props : lastOpen;
   const titleId = useId();
   const descriptionId = useId();
   // Whether the current press began on the backdrop, so a drag that starts
@@ -136,11 +132,11 @@ export function Dialog(props: DialogProps) {
             <h2 id={titleId} className={styles.title}>
               {title}
             </h2>
-            {closeButton && (
+            {sheet && (
               <IconButton
-                label={closeLabel}
+                label={closeLabel ?? 'Close'}
                 variant="ghost"
-                icon={<X size={sheet ? 24 : 20} />}
+                icon={<X size={24} />}
                 className={styles.close}
                 onClick={onClose}
               />
@@ -158,6 +154,15 @@ export function Dialog(props: DialogProps) {
             </StatusMessage>
           )}
           {actions && <div className={styles.actions}>{actions}</div>}
+          {closeLabel && !sheet && (
+            <IconButton
+              label={closeLabel}
+              variant="ghost"
+              icon={<X size={20} />}
+              className={styles.quietClose}
+              onClick={onClose}
+            />
+          )}
         </>
       )}
     </dialog>

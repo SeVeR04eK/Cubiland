@@ -1,7 +1,7 @@
 # Cubiland — Sitemap
 
 **Version:** 2.0  
-**Status:** Designed; not yet implemented in the frontend  
+**Status:** Partly implemented; see section 4  
 **Last Updated:** 2026-12-24
 
 ## 1. Overview
@@ -126,6 +126,8 @@ A screen in the design does not mean that the page is part of the first release.
 
 - **Algorithms and the CFOP drills** are marked in the design as planned after the first release.
 - **Stars, coins, achievements, levels, the shop and Premium** are marked "TBD (Post-MVP)" in the [functional requirements](../02-requirements/FUNCTIONAL_REQUIREMENTS.md).
+
+These screens are not built yet: the starting point (02-02 and 02-03), algorithms (05), the list of drills and the drills (06-01 and 06-02), the profile with achievements, coins and stars (08-01 to 08-03), and the shop and Premium (10 and 11). Until they are, the navigation lists only Learn, Timer and Statistics.
 
 ## 5. Changes from Version 1.0
 

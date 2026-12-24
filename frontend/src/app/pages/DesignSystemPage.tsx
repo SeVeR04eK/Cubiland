@@ -322,7 +322,6 @@ export function DesignSystemPage() {
         <Dialog
           open={dialogOpen}
           onClose={() => setDialogOpen(false)}
-          closeButton={false}
           title={texts.dialogTitle}
           description={texts.dialog}
           actions={

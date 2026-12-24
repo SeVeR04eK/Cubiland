@@ -71,13 +71,36 @@ describe('Dialog', () => {
     expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus();
   });
 
-  it('closes from the close button', async () => {
-    render(<DeleteDialog />);
-    await userEvent.click(screen.getByRole('button', { name: 'Delete solve' }));
+  it('has a close button only as a sheet', async () => {
+    const onClose = vi.fn();
+    const { rerender } = render(<Dialog open onClose={onClose} title="Sessions" />);
+    expect(screen.queryByRole('button', { name: 'Close' })).not.toBeInTheDocument();
 
+    rerender(<Dialog open sheet onClose={onClose} title="Sessions" />);
     await userEvent.click(screen.getByRole('button', { name: 'Close' }));
 
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('can name a close button, which comes after the actions', async () => {
+    const onClose = vi.fn();
+    render(
+      <Dialog
+        open
+        onClose={onClose}
+        closeLabel="Stay here"
+        title="One solve is not saved"
+        actions={<Button>Save and leave</Button>}
+      />,
+    );
+
+    await userEvent.tab();
+    expect(screen.getByRole('button', { name: 'Save and leave' })).toHaveFocus();
+    await userEvent.tab();
+    expect(screen.getByRole('button', { name: 'Stay here' })).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+
+    expect(onClose).toHaveBeenCalledOnce();
   });
 
   it('asks the parent to close on Escape instead of closing itself', () => {

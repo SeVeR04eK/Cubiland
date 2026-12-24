@@ -15,7 +15,8 @@
   gap: 24px;
   align-items: center;
   min-height: 76px;
-  padding-block: 12px;
+  /* With the line, every row is as tall as in the design. */
+  padding-block: 12px 11px;
   border-top: 1px solid var(--line);
 }
 

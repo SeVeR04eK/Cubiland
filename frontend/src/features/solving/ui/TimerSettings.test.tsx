@@ -334,6 +334,17 @@ describe('the timer with settings', () => {
       await waitFor(() => expect(api.solves).toMatchObject([{ duration_ms: 9_000 }]));
     });
 
+    it('stays with the solve on request', async () => {
+      const { api, router, question } = await leaveWithSolve();
+
+      await userEvent.click(question.getByRole('button', { name: 'Stay here' }));
+
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(router.state.location.pathname).toBe('/timer');
+      expect(saves(api)).toEqual([]);
+      expect(screen.getByRole('button', { name: 'Save solve' })).toBeInTheDocument();
+    });
+
     it('leaves the solve behind on request', async () => {
       const { api, router, question } = await leaveWithSolve();
 

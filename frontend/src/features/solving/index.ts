@@ -18,7 +18,6 @@ export type {
   TimeDistribution,
 } from './api/types';
 export {
-  type Average,
   calculateMetric,
   DNF,
   formatAverage,

@@ -2,7 +2,6 @@ import { Navigate, Outlet, useLocation } from 'react-router';
 
 import type { LoginLocationState } from '../lib/redirect';
 import { useAuthStore } from '../model/authStore';
-import { SessionPending } from './SessionPending';
 
 /**
  * Layout route for pages that need a signed-in user. Anyone else is sent to
@@ -12,7 +11,8 @@ export function RequireAuth() {
   const status = useAuthStore((state) => state.status);
   const location = useLocation();
 
-  if (status === 'unknown') return <SessionPending />;
+  // The app waits for the session before it shows any page.
+  if (status === 'unknown') return null;
 
   if (status !== 'authenticated') {
     const state: LoginLocationState = {
