@@ -2,6 +2,7 @@ import { infiniteQueryOptions, type QueryClient, queryOptions } from '@tanstack/
 
 import { byNewest, calculateMean } from '../lib/averages';
 import { resultMs } from '../lib/formatTime';
+import { localDay } from '../lib/localDay';
 import { fetchOverview, fetchSessions, fetchSolve, fetchSolves, fetchTimes } from './solvingApi';
 import type { Page, Solve } from './types';
 
@@ -33,6 +34,26 @@ export const historyQuery = (sessionId: string | null) =>
       // Counted, because the solves after a deleted one move up.
       const loaded = pages.reduce((count, page) => count + page.items.length, 0);
       return items.length > 0 && loaded < pagination.total ? loaded : undefined;
+    },
+  });
+
+/** The newest solves of all sessions, as many as the overview lists. */
+export const latestSolvesQuery = () =>
+  queryOptions({
+    queryKey: ['solves', 'latest'],
+    queryFn: ({ signal }) => fetchSolves({ sessionId: null, limit: 3 }, signal),
+  });
+
+/** How many solves the user has saved today, in any session. */
+export const solvesTodayQuery = () =>
+  queryOptions({
+    queryKey: ['solves', 'today'],
+    queryFn: async ({ signal }) => {
+      // Asked for here and not in the key, so that loading it again after
+      // midnight counts the new day.
+      const period = localDay();
+      const page = await fetchSolves({ sessionId: null, limit: 1, period }, signal);
+      return page.pagination.total;
     },
   });
 
@@ -122,10 +143,9 @@ function changeLists(
   { session_id }: Solve,
   changePage: (page: Page<Solve>) => Page<Solve>,
 ): void {
-  queryClient.setQueryData(
-    recentSolvesQuery(session_id).queryKey,
-    (page) => page && changePage(page),
-  );
+  for (const { queryKey } of [recentSolvesQuery(session_id), latestSolvesQuery()]) {
+    queryClient.setQueryData<Page<Solve>>(queryKey, (page) => page && changePage(page));
+  }
   resetStatistics(queryClient);
   for (const list of [session_id, null]) {
     queryClient.setQueryData(
@@ -162,5 +182,7 @@ export function forgetSolve(queryClient: QueryClient, solve: Solve): void {
 export function forgetSessionSolves(queryClient: QueryClient, sessionId: string): void {
   queryClient.removeQueries({ queryKey: recentSolvesQuery(sessionId).queryKey });
   queryClient.removeQueries({ queryKey: HISTORY_KEY });
+  queryClient.removeQueries({ queryKey: latestSolvesQuery().queryKey });
+  queryClient.removeQueries({ queryKey: solvesTodayQuery().queryKey });
   resetStatistics(queryClient);
 }

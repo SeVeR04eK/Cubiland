@@ -184,7 +184,13 @@ export function stubSolvingApi(sessions = [session('session-1', 'Session 1')]) {
 
     if (method === 'GET' && !id) {
       const sessionId = query.get('session_id');
-      const all = api.solves.filter((solve) => !sessionId || solve.session_id === sessionId);
+      const [from, to] = [query.get('from'), query.get('to')];
+      const all = api.solves.filter(
+        ({ session_id, solved_at }) =>
+          (!sessionId || session_id === sessionId) &&
+          (!from || Date.parse(solved_at) >= Date.parse(from)) &&
+          (!to || Date.parse(solved_at) <= Date.parse(to)),
+      );
       const [limit, offset] = [Number(query.get('limit')), Number(query.get('offset'))];
       return jsonResponse(200, {
         items: all.slice(offset, offset + limit),

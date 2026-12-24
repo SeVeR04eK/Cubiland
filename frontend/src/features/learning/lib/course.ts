@@ -1,6 +1,7 @@
 import { ApiError } from '@/services/api';
 
 import type {
+  Course,
   CourseProgress,
   CourseSection,
   LessonStatus,
@@ -56,6 +57,29 @@ export function nextLesson(
   progress: CourseProgress | undefined,
 ): LessonSummary | undefined {
   return lessons.find((lesson) => lesson.id === progress?.next_lesson_id);
+}
+
+function lastActivity(progress: CourseProgress | undefined): number {
+  const times = progress?.lessons.flatMap(({ started_at, completed_at }) => [
+    started_at,
+    completed_at,
+  ]);
+  return Math.max(0, ...(times ?? []).map((time) => (time ? Date.parse(time) : 0)));
+}
+
+/**
+ * The course the user was in last, unless it is completed. Then it is another
+ * one that is not, in the order of the catalog, for as long as there is any.
+ */
+export function courseToContinue<
+  Entry extends { course: Course; progress: CourseProgress | undefined },
+>(entries: Entry[]): Entry | undefined {
+  const withLessons = entries.filter(({ course }) => course.lesson_count > 0);
+  const isOpen = ({ progress }: Entry) => Boolean(progress?.next_lesson_id);
+  const last = withLessons.toSorted(
+    (a, b) => lastActivity(b.progress) - lastActivity(a.progress),
+  )[0];
+  return last && isOpen(last) ? last : (withLessons.find(isOpen) ?? last);
 }
 
 /** Every lesson of a course in the order learners take them. */

@@ -37,12 +37,20 @@ export function deleteSolve(solveId: string): Promise<void> {
   return apiRequest<void>(`/solves/${encodeURIComponent(solveId)}`, { method: 'DELETE' });
 }
 
+interface SolvesQuery {
+  sessionId: string | null;
+  limit: number;
+  offset?: number;
+  /** The first and the last moment to include. */
+  period?: { from: string; to: string };
+}
+
 /** Part of the user's solves, or of those in one session, newest first. */
 export function fetchSolves(
-  { sessionId, limit, offset = 0 }: { sessionId: string | null; limit: number; offset?: number },
+  { sessionId, limit, offset = 0, period }: SolvesQuery,
   signal?: AbortSignal,
 ): Promise<Page<Solve>> {
-  const query = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+  const query = new URLSearchParams({ limit: String(limit), offset: String(offset), ...period });
   if (sessionId !== null) query.set('session_id', sessionId);
   return apiRequest<Page<Solve>>(`/solves?${query}`, { signal });
 }

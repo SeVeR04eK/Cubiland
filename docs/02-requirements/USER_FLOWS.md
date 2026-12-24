@@ -30,7 +30,7 @@ Flows are conceptual. Screen layouts, exact navigation patterns, validation copy
 **Goal:** allow a visitor to create an account and enter Cubiland.
 
 1. Visitor opens Cubiland.
-2. System presents available entry points, including registration and sign-in.
+2. System shows the Overview for visitors: the first course, the timer and sign-in, which leads to registration.
 3. Visitor chooses registration.
 4. Visitor provides the required registration information.
 5. System validates the input and checks account-creation constraints.
@@ -51,7 +51,7 @@ Flows are conceptual. Screen layouts, exact navigation patterns, validation copy
 1. User opens sign-in.
 2. User provides credentials or another approved authentication method.
 3. System validates credentials.
-4. On success, system establishes a session and opens the user's account context.
+4. On success, system establishes a session and opens the page the user came from. By default this is the Overview, which shows the course to continue, the best results, the solves of today, the learning streak and the newest solves.
 5. On failure, system displays a non-sensitive error and permits retry.
 
 **Account recovery**

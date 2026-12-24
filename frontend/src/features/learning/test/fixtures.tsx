@@ -74,6 +74,7 @@ const DEFAULT_ANSWERS: Record<string, Answer> = {
   '/courses': { status: 200, body: { items: [course], pagination: { total: 1 } } },
   '/courses/course-1': { status: 200, body: course },
   '/courses/course-1/sections': { status: 200, body: { items: sections } },
+  '/learning/streak': { status: 200, body: { day_count: 0, includes_today: false } },
   '/lessons/notation': { status: 200, body: { ...lesson, id: 'notation', title: 'Notation' } },
   '/lessons/cross': { status: 200, body: lesson },
   '/lessons/corners': {

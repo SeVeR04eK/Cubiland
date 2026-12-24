@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { courseProgressQuery } from '../api/queries';
+import { courseProgressQuery, learningStreakQuery } from '../api/queries';
 import type { LessonProgress } from '../api/types';
 
 /**
@@ -12,8 +12,10 @@ export function useSaveProgress(
   save: (lessonId: string) => Promise<LessonProgress>,
 ) {
   const queryClient = useQueryClient();
-  const reload = () =>
-    queryClient.invalidateQueries({ queryKey: courseProgressQuery(courseId).queryKey });
+  const reload = () => {
+    void queryClient.invalidateQueries({ queryKey: learningStreakQuery().queryKey });
+    return queryClient.invalidateQueries({ queryKey: courseProgressQuery(courseId).queryKey });
+  };
 
   return useMutation({
     mutationFn: save,
