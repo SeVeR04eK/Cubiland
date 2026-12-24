@@ -152,21 +152,27 @@ place of the page. `PublicLayout` frames the pages that are open to everyone:
 the workspace for signed-in users, and a header with a sign-in link for
 visitors.
 
-**Profile and settings.** `src/features/profile` holds `/account`,
-`/account/edit` and `/settings`. The profile is the auth store's `user`;
-saving sends only the changed fields to `PATCH /users/me` and puts the answer
-back in the store, so the sidebar follows. Settings can end the
-session here or on every device (`POST /auth/logout-all`). Your activity on
-the account page is `LessonActivity` from the learning feature: when the user
-started and completed each lesson, the latest first.
+**Account.** `src/features/profile` holds `/account`, `/account/edit` and
+`/settings`. The profile is the auth store's `user`; saving sends only the
+changed fields to `PATCH /users/me` and puts the answer back in the store, so
+the header follows. `ProfileMat` shows the picture and the names, on the edit
+page as they are typed. The email address comes from `GET /auth/account`.
+"Change" beside the password sends the link of `/forgot-password` to that
+address, because the API has no other way to change a password. Your activity is
+`LessonActivity` from the learning feature: when the user started and finished
+each lesson, the latest first. Below it the user signs out here or on every
+device (`POST /auth/logout-all`).
 
-**Timer settings.** `src/features/settings` holds the form on `/settings` and
-what the app needs to follow the settings, which are described in
-[API_DESIGN.md](../docs/04-architecture/API_DESIGN.md), section 5.2.
-`useTimerSettings` returns the saved settings, or the defaults for visitors and
-for as long as the saved ones are loading or cannot be loaded.
+**Timer settings.** `SettingsPage` shows the form of `src/features/settings`
+beside `SolvePreview`, which says what the settings mean for the next solve
+before they are saved. `useTimerPreferences` keeps what the user has changed;
+saving sends only that, and "Try it" saves it before it opens the timer. The
+rest of the app follows the settings, which are described in
+[API_DESIGN.md](../docs/04-architecture/API_DESIGN.md), section 5.2, through two
+hooks. `useTimerSettings` returns the saved settings, or the defaults for
+visitors and for as long as the saved ones are loading or cannot be loaded.
 `useTimeDecimals` returns how many decimals to show; pass it to `formatTime`
-wherever a time is shown. Saving sends only what was changed.
+wherever a time is shown.
 
 **Email verification.** New accounts must verify their email before they can
 sign in. After registering, `/check-email` shows the address and lets the
