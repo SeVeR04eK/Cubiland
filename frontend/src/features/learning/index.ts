@@ -9,6 +9,7 @@ export {
   lessonNumber,
   lessonPath,
 } from './lib/course';
+export { BEGINNER_COURSE_ID, BEGINNER_LESSONS, FIRST_LESSON_ID } from './lib/lessonCubes';
 export { type CourseEntry, useCourseList } from './model/useCourseList';
 export { CourseCatalogPage } from './ui/CourseCatalogPage';
 export { CoursePage } from './ui/CoursePage';

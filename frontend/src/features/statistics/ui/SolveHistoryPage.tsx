@@ -17,6 +17,7 @@ import {
 } from '@/features/solving';
 import { ApiError } from '@/services/api';
 import { countOf } from '@/shared/lib/countOf';
+import { spacedMoves } from '@/shared/lib/cubeState';
 import { cx } from '@/shared/lib/cx';
 import { formatClock, formatLongDay, isToday } from '@/shared/lib/formatDate';
 import { loadFailure } from '@/shared/lib/loadFailure';
@@ -316,7 +317,7 @@ function DayOfSolves({ day, names, openId, personalBestId, search, isPhone }: Da
                   {solve.id === personalBestId && <PersonalBestBadge />}
                 </span>
                 <span aria-hidden="true" className={styles.scramble}>
-                  {solve.scramble?.replaceAll(' ', '\u00a0 ')}
+                  {solve.scramble && spacedMoves(solve.scramble)}
                 </span>
                 <time dateTime={solve.solved_at} className={styles.clock}>
                   {formatClock(solve.solved_at)}

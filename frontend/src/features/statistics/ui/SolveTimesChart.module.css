@@ -1,6 +1,17 @@
+/* It stands on the mat, and on the start page on the sheet. */
 .chart {
+  --solve: var(--mat-line);
+  --average: var(--brand-azure);
+  --best-label: var(--signal-record);
+
   position: relative;
   min-width: 0;
+}
+
+[data-ground='sheet'] .chart {
+  --solve: #a9b2bf;
+  --average: var(--action-ground);
+  --best-label: var(--ink);
 }
 
 .chart > svg {
@@ -12,11 +23,11 @@
 
 .grid,
 .floor {
-  stroke: var(--mat-control);
+  stroke: var(--line);
 }
 
 .floor {
-  stroke: var(--mat-line);
+  stroke: var(--control-border);
   stroke-width: 1.5;
 }
 
@@ -27,7 +38,7 @@
 }
 
 .solve {
-  fill: var(--mat-line);
+  fill: var(--solve);
 }
 
 .active {
@@ -35,14 +46,14 @@
 }
 
 .dnf {
-  stroke: var(--signal-stop-light);
+  stroke: var(--error);
   stroke-width: 2;
   stroke-linecap: round;
 }
 
 .average {
   fill: none;
-  stroke: var(--brand-azure);
+  stroke: var(--average);
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -57,7 +68,7 @@
 
 /* It can stand on a line, which must not cross it out. */
 .bestLabel {
-  fill: var(--signal-record);
+  fill: var(--best-label);
   stroke: var(--ground);
   stroke-width: 6px;
   paint-order: stroke;
@@ -66,7 +77,7 @@
 }
 
 .pointer {
-  stroke: var(--mat-line);
+  stroke: var(--control-border);
 }
 
 .lineLabel {

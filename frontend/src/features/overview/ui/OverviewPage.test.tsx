@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createMemoryRouter, RouterProvider, useLocation } from 'react-router';
+import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { setAuthState } from '@/features/identity/test/fixtures';
@@ -55,14 +55,9 @@ const streak = (day_count: number, includes_today: boolean) => ({
   '/learning/streak': { status: 200, body: { day_count, includes_today } },
 });
 
-function LoginPage() {
-  return <p>Sign in, then {(useLocation().state as { from: string }).from}</p>;
-}
-
 function renderPage(client = createTestClient()) {
   const router = createMemoryRouter([
     { path: '/', element: <OverviewPage /> },
-    { path: '/login', element: <LoginPage /> },
     { path: '/courses/:courseId/lessons/:lessonId', element: <LessonPage /> },
     { path: '/courses/:courseId/lessons/:lessonId/complete', element: <LessonCompletionPage /> },
   ]);
@@ -341,49 +336,5 @@ describe('OverviewPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
 
     expect(await screen.findByRole('table', { name: 'Recent solves' })).toBeInTheDocument();
-  });
-
-  describe('for a visitor', () => {
-    beforeEach(() => setAuthState('anonymous'));
-
-    it('shows where to begin and asks nothing that needs an account', async () => {
-      const { learning, solving } = stubApis();
-      renderPage();
-
-      await screen.findByText('3 lessons · from Notation to First-layer corners');
-      expect(stat('Learning streak')).toEqual(['—', 'Sign in to track']);
-      expect(link('Browse courses')).toHaveAttribute('href', '/courses');
-      expect(link('Open timer')).toHaveAttribute('href', '/timer');
-      expect(learning.requests).toEqual(['GET /courses', 'GET /courses/course-1/sections']);
-      expect(solving.requests).toEqual([]);
-
-      await userEvent.click(link('Sign in to start'));
-      expect(
-        screen.getByText('Sign in, then /courses/course-1/lessons/notation'),
-      ).toBeInTheDocument();
-    });
-
-    it('can load the courses again, and still leads on meanwhile', async () => {
-      const { learning } = stubApis({ '/courses': { status: 404 } });
-      renderPage();
-
-      expect(await screen.findByText('The courses could not be loaded.')).toBeInTheDocument();
-      expect(link('Browse courses')).toBeInTheDocument();
-
-      learning.answers['/courses'] = COURSES;
-      await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
-
-      expect(await screen.findByRole('link', { name: 'Sign in to start' })).toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
-    });
-
-    it('says when the lessons of the course cannot be loaded', async () => {
-      stubApis({ '/courses/course-1/sections': { status: 404 } });
-      renderPage();
-
-      expect(await screen.findByText('The lessons could not be loaded.')).toBeInTheDocument();
-      expect(learningCard()).toHaveTextContent('Beginner 3×3×3');
-      expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
-    });
   });
 });

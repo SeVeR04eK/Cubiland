@@ -1,0 +1,579 @@
+/* The mat and the sheet take turns, from the first turn of a cube to today's scramble. */
+
+.title {
+  font: var(--type-page-title);
+  letter-spacing: var(--tracking-page-title);
+}
+
+.lead {
+  color: var(--text-light);
+  font: var(--type-lead);
+}
+
+.rowTitle {
+  font: var(--type-row-title);
+}
+
+.phoneOnly {
+  display: none;
+}
+
+/* The opening. Its cube leaves the page at the foot. */
+
+.opening {
+  position: relative;
+  min-height: clamp(520px, 51.6667vw, 744px);
+  padding: 128px var(--page-gutter) 0;
+  overflow: hidden;
+}
+
+.start {
+  font: var(--type-start);
+  letter-spacing: var(--tracking-start);
+}
+
+.promise {
+  max-width: min(520px, 36.1111vw);
+  margin-top: 24px;
+  color: var(--text-light);
+  font: var(--type-lead);
+}
+
+.actions {
+  display: flex;
+  gap: 16px;
+  margin-top: 40px;
+}
+
+.openingCube {
+  position: absolute;
+  top: 3.5px;
+  right: calc(var(--page-gutter) - min(70.1px, 4.8681vw));
+  width: min(673.9px, 46.7986vw);
+  height: auto;
+}
+
+/* The sheets */
+
+.sheet {
+  padding: 96px var(--page-gutter) 88px;
+}
+
+.columns {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 400fr) minmax(0, 792fr);
+  column-gap: clamp(40px, 6.1111vw, 88px);
+}
+
+.text {
+  max-width: 640px;
+  margin-top: 14px;
+  font: var(--type-reading);
+}
+
+.aside {
+  padding-top: 12px;
+}
+
+.aside > .text {
+  margin-top: 18px;
+}
+
+.course {
+  padding-bottom: 96px;
+}
+
+.wholeCourse {
+  align-self: start;
+  justify-self: start;
+  margin-top: 20px;
+}
+
+.lessons {
+  display: grid;
+  grid-row: 1 / 3;
+  grid-column: 2;
+  grid-template-columns: repeat(3, minmax(0, 237px));
+  gap: 40px;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lesson {
+  font: var(--type-row-title);
+}
+
+.lessonCube {
+  display: flex;
+  align-items: flex-end;
+  height: 194px;
+  margin-bottom: 14px;
+}
+
+.lessonCube > svg {
+  width: 162.6px;
+  height: auto;
+}
+
+.lessonCube.turned > svg {
+  width: 156.4px;
+}
+
+/* The timer when it is ready, in the size of the page */
+
+.timer {
+  --ink: #fff;
+  --text-light: #fff;
+
+  padding: 88px var(--page-gutter) 72px;
+  background-color: var(--signal-ready);
+  color: var(--ink);
+}
+
+.clock {
+  --clock-size: min(620px, 43.0556vw);
+
+  display: flex;
+  justify-content: center;
+  height: calc(0.971 * var(--clock-size));
+}
+
+.clock > span {
+  --size: var(--clock-size);
+
+  width: calc(1.5416 * var(--clock-size));
+}
+
+.timerText {
+  display: flex;
+  gap: 40px;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-top: 28px;
+}
+
+.timerText .lead {
+  max-width: 700px;
+  margin-top: 12px;
+}
+
+.tryTimer.tryTimer {
+  flex: none;
+  background-color: #fff;
+  color: var(--sheet-ink);
+}
+
+/* The solves of the sample account */
+
+.progress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 48px;
+}
+
+.progress .text {
+  margin-top: 12px;
+}
+
+.sample {
+  align-self: end;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.chart {
+  grid-column: 1 / -1;
+  margin-top: 36px;
+}
+
+/* Patterns, the first one larger than the others */
+
+.patterns {
+  display: grid;
+  grid-template-columns: minmax(0, 340fr) repeat(3, minmax(0, 276fr));
+  column-gap: clamp(20px, 2.5833vw, 37.3px);
+  margin: 52px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The cubes stand on one line, also when a name needs two. */
+.pattern {
+  display: grid;
+  grid-row: 1 / 3;
+  grid-template-rows: subgrid;
+}
+
+.pattern > svg {
+  display: block;
+  align-self: end;
+  width: 88.04%;
+  height: auto;
+  margin: 1.4px;
+}
+
+.pattern:first-child > svg {
+  width: 96.56%;
+  margin: 1.9px;
+}
+
+.patternText {
+  min-height: 96px;
+  padding-top: 16px;
+  font: var(--type-label-quiet);
+}
+
+.patternText > .rowTitle {
+  margin-bottom: 4px;
+}
+
+/* Questions */
+
+.questions {
+  padding: 88px var(--page-gutter);
+  background-color: var(--sheet-soft);
+}
+
+.questions > .aside {
+  padding-top: 0;
+}
+
+.answers {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  margin: 0;
+}
+
+.answer {
+  max-width: 680px;
+  margin: 8px 0 0;
+  color: var(--text-quiet);
+  font: var(--type-reading);
+}
+
+/* Today's scramble */
+
+.today {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  min-height: 665px;
+  padding: 80px var(--page-gutter) 88px;
+}
+
+.todayTitle {
+  font: var(--type-lesson-title);
+  letter-spacing: var(--tracking-lesson-title);
+}
+
+.todayText > .lead {
+  margin-top: 12px;
+}
+
+.scramble {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 69px);
+  max-width: 759px;
+  margin-top: 36px;
+  font: var(--type-scramble);
+}
+
+.todayText {
+  align-self: end;
+}
+
+.todayAction {
+  grid-row: 2;
+  align-self: start;
+  justify-self: start;
+  margin-top: 36px;
+}
+
+.todayCube {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  align-self: center;
+  width: clamp(280px, 27.2361vw, 392.2px);
+  height: auto;
+  margin: 0 121.6px 42px 0;
+}
+
+/* The foot of the page */
+
+.footer {
+  display: flex;
+  gap: 32px;
+  align-items: center;
+  padding: 32px var(--page-gutter) 40px;
+  border-top: 1px solid var(--line);
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.footerLogo {
+  margin-right: auto;
+}
+
+.footerLogo > svg {
+  height: 28px;
+}
+
+.links {
+  display: flex;
+  gap: 32px;
+}
+
+.links > a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.language {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tryTimer.tryTimer:hover {
+    background-color: var(--sheet-soft);
+  }
+
+  .links > a:hover {
+    color: var(--ink);
+  }
+}
+
+@media (max-width: 959px) {
+  .largeOnly {
+    display: none;
+  }
+
+  .phoneOnly {
+    display: inline;
+  }
+
+  .opening {
+    min-height: 0;
+    padding-top: 36px;
+  }
+
+  .promise {
+    max-width: none;
+    margin-top: 16px;
+  }
+
+  .actions {
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .openingCube {
+    position: relative;
+    top: auto;
+    right: auto;
+    display: block;
+    width: 332.8px;
+    margin: 115.8px 0 -126.1px calc(50% - 153.1px);
+  }
+
+  .sheet {
+    padding-block: 56px;
+  }
+
+  .columns {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .text,
+  .aside > .text {
+    max-width: none;
+    margin-top: 12px;
+  }
+
+  .aside {
+    padding-top: 0;
+  }
+
+  .wholeCourse {
+    order: 1;
+    align-self: flex-start;
+    margin-top: 28px;
+  }
+
+  .lessons {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px 10px;
+    margin-top: 32px;
+  }
+
+  .lesson {
+    font: var(--type-tile-title);
+  }
+
+  .lessonCube {
+    height: 112px;
+    margin-bottom: 8px;
+  }
+
+  .lessonCube > svg {
+    width: min(94.2px, 100%);
+  }
+
+  .lessonCube.turned > svg {
+    width: min(91.5px, 97%);
+  }
+
+  .timer {
+    padding-block: 56px 48px;
+  }
+
+  .clock {
+    --clock-size: min(212px, 54.359vw);
+  }
+
+  .timerText {
+    display: block;
+  }
+
+  .timerText .lead {
+    margin-top: 10px;
+  }
+
+  .tryTimer {
+    width: 100%;
+    margin-top: 24px;
+  }
+
+  .progress {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 52px;
+  }
+
+  .chart {
+    margin-top: 20px;
+  }
+
+  .sample {
+    order: 1;
+    align-self: auto;
+    margin-top: 16px;
+    font: var(--type-small);
+  }
+
+  .patterns {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    margin-top: 28px;
+  }
+
+  .pattern {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .pattern:first-child {
+    display: block;
+  }
+
+  /* One pattern less than on a large screen. */
+  .pattern:last-child {
+    display: none;
+  }
+
+  .pattern > svg {
+    align-self: auto;
+    width: 110.9px;
+    margin: 0.6px;
+  }
+
+  .pattern:first-child > svg {
+    width: min(100% - 3.6px, 298.4px);
+    margin: 1.8px;
+  }
+
+  .patternText {
+    min-width: 0;
+    min-height: 0;
+    padding-top: 0;
+  }
+
+  .pattern:first-child > .patternText {
+    padding-top: 16px;
+  }
+
+  .questions {
+    padding-block: 52px;
+  }
+
+  .answers {
+    gap: 28px;
+    margin-top: 28px;
+  }
+
+  .answer {
+    max-width: none;
+    margin-top: 6px;
+  }
+
+  .today {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding-block: 52px;
+  }
+
+  .todayTitle {
+    font: var(--type-page-title);
+    letter-spacing: var(--tracking-page-title);
+  }
+
+  .todayText {
+    align-self: auto;
+  }
+
+  .todayText > .lead {
+    margin-top: 8px;
+  }
+
+  .scramble {
+    grid-template-columns: repeat(auto-fill, 50px);
+    margin-top: 24px;
+    line-height: 40px;
+  }
+
+  .todayCube {
+    align-self: flex-start;
+    width: 255.8px;
+    margin: 29.4px 0 57px calc(50% - 154.4px);
+  }
+
+  .todayAction {
+    align-self: stretch;
+    margin-top: 0;
+  }
+
+  .footer {
+    flex-direction: column;
+    gap: 20px;
+    align-items: flex-start;
+    padding-block: 28px 36px;
+  }
+
+  .footerLogo {
+    display: none;
+  }
+
+  .links {
+    gap: 24px;
+  }
+}

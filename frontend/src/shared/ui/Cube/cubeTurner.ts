@@ -75,7 +75,8 @@ export function createCubeTurner(initial: CubePose, options: CubeTurnerOptions):
 
   function run() {
     let before: number | undefined;
-    let elapsed = 0;
+    /** How much of the move's time has passed, 0 to 1. */
+    let share = 0;
     let from = 0;
 
     // One loop for all moves, so that no frame is lost between two of them.
@@ -87,7 +88,7 @@ export function createCubeTurner(initial: CubePose, options: CubeTurnerOptions):
         return;
       }
       const { move, hurried } = current;
-      if (elapsed === 0) {
+      if (share === 0) {
         // A layer that already stands in the middle of this move goes on from there.
         from = isSameTurn(move, pose.move) ? (pose.progress ?? 0) : 0;
         onMove?.(move);
@@ -96,17 +97,17 @@ export function createCubeTurner(initial: CubePose, options: CubeTurnerOptions):
       // A tab in the background gets no frames; do not jump when it returns.
       const passed = Math.min(now - (before ?? now - 16), 50);
       before = now;
-      // Hurrying changes the speed and not the position, so nothing jumps.
-      elapsed += passed * (hurried ? HURRY : 1);
-
+      // Hurrying or another duration changes the speed and not the position, so
+      // nothing jumps.
       const half = Math.abs(parseMove(move).quarters) === 2;
       const duration = (quarterTurn?.() ?? QUARTER_TURN) * (half ? 1.5 : 1);
-      if (elapsed < duration) {
-        const progress = from + (1 - from) * easeInOut(elapsed / duration);
+      share += (passed * (hurried ? HURRY : 1)) / duration;
+      if (share < 1) {
+        const progress = from + (1 - from) * easeInOut(share);
         setPose({ state: pose.state, move, progress });
       } else {
         queue = queue.slice(1);
-        elapsed = 0;
+        share = 0;
         setPose({ state: cubeStateFromMoves(move, pose.state) });
       }
       request = requestAnimationFrame(step);

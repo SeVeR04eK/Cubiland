@@ -4,11 +4,11 @@ import { cubeStateFromMoves, SOLVED_CUBE } from '@/shared/lib/cubeState';
 
 import { createCubeTurner, type CubePose } from './cubeTurner';
 
-function setup(initial: CubePose = { state: SOLVED_CUBE }) {
+function setup(initial: CubePose = { state: SOLVED_CUBE }, quarterTurn?: () => number | undefined) {
   const draw = vi.fn<(pose: CubePose) => void>();
   const onMove = vi.fn();
   const onRest = vi.fn();
-  const turner = createCubeTurner(initial, { draw, onMove, onRest });
+  const turner = createCubeTurner(initial, { draw, onMove, onRest, quarterTurn });
   const progress = () => draw.mock.calls.map(([pose]) => pose.progress ?? 0);
   return { turner, draw, onMove, onRest, progress, last: () => draw.mock.lastCall?.[0] };
 }
@@ -70,6 +70,24 @@ describe('createCubeTurner', () => {
     // A layer never springs back, except to begin the next move.
     expect(steps.filter((step) => step < 0)).toHaveLength(2);
     expect(Math.max(...steps)).toBeLessThan(0.35);
+  });
+
+  it.each([
+    ['faster', undefined, 130],
+    ['slower', 130, undefined],
+  ])('does not jump when the turns become %s during a move', (_, before, after) => {
+    let quarterTurn: number | undefined = before;
+    const { turner, onRest, progress } = setup(undefined, () => quarterTurn);
+
+    turner.turn('R');
+    for (let frame = 0; frame < 5; frame += 1) vi.advanceTimersToNextFrame();
+    quarterTurn = after;
+    vi.advanceTimersToNextFrame();
+
+    const [from, to] = progress().slice(-2) as [number, number];
+    expect(to).toBeGreaterThan(from);
+    expect(to - from).toBeLessThan(0.25);
+    rest(onRest);
   });
 
   it('forgets the moves that were left when it shows another pose', () => {

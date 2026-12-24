@@ -96,6 +96,11 @@ export function splitMoves(moves: string): string[] {
   return moves.trim().split(/\s+/).filter(Boolean);
 }
 
+/** With wider gaps between the moves, where a line can still break. */
+export function spacedMoves(moves: string): string {
+  return splitMoves(moves).join('\u00a0 ');
+}
+
 /** The moves that undo the given ones: in reverse order, each turned back. */
 export function invertMoves(moves: string): string {
   return splitMoves(moves)

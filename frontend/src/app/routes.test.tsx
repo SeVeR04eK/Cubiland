@@ -66,9 +66,11 @@ describe('routes', () => {
 
     renderAt('/');
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Overview' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Open timer' })).toHaveAttribute('href', '/timer');
-    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
+    const banner = within(screen.getByRole('banner'));
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Solve the cube. Then get fast.' }),
+    ).toBeInTheDocument();
+    expect(banner.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
     expect(screen.queryByRole('button', { name: 'Account menu' })).not.toBeInTheDocument();
   });
 
