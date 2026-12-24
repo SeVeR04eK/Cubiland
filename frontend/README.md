@@ -146,8 +146,8 @@ the design's fixed scramble, not served by the API.
 
 **Workspace.** Signed-in pages share the header and sidebar in
 `src/app/layout`. The sidebar lists only destinations that exist, currently
-Overview, Learning, Timer and Settings; the account card at its bottom has a menu with Account
-details and Sign out. Below 1280 px the header's button shows the sidebar in
+Overview, Learning, Timer, Statistics and Settings; the account card at its bottom has a menu
+with Account details and Sign out. Below 1280 px the header's button shows the sidebar in
 place of the page. `PublicLayout` frames the pages that are open to everyone:
 the workspace for signed-in users, and a header with a sign-in link for
 visitors.
@@ -155,7 +155,7 @@ visitors.
 **Profile and settings.** `src/features/profile` holds `/account`,
 `/account/edit` and `/settings`. The profile is the auth store's `user`;
 saving sends only the changed fields to `PATCH /users/me` and puts the answer
-back in the store, so the sidebar and home page follow. Settings can end the
+back in the store, so the sidebar follows. Settings can end the
 session here or on every device (`POST /auth/logout-all`). Your activity on
 the account page is `LessonActivity` from the learning feature: when the user
 started and completed each lesson, the latest first.
@@ -189,6 +189,24 @@ the worker's logs.
 
 See [Authentication and Security](../docs/04-architecture/AUTHENTICATION_AND_SECURITY.md)
 for the backend side.
+
+## Overview
+
+`src/features/overview` is the home page at `/`. For a signed-in user it shows the
+course to continue, the best single and Ao5, the solves of today, the learning
+streak and the three newest solves. It has no data of its own: it uses the queries
+of the learning, solving and statistics features, so a new solve or a completed
+lesson shows here as well.
+
+- **Course to continue:** the one used last, or the first in the catalog that is
+  not completed (`courseToContinue`).
+- **Today and streak** follow the time zone of the browser. `localDay` gives the
+  limits of the day for `GET /solves`, and `GET /learning/streak` gets the name of
+  the zone.
+- **Failures:** a part that cannot be loaded says so, and the rest of the page
+  stays. Only if nothing can be loaded, the page is replaced by an error.
+- **Visitors** see the first course, the timer and empty numbers. Only the public
+  course endpoints are called for them.
 
 ## Courses
 
@@ -330,7 +348,7 @@ imports from solving, never the other way round.
 ```text
 src/
 ├── app/         # App root, providers, routes and app-level pages
-├── features/    # Feature modules (identity, learning, profile, settings, solving, statistics)
+├── features/    # Feature modules (identity, learning, overview, profile, settings, solving, statistics)
 ├── services/    # API client (tokens, refresh, CSRF) and other integrations
 ├── shared/
 │   ├── config/  # Environment configuration
