@@ -1,0 +1,202 @@
+{
+  "id": "210:18390",
+  "name": "About Shop and Premium",
+  "type": "FRAME",
+  "x": 160,
+  "y": 160,
+  "width": 2400,
+  "height": 300,
+  "absoluteBoundingBox": {
+    "x": 10520,
+    "y": 24830,
+    "width": 2400,
+    "height": 300
+  },
+  "layoutSizingVertical": "HUG",
+  "layoutMode": "VERTICAL",
+  "clipsContent": false,
+  "layoutWrap": "NO_WRAP",
+  "primaryAxisSizingMode": "AUTO",
+  "counterAxisSizingMode": "FIXED",
+  "primaryAxisAlignItems": "MIN",
+  "counterAxisAlignItems": "MIN",
+  "counterAxisAlignContent": "AUTO",
+  "paddingLeft": 0,
+  "paddingRight": 0,
+  "paddingTop": 0,
+  "paddingBottom": 0,
+  "itemSpacing": 20,
+  "counterAxisSpacing": 20,
+  "itemReverseZIndex": false,
+  "strokesIncludedInLayout": true,
+  "children": [
+    {
+      "id": "210:18391",
+      "name": "Shop and Premium",
+      "type": "TEXT",
+      "x": 0,
+      "y": 0,
+      "width": 2400,
+      "height": 140,
+      "absoluteBoundingBox": {
+        "x": 10520,
+        "y": 24830,
+        "width": 2400,
+        "height": 140
+      },
+      "layoutAlign": "STRETCH",
+      "layoutSizingHorizontal": "FILL",
+      "layoutSizingVertical": "HUG",
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.09,
+            "g": 0.098,
+            "b": 0.118,
+            "sourceColor": {
+              "space": "SRGB",
+              "r": 0.09,
+              "g": 0.098,
+              "b": 0.118
+            }
+          },
+          "boundVariables": {}
+        }
+      ],
+      "characters": "Shop and Premium",
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 128,
+      "fontWeight": 600,
+      "textAlignHorizontal": "LEFT",
+      "textAlignVertical": "TOP",
+      "textAutoResize": "HEIGHT",
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": -2.4
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 140
+      }
+    },
+    {
+      "id": "210:18392",
+      "name": "You see a purchase on your own timer and cube befo",
+      "type": "TEXT",
+      "x": 0,
+      "y": 160,
+      "width": 2400,
+      "height": 60,
+      "absoluteBoundingBox": {
+        "x": 10520,
+        "y": 24990,
+        "width": 2400,
+        "height": 60
+      },
+      "layoutAlign": "STRETCH",
+      "layoutSizingHorizontal": "FILL",
+      "layoutSizingVertical": "HUG",
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.09,
+            "g": 0.098,
+            "b": 0.118,
+            "sourceColor": {
+              "space": "SRGB",
+              "r": 0.09,
+              "g": 0.098,
+              "b": 0.118
+            }
+          },
+          "boundVariables": {}
+        }
+      ],
+      "characters": "You see a purchase on your own timer and cube before you pay.",
+      "fontName": {
+        "family": "Rubik",
+        "style": "Regular"
+      },
+      "fontSize": 44,
+      "fontWeight": 400,
+      "textAlignHorizontal": "LEFT",
+      "textAlignVertical": "TOP",
+      "textAutoResize": "HEIGHT",
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 60
+      }
+    },
+    {
+      "id": "210:18393",
+      "name": "Samples: all items and prices, and what belongs to",
+      "type": "TEXT",
+      "x": 0,
+      "y": 240,
+      "width": 2400,
+      "height": 60,
+      "absoluteBoundingBox": {
+        "x": 10520,
+        "y": 25070,
+        "width": 2400,
+        "height": 60
+      },
+      "layoutAlign": "STRETCH",
+      "layoutSizingHorizontal": "FILL",
+      "layoutSizingVertical": "HUG",
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.333,
+            "g": 0.361,
+            "b": 0.412,
+            "sourceColor": {
+              "space": "SRGB",
+              "r": 0.333,
+              "g": 0.361,
+              "b": 0.412
+            }
+          },
+          "boundVariables": {}
+        }
+      ],
+      "characters": "Samples: all items and prices, and what belongs to Free or Premium. Stripe as the payment service is not final.",
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 44,
+      "fontWeight": 500,
+      "textAlignHorizontal": "LEFT",
+      "textAlignVertical": "TOP",
+      "textAutoResize": "HEIGHT",
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 60
+      }
+    }
+  ]
+}

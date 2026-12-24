@@ -1,0 +1,202 @@
+{
+  "id": "210:17084",
+  "name": "About Profile and account",
+  "type": "FRAME",
+  "x": 160,
+  "y": 160,
+  "width": 2400,
+  "height": 300,
+  "absoluteBoundingBox": {
+    "x": 10520,
+    "y": 19059,
+    "width": 2400,
+    "height": 300
+  },
+  "layoutSizingVertical": "HUG",
+  "layoutMode": "VERTICAL",
+  "clipsContent": false,
+  "layoutWrap": "NO_WRAP",
+  "primaryAxisSizingMode": "AUTO",
+  "counterAxisSizingMode": "FIXED",
+  "primaryAxisAlignItems": "MIN",
+  "counterAxisAlignItems": "MIN",
+  "counterAxisAlignContent": "AUTO",
+  "paddingLeft": 0,
+  "paddingRight": 0,
+  "paddingTop": 0,
+  "paddingBottom": 0,
+  "itemSpacing": 20,
+  "counterAxisSpacing": 20,
+  "itemReverseZIndex": false,
+  "strokesIncludedInLayout": true,
+  "children": [
+    {
+      "id": "210:17085",
+      "name": "Profile and account",
+      "type": "TEXT",
+      "x": 0,
+      "y": 0,
+      "width": 2400,
+      "height": 140,
+      "absoluteBoundingBox": {
+        "x": 10520,
+        "y": 19059,
+        "width": 2400,
+        "height": 140
+      },
+      "layoutAlign": "STRETCH",
+      "layoutSizingHorizontal": "FILL",
+      "layoutSizingVertical": "HUG",
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.09,
+            "g": 0.098,
+            "b": 0.118,
+            "sourceColor": {
+              "space": "SRGB",
+              "r": 0.09,
+              "g": 0.098,
+              "b": 0.118
+            }
+          },
+          "boundVariables": {}
+        }
+      ],
+      "characters": "Profile and account",
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 128,
+      "fontWeight": 600,
+      "textAlignHorizontal": "LEFT",
+      "textAlignVertical": "TOP",
+      "textAutoResize": "HEIGHT",
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": -2.4
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 140
+      }
+    },
+    {
+      "id": "210:17086",
+      "name": "Each achievement teaches your cube a pattern. Six ",
+      "type": "TEXT",
+      "x": 0,
+      "y": 160,
+      "width": 2400,
+      "height": 60,
+      "absoluteBoundingBox": {
+        "x": 10520,
+        "y": 19219,
+        "width": 2400,
+        "height": 60
+      },
+      "layoutAlign": "STRETCH",
+      "layoutSizingHorizontal": "FILL",
+      "layoutSizingVertical": "HUG",
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.09,
+            "g": 0.098,
+            "b": 0.118,
+            "sourceColor": {
+              "space": "SRGB",
+              "r": 0.09,
+              "g": 0.098,
+              "b": 0.118
+            }
+          },
+          "boundVariables": {}
+        }
+      ],
+      "characters": "Each achievement teaches your cube a pattern. Six levels are the six faces of a cube.",
+      "fontName": {
+        "family": "Rubik",
+        "style": "Regular"
+      },
+      "fontSize": 44,
+      "fontWeight": 400,
+      "textAlignHorizontal": "LEFT",
+      "textAlignVertical": "TOP",
+      "textAutoResize": "HEIGHT",
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 60
+      }
+    },
+    {
+      "id": "210:17087",
+      "name": "Samples: achievements, stars, the stars for each l",
+      "type": "TEXT",
+      "x": 0,
+      "y": 240,
+      "width": 2400,
+      "height": 60,
+      "absoluteBoundingBox": {
+        "x": 10520,
+        "y": 19299,
+        "width": 2400,
+        "height": 60
+      },
+      "layoutAlign": "STRETCH",
+      "layoutSizingHorizontal": "FILL",
+      "layoutSizingVertical": "HUG",
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.333,
+            "g": 0.361,
+            "b": 0.412,
+            "sourceColor": {
+              "space": "SRGB",
+              "r": 0.333,
+              "g": 0.361,
+              "b": 0.412
+            }
+          },
+          "boundVariables": {}
+        }
+      ],
+      "characters": "Samples: achievements, stars, the stars for each level and the coin amounts.",
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 44,
+      "fontWeight": 500,
+      "textAlignHorizontal": "LEFT",
+      "textAlignVertical": "TOP",
+      "textAutoResize": "HEIGHT",
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 60
+      }
+    }
+  ]
+}

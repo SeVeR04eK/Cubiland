@@ -1,0 +1,185 @@
+{
+  "id": "210:21276",
+  "name": "Record on the mat",
+  "type": "FRAME",
+  "x": 4740,
+  "y": 1124,
+  "width": 112,
+  "height": 102,
+  "absoluteBoundingBox": {
+    "x": 4740,
+    "y": 7608,
+    "width": 112,
+    "height": 102
+  },
+  "clipsContent": true,
+  "fills": [
+    {
+      "type": "SOLID",
+      "visible": true,
+      "opacity": 1,
+      "blendMode": "NORMAL",
+      "color": {
+        "r": 0.09,
+        "g": 0.098,
+        "b": 0.118,
+        "hex": "#17191E"
+      },
+      "boundVariables": {
+        "color": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:0a34ce8f63c163bf5310b4b28544626c674a6612/35:5"
+        }
+      }
+    }
+  ],
+  "cornerRadius": 8,
+  "boundVariables": {
+    "fills": [
+      {
+        "type": "VARIABLE_ALIAS",
+        "id": "VariableID:0a34ce8f63c163bf5310b4b28544626c674a6612/35:5"
+      }
+    ]
+  },
+  "children": [
+    {
+      "id": "210:21277",
+      "name": "Record",
+      "type": "COMPONENT",
+      "x": 40,
+      "y": 40,
+      "width": 32,
+      "height": 22,
+      "absoluteBoundingBox": {
+        "x": 4780,
+        "y": 7648,
+        "width": 32,
+        "height": 22
+      },
+      "layoutSizingHorizontal": "HUG",
+      "layoutMode": "HORIZONTAL",
+      "clipsContent": false,
+      "layoutWrap": "NO_WRAP",
+      "primaryAxisSizingMode": "AUTO",
+      "counterAxisSizingMode": "FIXED",
+      "primaryAxisAlignItems": "MIN",
+      "counterAxisAlignItems": "CENTER",
+      "counterAxisAlignContent": "AUTO",
+      "paddingLeft": 7,
+      "paddingRight": 7,
+      "paddingTop": 0,
+      "paddingBottom": 0,
+      "itemSpacing": 0,
+      "counterAxisSpacing": 0,
+      "itemReverseZIndex": false,
+      "strokesIncludedInLayout": true,
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 1,
+            "g": 0.824,
+            "b": 0.122,
+            "hex": "#FFD21F"
+          },
+          "boundVariables": {
+            "color": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:b76495ee554d483e5abd401e6f157e07294b23c5/35:96"
+            }
+          }
+        }
+      ],
+      "cornerRadius": 4,
+      "boundVariables": {
+        "fills": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:b76495ee554d483e5abd401e6f157e07294b23c5/35:96"
+          }
+        ]
+      },
+      "key": "651a61b8a752720052e93fb8eb646bdb9750d9f4",
+      "description": "Marks a personal best and what is new today.",
+      "componentPropertyDefinitions": {
+        "Label#38:0": {
+          "type": "TEXT",
+          "defaultValue": "PB"
+        }
+      },
+      "children": [
+        {
+          "id": "210:21278",
+          "name": "Label",
+          "type": "TEXT",
+          "x": 7,
+          "y": 2,
+          "width": 18,
+          "height": 18,
+          "absoluteBoundingBox": {
+            "x": 4787,
+            "y": 7650,
+            "width": 18,
+            "height": 18
+          },
+          "layoutSizingHorizontal": "HUG",
+          "layoutSizingVertical": "HUG",
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.09,
+                "g": 0.098,
+                "b": 0.118,
+                "hex": "#17191E"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:7fd048f25e4bca950e12f03de54f316b0cc3e5e2/35:60"
+                }
+              }
+            }
+          ],
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:7fd048f25e4bca950e12f03de54f316b0cc3e5e2/35:60"
+              }
+            ]
+          },
+          "componentPropertyReferences": {
+            "characters": "Label#38:0"
+          },
+          "characters": "PB",
+          "fontName": {
+            "family": "Rubik",
+            "style": "SemiBold"
+          },
+          "fontSize": 13,
+          "fontWeight": 600,
+          "textAlignHorizontal": "LEFT",
+          "textAlignVertical": "TOP",
+          "textAutoResize": "WIDTH_AND_HEIGHT",
+          "letterSpacing": {
+            "unit": "PIXELS",
+            "value": 0
+          },
+          "lineHeight": {
+            "unit": "PIXELS",
+            "value": 18
+          },
+          "textStyleId": "S:5a779fc286b4787cf940db325b302712b92f46c9,35:432"
+        }
+      ]
+    }
+  ]
+}

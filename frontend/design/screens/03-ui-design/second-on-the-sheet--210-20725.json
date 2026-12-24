@@ -1,0 +1,62 @@
+{
+  "id": "210:20725",
+  "name": "Second, on the sheet",
+  "type": "TEXT",
+  "x": 3786,
+  "y": 1406,
+  "width": 158,
+  "height": 24,
+  "absoluteBoundingBox": {
+    "x": 3786,
+    "y": 7890,
+    "width": 158,
+    "height": 24
+  },
+  "fills": [
+    {
+      "type": "SOLID",
+      "visible": true,
+      "opacity": 1,
+      "blendMode": "NORMAL",
+      "color": {
+        "r": 0.333,
+        "g": 0.361,
+        "b": 0.412,
+        "hex": "#555C69"
+      },
+      "boundVariables": {
+        "color": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:fbaf18d939e4fb2f2e84e8876ade994189fe6f6c/35:56"
+        }
+      }
+    }
+  ],
+  "boundVariables": {
+    "fills": [
+      {
+        "type": "VARIABLE_ALIAS",
+        "id": "VariableID:fbaf18d939e4fb2f2e84e8876ade994189fe6f6c/35:56"
+      }
+    ]
+  },
+  "characters": "Second, on the sheet",
+  "fontName": {
+    "family": "Rubik",
+    "style": "Regular"
+  },
+  "fontSize": 16,
+  "fontWeight": 400,
+  "textAlignHorizontal": "LEFT",
+  "textAlignVertical": "TOP",
+  "textAutoResize": "WIDTH_AND_HEIGHT",
+  "letterSpacing": {
+    "unit": "PIXELS",
+    "value": 0
+  },
+  "lineHeight": {
+    "unit": "PIXELS",
+    "value": 24
+  },
+  "textStyleId": "S:ac32a7d7ed705229800abf57dec495805ca8d0ec,35:405"
+}

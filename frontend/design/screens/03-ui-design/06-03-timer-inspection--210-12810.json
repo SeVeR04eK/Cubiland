@@ -1,0 +1,1415 @@
+{
+  "id": "210:12810",
+  "name": "06-03 Timer, inspection",
+  "type": "FRAME",
+  "x": 1720,
+  "y": 568,
+  "width": 1440,
+  "height": 900,
+  "absoluteBoundingBox": {
+    "x": 12080,
+    "y": 10140,
+    "width": 1440,
+    "height": 900
+  },
+  "layoutMode": "VERTICAL",
+  "clipsContent": true,
+  "layoutWrap": "NO_WRAP",
+  "primaryAxisSizingMode": "FIXED",
+  "counterAxisSizingMode": "FIXED",
+  "primaryAxisAlignItems": "CENTER",
+  "counterAxisAlignItems": "CENTER",
+  "counterAxisAlignContent": "AUTO",
+  "paddingLeft": 0,
+  "paddingRight": 0,
+  "paddingTop": 0,
+  "paddingBottom": 0,
+  "itemSpacing": 0,
+  "counterAxisSpacing": 0,
+  "itemReverseZIndex": false,
+  "strokesIncludedInLayout": true,
+  "fills": [
+    {
+      "type": "SOLID",
+      "visible": true,
+      "opacity": 1,
+      "blendMode": "NORMAL",
+      "color": {
+        "r": 0.09,
+        "g": 0.098,
+        "b": 0.118,
+        "sourceColor": {
+          "space": "SRGB",
+          "r": 0.09,
+          "g": 0.098,
+          "b": 0.118
+        }
+      },
+      "boundVariables": {}
+    }
+  ],
+  "children": [
+    {
+      "id": "210:12811",
+      "name": "7 of 15 seconds left",
+      "type": "FRAME",
+      "x": 334,
+      "y": 104.5,
+      "width": 772,
+      "height": 44,
+      "absoluteBoundingBox": {
+        "x": 12414,
+        "y": 10244.5,
+        "width": 772,
+        "height": 44
+      },
+      "layoutSizingHorizontal": "HUG",
+      "layoutSizingVertical": "HUG",
+      "layoutMode": "HORIZONTAL",
+      "clipsContent": false,
+      "layoutWrap": "NO_WRAP",
+      "primaryAxisSizingMode": "AUTO",
+      "counterAxisSizingMode": "AUTO",
+      "primaryAxisAlignItems": "MIN",
+      "counterAxisAlignItems": "CENTER",
+      "counterAxisAlignContent": "AUTO",
+      "paddingLeft": 0,
+      "paddingRight": 0,
+      "paddingTop": 0,
+      "paddingBottom": 0,
+      "itemSpacing": 8,
+      "counterAxisSpacing": 8,
+      "itemReverseZIndex": false,
+      "strokesIncludedInLayout": true,
+      "children": [
+        {
+          "id": "210:12812",
+          "name": "Italic Text - Sticker",
+          "type": "FRAME",
+          "x": 0,
+          "y": 0,
+          "width": 44,
+          "height": 44,
+          "absoluteBoundingBox": {
+            "x": 12414,
+            "y": 10244.5,
+            "width": 44,
+            "height": 44
+          },
+          "clipsContent": false,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.188,
+                "g": 0.208,
+                "b": 0.247,
+                "hex": "#30353F"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:1775d411d471837b3c2cd16faf0844377aa54a5e/35:17"
+                }
+              }
+            }
+          ],
+          "cornerRadius": 9,
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:1775d411d471837b3c2cd16faf0844377aa54a5e/35:17"
+              }
+            ]
+          }
+        },
+        {
+          "id": "210:12813",
+          "name": "Italic Text - Sticker",
+          "type": "FRAME",
+          "x": 52,
+          "y": 0,
+          "width": 44,
+          "height": 44,
+          "absoluteBoundingBox": {
+            "x": 12466,
+            "y": 10244.5,
+            "width": 44,
+            "height": 44
+          },
+          "clipsContent": false,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.188,
+                "g": 0.208,
+                "b": 0.247,
+                "hex": "#30353F"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:1775d411d471837b3c2cd16faf0844377aa54a5e/35:17"
+                }
+              }
+            }
+          ],
+          "cornerRadius": 9,
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:1775d411d471837b3c2cd16faf0844377aa54a5e/35:17"
+              }
+            ]
+          }
+        },
+        {
+          "id": "210:12814",
+          "name": "Italic Text - Sticker",
+          "type": "FRAME",
+          "x": 104,
+          "y": 0,
+          "width": 44,
+          "height": 44,
+          "absoluteBoundingBox": {
+            "x": 12518,
+            "y": 10244.5,
+            "width": 44,
+            "height": 44
+          },
+          "clipsContent": false,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.188,
+                "g": 0.208,
+                "b": 0.247,
+                "hex": "#30353F"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:1775d411d471837b3c2cd16faf0844377aa54a5e/35:17"
+                }
+              }
+            }
+          ],
+          "cornerRadius": 9,
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:1775d411d471837b3c2cd16faf0844377aa54a5e/35:17"
+              }
+            ]
+          }
+        },
+        {
+          "id": "210:12815",
+          "name": "Italic Text - Sticker",
+          "type": "FRAME",
+          "x": 156,
+          "y": 0,
+          "width": 44,
+          "height": 44,
+          "absoluteBoundingBox": {
+            "x": 12570,
+            "y": 10244.5,
+            "width": 44,
+            "height": 44
+          },
+          "clipsContent": false,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.188,
+                "g": 0.208,
+                "b": 0.247,
+                "hex": "#30353F"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:1775d411d471837b3c2cd16faf0844377aa54a5e/35:17"
+                }
+              }
+            }
+          ],
+          "cornerRadius": 9,
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:1775d411d471837b3c2cd16faf0844377aa54a5e/35:17"
+              }
+            ]
+          }
+        },
+        {
+          "id": "210:12816",
+          "name": "Italic Text - Sticker",
+          "type": "FRAME",
+          "x": 208,
+          "y": 0,
+          "width": 44,
+          "height": 44,
+          "absoluteBoundingBox": {
+            "x": 12622,
+            "y": 10244.5,
+            "width": 44,
+            "height": 44
+          },
+          "clipsContent": false,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.188,
+                "g": 0.208,
+                "b": 0.247,
+                "hex": "#30353F"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:1775d411d471837b3c2cd16faf0844377aa54a5e/35:17"
+                }
+              }
+            }
+          ],
+          "cornerRadius": 9,
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:1775d411d471837b3c2cd16faf0844377aa54a5e/35:17"
+              }
+            ]
+          }
+        },
+        {
+          "id": "210:12817",
+          "name": "Italic Text - Sticker",
+          "type": "FRAME",
+          "x": 260,
+          "y": 0,
+          "width": 44,
+          "height": 44,
+          "absoluteBoundingBox": {
+            "x": 12674,
+            "y": 10244.5,
+            "width": 44,
+            "height": 44
+          },
+          "clipsContent": false,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.188,
+                "g": 0.208,
+                "b": 0.247,
+                "hex": "#30353F"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:1775d411d471837b3c2cd16faf0844377aa54a5e/35:17"
+                }
+              }
+            }
+          ],
+          "cornerRadius": 9,
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:1775d411d471837b3c2cd16faf0844377aa54a5e/35:17"
+              }
+            ]
+          }
+        },
+        {
+          "id": "210:12818",
+          "name": "Italic Text - Sticker",
+          "type": "FRAME",
+          "x": 312,
+          "y": 0,
+          "width": 44,
+          "height": 44,
+          "absoluteBoundingBox": {
+            "x": 12726,
+            "y": 10244.5,
+            "width": 44,
+            "height": 44
+          },
+          "clipsContent": false,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.188,
+                "g": 0.208,
+                "b": 0.247,
+                "hex": "#30353F"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:1775d411d471837b3c2cd16faf0844377aa54a5e/35:17"
+                }
+              }
+            }
+          ],
+          "cornerRadius": 9,
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:1775d411d471837b3c2cd16faf0844377aa54a5e/35:17"
+              }
+            ]
+          }
+        },
+        {
+          "id": "210:12819",
+          "name": "Italic Text - Sticker",
+          "type": "FRAME",
+          "x": 364,
+          "y": 0,
+          "width": 44,
+          "height": 44,
+          "absoluteBoundingBox": {
+            "x": 12778,
+            "y": 10244.5,
+            "width": 44,
+            "height": 44
+          },
+          "clipsContent": false,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.188,
+                "g": 0.208,
+                "b": 0.247,
+                "hex": "#30353F"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:1775d411d471837b3c2cd16faf0844377aa54a5e/35:17"
+                }
+              }
+            }
+          ],
+          "cornerRadius": 9,
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:1775d411d471837b3c2cd16faf0844377aa54a5e/35:17"
+              }
+            ]
+          }
+        },
+        {
+          "id": "210:12820",
+          "name": "Italic Text - Sticker",
+          "type": "FRAME",
+          "x": 416,
+          "y": 0,
+          "width": 44,
+          "height": 44,
+          "absoluteBoundingBox": {
+            "x": 12830,
+            "y": 10244.5,
+            "width": 44,
+            "height": 44
+          },
+          "clipsContent": false,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "hex": "#FFFFFF"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:ba80390672db6f9d5d7006a7ca4aee4c8a09a38b/26:257"
+                }
+              }
+            }
+          ],
+          "cornerRadius": 9,
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:ba80390672db6f9d5d7006a7ca4aee4c8a09a38b/26:257"
+              }
+            ]
+          }
+        },
+        {
+          "id": "210:12821",
+          "name": "Italic Text - Sticker",
+          "type": "FRAME",
+          "x": 468,
+          "y": 0,
+          "width": 44,
+          "height": 44,
+          "absoluteBoundingBox": {
+            "x": 12882,
+            "y": 10244.5,
+            "width": 44,
+            "height": 44
+          },
+          "clipsContent": false,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "hex": "#FFFFFF"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:ba80390672db6f9d5d7006a7ca4aee4c8a09a38b/26:257"
+                }
+              }
+            }
+          ],
+          "cornerRadius": 9,
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:ba80390672db6f9d5d7006a7ca4aee4c8a09a38b/26:257"
+              }
+            ]
+          }
+        },
+        {
+          "id": "210:12822",
+          "name": "Italic Text - Sticker",
+          "type": "FRAME",
+          "x": 520,
+          "y": 0,
+          "width": 44,
+          "height": 44,
+          "absoluteBoundingBox": {
+            "x": 12934,
+            "y": 10244.5,
+            "width": 44,
+            "height": 44
+          },
+          "clipsContent": false,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "hex": "#FFFFFF"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:ba80390672db6f9d5d7006a7ca4aee4c8a09a38b/26:257"
+                }
+              }
+            }
+          ],
+          "cornerRadius": 9,
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:ba80390672db6f9d5d7006a7ca4aee4c8a09a38b/26:257"
+              }
+            ]
+          }
+        },
+        {
+          "id": "210:12823",
+          "name": "Italic Text - Sticker",
+          "type": "FRAME",
+          "x": 572,
+          "y": 0,
+          "width": 44,
+          "height": 44,
+          "absoluteBoundingBox": {
+            "x": 12986,
+            "y": 10244.5,
+            "width": 44,
+            "height": 44
+          },
+          "clipsContent": false,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "hex": "#FFFFFF"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:ba80390672db6f9d5d7006a7ca4aee4c8a09a38b/26:257"
+                }
+              }
+            }
+          ],
+          "cornerRadius": 9,
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:ba80390672db6f9d5d7006a7ca4aee4c8a09a38b/26:257"
+              }
+            ]
+          }
+        },
+        {
+          "id": "210:12824",
+          "name": "Italic Text - Sticker",
+          "type": "FRAME",
+          "x": 624,
+          "y": 0,
+          "width": 44,
+          "height": 44,
+          "absoluteBoundingBox": {
+            "x": 13038,
+            "y": 10244.5,
+            "width": 44,
+            "height": 44
+          },
+          "clipsContent": false,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 1,
+                "g": 0.455,
+                "b": 0.408,
+                "hex": "#FF7468"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:ea9c558d1dfa897603187b088a81ffc01b5570cb/35:112"
+                }
+              }
+            }
+          ],
+          "cornerRadius": 9,
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:ea9c558d1dfa897603187b088a81ffc01b5570cb/35:112"
+              }
+            ]
+          }
+        },
+        {
+          "id": "210:12825",
+          "name": "Italic Text - Sticker",
+          "type": "FRAME",
+          "x": 676,
+          "y": 0,
+          "width": 44,
+          "height": 44,
+          "absoluteBoundingBox": {
+            "x": 13090,
+            "y": 10244.5,
+            "width": 44,
+            "height": 44
+          },
+          "clipsContent": false,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 1,
+                "g": 0.455,
+                "b": 0.408,
+                "hex": "#FF7468"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:ea9c558d1dfa897603187b088a81ffc01b5570cb/35:112"
+                }
+              }
+            }
+          ],
+          "cornerRadius": 9,
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:ea9c558d1dfa897603187b088a81ffc01b5570cb/35:112"
+              }
+            ]
+          }
+        },
+        {
+          "id": "210:12826",
+          "name": "Italic Text - Sticker",
+          "type": "FRAME",
+          "x": 728,
+          "y": 0,
+          "width": 44,
+          "height": 44,
+          "absoluteBoundingBox": {
+            "x": 13142,
+            "y": 10244.5,
+            "width": 44,
+            "height": 44
+          },
+          "clipsContent": false,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 1,
+                "g": 0.455,
+                "b": 0.408,
+                "hex": "#FF7468"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:ea9c558d1dfa897603187b088a81ffc01b5570cb/35:112"
+                }
+              }
+            }
+          ],
+          "cornerRadius": 9,
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:ea9c558d1dfa897603187b088a81ffc01b5570cb/35:112"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "210:12827",
+      "name": "Group:margin",
+      "type": "FRAME",
+      "x": 605.5,
+      "y": 148.5,
+      "width": 229,
+      "height": 493,
+      "absoluteBoundingBox": {
+        "x": 12685.5,
+        "y": 10288.5,
+        "width": 229,
+        "height": 493
+      },
+      "layoutSizingHorizontal": "HUG",
+      "layoutSizingVertical": "HUG",
+      "layoutMode": "VERTICAL",
+      "clipsContent": false,
+      "layoutWrap": "NO_WRAP",
+      "primaryAxisSizingMode": "AUTO",
+      "counterAxisSizingMode": "AUTO",
+      "primaryAxisAlignItems": "MIN",
+      "counterAxisAlignItems": "MIN",
+      "counterAxisAlignContent": "AUTO",
+      "paddingLeft": 0,
+      "paddingRight": 0,
+      "paddingTop": 76,
+      "paddingBottom": 64,
+      "itemSpacing": 0,
+      "counterAxisSpacing": 0,
+      "itemReverseZIndex": false,
+      "strokesIncludedInLayout": true,
+      "children": [
+        {
+          "id": "210:12828",
+          "name": "7",
+          "type": "TEXT",
+          "x": 0,
+          "y": 76,
+          "width": 229,
+          "height": 353,
+          "absoluteBoundingBox": {
+            "x": 12685.5,
+            "y": 10364.5,
+            "width": 229,
+            "height": 353
+          },
+          "layoutSizingHorizontal": "HUG",
+          "layoutSizingVertical": "HUG",
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.965,
+                "g": 0.969,
+                "b": 0.976,
+                "hex": "#F6F7F9"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:4a019279fd7fb37240b89e44da81078ecbca05c4/35:33"
+                }
+              }
+            }
+          ],
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:4a019279fd7fb37240b89e44da81078ecbca05c4/35:33"
+              }
+            ]
+          },
+          "characters": "7",
+          "fontName": {
+            "family": "Rubik",
+            "style": "Medium"
+          },
+          "fontSize": 420,
+          "fontWeight": 500,
+          "textAlignHorizontal": "LEFT",
+          "textAlignVertical": "TOP",
+          "textAutoResize": "WIDTH_AND_HEIGHT",
+          "letterSpacing": {
+            "unit": "PIXELS",
+            "value": -14.7
+          },
+          "lineHeight": {
+            "unit": "PIXELS",
+            "value": 353
+          }
+        }
+      ]
+    },
+    {
+      "id": "210:12829",
+      "name": "8 seconds",
+      "type": "TEXT",
+      "x": 651,
+      "y": 641.5,
+      "width": 138,
+      "height": 34,
+      "absoluteBoundingBox": {
+        "x": 12731,
+        "y": 10781.5,
+        "width": 138,
+        "height": 34
+      },
+      "layoutSizingHorizontal": "HUG",
+      "layoutSizingVertical": "HUG",
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.965,
+            "g": 0.969,
+            "b": 0.976,
+            "hex": "#F6F7F9"
+          },
+          "boundVariables": {
+            "color": {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:4a019279fd7fb37240b89e44da81078ecbca05c4/35:33"
+            }
+          }
+        }
+      ],
+      "boundVariables": {
+        "fills": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:4a019279fd7fb37240b89e44da81078ecbca05c4/35:33"
+          }
+        ]
+      },
+      "characters": "8 seconds",
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 28,
+      "fontWeight": 600,
+      "textAlignHorizontal": "LEFT",
+      "textAlignVertical": "TOP",
+      "textAutoResize": "WIDTH_AND_HEIGHT",
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": -0.3
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 34
+      },
+      "textStyleId": "S:f4adba0f78d651a3370c4874647f9bdc515d0e40,35:161"
+    },
+    {
+      "id": "210:12830",
+      "name": "Paragraph:margin",
+      "type": "FRAME",
+      "x": 504.5,
+      "y": 675.5,
+      "width": 431,
+      "height": 40,
+      "absoluteBoundingBox": {
+        "x": 12584.5,
+        "y": 10815.5,
+        "width": 431,
+        "height": 40
+      },
+      "layoutSizingHorizontal": "HUG",
+      "layoutSizingVertical": "HUG",
+      "layoutMode": "VERTICAL",
+      "clipsContent": false,
+      "layoutWrap": "NO_WRAP",
+      "primaryAxisSizingMode": "AUTO",
+      "counterAxisSizingMode": "AUTO",
+      "primaryAxisAlignItems": "MIN",
+      "counterAxisAlignItems": "MIN",
+      "counterAxisAlignContent": "AUTO",
+      "paddingLeft": 0,
+      "paddingRight": 0,
+      "paddingTop": 8,
+      "paddingBottom": 0,
+      "itemSpacing": 0,
+      "counterAxisSpacing": 0,
+      "itemReverseZIndex": false,
+      "strokesIncludedInLayout": true,
+      "children": [
+        {
+          "id": "210:12831",
+          "name": "Hold the spacebar when your cross is planned.",
+          "type": "TEXT",
+          "x": 0,
+          "y": 8,
+          "width": 431,
+          "height": 32,
+          "absoluteBoundingBox": {
+            "x": 12584.5,
+            "y": 10823.5,
+            "width": 431,
+            "height": 32
+          },
+          "layoutSizingHorizontal": "HUG",
+          "layoutSizingVertical": "HUG",
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.596,
+                "g": 0.627,
+                "b": 0.682,
+                "hex": "#98A0AE"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:6531c9f640e3b30141e6d4db66c77aaadc68ffbb/35:25"
+                }
+              }
+            }
+          ],
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:6531c9f640e3b30141e6d4db66c77aaadc68ffbb/35:25"
+              }
+            ]
+          },
+          "characters": "Hold the spacebar when your cross is planned.",
+          "fontName": {
+            "family": "Rubik",
+            "style": "Regular"
+          },
+          "fontSize": 20,
+          "fontWeight": 400,
+          "textAlignHorizontal": "LEFT",
+          "textAlignVertical": "TOP",
+          "textAutoResize": "WIDTH_AND_HEIGHT",
+          "letterSpacing": {
+            "unit": "PIXELS",
+            "value": 0
+          },
+          "lineHeight": {
+            "unit": "PIXELS",
+            "value": 32
+          },
+          "textStyleId": "S:63ce25fa39368fe1c4d686c4aecf09dd2bf98bfa,35:203"
+        }
+      ]
+    },
+    {
+      "id": "210:12832",
+      "name": "Space around Cancel",
+      "type": "FRAME",
+      "x": 661.5,
+      "y": 715.5,
+      "width": 117,
+      "height": 80,
+      "absoluteBoundingBox": {
+        "x": 12741.5,
+        "y": 10855.5,
+        "width": 117,
+        "height": 80
+      },
+      "layoutSizingHorizontal": "HUG",
+      "layoutSizingVertical": "HUG",
+      "layoutMode": "VERTICAL",
+      "clipsContent": false,
+      "layoutWrap": "NO_WRAP",
+      "primaryAxisSizingMode": "AUTO",
+      "counterAxisSizingMode": "AUTO",
+      "primaryAxisAlignItems": "MIN",
+      "counterAxisAlignItems": "MIN",
+      "counterAxisAlignContent": "AUTO",
+      "paddingLeft": 0,
+      "paddingRight": 0,
+      "paddingTop": 36,
+      "paddingBottom": 0,
+      "itemSpacing": 0,
+      "counterAxisSpacing": 0,
+      "itemReverseZIndex": false,
+      "strokesIncludedInLayout": true,
+      "children": [
+        {
+          "id": "210:12833",
+          "name": "Button",
+          "type": "INSTANCE",
+          "x": 0,
+          "y": 36,
+          "width": 117,
+          "height": 44,
+          "absoluteBoundingBox": {
+            "x": 12741.5,
+            "y": 10891.5,
+            "width": 117,
+            "height": 44
+          },
+          "layoutSizingHorizontal": "HUG",
+          "layoutMode": "HORIZONTAL",
+          "clipsContent": false,
+          "layoutWrap": "NO_WRAP",
+          "primaryAxisSizingMode": "AUTO",
+          "counterAxisSizingMode": "FIXED",
+          "primaryAxisAlignItems": "CENTER",
+          "counterAxisAlignItems": "CENTER",
+          "counterAxisAlignContent": "AUTO",
+          "paddingLeft": 18,
+          "paddingRight": 18,
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "itemSpacing": 10,
+          "counterAxisSpacing": 10,
+          "itemReverseZIndex": false,
+          "strokesIncludedInLayout": true,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.188,
+                "g": 0.208,
+                "b": 0.247,
+                "hex": "#30353F"
+              },
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:1775d411d471837b3c2cd16faf0844377aa54a5e/35:17"
+                }
+              }
+            }
+          ],
+          "cornerRadius": 8,
+          "boundVariables": {
+            "fills": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:1775d411d471837b3c2cd16faf0844377aa54a5e/35:17"
+              }
+            ]
+          },
+          "variantProperties": {
+            "Action": "Second on mat",
+            "Size": "Small"
+          },
+          "componentProperties": {
+            "Icon#36:26": {
+              "type": "BOOLEAN",
+              "value": true
+            },
+            "Which icon#36:39": {
+              "type": "INSTANCE_SWAP",
+              "value": "210:20679",
+              "preferredValues": []
+            },
+            "Show label#36:13": {
+              "type": "BOOLEAN",
+              "value": true
+            },
+            "Label#36:0": {
+              "type": "TEXT",
+              "value": "Cancel"
+            },
+            "Action": {
+              "value": "Second on mat",
+              "type": "VARIANT",
+              "boundVariables": {}
+            },
+            "Size": {
+              "value": "Small",
+              "type": "VARIANT",
+              "boundVariables": {}
+            }
+          },
+          "overrides": [
+            {
+              "id": "210:12833",
+              "overriddenFields": [
+                "height",
+                "width"
+              ]
+            },
+            {
+              "id": "I210:12833;210:20696",
+              "overriddenFields": [
+                "name"
+              ]
+            },
+            {
+              "id": "I210:12833;210:20696;210:20680",
+              "overriddenFields": [
+                "strokeWeight",
+                "strokes"
+              ]
+            },
+            {
+              "id": "I210:12833;210:20696;210:20681",
+              "overriddenFields": [
+                "strokeWeight",
+                "strokes"
+              ]
+            }
+          ],
+          "mainComponent": {
+            "id": "210:20695",
+            "name": "Action=Second on mat, Size=Small",
+            "key": "99e5314a353177ac4eddf0e4c2ce837ca20079d2",
+            "remote": false,
+            "componentSetId": "210:20685",
+            "componentSetName": "Button"
+          },
+          "children": [
+            {
+              "id": "I210:12833;210:20696",
+              "name": "Icon",
+              "type": "INSTANCE",
+              "x": 18,
+              "y": 13,
+              "width": 18,
+              "height": 18,
+              "absoluteBoundingBox": {
+                "x": 12759.5,
+                "y": 10904.5,
+                "width": 18,
+                "height": 18
+              },
+              "clipsContent": true,
+              "componentPropertyReferences": {
+                "visible": "Icon#36:26",
+                "mainComponent": "Which icon#36:39"
+              },
+              "overrides": [
+                {
+                  "id": "I210:12833;210:20696",
+                  "overriddenFields": [
+                    "name"
+                  ]
+                },
+                {
+                  "id": "I210:12833;210:20696;210:20680",
+                  "overriddenFields": [
+                    "strokeWeight",
+                    "strokes"
+                  ]
+                },
+                {
+                  "id": "I210:12833;210:20696;210:20681",
+                  "overriddenFields": [
+                    "strokeWeight",
+                    "strokes"
+                  ]
+                }
+              ],
+              "mainComponent": {
+                "id": "210:20679",
+                "name": "Icon/x",
+                "key": "c1de1a0fc4d4ab16383ead875618fe721b5d1a01",
+                "remote": false
+              },
+              "svg": "svg/icon-x--210-20679.svg",
+              "children": [
+                {
+                  "id": "I210:12833;210:20696;210:20680",
+                  "name": "Vector",
+                  "type": "VECTOR",
+                  "x": 4.5,
+                  "y": 4.5,
+                  "width": 9,
+                  "height": 9,
+                  "absoluteBoundingBox": {
+                    "x": 12764,
+                    "y": 10909,
+                    "width": 9,
+                    "height": 9
+                  },
+                  "constraints": {
+                    "horizontal": "SCALE",
+                    "vertical": "SCALE"
+                  },
+                  "strokes": [
+                    {
+                      "type": "SOLID",
+                      "visible": true,
+                      "opacity": 1,
+                      "blendMode": "NORMAL",
+                      "color": {
+                        "r": 1,
+                        "g": 1,
+                        "b": 1,
+                        "hex": "#FFFFFF"
+                      },
+                      "boundVariables": {
+                        "color": {
+                          "type": "VARIABLE_ALIAS",
+                          "id": "VariableID:ba80390672db6f9d5d7006a7ca4aee4c8a09a38b/26:257"
+                        }
+                      }
+                    }
+                  ],
+                  "strokeWeight": 1.5,
+                  "strokeAlign": "CENTER",
+                  "strokeCap": "ROUND",
+                  "strokeJoin": "ROUND",
+                  "strokeMiterLimit": 4,
+                  "boundVariables": {
+                    "strokes": [
+                      {
+                        "type": "VARIABLE_ALIAS",
+                        "id": "VariableID:ba80390672db6f9d5d7006a7ca4aee4c8a09a38b/26:257"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "I210:12833;210:20696;210:20681",
+                  "name": "Vector",
+                  "type": "VECTOR",
+                  "x": 4.5,
+                  "y": 4.5,
+                  "width": 9,
+                  "height": 9,
+                  "absoluteBoundingBox": {
+                    "x": 12764,
+                    "y": 10909,
+                    "width": 9,
+                    "height": 9
+                  },
+                  "constraints": {
+                    "horizontal": "SCALE",
+                    "vertical": "SCALE"
+                  },
+                  "strokes": [
+                    {
+                      "type": "SOLID",
+                      "visible": true,
+                      "opacity": 1,
+                      "blendMode": "NORMAL",
+                      "color": {
+                        "r": 1,
+                        "g": 1,
+                        "b": 1,
+                        "hex": "#FFFFFF"
+                      },
+                      "boundVariables": {
+                        "color": {
+                          "type": "VARIABLE_ALIAS",
+                          "id": "VariableID:ba80390672db6f9d5d7006a7ca4aee4c8a09a38b/26:257"
+                        }
+                      }
+                    }
+                  ],
+                  "strokeWeight": 1.5,
+                  "strokeAlign": "CENTER",
+                  "strokeCap": "ROUND",
+                  "strokeJoin": "ROUND",
+                  "strokeMiterLimit": 4,
+                  "boundVariables": {
+                    "strokes": [
+                      {
+                        "type": "VARIABLE_ALIAS",
+                        "id": "VariableID:ba80390672db6f9d5d7006a7ca4aee4c8a09a38b/26:257"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "I210:12833;210:20697",
+              "name": "Label",
+              "type": "TEXT",
+              "x": 46,
+              "y": 10,
+              "width": 53,
+              "height": 24,
+              "absoluteBoundingBox": {
+                "x": 12787.5,
+                "y": 10901.5,
+                "width": 53,
+                "height": 24
+              },
+              "layoutSizingHorizontal": "HUG",
+              "layoutSizingVertical": "HUG",
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1,
+                  "blendMode": "NORMAL",
+                  "color": {
+                    "r": 1,
+                    "g": 1,
+                    "b": 1,
+                    "hex": "#FFFFFF"
+                  },
+                  "boundVariables": {
+                    "color": {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:ba80390672db6f9d5d7006a7ca4aee4c8a09a38b/26:257"
+                    }
+                  }
+                }
+              ],
+              "boundVariables": {
+                "fills": [
+                  {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:ba80390672db6f9d5d7006a7ca4aee4c8a09a38b/26:257"
+                  }
+                ]
+              },
+              "componentPropertyReferences": {
+                "visible": "Show label#36:13",
+                "characters": "Label#36:0"
+              },
+              "characters": "Cancel",
+              "fontName": {
+                "family": "Rubik",
+                "style": "Medium"
+              },
+              "fontSize": 16,
+              "fontWeight": 500,
+              "textAlignHorizontal": "LEFT",
+              "textAlignVertical": "TOP",
+              "textAutoResize": "WIDTH_AND_HEIGHT",
+              "letterSpacing": {
+                "unit": "PIXELS",
+                "value": 0
+              },
+              "lineHeight": {
+                "unit": "PIXELS",
+                "value": 24
+              },
+              "textStyleId": "S:352652c73bb2a52a0aeffa5235a1b6805cd90305,35:398"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

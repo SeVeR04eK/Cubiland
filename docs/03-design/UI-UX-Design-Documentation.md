@@ -1,14 +1,20 @@
 # Cubiland — UI/UX Design Documentation
 
-**Status:** Completed  
-**Version:** 1.0  
-**Last Updated:** 2026-12-19
+**Status:** Redesigned; not yet implemented in the frontend  
+**Version:** 2.0  
+**Last Updated:** 2026-12-24
 
 ## 1. Overview
 
 This document provides an overview of the UI/UX design and visual interface of Cubiland.
 
-The complete design, including wireframes, high-fidelity UI screens, design system, and interactive prototype, is maintained in Figma.
+The complete design, including the high-fidelity UI screens and the design system, is maintained in Figma.
+
+Version 2.0 is the redesign of December 2026. Its idea is the mat and the sheet: the cube, the clock and everything the user does lie on a dark mat, and everything they read or fill in lies on a white sheet. The details are in these documents:
+
+- [Design System](Design-System.md) — colors, typography, components and states.
+- [Sitemap](Sitemap.md) — pages and navigation.
+- [User Flows](User-Flows.md) — the main journeys, with their screens.
 
 ## 2. Figma Design File
 
@@ -16,28 +22,45 @@ The complete design, including wireframes, high-fidelity UI screens, design syst
 
 The Figma file contains:
 
-- Design System — colors, typography, components, and design tokens.
-- Sitemap — application structure and navigation hierarchy.
-- User Flows — key user journeys and interactions.
-- Wireframes — initial structural layouts of application screens.
-- High-Fidelity UI — final visual designs of all application screens.
-- Interactive Prototype — interactive navigation and interface behavior.
+| Page | Contents |
+|---|---|
+| 01 - Architecture | Sitemap and user flow diagrams of November 2026 |
+| 02 - Wireframes | Early structural layouts of the screens |
+| 03 - UI Design | The new design: all screens, Foundations and Components |
+
+The page "03 - UI Design" is divided into sections: Start page, Account access, Overview, Learn, Algorithms, Practice, Timer, Statistics, Profile and account, Shop and Premium, When something goes wrong, Foundations, and Components. Each section begins with a short note about its idea and its open points.
+
+There are 82 screens, 55 for a desktop (1440 px) and 27 for a phone (390 px), and four boards with the foundations, controls, dialogs and messages.
 
 ## 3. Design Status
 
 | Deliverable | Status |
 |---|---|
+| High-Fidelity UI | Completed for desktop; the main pages also for a phone |
 | Design System | Completed |
-| Sitemap | Completed |
-| User Flows | Completed |
-| Wireframes | Completed |
-| High-Fidelity UI | Completed |
-| Interactive Prototype | Completed |
-| UI Audit | Completed |
+| Sitemap | Updated in this documentation; the Figma diagram shows the earlier structure |
+| User Flows | Updated in this documentation; the Figma diagrams show the earlier structure |
+| Wireframes | Completed for version 1.0; not updated |
+| Interactive Prototype | Not available: the new screens are not linked yet |
+| Frontend | Shows version 1.0, except for the new logo |
+
+### Open Points
+
+The design marks these points as not decided or as samples:
+
+| Area | Open point |
+|---|---|
+| Account access | The five answers on the starting point page and what each one opens |
+| Statistics | Which long-term trends belong to Premium |
+| Profile | Achievements, stars, stars for each level and coin amounts are samples |
+| Shop and Premium | All items and prices, and what belongs to Free or Premium, are samples; Stripe as the payment service is not final |
+| Algorithms, CFOP drills | Planned after the first release |
+
+The layout between 390 px and 1440 px is not designed yet.
 
 ## 4. Source of Truth
 
-The Figma project is the primary source of truth for Cubiland's visual design.
+The Figma page "03 - UI Design" is the primary source of truth for Cubiland's visual design. The wireframes and architecture diagrams are earlier work; where they differ, the UI Design page applies.
 
 Any future UI implementation or modifications should follow the latest approved designs and established Design System.
 
@@ -49,14 +72,16 @@ The frontend is implemented from this snapshot:
 
 | Path | Contents |
 |---|---|
-| `variables.json` | Design tokens (colors, spacing, radii, …) with values for every mode |
-| `styles.json` | Paint, text, effect and grid styles |
+| `variables.json` | Design tokens with values for every mode; the design defines colors only |
+| `styles.json` | Text styles, and the paint styles of version 1.0 |
 | `components.json` | Component masters, variants and component properties |
 | `document.json` | Index of pages, sections and screens |
 | `screens/` | Full layer tree of every screen (layout, styles, text) |
-| `svg/`, `images/` | Icons, logo and image fills |
+| `svg/`, `images/` | Icons, logo, cube pictures and image fills |
 | `export.json` | Export metadata: counts, fonts used, warnings |
 | `README.md` | Description of the export format |
+
+New screens use the "Cubiland" variables and the text styles set in Rubik. The export lists both twice, as the originals and as copies with the same values. It also still contains the "Cubing Dark" variables and paint styles of version 1.0. Do not use them for new screens, but keep them in Figma for now: the new screens still take their white from the old variable `text/on-primary`.
 
 `png/` (screenshots of every screen, used for visual comparison) is not committed because of its size; it is listed in `.gitignore`. Re-run the plugin to regenerate it.
 

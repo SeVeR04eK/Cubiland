@@ -27,123 +27,41 @@
       ]
     },
     {
-      "id": "VariableCollectionId:7f80cb63049947fa93a4f6776906eb69d465c852/16:116",
-      "name": "Cubiland · Cubing Dark",
-      "key": "7f80cb63049947fa93a4f6776906eb69d465c852",
-      "remote": true,
-      "defaultMode": "Cubing Dark",
+      "id": "VariableCollectionId:210:5013",
+      "name": "Cubiland",
+      "key": "13638ea8a808e51947aaf4f05ca8eacc74c5a176",
+      "remote": false,
+      "defaultMode": "Default",
       "modes": [
         {
-          "modeId": "16:1",
-          "name": "Cubing Dark"
+          "modeId": "210:0",
+          "name": "Default"
         }
       ]
     },
     {
-      "id": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
-      "name": "Cubiland · Primitives",
-      "key": "69481fb4fc11ed6069f05a0bcf13371384a29c22",
-      "remote": true,
-      "defaultMode": "Base",
-      "modes": [
-        {
-          "modeId": "16:0",
-          "name": "Base"
-        }
-      ]
-    },
-    {
-      "id": "VariableCollectionId:1bab9aa2a93be3215f7a992f0b104a5bf8b57f0f/16:188",
-      "name": "Cubiland · Metrics",
-      "key": "1bab9aa2a93be3215f7a992f0b104a5bf8b57f0f",
-      "remote": true,
-      "defaultMode": "Mode 1",
-      "modes": [
-        {
-          "modeId": "16:2",
-          "name": "Mode 1"
-        }
-      ]
-    },
-    {
-      "id": "VariableCollectionId:7f97faba1affdf0c8d76a3fdebd18ad54d14f559/29:1",
-      "name": "Cubiland · Tokens",
-      "key": "7f97faba1affdf0c8d76a3fdebd18ad54d14f559",
-      "remote": true,
-      "defaultMode": "Dark",
-      "modes": [
-        {
-          "modeId": "29:0",
-          "name": "Dark"
-        }
-      ]
-    },
-    {
-      "id": "VariableCollectionId:7602f34534cc2947608e7133b3fd0df83794e77d/27:4",
+      "id": "VariableCollectionId:8a511488633977e8716d8d31379b86c65579c644/26:256",
       "name": "Cubing Dark",
-      "key": "7602f34534cc2947608e7133b3fd0df83794e77d",
+      "key": "8a511488633977e8716d8d31379b86c65579c644",
       "remote": true,
       "defaultMode": "Dark",
       "modes": [
         {
-          "modeId": "27:1",
+          "modeId": "26:7",
           "name": "Dark"
         }
       ]
     },
     {
-      "id": "VariableCollectionId:2a0225fc7594235bb140ba715f49012673f6c1cc/27:2",
-      "name": "Cubing Dark · Primitives",
-      "key": "2a0225fc7594235bb140ba715f49012673f6c1cc",
+      "id": "VariableCollectionId:facda691afcb8a04e1ef398e72aa99d40a0f7fbb/35:1",
+      "name": "Cubiland",
+      "key": "facda691afcb8a04e1ef398e72aa99d40a0f7fbb",
       "remote": true,
-      "defaultMode": "Base",
+      "defaultMode": "Default",
       "modes": [
         {
-          "modeId": "27:0",
-          "name": "Base"
-        }
-      ]
-    },
-    {
-      "id": "VariableCollectionId:a273e5d13ba1e840da534e84ed03c62f844662ff/2:5",
-      "name": "Cubiland · Prototype state",
-      "key": "a273e5d13ba1e840da534e84ed03c62f844662ff",
-      "remote": true,
-      "defaultMode": "Mode 1",
-      "modes": [
-        {
-          "modeId": "2:1",
-          "name": "Mode 1"
-        }
-      ]
-    },
-    {
-      "id": "VariableCollectionId:5b6fd1600acaad133b97e6b0da888b541605f574/55067:80",
-      "name": "Typescale",
-      "key": "5b6fd1600acaad133b97e6b0da888b541605f574",
-      "remote": true,
-      "defaultMode": "Baseline",
-      "modes": [
-        {
-          "modeId": "55064:2",
-          "name": "Baseline"
-        }
-      ]
-    },
-    {
-      "id": "VariableCollectionId:3d8ad9d465df496957b9c773948ecc4307caee70/58148:184",
-      "name": "Font theme",
-      "key": "3d8ad9d465df496957b9c773948ecc4307caee70",
-      "remote": true,
-      "defaultMode": "Baseline",
-      "modes": [
-        {
-          "modeId": "55064:0",
-          "name": "Baseline"
-        },
-        {
-          "modeId": "55064:1",
-          "name": "Wireframe"
+          "modeId": "35:0",
+          "name": "Default"
         }
       ]
     }
@@ -1824,2014 +1742,1181 @@
       "crossCollectionDefaultMode": true
     },
     {
-      "id": "VariableID:73cba36183d2e73721a1a2655b720ebd74d37b1d/16:141",
-      "name": "Background/Canvas",
-      "key": "73cba36183d2e73721a1a2655b720ebd74d37b1d",
-      "remote": true,
-      "collection": "Cubiland · Cubing Dark",
-      "collectionId": "VariableCollectionId:7f80cb63049947fa93a4f6776906eb69d465c852/16:116",
+      "id": "VariableID:210:5014",
+      "name": "Mat/Ground",
+      "key": "e94d9d870ea452c3f4e60de9b20998e549d52ef9",
+      "remote": false,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:210:5013",
       "resolvedType": "COLOR",
-      "description": "Implementation role alias for Cubing Dark.",
+      "description": "",
       "scopes": [
-        "ALL_SCOPES"
+        "FRAME_FILL",
+        "SHAPE_FILL"
       ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Cubing Dark": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:2220f5b49fc479e6cc13a84ce84be176965aec12/16:30",
-          "name": "Zinc/950"
-        }
+      "codeSyntax": {
+        "WEB": "var(--mat)"
       },
-      "resolvedValuesByMode": {
-        "Cubing Dark": {
-          "r": 0.035,
-          "g": 0.035,
-          "b": 0.043,
+      "valuesByMode": {
+        "Default": {
+          "r": 0.09,
+          "g": 0.098,
+          "b": 0.118,
           "a": 1,
-          "hex": "#09090B"
+          "hex": "#17191E"
         }
       },
-      "crossCollectionDefaultMode": true
-    },
-    {
-      "id": "VariableID:21a05f674d766419fe1a4de3173112aa13253819/16:208",
-      "name": "Space/32",
-      "key": "21a05f674d766419fe1a4de3173112aa13253819",
-      "remote": true,
-      "collection": "Cubiland · Metrics",
-      "collectionId": "VariableCollectionId:1bab9aa2a93be3215f7a992f0b104a5bf8b57f0f/16:188",
-      "resolvedType": "FLOAT",
-      "description": "Implementation spacing token · Spacious density.",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Mode 1": 32
-      },
       "resolvedValuesByMode": {
-        "Mode 1": 32
+        "Default": {
+          "r": 0.09,
+          "g": 0.098,
+          "b": 0.118,
+          "a": 1,
+          "hex": "#17191E"
+        }
       }
     },
     {
-      "id": "VariableID:90c4e9b5f6fb997e8f685eeef7a9f227762a7d43/16:214",
-      "name": "Space/48",
-      "key": "90c4e9b5f6fb997e8f685eeef7a9f227762a7d43",
-      "remote": true,
-      "collection": "Cubiland · Metrics",
-      "collectionId": "VariableCollectionId:1bab9aa2a93be3215f7a992f0b104a5bf8b57f0f/16:188",
-      "resolvedType": "FLOAT",
-      "description": "Implementation spacing token · Spacious density.",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Mode 1": 48
-      },
-      "resolvedValuesByMode": {
-        "Mode 1": 48
-      }
-    },
-    {
-      "id": "VariableID:4f0cb37c78157b7408416775f040aae39c755282/16:202",
-      "name": "Space/16",
-      "key": "4f0cb37c78157b7408416775f040aae39c755282",
-      "remote": true,
-      "collection": "Cubiland · Metrics",
-      "collectionId": "VariableCollectionId:1bab9aa2a93be3215f7a992f0b104a5bf8b57f0f/16:188",
-      "resolvedType": "FLOAT",
-      "description": "Implementation spacing token · Spacious density.",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Mode 1": 16
-      },
-      "resolvedValuesByMode": {
-        "Mode 1": 16
-      }
-    },
-    {
-      "id": "VariableID:b2ebe57e679bd684b9d0c22bb94d008960ca43fc/16:189",
-      "name": "Link/Default",
-      "key": "b2ebe57e679bd684b9d0c22bb94d008960ca43fc",
-      "remote": true,
-      "collection": "Cubiland · Cubing Dark",
-      "collectionId": "VariableCollectionId:7f80cb63049947fa93a4f6776906eb69d465c852/16:116",
+      "id": "VariableID:210:5015",
+      "name": "Mat/Deep",
+      "key": "575249db83fa6ec4cb04665f245daf8ac8267377",
+      "remote": false,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:210:5013",
       "resolvedType": "COLOR",
-      "description": "Implementation role alias for Cubing Dark.",
+      "description": "",
       "scopes": [
-        "ALL_SCOPES"
+        "FRAME_FILL",
+        "SHAPE_FILL"
       ],
-      "codeSyntax": {},
+      "codeSyntax": {
+        "WEB": "var(--mat-deep)"
+      },
       "valuesByMode": {
-        "Cubing Dark": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:3f389b8a0c766570d29da6c2c20b989ffef602b6/16:45",
-          "name": "Blue/400"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Cubing Dark": {
-          "r": 0.376,
-          "g": 0.647,
-          "b": 0.98,
-          "a": 1,
-          "hex": "#60A5FA"
-        }
-      },
-      "crossCollectionDefaultMode": true
-    },
-    {
-      "id": "VariableID:8b24c4832304141feacfe50d8534fc8dcafbac04/16:159",
-      "name": "Text/Primary",
-      "key": "8b24c4832304141feacfe50d8534fc8dcafbac04",
-      "remote": true,
-      "collection": "Cubiland · Cubing Dark",
-      "collectionId": "VariableCollectionId:7f80cb63049947fa93a4f6776906eb69d465c852/16:116",
-      "resolvedType": "COLOR",
-      "description": "Implementation role alias for Cubing Dark.",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Cubing Dark": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:4ebfb17ff49b9f0c779295e12f5a56a6665817c5/16:6",
-          "name": "Zinc/50"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Cubing Dark": {
-          "r": 0.98,
-          "g": 0.98,
-          "b": 0.98,
-          "a": 1,
-          "hex": "#FAFAFA"
-        }
-      },
-      "crossCollectionDefaultMode": true
-    },
-    {
-      "id": "VariableID:fbf63be945a400ded257aa09dd9a4d6ab623c8c9/16:162",
-      "name": "Text/Secondary",
-      "key": "fbf63be945a400ded257aa09dd9a4d6ab623c8c9",
-      "remote": true,
-      "collection": "Cubiland · Cubing Dark",
-      "collectionId": "VariableCollectionId:7f80cb63049947fa93a4f6776906eb69d465c852/16:116",
-      "resolvedType": "COLOR",
-      "description": "Implementation role alias for Cubing Dark.",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Cubing Dark": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:619e5d1a4dd4468cc4b92bea5654502b8c253b2e/16:9",
-          "name": "Zinc/300"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Cubing Dark": {
-          "r": 0.831,
-          "g": 0.831,
-          "b": 0.847,
-          "a": 1,
-          "hex": "#D4D4D8"
-        }
-      },
-      "crossCollectionDefaultMode": true
-    },
-    {
-      "id": "VariableID:c9bfd6a8b66f952a946d5e12a2c68c5b61d54a0f/16:165",
-      "name": "Text/Muted",
-      "key": "c9bfd6a8b66f952a946d5e12a2c68c5b61d54a0f",
-      "remote": true,
-      "collection": "Cubiland · Cubing Dark",
-      "collectionId": "VariableCollectionId:7f80cb63049947fa93a4f6776906eb69d465c852/16:116",
-      "resolvedType": "COLOR",
-      "description": "Implementation role alias for Cubing Dark.",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Cubing Dark": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:eff7ce46e73d089580fe1c69a033536c65475cbb/16:12",
-          "name": "Zinc/400"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Cubing Dark": {
-          "r": 0.631,
-          "g": 0.631,
-          "b": 0.667,
-          "a": 1,
-          "hex": "#A1A1AA"
-        }
-      },
-      "crossCollectionDefaultMode": true
-    },
-    {
-      "id": "VariableID:1be8faa5f22f69c1b34a24718ee733a5ba47a069/16:144",
-      "name": "Surface/Base",
-      "key": "1be8faa5f22f69c1b34a24718ee733a5ba47a069",
-      "remote": true,
-      "collection": "Cubiland · Cubing Dark",
-      "collectionId": "VariableCollectionId:7f80cb63049947fa93a4f6776906eb69d465c852/16:116",
-      "resolvedType": "COLOR",
-      "description": "Implementation role alias for Cubing Dark.",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Cubing Dark": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:e38f13b183a47745a1220aac2cb15e057ff07fcb/16:27",
-          "name": "Zinc/900"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Cubing Dark": {
-          "r": 0.067,
+        "Default": {
+          "r": 0.059,
           "g": 0.067,
-          "b": 0.078,
-          "a": 1,
-          "hex": "#111114"
-        }
-      },
-      "crossCollectionDefaultMode": true
-    },
-    {
-      "id": "VariableID:3984cbf115d1cbf0c8c3aebf58745d9a09238651/16:153",
-      "name": "Border/Subtle",
-      "key": "3984cbf115d1cbf0c8c3aebf58745d9a09238651",
-      "remote": true,
-      "collection": "Cubiland · Cubing Dark",
-      "collectionId": "VariableCollectionId:7f80cb63049947fa93a4f6776906eb69d465c852/16:116",
-      "resolvedType": "COLOR",
-      "description": "Implementation role alias for Cubing Dark.",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Cubing Dark": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:94394dec231180240a9c51c69c9e561b42e349c0/16:21",
-          "name": "Zinc/700"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Cubing Dark": {
-          "r": 0.153,
-          "g": 0.153,
-          "b": 0.165,
-          "a": 1,
-          "hex": "#27272A"
-        }
-      },
-      "crossCollectionDefaultMode": true
-    },
-    {
-      "id": "VariableID:816a7f9e7e34d838405780f7975375f089b16539/16:205",
-      "name": "Space/24",
-      "key": "816a7f9e7e34d838405780f7975375f089b16539",
-      "remote": true,
-      "collection": "Cubiland · Metrics",
-      "collectionId": "VariableCollectionId:1bab9aa2a93be3215f7a992f0b104a5bf8b57f0f/16:188",
-      "resolvedType": "FLOAT",
-      "description": "Implementation spacing token · Spacious density.",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Mode 1": 24
-      },
-      "resolvedValuesByMode": {
-        "Mode 1": 24
-      }
-    },
-    {
-      "id": "VariableID:c93bcb679c25953eb8c7cedf78c3197ec0e32e22/16:314",
-      "name": "Radius/Medium",
-      "key": "c93bcb679c25953eb8c7cedf78c3197ec0e32e22",
-      "remote": true,
-      "collection": "Cubiland · Metrics",
-      "collectionId": "VariableCollectionId:1bab9aa2a93be3215f7a992f0b104a5bf8b57f0f/16:188",
-      "resolvedType": "FLOAT",
-      "description": "Generic geometry primitive; matches the specified soft & modern radii.",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Mode 1": 12
-      },
-      "resolvedValuesByMode": {
-        "Mode 1": 12
-      }
-    },
-    {
-      "id": "VariableID:0646bd0a468c155600b050c3635fb424e4151b2c/16:199",
-      "name": "Space/12",
-      "key": "0646bd0a468c155600b050c3635fb424e4151b2c",
-      "remote": true,
-      "collection": "Cubiland · Metrics",
-      "collectionId": "VariableCollectionId:1bab9aa2a93be3215f7a992f0b104a5bf8b57f0f/16:188",
-      "resolvedType": "FLOAT",
-      "description": "Implementation spacing token · Spacious density.",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Mode 1": 12
-      },
-      "resolvedValuesByMode": {
-        "Mode 1": 12
-      }
-    },
-    {
-      "id": "VariableID:1c7fce649c9415b53f7dd90863766281a0e48241/16:196",
-      "name": "Space/8",
-      "key": "1c7fce649c9415b53f7dd90863766281a0e48241",
-      "remote": true,
-      "collection": "Cubiland · Metrics",
-      "collectionId": "VariableCollectionId:1bab9aa2a93be3215f7a992f0b104a5bf8b57f0f/16:188",
-      "resolvedType": "FLOAT",
-      "description": "Implementation spacing token · Spacious density.",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Mode 1": 8
-      },
-      "resolvedValuesByMode": {
-        "Mode 1": 8
-      }
-    },
-    {
-      "id": "VariableID:2a873805850b56b4d121a56d379b806077b74f9a/16:120",
-      "name": "Brand/Primary Blue",
-      "key": "2a873805850b56b4d121a56d379b806077b74f9a",
-      "remote": true,
-      "collection": "Cubiland · Cubing Dark",
-      "collectionId": "VariableCollectionId:7f80cb63049947fa93a4f6776906eb69d465c852/16:116",
-      "resolvedType": "COLOR",
-      "description": "Specified Cubiland color.",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Cubing Dark": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:4c6c93a2d90660b75d357c3f6c457cd7b38f3a7b/16:48",
-          "name": "Blue/500"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Cubing Dark": {
-          "r": 0.231,
-          "g": 0.51,
-          "b": 0.965,
-          "a": 1,
-          "hex": "#3B82F6"
-        }
-      },
-      "crossCollectionDefaultMode": true
-    },
-    {
-      "id": "VariableID:6e763fb54a868019801f7fb2c6411c0d66ef4d3a/16:312",
-      "name": "Radius/Small",
-      "key": "6e763fb54a868019801f7fb2c6411c0d66ef4d3a",
-      "remote": true,
-      "collection": "Cubiland · Metrics",
-      "collectionId": "VariableCollectionId:1bab9aa2a93be3215f7a992f0b104a5bf8b57f0f/16:188",
-      "resolvedType": "FLOAT",
-      "description": "Generic geometry primitive; matches the specified soft & modern radii.",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Mode 1": 8
-      },
-      "resolvedValuesByMode": {
-        "Mode 1": 8
-      }
-    },
-    {
-      "id": "VariableID:2c626929b6ddec7ac6d53c4af5c0ecf94180b94b/16:123",
-      "name": "Brand/Rubik Yellow",
-      "key": "2c626929b6ddec7ac6d53c4af5c0ecf94180b94b",
-      "remote": true,
-      "collection": "Cubiland · Cubing Dark",
-      "collectionId": "VariableCollectionId:7f80cb63049947fa93a4f6776906eb69d465c852/16:116",
-      "resolvedType": "COLOR",
-      "description": "Specified Cubiland color.",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Cubing Dark": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:b3acece4d2122dd3e082590bd46acf029024f0d8/16:75",
-          "name": "Yellow/400"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Cubing Dark": {
-          "r": 0.98,
-          "g": 0.8,
           "b": 0.082,
           "a": 1,
-          "hex": "#FACC15"
-        }
-      },
-      "crossCollectionDefaultMode": true
-    },
-    {
-      "id": "VariableID:ba4c31c622f1322d82946fc00c535f21e4fbc33a/16:126",
-      "name": "Brand/Rubik Red",
-      "key": "ba4c31c622f1322d82946fc00c535f21e4fbc33a",
-      "remote": true,
-      "collection": "Cubiland · Cubing Dark",
-      "collectionId": "VariableCollectionId:7f80cb63049947fa93a4f6776906eb69d465c852/16:116",
-      "resolvedType": "COLOR",
-      "description": "Specified Cubiland color.",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Cubing Dark": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:a89897043df4ebe4f4bdcd530aa139b0a2c8134e/16:102",
-          "name": "Red/500"
+          "hex": "#0F1115"
         }
       },
       "resolvedValuesByMode": {
-        "Cubing Dark": {
-          "r": 0.937,
-          "g": 0.267,
-          "b": 0.267,
-          "a": 1,
-          "hex": "#EF4444"
-        }
-      },
-      "crossCollectionDefaultMode": true
-    },
-    {
-      "id": "VariableID:2220f5b49fc479e6cc13a84ce84be176965aec12/16:30",
-      "name": "Zinc/950",
-      "key": "2220f5b49fc479e6cc13a84ce84be176965aec12",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
-      "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #09090B",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Base": {
-          "r": 0.035,
-          "g": 0.035,
-          "b": 0.043,
-          "a": 1,
-          "hex": "#09090B"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.035,
-          "g": 0.035,
-          "b": 0.043,
-          "a": 1,
-          "hex": "#09090B"
-        }
-      }
-    },
-    {
-      "id": "VariableID:e38f13b183a47745a1220aac2cb15e057ff07fcb/16:27",
-      "name": "Zinc/900",
-      "key": "e38f13b183a47745a1220aac2cb15e057ff07fcb",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
-      "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #111114",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Base": {
-          "r": 0.067,
+        "Default": {
+          "r": 0.059,
           "g": 0.067,
-          "b": 0.078,
+          "b": 0.082,
           "a": 1,
-          "hex": "#111114"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.067,
-          "g": 0.067,
-          "b": 0.078,
-          "a": 1,
-          "hex": "#111114"
+          "hex": "#0F1115"
         }
       }
     },
     {
-      "id": "VariableID:1b59044b97f16a5bc35b52c37eba645f884272d2/16:24",
-      "name": "Zinc/800",
-      "key": "1b59044b97f16a5bc35b52c37eba645f884272d2",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
+      "id": "VariableID:210:5016",
+      "name": "Mat/Raised",
+      "key": "ffeee84091bcefcf0402adefb7ee3735c99af51b",
+      "remote": false,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:210:5013",
       "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #18181B",
+      "description": "",
       "scopes": [
-        "ALL_SCOPES"
+        "FRAME_FILL",
+        "SHAPE_FILL"
       ],
-      "codeSyntax": {},
+      "codeSyntax": {
+        "WEB": "var(--mat-raised)"
+      },
       "valuesByMode": {
-        "Base": {
-          "r": 0.094,
-          "g": 0.094,
-          "b": 0.106,
+        "Default": {
+          "r": 0.133,
+          "g": 0.145,
+          "b": 0.173,
           "a": 1,
-          "hex": "#18181B"
+          "hex": "#22252C"
         }
       },
       "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.094,
-          "g": 0.094,
-          "b": 0.106,
+        "Default": {
+          "r": 0.133,
+          "g": 0.145,
+          "b": 0.173,
           "a": 1,
-          "hex": "#18181B"
+          "hex": "#22252C"
         }
       }
     },
     {
-      "id": "VariableID:94394dec231180240a9c51c69c9e561b42e349c0/16:21",
-      "name": "Zinc/700",
-      "key": "94394dec231180240a9c51c69c9e561b42e349c0",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
+      "id": "VariableID:210:5017",
+      "name": "Mat/Control",
+      "key": "ee0ca96247cdf27235d3f37e35d415fc9d59a564",
+      "remote": false,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:210:5013",
       "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #27272A",
+      "description": "",
       "scopes": [
-        "ALL_SCOPES"
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
       ],
-      "codeSyntax": {},
+      "codeSyntax": {
+        "WEB": "var(--mat-control)"
+      },
       "valuesByMode": {
-        "Base": {
-          "r": 0.153,
-          "g": 0.153,
-          "b": 0.165,
+        "Default": {
+          "r": 0.188,
+          "g": 0.208,
+          "b": 0.247,
           "a": 1,
-          "hex": "#27272A"
+          "hex": "#30353F"
         }
       },
       "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.153,
-          "g": 0.153,
-          "b": 0.165,
+        "Default": {
+          "r": 0.188,
+          "g": 0.208,
+          "b": 0.247,
           "a": 1,
-          "hex": "#27272A"
+          "hex": "#30353F"
         }
       }
     },
     {
-      "id": "VariableID:67b82af35828858ef09a4232bbba6890b928d15e/16:18",
-      "name": "Zinc/600",
-      "key": "67b82af35828858ef09a4232bbba6890b928d15e",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
+      "id": "VariableID:210:5018",
+      "name": "Mat/Line",
+      "key": "e920be1ae931d5632388303d16f43777e8fef1b8",
+      "remote": false,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:210:5013",
       "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #3F3F46",
+      "description": "",
       "scopes": [
-        "ALL_SCOPES"
+        "TEXT_FILL",
+        "STROKE_COLOR"
       ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Base": {
-          "r": 0.247,
-          "g": 0.247,
-          "b": 0.275,
-          "a": 1,
-          "hex": "#3F3F46"
-        }
+      "codeSyntax": {
+        "WEB": "var(--mat-line)"
       },
-      "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.247,
-          "g": 0.247,
-          "b": 0.275,
-          "a": 1,
-          "hex": "#3F3F46"
-        }
-      }
-    },
-    {
-      "id": "VariableID:1f3e0c4f278f075af549be83dc3e44c68f0b24e9/16:15",
-      "name": "Zinc/500",
-      "key": "1f3e0c4f278f075af549be83dc3e44c68f0b24e9",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
-      "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #71717A",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
       "valuesByMode": {
-        "Base": {
-          "r": 0.443,
+        "Default": {
+          "r": 0.416,
           "g": 0.443,
-          "b": 0.478,
+          "b": 0.502,
           "a": 1,
-          "hex": "#71717A"
+          "hex": "#6A7180"
         }
       },
       "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.443,
+        "Default": {
+          "r": 0.416,
           "g": 0.443,
-          "b": 0.478,
+          "b": 0.502,
           "a": 1,
-          "hex": "#71717A"
+          "hex": "#6A7180"
         }
       }
     },
     {
-      "id": "VariableID:eff7ce46e73d089580fe1c69a033536c65475cbb/16:12",
-      "name": "Zinc/400",
-      "key": "eff7ce46e73d089580fe1c69a033536c65475cbb",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
+      "id": "VariableID:210:5019",
+      "name": "Mat/Text",
+      "key": "86cb9b6a89c510e611795baf04376a5e811a3b3d",
+      "remote": false,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:210:5013",
       "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #A1A1AA",
+      "description": "",
       "scopes": [
-        "ALL_SCOPES"
+        "TEXT_FILL",
+        "STROKE_COLOR"
       ],
-      "codeSyntax": {},
+      "codeSyntax": {
+        "WEB": "var(--mat-text)"
+      },
       "valuesByMode": {
-        "Base": {
-          "r": 0.631,
-          "g": 0.631,
-          "b": 0.667,
+        "Default": {
+          "r": 0.596,
+          "g": 0.627,
+          "b": 0.682,
           "a": 1,
-          "hex": "#A1A1AA"
+          "hex": "#98A0AE"
         }
       },
       "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.631,
-          "g": 0.631,
-          "b": 0.667,
+        "Default": {
+          "r": 0.596,
+          "g": 0.627,
+          "b": 0.682,
           "a": 1,
-          "hex": "#A1A1AA"
+          "hex": "#98A0AE"
         }
       }
     },
     {
-      "id": "VariableID:619e5d1a4dd4468cc4b92bea5654502b8c253b2e/16:9",
-      "name": "Zinc/300",
-      "key": "619e5d1a4dd4468cc4b92bea5654502b8c253b2e",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
+      "id": "VariableID:210:5020",
+      "name": "Mat/Text light",
+      "key": "f39c30479e7ead37c0e884bd60f677fb9f46c9b7",
+      "remote": false,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:210:5013",
       "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #D4D4D8",
+      "description": "",
       "scopes": [
-        "ALL_SCOPES"
+        "TEXT_FILL",
+        "STROKE_COLOR"
       ],
-      "codeSyntax": {},
+      "codeSyntax": {
+        "WEB": "var(--mat-text-light)"
+      },
       "valuesByMode": {
-        "Base": {
-          "r": 0.831,
-          "g": 0.831,
-          "b": 0.847,
+        "Default": {
+          "r": 0.835,
+          "g": 0.851,
+          "b": 0.878,
           "a": 1,
-          "hex": "#D4D4D8"
+          "hex": "#D5D9E0"
         }
       },
       "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.831,
-          "g": 0.831,
-          "b": 0.847,
+        "Default": {
+          "r": 0.835,
+          "g": 0.851,
+          "b": 0.878,
           "a": 1,
-          "hex": "#D4D4D8"
+          "hex": "#D5D9E0"
         }
       }
     },
     {
-      "id": "VariableID:4ebfb17ff49b9f0c779295e12f5a56a6665817c5/16:6",
-      "name": "Zinc/50",
-      "key": "4ebfb17ff49b9f0c779295e12f5a56a6665817c5",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
+      "id": "VariableID:210:5021",
+      "name": "Mat/Ink",
+      "key": "e8276b662f73fe06e122758f9fe20f1c7da9a296",
+      "remote": false,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:210:5013",
       "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #FAFAFA",
+      "description": "",
       "scopes": [
-        "ALL_SCOPES"
+        "TEXT_FILL",
+        "STROKE_COLOR"
       ],
-      "codeSyntax": {},
+      "codeSyntax": {
+        "WEB": "var(--mat-ink)"
+      },
       "valuesByMode": {
-        "Base": {
-          "r": 0.98,
-          "g": 0.98,
-          "b": 0.98,
+        "Default": {
+          "r": 0.965,
+          "g": 0.969,
+          "b": 0.976,
           "a": 1,
-          "hex": "#FAFAFA"
+          "hex": "#F6F7F9"
         }
       },
       "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.98,
-          "g": 0.98,
-          "b": 0.98,
+        "Default": {
+          "r": 0.965,
+          "g": 0.969,
+          "b": 0.976,
           "a": 1,
-          "hex": "#FAFAFA"
+          "hex": "#F6F7F9"
         }
       }
     },
     {
-      "id": "VariableID:b0fc88ee78f76e6b97b86b4dde38da4c76e8cd49/16:33",
-      "name": "Blue/50",
-      "key": "b0fc88ee78f76e6b97b86b4dde38da4c76e8cd49",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
+      "id": "VariableID:210:5022",
+      "name": "Mat/Shadow",
+      "key": "6caefd39dd30d2969512426bf24f856ca0dbdda8",
+      "remote": false,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:210:5013",
       "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #EFF6FF",
+      "description": "",
       "scopes": [
-        "ALL_SCOPES"
+        "FRAME_FILL",
+        "SHAPE_FILL"
       ],
-      "codeSyntax": {},
+      "codeSyntax": {
+        "WEB": "var(--mat-shadow)"
+      },
       "valuesByMode": {
-        "Base": {
-          "r": 0.937,
-          "g": 0.965,
+        "Default": {
+          "r": 0.043,
+          "g": 0.051,
+          "b": 0.063,
+          "a": 1,
+          "hex": "#0B0D10"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Default": {
+          "r": 0.043,
+          "g": 0.051,
+          "b": 0.063,
+          "a": 1,
+          "hex": "#0B0D10"
+        }
+      }
+    },
+    {
+      "id": "VariableID:210:5023",
+      "name": "Sheet/Ground",
+      "key": "bcfbb8ad81ffad512bf1321cbc80df0a56ac60b1",
+      "remote": false,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:210:5013",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--sheet)"
+      },
+      "valuesByMode": {
+        "Default": {
+          "r": 1,
+          "g": 1,
           "b": 1,
           "a": 1,
-          "hex": "#EFF6FF"
+          "hex": "#FFFFFF"
         }
       },
       "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.937,
-          "g": 0.965,
+        "Default": {
+          "r": 1,
+          "g": 1,
           "b": 1,
           "a": 1,
-          "hex": "#EFF6FF"
+          "hex": "#FFFFFF"
         }
       }
     },
     {
-      "id": "VariableID:1d36d6daaffbc5904f2199aad71536fd8de27f99/16:36",
-      "name": "Blue/100",
-      "key": "1d36d6daaffbc5904f2199aad71536fd8de27f99",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
+      "id": "VariableID:210:5024",
+      "name": "Sheet/Soft",
+      "key": "72f5975c283bfa8db439d734caebe36c44db2693",
+      "remote": false,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:210:5013",
       "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #DBEAFE",
+      "description": "",
       "scopes": [
-        "ALL_SCOPES"
+        "FRAME_FILL",
+        "SHAPE_FILL"
       ],
-      "codeSyntax": {},
+      "codeSyntax": {
+        "WEB": "var(--sheet-soft)"
+      },
       "valuesByMode": {
-        "Base": {
-          "r": 0.859,
-          "g": 0.918,
-          "b": 0.996,
+        "Default": {
+          "r": 0.949,
+          "g": 0.957,
+          "b": 0.969,
           "a": 1,
-          "hex": "#DBEAFE"
+          "hex": "#F2F4F7"
         }
       },
       "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.859,
-          "g": 0.918,
-          "b": 0.996,
+        "Default": {
+          "r": 0.949,
+          "g": 0.957,
+          "b": 0.969,
           "a": 1,
-          "hex": "#DBEAFE"
+          "hex": "#F2F4F7"
         }
       }
     },
     {
-      "id": "VariableID:2094b8dd48954a92b3ac9e747a7a33bb1b013e6e/16:39",
-      "name": "Blue/200",
-      "key": "2094b8dd48954a92b3ac9e747a7a33bb1b013e6e",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
+      "id": "VariableID:210:5025",
+      "name": "Sheet/Line",
+      "key": "f55a67ae2cafd2fb4c1a595465fd1b4ba38133e2",
+      "remote": false,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:210:5013",
       "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #BFDBFE",
+      "description": "",
       "scopes": [
-        "ALL_SCOPES"
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
       ],
-      "codeSyntax": {},
+      "codeSyntax": {
+        "WEB": "var(--sheet-line)"
+      },
       "valuesByMode": {
-        "Base": {
-          "r": 0.749,
-          "g": 0.859,
-          "b": 0.996,
+        "Default": {
+          "r": 0.855,
+          "g": 0.875,
+          "b": 0.902,
           "a": 1,
-          "hex": "#BFDBFE"
+          "hex": "#DADFE6"
         }
       },
       "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.749,
-          "g": 0.859,
-          "b": 0.996,
+        "Default": {
+          "r": 0.855,
+          "g": 0.875,
+          "b": 0.902,
           "a": 1,
-          "hex": "#BFDBFE"
+          "hex": "#DADFE6"
         }
       }
     },
     {
-      "id": "VariableID:d09260f00791f702d4f90e6bf8edfc2faf0d9173/16:42",
-      "name": "Blue/300",
-      "key": "d09260f00791f702d4f90e6bf8edfc2faf0d9173",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
+      "id": "VariableID:210:5026",
+      "name": "Sheet/Border",
+      "key": "17cfb4c58c69d60b922a5b847e23f8c5218474a1",
+      "remote": false,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:210:5013",
       "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #93C5FD",
+      "description": "",
       "scopes": [
-        "ALL_SCOPES"
+        "STROKE_COLOR"
       ],
-      "codeSyntax": {},
+      "codeSyntax": {
+        "WEB": "var(--sheet-border)"
+      },
       "valuesByMode": {
-        "Base": {
-          "r": 0.576,
-          "g": 0.773,
-          "b": 0.992,
+        "Default": {
+          "r": 0.525,
+          "g": 0.557,
+          "b": 0.612,
           "a": 1,
-          "hex": "#93C5FD"
+          "hex": "#868E9C"
         }
       },
       "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.576,
-          "g": 0.773,
-          "b": 0.992,
+        "Default": {
+          "r": 0.525,
+          "g": 0.557,
+          "b": 0.612,
           "a": 1,
-          "hex": "#93C5FD"
+          "hex": "#868E9C"
         }
       }
     },
     {
-      "id": "VariableID:3f389b8a0c766570d29da6c2c20b989ffef602b6/16:45",
-      "name": "Blue/400",
-      "key": "3f389b8a0c766570d29da6c2c20b989ffef602b6",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
+      "id": "VariableID:210:5027",
+      "name": "Sheet/Text",
+      "key": "79e5a562fe60da64e61c196468c2208dbac9f603",
+      "remote": false,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:210:5013",
       "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #60A5FA",
+      "description": "",
       "scopes": [
-        "ALL_SCOPES"
+        "TEXT_FILL",
+        "STROKE_COLOR"
       ],
-      "codeSyntax": {},
+      "codeSyntax": {
+        "WEB": "var(--sheet-text)"
+      },
       "valuesByMode": {
-        "Base": {
-          "r": 0.376,
-          "g": 0.647,
-          "b": 0.98,
+        "Default": {
+          "r": 0.333,
+          "g": 0.361,
+          "b": 0.412,
           "a": 1,
-          "hex": "#60A5FA"
+          "hex": "#555C69"
         }
       },
       "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.376,
-          "g": 0.647,
-          "b": 0.98,
+        "Default": {
+          "r": 0.333,
+          "g": 0.361,
+          "b": 0.412,
           "a": 1,
-          "hex": "#60A5FA"
+          "hex": "#555C69"
         }
       }
     },
     {
-      "id": "VariableID:4c6c93a2d90660b75d357c3f6c457cd7b38f3a7b/16:48",
-      "name": "Blue/500",
-      "key": "4c6c93a2d90660b75d357c3f6c457cd7b38f3a7b",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
+      "id": "VariableID:210:5028",
+      "name": "Sheet/Ink",
+      "key": "8fd485c1aecbb506c1eb164f2899d99c7cce40d4",
+      "remote": false,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:210:5013",
       "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #3B82F6",
+      "description": "",
       "scopes": [
-        "ALL_SCOPES"
+        "TEXT_FILL",
+        "STROKE_COLOR"
       ],
-      "codeSyntax": {},
+      "codeSyntax": {
+        "WEB": "var(--sheet-ink)"
+      },
       "valuesByMode": {
-        "Base": {
-          "r": 0.231,
-          "g": 0.51,
-          "b": 0.965,
-          "a": 1,
-          "hex": "#3B82F6"
+        "Default": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:210:5014",
+          "name": "Mat/Ground"
         }
       },
       "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.231,
-          "g": 0.51,
-          "b": 0.965,
+        "Default": {
+          "r": 0.09,
+          "g": 0.098,
+          "b": 0.118,
           "a": 1,
-          "hex": "#3B82F6"
+          "hex": "#17191E"
         }
       }
     },
     {
-      "id": "VariableID:8546226276c68fc590eec685e2d4e9a3d636a04f/16:51",
-      "name": "Blue/600",
-      "key": "8546226276c68fc590eec685e2d4e9a3d636a04f",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
+      "id": "VariableID:210:5029",
+      "name": "Brand/Azure",
+      "key": "be57ea689791d3c2d7bbab799197588475201e12",
+      "remote": false,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:210:5013",
       "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #2563EB",
+      "description": "",
       "scopes": [
-        "ALL_SCOPES"
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
       ],
-      "codeSyntax": {},
+      "codeSyntax": {
+        "WEB": "var(--azure)"
+      },
       "valuesByMode": {
-        "Base": {
-          "r": 0.145,
+        "Default": {
+          "r": 0.137,
+          "g": 0.478,
+          "b": 0.973,
+          "a": 1,
+          "hex": "#237AF8"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Default": {
+          "r": 0.137,
+          "g": 0.478,
+          "b": 0.973,
+          "a": 1,
+          "hex": "#237AF8"
+        }
+      }
+    },
+    {
+      "id": "VariableID:210:5030",
+      "name": "Brand/Cobalt",
+      "key": "00f3b951c81221601cf0c8801f5dc907addb14e5",
+      "remote": false,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:210:5013",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "TEXT_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--cobalt)"
+      },
+      "valuesByMode": {
+        "Default": {
+          "r": 0,
+          "g": 0.271,
+          "b": 0.831,
+          "a": 1,
+          "hex": "#0045D4"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Default": {
+          "r": 0,
+          "g": 0.271,
+          "b": 0.831,
+          "a": 1,
+          "hex": "#0045D4"
+        }
+      }
+    },
+    {
+      "id": "VariableID:210:5031",
+      "name": "Brand/Sky",
+      "key": "8f315100c73d34bd83f88407bf8728da5203d77a",
+      "remote": false,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:210:5013",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "TEXT_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--sky)"
+      },
+      "valuesByMode": {
+        "Default": {
+          "r": 0.42,
+          "g": 0.651,
+          "b": 1,
+          "a": 1,
+          "hex": "#6BA6FF"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Default": {
+          "r": 0.42,
+          "g": 0.651,
+          "b": 1,
+          "a": 1,
+          "hex": "#6BA6FF"
+        }
+      }
+    },
+    {
+      "id": "VariableID:210:5032",
+      "name": "Action/Ground",
+      "key": "cf62cc03074ace390e4f1b8af40f061f3bff26dd",
+      "remote": false,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:210:5013",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "TEXT_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--action)"
+      },
+      "valuesByMode": {
+        "Default": {
+          "r": 0.09,
           "g": 0.388,
-          "b": 0.922,
+          "b": 0.918,
           "a": 1,
-          "hex": "#2563EB"
+          "hex": "#1763EA"
         }
       },
       "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.145,
+        "Default": {
+          "r": 0.09,
           "g": 0.388,
-          "b": 0.922,
+          "b": 0.918,
           "a": 1,
-          "hex": "#2563EB"
+          "hex": "#1763EA"
         }
       }
     },
     {
-      "id": "VariableID:a6e5e532f761c01e3e7d178a76f65418f6878e41/16:54",
-      "name": "Blue/700",
-      "key": "a6e5e532f761c01e3e7d178a76f65418f6878e41",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
+      "id": "VariableID:210:5033",
+      "name": "Action/Hover",
+      "key": "ace8b07337f4e9e7a06e964c85e38418b4db4bee",
+      "remote": false,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:210:5013",
       "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #1D4ED8",
+      "description": "",
       "scopes": [
-        "ALL_SCOPES"
+        "FRAME_FILL",
+        "SHAPE_FILL"
       ],
-      "codeSyntax": {},
+      "codeSyntax": {
+        "WEB": "var(--action-hover)"
+      },
       "valuesByMode": {
-        "Base": {
-          "r": 0.114,
-          "g": 0.306,
-          "b": 0.847,
+        "Default": {
+          "r": 0.071,
+          "g": 0.322,
+          "b": 0.769,
           "a": 1,
-          "hex": "#1D4ED8"
+          "hex": "#1252C4"
         }
       },
       "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.114,
-          "g": 0.306,
-          "b": 0.847,
+        "Default": {
+          "r": 0.071,
+          "g": 0.322,
+          "b": 0.769,
           "a": 1,
-          "hex": "#1D4ED8"
+          "hex": "#1252C4"
         }
       }
     },
     {
-      "id": "VariableID:b95ea05e70e91dbf3a8a14947110417724f85b90/16:57",
-      "name": "Blue/800",
-      "key": "b95ea05e70e91dbf3a8a14947110417724f85b90",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
+      "id": "VariableID:210:5034",
+      "name": "Action/Pressed",
+      "key": "f71873af3d925c37bf36f0c43705328babe784b0",
+      "remote": false,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:210:5013",
       "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #1E40AF",
+      "description": "",
       "scopes": [
-        "ALL_SCOPES"
+        "FRAME_FILL",
+        "SHAPE_FILL"
       ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Base": {
-          "r": 0.118,
-          "g": 0.251,
-          "b": 0.686,
-          "a": 1,
-          "hex": "#1E40AF"
-        }
+      "codeSyntax": {
+        "WEB": "var(--action-pressed)"
       },
-      "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.118,
-          "g": 0.251,
-          "b": 0.686,
-          "a": 1,
-          "hex": "#1E40AF"
-        }
-      }
-    },
-    {
-      "id": "VariableID:4898ddc18ba7fff918c0122b80a24507ad6994be/16:60",
-      "name": "Blue/900",
-      "key": "4898ddc18ba7fff918c0122b80a24507ad6994be",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
-      "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #1E3A8A",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
       "valuesByMode": {
-        "Base": {
-          "r": 0.118,
-          "g": 0.227,
-          "b": 0.541,
-          "a": 1,
-          "hex": "#1E3A8A"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.118,
-          "g": 0.227,
-          "b": 0.541,
-          "a": 1,
-          "hex": "#1E3A8A"
-        }
-      }
-    },
-    {
-      "id": "VariableID:39bd79832e6d24ca30fdc43585ed6caaaaf82f25/16:63",
-      "name": "Yellow/50",
-      "key": "39bd79832e6d24ca30fdc43585ed6caaaaf82f25",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
-      "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #FEFCE8",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Base": {
-          "r": 0.996,
-          "g": 0.988,
-          "b": 0.91,
-          "a": 1,
-          "hex": "#FEFCE8"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.996,
-          "g": 0.988,
-          "b": 0.91,
-          "a": 1,
-          "hex": "#FEFCE8"
-        }
-      }
-    },
-    {
-      "id": "VariableID:54f503f5e22d22d021523badfe05afd2fff22018/16:66",
-      "name": "Yellow/100",
-      "key": "54f503f5e22d22d021523badfe05afd2fff22018",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
-      "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #FEF9C3",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Base": {
-          "r": 0.996,
-          "g": 0.976,
-          "b": 0.765,
-          "a": 1,
-          "hex": "#FEF9C3"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.996,
-          "g": 0.976,
-          "b": 0.765,
-          "a": 1,
-          "hex": "#FEF9C3"
-        }
-      }
-    },
-    {
-      "id": "VariableID:c151b0b77aa145cd38b607f276118a89eaf21db8/16:69",
-      "name": "Yellow/200",
-      "key": "c151b0b77aa145cd38b607f276118a89eaf21db8",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
-      "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #FEF08A",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Base": {
-          "r": 0.996,
-          "g": 0.941,
-          "b": 0.541,
-          "a": 1,
-          "hex": "#FEF08A"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.996,
-          "g": 0.941,
-          "b": 0.541,
-          "a": 1,
-          "hex": "#FEF08A"
-        }
-      }
-    },
-    {
-      "id": "VariableID:69cdc0593033168892dfd4f16beaaaf9cd55f536/16:72",
-      "name": "Yellow/300",
-      "key": "69cdc0593033168892dfd4f16beaaaf9cd55f536",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
-      "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #FDE047",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Base": {
-          "r": 0.992,
-          "g": 0.878,
-          "b": 0.278,
-          "a": 1,
-          "hex": "#FDE047"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.992,
-          "g": 0.878,
-          "b": 0.278,
-          "a": 1,
-          "hex": "#FDE047"
-        }
-      }
-    },
-    {
-      "id": "VariableID:b3acece4d2122dd3e082590bd46acf029024f0d8/16:75",
-      "name": "Yellow/400",
-      "key": "b3acece4d2122dd3e082590bd46acf029024f0d8",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
-      "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #FACC15",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Base": {
-          "r": 0.98,
-          "g": 0.8,
-          "b": 0.082,
-          "a": 1,
-          "hex": "#FACC15"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.98,
-          "g": 0.8,
-          "b": 0.082,
-          "a": 1,
-          "hex": "#FACC15"
-        }
-      }
-    },
-    {
-      "id": "VariableID:d205e4abf2bc4e2cbe078261e148d83c85045013/16:78",
-      "name": "Yellow/500",
-      "key": "d205e4abf2bc4e2cbe078261e148d83c85045013",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
-      "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #EAB308",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Base": {
-          "r": 0.918,
-          "g": 0.702,
-          "b": 0.031,
-          "a": 1,
-          "hex": "#EAB308"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.918,
-          "g": 0.702,
-          "b": 0.031,
-          "a": 1,
-          "hex": "#EAB308"
-        }
-      }
-    },
-    {
-      "id": "VariableID:e2ee5e8deca2dc2c83c66b30ea3f1209269a9ea4/16:81",
-      "name": "Yellow/600",
-      "key": "e2ee5e8deca2dc2c83c66b30ea3f1209269a9ea4",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
-      "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #CA8A04",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Base": {
-          "r": 0.792,
-          "g": 0.541,
-          "b": 0.016,
-          "a": 1,
-          "hex": "#CA8A04"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.792,
-          "g": 0.541,
-          "b": 0.016,
-          "a": 1,
-          "hex": "#CA8A04"
-        }
-      }
-    },
-    {
-      "id": "VariableID:38e6deb96f82ba620de2012b41d43d77b6e56c0d/16:84",
-      "name": "Yellow/700",
-      "key": "38e6deb96f82ba620de2012b41d43d77b6e56c0d",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
-      "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #A16207",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Base": {
-          "r": 0.631,
-          "g": 0.384,
-          "b": 0.027,
-          "a": 1,
-          "hex": "#A16207"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.631,
-          "g": 0.384,
-          "b": 0.027,
-          "a": 1,
-          "hex": "#A16207"
-        }
-      }
-    },
-    {
-      "id": "VariableID:ad1ad376a82ba37dbb119f0ae7f8a8c3e2d8c475/16:87",
-      "name": "Red/50",
-      "key": "ad1ad376a82ba37dbb119f0ae7f8a8c3e2d8c475",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
-      "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #FEF2F2",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Base": {
-          "r": 0.996,
-          "g": 0.949,
-          "b": 0.949,
-          "a": 1,
-          "hex": "#FEF2F2"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.996,
-          "g": 0.949,
-          "b": 0.949,
-          "a": 1,
-          "hex": "#FEF2F2"
-        }
-      }
-    },
-    {
-      "id": "VariableID:defd96a610239a449ee9113f8ab9b33b0d7098df/16:90",
-      "name": "Red/100",
-      "key": "defd96a610239a449ee9113f8ab9b33b0d7098df",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
-      "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #FEE2E2",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Base": {
-          "r": 0.996,
-          "g": 0.886,
-          "b": 0.886,
-          "a": 1,
-          "hex": "#FEE2E2"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.996,
-          "g": 0.886,
-          "b": 0.886,
-          "a": 1,
-          "hex": "#FEE2E2"
-        }
-      }
-    },
-    {
-      "id": "VariableID:360d202e77ca50c2700cf18e4f651c7a103a32f4/16:93",
-      "name": "Red/200",
-      "key": "360d202e77ca50c2700cf18e4f651c7a103a32f4",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
-      "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #FECACA",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Base": {
-          "r": 0.996,
-          "g": 0.792,
-          "b": 0.792,
-          "a": 1,
-          "hex": "#FECACA"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.996,
-          "g": 0.792,
-          "b": 0.792,
-          "a": 1,
-          "hex": "#FECACA"
-        }
-      }
-    },
-    {
-      "id": "VariableID:e4b301e69eb5366b265ed4724d54bcde273c4dc5/16:96",
-      "name": "Red/300",
-      "key": "e4b301e69eb5366b265ed4724d54bcde273c4dc5",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
-      "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #FCA5A5",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Base": {
-          "r": 0.988,
-          "g": 0.647,
-          "b": 0.647,
-          "a": 1,
-          "hex": "#FCA5A5"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.988,
-          "g": 0.647,
-          "b": 0.647,
-          "a": 1,
-          "hex": "#FCA5A5"
-        }
-      }
-    },
-    {
-      "id": "VariableID:41d8901cb1312efd8d9ac9b38c199c845deb4b04/16:99",
-      "name": "Red/400",
-      "key": "41d8901cb1312efd8d9ac9b38c199c845deb4b04",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
-      "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #F87171",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Base": {
-          "r": 0.973,
-          "g": 0.443,
-          "b": 0.443,
-          "a": 1,
-          "hex": "#F87171"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.973,
-          "g": 0.443,
-          "b": 0.443,
-          "a": 1,
-          "hex": "#F87171"
-        }
-      }
-    },
-    {
-      "id": "VariableID:a89897043df4ebe4f4bdcd530aa139b0a2c8134e/16:102",
-      "name": "Red/500",
-      "key": "a89897043df4ebe4f4bdcd530aa139b0a2c8134e",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
-      "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #EF4444",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Base": {
-          "r": 0.937,
+        "Default": {
+          "r": 0.055,
           "g": 0.267,
-          "b": 0.267,
+          "b": 0.651,
           "a": 1,
-          "hex": "#EF4444"
+          "hex": "#0E44A6"
         }
       },
       "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.937,
+        "Default": {
+          "r": 0.055,
           "g": 0.267,
-          "b": 0.267,
+          "b": 0.651,
           "a": 1,
-          "hex": "#EF4444"
+          "hex": "#0E44A6"
         }
       }
     },
     {
-      "id": "VariableID:8800861c1c6aa015c00aca9bb19dce9275b56ac0/16:105",
-      "name": "Red/600",
-      "key": "8800861c1c6aa015c00aca9bb19dce9275b56ac0",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
+      "id": "VariableID:210:5035",
+      "name": "Action/Busy",
+      "key": "5e1626c6c6e2fc6ba73a64a1a8ab86001f3db3f7",
+      "remote": false,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:210:5013",
       "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #DC2626",
+      "description": "",
       "scopes": [
-        "ALL_SCOPES"
+        "FRAME_FILL",
+        "SHAPE_FILL"
       ],
-      "codeSyntax": {},
+      "codeSyntax": {
+        "WEB": "var(--action-busy)"
+      },
       "valuesByMode": {
-        "Base": {
-          "r": 0.863,
+        "Default": {
+          "r": 0.29,
+          "g": 0.435,
+          "b": 0.722,
+          "a": 1,
+          "hex": "#4A6FB8"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Default": {
+          "r": 0.29,
+          "g": 0.435,
+          "b": 0.722,
+          "a": 1,
+          "hex": "#4A6FB8"
+        }
+      }
+    },
+    {
+      "id": "VariableID:210:5036",
+      "name": "Action/Text",
+      "key": "4451c2844ef09ad097b467bfc6446107620b5ead",
+      "remote": false,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:210:5013",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "TEXT_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--action-text)"
+      },
+      "valuesByMode": {
+        "Default": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:210:5023",
+          "name": "Sheet/Ground"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Default": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1,
+          "hex": "#FFFFFF"
+        }
+      }
+    },
+    {
+      "id": "VariableID:210:5037",
+      "name": "Signal/Record",
+      "key": "8fb8ad61fce44f05245deb68df9f635f32503025",
+      "remote": false,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:210:5013",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "TEXT_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--record)"
+      },
+      "valuesByMode": {
+        "Default": {
+          "r": 1,
+          "g": 0.824,
+          "b": 0.122,
+          "a": 1,
+          "hex": "#FFD21F"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Default": {
+          "r": 1,
+          "g": 0.824,
+          "b": 0.122,
+          "a": 1,
+          "hex": "#FFD21F"
+        }
+      }
+    },
+    {
+      "id": "VariableID:210:5038",
+      "name": "Signal/Ready",
+      "key": "c8aaa541709616c946eadd79e51586ed050ddc5a",
+      "remote": false,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:210:5013",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "TEXT_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--ready)"
+      },
+      "valuesByMode": {
+        "Default": {
+          "r": 0.043,
+          "g": 0.478,
+          "b": 0.255,
+          "a": 1,
+          "hex": "#0B7A41"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Default": {
+          "r": 0.043,
+          "g": 0.478,
+          "b": 0.255,
+          "a": 1,
+          "hex": "#0B7A41"
+        }
+      }
+    },
+    {
+      "id": "VariableID:210:5039",
+      "name": "Signal/Ready light",
+      "key": "8f2699aa0a5a1009ac15aa22efb5559acb7703b7",
+      "remote": false,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:210:5013",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "TEXT_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--ready-light)"
+      },
+      "valuesByMode": {
+        "Default": {
+          "r": 0.208,
+          "g": 0.831,
+          "b": 0.533,
+          "a": 1,
+          "hex": "#35D488"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Default": {
+          "r": 0.208,
+          "g": 0.831,
+          "b": 0.533,
+          "a": 1,
+          "hex": "#35D488"
+        }
+      }
+    },
+    {
+      "id": "VariableID:210:5040",
+      "name": "Signal/Stop",
+      "key": "2d508843abf459993c370bc345011e16d3962f36",
+      "remote": false,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:210:5013",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "TEXT_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--stop)"
+      },
+      "valuesByMode": {
+        "Default": {
+          "r": 0.784,
           "g": 0.149,
-          "b": 0.149,
-          "a": 1,
-          "hex": "#DC2626"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.863,
-          "g": 0.149,
-          "b": 0.149,
-          "a": 1,
-          "hex": "#DC2626"
-        }
-      }
-    },
-    {
-      "id": "VariableID:a5cad6cfcf6b85dd45ec87da609d3614c70a2bba/16:108",
-      "name": "Red/700",
-      "key": "a5cad6cfcf6b85dd45ec87da609d3614c70a2bba",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
-      "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #B91C1C",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Base": {
-          "r": 0.725,
-          "g": 0.11,
-          "b": 0.11,
-          "a": 1,
-          "hex": "#B91C1C"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.725,
-          "g": 0.11,
-          "b": 0.11,
-          "a": 1,
-          "hex": "#B91C1C"
-        }
-      }
-    },
-    {
-      "id": "VariableID:3688168ee047b05b8604f68a26cbcb8db909217e/16:129",
-      "name": "Semantic/Success",
-      "key": "3688168ee047b05b8604f68a26cbcb8db909217e",
-      "remote": true,
-      "collection": "Cubiland · Cubing Dark",
-      "collectionId": "VariableCollectionId:7f80cb63049947fa93a4f6776906eb69d465c852/16:116",
-      "resolvedType": "COLOR",
-      "description": "Specified Cubiland color.",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Cubing Dark": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:2719427b3058e61397f5e00b30059b8b80ddc630/16:111",
-          "name": "Status/Success"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Cubing Dark": {
-          "r": 0.133,
-          "g": 0.773,
-          "b": 0.369,
-          "a": 1,
-          "hex": "#22C55E"
-        }
-      },
-      "crossCollectionDefaultMode": true
-    },
-    {
-      "id": "VariableID:82b4932b2042827fc8560370c1570ac4829185f8/16:132",
-      "name": "Semantic/Warning",
-      "key": "82b4932b2042827fc8560370c1570ac4829185f8",
-      "remote": true,
-      "collection": "Cubiland · Cubing Dark",
-      "collectionId": "VariableCollectionId:7f80cb63049947fa93a4f6776906eb69d465c852/16:116",
-      "resolvedType": "COLOR",
-      "description": "Specified Cubiland color.",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Cubing Dark": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:156035c7aa916f1d272f7b1de6a5ba0d1a2e0063/16:114",
-          "name": "Status/Warning"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Cubing Dark": {
-          "r": 0.961,
-          "g": 0.62,
-          "b": 0.043,
-          "a": 1,
-          "hex": "#F59E0B"
-        }
-      },
-      "crossCollectionDefaultMode": true
-    },
-    {
-      "id": "VariableID:7101492aab4fa37d40bd88be5fbdad4d47934569/16:135",
-      "name": "Semantic/Error",
-      "key": "7101492aab4fa37d40bd88be5fbdad4d47934569",
-      "remote": true,
-      "collection": "Cubiland · Cubing Dark",
-      "collectionId": "VariableCollectionId:7f80cb63049947fa93a4f6776906eb69d465c852/16:116",
-      "resolvedType": "COLOR",
-      "description": "Specified Cubiland color.",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Cubing Dark": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:a89897043df4ebe4f4bdcd530aa139b0a2c8134e/16:102",
-          "name": "Red/500"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Cubing Dark": {
-          "r": 0.937,
-          "g": 0.267,
-          "b": 0.267,
-          "a": 1,
-          "hex": "#EF4444"
-        }
-      },
-      "crossCollectionDefaultMode": true
-    },
-    {
-      "id": "VariableID:a2bceab73f17eef0b7593a7657003dcaa2960540/16:138",
-      "name": "Semantic/Info",
-      "key": "a2bceab73f17eef0b7593a7657003dcaa2960540",
-      "remote": true,
-      "collection": "Cubiland · Cubing Dark",
-      "collectionId": "VariableCollectionId:7f80cb63049947fa93a4f6776906eb69d465c852/16:116",
-      "resolvedType": "COLOR",
-      "description": "Specified Cubiland color.",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Cubing Dark": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:4c6c93a2d90660b75d357c3f6c457cd7b38f3a7b/16:48",
-          "name": "Blue/500"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Cubing Dark": {
-          "r": 0.231,
-          "g": 0.51,
-          "b": 0.965,
-          "a": 1,
-          "hex": "#3B82F6"
-        }
-      },
-      "crossCollectionDefaultMode": true
-    },
-    {
-      "id": "VariableID:7ec2f214d35c7cf44327a421352901be707b499c/16:147",
-      "name": "Surface/Raised",
-      "key": "7ec2f214d35c7cf44327a421352901be707b499c",
-      "remote": true,
-      "collection": "Cubiland · Cubing Dark",
-      "collectionId": "VariableCollectionId:7f80cb63049947fa93a4f6776906eb69d465c852/16:116",
-      "resolvedType": "COLOR",
-      "description": "Implementation role alias for Cubing Dark.",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Cubing Dark": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:1b59044b97f16a5bc35b52c37eba645f884272d2/16:24",
-          "name": "Zinc/800"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Cubing Dark": {
-          "r": 0.094,
-          "g": 0.094,
           "b": 0.106,
           "a": 1,
-          "hex": "#18181B"
-        }
-      },
-      "crossCollectionDefaultMode": true
-    },
-    {
-      "id": "VariableID:436f6a08425f346fd39d449291d83b71711244a8/16:193",
-      "name": "Space/4",
-      "key": "436f6a08425f346fd39d449291d83b71711244a8",
-      "remote": true,
-      "collection": "Cubiland · Metrics",
-      "collectionId": "VariableCollectionId:1bab9aa2a93be3215f7a992f0b104a5bf8b57f0f/16:188",
-      "resolvedType": "FLOAT",
-      "description": "Implementation spacing token · Spacious density.",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Mode 1": 4
-      },
-      "resolvedValuesByMode": {
-        "Mode 1": 4
-      }
-    },
-    {
-      "id": "VariableID:aafd37761a6faef233cb43ed4bc566f3757fcd90/16:211",
-      "name": "Space/40",
-      "key": "aafd37761a6faef233cb43ed4bc566f3757fcd90",
-      "remote": true,
-      "collection": "Cubiland · Metrics",
-      "collectionId": "VariableCollectionId:1bab9aa2a93be3215f7a992f0b104a5bf8b57f0f/16:188",
-      "resolvedType": "FLOAT",
-      "description": "Implementation spacing token · Spacious density.",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Mode 1": 40
-      },
-      "resolvedValuesByMode": {
-        "Mode 1": 40
-      }
-    },
-    {
-      "id": "VariableID:90b82343f88b478d4a8836dfb798b2732c4e0a1c/16:217",
-      "name": "Space/64",
-      "key": "90b82343f88b478d4a8836dfb798b2732c4e0a1c",
-      "remote": true,
-      "collection": "Cubiland · Metrics",
-      "collectionId": "VariableCollectionId:1bab9aa2a93be3215f7a992f0b104a5bf8b57f0f/16:188",
-      "resolvedType": "FLOAT",
-      "description": "Implementation spacing token · Spacious density.",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Mode 1": 64
-      },
-      "resolvedValuesByMode": {
-        "Mode 1": 64
-      }
-    },
-    {
-      "id": "VariableID:7d7df271311919e71fda92c5e9f0e06c687c9bab/16:220",
-      "name": "Space/96",
-      "key": "7d7df271311919e71fda92c5e9f0e06c687c9bab",
-      "remote": true,
-      "collection": "Cubiland · Metrics",
-      "collectionId": "VariableCollectionId:1bab9aa2a93be3215f7a992f0b104a5bf8b57f0f/16:188",
-      "resolvedType": "FLOAT",
-      "description": "Implementation spacing token · Spacious density.",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Mode 1": 96
-      },
-      "resolvedValuesByMode": {
-        "Mode 1": 96
-      }
-    },
-    {
-      "id": "VariableID:94bc6b3ef3fb8646ef6de2db66d01b3a550d0dd3/16:235",
-      "name": "Radius/Pill",
-      "key": "94bc6b3ef3fb8646ef6de2db66d01b3a550d0dd3",
-      "remote": true,
-      "collection": "Cubiland · Metrics",
-      "collectionId": "VariableCollectionId:1bab9aa2a93be3215f7a992f0b104a5bf8b57f0f/16:188",
-      "resolvedType": "FLOAT",
-      "description": "Cubiland reusable metric",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Mode 1": 999
-      },
-      "resolvedValuesByMode": {
-        "Mode 1": 999
-      }
-    },
-    {
-      "id": "VariableID:287d26bafaa1d19f2f17f891d4f5c76214b2cc37/16:186",
-      "name": "Focus/Ring",
-      "key": "287d26bafaa1d19f2f17f891d4f5c76214b2cc37",
-      "remote": true,
-      "collection": "Cubiland · Cubing Dark",
-      "collectionId": "VariableCollectionId:7f80cb63049947fa93a4f6776906eb69d465c852/16:116",
-      "resolvedType": "COLOR",
-      "description": "Implementation role alias for Cubing Dark.",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Cubing Dark": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:3f389b8a0c766570d29da6c2c20b989ffef602b6/16:45",
-          "name": "Blue/400"
+          "hex": "#C8261B"
         }
       },
       "resolvedValuesByMode": {
-        "Cubing Dark": {
-          "r": 0.376,
-          "g": 0.647,
-          "b": 0.98,
+        "Default": {
+          "r": 0.784,
+          "g": 0.149,
+          "b": 0.106,
           "a": 1,
-          "hex": "#60A5FA"
+          "hex": "#C8261B"
         }
-      },
-      "crossCollectionDefaultMode": true
+      }
     },
     {
-      "id": "VariableID:00950e066d98b59168e16bb57705272cc840064b/16:156",
-      "name": "Border/Control",
-      "key": "00950e066d98b59168e16bb57705272cc840064b",
-      "remote": true,
-      "collection": "Cubiland · Cubing Dark",
-      "collectionId": "VariableCollectionId:7f80cb63049947fa93a4f6776906eb69d465c852/16:116",
-      "resolvedType": "COLOR",
-      "description": "Implementation role alias for Cubing Dark.",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Cubing Dark": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:1f3e0c4f278f075af549be83dc3e44c68f0b24e9/16:15",
-          "name": "Zinc/500"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Cubing Dark": {
-          "r": 0.443,
-          "g": 0.443,
-          "b": 0.478,
-          "a": 1,
-          "hex": "#71717A"
-        }
-      },
-      "crossCollectionDefaultMode": true
-    },
-    {
-      "id": "VariableID:b8ab6273268f8b8fd279174a93c26a2115186f46/16:150",
-      "name": "Surface/Interactive",
-      "key": "b8ab6273268f8b8fd279174a93c26a2115186f46",
-      "remote": true,
-      "collection": "Cubiland · Cubing Dark",
-      "collectionId": "VariableCollectionId:7f80cb63049947fa93a4f6776906eb69d465c852/16:116",
-      "resolvedType": "COLOR",
-      "description": "Implementation role alias for Cubing Dark.",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Cubing Dark": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:94394dec231180240a9c51c69c9e561b42e349c0/16:21",
-          "name": "Zinc/700"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Cubing Dark": {
-          "r": 0.153,
-          "g": 0.153,
-          "b": 0.165,
-          "a": 1,
-          "hex": "#27272A"
-        }
-      },
-      "crossCollectionDefaultMode": true
-    },
-    {
-      "id": "VariableID:389ef763bf287d17b8ade8351910fbb7824248aa/29:29",
-      "name": "text/secondary",
-      "key": "389ef763bf287d17b8ade8351910fbb7824248aa",
-      "remote": true,
-      "collection": "Cubiland · Tokens",
-      "collectionId": "VariableCollectionId:7f97faba1affdf0c8d76a3fdebd18ad54d14f559/29:1",
+      "id": "VariableID:210:5041",
+      "name": "Signal/Stop light",
+      "key": "2c9fbdec3569cf0691c8708969a2020d3778bbd5",
+      "remote": false,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:210:5013",
       "resolvedType": "COLOR",
       "description": "",
       "scopes": [
-        "TEXT_FILL"
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "TEXT_FILL",
+        "STROKE_COLOR"
       ],
-      "codeSyntax": {},
+      "codeSyntax": {
+        "WEB": "var(--stop-light)"
+      },
       "valuesByMode": {
-        "Dark": {
-          "r": 0.631,
-          "g": 0.631,
-          "b": 0.667,
+        "Default": {
+          "r": 1,
+          "g": 0.455,
+          "b": 0.408,
           "a": 1,
-          "hex": "#A1A1AA"
+          "hex": "#FF7468"
         }
       },
       "resolvedValuesByMode": {
-        "Dark": {
-          "r": 0.631,
-          "g": 0.631,
-          "b": 0.667,
+        "Default": {
+          "r": 1,
+          "g": 0.455,
+          "b": 0.408,
           "a": 1,
-          "hex": "#A1A1AA"
+          "hex": "#FF7468"
         }
       }
     },
     {
-      "id": "VariableID:5416724d15b9dd6e6ca81a8a78f545e1e2b02ab5/29:26",
-      "name": "text/primary",
-      "key": "5416724d15b9dd6e6ca81a8a78f545e1e2b02ab5",
-      "remote": true,
-      "collection": "Cubiland · Tokens",
-      "collectionId": "VariableCollectionId:7f97faba1affdf0c8d76a3fdebd18ad54d14f559/29:1",
+      "id": "VariableID:210:5042",
+      "name": "Signal/Stop soft",
+      "key": "b7470076aec6d6629b11e0d449b38826ebd0099a",
+      "remote": false,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:210:5013",
       "resolvedType": "COLOR",
       "description": "",
       "scopes": [
-        "TEXT_FILL"
+        "FRAME_FILL",
+        "SHAPE_FILL"
       ],
-      "codeSyntax": {},
+      "codeSyntax": {
+        "WEB": "var(--stop-soft)"
+      },
       "valuesByMode": {
-        "Dark": {
-          "r": 0.98,
-          "g": 0.98,
-          "b": 0.98,
+        "Default": {
+          "r": 0.988,
+          "g": 0.929,
+          "b": 0.922,
           "a": 1,
-          "hex": "#FAFAFA"
+          "hex": "#FCEDEB"
         }
       },
       "resolvedValuesByMode": {
-        "Dark": {
-          "r": 0.98,
-          "g": 0.98,
-          "b": 0.98,
+        "Default": {
+          "r": 0.988,
+          "g": 0.929,
+          "b": 0.922,
           "a": 1,
-          "hex": "#FAFAFA"
+          "hex": "#FCEDEB"
         }
       }
     },
     {
-      "id": "VariableID:92fa5dd9aa03c623b088889e0129961e24bd07d6/27:63",
-      "name": "text/primary",
-      "key": "92fa5dd9aa03c623b088889e0129961e24bd07d6",
+      "id": "VariableID:210:5043",
+      "name": "Shop mats/Moss",
+      "key": "cfc069ee9cd2b5c427b71cf9ae35e657ebd03f3c",
+      "remote": false,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:210:5013",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--mat-moss)"
+      },
+      "valuesByMode": {
+        "Default": {
+          "r": 0.114,
+          "g": 0.227,
+          "b": 0.173,
+          "a": 1,
+          "hex": "#1D3A2C"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Default": {
+          "r": 0.114,
+          "g": 0.227,
+          "b": 0.173,
+          "a": 1,
+          "hex": "#1D3A2C"
+        }
+      }
+    },
+    {
+      "id": "VariableID:210:5044",
+      "name": "Shop mats/Night",
+      "key": "fd189a7d91cb21b1ef24e346174d24a2cfb9c8a6",
+      "remote": false,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:210:5013",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--mat-night)"
+      },
+      "valuesByMode": {
+        "Default": {
+          "r": 0.082,
+          "g": 0.149,
+          "b": 0.29,
+          "a": 1,
+          "hex": "#15264A"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Default": {
+          "r": 0.082,
+          "g": 0.149,
+          "b": 0.29,
+          "a": 1,
+          "hex": "#15264A"
+        }
+      }
+    },
+    {
+      "id": "VariableID:210:5045",
+      "name": "Shop mats/Brick",
+      "key": "97290b22af4860cc3632a810bfa2d433c04923a0",
+      "remote": false,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:210:5013",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--mat-brick)"
+      },
+      "valuesByMode": {
+        "Default": {
+          "r": 0.29,
+          "g": 0.125,
+          "b": 0.098,
+          "a": 1,
+          "hex": "#4A2019"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Default": {
+          "r": 0.29,
+          "g": 0.125,
+          "b": 0.098,
+          "a": 1,
+          "hex": "#4A2019"
+        }
+      }
+    },
+    {
+      "id": "VariableID:210:5046",
+      "name": "Shop mats/Plum",
+      "key": "2b20c1d196b4a27666f5d3e6ba32e415f29bef36",
+      "remote": false,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:210:5013",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--mat-plum)"
+      },
+      "valuesByMode": {
+        "Default": {
+          "r": 0.231,
+          "g": 0.118,
+          "b": 0.259,
+          "a": 1,
+          "hex": "#3B1E42"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Default": {
+          "r": 0.231,
+          "g": 0.118,
+          "b": 0.259,
+          "a": 1,
+          "hex": "#3B1E42"
+        }
+      }
+    },
+    {
+      "id": "VariableID:ba80390672db6f9d5d7006a7ca4aee4c8a09a38b/26:257",
+      "name": "text/on-primary",
+      "key": "ba80390672db6f9d5d7006a7ca4aee4c8a09a38b",
       "remote": true,
       "collection": "Cubing Dark",
-      "collectionId": "VariableCollectionId:7602f34534cc2947608e7133b3fd0df83794e77d/27:4",
+      "collectionId": "VariableCollectionId:8a511488633977e8716d8d31379b86c65579c644/26:256",
       "resolvedType": "COLOR",
       "description": "",
       "scopes": [
@@ -3840,49 +2925,526 @@
       "codeSyntax": {},
       "valuesByMode": {
         "Dark": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1,
+          "hex": "#FFFFFF"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Dark": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1,
+          "hex": "#FFFFFF"
+        }
+      }
+    },
+    {
+      "id": "VariableID:0a34ce8f63c163bf5310b4b28544626c674a6612/35:5",
+      "name": "Mat/Ground",
+      "key": "0a34ce8f63c163bf5310b4b28544626c674a6612",
+      "remote": true,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:facda691afcb8a04e1ef398e72aa99d40a0f7fbb/35:1",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--mat)"
+      },
+      "valuesByMode": {
+        "Default": {
+          "r": 0.09,
+          "g": 0.098,
+          "b": 0.118,
+          "a": 1,
+          "hex": "#17191E"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Default": {
+          "r": 0.09,
+          "g": 0.098,
+          "b": 0.118,
+          "a": 1,
+          "hex": "#17191E"
+        }
+      }
+    },
+    {
+      "id": "VariableID:4a019279fd7fb37240b89e44da81078ecbca05c4/35:33",
+      "name": "Mat/Ink",
+      "key": "4a019279fd7fb37240b89e44da81078ecbca05c4",
+      "remote": true,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:facda691afcb8a04e1ef398e72aa99d40a0f7fbb/35:1",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "TEXT_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--mat-ink)"
+      },
+      "valuesByMode": {
+        "Default": {
+          "r": 0.965,
+          "g": 0.969,
+          "b": 0.976,
+          "a": 1,
+          "hex": "#F6F7F9"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Default": {
+          "r": 0.965,
+          "g": 0.969,
+          "b": 0.976,
+          "a": 1,
+          "hex": "#F6F7F9"
+        }
+      }
+    },
+    {
+      "id": "VariableID:6531c9f640e3b30141e6d4db66c77aaadc68ffbb/35:25",
+      "name": "Mat/Text",
+      "key": "6531c9f640e3b30141e6d4db66c77aaadc68ffbb",
+      "remote": true,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:facda691afcb8a04e1ef398e72aa99d40a0f7fbb/35:1",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "TEXT_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--mat-text)"
+      },
+      "valuesByMode": {
+        "Default": {
+          "r": 0.596,
+          "g": 0.627,
+          "b": 0.682,
+          "a": 1,
+          "hex": "#98A0AE"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Default": {
+          "r": 0.596,
+          "g": 0.627,
+          "b": 0.682,
+          "a": 1,
+          "hex": "#98A0AE"
+        }
+      }
+    },
+    {
+      "id": "VariableID:1775d411d471837b3c2cd16faf0844377aa54a5e/35:17",
+      "name": "Mat/Control",
+      "key": "1775d411d471837b3c2cd16faf0844377aa54a5e",
+      "remote": true,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:facda691afcb8a04e1ef398e72aa99d40a0f7fbb/35:1",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--mat-control)"
+      },
+      "valuesByMode": {
+        "Default": {
+          "r": 0.188,
+          "g": 0.208,
+          "b": 0.247,
+          "a": 1,
+          "hex": "#30353F"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Default": {
+          "r": 0.188,
+          "g": 0.208,
+          "b": 0.247,
+          "a": 1,
+          "hex": "#30353F"
+        }
+      }
+    },
+    {
+      "id": "VariableID:2232a27e8ca6e5203d29694697eedb893225d7cf/35:29",
+      "name": "Mat/Text light",
+      "key": "2232a27e8ca6e5203d29694697eedb893225d7cf",
+      "remote": true,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:facda691afcb8a04e1ef398e72aa99d40a0f7fbb/35:1",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "TEXT_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--mat-text-light)"
+      },
+      "valuesByMode": {
+        "Default": {
+          "r": 0.835,
+          "g": 0.851,
+          "b": 0.878,
+          "a": 1,
+          "hex": "#D5D9E0"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Default": {
+          "r": 0.835,
+          "g": 0.851,
+          "b": 0.878,
+          "a": 1,
+          "hex": "#D5D9E0"
+        }
+      }
+    },
+    {
+      "id": "VariableID:9ac146dea9fc7920f5541e0613d855bf625a9015/35:76",
+      "name": "Action/Ground",
+      "key": "9ac146dea9fc7920f5541e0613d855bf625a9015",
+      "remote": true,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:facda691afcb8a04e1ef398e72aa99d40a0f7fbb/35:1",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "TEXT_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--action)"
+      },
+      "valuesByMode": {
+        "Default": {
+          "r": 0.09,
+          "g": 0.388,
+          "b": 0.918,
+          "a": 1,
+          "hex": "#1763EA"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Default": {
+          "r": 0.09,
+          "g": 0.388,
+          "b": 0.918,
+          "a": 1,
+          "hex": "#1763EA"
+        }
+      }
+    },
+    {
+      "id": "VariableID:7fd048f25e4bca950e12f03de54f316b0cc3e5e2/35:60",
+      "name": "Sheet/Ink",
+      "key": "7fd048f25e4bca950e12f03de54f316b0cc3e5e2",
+      "remote": true,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:facda691afcb8a04e1ef398e72aa99d40a0f7fbb/35:1",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "TEXT_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--sheet-ink)"
+      },
+      "valuesByMode": {
+        "Default": {
           "type": "VARIABLE_ALIAS",
-          "id": "VariableID:8e5d9ff6e7d7843a1bf14c8fc6dbb6972c60ef72/27:61",
-          "name": "text/primary"
+          "id": "VariableID:0a34ce8f63c163bf5310b4b28544626c674a6612/35:5",
+          "name": "Mat/Ground"
         }
       },
       "resolvedValuesByMode": {
-        "Dark": {
-          "r": 0.98,
-          "g": 0.98,
-          "b": 0.98,
+        "Default": {
+          "r": 0.09,
+          "g": 0.098,
+          "b": 0.118,
           "a": 1,
-          "hex": "#FAFAFA"
+          "hex": "#17191E"
         }
-      },
-      "crossCollectionDefaultMode": true
-    },
-    {
-      "id": "VariableID:abc9d4a3db137abf22b46a3fd0e072f325d2dead/2:9",
-      "name": "Dashboard lesson 02 status",
-      "key": "abc9d4a3db137abf22b46a3fd0e072f325d2dead",
-      "remote": true,
-      "collection": "Cubiland · Prototype state",
-      "collectionId": "VariableCollectionId:a273e5d13ba1e840da534e84ed03c62f844662ff/2:5",
-      "resolvedType": "STRING",
-      "description": "",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Mode 1": "Lesson 02 · In progress"
-      },
-      "resolvedValuesByMode": {
-        "Mode 1": "Lesson 02 · In progress"
       }
     },
     {
-      "id": "VariableID:a0b209a3ec3be47c8300b3b9f7a10c9ad98d1dab/29:62",
-      "name": "sticker/green",
-      "key": "a0b209a3ec3be47c8300b3b9f7a10c9ad98d1dab",
+      "id": "VariableID:c27ecfbad21d0567c62a53dba8262289f8768ec3/35:68",
+      "name": "Brand/Cobalt",
+      "key": "c27ecfbad21d0567c62a53dba8262289f8768ec3",
       "remote": true,
-      "collection": "Cubiland · Tokens",
-      "collectionId": "VariableCollectionId:7f97faba1affdf0c8d76a3fdebd18ad54d14f559/29:1",
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:facda691afcb8a04e1ef398e72aa99d40a0f7fbb/35:1",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "TEXT_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--cobalt)"
+      },
+      "valuesByMode": {
+        "Default": {
+          "r": 0,
+          "g": 0.271,
+          "b": 0.831,
+          "a": 1,
+          "hex": "#0045D4"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Default": {
+          "r": 0,
+          "g": 0.271,
+          "b": 0.831,
+          "a": 1,
+          "hex": "#0045D4"
+        }
+      }
+    },
+    {
+      "id": "VariableID:fbaf18d939e4fb2f2e84e8876ade994189fe6f6c/35:56",
+      "name": "Sheet/Text",
+      "key": "fbaf18d939e4fb2f2e84e8876ade994189fe6f6c",
+      "remote": true,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:facda691afcb8a04e1ef398e72aa99d40a0f7fbb/35:1",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "TEXT_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--sheet-text)"
+      },
+      "valuesByMode": {
+        "Default": {
+          "r": 0.333,
+          "g": 0.361,
+          "b": 0.412,
+          "a": 1,
+          "hex": "#555C69"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Default": {
+          "r": 0.333,
+          "g": 0.361,
+          "b": 0.412,
+          "a": 1,
+          "hex": "#555C69"
+        }
+      }
+    },
+    {
+      "id": "VariableID:64a14b0023caa95504c332e6d99884898bb17756/35:100",
+      "name": "Signal/Ready",
+      "key": "64a14b0023caa95504c332e6d99884898bb17756",
+      "remote": true,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:facda691afcb8a04e1ef398e72aa99d40a0f7fbb/35:1",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "TEXT_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--ready)"
+      },
+      "valuesByMode": {
+        "Default": {
+          "r": 0.043,
+          "g": 0.478,
+          "b": 0.255,
+          "a": 1,
+          "hex": "#0B7A41"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Default": {
+          "r": 0.043,
+          "g": 0.478,
+          "b": 0.255,
+          "a": 1,
+          "hex": "#0B7A41"
+        }
+      }
+    },
+    {
+      "id": "VariableID:4ec23862625113f6846d0af0221147096aa53927/35:44",
+      "name": "Sheet/Soft",
+      "key": "4ec23862625113f6846d0af0221147096aa53927",
+      "remote": true,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:facda691afcb8a04e1ef398e72aa99d40a0f7fbb/35:1",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--sheet-soft)"
+      },
+      "valuesByMode": {
+        "Default": {
+          "r": 0.949,
+          "g": 0.957,
+          "b": 0.969,
+          "a": 1,
+          "hex": "#F2F4F7"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Default": {
+          "r": 0.949,
+          "g": 0.957,
+          "b": 0.969,
+          "a": 1,
+          "hex": "#F2F4F7"
+        }
+      }
+    },
+    {
+      "id": "VariableID:1ddc88a735f07b4d589701f4bf3408ee130496c7/35:52",
+      "name": "Sheet/Border",
+      "key": "1ddc88a735f07b4d589701f4bf3408ee130496c7",
+      "remote": true,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:facda691afcb8a04e1ef398e72aa99d40a0f7fbb/35:1",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--sheet-border)"
+      },
+      "valuesByMode": {
+        "Default": {
+          "r": 0.525,
+          "g": 0.557,
+          "b": 0.612,
+          "a": 1,
+          "hex": "#868E9C"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Default": {
+          "r": 0.525,
+          "g": 0.557,
+          "b": 0.612,
+          "a": 1,
+          "hex": "#868E9C"
+        }
+      }
+    },
+    {
+      "id": "VariableID:3f05bdeed2db3f33b4ea013d4325815e1967a47c/35:116",
+      "name": "Signal/Stop soft",
+      "key": "3f05bdeed2db3f33b4ea013d4325815e1967a47c",
+      "remote": true,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:facda691afcb8a04e1ef398e72aa99d40a0f7fbb/35:1",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--stop-soft)"
+      },
+      "valuesByMode": {
+        "Default": {
+          "r": 0.988,
+          "g": 0.929,
+          "b": 0.922,
+          "a": 1,
+          "hex": "#FCEDEB"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Default": {
+          "r": 0.988,
+          "g": 0.929,
+          "b": 0.922,
+          "a": 1,
+          "hex": "#FCEDEB"
+        }
+      }
+    },
+    {
+      "id": "VariableID:458b7a0c6f991ceffb6a15a51c1a61b530d1eb9a/35:108",
+      "name": "Signal/Stop",
+      "key": "458b7a0c6f991ceffb6a15a51c1a61b530d1eb9a",
+      "remote": true,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:facda691afcb8a04e1ef398e72aa99d40a0f7fbb/35:1",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "TEXT_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--stop)"
+      },
+      "valuesByMode": {
+        "Default": {
+          "r": 0.784,
+          "g": 0.149,
+          "b": 0.106,
+          "a": 1,
+          "hex": "#C8261B"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Default": {
+          "r": 0.784,
+          "g": 0.149,
+          "b": 0.106,
+          "a": 1,
+          "hex": "#C8261B"
+        }
+      }
+    },
+    {
+      "id": "VariableID:1a9e18e01256ac16f3f2c4c151c60d85671a6260/35:48",
+      "name": "Sheet/Line",
+      "key": "1a9e18e01256ac16f3f2c4c151c60d85671a6260",
+      "remote": true,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:facda691afcb8a04e1ef398e72aa99d40a0f7fbb/35:1",
       "resolvedType": "COLOR",
       "description": "",
       "scopes": [
@@ -3890,153 +3452,105 @@
         "SHAPE_FILL",
         "STROKE_COLOR"
       ],
-      "codeSyntax": {},
+      "codeSyntax": {
+        "WEB": "var(--sheet-line)"
+      },
       "valuesByMode": {
-        "Dark": {
-          "r": 0.133,
-          "g": 0.773,
-          "b": 0.369,
+        "Default": {
+          "r": 0.855,
+          "g": 0.875,
+          "b": 0.902,
           "a": 1,
-          "hex": "#22C55E"
+          "hex": "#DADFE6"
         }
       },
       "resolvedValuesByMode": {
-        "Dark": {
-          "r": 0.133,
-          "g": 0.773,
-          "b": 0.369,
+        "Default": {
+          "r": 0.855,
+          "g": 0.875,
+          "b": 0.902,
           "a": 1,
-          "hex": "#22C55E"
+          "hex": "#DADFE6"
         }
       }
     },
     {
-      "id": "VariableID:70fe3932fabf4b9a2ef555ae94d5cb0c6900ad3d/29:64",
-      "name": "sticker/empty",
-      "key": "70fe3932fabf4b9a2ef555ae94d5cb0c6900ad3d",
+      "id": "VariableID:97dc925bdac3c03f586eaa6f025d141fe2c33ad5/35:13",
+      "name": "Mat/Raised",
+      "key": "97dc925bdac3c03f586eaa6f025d141fe2c33ad5",
       "remote": true,
-      "collection": "Cubiland · Tokens",
-      "collectionId": "VariableCollectionId:7f97faba1affdf0c8d76a3fdebd18ad54d14f559/29:1",
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:facda691afcb8a04e1ef398e72aa99d40a0f7fbb/35:1",
       "resolvedType": "COLOR",
       "description": "",
       "scopes": [
         "FRAME_FILL",
-        "SHAPE_FILL",
-        "STROKE_COLOR"
+        "SHAPE_FILL"
       ],
-      "codeSyntax": {},
+      "codeSyntax": {
+        "WEB": "var(--mat-raised)"
+      },
       "valuesByMode": {
-        "Dark": {
-          "r": 0.247,
-          "g": 0.247,
-          "b": 0.275,
+        "Default": {
+          "r": 0.133,
+          "g": 0.145,
+          "b": 0.173,
           "a": 1,
-          "hex": "#3F3F46"
+          "hex": "#22252C"
         }
       },
       "resolvedValuesByMode": {
-        "Dark": {
-          "r": 0.247,
-          "g": 0.247,
-          "b": 0.275,
+        "Default": {
+          "r": 0.133,
+          "g": 0.145,
+          "b": 0.173,
           "a": 1,
-          "hex": "#3F3F46"
+          "hex": "#22252C"
         }
       }
     },
     {
-      "id": "VariableID:552640e301817ea9662c93318ef1d9855fd9fad9/2:7",
-      "name": "Lesson 02 status",
-      "key": "552640e301817ea9662c93318ef1d9855fd9fad9",
+      "id": "VariableID:847984493f7e6b62b5aea1d73f2f8775de911764/35:21",
+      "name": "Mat/Line",
+      "key": "847984493f7e6b62b5aea1d73f2f8775de911764",
       "remote": true,
-      "collection": "Cubiland · Prototype state",
-      "collectionId": "VariableCollectionId:a273e5d13ba1e840da534e84ed03c62f844662ff/2:5",
-      "resolvedType": "STRING",
-      "description": "",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Mode 1": "In progress"
-      },
-      "resolvedValuesByMode": {
-        "Mode 1": "In progress"
-      }
-    },
-    {
-      "id": "VariableID:d5dc4d8130610053f7727a6def13794e2d52581d/29:44",
-      "name": "feedback/success",
-      "key": "d5dc4d8130610053f7727a6def13794e2d52581d",
-      "remote": true,
-      "collection": "Cubiland · Tokens",
-      "collectionId": "VariableCollectionId:7f97faba1affdf0c8d76a3fdebd18ad54d14f559/29:1",
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:facda691afcb8a04e1ef398e72aa99d40a0f7fbb/35:1",
       "resolvedType": "COLOR",
       "description": "",
       "scopes": [
-        "FRAME_FILL",
-        "SHAPE_FILL",
+        "TEXT_FILL",
         "STROKE_COLOR"
       ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Dark": {
-          "r": 0.133,
-          "g": 0.773,
-          "b": 0.369,
-          "a": 1,
-          "hex": "#22C55E"
-        }
+      "codeSyntax": {
+        "WEB": "var(--mat-line)"
       },
-      "resolvedValuesByMode": {
-        "Dark": {
-          "r": 0.133,
-          "g": 0.773,
-          "b": 0.369,
-          "a": 1,
-          "hex": "#22C55E"
-        }
-      }
-    },
-    {
-      "id": "VariableID:f43acd3146e68385d58b052aba705edef66d12d9/29:32",
-      "name": "text/muted",
-      "key": "f43acd3146e68385d58b052aba705edef66d12d9",
-      "remote": true,
-      "collection": "Cubiland · Tokens",
-      "collectionId": "VariableCollectionId:7f97faba1affdf0c8d76a3fdebd18ad54d14f559/29:1",
-      "resolvedType": "COLOR",
-      "description": "",
-      "scopes": [
-        "TEXT_FILL"
-      ],
-      "codeSyntax": {},
       "valuesByMode": {
-        "Dark": {
-          "r": 0.443,
+        "Default": {
+          "r": 0.416,
           "g": 0.443,
-          "b": 0.478,
+          "b": 0.502,
           "a": 1,
-          "hex": "#71717A"
+          "hex": "#6A7180"
         }
       },
       "resolvedValuesByMode": {
-        "Dark": {
-          "r": 0.443,
+        "Default": {
+          "r": 0.416,
           "g": 0.443,
-          "b": 0.478,
+          "b": 0.502,
           "a": 1,
-          "hex": "#71717A"
+          "hex": "#6A7180"
         }
       }
     },
     {
-      "id": "VariableID:b6b2a193172c78714158a0ad413cc3296c76078b/29:14",
-      "name": "surface/elevated",
-      "key": "b6b2a193172c78714158a0ad413cc3296c76078b",
+      "id": "VariableID:fd9bb1ea03381fa06951a69f677339404ec49510/35:64",
+      "name": "Brand/Azure",
+      "key": "fd9bb1ea03381fa06951a69f677339404ec49510",
       "remote": true,
-      "collection": "Cubiland · Tokens",
-      "collectionId": "VariableCollectionId:7f97faba1affdf0c8d76a3fdebd18ad54d14f559/29:1",
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:facda691afcb8a04e1ef398e72aa99d40a0f7fbb/35:1",
       "resolvedType": "COLOR",
       "description": "",
       "scopes": [
@@ -4044,520 +3558,523 @@
         "SHAPE_FILL",
         "STROKE_COLOR"
       ],
-      "codeSyntax": {},
+      "codeSyntax": {
+        "WEB": "var(--azure)"
+      },
       "valuesByMode": {
-        "Dark": {
-          "r": 0.153,
-          "g": 0.153,
-          "b": 0.165,
+        "Default": {
+          "r": 0.137,
+          "g": 0.478,
+          "b": 0.973,
           "a": 1,
-          "hex": "#27272A"
+          "hex": "#237AF8"
         }
       },
       "resolvedValuesByMode": {
-        "Dark": {
-          "r": 0.153,
-          "g": 0.153,
-          "b": 0.165,
+        "Default": {
+          "r": 0.137,
+          "g": 0.478,
+          "b": 0.973,
           "a": 1,
-          "hex": "#27272A"
+          "hex": "#237AF8"
         }
       }
     },
     {
-      "id": "VariableID:ba2429a1a13bdccf9aac844718b57b5cd2ad7724/29:11",
-      "name": "surface/card",
-      "key": "ba2429a1a13bdccf9aac844718b57b5cd2ad7724",
+      "id": "VariableID:851e3e9fccbe0e1be04a2a16e9d6bfccebdb8633/35:72",
+      "name": "Brand/Sky",
+      "key": "851e3e9fccbe0e1be04a2a16e9d6bfccebdb8633",
       "remote": true,
-      "collection": "Cubiland · Tokens",
-      "collectionId": "VariableCollectionId:7f97faba1affdf0c8d76a3fdebd18ad54d14f559/29:1",
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:facda691afcb8a04e1ef398e72aa99d40a0f7fbb/35:1",
       "resolvedType": "COLOR",
       "description": "",
       "scopes": [
         "FRAME_FILL",
         "SHAPE_FILL",
+        "TEXT_FILL",
         "STROKE_COLOR"
       ],
-      "codeSyntax": {},
+      "codeSyntax": {
+        "WEB": "var(--sky)"
+      },
       "valuesByMode": {
-        "Dark": {
-          "r": 0.11,
-          "g": 0.11,
-          "b": 0.125,
+        "Default": {
+          "r": 0.42,
+          "g": 0.651,
+          "b": 1,
           "a": 1,
-          "hex": "#1C1C20"
+          "hex": "#6BA6FF"
         }
       },
       "resolvedValuesByMode": {
-        "Dark": {
-          "r": 0.11,
-          "g": 0.11,
-          "b": 0.125,
+        "Default": {
+          "r": 0.42,
+          "g": 0.651,
+          "b": 1,
           "a": 1,
-          "hex": "#1C1C20"
+          "hex": "#6BA6FF"
         }
       }
     },
     {
-      "id": "VariableID:27f508dda14e0b32a4ba6f816ea3a592d007c10d/27:39",
-      "name": "border/default",
-      "key": "27f508dda14e0b32a4ba6f816ea3a592d007c10d",
+      "id": "VariableID:b76495ee554d483e5abd401e6f157e07294b23c5/35:96",
+      "name": "Signal/Record",
+      "key": "b76495ee554d483e5abd401e6f157e07294b23c5",
       "remote": true,
-      "collection": "Cubing Dark",
-      "collectionId": "VariableCollectionId:7602f34534cc2947608e7133b3fd0df83794e77d/27:4",
-      "resolvedType": "COLOR",
-      "description": "",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Dark": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:b0e5274def6769eef2c25635924cafee2f21dce0/27:37",
-          "name": "border/default"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Dark": {
-          "r": 0.247,
-          "g": 0.247,
-          "b": 0.275,
-          "a": 1,
-          "hex": "#3F3F46"
-        }
-      },
-      "crossCollectionDefaultMode": true
-    },
-    {
-      "id": "VariableID:36d366b3132270756af6601869f72c1d2c2e5082/27:55",
-      "name": "text/secondary",
-      "key": "36d366b3132270756af6601869f72c1d2c2e5082",
-      "remote": true,
-      "collection": "Cubing Dark",
-      "collectionId": "VariableCollectionId:7602f34534cc2947608e7133b3fd0df83794e77d/27:4",
-      "resolvedType": "COLOR",
-      "description": "",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Dark": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:2a360d7f8baa753d5e04d2974da00899192ee5cc/27:53",
-          "name": "text/secondary"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Dark": {
-          "r": 0.631,
-          "g": 0.631,
-          "b": 0.667,
-          "a": 1,
-          "hex": "#A1A1AA"
-        }
-      },
-      "crossCollectionDefaultMode": true
-    },
-    {
-      "id": "VariableID:586d5ecc6626bdc58ad7670d8862705318f3ba2b/58148:248",
-      "name": "Static/Display Medium/Tracking",
-      "key": "586d5ecc6626bdc58ad7670d8862705318f3ba2b",
-      "remote": true,
-      "collection": "Typescale",
-      "collectionId": "VariableCollectionId:5b6fd1600acaad133b97e6b0da888b541605f574/55067:80",
-      "resolvedType": "FLOAT",
-      "description": "",
-      "scopes": [
-        "LETTER_SPACING"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Baseline": 0
-      },
-      "resolvedValuesByMode": {
-        "Baseline": 0
-      }
-    },
-    {
-      "id": "VariableID:ac7ddf5d83117a47fe6c778b4d3cf8c5df725ddc/58148:249",
-      "name": "Static/Display Small/Weight",
-      "key": "ac7ddf5d83117a47fe6c778b4d3cf8c5df725ddc",
-      "remote": true,
-      "collection": "Typescale",
-      "collectionId": "VariableCollectionId:5b6fd1600acaad133b97e6b0da888b541605f574/55067:80",
-      "resolvedType": "STRING",
-      "description": "",
-      "scopes": [
-        "FONT_STYLE"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Baseline": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:14c60d13d1696f70e8f1cf0f2a59dd5c10da9ddc/58148:178",
-          "name": "Static/Weight/Regular"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Baseline": "Regular"
-      },
-      "crossCollectionDefaultMode": true
-    },
-    {
-      "id": "VariableID:effbb8a072fe58064a0ea89ef792ed6bc472cd91/58148:244",
-      "name": "Static/Display Small/Font",
-      "key": "effbb8a072fe58064a0ea89ef792ed6bc472cd91",
-      "remote": true,
-      "collection": "Typescale",
-      "collectionId": "VariableCollectionId:5b6fd1600acaad133b97e6b0da888b541605f574/55067:80",
-      "resolvedType": "STRING",
-      "description": "",
-      "scopes": [
-        "FONT_FAMILY"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Baseline": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:dd0a066458fcd3c33e0a4aeaad983b9bc14493df/58148:167",
-          "name": "Static/Font/Brand"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Baseline": "Roboto"
-      },
-      "crossCollectionDefaultMode": true
-    },
-    {
-      "id": "VariableID:1ca13380856fd8f3d11ebc10c618e7f3ade1edfa/29:50",
-      "name": "sticker/yellow",
-      "key": "1ca13380856fd8f3d11ebc10c618e7f3ade1edfa",
-      "remote": true,
-      "collection": "Cubiland · Tokens",
-      "collectionId": "VariableCollectionId:7f97faba1affdf0c8d76a3fdebd18ad54d14f559/29:1",
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:facda691afcb8a04e1ef398e72aa99d40a0f7fbb/35:1",
       "resolvedType": "COLOR",
       "description": "",
       "scopes": [
         "FRAME_FILL",
         "SHAPE_FILL",
+        "TEXT_FILL",
         "STROKE_COLOR"
       ],
-      "codeSyntax": {},
+      "codeSyntax": {
+        "WEB": "var(--record)"
+      },
       "valuesByMode": {
-        "Dark": {
-          "r": 0.98,
-          "g": 0.8,
+        "Default": {
+          "r": 1,
+          "g": 0.824,
+          "b": 0.122,
+          "a": 1,
+          "hex": "#FFD21F"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Default": {
+          "r": 1,
+          "g": 0.824,
+          "b": 0.122,
+          "a": 1,
+          "hex": "#FFD21F"
+        }
+      }
+    },
+    {
+      "id": "VariableID:ea9c558d1dfa897603187b088a81ffc01b5570cb/35:112",
+      "name": "Signal/Stop light",
+      "key": "ea9c558d1dfa897603187b088a81ffc01b5570cb",
+      "remote": true,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:facda691afcb8a04e1ef398e72aa99d40a0f7fbb/35:1",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL",
+        "TEXT_FILL",
+        "STROKE_COLOR"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--stop-light)"
+      },
+      "valuesByMode": {
+        "Default": {
+          "r": 1,
+          "g": 0.455,
+          "b": 0.408,
+          "a": 1,
+          "hex": "#FF7468"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Default": {
+          "r": 1,
+          "g": 0.455,
+          "b": 0.408,
+          "a": 1,
+          "hex": "#FF7468"
+        }
+      }
+    },
+    {
+      "id": "VariableID:f4e99e51e63410f09e63e22e997c4cdb6422837d/35:9",
+      "name": "Mat/Deep",
+      "key": "f4e99e51e63410f09e63e22e997c4cdb6422837d",
+      "remote": true,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:facda691afcb8a04e1ef398e72aa99d40a0f7fbb/35:1",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--mat-deep)"
+      },
+      "valuesByMode": {
+        "Default": {
+          "r": 0.059,
+          "g": 0.067,
           "b": 0.082,
           "a": 1,
-          "hex": "#FACC15"
+          "hex": "#0F1115"
         }
       },
       "resolvedValuesByMode": {
-        "Dark": {
-          "r": 0.98,
-          "g": 0.8,
+        "Default": {
+          "r": 0.059,
+          "g": 0.067,
           "b": 0.082,
           "a": 1,
-          "hex": "#FACC15"
+          "hex": "#0F1115"
         }
       }
     },
     {
-      "id": "VariableID:a0dba8581d8bf34d67e679e0437c08cac1be5ded/29:8",
-      "name": "background/secondary",
-      "key": "a0dba8581d8bf34d67e679e0437c08cac1be5ded",
+      "id": "VariableID:b7f85dad55a5635180efd6e78d28877f046d0d48/35:37",
+      "name": "Mat/Shadow",
+      "key": "b7f85dad55a5635180efd6e78d28877f046d0d48",
       "remote": true,
-      "collection": "Cubiland · Tokens",
-      "collectionId": "VariableCollectionId:7f97faba1affdf0c8d76a3fdebd18ad54d14f559/29:1",
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:facda691afcb8a04e1ef398e72aa99d40a0f7fbb/35:1",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--mat-shadow)"
+      },
+      "valuesByMode": {
+        "Default": {
+          "r": 0.043,
+          "g": 0.051,
+          "b": 0.063,
+          "a": 1,
+          "hex": "#0B0D10"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Default": {
+          "r": 0.043,
+          "g": 0.051,
+          "b": 0.063,
+          "a": 1,
+          "hex": "#0B0D10"
+        }
+      }
+    },
+    {
+      "id": "VariableID:4e556fe27a607e303afcb31c0143249c56ddbfb5/35:104",
+      "name": "Signal/Ready light",
+      "key": "4e556fe27a607e303afcb31c0143249c56ddbfb5",
+      "remote": true,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:facda691afcb8a04e1ef398e72aa99d40a0f7fbb/35:1",
       "resolvedType": "COLOR",
       "description": "",
       "scopes": [
         "FRAME_FILL",
         "SHAPE_FILL",
+        "TEXT_FILL",
         "STROKE_COLOR"
       ],
-      "codeSyntax": {},
+      "codeSyntax": {
+        "WEB": "var(--ready-light)"
+      },
       "valuesByMode": {
-        "Dark": {
-          "r": 0.075,
-          "g": 0.075,
-          "b": 0.086,
+        "Default": {
+          "r": 0.208,
+          "g": 0.831,
+          "b": 0.533,
           "a": 1,
-          "hex": "#131316"
+          "hex": "#35D488"
         }
       },
       "resolvedValuesByMode": {
-        "Dark": {
-          "r": 0.075,
-          "g": 0.075,
-          "b": 0.086,
+        "Default": {
+          "r": 0.208,
+          "g": 0.831,
+          "b": 0.533,
           "a": 1,
-          "hex": "#131316"
+          "hex": "#35D488"
         }
       }
     },
     {
-      "id": "VariableID:53713aa18625c8c8ea5ddef37d7be29264079a66/27:31",
-      "name": "surface/elevated",
-      "key": "53713aa18625c8c8ea5ddef37d7be29264079a66",
+      "id": "VariableID:e44df5fd38f972a04e8d197d114ab7dab7aa40fc/35:80",
+      "name": "Action/Hover",
+      "key": "e44df5fd38f972a04e8d197d114ab7dab7aa40fc",
       "remote": true,
-      "collection": "Cubing Dark",
-      "collectionId": "VariableCollectionId:7602f34534cc2947608e7133b3fd0df83794e77d/27:4",
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:facda691afcb8a04e1ef398e72aa99d40a0f7fbb/35:1",
       "resolvedType": "COLOR",
       "description": "",
       "scopes": [
-        "ALL_SCOPES"
+        "FRAME_FILL",
+        "SHAPE_FILL"
       ],
-      "codeSyntax": {},
+      "codeSyntax": {
+        "WEB": "var(--action-hover)"
+      },
       "valuesByMode": {
-        "Dark": {
-          "type": "VARIABLE_ALIAS",
-          "id": "VariableID:07ff4f4190d3d7a30035e53abfcdff743bfdf011/27:29",
-          "name": "surface/elevated"
+        "Default": {
+          "r": 0.071,
+          "g": 0.322,
+          "b": 0.769,
+          "a": 1,
+          "hex": "#1252C4"
         }
       },
       "resolvedValuesByMode": {
-        "Dark": {
-          "r": 0.153,
-          "g": 0.153,
-          "b": 0.165,
+        "Default": {
+          "r": 0.071,
+          "g": 0.322,
+          "b": 0.769,
           "a": 1,
-          "hex": "#27272A"
-        }
-      },
-      "crossCollectionDefaultMode": true
-    },
-    {
-      "id": "VariableID:2719427b3058e61397f5e00b30059b8b80ddc630/16:111",
-      "name": "Status/Success",
-      "key": "2719427b3058e61397f5e00b30059b8b80ddc630",
-      "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
-      "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #22C55E",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Base": {
-          "r": 0.133,
-          "g": 0.773,
-          "b": 0.369,
-          "a": 1,
-          "hex": "#22C55E"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.133,
-          "g": 0.773,
-          "b": 0.369,
-          "a": 1,
-          "hex": "#22C55E"
+          "hex": "#1252C4"
         }
       }
     },
     {
-      "id": "VariableID:156035c7aa916f1d272f7b1de6a5ba0d1a2e0063/16:114",
-      "name": "Status/Warning",
-      "key": "156035c7aa916f1d272f7b1de6a5ba0d1a2e0063",
+      "id": "VariableID:5a0b3e019686c8f25abce2a202d485960740277e/35:84",
+      "name": "Action/Pressed",
+      "key": "5a0b3e019686c8f25abce2a202d485960740277e",
       "remote": true,
-      "collection": "Cubiland · Primitives",
-      "collectionId": "VariableCollectionId:69481fb4fc11ed6069f05a0bcf13371384a29c22/16:2",
-      "resolvedType": "COLOR",
-      "description": "Exact DESIGN_SYSTEM.txt value: #F59E0B",
-      "scopes": [
-        "ALL_SCOPES"
-      ],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Base": {
-          "r": 0.961,
-          "g": 0.62,
-          "b": 0.043,
-          "a": 1,
-          "hex": "#F59E0B"
-        }
-      },
-      "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.961,
-          "g": 0.62,
-          "b": 0.043,
-          "a": 1,
-          "hex": "#F59E0B"
-        }
-      }
-    },
-    {
-      "id": "VariableID:8e5d9ff6e7d7843a1bf14c8fc6dbb6972c60ef72/27:61",
-      "name": "text/primary",
-      "key": "8e5d9ff6e7d7843a1bf14c8fc6dbb6972c60ef72",
-      "remote": true,
-      "collection": "Cubing Dark · Primitives",
-      "collectionId": "VariableCollectionId:2a0225fc7594235bb140ba715f49012673f6c1cc/27:2",
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:facda691afcb8a04e1ef398e72aa99d40a0f7fbb/35:1",
       "resolvedType": "COLOR",
       "description": "",
       "scopes": [
-        "ALL_SCOPES"
+        "FRAME_FILL",
+        "SHAPE_FILL"
       ],
-      "codeSyntax": {},
+      "codeSyntax": {
+        "WEB": "var(--action-pressed)"
+      },
       "valuesByMode": {
-        "Base": {
-          "r": 0.98,
-          "g": 0.98,
-          "b": 0.98,
+        "Default": {
+          "r": 0.055,
+          "g": 0.267,
+          "b": 0.651,
           "a": 1,
-          "hex": "#FAFAFA"
+          "hex": "#0E44A6"
         }
       },
       "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.98,
-          "g": 0.98,
-          "b": 0.98,
+        "Default": {
+          "r": 0.055,
+          "g": 0.267,
+          "b": 0.651,
           "a": 1,
-          "hex": "#FAFAFA"
+          "hex": "#0E44A6"
         }
       }
     },
     {
-      "id": "VariableID:b0e5274def6769eef2c25635924cafee2f21dce0/27:37",
-      "name": "border/default",
-      "key": "b0e5274def6769eef2c25635924cafee2f21dce0",
+      "id": "VariableID:37648175ec51fe45f1ae65e51f73825ce800ba35/35:88",
+      "name": "Action/Busy",
+      "key": "37648175ec51fe45f1ae65e51f73825ce800ba35",
       "remote": true,
-      "collection": "Cubing Dark · Primitives",
-      "collectionId": "VariableCollectionId:2a0225fc7594235bb140ba715f49012673f6c1cc/27:2",
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:facda691afcb8a04e1ef398e72aa99d40a0f7fbb/35:1",
       "resolvedType": "COLOR",
       "description": "",
       "scopes": [
-        "ALL_SCOPES"
+        "FRAME_FILL",
+        "SHAPE_FILL"
       ],
-      "codeSyntax": {},
+      "codeSyntax": {
+        "WEB": "var(--action-busy)"
+      },
       "valuesByMode": {
-        "Base": {
-          "r": 0.247,
-          "g": 0.247,
-          "b": 0.275,
+        "Default": {
+          "r": 0.29,
+          "g": 0.435,
+          "b": 0.722,
           "a": 1,
-          "hex": "#3F3F46"
+          "hex": "#4A6FB8"
         }
       },
       "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.247,
-          "g": 0.247,
-          "b": 0.275,
+        "Default": {
+          "r": 0.29,
+          "g": 0.435,
+          "b": 0.722,
           "a": 1,
-          "hex": "#3F3F46"
+          "hex": "#4A6FB8"
         }
       }
     },
     {
-      "id": "VariableID:2a360d7f8baa753d5e04d2974da00899192ee5cc/27:53",
-      "name": "text/secondary",
-      "key": "2a360d7f8baa753d5e04d2974da00899192ee5cc",
+      "id": "VariableID:14da6001591293e68c44fbcf061a1dece34fff9c/35:120",
+      "name": "Shop mats/Moss",
+      "key": "14da6001591293e68c44fbcf061a1dece34fff9c",
       "remote": true,
-      "collection": "Cubing Dark · Primitives",
-      "collectionId": "VariableCollectionId:2a0225fc7594235bb140ba715f49012673f6c1cc/27:2",
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:facda691afcb8a04e1ef398e72aa99d40a0f7fbb/35:1",
       "resolvedType": "COLOR",
       "description": "",
       "scopes": [
-        "ALL_SCOPES"
+        "FRAME_FILL",
+        "SHAPE_FILL"
       ],
-      "codeSyntax": {},
+      "codeSyntax": {
+        "WEB": "var(--mat-moss)"
+      },
       "valuesByMode": {
-        "Base": {
-          "r": 0.631,
-          "g": 0.631,
-          "b": 0.667,
+        "Default": {
+          "r": 0.114,
+          "g": 0.227,
+          "b": 0.173,
           "a": 1,
-          "hex": "#A1A1AA"
+          "hex": "#1D3A2C"
         }
       },
       "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.631,
-          "g": 0.631,
-          "b": 0.667,
+        "Default": {
+          "r": 0.114,
+          "g": 0.227,
+          "b": 0.173,
           "a": 1,
-          "hex": "#A1A1AA"
+          "hex": "#1D3A2C"
         }
       }
     },
     {
-      "id": "VariableID:14c60d13d1696f70e8f1cf0f2a59dd5c10da9ddc/58148:178",
-      "name": "Static/Weight/Regular",
-      "key": "14c60d13d1696f70e8f1cf0f2a59dd5c10da9ddc",
+      "id": "VariableID:bb60c2edcc5532a898cdda9dd780c048283386e6/35:124",
+      "name": "Shop mats/Night",
+      "key": "bb60c2edcc5532a898cdda9dd780c048283386e6",
       "remote": true,
-      "collection": "Font theme",
-      "collectionId": "VariableCollectionId:3d8ad9d465df496957b9c773948ecc4307caee70/58148:184",
-      "resolvedType": "STRING",
-      "description": "",
-      "scopes": [],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Baseline": "Regular",
-        "Wireframe": "Regular"
-      },
-      "resolvedValuesByMode": {
-        "Baseline": "Regular",
-        "Wireframe": "Regular"
-      }
-    },
-    {
-      "id": "VariableID:dd0a066458fcd3c33e0a4aeaad983b9bc14493df/58148:167",
-      "name": "Static/Font/Brand",
-      "key": "dd0a066458fcd3c33e0a4aeaad983b9bc14493df",
-      "remote": true,
-      "collection": "Font theme",
-      "collectionId": "VariableCollectionId:3d8ad9d465df496957b9c773948ecc4307caee70/58148:184",
-      "resolvedType": "STRING",
-      "description": "",
-      "scopes": [],
-      "codeSyntax": {},
-      "valuesByMode": {
-        "Baseline": "Roboto",
-        "Wireframe": "Flow Circular"
-      },
-      "resolvedValuesByMode": {
-        "Baseline": "Roboto",
-        "Wireframe": "Flow Circular"
-      }
-    },
-    {
-      "id": "VariableID:07ff4f4190d3d7a30035e53abfcdff743bfdf011/27:29",
-      "name": "surface/elevated",
-      "key": "07ff4f4190d3d7a30035e53abfcdff743bfdf011",
-      "remote": true,
-      "collection": "Cubing Dark · Primitives",
-      "collectionId": "VariableCollectionId:2a0225fc7594235bb140ba715f49012673f6c1cc/27:2",
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:facda691afcb8a04e1ef398e72aa99d40a0f7fbb/35:1",
       "resolvedType": "COLOR",
       "description": "",
       "scopes": [
-        "ALL_SCOPES"
+        "FRAME_FILL",
+        "SHAPE_FILL"
       ],
-      "codeSyntax": {},
+      "codeSyntax": {
+        "WEB": "var(--mat-night)"
+      },
       "valuesByMode": {
-        "Base": {
-          "r": 0.153,
-          "g": 0.153,
-          "b": 0.165,
+        "Default": {
+          "r": 0.082,
+          "g": 0.149,
+          "b": 0.29,
           "a": 1,
-          "hex": "#27272A"
+          "hex": "#15264A"
         }
       },
       "resolvedValuesByMode": {
-        "Base": {
-          "r": 0.153,
-          "g": 0.153,
-          "b": 0.165,
+        "Default": {
+          "r": 0.082,
+          "g": 0.149,
+          "b": 0.29,
           "a": 1,
-          "hex": "#27272A"
+          "hex": "#15264A"
+        }
+      }
+    },
+    {
+      "id": "VariableID:457c369a5f557e69a455b5381ea2b93253485b07/35:128",
+      "name": "Shop mats/Brick",
+      "key": "457c369a5f557e69a455b5381ea2b93253485b07",
+      "remote": true,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:facda691afcb8a04e1ef398e72aa99d40a0f7fbb/35:1",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--mat-brick)"
+      },
+      "valuesByMode": {
+        "Default": {
+          "r": 0.29,
+          "g": 0.125,
+          "b": 0.098,
+          "a": 1,
+          "hex": "#4A2019"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Default": {
+          "r": 0.29,
+          "g": 0.125,
+          "b": 0.098,
+          "a": 1,
+          "hex": "#4A2019"
+        }
+      }
+    },
+    {
+      "id": "VariableID:94ca750dfe7ad5672be0bfc5157ff174519ceda9/35:132",
+      "name": "Shop mats/Plum",
+      "key": "94ca750dfe7ad5672be0bfc5157ff174519ceda9",
+      "remote": true,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:facda691afcb8a04e1ef398e72aa99d40a0f7fbb/35:1",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--mat-plum)"
+      },
+      "valuesByMode": {
+        "Default": {
+          "r": 0.231,
+          "g": 0.118,
+          "b": 0.259,
+          "a": 1,
+          "hex": "#3B1E42"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Default": {
+          "r": 0.231,
+          "g": 0.118,
+          "b": 0.259,
+          "a": 1,
+          "hex": "#3B1E42"
+        }
+      }
+    },
+    {
+      "id": "VariableID:d0f6f86f82c926f95966cf6ed4733872816444cb/35:40",
+      "name": "Sheet/Ground",
+      "key": "d0f6f86f82c926f95966cf6ed4733872816444cb",
+      "remote": true,
+      "collection": "Cubiland",
+      "collectionId": "VariableCollectionId:facda691afcb8a04e1ef398e72aa99d40a0f7fbb/35:1",
+      "resolvedType": "COLOR",
+      "description": "",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ],
+      "codeSyntax": {
+        "WEB": "var(--sheet)"
+      },
+      "valuesByMode": {
+        "Default": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1,
+          "hex": "#FFFFFF"
+        }
+      },
+      "resolvedValuesByMode": {
+        "Default": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1,
+          "hex": "#FFFFFF"
         }
       }
     }

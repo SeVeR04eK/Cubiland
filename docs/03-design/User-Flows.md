@@ -1,14 +1,14 @@
 # Cubiland — User Flows
 
-**Version:** 1.0  
-**Status:** Completed  
-**Last Updated:** 2026-11-21
+**Version:** 2.0  
+**Status:** Designed; not yet implemented in the frontend  
+**Last Updated:** 2026-12-24
 
 ## 1. Overview
 
-This document describes the main user journeys and interaction sequences within Cubiland.
+This document describes the main user journeys and interaction sequences within Cubiland, as shown in the design of December 2026.
 
-User flows illustrate how users navigate the platform, access its features, and complete key tasks.
+The numbers in brackets are the numbers of the screens in Figma and in `frontend/design/screens/03-ui-design/`. The [Sitemap](Sitemap.md) lists all pages and says which of them are planned after the first release.
 
 ## 2. User Flow Index
 
@@ -22,6 +22,8 @@ User flows illustrate how users navigate the platform, access its features, and 
 | UF-06 | Solve History | Reviewing previous solves |
 | UF-07 | Statistics & Progress | Tracking performance and improvement |
 | UF-08 | Gamification | Stars, achievements, levels, and rewards |
+| UF-09 | Shop | Spending coins on looks for the timer and the cube |
+| UF-10 | Premium | Comparing the plans and subscribing |
 
 ## 3. Detailed User Flows
 
@@ -29,96 +31,138 @@ User flows illustrate how users navigate the platform, access its features, and 
 
 **Goal:** Allow users to create an account or access an existing account.
 
-Document the following:
-- Registration entry point
-- Account creation
-- Input validation
-- Authentication
-- Successful login
-- Error and recovery states
+**Create an account**
+1. The visitor opens the start page (00-01) and chooses "Create account".
+2. They enter a username, an email address and a password (01-02).
+3. Cubiland sends a link and asks them to check their email (01-04). They can send it again after a short wait or use another address.
+4. The link opens the confirmation (01-05), and they sign in (01-01).
+
+**Set a new password**
+1. "Forgot your password?" asks for the email address (01-03). The answer does not reveal whether the address belongs to an account.
+2. The link in the email opens the page for the new password (01-03).
+3. After saving it, the user is signed out everywhere and signs in again.
+
+**Errors**
+- Wrong details when signing in (01-01) and fields that need a correction (01-02) are explained on the same page.
+- A link that was already used or is too old leads to a page that sends a new one (01-06).
+- When a session ends, a dialog asks the user to sign in again and brings them back to the same page (13-01).
 
 ### UF-02 — Onboarding
 
 **Goal:** Introduce new users to Cubiland and prepare their initial experience.
 
-Document:
-- Onboarding entry point
-- Initial setup steps
-- User preferences
-- Completion state
-- Navigation to the main dashboard
+1. After the first sign-in, Cubiland asks how fast the user solves a cube (02-02). There are five answers, and the step can be skipped.
+2. The next page suggests a first step (02-03): start lesson 1, time a solve, or go to the overview.
+3. The overview of the first day shows lesson 1 and explains what appears after the first solves (03-01).
+
+**Not decided yet:** the five answers and what each one opens.
 
 ### UF-03 — Course Learning
 
 **Goal:** Allow users to study structured speedcubing lessons.
 
-Document:
-- Opening the learning section
-- Selecting a course
-- Navigating lessons
-- Viewing lesson content
-- Completing lessons
-- Tracking learning progress
+1. The user opens Learn (04-01) and chooses the course, or continues the next lesson from the overview (03-01).
+2. The course page (04-02) shows each lesson as done, next or locked. One sticker is one lesson.
+3. In the lesson (04-03) they read the steps, play the moves on the cube and practice.
+4. "Complete lesson" leads to the finished lesson (04-04), which opens the next one.
+
+**Rules and alternative paths**
+- Lessons open one after another. Finished lessons stay open.
+- A locked lesson says which lesson opens it (13-01).
+- Visitors see the course and its lessons (04-02), but need a free account to open one.
 
 ### UF-04 — Practice
 
 **Goal:** Allow users to practice algorithms and improve execution.
 
-Document:
-- Opening Practice
-- Selecting an algorithm or practice category
-- Viewing the algorithm
-- Practicing execution
-- Reviewing practice progress
+**Drill**
+1. The user opens Practice (06-01), chooses a drill and the cases they want.
+2. Each question shows a case (06-02), and the answer explains how to recognize it.
+3. The result (06-02) shows the time for each case and the cases to look at again.
+
+**Algorithms**
+1. The user finds a case by its picture, its name or its moves (05-01).
+2. The page of the case (05-02) shows the moves, how to spot it, how to set it up and the last attempts.
+3. "Practise" starts a drill with this case.
+
+The overview (03-01) also suggests practice from the finished lessons.
 
 ### UF-05 — Timer & Solve Recording
 
 **Goal:** Allow users to time solves and record their performance.
 
-Document:
-- Opening Timer
-- Generating a scramble
-- Starting the timer
-- Stopping the timer
-- Recording the solve
-- Reviewing the result
+1. The timer (06-03) shows a scramble and the cube as it should look after it.
+2. If inspection is on, the user starts it and plans the solve while the seconds count.
+3. They hold the spacebar, or the screen on a phone. The clock turns red.
+4. After the hold time the whole screen turns green. Letting go starts the clock.
+5. While the clock runs, nothing else is visible. Any key stops it, or only the spacebar, depending on the settings.
+6. The result (06-04) shows the time and what is new, such as a personal best. The user can add +2 or DNF, delete the solve or start the next one.
+
+**Alternative paths**
+- **Sessions:** the user switches, creates, renames and deletes sessions (06-03). Deleting a session also deletes its solves, after a confirmation (13-01).
+- **Without an account:** the timer works, but the times are gone when the page is reloaded or closed (06-03).
+- **Solve not saved:** the time stays on the page, and the user can save it again or throw it away (06-04). Leaving the page asks first (13-01).
+- **Settings:** inspection, alerts, hold time, what stops the clock, the smallest unit and saving every solve are set on the timer settings page (08-07).
 
 ### UF-06 — Solve History
 
 **Goal:** Allow users to review and manage their solve records.
 
-Document:
-- Opening Solve History
-- Viewing recorded solves
-- Reviewing individual results
-- Accessing available solve details
+1. The user opens Statistics and chooses History (07-01), or follows "All solves" from the timer.
+2. Solves are grouped by day and can be filtered by session.
+3. A solve opens in the list on a desktop (07-01) and on its own page on a phone (07-02).
+4. Deleting a solve asks first (13-01) and works out the averages again.
 
 ### UF-07 — Statistics & Progress
 
 **Goal:** Help users understand their performance and improvement over time.
 
-Document:
-- Opening Statistics
-- Viewing performance metrics
-- Comparing results
-- Reviewing progress over time
+1. The user opens Statistics (07-03) and chooses all sessions or one session.
+2. The page shows the change over time, the personal best, the mean, the best of every average and where the times land.
+3. "See solves" opens the solves of a best average (07-03) and shows which ones count.
+
+**Few solves:** each average says how many solves are still missing (07-03).
+
+**Not decided yet:** which long-term trends belong to Premium.
 
 ### UF-08 — Gamification
 
 **Goal:** Encourage consistent learning and practice through gamification.
 
-Document:
-- Earning Stars
-- Tracking levels
-- Unlocking achievements
-- Receiving rewards
-- Viewing gamification progress
+1. Finishing lessons, solves and other goals earns achievements. Each one teaches the user's cube a pattern (08-01).
+2. Stars show what the user has done and cannot be spent. Six levels are the six faces of a cube (08-03).
+3. Coins are earned and spent in the shop. The list shows every change and the balance (08-02).
+
+**Samples in the design:** the achievements, the stars, the stars for each level and the coin amounts.
+
+### UF-09 — Shop
+
+**Goal:** Let users spend coins on looks for their timer and cube.
+
+1. The user opens the shop and chooses timer digits, a mat or a sticker set (10-01). The page shows it on their own timer and cube before they pay.
+2. "Try it on the timer" opens the timer with the item.
+3. Buying asks first and shows how many coins are left (10-02).
+4. "Yours" lists what the user owns and what is in use (10-03).
+
+**Alternative paths:** too few coins, an item the user already owns, and an item that is not on sale each have a dialog (13-01).
+
+Items never make a solve faster. All items and prices in the design are samples.
+
+### UF-10 — Premium
+
+**Goal:** Let users compare the plans and subscribe.
+
+1. The user opens Premium from the account menu, the account page or a lesson that belongs to Premium (13-01).
+2. The page (11-02) compares Free and Premium. The beginner course stays free.
+3. The checkout (11-03) offers a monthly or yearly payment and then leads to the page of the payment service.
+
+**Not decided yet:** the prices, what belongs to each plan, and Stripe as the payment service.
 
 ## 4. Flow Diagrams
 
-Detailed flow diagrams should be maintained in the Figma project.
+The Figma page "01 - Architecture" contains the flow diagrams of 2026-11. They were not redrawn for the new design. Where they differ, this document and the UI Design page apply.
 
-Each flow should include:
+New or updated diagrams should include:
 - Starting point
 - User actions
 - System responses
@@ -129,6 +173,6 @@ Each flow should include:
 
 ## 5. Design References
 
-**Figma User Flows:** [Cubiland — Figma User Flows](https://www.figma.com/design/koIB4YZF2P1bfkXj0xOpLa/Cubiland-%E2%80%94-UX-UI-Design?node-id=6-3&t=kjRGJoPFvCzcoXBv-4)
+**Figma UI Design:** [Cubiland — UI Design](https://www.figma.com/design/koIB4YZF2P1bfkXj0xOpLa/Cubiland-%E2%80%94-UX-UI-Design?node-id=1-845)
 
-The Figma diagrams serve as the visual reference for the documented user journeys.
+**Figma User Flows:** [Cubiland — Figma User Flows](https://www.figma.com/design/koIB4YZF2P1bfkXj0xOpLa/Cubiland-%E2%80%94-UX-UI-Design?node-id=6-3&t=kjRGJoPFvCzcoXBv-4)

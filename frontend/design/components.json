@@ -3381,1882 +3381,887 @@
     "instanceCount": 0
   },
   {
-    "id": "166:5079",
-    "name": "Cubiland/Brand/Original logo",
+    "id": "210:20534",
+    "name": "Logo",
     "type": "COMPONENT",
-    "key": "21247825cbe11699b4c37921871186a647bde437",
-    "description": "Original supplied JPG; unchanged full image. Preserve aspect ratio 1133:1280. Never crop, recolor, redraw or replace.",
+    "key": "4ac53502f2bc8790457c133e10e5b3b774ffda1a",
+    "description": "The Cubiland logo. Use it on the dark mat only: on white, its white side would disappear.",
     "remote": false,
     "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "instanceCount": 5
+    "file": "screens/03-ui-design/logo-on-the-mat--210-20533.json",
+    "instanceCount": 94,
+    "svg": "svg/logo--210-20534.svg"
   },
   {
-    "id": "166:5381",
-    "name": "Cubiland/Icon/Home",
+    "id": "210:20542",
+    "name": "Icon/arrow-left",
     "type": "COMPONENT",
-    "key": "b2619e63be115c01329dcdbbea55bedac172182c",
-    "description": "Rounded outline icon. Lucide (ISC); 24 px box, 2 px stroke. Source: github.com/lucide-icons/lucide",
+    "key": "ec88c528be947c7c50208696552bebde5d79bc1f",
+    "description": "",
     "remote": false,
     "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
+    "file": "screens/03-ui-design/icons-on-the-mat--210-20541.json",
+    "instanceCount": 8,
+    "svg": "svg/icon-arrow-left--210-20542.svg"
+  },
+  {
+    "id": "210:20546",
+    "name": "Icon/book-open",
+    "type": "COMPONENT",
+    "key": "d98f210975acb9be78f20c7cd9193fcc7a54f5a2",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/icons-on-the-mat--210-20541.json",
+    "instanceCount": 25,
+    "svg": "svg/icon-book-open--210-20546.svg"
+  },
+  {
+    "id": "210:20550",
+    "name": "Icon/chart-line",
+    "type": "COMPONENT",
+    "key": "563995ce159fc974dcea6b9d43a4c8ee3b5764c8",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/icons-on-the-mat--210-20541.json",
+    "instanceCount": 25,
+    "svg": "svg/icon-chart-line--210-20550.svg"
+  },
+  {
+    "id": "210:20554",
+    "name": "Icon/check",
+    "type": "COMPONENT",
+    "key": "2a7f28f77a29d7c9518b40ae6b702da39f1378a0",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/icons-on-the-mat--210-20541.json",
+    "instanceCount": 52,
+    "svg": "svg/icon-check--210-20554.svg"
+  },
+  {
+    "id": "210:20557",
+    "name": "Icon/chevron-down",
+    "type": "COMPONENT",
+    "key": "a7881220158048ec1d61abd9e62b021bcf65e289",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/icons-on-the-mat--210-20541.json",
+    "instanceCount": 49,
+    "svg": "svg/icon-chevron-down--210-20557.svg"
+  },
+  {
+    "id": "210:20560",
+    "name": "Icon/chevron-right",
+    "type": "COMPONENT",
+    "key": "dda1c7575f82962d655771e07e7ba735beac7ba8",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/icons-on-the-mat--210-20541.json",
+    "instanceCount": 21,
+    "svg": "svg/icon-chevron-right--210-20560.svg"
+  },
+  {
+    "id": "210:20563",
+    "name": "Icon/coin",
+    "type": "COMPONENT",
+    "key": "2885951e79244818cf2197ac2b9be48577dfa59f",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/icons-on-the-mat--210-20541.json",
     "instanceCount": 37,
-    "svg": "svg/cubiland-icon-home--166-5381.svg"
+    "svg": "svg/icon-coin--210-20563.svg"
   },
   {
-    "id": "166:5387",
-    "name": "Cubiland/Icon/Timer",
+    "id": "210:20567",
+    "name": "Icon/crown",
     "type": "COMPONENT",
-    "key": "2edec049470798229bd55a1c4c46f82817e21a5f",
-    "description": "Rounded outline icon. Lucide (ISC); 24 px box, 2 px stroke. Source: github.com/lucide-icons/lucide",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "instanceCount": 44,
-    "svg": "svg/cubiland-icon-timer--166-5387.svg"
-  },
-  {
-    "id": "166:5394",
-    "name": "Cubiland/Icon/Graduation Cap",
-    "type": "COMPONENT",
-    "key": "376f518bb6bde3d5a7c7f3f1cdd30f4e1d81abff",
-    "description": "Rounded outline icon. Lucide (ISC); 24 px box, 2 px stroke. Source: github.com/lucide-icons/lucide",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "instanceCount": 37,
-    "svg": "svg/cubiland-icon-graduation-cap--166-5394.svg"
-  },
-  {
-    "id": "166:5401",
-    "name": "Cubiland/Icon/Trophy",
-    "type": "COMPONENT",
-    "key": "49258725f8cdf3000aa45a5fa61348f24268415d",
-    "description": "Rounded outline icon. Lucide (ISC); 24 px box, 2 px stroke. Source: github.com/lucide-icons/lucide",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "instanceCount": 4,
-    "svg": "svg/cubiland-icon-trophy--166-5401.svg"
-  },
-  {
-    "id": "166:5411",
-    "name": "Cubiland/Icon/Settings",
-    "type": "COMPONENT",
-    "key": "c0ef5d33887811580c14ef85dc9088875b04c9a6",
-    "description": "Rounded outline icon. Lucide (ISC); 24 px box, 2 px stroke. Source: github.com/lucide-icons/lucide",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "instanceCount": 44,
-    "svg": "svg/cubiland-icon-settings--166-5411.svg"
-  },
-  {
-    "id": "166:5418",
-    "name": "Cubiland/Icon/Check",
-    "type": "COMPONENT",
-    "key": "c1ee2cbed5e06ca53b76e8b82d25dde0f617ea8e",
-    "description": "Rounded outline icon. Lucide (ISC); 24 px box, 2 px stroke. Source: github.com/lucide-icons/lucide",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "instanceCount": 44,
-    "svg": "svg/cubiland-icon-check--166-5418.svg"
-  },
-  {
-    "id": "166:5423",
-    "name": "Cubiland/Icon/Close",
-    "type": "COMPONENT",
-    "key": "1a5e4961084d6ad18810a6beac1675e972e2abce",
-    "description": "Rounded outline icon. Lucide (ISC); 24 px box, 2 px stroke. Source: github.com/lucide-icons/lucide",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "instanceCount": 156,
-    "svg": "svg/cubiland-icon-close--166-5423.svg"
-  },
-  {
-    "id": "166:5428",
-    "name": "Cubiland/Icon/Chevron down",
-    "type": "COMPONENT",
-    "key": "b68d6f6e3c11485dbec81ceabb0066287106f87c",
-    "description": "Rounded outline icon. Lucide (ISC); 24 px box, 2 px stroke. Source: github.com/lucide-icons/lucide",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "instanceCount": 48,
-    "svg": "svg/cubiland-icon-chevron-down--166-5428.svg"
-  },
-  {
-    "id": "166:5433",
-    "name": "Cubiland/Icon/Loading",
-    "type": "COMPONENT",
-    "key": "baed660ce5056eab266eb712901d2dc9691a8921",
-    "description": "Rounded outline icon. Lucide (ISC); 24 px box, 2 px stroke. Source: github.com/lucide-icons/lucide",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "instanceCount": 45,
-    "svg": "svg/cubiland-icon-loading--166-5433.svg"
-  },
-  {
-    "id": "166:5438",
-    "name": "Cubiland/Icon/Alert",
-    "type": "COMPONENT",
-    "key": "1c90312ff7c1972ff9085351b02a07eb604a69c5",
-    "description": "Rounded outline icon. Lucide (ISC); 24 px box, 2 px stroke. Source: github.com/lucide-icons/lucide",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "instanceCount": 43,
-    "svg": "svg/cubiland-icon-alert--166-5438.svg"
-  },
-  {
-    "id": "166:5445",
-    "name": "Cubiland/Icon/Algorithms",
-    "type": "COMPONENT",
-    "key": "0d2ee621be231ac60b55b6daa881a7a0db6c451e",
+    "key": "b4e4a3ecd758aa9a29ed7cb0bd12192a7ccedec6",
     "description": "",
     "remote": false,
     "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "instanceCount": 34,
-    "svg": "svg/cubiland-icon-algorithms--166-5445.svg"
+    "file": "screens/03-ui-design/icons-on-the-mat--210-20541.json",
+    "instanceCount": 2,
+    "svg": "svg/icon-crown--210-20567.svg"
   },
   {
-    "id": "166:5450",
-    "name": "Cubiland/Icon/Practice",
+    "id": "210:20571",
+    "name": "Icon/eye",
     "type": "COMPONENT",
-    "key": "bc7871d159dc3fca678b776c7b3887abf1ac6bed",
+    "key": "97a891195d269f6b27f10741326ec67cf05f1d99",
     "description": "",
     "remote": false,
     "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "instanceCount": 34,
-    "svg": "svg/cubiland-icon-practice--166-5450.svg"
+    "file": "screens/03-ui-design/icons-on-the-mat--210-20541.json",
+    "instanceCount": 27,
+    "svg": "svg/icon-eye--210-20571.svg"
   },
   {
-    "id": "166:5455",
-    "name": "Cubiland/Icon/Statistics",
+    "id": "210:20575",
+    "name": "Icon/globe",
     "type": "COMPONENT",
-    "key": "425c7ee125140f89a2d14943e6e1fced0f5ba23b",
+    "key": "1b0735f59e6560a48a893425995fe93f3e6f5146",
     "description": "",
     "remote": false,
     "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "instanceCount": 34,
-    "svg": "svg/cubiland-icon-statistics--166-5455.svg"
+    "file": "screens/03-ui-design/icons-on-the-mat--210-20541.json",
+    "instanceCount": 2,
+    "svg": "svg/icon-globe--210-20575.svg"
   },
   {
-    "id": "166:5462",
-    "name": "Cubiland/Icon/Shop",
+    "id": "210:20580",
+    "name": "Icon/grid-3x3",
     "type": "COMPONENT",
-    "key": "375f9e35910d43d66783572d2a0fbfe1a7ea6a98",
+    "key": "dd118dc4f155eb6b1bbdf13f2346794b65b52229",
     "description": "",
     "remote": false,
     "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "instanceCount": 34,
-    "svg": "svg/cubiland-icon-shop--166-5462.svg"
+    "file": "screens/03-ui-design/icons-on-the-mat--210-20541.json",
+    "instanceCount": 25,
+    "svg": "svg/icon-grid-3x3--210-20580.svg"
   },
   {
-    "id": "166:5469",
-    "name": "Cubiland/Icon/Premium",
+    "id": "210:20587",
+    "name": "Icon/house",
     "type": "COMPONENT",
-    "key": "cfbab421f7afddc6be7f70f5871e0177c1b62cff",
+    "key": "9558a38dd2da8ec81ae40f6ae200141c9aa6277c",
     "description": "",
     "remote": false,
     "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "instanceCount": 34,
-    "svg": "svg/cubiland-icon-premium--166-5469.svg"
+    "file": "screens/03-ui-design/icons-on-the-mat--210-20541.json",
+    "instanceCount": 1,
+    "svg": "svg/icon-house--210-20587.svg"
   },
   {
-    "id": "166:5492",
-    "name": "Cubiland/Button",
+    "id": "210:20591",
+    "name": "Icon/lock",
+    "type": "COMPONENT",
+    "key": "8a5fe23b0fe6f92fe59a563923a235aa7031a958",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/icons-on-the-mat--210-20541.json",
+    "instanceCount": 33,
+    "svg": "svg/icon-lock--210-20591.svg"
+  },
+  {
+    "id": "210:20595",
+    "name": "Icon/log-out",
+    "type": "COMPONENT",
+    "key": "a010f58202cfb2dbdc287b06238bd5f1538eea3d",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/icons-on-the-mat--210-20541.json",
+    "instanceCount": 2,
+    "svg": "svg/icon-log-out--210-20595.svg"
+  },
+  {
+    "id": "210:20600",
+    "name": "Icon/pause",
+    "type": "COMPONENT",
+    "key": "fe4c60f782c365e859701d0fe0aba1100ff6b3e2",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/icons-on-the-mat--210-20541.json",
+    "instanceCount": 3,
+    "svg": "svg/icon-pause--210-20600.svg"
+  },
+  {
+    "id": "210:20604",
+    "name": "Icon/pencil",
+    "type": "COMPONENT",
+    "key": "84d3b6380302231c9a9d266ef405ad82fcc73732",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/icons-on-the-mat--210-20541.json",
+    "instanceCount": 5,
+    "svg": "svg/icon-pencil--210-20604.svg"
+  },
+  {
+    "id": "210:20608",
+    "name": "Icon/play",
+    "type": "COMPONENT",
+    "key": "b91e4b88756f92450d75fd8b8e0944b0c5402711",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/icons-on-the-mat--210-20541.json",
+    "instanceCount": 154,
+    "svg": "svg/icon-play--210-20608.svg"
+  },
+  {
+    "id": "210:20611",
+    "name": "Icon/plus",
+    "type": "COMPONENT",
+    "key": "14d59a4a116377783a8eae29b041af3812530a56",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/icons-on-the-mat--210-20541.json",
+    "instanceCount": 1,
+    "svg": "svg/icon-plus--210-20611.svg"
+  },
+  {
+    "id": "210:20615",
+    "name": "Icon/repeat-2",
+    "type": "COMPONENT",
+    "key": "32e3277e493cb8d904958b7d45900c74c58b41f7",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/icons-on-the-mat--210-20541.json",
+    "instanceCount": 26,
+    "svg": "svg/icon-repeat-2--210-20615.svg"
+  },
+  {
+    "id": "210:20621",
+    "name": "Icon/search",
+    "type": "COMPONENT",
+    "key": "c792bedbb139fd9ec5a88ce61c31b517827a0842",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/icons-on-the-mat--210-20541.json",
+    "instanceCount": 5,
+    "svg": "svg/icon-search--210-20621.svg"
+  },
+  {
+    "id": "210:20625",
+    "name": "Icon/settings",
+    "type": "COMPONENT",
+    "key": "b87ac45ca87230fa55b1504ab5f9012a6d2a923a",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/icons-on-the-mat--210-20541.json",
+    "instanceCount": 2,
+    "svg": "svg/icon-settings--210-20625.svg"
+  },
+  {
+    "id": "210:20629",
+    "name": "Icon/shopping-bag",
+    "type": "COMPONENT",
+    "key": "e5700a02b4b8b41d35ba3350ed238c566c96704c",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/icons-on-the-mat--210-20541.json",
+    "instanceCount": 1,
+    "svg": "svg/icon-shopping-bag--210-20629.svg"
+  },
+  {
+    "id": "210:20634",
+    "name": "Icon/skip-back",
+    "type": "COMPONENT",
+    "key": "a5299696a542343a8f2a6229fe15ad44fcd6f934",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/icons-on-the-mat--210-20541.json",
+    "instanceCount": 2,
+    "svg": "svg/icon-skip-back--210-20634.svg"
+  },
+  {
+    "id": "210:20638",
+    "name": "Icon/skip-forward",
+    "type": "COMPONENT",
+    "key": "047018bb98884d9f6c6cb8490f916baf97494f18",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/icons-on-the-mat--210-20541.json",
+    "instanceCount": 11,
+    "svg": "svg/icon-skip-forward--210-20638.svg"
+  },
+  {
+    "id": "210:20642",
+    "name": "Icon/star",
+    "type": "COMPONENT",
+    "key": "0e4298440829de1dc47493efeff6b1a5c58694e9",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/icons-on-the-mat--210-20541.json",
+    "instanceCount": 2,
+    "svg": "svg/icon-star--210-20642.svg"
+  },
+  {
+    "id": "210:20645",
+    "name": "Icon/timer",
+    "type": "COMPONENT",
+    "key": "d3c330916d4930afe6a67ae4c529fe64ba4ebf10",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/icons-on-the-mat--210-20541.json",
+    "instanceCount": 25,
+    "svg": "svg/icon-timer--210-20645.svg"
+  },
+  {
+    "id": "210:20650",
+    "name": "Icon/trash",
+    "type": "COMPONENT",
+    "key": "daf356b89b3e6d9ba69b8d12cc8cbba5aed65434",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/icons-on-the-mat--210-20541.json",
+    "instanceCount": 10,
+    "svg": "svg/icon-trash--210-20650.svg"
+  },
+  {
+    "id": "210:20657",
+    "name": "Icon/triangle-alert",
+    "type": "COMPONENT",
+    "key": "924cc566c725d62e6217fd415a4beeea8eee2f4f",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/icons-on-the-mat--210-20541.json",
+    "instanceCount": 7,
+    "svg": "svg/icon-triangle-alert--210-20657.svg"
+  },
+  {
+    "id": "210:20662",
+    "name": "Icon/undo-2",
+    "type": "COMPONENT",
+    "key": "1cc43fbb493b010f055ebe386c8766eb9d50d35b",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/icons-on-the-mat--210-20541.json",
+    "instanceCount": 1,
+    "svg": "svg/icon-undo-2--210-20662.svg"
+  },
+  {
+    "id": "210:20666",
+    "name": "Icon/user",
+    "type": "COMPONENT",
+    "key": "4ee8066185d5eb10b9af83fe67038a605ebe8774",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/icons-on-the-mat--210-20541.json",
+    "instanceCount": 2,
+    "svg": "svg/icon-user--210-20666.svg"
+  },
+  {
+    "id": "210:20670",
+    "name": "Icon/wifi-off",
+    "type": "COMPONENT",
+    "key": "bd2d51347f13cc7d08a9785f593c91121cd04034",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/icons-on-the-mat--210-20541.json",
+    "instanceCount": 2,
+    "svg": "svg/icon-wifi-off--210-20670.svg"
+  },
+  {
+    "id": "210:20679",
+    "name": "Icon/x",
+    "type": "COMPONENT",
+    "key": "c1de1a0fc4d4ab16383ead875618fe721b5d1a01",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/icons-on-the-mat--210-20541.json",
+    "instanceCount": 8,
+    "svg": "svg/icon-x--210-20679.svg"
+  },
+  {
+    "id": "210:20685",
+    "name": "Button",
     "type": "COMPONENT_SET",
-    "key": "0337c913b4700f09802ad9639af27e0c83499c99",
-    "description": "Cubiland · Button · reusable variants. Text properties are editable. Use keyboard and reduced-motion guidelines.",
+    "key": "ff0b24eb3fc10f53a98211c376299f457935f4da",
+    "description": "One main action on each screen. The second action has one version for the dark mat and one for the white sheet. Large is 52 high, small is 44.",
     "remote": false,
     "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
+    "file": "screens/03-ui-design/button--210-20685.json",
     "componentPropertyDefinitions": {
-      "Label#16:25": {
+      "Label#36:0": {
         "type": "TEXT",
-        "defaultValue": "Continue"
+        "defaultValue": "Start lesson 1"
       },
-      "Kind": {
-        "type": "VARIANT",
-        "defaultValue": "Primary",
-        "variantOptions": [
-          "Primary",
-          "Secondary",
-          "Achievement",
-          "Destructive"
-        ]
+      "Show label#36:13": {
+        "type": "BOOLEAN",
+        "defaultValue": true
       },
-      "State": {
-        "type": "VARIANT",
-        "defaultValue": "Default",
-        "variantOptions": [
-          "Default",
-          "Hover",
-          "Active",
-          "Focus",
-          "Disabled",
-          "Loading"
-        ]
-      }
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5493",
-    "name": "Kind=Primary, State=Default",
-    "type": "COMPONENT",
-    "key": "ae398c32bf2a774710e1671a23219c8045cda1c5",
-    "description": "Primary button · Default. Disabled is noninteractive; loading announces busy.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5492",
-    "componentSetName": "Cubiland/Button",
-    "variantProperties": {
-      "Kind": "Primary",
-      "State": "Default"
-    },
-    "instanceCount": 264
-  },
-  {
-    "id": "166:5495",
-    "name": "Kind=Primary, State=Hover",
-    "type": "COMPONENT",
-    "key": "88a512820a4f6595fc476ed9e6a831f8a6dc9956",
-    "description": "Primary button · Hover. Disabled is noninteractive; loading announces busy.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5492",
-    "componentSetName": "Cubiland/Button",
-    "variantProperties": {
-      "Kind": "Primary",
-      "State": "Hover"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5497",
-    "name": "Kind=Primary, State=Active",
-    "type": "COMPONENT",
-    "key": "0513cc9b5069b2effa5f4954b978220e59334543",
-    "description": "Primary button · Active. Disabled is noninteractive; loading announces busy.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5492",
-    "componentSetName": "Cubiland/Button",
-    "variantProperties": {
-      "Kind": "Primary",
-      "State": "Active"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5499",
-    "name": "Kind=Primary, State=Focus",
-    "type": "COMPONENT",
-    "key": "845c76e0be15bd59ec6523960e14d151912865e7",
-    "description": "Primary button · Focus. Disabled is noninteractive; loading announces busy.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5492",
-    "componentSetName": "Cubiland/Button",
-    "variantProperties": {
-      "Kind": "Primary",
-      "State": "Focus"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5501",
-    "name": "Kind=Primary, State=Disabled",
-    "type": "COMPONENT",
-    "key": "69914f203899a5bc237f60b2945f5074e7775bee",
-    "description": "Primary button · Disabled. Disabled is noninteractive; loading announces busy.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5492",
-    "componentSetName": "Cubiland/Button",
-    "variantProperties": {
-      "Kind": "Primary",
-      "State": "Disabled"
-    },
-    "instanceCount": 38
-  },
-  {
-    "id": "166:5503",
-    "name": "Kind=Primary, State=Loading",
-    "type": "COMPONENT",
-    "key": "4447e3dd60ed067b95da03b4d1ec3d6674124647",
-    "description": "Primary button · Loading. Disabled is noninteractive; loading announces busy.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5492",
-    "componentSetName": "Cubiland/Button",
-    "variantProperties": {
-      "Kind": "Primary",
-      "State": "Loading"
-    },
-    "instanceCount": 37
-  },
-  {
-    "id": "166:5506",
-    "name": "Kind=Secondary, State=Default",
-    "type": "COMPONENT",
-    "key": "42eba1fe7bdc7e294f1b5ecf4c9e4f0e84ca8d98",
-    "description": "Secondary button · Default. Disabled is noninteractive; loading announces busy.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5492",
-    "componentSetName": "Cubiland/Button",
-    "variantProperties": {
-      "Kind": "Secondary",
-      "State": "Default"
-    },
-    "instanceCount": 193
-  },
-  {
-    "id": "166:5508",
-    "name": "Kind=Secondary, State=Hover",
-    "type": "COMPONENT",
-    "key": "affd112ae07c691fe0db455fba107f63619b3612",
-    "description": "Secondary button · Hover. Disabled is noninteractive; loading announces busy.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5492",
-    "componentSetName": "Cubiland/Button",
-    "variantProperties": {
-      "Kind": "Secondary",
-      "State": "Hover"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5510",
-    "name": "Kind=Secondary, State=Active",
-    "type": "COMPONENT",
-    "key": "f0a196e8c49a0064c702e6ac0e21badb49075ba8",
-    "description": "Secondary button · Active. Disabled is noninteractive; loading announces busy.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5492",
-    "componentSetName": "Cubiland/Button",
-    "variantProperties": {
-      "Kind": "Secondary",
-      "State": "Active"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5512",
-    "name": "Kind=Secondary, State=Focus",
-    "type": "COMPONENT",
-    "key": "022744b4bb2400369692fb7b73a8edd4c187f024",
-    "description": "Secondary button · Focus. Disabled is noninteractive; loading announces busy.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5492",
-    "componentSetName": "Cubiland/Button",
-    "variantProperties": {
-      "Kind": "Secondary",
-      "State": "Focus"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5514",
-    "name": "Kind=Secondary, State=Disabled",
-    "type": "COMPONENT",
-    "key": "79f560039a45d8a4d1539eb816c68b3d19cfb258",
-    "description": "Secondary button · Disabled. Disabled is noninteractive; loading announces busy.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5492",
-    "componentSetName": "Cubiland/Button",
-    "variantProperties": {
-      "Kind": "Secondary",
-      "State": "Disabled"
-    },
-    "instanceCount": 8
-  },
-  {
-    "id": "166:5516",
-    "name": "Kind=Secondary, State=Loading",
-    "type": "COMPONENT",
-    "key": "58be7d6cb6ff831a2c432d023bad9158bc0a9f2d",
-    "description": "Secondary button · Loading. Disabled is noninteractive; loading announces busy.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5492",
-    "componentSetName": "Cubiland/Button",
-    "variantProperties": {
-      "Kind": "Secondary",
-      "State": "Loading"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5519",
-    "name": "Kind=Achievement, State=Default",
-    "type": "COMPONENT",
-    "key": "cc7ad71521d8153956cc6cf132d61fc794f33f83",
-    "description": "Achievement button · Default. Disabled is noninteractive; loading announces busy.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5492",
-    "componentSetName": "Cubiland/Button",
-    "variantProperties": {
-      "Kind": "Achievement",
-      "State": "Default"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5521",
-    "name": "Kind=Achievement, State=Hover",
-    "type": "COMPONENT",
-    "key": "04ddd4b3cdfceb5896d44f9d3fd34b118027fcbd",
-    "description": "Achievement button · Hover. Disabled is noninteractive; loading announces busy.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5492",
-    "componentSetName": "Cubiland/Button",
-    "variantProperties": {
-      "Kind": "Achievement",
-      "State": "Hover"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5523",
-    "name": "Kind=Achievement, State=Active",
-    "type": "COMPONENT",
-    "key": "734aa44e7738355dd5f12bb7809fca6ece27589c",
-    "description": "Achievement button · Active. Disabled is noninteractive; loading announces busy.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5492",
-    "componentSetName": "Cubiland/Button",
-    "variantProperties": {
-      "Kind": "Achievement",
-      "State": "Active"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5525",
-    "name": "Kind=Achievement, State=Focus",
-    "type": "COMPONENT",
-    "key": "aac5b563d57185a1504e699092f774a7c099f5b6",
-    "description": "Achievement button · Focus. Disabled is noninteractive; loading announces busy.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5492",
-    "componentSetName": "Cubiland/Button",
-    "variantProperties": {
-      "Kind": "Achievement",
-      "State": "Focus"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5527",
-    "name": "Kind=Achievement, State=Disabled",
-    "type": "COMPONENT",
-    "key": "24032986c1428648e83d965d43fe32f581b1311d",
-    "description": "Achievement button · Disabled. Disabled is noninteractive; loading announces busy.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5492",
-    "componentSetName": "Cubiland/Button",
-    "variantProperties": {
-      "Kind": "Achievement",
-      "State": "Disabled"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5529",
-    "name": "Kind=Achievement, State=Loading",
-    "type": "COMPONENT",
-    "key": "aaa9a47d9e044369b3bb213d2818fb5af8116f1f",
-    "description": "Achievement button · Loading. Disabled is noninteractive; loading announces busy.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5492",
-    "componentSetName": "Cubiland/Button",
-    "variantProperties": {
-      "Kind": "Achievement",
-      "State": "Loading"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5532",
-    "name": "Kind=Destructive, State=Default",
-    "type": "COMPONENT",
-    "key": "97b0ddc9522cb3553e3f5fe39719177f3173cd12",
-    "description": "Destructive button · Default. Disabled is noninteractive; loading announces busy.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5492",
-    "componentSetName": "Cubiland/Button",
-    "variantProperties": {
-      "Kind": "Destructive",
-      "State": "Default"
-    },
-    "instanceCount": 1
-  },
-  {
-    "id": "166:5534",
-    "name": "Kind=Destructive, State=Hover",
-    "type": "COMPONENT",
-    "key": "1ba7b8cbf9ed7326382ed7dc98a8e99154cd9468",
-    "description": "Destructive button · Hover. Disabled is noninteractive; loading announces busy.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5492",
-    "componentSetName": "Cubiland/Button",
-    "variantProperties": {
-      "Kind": "Destructive",
-      "State": "Hover"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5536",
-    "name": "Kind=Destructive, State=Active",
-    "type": "COMPONENT",
-    "key": "a24dc8d447a1d334830e8cbe3aaa2e2a3310ecd7",
-    "description": "Destructive button · Active. Disabled is noninteractive; loading announces busy.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5492",
-    "componentSetName": "Cubiland/Button",
-    "variantProperties": {
-      "Kind": "Destructive",
-      "State": "Active"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5538",
-    "name": "Kind=Destructive, State=Focus",
-    "type": "COMPONENT",
-    "key": "e398dde62c7c0634b1ed4ed7decacf4fd985fa11",
-    "description": "Destructive button · Focus. Disabled is noninteractive; loading announces busy.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5492",
-    "componentSetName": "Cubiland/Button",
-    "variantProperties": {
-      "Kind": "Destructive",
-      "State": "Focus"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5540",
-    "name": "Kind=Destructive, State=Disabled",
-    "type": "COMPONENT",
-    "key": "004fa05ee3e89a6625708c7d0c9ea9e81cb09eac",
-    "description": "Destructive button · Disabled. Disabled is noninteractive; loading announces busy.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5492",
-    "componentSetName": "Cubiland/Button",
-    "variantProperties": {
-      "Kind": "Destructive",
-      "State": "Disabled"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5542",
-    "name": "Kind=Destructive, State=Loading",
-    "type": "COMPONENT",
-    "key": "ac90c3dc26daf676c7949d52b7777f4bfb4f1c03",
-    "description": "Destructive button · Loading. Disabled is noninteractive; loading announces busy.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5492",
-    "componentSetName": "Cubiland/Button",
-    "variantProperties": {
-      "Kind": "Destructive",
-      "State": "Loading"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5546",
-    "name": "Cubiland/Icon button",
-    "type": "COMPONENT_SET",
-    "key": "b01419294836ba404c2107a1401c4440dad7b199",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentPropertyDefinitions": {
-      "Icon#16:126": {
+      "Icon#36:26": {
+        "type": "BOOLEAN",
+        "defaultValue": false
+      },
+      "Which icon#36:39": {
         "type": "INSTANCE_SWAP",
-        "defaultValue": "166:5411",
+        "defaultValue": "210:20608",
         "preferredValues": []
       },
-      "State": {
+      "Action": {
         "type": "VARIANT",
-        "defaultValue": "Default",
+        "defaultValue": "Main",
         "variantOptions": [
-          "Default",
-          "Hover",
-          "Active",
-          "Focus",
-          "Disabled"
+          "Main",
+          "Second on mat",
+          "Third on mat",
+          "Second on sheet",
+          "Delete",
+          "Not yet possible"
         ]
-      }
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5547",
-    "name": "State=Default",
-    "type": "COMPONENT",
-    "key": "f7477441b014b14a6d41e45e136592bc1de0e70f",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5546",
-    "componentSetName": "Cubiland/Icon button",
-    "variantProperties": {
-      "State": "Default"
-    },
-    "instanceCount": 6,
-    "svg": "svg/cubiland-icon-button-state-default--166-5547.svg"
-  },
-  {
-    "id": "166:5549",
-    "name": "State=Hover",
-    "type": "COMPONENT",
-    "key": "fa2e10e303aa8f9338c0914b470452a139c97f3a",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5546",
-    "componentSetName": "Cubiland/Icon button",
-    "variantProperties": {
-      "State": "Hover"
-    },
-    "instanceCount": 0,
-    "svg": "svg/cubiland-icon-button-state-hover--166-5549.svg"
-  },
-  {
-    "id": "166:5551",
-    "name": "State=Active",
-    "type": "COMPONENT",
-    "key": "0fc925d0dfdae5178ccdcd46e5c41824d1722635",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5546",
-    "componentSetName": "Cubiland/Icon button",
-    "variantProperties": {
-      "State": "Active"
-    },
-    "instanceCount": 1,
-    "svg": "svg/cubiland-icon-button-state-active--166-5551.svg"
-  },
-  {
-    "id": "166:5553",
-    "name": "State=Focus",
-    "type": "COMPONENT",
-    "key": "216220b60b3275ef5ed984457cfcc0c9d918caef",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5546",
-    "componentSetName": "Cubiland/Icon button",
-    "variantProperties": {
-      "State": "Focus"
-    },
-    "instanceCount": 0,
-    "svg": "svg/cubiland-icon-button-state-focus--166-5553.svg"
-  },
-  {
-    "id": "166:5555",
-    "name": "State=Disabled",
-    "type": "COMPONENT",
-    "key": "94f9c92590e5751964f30617047b8c684875c628",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5546",
-    "componentSetName": "Cubiland/Icon button",
-    "variantProperties": {
-      "State": "Disabled"
-    },
-    "instanceCount": 0,
-    "svg": "svg/cubiland-icon-button-state-disabled--166-5555.svg"
-  },
-  {
-    "id": "166:5560",
-    "name": "Cubiland/Input",
-    "type": "COMPONENT_SET",
-    "key": "fe48291ee00194b57dc4d8dbe52e8f5ce1727a1d",
-    "description": "Cubiland · Input · reusable variants. Text properties are editable. Use keyboard and reduced-motion guidelines.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentPropertyDefinitions": {
-      "Value#16:51": {
-        "type": "TEXT",
-        "defaultValue": "PLL"
-      },
-      "Label#16:53": {
-        "type": "TEXT",
-        "defaultValue": "Method"
-      },
-      "State": {
-        "type": "VARIANT",
-        "defaultValue": "Default",
-        "variantOptions": [
-          "Default",
-          "Hover",
-          "Active",
-          "Focus",
-          "Disabled",
-          "Error",
-          "Success",
-          "Loading"
-        ]
-      }
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5561",
-    "name": "State=Default",
-    "type": "COMPONENT",
-    "key": "a8191d8eab7b021bf11eb61a5815c56a25f3451a",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5560",
-    "componentSetName": "Cubiland/Input",
-    "variantProperties": {
-      "State": "Default"
-    },
-    "instanceCount": 23
-  },
-  {
-    "id": "166:5566",
-    "name": "State=Hover",
-    "type": "COMPONENT",
-    "key": "82f2dfdb498ab0d1b69b17f1935b5689303769a1",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5560",
-    "componentSetName": "Cubiland/Input",
-    "variantProperties": {
-      "State": "Hover"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5571",
-    "name": "State=Active",
-    "type": "COMPONENT",
-    "key": "42cf4422037752d2c1678e2a429560b7a26fb9a9",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5560",
-    "componentSetName": "Cubiland/Input",
-    "variantProperties": {
-      "State": "Active"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5576",
-    "name": "State=Focus",
-    "type": "COMPONENT",
-    "key": "c1970c5fc6f92640172e09359f35c442ae2386c0",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5560",
-    "componentSetName": "Cubiland/Input",
-    "variantProperties": {
-      "State": "Focus"
-    },
-    "instanceCount": 1
-  },
-  {
-    "id": "166:5581",
-    "name": "State=Disabled",
-    "type": "COMPONENT",
-    "key": "9bda44b47766d6c570ac7939eb17d11b6f7d00ec",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5560",
-    "componentSetName": "Cubiland/Input",
-    "variantProperties": {
-      "State": "Disabled"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5586",
-    "name": "State=Error",
-    "type": "COMPONENT",
-    "key": "0a967412ec4b25a1779d750af7fc2232dde1f46f",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5560",
-    "componentSetName": "Cubiland/Input",
-    "variantProperties": {
-      "State": "Error"
-    },
-    "instanceCount": 1
-  },
-  {
-    "id": "166:5592",
-    "name": "State=Success",
-    "type": "COMPONENT",
-    "key": "5ec9517f8fb1a96037c81c07a0ff3aab6932c90d",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5560",
-    "componentSetName": "Cubiland/Input",
-    "variantProperties": {
-      "State": "Success"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5598",
-    "name": "State=Loading",
-    "type": "COMPONENT",
-    "key": "15b5c3435a883dfd99e3d0ec4ede2d4e02e31729",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5560",
-    "componentSetName": "Cubiland/Input",
-    "variantProperties": {
-      "State": "Loading"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5607",
-    "name": "Cubiland/Checkbox",
-    "type": "COMPONENT_SET",
-    "key": "e0c7ba17f7426412904243594ded4817694e08e6",
-    "description": "Cubiland · Checkbox · reusable variants. Text properties are editable. Use keyboard and reduced-motion guidelines.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentPropertyDefinitions": {
-      "Label#16:58": {
-        "type": "TEXT",
-        "defaultValue": "Option"
-      },
-      "State": {
-        "type": "VARIANT",
-        "defaultValue": "Off",
-        "variantOptions": [
-          "Off",
-          "On",
-          "Focus",
-          "Disabled"
-        ]
-      }
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5608",
-    "name": "State=Off",
-    "type": "COMPONENT",
-    "key": "efd01dc4d187c2ee3f467779abb2df5272df5bf8",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5607",
-    "componentSetName": "Cubiland/Checkbox",
-    "variantProperties": {
-      "State": "Off"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5611",
-    "name": "State=On",
-    "type": "COMPONENT",
-    "key": "fd0aea0d58ada8a02da78d29941ccf330ca9aab3",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5607",
-    "componentSetName": "Cubiland/Checkbox",
-    "variantProperties": {
-      "State": "On"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5615",
-    "name": "State=Focus",
-    "type": "COMPONENT",
-    "key": "24899e03e53c4073cc2e64af2ad55fc431a39ead",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5607",
-    "componentSetName": "Cubiland/Checkbox",
-    "variantProperties": {
-      "State": "Focus"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5619",
-    "name": "State=Disabled",
-    "type": "COMPONENT",
-    "key": "4da3b92271580567ac68068ce8b068412f1a6065",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5607",
-    "componentSetName": "Cubiland/Checkbox",
-    "variantProperties": {
-      "State": "Disabled"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5624",
-    "name": "Cubiland/Radio",
-    "type": "COMPONENT_SET",
-    "key": "6f1796d8e12c2af6bce4c0b25043ebe5ad4f2d1d",
-    "description": "Cubiland · Radio · reusable variants. Text properties are editable. Use keyboard and reduced-motion guidelines.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentPropertyDefinitions": {
-      "Label#16:63": {
-        "type": "TEXT",
-        "defaultValue": "Option"
-      },
-      "State": {
-        "type": "VARIANT",
-        "defaultValue": "Off",
-        "variantOptions": [
-          "Off",
-          "On",
-          "Focus",
-          "Disabled"
-        ]
-      }
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5625",
-    "name": "State=Off",
-    "type": "COMPONENT",
-    "key": "2f70638b0526f0c0e16d6c1c0b1b774cd22a6a7b",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5624",
-    "componentSetName": "Cubiland/Radio",
-    "variantProperties": {
-      "State": "Off"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5628",
-    "name": "State=On",
-    "type": "COMPONENT",
-    "key": "1960658961a30de3cd34406714c245e0ab4d4dc8",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5624",
-    "componentSetName": "Cubiland/Radio",
-    "variantProperties": {
-      "State": "On"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5632",
-    "name": "State=Focus",
-    "type": "COMPONENT",
-    "key": "2ec7cce102fd69887c10a7f00e136fe393fcb94b",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5624",
-    "componentSetName": "Cubiland/Radio",
-    "variantProperties": {
-      "State": "Focus"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5636",
-    "name": "State=Disabled",
-    "type": "COMPONENT",
-    "key": "45437b2a1b300f29bfa27e48ebba84a3f34390e2",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5624",
-    "componentSetName": "Cubiland/Radio",
-    "variantProperties": {
-      "State": "Disabled"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5641",
-    "name": "Cubiland/Switch",
-    "type": "COMPONENT_SET",
-    "key": "b69a4280cdeb96e59d06fa7a10c69b03a107a30f",
-    "description": "Cubiland · Switch · reusable variants. Text properties are editable. Use keyboard and reduced-motion guidelines.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentPropertyDefinitions": {
-      "Label#16:68": {
-        "type": "TEXT",
-        "defaultValue": "Option"
-      },
-      "State": {
-        "type": "VARIANT",
-        "defaultValue": "Off",
-        "variantOptions": [
-          "Off",
-          "On",
-          "Focus",
-          "Disabled"
-        ]
-      }
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5642",
-    "name": "State=Off",
-    "type": "COMPONENT",
-    "key": "70b8f8ef7c29e8aa4820b5b7e74cfc3f7a8c0c2a",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5641",
-    "componentSetName": "Cubiland/Switch",
-    "variantProperties": {
-      "State": "Off"
-    },
-    "instanceCount": 3
-  },
-  {
-    "id": "166:5646",
-    "name": "State=On",
-    "type": "COMPONENT",
-    "key": "70f77223ba7ad2fa326e2f37cd6d8c9e656dd2a1",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5641",
-    "componentSetName": "Cubiland/Switch",
-    "variantProperties": {
-      "State": "On"
-    },
-    "instanceCount": 6
-  },
-  {
-    "id": "166:5650",
-    "name": "State=Focus",
-    "type": "COMPONENT",
-    "key": "ef0a401eefa6584591e80f44828c5c0fd8bd2271",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5641",
-    "componentSetName": "Cubiland/Switch",
-    "variantProperties": {
-      "State": "Focus"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5654",
-    "name": "State=Disabled",
-    "type": "COMPONENT",
-    "key": "5e778be93f991a610349d649a2d830e13e425f8f",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5641",
-    "componentSetName": "Cubiland/Switch",
-    "variantProperties": {
-      "State": "Disabled"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5661",
-    "name": "Cubiland/Dropdown",
-    "type": "COMPONENT_SET",
-    "key": "0d2d20102888a6571581a53d1eeda53dffe87b6b",
-    "description": "Cubiland · Dropdown · reusable variants. Text properties are editable. Use keyboard and reduced-motion guidelines.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentPropertyDefinitions": {
-      "Label#16:87": {
-        "type": "TEXT",
-        "defaultValue": "Method"
-      },
-      "Value#16:88": {
-        "type": "TEXT",
-        "defaultValue": "CFOP"
-      },
-      "State": {
-        "type": "VARIANT",
-        "defaultValue": "Default",
-        "variantOptions": [
-          "Default",
-          "Hover",
-          "Active",
-          "Focus",
-          "Disabled",
-          "Error",
-          "Success",
-          "Loading",
-          "Open"
-        ]
-      }
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5662",
-    "name": "State=Default",
-    "type": "COMPONENT",
-    "key": "4dcc097780b450ab79d8e752b53f27890b13648b",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5661",
-    "componentSetName": "Cubiland/Dropdown",
-    "variantProperties": {
-      "State": "Default"
-    },
-    "instanceCount": 40
-  },
-  {
-    "id": "166:5667",
-    "name": "State=Hover",
-    "type": "COMPONENT",
-    "key": "4ed1ddd0e703e76bf20ae1be133d7377f4678cfc",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5661",
-    "componentSetName": "Cubiland/Dropdown",
-    "variantProperties": {
-      "State": "Hover"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5672",
-    "name": "State=Active",
-    "type": "COMPONENT",
-    "key": "fa366f5d701cc1309594cf5cf159505d134e2fec",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5661",
-    "componentSetName": "Cubiland/Dropdown",
-    "variantProperties": {
-      "State": "Active"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5677",
-    "name": "State=Focus",
-    "type": "COMPONENT",
-    "key": "463c847e2465c639ed8a17c72f1832101fc00052",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5661",
-    "componentSetName": "Cubiland/Dropdown",
-    "variantProperties": {
-      "State": "Focus"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5682",
-    "name": "State=Disabled",
-    "type": "COMPONENT",
-    "key": "a485fd88a0754261067a69f98ad02fda45fc207b",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5661",
-    "componentSetName": "Cubiland/Dropdown",
-    "variantProperties": {
-      "State": "Disabled"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5687",
-    "name": "State=Error",
-    "type": "COMPONENT",
-    "key": "26164f24507c928f5c2f034d5ca0ad2bbdc00ce5",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5661",
-    "componentSetName": "Cubiland/Dropdown",
-    "variantProperties": {
-      "State": "Error"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5693",
-    "name": "State=Success",
-    "type": "COMPONENT",
-    "key": "51734f5c83966bd6cc9f5e69696db83ef73041ff",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5661",
-    "componentSetName": "Cubiland/Dropdown",
-    "variantProperties": {
-      "State": "Success"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5699",
-    "name": "State=Loading",
-    "type": "COMPONENT",
-    "key": "bd7294c91a040bf65fedec9a999361cb01a37973",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5661",
-    "componentSetName": "Cubiland/Dropdown",
-    "variantProperties": {
-      "State": "Loading"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5704",
-    "name": "State=Open",
-    "type": "COMPONENT",
-    "key": "e5433dc265c8eae70f84f04faaaa0556a599347e",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5661",
-    "componentSetName": "Cubiland/Dropdown",
-    "variantProperties": {
-      "State": "Open"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5720",
-    "name": "Cubiland/Card",
-    "type": "COMPONENT_SET",
-    "key": "69c2f98cf05d2ff06f1f7350bf208b3e8dee62f7",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentPropertyDefinitions": {
-      "Title#16:99": {
-        "type": "TEXT",
-        "defaultValue": "Card title"
-      },
-      "Description#16:100": {
-        "type": "TEXT",
-        "defaultValue": "A reusable surface for focused learning content."
-      },
-      "State": {
-        "type": "VARIANT",
-        "defaultValue": "Default",
-        "variantOptions": [
-          "Default",
-          "Hover",
-          "Focus",
-          "Disabled",
-          "Loading"
-        ]
-      }
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5721",
-    "name": "State=Default",
-    "type": "COMPONENT",
-    "key": "3681e415f0ad9bbb847d13e452c405e89509135f",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5720",
-    "componentSetName": "Cubiland/Card",
-    "variantProperties": {
-      "State": "Default"
-    },
-    "instanceCount": 6
-  },
-  {
-    "id": "166:5725",
-    "name": "State=Hover",
-    "type": "COMPONENT",
-    "key": "993aab9b5893455142c7a580e4e3cd19066fccd0",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5720",
-    "componentSetName": "Cubiland/Card",
-    "variantProperties": {
-      "State": "Hover"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5729",
-    "name": "State=Focus",
-    "type": "COMPONENT",
-    "key": "a359031add55993667422a083bb3337e027ef95d",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5720",
-    "componentSetName": "Cubiland/Card",
-    "variantProperties": {
-      "State": "Focus"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5733",
-    "name": "State=Disabled",
-    "type": "COMPONENT",
-    "key": "7fc01a2fa08ed5549f81ce8f3c1cfd45960f0aed",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5720",
-    "componentSetName": "Cubiland/Card",
-    "variantProperties": {
-      "State": "Disabled"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5737",
-    "name": "State=Loading",
-    "type": "COMPONENT",
-    "key": "4a990c5e572eefe8c131dddebe393d444cb4a3aa",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5720",
-    "componentSetName": "Cubiland/Card",
-    "variantProperties": {
-      "State": "Loading"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5743",
-    "name": "Cubiland/Course card",
-    "type": "COMPONENT",
-    "key": "3495ce9cdb470943526cbd77f8d702d4d4fe6257",
-    "description": "Universal course-card composition. Supplied square JPG uses FIT, no cropping, filters or alterations. Swap the image fill to reuse.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentPropertyDefinitions": {
-      "Title#16:101": {
-        "type": "TEXT",
-        "defaultValue": "3×3×3 CFOP"
-      },
-      "Description#16:102": {
-        "type": "TEXT",
-        "defaultValue": "Learn, drill and improve with the CFOP method."
-      }
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5752",
-    "name": "Cubiland/Badge",
-    "type": "COMPONENT_SET",
-    "key": "8f3c020f5add8d80e638bc74f0c5fe3864579fc8",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentPropertyDefinitions": {
-      "Label#16:106": {
-        "type": "TEXT",
-        "defaultValue": "Level 12"
-      },
-      "Tone": {
-        "type": "VARIANT",
-        "defaultValue": "Reward",
-        "variantOptions": [
-          "Reward",
-          "Info",
-          "Neutral"
-        ]
-      }
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5753",
-    "name": "Tone=Reward",
-    "type": "COMPONENT",
-    "key": "e69e4d1b2203ee902c271f1a120d5796e2fe927e",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5752",
-    "componentSetName": "Cubiland/Badge",
-    "variantProperties": {
-      "Tone": "Reward"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5756",
-    "name": "Tone=Info",
-    "type": "COMPONENT",
-    "key": "5f6b4c969ec2e02b09791aea42351b7e303ff5e3",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5752",
-    "componentSetName": "Cubiland/Badge",
-    "variantProperties": {
-      "Tone": "Info"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5758",
-    "name": "Tone=Neutral",
-    "type": "COMPONENT",
-    "key": "78c7104075a4dfaaeb047f48f6bc05dfb976a9e9",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5752",
-    "componentSetName": "Cubiland/Badge",
-    "variantProperties": {
-      "Tone": "Neutral"
-    },
-    "instanceCount": 76
-  },
-  {
-    "id": "166:5763",
-    "name": "Cubiland/Tooltip",
-    "type": "COMPONENT_SET",
-    "key": "404537692c85f5a97b6f230169f21cca78674bbe",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentPropertyDefinitions": {
-      "Text#16:109": {
-        "type": "TEXT",
-        "defaultValue": "View learning progress"
       },
       "Size": {
         "type": "VARIANT",
-        "defaultValue": "Compact",
+        "defaultValue": "Large",
         "variantOptions": [
-          "Compact",
-          "Wide"
+          "Large",
+          "Small"
         ]
       }
     },
     "instanceCount": 0
   },
   {
-    "id": "166:5764",
-    "name": "Size=Compact",
+    "id": "210:20686",
+    "name": "Action=Main, Size=Large",
     "type": "COMPONENT",
-    "key": "2fdc768ad5352d52bdb61b97e0e51f1fae40914b",
+    "key": "d1b8238b723bd2023374109e80e67e67ac786aaa",
     "description": "",
     "remote": false,
     "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5763",
-    "componentSetName": "Cubiland/Tooltip",
+    "file": "screens/03-ui-design/button--210-20685.json",
+    "componentSetId": "210:20685",
+    "componentSetName": "Button",
     "variantProperties": {
-      "Size": "Compact"
+      "Action": "Main",
+      "Size": "Large"
+    },
+    "instanceCount": 54
+  },
+  {
+    "id": "210:20689",
+    "name": "Action=Main, Size=Small",
+    "type": "COMPONENT",
+    "key": "9722d83d851e8454e8bbf62beb643c8340d1cb32",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/button--210-20685.json",
+    "componentSetId": "210:20685",
+    "componentSetName": "Button",
+    "variantProperties": {
+      "Action": "Main",
+      "Size": "Small"
+    },
+    "instanceCount": 19
+  },
+  {
+    "id": "210:20692",
+    "name": "Action=Second on mat, Size=Large",
+    "type": "COMPONENT",
+    "key": "b9c9d1160064f909ba9b38a499edfdf49ca2c7f1",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/button--210-20685.json",
+    "componentSetId": "210:20685",
+    "componentSetName": "Button",
+    "variantProperties": {
+      "Action": "Second on mat",
+      "Size": "Large"
+    },
+    "instanceCount": 18
+  },
+  {
+    "id": "210:20695",
+    "name": "Action=Second on mat, Size=Small",
+    "type": "COMPONENT",
+    "key": "99e5314a353177ac4eddf0e4c2ce837ca20079d2",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/button--210-20685.json",
+    "componentSetId": "210:20685",
+    "componentSetName": "Button",
+    "variantProperties": {
+      "Action": "Second on mat",
+      "Size": "Small"
+    },
+    "instanceCount": 49,
+    "svg": "svg/button-action-second-on-mat-size-small--210-20695.svg"
+  },
+  {
+    "id": "210:20698",
+    "name": "Action=Third on mat, Size=Large",
+    "type": "COMPONENT",
+    "key": "84b80fdd42b8dea3b14815b07f76c3a109c6b9d5",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/button--210-20685.json",
+    "componentSetId": "210:20685",
+    "componentSetName": "Button",
+    "variantProperties": {
+      "Action": "Third on mat",
+      "Size": "Large"
+    },
+    "instanceCount": 6
+  },
+  {
+    "id": "210:20701",
+    "name": "Action=Third on mat, Size=Small",
+    "type": "COMPONENT",
+    "key": "dc1c5d5a03e7d467e72c032df9b5a4e70cd09ccc",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/button--210-20685.json",
+    "componentSetId": "210:20685",
+    "componentSetName": "Button",
+    "variantProperties": {
+      "Action": "Third on mat",
+      "Size": "Small"
     },
     "instanceCount": 0
   },
   {
-    "id": "166:5766",
-    "name": "Size=Wide",
+    "id": "210:20704",
+    "name": "Action=Second on sheet, Size=Large",
     "type": "COMPONENT",
-    "key": "a9d357f688e26b41836174d3b67faa29ee638231",
+    "key": "b1abd95a1dd5ff91e08319a5889d78edb328c0d1",
     "description": "",
     "remote": false,
     "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5763",
-    "componentSetName": "Cubiland/Tooltip",
+    "file": "screens/03-ui-design/button--210-20685.json",
+    "componentSetId": "210:20685",
+    "componentSetName": "Button",
     "variantProperties": {
-      "Size": "Wide"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5771",
-    "name": "Cubiland/Modal",
-    "type": "COMPONENT_SET",
-    "key": "cee8c8cda7105300861c9dcf1357e18ac2c539d9",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentPropertyDefinitions": {
-      "Title#16:118": {
-        "type": "TEXT",
-        "defaultValue": "Modal title"
-      },
-      "Description#16:119": {
-        "type": "TEXT",
-        "defaultValue": "A short, clear explanation of this action."
-      },
-      "State": {
-        "type": "VARIANT",
-        "defaultValue": "Default",
-        "variantOptions": [
-          "Default",
-          "Loading",
-          "Error",
-          "Success"
-        ]
-      }
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5772",
-    "name": "State=Default",
-    "type": "COMPONENT",
-    "key": "80d4cd8b47d7fe8d2d3472079622067bdb9e75ad",
-    "description": "Dialog anatomy · Default. Implement focus trap, accessible naming and focus return.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5771",
-    "componentSetName": "Cubiland/Modal",
-    "variantProperties": {
-      "State": "Default"
-    },
-    "instanceCount": 43
-  },
-  {
-    "id": "166:5781",
-    "name": "State=Loading",
-    "type": "COMPONENT",
-    "key": "fa62832efd84f6431ca71cb9c94d152df155eb5d",
-    "description": "Dialog anatomy · Loading. Implement focus trap, accessible naming and focus return.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5771",
-    "componentSetName": "Cubiland/Modal",
-    "variantProperties": {
-      "State": "Loading"
-    },
-    "instanceCount": 36
-  },
-  {
-    "id": "166:5790",
-    "name": "State=Error",
-    "type": "COMPONENT",
-    "key": "60f29b44d4d37d12f54a9ac918da505c59a5b538",
-    "description": "Dialog anatomy · Error. Implement focus trap, accessible naming and focus return.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5771",
-    "componentSetName": "Cubiland/Modal",
-    "variantProperties": {
-      "State": "Error"
-    },
-    "instanceCount": 36
-  },
-  {
-    "id": "166:5802",
-    "name": "State=Success",
-    "type": "COMPONENT",
-    "key": "bacbae82204b0f544cbcd4d47c3bb08a1324b76d",
-    "description": "Dialog anatomy · Success. Implement focus trap, accessible naming and focus return.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5771",
-    "componentSetName": "Cubiland/Modal",
-    "variantProperties": {
-      "State": "Success"
-    },
-    "instanceCount": 36
-  },
-  {
-    "id": "166:5817",
-    "name": "Cubiland/Tabs",
-    "type": "COMPONENT_SET",
-    "key": "13c9f0993ca537bf9f6d4a6c13077bf68bf20223",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentPropertyDefinitions": {
-      "Selected": {
-        "type": "VARIANT",
-        "defaultValue": "Timer",
-        "variantOptions": [
-          "Timer",
-          "History"
-        ]
-      },
-      "State": {
-        "type": "VARIANT",
-        "defaultValue": "Default",
-        "variantOptions": [
-          "Default",
-          "Focus",
-          "Disabled"
-        ]
-      }
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5818",
-    "name": "Selected=Timer, State=Default",
-    "type": "COMPONENT",
-    "key": "631017161c9786ee58fa15552e43fb78b567a3c2",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5817",
-    "componentSetName": "Cubiland/Tabs",
-    "variantProperties": {
-      "Selected": "Timer",
-      "State": "Default"
+      "Action": "Second on sheet",
+      "Size": "Large"
     },
     "instanceCount": 3
   },
   {
-    "id": "166:5823",
-    "name": "Selected=History, State=Default",
+    "id": "210:20707",
+    "name": "Action=Second on sheet, Size=Small",
     "type": "COMPONENT",
-    "key": "48bdf11d417cd03b757886641e28778714822dc5",
+    "key": "2aa427a3fc2c046c4f6bc42e2148ac90c7767a27",
     "description": "",
     "remote": false,
     "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5817",
-    "componentSetName": "Cubiland/Tabs",
+    "file": "screens/03-ui-design/button--210-20685.json",
+    "componentSetId": "210:20685",
+    "componentSetName": "Button",
     "variantProperties": {
-      "Selected": "History",
-      "State": "Default"
+      "Action": "Second on sheet",
+      "Size": "Small"
+    },
+    "instanceCount": 14
+  },
+  {
+    "id": "210:20710",
+    "name": "Action=Delete, Size=Large",
+    "type": "COMPONENT",
+    "key": "a29a9cf5fab5ca64065bdbea727d69c47947017e",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/button--210-20685.json",
+    "componentSetId": "210:20685",
+    "componentSetName": "Button",
+    "variantProperties": {
+      "Action": "Delete",
+      "Size": "Large"
+    },
+    "instanceCount": 1
+  },
+  {
+    "id": "210:20713",
+    "name": "Action=Delete, Size=Small",
+    "type": "COMPONENT",
+    "key": "d06c1d64e8f39b600613a6c53eae78e7c317c296",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/button--210-20685.json",
+    "componentSetId": "210:20685",
+    "componentSetName": "Button",
+    "variantProperties": {
+      "Action": "Delete",
+      "Size": "Small"
     },
     "instanceCount": 2
   },
   {
-    "id": "166:5828",
-    "name": "Selected=Timer, State=Focus",
+    "id": "210:20716",
+    "name": "Action=Not yet possible, Size=Large",
     "type": "COMPONENT",
-    "key": "d6c6720345b7dcbc3c0e12698a5fbb082baff372",
+    "key": "719b59a06be356e96ae477d81a698a6e464d3983",
     "description": "",
     "remote": false,
     "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5817",
-    "componentSetName": "Cubiland/Tabs",
+    "file": "screens/03-ui-design/button--210-20685.json",
+    "componentSetId": "210:20685",
+    "componentSetName": "Button",
     "variantProperties": {
-      "Selected": "Timer",
-      "State": "Focus"
+      "Action": "Not yet possible",
+      "Size": "Large"
+    },
+    "instanceCount": 2
+  },
+  {
+    "id": "210:20719",
+    "name": "Action=Not yet possible, Size=Small",
+    "type": "COMPONENT",
+    "key": "ae62ea1b5bf912cb0aca2f056186b1ff3d41fc51",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/button--210-20685.json",
+    "componentSetId": "210:20685",
+    "componentSetName": "Button",
+    "variantProperties": {
+      "Action": "Not yet possible",
+      "Size": "Small"
     },
     "instanceCount": 0
   },
   {
-    "id": "166:5833",
-    "name": "Selected=History, State=Focus",
-    "type": "COMPONENT",
-    "key": "a669ff9e9c2e31da30c1100d77aaae4b53a49bf7",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5817",
-    "componentSetName": "Cubiland/Tabs",
-    "variantProperties": {
-      "Selected": "History",
-      "State": "Focus"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5838",
-    "name": "Selected=Timer, State=Disabled",
-    "type": "COMPONENT",
-    "key": "068992748c0113fe957150b5191b33123e8b9bf8",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5817",
-    "componentSetName": "Cubiland/Tabs",
-    "variantProperties": {
-      "Selected": "Timer",
-      "State": "Disabled"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5843",
-    "name": "Selected=History, State=Disabled",
-    "type": "COMPONENT",
-    "key": "b3f1ea96909feb26d46b73abf39c87606fde0938",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5817",
-    "componentSetName": "Cubiland/Tabs",
-    "variantProperties": {
-      "Selected": "History",
-      "State": "Disabled"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5851",
-    "name": "Cubiland/Progress bar",
+    "id": "210:20730",
+    "name": "Filter",
     "type": "COMPONENT_SET",
-    "key": "7c075cee1f9cadc46a5fc824cfebb22ab9ab5cec",
+    "key": "39eca3ec020a9140f2d58a5cae04c322bb4f4f8e",
+    "description": "One choice in a row of filters above a list. Large on a desktop, small on a phone.",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/filter--210-20730.json",
+    "componentPropertyDefinitions": {
+      "Label#36:52": {
+        "type": "TEXT",
+        "defaultValue": "Evenings"
+      },
+      "Selected": {
+        "type": "VARIANT",
+        "defaultValue": "Yes",
+        "variantOptions": [
+          "Yes",
+          "No"
+        ]
+      },
+      "Size": {
+        "type": "VARIANT",
+        "defaultValue": "Large",
+        "variantOptions": [
+          "Large",
+          "Small"
+        ]
+      }
+    },
+    "instanceCount": 0
+  },
+  {
+    "id": "210:20731",
+    "name": "Selected=Yes, Size=Large",
+    "type": "COMPONENT",
+    "key": "120180ceb7a44ac3a4f7eef7aac6278d8334b666",
     "description": "",
     "remote": false,
     "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
+    "file": "screens/03-ui-design/filter--210-20730.json",
+    "componentSetId": "210:20730",
+    "componentSetName": "Filter",
+    "variantProperties": {
+      "Selected": "Yes",
+      "Size": "Large"
+    },
+    "instanceCount": 3
+  },
+  {
+    "id": "210:20733",
+    "name": "Selected=Yes, Size=Small",
+    "type": "COMPONENT",
+    "key": "cc3a48400ac8d89b331a000ae8137232bcc3e2df",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/filter--210-20730.json",
+    "componentSetId": "210:20730",
+    "componentSetName": "Filter",
+    "variantProperties": {
+      "Selected": "Yes",
+      "Size": "Small"
+    },
+    "instanceCount": 2
+  },
+  {
+    "id": "210:20735",
+    "name": "Selected=No, Size=Large",
+    "type": "COMPONENT",
+    "key": "4452e620d38cd99526165429718c88ca124863d8",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/filter--210-20730.json",
+    "componentSetId": "210:20730",
+    "componentSetName": "Filter",
+    "variantProperties": {
+      "Selected": "No",
+      "Size": "Large"
+    },
+    "instanceCount": 6
+  },
+  {
+    "id": "210:20737",
+    "name": "Selected=No, Size=Small",
+    "type": "COMPONENT",
+    "key": "9d468124bfeda21b2bdc35135d0e0d0f7104b99c",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/filter--210-20730.json",
+    "componentSetId": "210:20730",
+    "componentSetName": "Filter",
+    "variantProperties": {
+      "Selected": "No",
+      "Size": "Small"
+    },
+    "instanceCount": 4
+  },
+  {
+    "id": "210:20743",
+    "name": "Field",
+    "type": "COMPONENT_SET",
+    "key": "fb0658bea19f2828a18115ddf36b121322625a6e",
+    "description": "The label stands above and stays visible. Help stands below. An error takes the place of the help and says how to correct it.",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/field--210-20743.json",
     "componentPropertyDefinitions": {
+      "Label#36:57": {
+        "type": "TEXT",
+        "defaultValue": "Password"
+      },
+      "Value#36:61": {
+        "type": "TEXT",
+        "defaultValue": "•••••••••••"
+      },
+      "Show password#36:65": {
+        "type": "BOOLEAN",
+        "defaultValue": false
+      },
+      "Link#36:69": {
+        "type": "BOOLEAN",
+        "defaultValue": false
+      },
+      "Link text#36:73": {
+        "type": "TEXT",
+        "defaultValue": "Forgot password?"
+      },
+      "Help text#36:77": {
+        "type": "TEXT",
+        "defaultValue": "At least 8 characters."
+      },
+      "Help#36:81": {
+        "type": "BOOLEAN",
+        "defaultValue": true
+      },
       "State": {
         "type": "VARIANT",
         "defaultValue": "Default",
         "variantOptions": [
           "Default",
-          "Success",
-          "Error",
-          "Loading",
+          "Focus",
+          "Error"
+        ]
+      }
+    },
+    "instanceCount": 0
+  },
+  {
+    "id": "210:20744",
+    "name": "State=Default",
+    "type": "COMPONENT",
+    "key": "2ba5a5b3d4c469dd2e9877fa75bd0697d44462d6",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/field--210-20743.json",
+    "componentSetId": "210:20743",
+    "componentSetName": "Field",
+    "variantProperties": {
+      "State": "Default"
+    },
+    "instanceCount": 15
+  },
+  {
+    "id": "210:20752",
+    "name": "State=Focus",
+    "type": "COMPONENT",
+    "key": "b7e732549f557a3b2e83b9f1f68ebda85926fb00",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/field--210-20743.json",
+    "componentSetId": "210:20743",
+    "componentSetName": "Field",
+    "variantProperties": {
+      "State": "Focus"
+    },
+    "instanceCount": 4
+  },
+  {
+    "id": "210:20760",
+    "name": "State=Error",
+    "type": "COMPONENT",
+    "key": "249dbdf1de1220490a95028fc2055954105749e5",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/field--210-20743.json",
+    "componentSetId": "210:20743",
+    "componentSetName": "Field",
+    "variantProperties": {
+      "State": "Error"
+    },
+    "instanceCount": 4
+  },
+  {
+    "id": "210:20772",
+    "name": "Top bar",
+    "type": "COMPONENT_SET",
+    "key": "6b97173f2da09d8fb5502cbbf6ed3e31b68e4135",
+    "description": "Top of every phone screen, 390 wide.",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/top-bar--210-20772.json",
+    "componentPropertyDefinitions": {
+      "Back to#36:85": {
+        "type": "TEXT",
+        "defaultValue": "Learn"
+      },
+      "Right text#36:91": {
+        "type": "TEXT",
+        "defaultValue": "Sign in"
+      },
+      "Left": {
+        "type": "VARIANT",
+        "defaultValue": "Logo",
+        "variantOptions": [
+          "Logo",
+          "Back"
+        ]
+      },
+      "Right": {
+        "type": "VARIANT",
+        "defaultValue": "Account",
+        "variantOptions": [
+          "Account",
+          "Text",
           "Empty"
         ]
       }
@@ -5264,2096 +4269,534 @@
     "instanceCount": 0
   },
   {
-    "id": "166:5852",
-    "name": "State=Default",
+    "id": "210:20773",
+    "name": "Left=Logo, Right=Account",
     "type": "COMPONENT",
-    "key": "05026c0b47df326e8287de178c445461936285fe",
-    "description": "Progress state Default. Bind accessible current/max values; do not rely on color alone.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5851",
-    "componentSetName": "Cubiland/Progress bar",
-    "variantProperties": {
-      "State": "Default"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5856",
-    "name": "State=Success",
-    "type": "COMPONENT",
-    "key": "2b23f67c55f5c1e1c7b1d6bb834cd095f611d3f4",
-    "description": "Progress state Success. Bind accessible current/max values; do not rely on color alone.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5851",
-    "componentSetName": "Cubiland/Progress bar",
-    "variantProperties": {
-      "State": "Success"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5860",
-    "name": "State=Error",
-    "type": "COMPONENT",
-    "key": "03c62ace16e8dfe527231e5762b0dee1c8af8f16",
-    "description": "Progress state Error. Bind accessible current/max values; do not rely on color alone.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5851",
-    "componentSetName": "Cubiland/Progress bar",
-    "variantProperties": {
-      "State": "Error"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5864",
-    "name": "State=Loading",
-    "type": "COMPONENT",
-    "key": "a14c425045cc53f01a17951a3ae84a64e85e40de",
-    "description": "Progress state Loading. Bind accessible current/max values; do not rely on color alone.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5851",
-    "componentSetName": "Cubiland/Progress bar",
-    "variantProperties": {
-      "State": "Loading"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5868",
-    "name": "State=Empty",
-    "type": "COMPONENT",
-    "key": "a5419b01636bbf09a0f3069d37001cc3dbf7f911",
-    "description": "Progress state Empty. Bind accessible current/max values; do not rely on color alone.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5851",
-    "componentSetName": "Cubiland/Progress bar",
-    "variantProperties": {
-      "State": "Empty"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5874",
-    "name": "Cubiland/Navigation item",
-    "type": "COMPONENT_SET",
-    "key": "c82ddf21198a86c1a338b6a56b691a4820b58318",
+    "key": "19866a0cf9d7eb4e417a26f2f7a62c9ac581ec0b",
     "description": "",
     "remote": false,
     "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
+    "file": "screens/03-ui-design/top-bar--210-20772.json",
+    "componentSetId": "210:20772",
+    "componentSetName": "Top bar",
+    "variantProperties": {
+      "Left": "Logo",
+      "Right": "Account"
+    },
+    "instanceCount": 15
+  },
+  {
+    "id": "210:20789",
+    "name": "Left=Logo, Right=Text",
+    "type": "COMPONENT",
+    "key": "56ad327750ac133cfabed3bebdcfa0b8e000a045",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/top-bar--210-20772.json",
+    "componentSetId": "210:20772",
+    "componentSetName": "Top bar",
+    "variantProperties": {
+      "Left": "Logo",
+      "Right": "Text"
+    },
+    "instanceCount": 2
+  },
+  {
+    "id": "210:20794",
+    "name": "Left=Logo, Right=Empty",
+    "type": "COMPONENT",
+    "key": "5a5df2758382a1ad4342ce12186974113620cdb4",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/top-bar--210-20772.json",
+    "componentSetId": "210:20772",
+    "componentSetName": "Top bar",
+    "variantProperties": {
+      "Left": "Logo",
+      "Right": "Empty"
+    },
+    "instanceCount": 2
+  },
+  {
+    "id": "210:20798",
+    "name": "Left=Back, Right=Account",
+    "type": "COMPONENT",
+    "key": "a9e68a4e048eb867771407753c5382b62503878a",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/top-bar--210-20772.json",
+    "componentSetId": "210:20772",
+    "componentSetName": "Top bar",
+    "variantProperties": {
+      "Left": "Back",
+      "Right": "Account"
+    },
+    "instanceCount": 1
+  },
+  {
+    "id": "210:20814",
+    "name": "Left=Back, Right=Empty",
+    "type": "COMPONENT",
+    "key": "be2ed8ba672d8e4db4a4a428373ab45cef1b3c2e",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/top-bar--210-20772.json",
+    "componentSetId": "210:20772",
+    "componentSetName": "Top bar",
+    "variantProperties": {
+      "Left": "Back",
+      "Right": "Empty"
+    },
+    "instanceCount": 2
+  },
+  {
+    "id": "210:20820",
+    "name": "Tab bar",
+    "type": "COMPONENT_SET",
+    "key": "9505df2113d27b812ffc0b57a71ee6edfcb22d1b",
+    "description": "Bottom of the phone screens, 390 wide. From hold until stop only the clock is visible.",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/tab-bar--210-20820.json",
     "componentPropertyDefinitions": {
-      "Label#16:137": {
-        "type": "TEXT",
-        "defaultValue": "Timer"
-      },
-      "Icon#16:138": {
-        "type": "INSTANCE_SWAP",
-        "defaultValue": "166:5387",
-        "preferredValues": []
-      },
-      "State": {
+      "Active page": {
         "type": "VARIANT",
-        "defaultValue": "Default",
+        "defaultValue": "None",
         "variantOptions": [
-          "Default",
-          "Hover",
-          "Active",
-          "Focus",
-          "Disabled"
+          "None",
+          "Learn",
+          "Algorithms",
+          "Timer",
+          "Practice",
+          "Statistics"
         ]
       }
     },
     "instanceCount": 0
   },
   {
-    "id": "166:5875",
-    "name": "State=Default",
+    "id": "210:20821",
+    "name": "Active page=None",
     "type": "COMPONENT",
-    "key": "016cb7c075ec30d8fd29f22efef9fe07f7817141",
+    "key": "f46d9df5dbbb51d0571dba2af23efafddc300372",
     "description": "",
     "remote": false,
     "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5874",
-    "componentSetName": "Cubiland/Navigation item",
+    "file": "screens/03-ui-design/tab-bar--210-20820.json",
+    "componentSetId": "210:20820",
+    "componentSetName": "Tab bar",
     "variantProperties": {
-      "State": "Default"
+      "Active page": "None"
     },
-    "instanceCount": 281
+    "instanceCount": 6
   },
   {
-    "id": "166:5879",
-    "name": "State=Hover",
+    "id": "210:20837",
+    "name": "Active page=Learn",
     "type": "COMPONENT",
-    "key": "f34e06955297b21c0dce80833c4df08f42fcc7ed",
+    "key": "ef275ff483d5560571ab910e9f8d97a1907c3e7d",
     "description": "",
     "remote": false,
     "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5874",
-    "componentSetName": "Cubiland/Navigation item",
+    "file": "screens/03-ui-design/tab-bar--210-20820.json",
+    "componentSetId": "210:20820",
+    "componentSetName": "Tab bar",
     "variantProperties": {
-      "State": "Hover"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5883",
-    "name": "State=Active",
-    "type": "COMPONENT",
-    "key": "f8d5f9eca3abcab90a7475458c411c91ffad6b4f",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5874",
-    "componentSetName": "Cubiland/Navigation item",
-    "variantProperties": {
-      "State": "Active"
-    },
-    "instanceCount": 26
-  },
-  {
-    "id": "166:5887",
-    "name": "State=Focus",
-    "type": "COMPONENT",
-    "key": "adc7ec7bb8b47a926bffe105af43a0ba3dacca48",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5874",
-    "componentSetName": "Cubiland/Navigation item",
-    "variantProperties": {
-      "State": "Focus"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5891",
-    "name": "State=Disabled",
-    "type": "COMPONENT",
-    "key": "3f4df7b85d0becac89e53c7150dd4b6ce924474d",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5874",
-    "componentSetName": "Cubiland/Navigation item",
-    "variantProperties": {
-      "State": "Disabled"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5895",
-    "name": "Cubiland/Sidebar",
-    "type": "COMPONENT_SET",
-    "key": "3958f8c49f92c77ac764a4cc825af1874863e5d8",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentPropertyDefinitions": {
-      "Mode": {
-        "type": "VARIANT",
-        "defaultValue": "Expanded",
-        "variantOptions": [
-          "Expanded",
-          "Rail",
-          "Drawer"
-        ]
-      }
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5896",
-    "name": "Mode=Expanded",
-    "type": "COMPONENT",
-    "key": "105908f39480a31e9e75111eaf9c01ea558f619f",
-    "description": "Sidebar Expanded. Navigation remains complete on every device. Drawer closes with Escape and returns focus.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5895",
-    "componentSetName": "Cubiland/Sidebar",
-    "variantProperties": {
-      "Mode": "Expanded"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5906",
-    "name": "Mode=Rail",
-    "type": "COMPONENT",
-    "key": "4f3768c2991a027b7775e5777be379f35c575ff8",
-    "description": "Sidebar Rail. Navigation remains complete on every device. Drawer closes with Escape and returns focus.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5895",
-    "componentSetName": "Cubiland/Sidebar",
-    "variantProperties": {
-      "Mode": "Rail"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5915",
-    "name": "Mode=Drawer",
-    "type": "COMPONENT",
-    "key": "4a8b56391010307c3c5e834be254360c5a2ee686",
-    "description": "Sidebar Drawer. Navigation remains complete on every device. Drawer closes with Escape and returns focus.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5895",
-    "componentSetName": "Cubiland/Sidebar",
-    "variantProperties": {
-      "Mode": "Drawer"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5928",
-    "name": "Cubiland/Header",
-    "type": "COMPONENT_SET",
-    "key": "e8351d0b0e9f44fef74f9513be314024fe18c3e5",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentPropertyDefinitions": {
-      "Product name#16:147": {
-        "type": "TEXT",
-        "defaultValue": "Cubiland"
-      },
-      "Mode": {
-        "type": "VARIANT",
-        "defaultValue": "Desktop",
-        "variantOptions": [
-          "Desktop",
-          "Tablet",
-          "Mobile"
-        ]
-      }
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5929",
-    "name": "Mode=Desktop",
-    "type": "COMPONENT",
-    "key": "bf525372bcb6d687d0d9be02cf72dcfa248dd1c8",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5928",
-    "componentSetName": "Cubiland/Header",
-    "variantProperties": {
-      "Mode": "Desktop"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5934",
-    "name": "Mode=Tablet",
-    "type": "COMPONENT",
-    "key": "080d4e343c284d51a7d295c626a89391194d72d5",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5928",
-    "componentSetName": "Cubiland/Header",
-    "variantProperties": {
-      "Mode": "Tablet"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5939",
-    "name": "Mode=Mobile",
-    "type": "COMPONENT",
-    "key": "2d794a30866655a8bea6a9662f132dbee8134b74",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5928",
-    "componentSetName": "Cubiland/Header",
-    "variantProperties": {
-      "Mode": "Mobile"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5946",
-    "name": "Cubiland/Table row",
-    "type": "COMPONENT_SET",
-    "key": "9489111f9a26c9cc260c7c4849862f9357c17ecc",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentPropertyDefinitions": {
-      "Name#16:169": {
-        "type": "TEXT",
-        "defaultValue": "CFOP fundamentals"
-      },
-      "State": {
-        "type": "VARIANT",
-        "defaultValue": "Default",
-        "variantOptions": [
-          "Default",
-          "Hover",
-          "Selected",
-          "Focus",
-          "Disabled",
-          "Error",
-          "Loading"
-        ]
-      }
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5947",
-    "name": "State=Default",
-    "type": "COMPONENT",
-    "key": "68074c542553e1b4c0f944323cb76ff8d6a0110b",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5946",
-    "componentSetName": "Cubiland/Table row",
-    "variantProperties": {
-      "State": "Default"
+      "Active page": "Learn"
     },
     "instanceCount": 3
   },
   {
-    "id": "166:5951",
-    "name": "State=Hover",
+    "id": "210:20853",
+    "name": "Active page=Algorithms",
     "type": "COMPONENT",
-    "key": "b02d8ae243f6f31b6a89b86e9a31640399b6c23b",
+    "key": "60f2429c28db452499b1f643a5e17b2c7f4be7e8",
     "description": "",
     "remote": false,
     "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5946",
-    "componentSetName": "Cubiland/Table row",
+    "file": "screens/03-ui-design/tab-bar--210-20820.json",
+    "componentSetId": "210:20820",
+    "componentSetName": "Tab bar",
     "variantProperties": {
-      "State": "Hover"
+      "Active page": "Algorithms"
     },
-    "instanceCount": 0
+    "instanceCount": 3
   },
   {
-    "id": "166:5955",
-    "name": "State=Selected",
+    "id": "210:20869",
+    "name": "Active page=Timer",
     "type": "COMPONENT",
-    "key": "791f4490093fe478d683b524d7f82c4abd651c8e",
+    "key": "113ff545214b418b4e871cd3490101d951a9fbce",
     "description": "",
     "remote": false,
     "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5946",
-    "componentSetName": "Cubiland/Table row",
+    "file": "screens/03-ui-design/tab-bar--210-20820.json",
+    "componentSetId": "210:20820",
+    "componentSetName": "Tab bar",
     "variantProperties": {
-      "State": "Selected"
+      "Active page": "Timer"
     },
-    "instanceCount": 0
+    "instanceCount": 3
   },
   {
-    "id": "166:5960",
-    "name": "State=Focus",
+    "id": "210:20885",
+    "name": "Active page=Practice",
     "type": "COMPONENT",
-    "key": "7e27277bee4d04857d4c4da494ac893c549bc675",
+    "key": "6df6972e2dfcdc2f0d3951ee0fd0fb36a5cdbd41",
     "description": "",
     "remote": false,
     "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5946",
-    "componentSetName": "Cubiland/Table row",
+    "file": "screens/03-ui-design/tab-bar--210-20820.json",
+    "componentSetId": "210:20820",
+    "componentSetName": "Tab bar",
     "variantProperties": {
-      "State": "Focus"
+      "Active page": "Practice"
     },
-    "instanceCount": 0
+    "instanceCount": 1
   },
   {
-    "id": "166:5964",
-    "name": "State=Disabled",
+    "id": "210:20901",
+    "name": "Active page=Statistics",
     "type": "COMPONENT",
-    "key": "83cd6d7b125138713c0445edc177feeb45c7c2e1",
+    "key": "0ee3653d9be570af6ef5b236a319cc11b0f324aa",
     "description": "",
     "remote": false,
     "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5946",
-    "componentSetName": "Cubiland/Table row",
+    "file": "screens/03-ui-design/tab-bar--210-20820.json",
+    "componentSetId": "210:20820",
+    "componentSetName": "Tab bar",
     "variantProperties": {
-      "State": "Disabled"
+      "Active page": "Statistics"
     },
-    "instanceCount": 0
+    "instanceCount": 3
   },
   {
-    "id": "166:5968",
-    "name": "State=Error",
-    "type": "COMPONENT",
-    "key": "cf6b52a7adec680c235e367822b8dd2ca7ad8948",
-    "description": "",
+    "id": "210:20919",
+    "name": "Navigation",
+    "type": "COMPONENT_SET",
+    "key": "71d6e5007d64eabb6ce198077f9c68321e263ede",
+    "description": "Top of every desktop screen, 1440 wide.",
     "remote": false,
     "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5946",
-    "componentSetName": "Cubiland/Table row",
-    "variantProperties": {
-      "State": "Error"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5972",
-    "name": "State=Loading",
-    "type": "COMPONENT",
-    "key": "243b6a22be66ff7e6a1996e3110c8f383f3ee146",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5946",
-    "componentSetName": "Cubiland/Table row",
-    "variantProperties": {
-      "State": "Loading"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5976",
-    "name": "Cubiland/Table header",
-    "type": "COMPONENT",
-    "key": "0efb71e764286811e3f16a0613cb7512276b0685",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
+    "file": "screens/03-ui-design/navigation--210-20919.json",
     "componentPropertyDefinitions": {
-      "Name heading#16:172": {
-        "type": "TEXT",
-        "defaultValue": "Name"
+      "Active page": {
+        "type": "VARIANT",
+        "defaultValue": "None",
+        "variantOptions": [
+          "None",
+          "Learn",
+          "Algorithms",
+          "Practice",
+          "Timer",
+          "Statistics",
+          "Shop"
+        ]
       },
-      "Status heading#16:173": {
-        "type": "TEXT",
-        "defaultValue": "Status"
-      },
-      "Progress heading#16:174": {
-        "type": "TEXT",
-        "defaultValue": "Progress"
+      "Account": {
+        "type": "VARIANT",
+        "defaultValue": "Signed in",
+        "variantOptions": [
+          "Signed in",
+          "Guest"
+        ]
       }
+    },
+    "instanceCount": 0
+  },
+  {
+    "id": "210:20920",
+    "name": "Active page=None, Account=Signed in",
+    "type": "COMPONENT",
+    "key": "360e4cf80d6d4352314d45dcb02e47ebd3257db0",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/navigation--210-20919.json",
+    "componentSetId": "210:20919",
+    "componentSetName": "Navigation",
+    "variantProperties": {
+      "Active page": "None",
+      "Account": "Signed in"
+    },
+    "instanceCount": 12
+  },
+  {
+    "id": "210:20953",
+    "name": "Active page=None, Account=Guest",
+    "type": "COMPONENT",
+    "key": "8af211f270864055a20d728076d46c77ba0fe60f",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/navigation--210-20919.json",
+    "componentSetId": "210:20919",
+    "componentSetName": "Navigation",
+    "variantProperties": {
+      "Active page": "None",
+      "Account": "Guest"
+    },
+    "instanceCount": 1
+  },
+  {
+    "id": "210:20973",
+    "name": "Active page=Learn, Account=Signed in",
+    "type": "COMPONENT",
+    "key": "c2b941cf36d8b1647f67715da1f52a2642fcab59",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/navigation--210-20919.json",
+    "componentSetId": "210:20919",
+    "componentSetName": "Navigation",
+    "variantProperties": {
+      "Active page": "Learn",
+      "Account": "Signed in"
+    },
+    "instanceCount": 5
+  },
+  {
+    "id": "210:21006",
+    "name": "Active page=Learn, Account=Guest",
+    "type": "COMPONENT",
+    "key": "427002494a84646733abb8835dcdcdd6c169c20e",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/navigation--210-20919.json",
+    "componentSetId": "210:20919",
+    "componentSetName": "Navigation",
+    "variantProperties": {
+      "Active page": "Learn",
+      "Account": "Guest"
+    },
+    "instanceCount": 1
+  },
+  {
+    "id": "210:21026",
+    "name": "Active page=Algorithms, Account=Signed in",
+    "type": "COMPONENT",
+    "key": "2b9bd1a3af32671d19c800468932fc8b92af5ffe",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/navigation--210-20919.json",
+    "componentSetId": "210:20919",
+    "componentSetName": "Navigation",
+    "variantProperties": {
+      "Active page": "Algorithms",
+      "Account": "Signed in"
     },
     "instanceCount": 4
   },
   {
-    "id": "166:5980",
-    "name": "Cubiland/Table",
-    "type": "COMPONENT_SET",
-    "key": "3d1bc4a509df4a3a29bdc1d2ca21af388ba0de8b",
+    "id": "210:21059",
+    "name": "Active page=Algorithms, Account=Guest",
+    "type": "COMPONENT",
+    "key": "8672a169977a70db8d19090e060d0f90e60126f9",
     "description": "",
     "remote": false,
     "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
+    "file": "screens/03-ui-design/navigation--210-20919.json",
+    "componentSetId": "210:20919",
+    "componentSetName": "Navigation",
+    "variantProperties": {
+      "Active page": "Algorithms",
+      "Account": "Guest"
+    },
+    "instanceCount": 0
+  },
+  {
+    "id": "210:21079",
+    "name": "Active page=Practice, Account=Signed in",
+    "type": "COMPONENT",
+    "key": "d9037585d660a8d28cb5713685a843963c5d2d44",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/navigation--210-20919.json",
+    "componentSetId": "210:20919",
+    "componentSetName": "Navigation",
+    "variantProperties": {
+      "Active page": "Practice",
+      "Account": "Signed in"
+    },
+    "instanceCount": 2
+  },
+  {
+    "id": "210:21112",
+    "name": "Active page=Practice, Account=Guest",
+    "type": "COMPONENT",
+    "key": "efa8f5546cc7dfc67d2c8a0143c8b872553f09c8",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/navigation--210-20919.json",
+    "componentSetId": "210:20919",
+    "componentSetName": "Navigation",
+    "variantProperties": {
+      "Active page": "Practice",
+      "Account": "Guest"
+    },
+    "instanceCount": 0
+  },
+  {
+    "id": "210:21132",
+    "name": "Active page=Timer, Account=Signed in",
+    "type": "COMPONENT",
+    "key": "46ac3e824d17267d6f1194326642dcef9d6d13f5",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/navigation--210-20919.json",
+    "componentSetId": "210:20919",
+    "componentSetName": "Navigation",
+    "variantProperties": {
+      "Active page": "Timer",
+      "Account": "Signed in"
+    },
+    "instanceCount": 5
+  },
+  {
+    "id": "210:21165",
+    "name": "Active page=Timer, Account=Guest",
+    "type": "COMPONENT",
+    "key": "cb4895c80bec99f9f30bf82d04242e85a2d5ec9a",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/navigation--210-20919.json",
+    "componentSetId": "210:20919",
+    "componentSetName": "Navigation",
+    "variantProperties": {
+      "Active page": "Timer",
+      "Account": "Guest"
+    },
+    "instanceCount": 2
+  },
+  {
+    "id": "210:21185",
+    "name": "Active page=Statistics, Account=Signed in",
+    "type": "COMPONENT",
+    "key": "597bc1e566747a5e2d391e357bce0d901443e369",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/navigation--210-20919.json",
+    "componentSetId": "210:20919",
+    "componentSetName": "Navigation",
+    "variantProperties": {
+      "Active page": "Statistics",
+      "Account": "Signed in"
+    },
+    "instanceCount": 4
+  },
+  {
+    "id": "210:21218",
+    "name": "Active page=Statistics, Account=Guest",
+    "type": "COMPONENT",
+    "key": "687756a372fa73f02a4abe0f800e17dcbd90513d",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/navigation--210-20919.json",
+    "componentSetId": "210:20919",
+    "componentSetName": "Navigation",
+    "variantProperties": {
+      "Active page": "Statistics",
+      "Account": "Guest"
+    },
+    "instanceCount": 0
+  },
+  {
+    "id": "210:21238",
+    "name": "Active page=Shop, Account=Signed in",
+    "type": "COMPONENT",
+    "key": "439ec56bce5e89a218604c728b40c1db91285942",
+    "description": "",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/navigation--210-20919.json",
+    "componentSetId": "210:20919",
+    "componentSetName": "Navigation",
+    "variantProperties": {
+      "Active page": "Shop",
+      "Account": "Signed in"
+    },
+    "instanceCount": 4
+  },
+  {
+    "id": "210:21271",
+    "name": "Switch",
+    "type": "COMPONENT_SET",
+    "key": "99806f3316ed50c2eb082cf78a9355331fedd497",
+    "description": "For settings that are on or off.",
+    "remote": false,
+    "page": "03 - UI Design",
+    "file": "screens/03-ui-design/switch--210-21271.json",
     "componentPropertyDefinitions": {
       "State": {
         "type": "VARIANT",
-        "defaultValue": "Default",
+        "defaultValue": "On",
         "variantOptions": [
-          "Default",
-          "Empty",
-          "Error",
-          "Loading"
+          "On",
+          "Off"
         ]
       }
     },
     "instanceCount": 0
   },
   {
-    "id": "166:5981",
-    "name": "State=Default",
+    "id": "210:21272",
+    "name": "State=On",
     "type": "COMPONENT",
-    "key": "0db2b0cfb82c93be4f59a60cc3517f9716df00ff",
+    "key": "4b20a149c585f41ddfd816083eb741ac6b9d3bd3",
     "description": "",
     "remote": false,
     "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5980",
-    "componentSetName": "Cubiland/Table",
+    "file": "screens/03-ui-design/switch--210-21271.json",
+    "componentSetId": "210:21271",
+    "componentSetName": "Switch",
     "variantProperties": {
-      "State": "Default"
+      "State": "On"
     },
-    "instanceCount": 0
+    "instanceCount": 7
   },
   {
-    "id": "166:5986",
-    "name": "State=Empty",
+    "id": "210:21274",
+    "name": "State=Off",
     "type": "COMPONENT",
-    "key": "6539e68f3027ca1db1a7415242ed54ac51d18eb2",
+    "key": "a31f9738ed2e930c55ce57101d7544f459dfd25d",
     "description": "",
     "remote": false,
     "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5980",
-    "componentSetName": "Cubiland/Table",
+    "file": "screens/03-ui-design/switch--210-21271.json",
+    "componentSetId": "210:21271",
+    "componentSetName": "Switch",
     "variantProperties": {
-      "State": "Empty"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5990",
-    "name": "State=Error",
-    "type": "COMPONENT",
-    "key": "bd7d3dba2fb7dad494827463700cb7225cd7afe5",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5980",
-    "componentSetName": "Cubiland/Table",
-    "variantProperties": {
-      "State": "Error"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:5995",
-    "name": "State=Loading",
-    "type": "COMPONENT",
-    "key": "ac4ebbc7403a4fa6ca25abf5e8b565feee6f61aa",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "componentSetId": "166:5980",
-    "componentSetName": "Cubiland/Table",
-    "variantProperties": {
-      "State": "Loading"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:6000",
-    "name": "Cubiland/Pricing comparison / Free · Plus · Premium",
-    "type": "COMPONENT",
-    "key": "319bbec02fc7e39883a171df1d8277b582661240",
-    "description": "Presentation pricing: all unapproved descriptions and comparison values remain TBD. Only Plus and Premium expose Buy; Buy opens an unresolved-options overlay and does not grant entitlement.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-    "instanceCount": 1
-  },
-  {
-    "id": "166:8259",
-    "name": "Cubiland UI/Timer lifecycle",
-    "type": "COMPONENT_SET",
-    "key": "458fab25401c2384d0619d6e7a78b7ea10154832",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-ui-timer-lifecycle--166-8259.json",
-    "componentPropertyDefinitions": {
-      "State": {
-        "type": "VARIANT",
-        "defaultValue": "Ready",
-        "variantOptions": [
-          "Ready",
-          "Running",
-          "Stopped"
-        ]
-      }
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8260",
-    "name": "State=Ready",
-    "type": "COMPONENT",
-    "key": "82fc2bd7431ba82a330bbab42ad50dc05be62533",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-ui-timer-lifecycle--166-8259.json",
-    "componentSetId": "166:8259",
-    "componentSetName": "Cubiland UI/Timer lifecycle",
-    "variantProperties": {
-      "State": "Ready"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8275",
-    "name": "State=Running",
-    "type": "COMPONENT",
-    "key": "8118899e4a7be319ed32a7c9fc4158d60efca469",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-ui-timer-lifecycle--166-8259.json",
-    "componentSetId": "166:8259",
-    "componentSetName": "Cubiland UI/Timer lifecycle",
-    "variantProperties": {
-      "State": "Running"
+      "State": "Off"
     },
     "instanceCount": 1
   },
   {
-    "id": "166:8290",
-    "name": "State=Stopped",
+    "id": "210:21277",
+    "name": "Record",
     "type": "COMPONENT",
-    "key": "b1c76f2a05ce169037b24ab79ad83cc8a667d300",
-    "description": "",
+    "key": "651a61b8a752720052e93fb8eb646bdb9750d9f4",
+    "description": "Marks a personal best and what is new today.",
     "remote": false,
     "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-ui-timer-lifecycle--166-8259.json",
-    "componentSetId": "166:8259",
-    "componentSetName": "Cubiland UI/Timer lifecycle",
-    "variantProperties": {
-      "State": "Stopped"
-    },
-    "instanceCount": 1
-  },
-  {
-    "id": "166:8366",
-    "name": "Cubiland/Timer settings/Inspection alerts · 8s and 12s",
-    "type": "COMPONENT_SET",
-    "key": "2a57118598441277c28e1d05826fc1e91d563175",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-inspection-alerts-8s-and-12s--166-8366.json",
+    "file": "screens/03-ui-design/record-on-the-mat--210-21276.json",
     "componentPropertyDefinitions": {
-      "Enabled": {
-        "type": "VARIANT",
-        "defaultValue": "true",
-        "variantOptions": [
-          "true",
-          "false"
-        ]
-      }
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8367",
-    "name": "Enabled=true",
-    "type": "COMPONENT",
-    "key": "b852d632ae6ef977a9a2627cb23aa92e073628ef",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-inspection-alerts-8s-and-12s--166-8366.json",
-    "componentSetId": "166:8366",
-    "componentSetName": "Cubiland/Timer settings/Inspection alerts · 8s and 12s",
-    "variantProperties": {
-      "Enabled": "true"
-    },
-    "instanceCount": 1
-  },
-  {
-    "id": "166:8369",
-    "name": "Enabled=false",
-    "type": "COMPONENT",
-    "key": "f248520dcfb86cfd3006a21fbabb4bac4ea7ac3a",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-inspection-alerts-8s-and-12s--166-8366.json",
-    "componentSetId": "166:8366",
-    "componentSetName": "Cubiland/Timer settings/Inspection alerts · 8s and 12s",
-    "variantProperties": {
-      "Enabled": "false"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8371",
-    "name": "Cubiland/Timer settings/Inspection countdown",
-    "type": "COMPONENT_SET",
-    "key": "56f96fcd966509256f968ae518ffee8ef27d9fda",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-inspection-countdown--166-8371.json",
-    "componentPropertyDefinitions": {
-      "Enabled": {
-        "type": "VARIANT",
-        "defaultValue": "true",
-        "variantOptions": [
-          "true",
-          "false"
-        ]
-      }
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8372",
-    "name": "Enabled=true",
-    "type": "COMPONENT",
-    "key": "ea52ee85ed2594c7753403c762c8c93e476172b0",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-inspection-countdown--166-8371.json",
-    "componentSetId": "166:8371",
-    "componentSetName": "Cubiland/Timer settings/Inspection countdown",
-    "variantProperties": {
-      "Enabled": "true"
-    },
-    "instanceCount": 1
-  },
-  {
-    "id": "166:8374",
-    "name": "Enabled=false",
-    "type": "COMPONENT",
-    "key": "3d316ff6fbacb964a0dab9828200ac282fbed252",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-inspection-countdown--166-8371.json",
-    "componentSetId": "166:8371",
-    "componentSetName": "Cubiland/Timer settings/Inspection countdown",
-    "variantProperties": {
-      "Enabled": "false"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8376",
-    "name": "Cubiland/Timer settings/Auto-save solves",
-    "type": "COMPONENT_SET",
-    "key": "4e277358bdbaab97c96c8dd0a7591cbe6f76d737",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-auto-save-solves--166-8376.json",
-    "componentPropertyDefinitions": {
-      "Enabled": {
-        "type": "VARIANT",
-        "defaultValue": "true",
-        "variantOptions": [
-          "true",
-          "false"
-        ]
-      }
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8377",
-    "name": "Enabled=true",
-    "type": "COMPONENT",
-    "key": "5beda4366726f0fcb5f91147c049245eeed28d41",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-auto-save-solves--166-8376.json",
-    "componentSetId": "166:8376",
-    "componentSetName": "Cubiland/Timer settings/Auto-save solves",
-    "variantProperties": {
-      "Enabled": "true"
-    },
-    "instanceCount": 1
-  },
-  {
-    "id": "166:8379",
-    "name": "Enabled=false",
-    "type": "COMPONENT",
-    "key": "dcab3ab401417230d85ecda2ebc7240e3949371e",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-auto-save-solves--166-8376.json",
-    "componentSetId": "166:8376",
-    "componentSetName": "Cubiland/Timer settings/Auto-save solves",
-    "variantProperties": {
-      "Enabled": "false"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8381",
-    "name": "Cubiland/Timer settings/Precision",
-    "type": "COMPONENT_SET",
-    "key": "4344c3b2ebfa8020ffc5be8a809b4eb8dc539637",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-precision--166-8381.json",
-    "componentPropertyDefinitions": {
-      "Value": {
-        "type": "VARIANT",
-        "defaultValue": "0",
-        "variantOptions": [
-          "0",
-          "1",
-          "2"
-        ]
-      },
-      "Expanded": {
-        "type": "VARIANT",
-        "defaultValue": "false",
-        "variantOptions": [
-          "false",
-          "true"
-        ]
-      }
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8382",
-    "name": "Value=0, Expanded=false",
-    "type": "COMPONENT",
-    "key": "a264e3198cd1cbfbe588d37cd0021baa6d259b79",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-precision--166-8381.json",
-    "componentSetId": "166:8381",
-    "componentSetName": "Cubiland/Timer settings/Precision",
-    "variantProperties": {
-      "Value": "0",
-      "Expanded": "false"
-    },
-    "instanceCount": 1
-  },
-  {
-    "id": "166:8384",
-    "name": "Value=0, Expanded=true",
-    "type": "COMPONENT",
-    "key": "6fbca9ab0b1ac6b95d97bd7e39379bc4e0e32fe7",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-precision--166-8381.json",
-    "componentSetId": "166:8381",
-    "componentSetName": "Cubiland/Timer settings/Precision",
-    "variantProperties": {
-      "Value": "0",
-      "Expanded": "true"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8390",
-    "name": "Value=1, Expanded=false",
-    "type": "COMPONENT",
-    "key": "e54971922ca4c5c3e05cd2573382a0588db3acd1",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-precision--166-8381.json",
-    "componentSetId": "166:8381",
-    "componentSetName": "Cubiland/Timer settings/Precision",
-    "variantProperties": {
-      "Value": "1",
-      "Expanded": "false"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8392",
-    "name": "Value=1, Expanded=true",
-    "type": "COMPONENT",
-    "key": "bf9b31bebf766429242341e6cdc6bdd53014dcd8",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-precision--166-8381.json",
-    "componentSetId": "166:8381",
-    "componentSetName": "Cubiland/Timer settings/Precision",
-    "variantProperties": {
-      "Value": "1",
-      "Expanded": "true"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8398",
-    "name": "Value=2, Expanded=false",
-    "type": "COMPONENT",
-    "key": "cf863d4abaca8c21cb0ac1fd3a92a9dd633113fb",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-precision--166-8381.json",
-    "componentSetId": "166:8381",
-    "componentSetName": "Cubiland/Timer settings/Precision",
-    "variantProperties": {
-      "Value": "2",
-      "Expanded": "false"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8400",
-    "name": "Value=2, Expanded=true",
-    "type": "COMPONENT",
-    "key": "5a0bb38981524c536f61882c888b43696eb68f2b",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-precision--166-8381.json",
-    "componentSetId": "166:8381",
-    "componentSetName": "Cubiland/Timer settings/Precision",
-    "variantProperties": {
-      "Value": "2",
-      "Expanded": "true"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8406",
-    "name": "Cubiland/Timer settings/Hold duration",
-    "type": "COMPONENT_SET",
-    "key": "e3c026c5fc865470f67a1408c4caf9c63532ca40",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-hold-duration--166-8406.json",
-    "componentPropertyDefinitions": {
-      "Value": {
-        "type": "VARIANT",
-        "defaultValue": "0",
-        "variantOptions": [
-          "0",
-          "1",
-          "2"
-        ]
-      },
-      "Expanded": {
-        "type": "VARIANT",
-        "defaultValue": "false",
-        "variantOptions": [
-          "false",
-          "true"
-        ]
-      }
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8407",
-    "name": "Value=0, Expanded=false",
-    "type": "COMPONENT",
-    "key": "e22e5bade3e4cd7b956baa454360fcb1e6ded49c",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-hold-duration--166-8406.json",
-    "componentSetId": "166:8406",
-    "componentSetName": "Cubiland/Timer settings/Hold duration",
-    "variantProperties": {
-      "Value": "0",
-      "Expanded": "false"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8409",
-    "name": "Value=0, Expanded=true",
-    "type": "COMPONENT",
-    "key": "ba87187f427c61f28f4bfefe69baabba21aa15c8",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-hold-duration--166-8406.json",
-    "componentSetId": "166:8406",
-    "componentSetName": "Cubiland/Timer settings/Hold duration",
-    "variantProperties": {
-      "Value": "0",
-      "Expanded": "true"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8415",
-    "name": "Value=1, Expanded=false",
-    "type": "COMPONENT",
-    "key": "0d93548be5bbbadfd144f19976896f63589f7062",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-hold-duration--166-8406.json",
-    "componentSetId": "166:8406",
-    "componentSetName": "Cubiland/Timer settings/Hold duration",
-    "variantProperties": {
-      "Value": "1",
-      "Expanded": "false"
-    },
-    "instanceCount": 1
-  },
-  {
-    "id": "166:8417",
-    "name": "Value=1, Expanded=true",
-    "type": "COMPONENT",
-    "key": "2bf675c3d7e9e2823bacf243a3c9ed7beabe0dab",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-hold-duration--166-8406.json",
-    "componentSetId": "166:8406",
-    "componentSetName": "Cubiland/Timer settings/Hold duration",
-    "variantProperties": {
-      "Value": "1",
-      "Expanded": "true"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8423",
-    "name": "Value=2, Expanded=false",
-    "type": "COMPONENT",
-    "key": "39a304b487464dbe33d72cdba99fe00f02c570b0",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-hold-duration--166-8406.json",
-    "componentSetId": "166:8406",
-    "componentSetName": "Cubiland/Timer settings/Hold duration",
-    "variantProperties": {
-      "Value": "2",
-      "Expanded": "false"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8425",
-    "name": "Value=2, Expanded=true",
-    "type": "COMPONENT",
-    "key": "c60b40dd62a949b763ac848ba8df8cf3a9306c62",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-hold-duration--166-8406.json",
-    "componentSetId": "166:8406",
-    "componentSetName": "Cubiland/Timer settings/Hold duration",
-    "variantProperties": {
-      "Value": "2",
-      "Expanded": "true"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8431",
-    "name": "Cubiland/Timer settings/Timer start / stop",
-    "type": "COMPONENT_SET",
-    "key": "7a4e93870569194a409a07db0b2571f776c24676",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-timer-start-stop--166-8431.json",
-    "componentPropertyDefinitions": {
-      "Value": {
-        "type": "VARIANT",
-        "defaultValue": "0",
-        "variantOptions": [
-          "0",
-          "1",
-          "2"
-        ]
-      },
-      "Expanded": {
-        "type": "VARIANT",
-        "defaultValue": "false",
-        "variantOptions": [
-          "false",
-          "true"
-        ]
-      }
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8432",
-    "name": "Value=0, Expanded=false",
-    "type": "COMPONENT",
-    "key": "6b118441d7d48b38bda5aaad21bf40795750fe72",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-timer-start-stop--166-8431.json",
-    "componentSetId": "166:8431",
-    "componentSetName": "Cubiland/Timer settings/Timer start / stop",
-    "variantProperties": {
-      "Value": "0",
-      "Expanded": "false"
-    },
-    "instanceCount": 1
-  },
-  {
-    "id": "166:8434",
-    "name": "Value=0, Expanded=true",
-    "type": "COMPONENT",
-    "key": "5e6400f19a4ae73eddf3e94d2074d01076398fc0",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-timer-start-stop--166-8431.json",
-    "componentSetId": "166:8431",
-    "componentSetName": "Cubiland/Timer settings/Timer start / stop",
-    "variantProperties": {
-      "Value": "0",
-      "Expanded": "true"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8440",
-    "name": "Value=1, Expanded=false",
-    "type": "COMPONENT",
-    "key": "6b24b5e09d4582dabe507ea7d5bd1798b8a7d0bd",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-timer-start-stop--166-8431.json",
-    "componentSetId": "166:8431",
-    "componentSetName": "Cubiland/Timer settings/Timer start / stop",
-    "variantProperties": {
-      "Value": "1",
-      "Expanded": "false"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8442",
-    "name": "Value=1, Expanded=true",
-    "type": "COMPONENT",
-    "key": "6121dd05d1a066205f439a6ee0f3a4ec96f01699",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-timer-start-stop--166-8431.json",
-    "componentSetId": "166:8431",
-    "componentSetName": "Cubiland/Timer settings/Timer start / stop",
-    "variantProperties": {
-      "Value": "1",
-      "Expanded": "true"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8448",
-    "name": "Value=2, Expanded=false",
-    "type": "COMPONENT",
-    "key": "bf5fa488181c224ae2f570276cee683037826d9b",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-timer-start-stop--166-8431.json",
-    "componentSetId": "166:8431",
-    "componentSetName": "Cubiland/Timer settings/Timer start / stop",
-    "variantProperties": {
-      "Value": "2",
-      "Expanded": "false"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8450",
-    "name": "Value=2, Expanded=true",
-    "type": "COMPONENT",
-    "key": "4090dba5a88215e4d0c44ef12546cdbd7da334b8",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-timer-start-stop--166-8431.json",
-    "componentSetId": "166:8431",
-    "componentSetName": "Cubiland/Timer settings/Timer start / stop",
-    "variantProperties": {
-      "Value": "2",
-      "Expanded": "true"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8456",
-    "name": "Cubiland/Timer settings/Time penalties",
-    "type": "COMPONENT_SET",
-    "key": "284aa0fdb315e109196f6d71bd2c86a3f3a2a4fd",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-time-penalties--166-8456.json",
-    "componentPropertyDefinitions": {
-      "Value": {
-        "type": "VARIANT",
-        "defaultValue": "0",
-        "variantOptions": [
-          "0",
-          "1"
-        ]
-      },
-      "Expanded": {
-        "type": "VARIANT",
-        "defaultValue": "false",
-        "variantOptions": [
-          "false",
-          "true"
-        ]
-      }
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8457",
-    "name": "Value=0, Expanded=false",
-    "type": "COMPONENT",
-    "key": "6e51d7b967dbd409c9e8b76ff1b1f5e4505d3dcb",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-time-penalties--166-8456.json",
-    "componentSetId": "166:8456",
-    "componentSetName": "Cubiland/Timer settings/Time penalties",
-    "variantProperties": {
-      "Value": "0",
-      "Expanded": "false"
-    },
-    "instanceCount": 1
-  },
-  {
-    "id": "166:8459",
-    "name": "Value=0, Expanded=true",
-    "type": "COMPONENT",
-    "key": "af39d03009d14355fbaf54bc7fb63790456eea4d",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-time-penalties--166-8456.json",
-    "componentSetId": "166:8456",
-    "componentSetName": "Cubiland/Timer settings/Time penalties",
-    "variantProperties": {
-      "Value": "0",
-      "Expanded": "true"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8464",
-    "name": "Value=1, Expanded=false",
-    "type": "COMPONENT",
-    "key": "d873aaad59d7f14268b1ef01ba8c9a90d926137d",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-time-penalties--166-8456.json",
-    "componentSetId": "166:8456",
-    "componentSetName": "Cubiland/Timer settings/Time penalties",
-    "variantProperties": {
-      "Value": "1",
-      "Expanded": "false"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8466",
-    "name": "Value=1, Expanded=true",
-    "type": "COMPONENT",
-    "key": "72d50401e0c2d53f514d13637820309a7137bc64",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-time-penalties--166-8456.json",
-    "componentSetId": "166:8456",
-    "componentSetName": "Cubiland/Timer settings/Time penalties",
-    "variantProperties": {
-      "Value": "1",
-      "Expanded": "true"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8471",
-    "name": "Cubiland/Timer settings/WCA Inspection",
-    "type": "COMPONENT_SET",
-    "key": "2dac96650dee2d42a5c70a2a7bd427ec68d4de7b",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-wca-inspection--166-8471.json",
-    "componentPropertyDefinitions": {
-      "Value": {
-        "type": "VARIANT",
-        "defaultValue": "0",
-        "variantOptions": [
-          "0",
-          "1",
-          "2"
-        ]
-      },
-      "Expanded": {
-        "type": "VARIANT",
-        "defaultValue": "false",
-        "variantOptions": [
-          "false",
-          "true"
-        ]
-      }
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8472",
-    "name": "Value=0, Expanded=false",
-    "type": "COMPONENT",
-    "key": "b55876ac0d6785940d38b8cf145f6c5d38f442b6",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-wca-inspection--166-8471.json",
-    "componentSetId": "166:8471",
-    "componentSetName": "Cubiland/Timer settings/WCA Inspection",
-    "variantProperties": {
-      "Value": "0",
-      "Expanded": "false"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8474",
-    "name": "Value=0, Expanded=true",
-    "type": "COMPONENT",
-    "key": "12e793673df672fede5b9759e8d361fff2aab990",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-wca-inspection--166-8471.json",
-    "componentSetId": "166:8471",
-    "componentSetName": "Cubiland/Timer settings/WCA Inspection",
-    "variantProperties": {
-      "Value": "0",
-      "Expanded": "true"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8480",
-    "name": "Value=1, Expanded=false",
-    "type": "COMPONENT",
-    "key": "9a94633b03bb89ddc5c677b9933dff5e65b61692",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-wca-inspection--166-8471.json",
-    "componentSetId": "166:8471",
-    "componentSetName": "Cubiland/Timer settings/WCA Inspection",
-    "variantProperties": {
-      "Value": "1",
-      "Expanded": "false"
-    },
-    "instanceCount": 1
-  },
-  {
-    "id": "166:8482",
-    "name": "Value=1, Expanded=true",
-    "type": "COMPONENT",
-    "key": "2070706b537c58aeaf4528c3587a76d498592591",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-wca-inspection--166-8471.json",
-    "componentSetId": "166:8471",
-    "componentSetName": "Cubiland/Timer settings/WCA Inspection",
-    "variantProperties": {
-      "Value": "1",
-      "Expanded": "true"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8488",
-    "name": "Value=2, Expanded=false",
-    "type": "COMPONENT",
-    "key": "8522b3bd4deec0080ad2d51b008a24613384c2e7",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-wca-inspection--166-8471.json",
-    "componentSetId": "166:8471",
-    "componentSetName": "Cubiland/Timer settings/WCA Inspection",
-    "variantProperties": {
-      "Value": "2",
-      "Expanded": "false"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8490",
-    "name": "Value=2, Expanded=true",
-    "type": "COMPONENT",
-    "key": "3bf3269968517b0552c7ea9da960783ec494c280",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-wca-inspection--166-8471.json",
-    "componentSetId": "166:8471",
-    "componentSetName": "Cubiland/Timer settings/WCA Inspection",
-    "variantProperties": {
-      "Value": "2",
-      "Expanded": "true"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8496",
-    "name": "Cubiland/Timer settings/Scramble type",
-    "type": "COMPONENT_SET",
-    "key": "a3ac4deedaee5228324bdd523b9f917f96da7392",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-scramble-type--166-8496.json",
-    "componentPropertyDefinitions": {
-      "Value": {
-        "type": "VARIANT",
-        "defaultValue": "0",
-        "variantOptions": [
-          "0",
-          "1",
-          "2"
-        ]
-      },
-      "Expanded": {
-        "type": "VARIANT",
-        "defaultValue": "false",
-        "variantOptions": [
-          "false",
-          "true"
-        ]
-      }
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8497",
-    "name": "Value=0, Expanded=false",
-    "type": "COMPONENT",
-    "key": "4068f92de03f3ded9867c874a6d4c2cd476e6e98",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-scramble-type--166-8496.json",
-    "componentSetId": "166:8496",
-    "componentSetName": "Cubiland/Timer settings/Scramble type",
-    "variantProperties": {
-      "Value": "0",
-      "Expanded": "false"
-    },
-    "instanceCount": 1
-  },
-  {
-    "id": "166:8499",
-    "name": "Value=0, Expanded=true",
-    "type": "COMPONENT",
-    "key": "2f212059737063812e24bd8b6458335d4b7c0979",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-scramble-type--166-8496.json",
-    "componentSetId": "166:8496",
-    "componentSetName": "Cubiland/Timer settings/Scramble type",
-    "variantProperties": {
-      "Value": "0",
-      "Expanded": "true"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8505",
-    "name": "Value=1, Expanded=false",
-    "type": "COMPONENT",
-    "key": "59d32523bb03aa05c9e63b492f6a0cbdce9c2b13",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-scramble-type--166-8496.json",
-    "componentSetId": "166:8496",
-    "componentSetName": "Cubiland/Timer settings/Scramble type",
-    "variantProperties": {
-      "Value": "1",
-      "Expanded": "false"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8507",
-    "name": "Value=1, Expanded=true",
-    "type": "COMPONENT",
-    "key": "30be5ee9f789e30937cc036eceffd89ffbecfd0b",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-scramble-type--166-8496.json",
-    "componentSetId": "166:8496",
-    "componentSetName": "Cubiland/Timer settings/Scramble type",
-    "variantProperties": {
-      "Value": "1",
-      "Expanded": "true"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8513",
-    "name": "Value=2, Expanded=false",
-    "type": "COMPONENT",
-    "key": "7d764b9b7f3ac30a9f2b076d969649ea1af56e22",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-scramble-type--166-8496.json",
-    "componentSetId": "166:8496",
-    "componentSetName": "Cubiland/Timer settings/Scramble type",
-    "variantProperties": {
-      "Value": "2",
-      "Expanded": "false"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8515",
-    "name": "Value=2, Expanded=true",
-    "type": "COMPONENT",
-    "key": "67091d7bfe7bf6e85654e4758b019e7eff7ef965",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-timer-settings-scramble-type--166-8496.json",
-    "componentSetId": "166:8496",
-    "componentSetName": "Cubiland/Timer settings/Scramble type",
-    "variantProperties": {
-      "Value": "2",
-      "Expanded": "true"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8521",
-    "name": "Cubiland/Algorithm catalog/Search states",
-    "type": "COMPONENT_SET",
-    "key": "59026b9c9bf2c08dbb44de5fd7caf0d541c3686a",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-algorithm-catalog-search-states--166-8521.json",
-    "componentPropertyDefinitions": {
-      "View": {
-        "type": "VARIANT",
-        "defaultValue": "All",
-        "variantOptions": [
-          "All",
-          "Focus",
-          "Sune",
-          "T perm",
-          "Sune moves",
-          "T perm moves"
-        ]
-      }
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8522",
-    "name": "View=All",
-    "type": "COMPONENT",
-    "key": "f293c79baf739862d2c9673916cfb3ece5df4ea0",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-algorithm-catalog-search-states--166-8521.json",
-    "componentSetId": "166:8521",
-    "componentSetName": "Cubiland/Algorithm catalog/Search states",
-    "variantProperties": {
-      "View": "All"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8545",
-    "name": "View=Focus",
-    "type": "COMPONENT",
-    "key": "2b4c46015a542cabcb3a2f8ab67aa12b92a7997d",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-algorithm-catalog-search-states--166-8521.json",
-    "componentSetId": "166:8521",
-    "componentSetName": "Cubiland/Algorithm catalog/Search states",
-    "variantProperties": {
-      "View": "Focus"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8568",
-    "name": "View=Sune",
-    "type": "COMPONENT",
-    "key": "b35fbb1f2a631435ab50c4e4d807bc9c992b70fd",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-algorithm-catalog-search-states--166-8521.json",
-    "componentSetId": "166:8521",
-    "componentSetName": "Cubiland/Algorithm catalog/Search states",
-    "variantProperties": {
-      "View": "Sune"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8585",
-    "name": "View=T perm",
-    "type": "COMPONENT",
-    "key": "eb8e210bcf3ed88c97f94dcbaad45476bcfff82f",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-algorithm-catalog-search-states--166-8521.json",
-    "componentSetId": "166:8521",
-    "componentSetName": "Cubiland/Algorithm catalog/Search states",
-    "variantProperties": {
-      "View": "T perm"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8602",
-    "name": "View=Sune moves",
-    "type": "COMPONENT",
-    "key": "d35916cc0aaaa0468837f03695fc552ccbc3fcfb",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-algorithm-catalog-search-states--166-8521.json",
-    "componentSetId": "166:8521",
-    "componentSetName": "Cubiland/Algorithm catalog/Search states",
-    "variantProperties": {
-      "View": "Sune moves"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8619",
-    "name": "View=T perm moves",
-    "type": "COMPONENT",
-    "key": "f65fd11b046726bdb6307150c98e22b65a9feb2b",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-algorithm-catalog-search-states--166-8521.json",
-    "componentSetId": "166:8521",
-    "componentSetName": "Cubiland/Algorithm catalog/Search states",
-    "variantProperties": {
-      "View": "T perm moves"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8636",
-    "name": "Cubiland/Inline link",
-    "type": "COMPONENT_SET",
-    "key": "a7e43b986eb75d7b06c273bcef685d8872da397c",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-inline-link--166-8636.json",
-    "componentPropertyDefinitions": {
-      "Label#140:0": {
-        "type": "TEXT",
-        "defaultValue": "Open solve history"
-      },
-      "State": {
-        "type": "VARIANT",
-        "defaultValue": "Default",
-        "variantOptions": [
-          "Default",
-          "Hover"
-        ]
-      }
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8637",
-    "name": "State=Default",
-    "type": "COMPONENT",
-    "key": "019a4389b57538a9dc545ed07e62b8d11515574e",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-inline-link--166-8636.json",
-    "componentSetId": "166:8636",
-    "componentSetName": "Cubiland/Inline link",
-    "variantProperties": {
-      "State": "Default"
-    },
-    "instanceCount": 19
-  },
-  {
-    "id": "166:8639",
-    "name": "State=Hover",
-    "type": "COMPONENT",
-    "key": "c989b8adac49dbc501a36c8566a5b26898f20252",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-inline-link--166-8636.json",
-    "componentSetId": "166:8636",
-    "componentSetName": "Cubiland/Inline link",
-    "variantProperties": {
-      "State": "Hover"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8641",
-    "name": "Cubiland/Badge/Premium · Compact",
-    "type": "COMPONENT",
-    "key": "20797b2b5bcf7972c0ef1b244fdd232c168826ec",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-badge-premium-compact--166-8641.json",
-    "instanceCount": 36
-  },
-  {
-    "id": "166:8643",
-    "name": "Cubiland/Badge/Sub 60 · Compact",
-    "type": "COMPONENT",
-    "key": "98c61a4138f4973b6e212b40ae5b4ca1f127d23e",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-badge-sub-60-compact--166-8643.json",
-    "instanceCount": 35
-  },
-  {
-    "id": "166:8645",
-    "name": "Cubiland/Badge/CFOP · Compact",
-    "type": "COMPONENT",
-    "key": "b9ba0f459974953cf93a1c1ff6a5b2b023630f15",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-badge-cfop-compact--166-8645.json",
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8647",
-    "name": "Cubiland/Badge/1K Solves · Compact",
-    "type": "COMPONENT",
-    "key": "e4daeac6f28f75640337f680cc4969c23ffbdac4",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-badge-1k-solves-compact--166-8647.json",
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8921",
-    "name": "Cubiland/Auth · Password visibility",
-    "type": "COMPONENT_SET",
-    "key": "bbba220dcb9a6f461f61364f42ee5e2a366a25e2",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-auth-password-visibility--166-8921.json",
-    "componentPropertyDefinitions": {
-      "Visibility": {
-        "type": "VARIANT",
-        "defaultValue": "Hidden",
-        "variantOptions": [
-          "Hidden",
-          "Shown"
-        ]
-      }
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:8922",
-    "name": "Visibility=Hidden",
-    "type": "COMPONENT",
-    "key": "ca884a0b9d6900bbb7caf7c084532e8a9fb8cb1a",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-auth-password-visibility--166-8921.json",
-    "componentSetId": "166:8921",
-    "componentSetName": "Cubiland/Auth · Password visibility",
-    "variantProperties": {
-      "Visibility": "Hidden"
-    },
-    "instanceCount": 6,
-    "svg": "svg/cubiland-auth-password-visibility-visibility-hidden--166-8922.svg"
-  },
-  {
-    "id": "166:8926",
-    "name": "Visibility=Shown",
-    "type": "COMPONENT",
-    "key": "e4728bcebcce611ea03d2e937d0fa8fb22518117",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-auth-password-visibility--166-8921.json",
-    "componentSetId": "166:8921",
-    "componentSetName": "Cubiland/Auth · Password visibility",
-    "variantProperties": {
-      "Visibility": "Shown"
-    },
-    "instanceCount": 0,
-    "svg": "svg/cubiland-auth-password-visibility-visibility-shown--166-8926.svg"
-  },
-  {
-    "id": "166:9236",
-    "name": "Cubiland/Facelet progress",
-    "type": "COMPONENT_SET",
-    "key": "5f688d49ddccbe5004cf01c47fb27b6bc2294439",
-    "description": "Achievement progress: a 3×3 cube face that fills sticker by sticker (Value = filled facelets out of 9). Use only for achievements; course progress uses the lesson bar.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-facelet-progress--166-9236.json",
-    "componentPropertyDefinitions": {
-      "Value": {
-        "type": "VARIANT",
-        "defaultValue": "0",
-        "variantOptions": [
-          "0",
-          "1",
-          "2",
-          "3",
-          "4",
-          "5",
-          "6",
-          "7",
-          "8",
-          "9"
-        ]
-      }
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:9237",
-    "name": "Value=0",
-    "type": "COMPONENT",
-    "key": "0a4fac368c3e29f6a6a8018a0b8dcc3af4721b14",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-facelet-progress--166-9236.json",
-    "componentSetId": "166:9236",
-    "componentSetName": "Cubiland/Facelet progress",
-    "variantProperties": {
-      "Value": "0"
-    },
-    "instanceCount": 1
-  },
-  {
-    "id": "166:9250",
-    "name": "Value=1",
-    "type": "COMPONENT",
-    "key": "98d1ca235745507e64bb46d243562299d7e4927f",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-facelet-progress--166-9236.json",
-    "componentSetId": "166:9236",
-    "componentSetName": "Cubiland/Facelet progress",
-    "variantProperties": {
-      "Value": "1"
-    },
-    "instanceCount": 1
-  },
-  {
-    "id": "166:9263",
-    "name": "Value=2",
-    "type": "COMPONENT",
-    "key": "0fa588aa6257a6eac2fb7acd412ed5f5c38dde2e",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-facelet-progress--166-9236.json",
-    "componentSetId": "166:9236",
-    "componentSetName": "Cubiland/Facelet progress",
-    "variantProperties": {
-      "Value": "2"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:9276",
-    "name": "Value=3",
-    "type": "COMPONENT",
-    "key": "73828785d7644f1b7569741486080a0e1b0b5452",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-facelet-progress--166-9236.json",
-    "componentSetId": "166:9236",
-    "componentSetName": "Cubiland/Facelet progress",
-    "variantProperties": {
-      "Value": "3"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:9289",
-    "name": "Value=4",
-    "type": "COMPONENT",
-    "key": "6bd62bb83704bda3fd7ff8df2fcd80bb56f09915",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-facelet-progress--166-9236.json",
-    "componentSetId": "166:9236",
-    "componentSetName": "Cubiland/Facelet progress",
-    "variantProperties": {
-      "Value": "4"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:9302",
-    "name": "Value=5",
-    "type": "COMPONENT",
-    "key": "f13dcfd70b4a17ed146ce4efd9f4cc3edaf2bccd",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-facelet-progress--166-9236.json",
-    "componentSetId": "166:9236",
-    "componentSetName": "Cubiland/Facelet progress",
-    "variantProperties": {
-      "Value": "5"
-    },
-    "instanceCount": 1
-  },
-  {
-    "id": "166:9315",
-    "name": "Value=6",
-    "type": "COMPONENT",
-    "key": "a0ffc3728b72859addd89d9f5925043b67aa5071",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-facelet-progress--166-9236.json",
-    "componentSetId": "166:9236",
-    "componentSetName": "Cubiland/Facelet progress",
-    "variantProperties": {
-      "Value": "6"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:9328",
-    "name": "Value=7",
-    "type": "COMPONENT",
-    "key": "698c88f6f8650f93ca3f21279c22c1b75a64e5d9",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-facelet-progress--166-9236.json",
-    "componentSetId": "166:9236",
-    "componentSetName": "Cubiland/Facelet progress",
-    "variantProperties": {
-      "Value": "7"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:9341",
-    "name": "Value=8",
-    "type": "COMPONENT",
-    "key": "2dded65c99887f1789ccab92951d841362f1abf1",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-facelet-progress--166-9236.json",
-    "componentSetId": "166:9236",
-    "componentSetName": "Cubiland/Facelet progress",
-    "variantProperties": {
-      "Value": "8"
-    },
-    "instanceCount": 0
-  },
-  {
-    "id": "166:9354",
-    "name": "Value=9",
-    "type": "COMPONENT",
-    "key": "94cf4c518949306997c5f07c0c090193838eaa1f",
-    "description": "",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-facelet-progress--166-9236.json",
-    "componentSetId": "166:9236",
-    "componentSetName": "Cubiland/Facelet progress",
-    "variantProperties": {
-      "Value": "9"
-    },
-    "instanceCount": 3
-  },
-  {
-    "id": "166:9367",
-    "name": "Cubiland/Sticker",
-    "type": "COMPONENT",
-    "key": "b60866d8f0bfe8068d873cb84e79670ddd29dd09",
-    "description": "Section marker: a single cube sticker. Override fill with the section/* token. Decorative only, never a status colour.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-sticker--166-9367.json",
-    "instanceCount": 0
-  },
-  {
-    "id": "166:9368",
-    "name": "Cubiland/Cube net · Scramble preview",
-    "type": "COMPONENT",
-    "key": "28d05170968a0243014769480ec475e744c8566b",
-    "description": "Unfolded 3×3 cube showing the state after the current scramble (WCA orientation: white top, green front). Generated from the scramble text.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-cube-net-scramble-preview--166-9368.json",
-    "instanceCount": 6
-  },
-  {
-    "id": "166:9429",
-    "name": "Cubiland/Record tag",
-    "type": "COMPONENT",
-    "key": "3028f2c58e6ffc5bb10e4a0dfbd6ac9b2e5a8910",
-    "description": "Reward tag for records (PB, best Ao5). Yellow = reward. Use next to the value it describes.",
-    "remote": false,
-    "page": "03 - UI Design",
-    "file": "screens/03-ui-design/cubiland-record-tag--166-9429.json",
-    "componentPropertyDefinitions": {
-      "Label#144:0": {
+      "Label#38:0": {
         "type": "TEXT",
         "defaultValue": "PB"
       }
     },
-    "instanceCount": 3
+    "instanceCount": 16
   }
 ]
