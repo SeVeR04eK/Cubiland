@@ -1,7 +1,7 @@
 import { type CubeState, cubeStateFromMoves, SOLVED_CUBE } from '@/shared/lib/cubeState';
 import type { CubePose } from '@/shared/ui';
 
-import { FIRST_LAYER, HALFWAY_TURN, WHITE_CROSS } from './lessonCubes';
+import { FIRST_LAYER, HALFWAY_TURN, LESSON_IDS, WHITE_CROSS } from './lessonCubes';
 
 /** What the pages show for a lesson that is not part of its text. */
 export interface LessonGuide {
@@ -54,23 +54,20 @@ const UNKNOWN: LessonGuide = {
 
 /** By the ids in backend/content/courses, which are the same everywhere. */
 const GUIDES: Record<string, LessonGuide> = {
-  // Notation
-  '87fd83df-e0e7-4f9a-a4b5-1a81cd8c3b34': {
+  [LESSON_IDS.notation]: {
     cube: HALFWAY_TURN,
     isResult: false,
     start: SOLVED_CUBE,
     outcome: 'You can read every move.',
   },
-  // White cross
-  '0d2c9c94-593c-415b-9cfc-9a701885b696': {
+  [LESSON_IDS.whiteCross]: {
     cube: { state: WHITE_CROSS },
     isResult: true,
     start: DAISY,
     outcome: 'You can build the white cross.',
     purpose: 'builds the white cross',
   },
-  // First-layer corners
-  '41ba4854-44e2-440a-b5db-9630f0dd4a8f': {
+  [LESSON_IDS.firstLayerCorners]: {
     cube: { state: FIRST_LAYER },
     isResult: true,
     start: CORNER_ABOVE,
