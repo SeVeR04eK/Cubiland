@@ -1,10 +1,9 @@
-import { act, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError } from '@/services/api';
-import { toast } from '@/shared/ui';
-import { useToastStore } from '@/shared/ui/Toast/toastStore';
+import { dailyScramble } from '@/shared/lib/dailyScramble';
 
 import type { CurrentUser, LoginCredentials } from '../api/types';
 import { useAuthStore } from '../model/authStore';
@@ -30,38 +29,38 @@ describe('LoginPage', () => {
     useAuthStore.setState({ login });
   });
 
-  afterEach(() => {
-    act(() => useToastStore.getState().toasts.forEach((item) => toast.dismiss(item.id)));
-  });
-
   async function fillAndSubmit(identifier: string, password: string) {
     const user = userEvent.setup();
-    if (identifier) await user.type(screen.getByLabelText('Username or email'), identifier);
+    if (identifier) await user.type(screen.getByLabelText('Email or username'), identifier);
     if (password) await user.type(screen.getByLabelText('Password'), password);
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
     return user;
   }
 
-  it('renders the page heading, the form card and its links', () => {
+  it('shows the form with its links', () => {
     renderRoutes(routes, '/login');
 
     expect(screen.getByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument();
-    expect(screen.getByText('Access your lessons, saved solves and progress.')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: 'Welcome back' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Username or email')).toHaveAttribute(
-      'placeholder',
-      'Enter your username or e-mail',
-    );
     expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password');
-    expect(screen.getByRole('link', { name: 'Recover access' })).toHaveAttribute(
-      'href',
-      '/forgot-password',
-    );
-    expect(screen.getByRole('link', { name: 'Create an account' })).toHaveAttribute(
-      'href',
-      '/register',
-    );
-    expect(screen.getByRole('link', { name: 'Try the timer' })).toHaveAttribute('href', '/timer');
+    for (const [name, href] of [
+      ['Forgot password?', '/forgot-password'],
+      ['Create an account', '/register'],
+      ['Open the timer', '/timer'],
+    ] as const) {
+      expect(screen.getByRole('link', { name })).toHaveAttribute('href', href);
+    }
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  it("opens the timer with today's scramble", async () => {
+    const router = renderRoutes([...routes, { path: '/timer', element: <p>Timer</p> }], '/login');
+    const { moves } = dailyScramble();
+
+    expect(screen.getByRole('region', { name: 'Today’s scramble' })).toHaveTextContent(moves);
+    await userEvent.click(screen.getByRole('link', { name: 'Time it now' }));
+
+    expect(screen.getByText('Timer')).toBeInTheDocument();
+    expect(router.state.location.state).toEqual({ scramble: moves });
   });
 
   it('asks for missing fields without calling the API', async () => {
@@ -69,20 +68,19 @@ describe('LoginPage', () => {
 
     await fillAndSubmit('', '');
 
-    expect(screen.getByText('Enter your username or e-mail.')).toBeInTheDocument();
+    expect(screen.getByText('Enter your email or username.')).toBeInTheDocument();
     expect(screen.getByText('Enter your password.')).toBeInTheDocument();
-    expect(screen.getByLabelText('Username or email')).toHaveFocus();
+    expect(screen.getByLabelText('Email or username')).toHaveFocus();
     expect(login).not.toHaveBeenCalled();
   });
 
-  it('signs in, confirms it and goes to the home page', async () => {
+  it('signs in and goes to the home page', async () => {
     renderRoutes(routes, '/login');
 
     await fillAndSubmit('  speedy ', 'correct-horse');
 
     expect(login).toHaveBeenCalledWith({ identifier: 'speedy', password: 'correct-horse' });
     expect(await screen.findByText('Home')).toBeInTheDocument();
-    expect(screen.getByText('You are signed in.')).toBeInTheDocument();
   });
 
   it('returns to the page the user came from', async () => {
@@ -101,33 +99,31 @@ describe('LoginPage', () => {
     expect(await screen.findByText('Home')).toBeInTheDocument();
   });
 
-  it('replaces the form with the loading panel while signing in', async () => {
+  it('says that it is signing in, and sends the form only once', async () => {
     login.mockReturnValue(new Promise(() => {}));
     renderRoutes(routes, '/login');
 
-    await fillAndSubmit('speedy', 'correct-horse');
+    const user = await fillAndSubmit('speedy', 'correct-horse');
+    await user.type(screen.getByLabelText('Password'), '{Enter}');
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Sign in' })).toBeInTheDocument();
-    expect(screen.getByText('Signing in…')).toBeInTheDocument();
-    expect(screen.queryByLabelText('Password')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Signing in' })).toBeInTheDocument();
+    expect(login).toHaveBeenCalledTimes(1);
   });
 
-  it('shows the error panel and returns to the form with the identifier kept', async () => {
-    login.mockRejectedValue(new ApiError(401, 'UNAUTHORIZED', 'Authentication is missing.'));
+  it('says above the form why signing in failed, and keeps what was typed', async () => {
+    login.mockRejectedValueOnce(new ApiError(401, 'UNAUTHORIZED', 'Authentication is missing.'));
     renderRoutes(routes, '/login');
 
     const user = await fillAndSubmit('speedy', 'wrong-password');
 
-    expect(await screen.findByRole('heading', { level: 2, name: 'Sign in' })).toBeInTheDocument();
-    expect(screen.getByRole('alert')).toHaveTextContent(
+    expect(await screen.findByRole('alert')).toHaveTextContent(
       'Unable to sign in. Check your details and try again.',
     );
+    expect(screen.getByLabelText('Email or username')).toHaveValue('speedy');
+    expect(screen.getByLabelText('Password')).toHaveValue('wrong-password');
 
-    await user.click(screen.getByRole('button', { name: 'Try again' }));
-
-    expect(screen.getByLabelText('Username or email')).toHaveValue('speedy');
-    expect(screen.getByLabelText('Password')).toHaveValue('');
-    expect(screen.getByLabelText('Password')).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByText('Home')).toBeInTheDocument();
   });
 
   it.each([
@@ -143,35 +139,28 @@ describe('LoginPage', () => {
     expect(await screen.findByText(new RegExp(message))).toBeInTheDocument();
   });
 
-  it('offers to resend the verification email only after a rejected sign-in', async () => {
-    login.mockRejectedValueOnce(new ApiError(401, 'UNAUTHORIZED', 'Authentication is missing.'));
+  it('offers a new link to confirm the email only after a rejected sign-in', async () => {
     login.mockRejectedValueOnce(new ApiError(503, 'UNAVAILABLE', 'Unavailable.'));
-    const router = renderRoutes(routes, '/login');
+    login.mockRejectedValueOnce(new ApiError(401, 'UNAUTHORIZED', 'Authentication is missing.'));
+    const router = renderRoutes(
+      [...routes, { path: '/resend-verification', element: <p>New link</p> }],
+      '/login',
+    );
 
     const user = await fillAndSubmit('cuber@example.com', 'wrong-password');
-    const resend = await screen.findByRole('link', { name: 'Resend verification email' });
-    await user.click(screen.getByRole('button', { name: 'Try again' }));
-    await user.type(screen.getByLabelText('Password'), 'wrong-password');
-    expect(resend).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Sign in' }));
-
     expect(await screen.findByRole('alert')).toBeInTheDocument();
-    expect(
-      screen.queryByRole('link', { name: 'Resend verification email' }),
-    ).not.toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/login');
-  });
+    expect(screen.queryByRole('link', { name: 'Get a new link' })).not.toBeInTheDocument();
 
-  it('prefills the identifier passed by the verification screen', () => {
-    renderRoutes(routes, { pathname: '/login', state: { identifier: 'new@example.com' } });
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+    await user.click(await screen.findByRole('link', { name: 'Get a new link' }));
 
-    expect(screen.getByLabelText('Username or email')).toHaveValue('new@example.com');
+    expect(router.state.location.state).toEqual({ email: 'cuber@example.com' });
   });
 
   it.each([
-    ['logout', 'You have signed out.'],
-    ['logout-pending', 'Cubiland will finish signing you out the next time it connects.'],
-    ['expired', 'Sign in again to continue.'],
+    ['logout', 'You are signed out.'],
+    ['logout-pending', 'Cubiland finishes this the next time it connects.'],
+    ['expired', 'Sign in again to go on where you were.'],
     ['other-tab', 'You signed out in another tab.'],
   ] as const)('explains a %s sign-out', (reason, message) => {
     useAuthStore.setState({ signOutReason: reason });

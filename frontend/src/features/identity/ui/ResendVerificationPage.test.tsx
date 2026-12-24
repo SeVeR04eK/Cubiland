@@ -24,17 +24,16 @@ describe('ResendVerificationPage', () => {
     vi.unstubAllGlobals();
   });
 
-  const submit = () =>
-    userEvent.click(screen.getByRole('button', { name: 'Resend verification email' }));
+  const submit = () => userEvent.click(screen.getByRole('button', { name: 'Send a new link' }));
 
   it('requires a valid address before calling the API', async () => {
     renderRoutes(routes, '/resend-verification');
 
     await submit();
     expect(screen.getByText('Enter your email address.')).toBeInTheDocument();
-    expect(screen.getByLabelText('Email address')).toHaveFocus();
+    expect(screen.getByLabelText('Email')).toHaveFocus();
 
-    await userEvent.type(screen.getByLabelText('Email address'), 'cuber');
+    await userEvent.type(screen.getByLabelText('Email'), 'cuber');
     await submit();
     expect(screen.getByText('Enter a valid email address.')).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
@@ -68,7 +67,7 @@ describe('ResendVerificationPage', () => {
     });
 
     await submit();
-    await userEvent.click(screen.getByRole('link', { name: 'Back to sign in' }));
+    await userEvent.click(screen.getByRole('link', { name: 'Sign in' }));
     await act(async () => {
       answer(jsonResponse(204));
       await new Promise((resolve) => setTimeout(resolve, 0));
@@ -87,7 +86,7 @@ describe('ResendVerificationPage', () => {
     await submit();
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Too many attempts.');
-    expect(screen.getByLabelText('Email address')).toHaveValue('cuber@example.com');
-    expect(screen.getByRole('button', { name: 'Resend verification email' })).toBeEnabled();
+    expect(screen.getByLabelText('Email')).toHaveValue('cuber@example.com');
+    expect(screen.getByRole('button', { name: 'Send a new link' })).toBeEnabled();
   });
 });

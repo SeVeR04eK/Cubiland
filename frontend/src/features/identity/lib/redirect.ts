@@ -2,8 +2,6 @@
 export interface LoginLocationState {
   /** Where to return after signing in. */
   from?: string;
-  /** Prefills the identifier, e.g. after registration. */
-  identifier?: string;
 }
 
 /**

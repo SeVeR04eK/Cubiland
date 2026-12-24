@@ -21,7 +21,7 @@ describe('ForgotPasswordPage', () => {
     vi.unstubAllGlobals();
   });
 
-  const submit = () => userEvent.click(screen.getByRole('button', { name: 'Request recovery' }));
+  const submit = () => userEvent.click(screen.getByRole('button', { name: 'Send the link' }));
 
   it('requires a valid address before calling the API', async () => {
     renderRoutes(routes, '/forgot-password');
@@ -29,7 +29,7 @@ describe('ForgotPasswordPage', () => {
     await submit();
 
     expect(screen.getByText('Enter your email address.')).toBeInTheDocument();
-    expect(screen.getByLabelText('Email address')).toHaveFocus();
+    expect(screen.getByLabelText('Email')).toHaveFocus();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -39,16 +39,19 @@ describe('ForgotPasswordPage', () => {
 
     await submit();
 
-    expect(await screen.findByRole('status')).toHaveTextContent(
+    expect(await screen.findByRole('heading', { name: 'Check your email' })).toHaveFocus();
+    expect(screen.getByText(/belongs to an account/)).toHaveTextContent(
       'If cuber@example.com belongs to an account, a link to set a new password is on its way.',
     );
-    expect(screen.getByRole('link', { name: 'Back to sign in' })).toHaveAttribute('href', '/login');
     const [url, init] = fetchMock.mock.calls[0] ?? [];
     expect(url).toBe('/api/v1/auth/password/forgot');
     expect(init?.body).toBe('{"email":"cuber@example.com"}');
+
+    await userEvent.click(screen.getByRole('link', { name: 'Use another address' }));
+    expect(screen.getByLabelText('Email')).toHaveValue('');
   });
 
-  it('reports a failure and returns to the form with the address kept', async () => {
+  it('reports a failure and keeps the address', async () => {
     fetchMock.mockResolvedValue(jsonResponse(500));
     renderRoutes(routes, entry);
 
@@ -56,9 +59,7 @@ describe('ForgotPasswordPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Recovery could not be completed. Try again.',
     );
-    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
-
-    expect(screen.getByLabelText('Email address')).toHaveValue('cuber@example.com');
-    expect(screen.getByLabelText('Email address')).toHaveFocus();
+    expect(screen.getByLabelText('Email')).toHaveValue('cuber@example.com');
+    expect(screen.getByRole('button', { name: 'Send the link' })).toBeEnabled();
   });
 });

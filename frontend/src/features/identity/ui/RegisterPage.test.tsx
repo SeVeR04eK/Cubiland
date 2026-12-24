@@ -31,10 +31,8 @@ const account = {
 
 const VALID = {
   Username: 'speedy',
-  'Display username': '',
+  Email: 'cuber@example.com',
   Password: 'correct-horse',
-  'Confirm password': 'correct-horse',
-  'Email address': 'cuber@example.com',
 };
 
 describe('RegisterPage', () => {
@@ -83,40 +81,25 @@ describe('RegisterPage', () => {
     expect(router.state.location.pathname).toBe('/login');
   });
 
-  it('renders the page heading and the fields in the design order', () => {
+  it('shows the fields in the design order', () => {
     renderRoutes(routes, '/register');
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Create an account' }),
+      screen.getByRole('heading', { level: 1, name: 'Create your account' }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText('Start learning and keep your progress in one place.'),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', { level: 2, name: 'Your account details' }),
-    ).toBeInTheDocument();
-    const labels = screen.getAllByRole('textbox').length + 2; // two password inputs
-    expect(labels).toBe(5);
     const order = [...document.querySelectorAll('label')].map((label) => label.textContent);
-    expect(order).toEqual([
-      'Username',
-      'Display username',
-      'Email address',
-      'Password',
-      'Confirm password',
-    ]);
+    expect(order).toEqual(['Username', 'Email', 'Password']);
+    expect(screen.getByLabelText('Password')).toHaveAccessibleDescription('At least 8 characters.');
     expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
-    // Hidden until the password recovery screens exist.
-    expect(screen.queryByRole('link', { name: /recover access/i })).not.toBeInTheDocument();
   });
 
   it('shows field errors and focuses the first one without calling the API', async () => {
     renderRoutes(routes, '/register');
 
-    await fillAndSubmit({ Username: 'a', 'Confirm password': 'different-pass' });
+    await fillAndSubmit({ Username: 'a', Password: 'short' });
 
     expect(screen.getByText('Use 3 to 30 letters, digits or underscores.')).toBeInTheDocument();
-    expect(screen.getByText('Passwords do not match.')).toBeInTheDocument();
+    expect(screen.getByText('Use at least 8 characters.')).toBeInTheDocument();
     expect(screen.getByLabelText('Username')).toHaveFocus();
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -134,9 +117,9 @@ describe('RegisterPage', () => {
 
   it('keeps focus in the field being corrected', async () => {
     renderRoutes(routes, '/register');
-    const user = await fillAndSubmit({ Username: 'a', 'Confirm password': 'different-pass' });
+    const user = await fillAndSubmit({ Username: 'a', Password: 'short' });
 
-    // Clearing the username error leaves the confirmation as the first
+    // Clearing the username error leaves the password as the first
     // error; focus must not jump there while the user is typing.
     await user.type(screen.getByLabelText('Username'), 'bc');
 
@@ -148,7 +131,7 @@ describe('RegisterPage', () => {
     fetchMock.mockResolvedValue(jsonResponse(201, account));
     renderRoutes(routes, '/register');
 
-    await fillAndSubmit({ 'Display username': '  Speedy Cuber ' });
+    await fillAndSubmit();
 
     expect(await screen.findByText('Check email for cuber@example.com')).toBeInTheDocument();
     const [url] = fetchMock.mock.calls[0] ?? [];
@@ -157,51 +140,45 @@ describe('RegisterPage', () => {
       email: 'cuber@example.com',
       username: 'speedy',
       password: 'correct-horse',
-      display_name: 'Speedy Cuber',
     });
   });
 
-  it('leaves out an empty display name and never sends the confirmation', async () => {
-    fetchMock.mockResolvedValue(jsonResponse(201, account));
-    renderRoutes(routes, '/register');
-
-    await fillAndSubmit();
-
-    await screen.findByText('Check email for cuber@example.com');
-    expect(lastBody()).toEqual({
-      email: 'cuber@example.com',
-      username: 'speedy',
-      password: 'correct-horse',
-    });
-  });
-
-  it('replaces the form with the loading panel while the account is created', async () => {
+  it('says that it is creating the account, and sends the form only once', async () => {
     fetchMock.mockReturnValue(new Promise(() => {}));
     renderRoutes(routes, '/register');
 
-    await fillAndSubmit();
+    const user = await fillAndSubmit();
+    await user.type(screen.getByLabelText('Email'), '{Enter}');
 
-    expect(
-      screen.getByRole('heading', { level: 2, name: 'Create an account' }),
-    ).toBeInTheDocument();
-    expect(screen.getByText('Creating your account…')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Creating your account' })).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('shows the error panel for an existing account and keeps what was typed', async () => {
+  it('says above the form that the account exists, and keeps what was typed', async () => {
     fetchMock.mockResolvedValue(jsonResponse(409, { error: { code: 'CONFLICT' } }));
     renderRoutes(routes, '/register');
-    const user = await fillAndSubmit();
+    await fillAndSubmit();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Review your details and try again. Already registered? Sign in instead.',
+    );
+    expect(screen.getByLabelText('Username')).toHaveValue('speedy');
+    expect(screen.getByLabelText('Email')).toHaveValue('cuber@example.com');
+    expect(screen.getByLabelText('Password')).toHaveValue('correct-horse');
+  });
+
+  it('asks for another password when the server refuses it without naming a field', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(422, { error: { code: 'VALIDATION_ERROR', message: '', details: [] } }),
+    );
+    renderRoutes(routes, '/register');
+
+    await fillAndSubmit({ Password: 'password1' });
 
     expect(
-      await screen.findByText(
-        'Review your details and try again. Already registered? Sign in instead.',
-      ),
+      await screen.findByText('This password is too common. Choose another.'),
     ).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Try again' }));
-
-    expect(screen.getByLabelText('Username')).toHaveValue('speedy');
-    expect(screen.getByLabelText('Email address')).toHaveValue('cuber@example.com');
-    expect(screen.getByLabelText('Password')).toHaveValue('correct-horse');
+    expect(screen.getByLabelText('Password')).toHaveFocus();
   });
 
   it('shows field errors returned by the server on the form', async () => {

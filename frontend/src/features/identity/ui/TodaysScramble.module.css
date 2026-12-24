@@ -1,0 +1,45 @@
+.scramble {
+  display: flex;
+  gap: 21px;
+  align-items: end;
+  justify-content: space-between;
+}
+
+.scramble > a {
+  flex: none;
+}
+
+.text {
+  flex: 0 1 517px;
+}
+
+.title {
+  font: var(--type-row-title);
+}
+
+.moves {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 47px);
+  margin-top: 8px;
+  font: var(--type-scramble-small);
+}
+
+/* Too narrow for both: the button moves up beside the title. */
+@container (max-width: 639px) {
+  .scramble {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 16px;
+    align-items: center;
+  }
+
+  .text {
+    display: contents;
+  }
+
+  .moves {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-top: 0;
+  }
+}

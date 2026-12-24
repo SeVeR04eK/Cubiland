@@ -1,34 +1,44 @@
-import { Mail } from 'lucide-react';
-import { useLocation } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 
-import { AuthPage } from './AuthPage';
-import { ResendVerificationForm } from './ResendVerificationForm';
-import { VerificationCard } from './VerificationCard';
-import styles from './VerificationCard.module.css';
+import { TextLink } from '@/shared/ui';
 
-/** Router state the sign-in screen passes to /resend-verification. */
+import * as authApi from '../api/authApi';
+import { resendErrorMessage } from '../lib/authErrors';
+import { authCubes } from './authCubes';
+import { AuthMotto, AuthPage } from './AuthPage';
+import type { CheckEmailLocationState } from './CheckEmailPage';
+import { EmailForm } from './EmailForm';
+
+/** Router state the sign-in page passes to /resend-verification. */
 export interface ResendVerificationLocationState {
   email?: string;
 }
 
-/** Requests a new verification link without registering again. */
+/** Requests a new link to confirm an address, without registering again. */
 export function ResendVerificationPage() {
-  const location = useLocation();
-  const email = (location.state as ResendVerificationLocationState | null)?.email;
+  const navigate = useNavigate();
+  const state = useLocation().state as ResendVerificationLocationState | null;
 
   return (
     <AuthPage
-      title="Verify your email"
-      subtitle="Request a new link to verify your account."
-      className={styles.page}
+      title="Confirm your email"
+      lead="Enter the address of your account. If it still has to be confirmed, we send you a new link."
+      cube={authCubes.oneTurn}
+      cubeLook="oneTurn"
+      foot={<AuthMotto>One turn to go</AuthMotto>}
     >
-      <VerificationCard
-        icon={<Mail size={28} strokeWidth={1.7} />}
-        title="Request a new link"
-        instructions="Enter the email address you used to register, then open the latest link."
+      <EmailForm
+        initialEmail={state?.email}
+        submitLabel="Send a new link"
+        send={authApi.resendVerification}
+        onSent={(email) => {
+          const next: CheckEmailLocationState = { email, resent: true };
+          void navigate('/check-email', { state: next });
+        }}
+        explain={resendErrorMessage}
       >
-        <ResendVerificationForm initialEmail={email} />
-      </VerificationCard>
+        Already confirmed? <TextLink to="/login">Sign in</TextLink>
+      </EmailForm>
     </AuthPage>
   );
 }

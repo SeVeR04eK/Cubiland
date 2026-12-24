@@ -36,20 +36,18 @@ describe('ResetPasswordPage', () => {
     vi.unstubAllGlobals();
   });
 
-  async function fillAndSubmit(password: string, confirmation = password) {
+  async function fillAndSubmit(password: string) {
     const user = userEvent.setup();
-    if (password) await user.type(screen.getByLabelText('New password'), password);
-    if (confirmation) await user.type(screen.getByLabelText('Confirm new password'), confirmation);
-    await user.click(screen.getByRole('button', { name: 'Save new password' }));
+    await user.type(screen.getByLabelText('New password'), password);
+    await user.click(screen.getByRole('button', { name: 'Save password' }));
     return user;
   }
 
-  it('checks the passwords before calling the API', async () => {
+  it('checks the password before calling the API', async () => {
     renderRoutes(routes, '/reset-password?token=abc');
 
-    await fillAndSubmit('short', 'other');
+    await fillAndSubmit('short');
     expect(screen.getByText('Use at least 8 characters.')).toBeInTheDocument();
-    expect(screen.getByText('Passwords do not match.')).toBeInTheDocument();
     expect(screen.getByLabelText('New password')).toHaveFocus();
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -60,8 +58,8 @@ describe('ResetPasswordPage', () => {
 
     await fillAndSubmit('correct-horse');
 
-    expect(await screen.findByText('Your account access has been recovered.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Back to sign in' })).toHaveAttribute('href', '/login');
+    expect(await screen.findByText('Your new password is saved')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
     const [url, init] = fetchMock.mock.calls[0] ?? [];
     expect(url).toBe('/api/v1/auth/password/reset');
     expect(init?.body).toBe('{"token":"abc","new_password":"correct-horse"}');
@@ -76,7 +74,7 @@ describe('ResetPasswordPage', () => {
 
     await fillAndSubmit('correct-horse');
 
-    expect(await screen.findByText('Your account access has been recovered.')).toBeInTheDocument();
+    expect(await screen.findByText('Your new password is saved')).toBeInTheDocument();
     expect(initialize).toHaveBeenCalledTimes(1);
   });
 
@@ -114,10 +112,10 @@ describe('ResetPasswordPage', () => {
     );
     const router = renderRoutes(routes, '/reset-password?token=abc');
 
-    for (const label of ['New password', 'Confirm new password']) {
-      fireEvent.change(screen.getByLabelText(label), { target: { value: 'correct-horse' } });
-    }
-    fireEvent.click(screen.getByRole('button', { name: 'Save new password' }));
+    fireEvent.change(screen.getByLabelText('New password'), {
+      target: { value: 'correct-horse' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save password' }));
     await act(() => vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS));
     expect(screen.getByRole('alert')).toHaveTextContent('Your new password may already be saved.');
     expect(initialize).not.toHaveBeenCalled();
@@ -127,7 +125,7 @@ describe('ResetPasswordPage', () => {
       await vi.advanceTimersByTimeAsync(0);
     });
 
-    expect(screen.getByText('Your account access has been recovered.')).toBeInTheDocument();
+    expect(screen.getByText('Your new password is saved')).toBeInTheDocument();
     expect(router.state.location.search).toBe('');
     expect(initialize).toHaveBeenCalledTimes(1);
   });
@@ -157,26 +155,26 @@ describe('ResetPasswordPage', () => {
     renderRoutes(routes, '/reset-password?token=abc');
 
     const user = await fillAndSubmit('correct-horse');
-    await user.click(await screen.findByRole('button', { name: 'Try again' }));
-    await user.click(screen.getByRole('button', { name: 'Save new password' }));
+    await screen.findByRole('alert');
+    await user.click(screen.getByRole('button', { name: 'Save password' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'the new password from your earlier attempt may be saved',
-    );
-    expect(screen.getByRole('link', { name: 'Back to sign in' })).toHaveAttribute('href', '/login');
+    expect(await screen.findByRole('heading', { name: 'Try your new password' })).toHaveFocus();
+    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
   });
 
-  it('offers a new link when the token is rejected', async () => {
-    fetchMock.mockResolvedValue(jsonResponse(400));
-    renderRoutes(routes, '/reset-password?token=old');
+  it('sends a new link when the token is rejected', async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse(400));
+    fetchMock.mockResolvedValueOnce(jsonResponse(204));
+    const router = renderRoutes(routes, '/reset-password?token=old');
 
     const user = await fillAndSubmit('correct-horse');
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'This link has expired or was already used.',
-    );
-    await user.click(screen.getByRole('link', { name: 'Request a new link' }));
+    expect(await screen.findByRole('heading', { name: 'This link no longer works' })).toHaveFocus();
+    await user.type(screen.getByLabelText('Email'), 'cuber@example.com');
+    await user.click(screen.getByRole('button', { name: 'Send a new link' }));
 
-    expect(screen.getByText('Forgot password')).toBeInTheDocument();
+    expect(await screen.findByText('Forgot password')).toBeInTheDocument();
+    expect(router.state.location.state).toEqual({ email: 'cuber@example.com', sent: true });
+    expect(fetchMock.mock.calls[1]?.[0]).toBe('/api/v1/auth/password/forgot');
   });
 
   it('asks for another password when the backend refuses it', async () => {
@@ -185,17 +183,19 @@ describe('ResetPasswordPage', () => {
 
     await fillAndSubmit('password123');
 
-    expect(await screen.findByText(/has appeared in a data breach/)).toBeInTheDocument();
+    expect(
+      await screen.findByText('This password is too common. Choose another.'),
+    ).toBeInTheDocument();
     expect(screen.getByLabelText('New password')).toHaveFocus();
   });
 
-  it('keeps the passwords for a retry after a failure', async () => {
+  it('keeps the password for a retry after a failure', async () => {
     fetchMock.mockResolvedValue(jsonResponse(503));
     renderRoutes(routes, '/reset-password?token=abc');
 
-    const user = await fillAndSubmit('correct-horse');
-    await user.click(await screen.findByRole('button', { name: 'Try again' }));
+    await fillAndSubmit('correct-horse');
 
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
     expect(screen.getByLabelText('New password')).toHaveValue('correct-horse');
   });
 

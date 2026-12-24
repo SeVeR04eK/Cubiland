@@ -4,6 +4,12 @@ const NETWORK = 'The server could not be reached. Check your connection and try 
 const RATE_LIMITED = 'Too many attempts. Wait a moment and try again.';
 const UNAVAILABLE = 'The service is temporarily unavailable. Try again in a moment.';
 
+/**
+ * The backend refuses passwords that are common or were found in a data breach,
+ * without saying which of the two it was.
+ */
+export const PASSWORD_REFUSED = 'This password is too common. Choose another.';
+
 function commonMessage(error: unknown): string | null {
   if (!(error instanceof ApiError)) return null;
   if (error.isNetworkError) return NETWORK;

@@ -78,6 +78,7 @@
   --type-reading: 400 17px / 28px var(--font);
   --type-reading-strong: 500 17px / 28px var(--font);
   --type-scramble: 500 32px / 50px var(--font);
+  --type-scramble-small: 500 22px / 34px var(--font);
   --type-moves: 500 32px / 44px var(--font);
   --type-algorithm: 400 15px / 22px var(--font);
   --type-wordmark: 600 21px / 28px var(--font);

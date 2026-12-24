@@ -1,43 +1,191 @@
 .page {
+  display: grid;
+  grid-template-columns: min(58.3333%, 100% - 480px) minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Stays in view beside a form that is higher than the window. */
+.mat {
+  position: sticky;
+  top: 0;
+  container-type: size;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 480px;
+  overflow: hidden;
+}
+
+.home,
+.foot {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  width: min(760px, 100% - var(--page-margin));
+}
+
+.home {
+  top: 32px;
   display: flex;
-  justify-content: center;
-  gap: clamp(var(--space-16), 10.4vw, 200px);
-  /* Below the header; scales with the viewport so short windows still fit the form. */
-  padding: var(--auth-page-offset, 18vh) var(--space-6) var(--space-12);
+  width: fit-content;
+  right: auto;
+  left: calc(100% - min(760px, 100% - var(--page-margin)));
+  border-radius: 2px;
+  text-decoration: none;
 }
 
-.aside {
-  flex: 0 0 400px;
-  /* Lines the overline up with the capitals of the page title. */
-  padding-top: 6px;
+/*
+ * The cube grows with the window and is drawn a little left of and above the
+ * middle, because the design centres it together with its shadow.
+ */
+.cube {
+  --share: 1;
+  --rise: -4.65%;
+  --above: 40px;
+  --below: 40px;
+  --fill: 0.6655;
+
+  position: absolute;
+  inset: var(--above) 0 var(--below);
+  display: grid;
+  place-items: center;
 }
 
-.column {
-  display: flex;
-  flex: 0 1 440px;
-  flex-direction: column;
-  gap: var(--space-6);
-  min-width: 0;
+.cube > svg {
+  width: calc(var(--share) * min(64.96cqw, var(--fill) * (100cqh - var(--above) - var(--below))));
+  height: auto;
+  translate: -10.36% var(--rise);
 }
 
-.heading {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+.aboveFoot {
+  --above: 96px;
+  --below: 164px;
+  --fill: 0.8527;
 }
 
-.subtitle {
-  color: var(--color-text-secondary);
+.scramble {
+  --share: 0.9373;
 }
 
-@media (max-width: 1279px) {
-  .aside {
-    display: none;
+.notation {
+  --share: 0.969;
+}
+
+.oneTurn {
+  --rise: -6.51%;
+}
+
+.foot {
+  bottom: 48px;
+  padding-right: var(--page-margin);
+}
+
+/* Room for the lines that today's scramble needs on a narrower mat. */
+@container (max-width: 839px) {
+  .scramble {
+    --below: 200px;
   }
 }
 
-@media (max-width: 767px) {
+@container (max-width: 639px) {
+  .scramble {
+    --below: 238px;
+  }
+}
+
+.motto {
+  color: var(--ink);
+  font: var(--type-section-title);
+  letter-spacing: var(--tracking-section-title);
+}
+
+.remark {
+  color: var(--text-light);
+  font: var(--type-lead);
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 48px clamp(40px, 6.1112vw, 88px);
+}
+
+.sheet > * {
+  width: 100%;
+  max-width: 424px;
+}
+
+.title {
+  font: var(--type-page-title);
+  letter-spacing: var(--tracking-page-title);
+  outline: none;
+}
+
+.lead {
+  margin-top: 12px;
+  color: var(--text-quiet);
+  font: var(--type-reading);
+  overflow-wrap: anywhere;
+}
+
+.lead strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+@media (min-width: 1440px) {
   .page {
-    padding-top: 36px;
+    grid-template-columns: calc(var(--page-gutter) + 760px) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 959px) {
+  .page {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mat {
+    position: relative;
+    container-type: normal;
+    flex: none;
+    height: 270px;
+    min-height: 0;
+  }
+
+  .home {
+    top: 16px;
+    left: var(--page-gutter);
+  }
+
+  .cube {
+    inset: 0;
+    display: block;
+  }
+
+  .cube > svg {
+    position: absolute;
+    top: 65.8px;
+    left: calc(50% - 137px);
+    width: 332.6px;
+    translate: none;
+  }
+
+  .notation > svg {
+    top: 67.8px;
+    left: calc(50% - 127.1px);
+    width: 324.1px;
+  }
+
+  .foot,
+  .largeOnly {
+    display: none;
+  }
+
+  .sheet {
+    flex: 1;
+    justify-content: start;
+    padding: 28px max(20px, (100% - 424px) / 2);
   }
 }

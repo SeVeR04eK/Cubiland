@@ -1,47 +1,44 @@
-import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { type FormEvent, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 
 import { ApiError } from '@/services/api';
 import { cx } from '@/shared/lib/cx';
-import { Button, ErrorState, LoadingState, PasswordField, TextField, toast } from '@/shared/ui';
+import { dailyScramble } from '@/shared/lib/dailyScramble';
+import { useMounted } from '@/shared/lib/useMounted';
+import { Button, Cube, PasswordField, StatusMessage, TextField, TextLink } from '@/shared/ui';
 
 import { loginErrorMessage } from '../lib/authErrors';
-import { type LoginLocationState, safeRedirectPath } from '../lib/redirect';
+import { safeRedirectPath } from '../lib/redirect';
 import { type SignOutReason, useAuthStore } from '../model/authStore';
 import styles from './AuthForm.module.css';
 import { AuthPage } from './AuthPage';
 import type { ForgotPasswordLocationState } from './ForgotPasswordPage';
 import type { ResendVerificationLocationState } from './ResendVerificationPage';
-import { ScrambleOfTheDay } from './ScrambleOfTheDay';
+import { TodaysScramble } from './TodaysScramble';
 
 interface FieldErrors {
   identifier?: string;
   password?: string;
 }
 
-type SubmitState =
-  | { kind: 'editing'; retry?: boolean }
-  | { kind: 'submitting' }
-  | { kind: 'failed'; message: string; rejected: boolean };
+interface Failure {
+  message: string;
+  /** The server knows no such account, password or confirmed address. */
+  rejected: boolean;
+}
 
-const SIGN_OUT_NOTICES: Record<SignOutReason, { title: string; description: string }> = {
-  logout: { title: 'Signed out', description: 'You have signed out.' },
-  'logout-all': {
-    title: 'Signed out on all devices',
-    description: 'Sign in again on each device you use.',
-  },
-  'logout-pending': {
-    title: 'Signed out on this device',
-    description:
-      'The server could not be reached. Cubiland will finish signing you out the next time it connects.',
-  },
-  expired: { title: 'Session expired', description: 'Sign in again to continue.' },
-  'other-tab': { title: 'Signed out', description: 'You signed out in another tab.' },
+const SIGN_OUT_NOTICES: Record<SignOutReason, string> = {
+  logout: 'You are signed out.',
+  'logout-all': 'You are signed out on every device. Sign in again on each one you use.',
+  'logout-pending':
+    'You are signed out here. The server could not be reached, so Cubiland finishes this the next time it connects.',
+  expired: 'You have been signed out. Sign in again to go on where you were.',
+  'other-tab': 'You signed out in another tab.',
 };
 
 function validate(identifier: string, password: string): FieldErrors {
   const errors: FieldErrors = {};
-  if (!identifier.trim()) errors.identifier = 'Enter your username or e-mail.';
+  if (!identifier.trim()) errors.identifier = 'Enter your email or username.';
   if (!password) errors.password = 'Enter your password.';
   return errors;
 }
@@ -49,101 +46,74 @@ function validate(identifier: string, password: string): FieldErrors {
 export function LoginPage() {
   const location = useLocation();
   const navigate = useNavigate();
+  const isMounted = useMounted();
   const login = useAuthStore((state) => state.login);
   const signOutReason = useAuthStore((state) => state.signOutReason);
 
-  const prefill = (location.state as LoginLocationState | null)?.identifier ?? '';
-  const [identifier, setIdentifier] = useState(prefill);
+  const [scramble] = useState(() => dailyScramble());
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const [submit, setSubmit] = useState<SubmitState>({ kind: 'editing' });
+  const [submitting, setSubmitting] = useState(false);
+  const [failure, setFailure] = useState<Failure | null>(null);
 
   const identifierRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
-  const titleId = useId();
-
-  // Back from the error panel, the form is new: continue at the password.
-  useEffect(() => {
-    if (submit.kind === 'editing' && submit.retry) passwordRef.current?.focus();
-  }, [submit]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting) return;
 
     const errors = validate(identifier, password);
     setFieldErrors(errors);
-    if (errors.identifier) {
-      identifierRef.current?.focus();
-      return;
-    }
-    if (errors.password) {
-      passwordRef.current?.focus();
+    setFailure(null);
+    if (errors.identifier || errors.password) {
+      (errors.identifier ? identifierRef : passwordRef).current?.focus();
       return;
     }
 
-    setSubmit({ kind: 'submitting' });
+    setSubmitting(true);
     try {
       await login({ identifier: identifier.trim(), password });
-      toast.success('You are signed in.');
-      await navigate(safeRedirectPath(location.state), { replace: true });
     } catch (error) {
-      // Keep the identifier for the retry, never the password.
-      setPassword('');
-      setSubmit({
-        kind: 'failed',
+      if (!isMounted()) return;
+      setSubmitting(false);
+      setFailure({
         message: loginErrorMessage(error),
         rejected: error instanceof ApiError && error.status === 401,
       });
+      return;
     }
+    await navigate(safeRedirectPath(location.state), { replace: true });
   }
 
-  // Saves typing the address again on the screens that ask for it.
+  // Saves typing the address again on the pages that ask for it.
   const typedEmail = identifier.includes('@') ? identifier.trim() : '';
+  const recoveryState: ForgotPasswordLocationState = { email: typedEmail };
+  const resendState: ResendVerificationLocationState = { email: typedEmail };
 
-  // The design's state panels replace the form, one state at a time.
-  let content;
-  if (submit.kind === 'submitting') {
-    content = <LoadingState title="Sign in" description="Signing in…" />;
-  } else if (submit.kind === 'failed') {
-    const backToForm = () => setSubmit({ kind: 'editing', retry: true });
-    const resendState: ResendVerificationLocationState = { email: typedEmail };
-    content = (
-      <>
-        <ErrorState variant="form" title="Sign in" message={submit.message} onRetry={backToForm} />
-        {/* Shown for every rejected sign-in, as the API never says which
-            accounts are unverified. */}
-        {submit.rejected && (
-          <p className={styles.verificationHint}>
-            Haven&apos;t verified your email yet?
-            <Link to="/resend-verification" state={resendState} className={styles.link}>
-              Resend verification email
-            </Link>
-          </p>
+  return (
+    <AuthPage
+      title="Sign in"
+      lead={signOutReason && <span role="status">{SIGN_OUT_NOTICES[signOutReason]}</span>}
+      cube={<Cube shadow state={scramble.state} />}
+      cubeLook="scramble"
+      foot={<TodaysScramble moves={scramble.moves} />}
+    >
+      <form className={cx(styles.form, styles.signIn)} noValidate onSubmit={handleSubmit}>
+        {failure && (
+          <StatusMessage tone="error" boxed className={styles.alert}>
+            {failure.message}
+          </StatusMessage>
         )}
-      </>
-    );
-  } else {
-    const recoveryState: ForgotPasswordLocationState = { email: typedEmail };
-    const notice = signOutReason ? SIGN_OUT_NOTICES[signOutReason] : null;
-    content = (
-      <section aria-labelledby={titleId} className={styles.card}>
-        <h2 id={titleId}>Welcome back</h2>
-
-        <form className={styles.form} noValidate onSubmit={handleSubmit}>
-          {notice && (
-            <p role="status" className={styles.notice}>
-              <span className={styles.noticeTitle}>{notice.title}</span>
-              {notice.description}
-            </p>
-          )}
+        <div className={styles.fields}>
           <TextField
             ref={identifierRef}
-            label="Username or email"
+            label="Email or username"
             name="identifier"
             autoComplete="username"
             autoCapitalize="none"
             spellCheck={false}
-            placeholder="Enter your username or e-mail"
             value={identifier}
             maxLength={254}
             error={fieldErrors.identifier}
@@ -157,7 +127,11 @@ export function LoginPage() {
             label="Password"
             name="password"
             autoComplete="current-password"
-            placeholder="Enter your password"
+            link={
+              <TextLink to="/forgot-password" state={recoveryState}>
+                Forgot password?
+              </TextLink>
+            }
             value={password}
             // The backend allows 128 code points; maxLength counts UTF-16
             // units, which is up to twice as many. The backend enforces the
@@ -169,44 +143,33 @@ export function LoginPage() {
               setFieldErrors((current) => ({ ...current, password: undefined }));
             }}
           />
-          <Button type="submit" fullWidth className={styles.submit}>
-            Sign in
-          </Button>
-          <Link
-            to="/forgot-password"
-            state={recoveryState}
-            className={cx(styles.link, styles.formLink)}
-          >
-            Recover access
-          </Link>
-        </form>
-
-        <p className={styles.footer}>
-          New to Cubiland?
-          <Link to="/register" className={styles.link}>
-            Create an account
-          </Link>
-          <span className={styles.footerLine}>
-            Just want to time a solve?{' '}
-            <Link to="/timer" className={styles.link}>
-              Try the timer
-            </Link>
-          </span>
+        </div>
+        <Button
+          type="submit"
+          fullWidth
+          className={styles.submit}
+          loading={submitting}
+          loadingLabel="Signing in"
+        >
+          Sign in
+        </Button>
+      </form>
+      <p className={styles.below}>
+        New here? <TextLink to="/register">Create an account</TextLink>
+      </p>
+      {/* For every rejected sign-in, as the API never says which accounts are
+          not confirmed. */}
+      {failure?.rejected && (
+        <p className={styles.unconfirmed}>
+          Email not confirmed yet?{' '}
+          <TextLink to="/resend-verification" state={resendState}>
+            Get a new link
+          </TextLink>
         </p>
-      </section>
-    );
-  }
-
-  return (
-    <AuthPage
-      title="Sign in"
-      subtitle="Access your lessons, saved solves and progress."
-      className={styles.signInPage}
-      aside={
-        <ScrambleOfTheDay caption="Sign in to time it and keep the result next to your personal best." />
-      }
-    >
-      {content}
+      )}
+      <p className={styles.timer}>
+        Just want to time a solve? <TextLink to="/timer">Open the timer</TextLink>
+      </p>
     </AuthPage>
   );
 }
