@@ -60,7 +60,7 @@ A rule marked **TBD** is intentionally unresolved. It must not be implemented ba
 | BR-SLV-006 | When an eligible solve is edited or deleted, dependent statistics must reflect the updated dataset. |
 | BR-SLV-007 | **Decision confirmed 2026-12-23:** Statistics are calculated as described in section 6.1, for all of a user's solves or for one session. |
 | BR-SLV-008 | A visitor's solves are never saved: they stay in the open page until it is reloaded (DEC-021). |
-| BR-SLV-009 | The solves of today are all solves since midnight in the user's current time zone, including DNFs. |
+| BR-SLV-009 | The solves of today are all solves from midnight to the next midnight in the user's current time zone, including DNFs. |
 
 ### 6.1 Statistics Formulas
 

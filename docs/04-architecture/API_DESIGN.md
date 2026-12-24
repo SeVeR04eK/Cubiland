@@ -534,7 +534,7 @@ For MVP:
 - `sort_by` supports `solved_at` and `duration_ms`. `duration_ms` is the measured time, so penalties do not affect the order.
 - `sort_order` supports `asc` and `desc`.
 - `from` and `to` are inclusive ISO 8601 date-time boundaries.
-- To count the solves of today, a client sends the start of its local day as `from` with `limit=1` and reads `pagination.total`. The API does not know the time zone of the user.
+- To count the solves of today, a client sends its local day as `from` and `to` with `limit=1` and reads `pagination.total`. The API does not know the time zone of the user. `to` is one millisecond before the next local midnight, which is not always 24 hours after the last one, because the clocks change. Without `to`, solves from a device whose clock is ahead could count too early.
 - The API validates limits and filter values.
 
 ### 7.4 Solve Sessions
