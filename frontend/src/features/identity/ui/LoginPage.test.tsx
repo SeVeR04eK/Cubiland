@@ -91,6 +91,16 @@ describe('LoginPage', () => {
     expect(await screen.findByText('Progress')).toBeInTheDocument();
   });
 
+  it('takes the way back along to the registration', async () => {
+    const router = renderRoutes(routes, { pathname: '/login', state: { from: '/progress' } });
+    await userEvent.click(screen.getByRole('link', { name: 'Create an account' }));
+
+    expect(router.state.location).toMatchObject({
+      pathname: '/register',
+      state: { from: '/progress' },
+    });
+  });
+
   it('ignores a return path outside the app', async () => {
     renderRoutes(routes, { pathname: '/login', state: { from: '//evil.example' } });
 

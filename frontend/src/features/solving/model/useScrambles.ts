@@ -13,9 +13,9 @@ export function useScrambles(first?: string) {
   const [scramble, setScramble] = useState<ScrambleState>(
     first ? { status: 'ready', moves: first } : { status: 'loading' },
   );
-  // Whether a scramble was ever shown, and how often the last one failed.
-  const [started, setStarted] = useState(Boolean(first));
   const [hasFirst] = useState(Boolean(first));
+  // Whether one was ever generated, and how often the last one failed.
+  const [generates, setGenerates] = useState(false);
   const [failures, setFailures] = useState(0);
   const following = useRef<Promise<string> | null>(null);
   const latest = useRef(0);
@@ -37,7 +37,7 @@ export function useScrambles(first?: string) {
       const moves = await generated;
       if (request !== latest.current) return;
       setScramble({ status: 'ready', moves });
-      setStarted(true);
+      setGenerates(true);
       setFailures(0);
       prepare();
     } catch {
@@ -60,5 +60,12 @@ export function useScrambles(first?: string) {
     void load();
   }
 
-  return { scramble, started, failures, next };
+  return {
+    scramble,
+    /** Whether a scramble was ever shown. */
+    started: hasFirst || generates,
+    /** A generator that could not start keeps failing until the page is loaded again. */
+    needsReload: !generates && failures > 1,
+    next,
+  };
 }

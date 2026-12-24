@@ -28,13 +28,10 @@ describe('CheckEmailPage', () => {
     vi.useRealTimers();
   });
 
-  // One act per second: each tick schedules the next after React re-renders.
   function passSeconds(seconds: number) {
-    for (let second = 0; second < seconds; second += 1) {
-      act(() => {
-        vi.advanceTimersByTime(1000);
-      });
-    }
+    act(() => {
+      vi.advanceTimersByTime(seconds * 1000);
+    });
   }
 
   function passCooldown() {
@@ -51,6 +48,15 @@ describe('CheckEmailPage', () => {
       'href',
       '/register',
     );
+  });
+
+  it('counts the time that the tab spent asleep', () => {
+    renderRoutes(routes, entry);
+    // The clock goes on, but no timer runs until the tab is back.
+    vi.setSystemTime(Date.now() + 2 * RESEND_COOLDOWN_SECONDS * 1000);
+    passSeconds(1);
+
+    expect(screen.getByRole('button', { name: 'Send it again' })).toBeEnabled();
   });
 
   it('counts down before the email can be sent again', () => {

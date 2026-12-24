@@ -116,6 +116,8 @@ export function LoginPage() {
             spellCheck={false}
             value={identifier}
             maxLength={254}
+            required
+            readOnly={submitting}
             error={fieldErrors.identifier}
             onChange={(event) => {
               setIdentifier(event.target.value);
@@ -137,6 +139,8 @@ export function LoginPage() {
             // units, which is up to twice as many. The backend enforces the
             // real limit.
             maxLength={256}
+            required
+            readOnly={submitting}
             error={fieldErrors.password}
             onChange={(event) => {
               setPassword(event.target.value);
@@ -155,7 +159,10 @@ export function LoginPage() {
         </Button>
       </form>
       <p className={styles.below}>
-        New here? <TextLink to="/register">Create an account</TextLink>
+        New here?{' '}
+        <TextLink to="/register" state={location.state}>
+          Create an account
+        </TextLink>
       </p>
       {/* For every rejected sign-in, as the API never says which accounts are
           not confirmed. */}

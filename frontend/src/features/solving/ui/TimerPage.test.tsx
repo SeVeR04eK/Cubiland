@@ -321,6 +321,15 @@ describe('TimerPage', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
       expect(await screen.findByText('B2 U2')).toBeInTheDocument();
     });
+
+    it('offers a reload when none can be generated after a given one', async () => {
+      generateScramble.mockRejectedValue(new Error('No worker'));
+      renderTimer({ pathname: '/timer', state: { scramble: "R U R'" } });
+      await timeSolve(9_870);
+      await userEvent.click(await screen.findByRole('button', { name: 'Retry' }));
+
+      expect(await screen.findByRole('button', { name: 'Reload the page' })).toBeInTheDocument();
+    });
   });
 
   describe('for a visitor', () => {

@@ -72,6 +72,8 @@ describe('RegisterPage', () => {
     const router = renderRoutes(routes, '/register');
 
     await fillAndSubmit();
+    // So that the answer is never about something else than what the field says.
+    expect(screen.getByLabelText('Username')).toHaveAttribute('readonly');
     await act(() => router.navigate('/login'));
     await act(async () => {
       answer(jsonResponse(201, account));
@@ -79,6 +81,16 @@ describe('RegisterPage', () => {
     });
 
     expect(router.state.location.pathname).toBe('/login');
+  });
+
+  it('takes the way back along to the sign-in page', async () => {
+    const router = renderRoutes(routes, { pathname: '/register', state: { from: '/settings' } });
+    await userEvent.click(screen.getByRole('link', { name: 'Sign in' }));
+
+    expect(router.state.location).toMatchObject({
+      pathname: '/login',
+      state: { from: '/settings' },
+    });
   });
 
   it('shows the fields in the design order', () => {

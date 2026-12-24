@@ -63,7 +63,7 @@ export function TimerScreen({
   tabs,
   paused = false,
 }: TimerScreenProps) {
-  const { scramble, started, failures, next } = useScrambles(useGivenScramble());
+  const { scramble, started, needsReload, next } = useScrambles(useGivenScramble());
   const moves = scramble.status === 'ready' ? scramble.moves : null;
   const stageRef = useRef<HTMLElement>(null);
   const scrambleTitleId = useId();
@@ -125,9 +125,7 @@ export function TimerScreen({
             headingLevel={1}
             title="Timer"
             message="The timer is unavailable."
-            // A scramble generator that could not start keeps failing until the
-            // page is loaded again.
-            onRetry={failures > 1 ? () => window.location.reload() : next}
+            onRetry={needsReload ? () => window.location.reload() : next}
           />
         ) : (
           <LoadingState headingLevel={1} title="Timer" description="Preparing the timer…" />
@@ -147,9 +145,15 @@ export function TimerScreen({
           {scramble.status === 'error' ? (
             <div className={styles.scrambleError}>
               <StatusMessage tone="error">The next scramble could not be generated.</StatusMessage>
-              <Button kind="secondary" onClick={next}>
-                Retry
-              </Button>
+              {needsReload ? (
+                <Button kind="secondary" onClick={() => window.location.reload()}>
+                  Reload the page
+                </Button>
+              ) : (
+                <Button kind="secondary" onClick={next}>
+                  Retry
+                </Button>
+              )}
             </div>
           ) : (
             <p aria-labelledby={scrambleTitleId} className={styles.moves}>

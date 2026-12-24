@@ -83,6 +83,8 @@ export function EmailForm({
             spellCheck={false}
             value={email}
             maxLength={254}
+            required
+            readOnly={sending}
             error={fieldError}
             onChange={(event) => {
               setEmail(event.target.value);

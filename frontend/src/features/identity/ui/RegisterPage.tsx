@@ -1,5 +1,5 @@
 import { type FormEvent, useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 
 import { ApiError } from '@/services/api';
 import { useMounted } from '@/shared/lib/useMounted';
@@ -36,6 +36,7 @@ function serverFieldErrors(error: unknown): RegistrationErrors {
 }
 
 export function RegisterPage() {
+  const location = useLocation();
   const navigate = useNavigate();
   const isMounted = useMounted();
   const [values, setValues] = useState(EMPTY_FORM);
@@ -114,6 +115,8 @@ export function RegisterPage() {
             hint="3 to 30 letters, digits or underscores."
             value={values.username}
             maxLength={30}
+            required
+            readOnly={submitting}
             error={fieldErrors.username}
             onChange={(event) => update('username', event.target.value)}
           />
@@ -127,6 +130,8 @@ export function RegisterPage() {
             spellCheck={false}
             value={values.email}
             maxLength={254}
+            required
+            readOnly={submitting}
             error={fieldErrors.email}
             onChange={(event) => update('email', event.target.value)}
           />
@@ -138,6 +143,8 @@ export function RegisterPage() {
             hint={`At least ${PASSWORD_MIN_LENGTH} characters.`}
             value={values.password}
             maxLength={PASSWORD_MAX_LENGTH}
+            required
+            readOnly={submitting}
             error={fieldErrors.password}
             onChange={(event) => update('password', event.target.value)}
           />
@@ -153,7 +160,10 @@ export function RegisterPage() {
         </Button>
       </form>
       <p className={styles.below}>
-        Already have one? <TextLink to="/login">Sign in</TextLink>
+        Already have one?{' '}
+        <TextLink to="/login" state={location.state}>
+          Sign in
+        </TextLink>
       </p>
     </AuthPage>
   );

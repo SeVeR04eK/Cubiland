@@ -176,6 +176,8 @@ function ResetPassword({ token }: { token: string }) {
             hint={`At least ${PASSWORD_MIN_LENGTH} characters.`}
             value={password}
             maxLength={PASSWORD_MAX_LENGTH}
+            required
+            readOnly={submit.kind === 'submitting'}
             error={fieldError}
             onChange={(event) => {
               setPassword(event.target.value);

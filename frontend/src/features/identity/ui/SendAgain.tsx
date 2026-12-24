@@ -8,6 +8,8 @@ import styles from './AuthForm.module.css';
 /** Seconds before another email may be requested. */
 export const RESEND_COOLDOWN_SECONDS = 60;
 
+const nextSendAt = () => Date.now() + RESEND_COOLDOWN_SECONDS * 1000;
+
 function formatCountdown(seconds: number): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
@@ -23,15 +25,20 @@ interface SendAgainProps {
 /** What to do when an email does not arrive. */
 export function SendAgain({ send, onSent, explain, children }: SendAgainProps) {
   const isMounted = useMounted();
+  // A moment and not a counter, because a tab in the background is not on time.
+  const [sendAt, setSendAt] = useState(nextSendAt);
   const [secondsLeft, setSecondsLeft] = useState(RESEND_COOLDOWN_SECONDS);
   const [sending, setSending] = useState(false);
   const [failure, setFailure] = useState<string>();
 
   useEffect(() => {
-    if (secondsLeft <= 0) return;
-    const timer = setTimeout(() => setSecondsLeft((value) => value - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [secondsLeft]);
+    const timer = setInterval(() => {
+      const seconds = Math.ceil((sendAt - Date.now()) / 1000);
+      setSecondsLeft(Math.max(seconds, 0));
+      if (seconds <= 0) clearInterval(timer);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [sendAt]);
 
   async function handleSend() {
     setFailure(undefined);
@@ -39,6 +46,7 @@ export function SendAgain({ send, onSent, explain, children }: SendAgainProps) {
     try {
       await send();
       if (!isMounted()) return;
+      setSendAt(nextSendAt());
       setSecondsLeft(RESEND_COOLDOWN_SECONDS);
       onSent?.();
     } catch (error) {
