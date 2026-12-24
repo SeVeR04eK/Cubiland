@@ -8,16 +8,20 @@ import { renderLearning, stubApi } from '../test/fixtures';
 
 const PATH = '/account';
 
-async function historyRows() {
-  const table = await screen.findByRole('table', { name: 'Lesson history' });
-  const [, ...rows] = within(table).getAllByRole<HTMLTableRowElement>('row');
-  return rows.map((row) => Array.from(row.cells, (cell) => cell.textContent));
+/** The title, what happened and when, of each entry. */
+async function events() {
+  const items = await screen.findAllByRole('listitem');
+  return items.map((item) => [
+    within(item).getByRole('link').textContent,
+    item.querySelector('p')?.textContent,
+    item.querySelector('time')?.textContent,
+  ]);
 }
 
 describe('LessonActivity', () => {
   beforeEach(() => {
     setAuthState('authenticated');
-    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-24T09:00:00') });
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-22T11:00:00') });
   });
   afterEach(() => {
     vi.useRealTimers();
@@ -28,10 +32,10 @@ describe('LessonActivity', () => {
     stubApi({}, { completed: ['notation'], opened: ['cross'] });
     renderLearning(PATH);
 
-    expect(await historyRows()).toEqual([
-      ['02White crossBeginner 3×3×3', 'Started', '22 Dec · 10:00'],
-      ['01NotationBeginner 3×3×3', 'Completed', '21 Dec · 12:00'],
-      ['01NotationBeginner 3×3×3', 'Started', '21 Dec · 10:00'],
+    expect(await events()).toEqual([
+      ['White cross', 'Lesson 2 started', 'Today, 10:00'],
+      ['Notation', 'Lesson 1 finished', '21 December, 12:00'],
+      ['Notation', 'Lesson 1 started', '21 December, 10:00'],
     ]);
     expect(screen.getByRole('link', { name: 'White cross' })).toHaveAttribute(
       'href',
@@ -63,15 +67,22 @@ describe('LessonActivity', () => {
     });
     renderLearning(PATH);
 
-    expect((await historyRows()).map(([, activity]) => activity)).toEqual(['Completed', 'Started']);
+    expect((await events()).map(([, activity]) => activity)).toEqual([
+      'Lesson 1 finished',
+      'Lesson 1 started',
+    ]);
   });
 
-  it('says when no lesson has been started', async () => {
+  it('leads to the lessons when none has been started', async () => {
     stubApi();
     renderLearning(PATH);
 
-    expect(await screen.findByText('You have not started a lesson yet.')).toBeInTheDocument();
-    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(await screen.findByText(/The lessons you start and finish/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Go to the lessons' })).toHaveAttribute(
+      'href',
+      '/courses/course-1',
+    );
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
   });
 
   it('shows the loading state, then an error that can be retried', async () => {
@@ -81,13 +92,11 @@ describe('LessonActivity', () => {
     );
     renderLearning(PATH);
 
-    expect(screen.getByRole('status')).toHaveTextContent('Loading your lesson history…');
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Your lesson history could not be loaded.',
-    );
+    expect(screen.getByRole('status')).toHaveTextContent('Loading your activity');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Your activity did not load.');
     delete answers['/courses/course-1/progress'];
-    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Load it again' }));
 
-    expect(await historyRows()).toHaveLength(2);
+    expect(await events()).toHaveLength(2);
   });
 });
