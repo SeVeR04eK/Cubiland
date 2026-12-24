@@ -93,7 +93,8 @@ describe('the sessions', () => {
 
     await user.click(sheet().getByRole('button', { name: 'Close' }));
 
-    expect(await toggle('Evening')).toHaveFocus();
+    const name = await toggle('Evening');
+    await waitFor(() => expect(name).toHaveFocus());
   });
 
   it('keep the spacebar for the field and the questions', async () => {
