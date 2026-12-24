@@ -38,6 +38,8 @@ export interface StatisticsResult {
 export interface StatisticsOverview {
   solve_count: number;
   dnf_count: number;
+  /** The times of the solves that have one, added up. */
+  total_ms: number;
   /** null without a solve that has a time. */
   personal_best: { solve_id: string; time_ms: number; solved_at: string } | null;
   /** Of the solves that have a time. */

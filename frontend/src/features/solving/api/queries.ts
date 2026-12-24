@@ -1,5 +1,6 @@
 import { infiniteQueryOptions, type QueryClient, queryOptions } from '@tanstack/react-query';
 
+import { byNewest, calculateMean } from '../lib/averages';
 import { resultMs } from '../lib/formatTime';
 import { fetchOverview, fetchSessions, fetchSolve, fetchSolves, fetchTimes } from './solvingApi';
 import type { Page, Solve } from './types';
@@ -65,9 +66,9 @@ function addToStatistics(queryClient: QueryClient, solve: Solve): void {
     if (!overview) return undefined;
     const solve_count = overview.solve_count + 1;
     if (time === null) return { ...overview, solve_count, dnf_count: overview.dnf_count + 1 };
-    const timed = overview.solve_count - overview.dnf_count;
-    const mean_ms = ((overview.mean_ms ?? 0) * timed + time) / (timed + 1);
-    return { ...overview, solve_count, mean_ms };
+    const total_ms = overview.total_ms + time;
+    const mean_ms = calculateMean({ sum: total_ms, timed: solve_count - overview.dnf_count });
+    return { ...overview, solve_count, total_ms, mean_ms };
   });
   void queryClient.invalidateQueries({ queryKey: STATISTICS_KEY });
 }
@@ -86,8 +87,17 @@ function resetStatistics(queryClient: QueryClient): void {
  */
 export function showSavedSolve(queryClient: QueryClient, solve: Solve): void {
   const { queryKey } = recentSolvesQuery(solve.session_id);
-  const listed = queryClient.getQueryData(queryKey)?.items.some(({ id }) => id === solve.id);
-  if (listed) resetStatistics(queryClient);
+  const recent = queryClient.getQueryData(queryKey);
+  // An earlier attempt may have stored it without its answer reaching us. Then
+  // it already counts. Of a solve older than the loaded ones that is not known.
+  const mayBeStored = recent?.items.some(
+    ({ id }, index) =>
+      id === solve.id ||
+      (index === recent.items.length - 1 &&
+        recent.items.length < recent.pagination.total &&
+        byNewest(solve, recent.items[index]!) > 0),
+  );
+  if (mayBeStored) resetStatistics(queryClient);
   else addToStatistics(queryClient, solve);
   queryClient.setQueryData<Page<Solve>>(
     queryKey,

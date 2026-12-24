@@ -3,7 +3,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { recentSolvesQuery } from '../api/queries';
+import { overviewQuery, recentSolvesQuery, timesQuery } from '../api/queries';
 import type { Solve } from '../api/types';
 import { DNF, type Metric } from '../lib/averages';
 import { createTestClient, storedSolve, stubSolvingApi } from '../test/fixtures';
@@ -46,7 +46,9 @@ async function statisticsWith(saved: Solve[], unsaved: Solve[]) {
     },
   );
   await waitFor(() => {
-    expect(result.current.statistics?.mean).toBeDefined();
+    expect(result.current.statistics).toBeDefined();
+    expect(client.getQueryData(timesQuery('session-1').queryKey)).toBeDefined();
+    expect(client.getQueryData(overviewQuery('session-1').queryKey)).toBeDefined();
     expect(client.isFetching()).toBe(0);
   });
   const { statistics, personalBestId } = result.current;
@@ -94,22 +96,40 @@ describe('useSessionStatistics in a long session', () => {
   });
 
   it('does not show a best of solves that another one now stands between', async () => {
-    const saved = longSession({ 120: 1_000, 121: 1_000, 122: 1_000 });
+    const saved = longSession({ 50: 1_000, 51: 1_000, 52: 1_000 });
     const { best } = await statisticsWith(saved, [
-      solve('between', 5_000, 120.5, { penalty: 'DNF' }),
+      solve('between', 5_000, 50.5, { penalty: 'DNF' }),
     ]);
 
     expect(best('MO3')).toBeUndefined();
     expect(best('SINGLE')).toBe(1_000);
   });
 
-  it('counts an unsaved solve that is older than the loaded ones for the best single', async () => {
-    const { best, personalBestId } = await statisticsWith(longSession({ 10: 10_000 }), [
-      solve('old', 5_000, 120.5),
-    ]);
+  it('waits with an unsaved solve that is older than the loaded ones and may be stored', async () => {
+    const saved = longSession({ 120: 5_000 });
+    for (const unsaved of [
+      solve('new', 5_000, 120.5),
+      saved[120]!,
+      { ...saved[120]!, penalty: 'DNF' as const },
+    ]) {
+      const { best, mean, dnfs, metrics } = await statisticsWith(saved, [unsaved]);
 
-    expect(best('SINGLE')).toBe(5_000);
-    expect(personalBestId).toBe('old');
+      expect(best('SINGLE')).toBeUndefined();
+      expect(mean).toBeUndefined();
+      expect(dnfs).toBeUndefined();
+      // Those of the newest solves are certain.
+      expect(metrics[0]!.current).toBe(20_000);
+    }
+  });
+
+  it('adds an unsaved solve to the exact mean, not to the rounded one', async () => {
+    // 151,424 ms in 150 solves, which the API rounds to 1,009.
+    const saved = Array.from({ length: 150 }, (_, index) =>
+      solve(`s-${index}`, index < 74 ? 1_010 : 1_009, index),
+    );
+    expect(saved.reduce((sum, { duration_ms }) => sum + duration_ms, 0)).toBe(151_424);
+
+    expect((await statisticsWith(saved, [solve('new', 1_084, -1)])).mean).toBe(1_010);
   });
 
   it('rounds the mean only once', async () => {

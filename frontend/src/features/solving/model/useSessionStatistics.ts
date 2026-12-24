@@ -94,6 +94,9 @@ export function useSessionStatistics({ sessionId, recent, unsavedHere, unsaved }
 
     const replaced = recent.items.filter(({ id }) => waiting.has(id));
     const saved = new Set(replaced.map(({ id }) => id));
+    // One that is older than the loaded solves may be stored as well. Whether the
+    // API counts it, and with which penalty, is not known until it is saved.
+    const isUnclear = unsavedHere.some((solve) => !saved.has(solve.id) && !newer.includes(solve));
     // The saved best can be one with the old penalty, or of solves that are no
     // longer in a row. Then it is not known until all are saved.
     const isChanged = replaced.some((old) => resultOf(old) !== resultOf(waiting.get(old.id)!));
@@ -106,18 +109,17 @@ export function useSessionStatistics({ sessionId, recent, unsavedHere, unsaved }
     const removed = addUp(replaced.map(resultOf));
     let mean: Average;
     let dnfs: number | undefined;
-    if (overview.data) {
-      const { solve_count, dnf_count, mean_ms } = overview.data;
-      const savedTimed = solve_count - dnf_count;
-      const timed = savedTimed + added.timed - removed.timed;
-      mean = calculateMean({ sum: (mean_ms ?? 0) * savedTimed + added.sum - removed.sum, timed });
+    if (overview.data && !isUnclear) {
+      const { solve_count, dnf_count, total_ms } = overview.data;
+      const timed = solve_count - dnf_count + added.timed - removed.timed;
+      mean = calculateMean({ sum: total_ms + added.sum - removed.sum, timed });
       dnfs = solve_count + unsavedHere.length - replaced.length - timed;
     }
     return {
       metrics: loaded.map(({ metric, label, current, best }) => {
         const isSingle = metric === 'SINGLE';
         const apiBest = times.data?.metrics.find((item) => item.metric === metric)?.best;
-        const isKnown = times.data && !isChanged && (isSingle || !isBetween);
+        const isKnown = times.data && !isChanged && !isUnclear && (isSingle || !isBetween);
         return {
           metric,
           label,

@@ -10,7 +10,7 @@ import { useToastStore } from '@/shared/ui/Toast/toastStore';
 
 import type { Solve, SolveSession, TimedSolve } from '../api/types';
 import {
-  type Average,
+  addUp,
   byNewest,
   calculateMetric,
   DNF,
@@ -51,12 +51,14 @@ const toResult = (value: number | null | undefined) =>
 
 function statisticsOf(kind: string | undefined, solves: Solve[]): unknown {
   const { mean, dnfs } = calculateStatistics(solves);
+  const total_ms = addUp(solves.map(resultOf)).sum;
   const solve_count = solves.length;
   if (kind === 'overview') {
     const best = fastestOf(solves);
     return {
       solve_count,
       dnf_count: dnfs,
+      total_ms,
       personal_best: best
         ? { solve_id: best.id, time_ms: resultOf(best), solved_at: best.solved_at }
         : null,
@@ -107,22 +109,25 @@ function statisticsOf(kind: string | undefined, solves: Solve[]): unknown {
 function bestSolvesOf(metric: string | undefined, solves: Solve[]): unknown {
   const rule = METRICS.find((item) => item.metric === metric)!;
   const newestFirst = solves.toSorted(byNewest);
-  let best: { average: Average; range: Solve[] } | undefined;
+  let best: { total: number; range: Solve[]; counting: Solve[] } | undefined;
   for (const id of new Set(newestFirst.map((solve) => solve.session_id))) {
     const own = newestFirst.filter((solve) => solve.session_id === id);
     for (let start = 0; start + rule.solves <= own.length; start += 1) {
       const range = own.slice(start, start + rule.solves);
-      const average = calculateMetric(range.map(resultOf), rule).current;
-      if (!best || average! < best.average!) best = { average, range };
+      const ranked = range.toSorted((a, b) => resultOf(a) - resultOf(b));
+      const counting = ranked.slice(rule.trim, ranked.length - rule.trim);
+      // Not rounded, as in the API. A DNF makes it infinite.
+      const total = counting.reduce((sum, solve) => sum + resultOf(solve), 0);
+      if (!best || total < best.total) best = { total, range, counting };
     }
   }
   const range = best?.range ?? [];
-  const ranked = range.toSorted((a, b) => resultOf(a) - resultOf(b));
-  const counting = ranked.slice(rule.trim, ranked.length - rule.trim);
   return {
     metric,
-    result: toResult(best?.average),
-    solves: range.map((solve) => ({ ...solve, is_left_out: !counting.includes(solve) })).reverse(),
+    result: toResult(calculateMetric(range.map(resultOf), rule).current),
+    solves: range
+      .map((solve) => ({ ...solve, is_left_out: !best!.counting.includes(solve) }))
+      .reverse(),
   };
 }
 
