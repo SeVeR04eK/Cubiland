@@ -1,5 +1,5 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render } from '@testing-library/react';
+import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, render } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { vi } from 'vitest';
 
@@ -163,6 +163,14 @@ export function stubApi(overrides: Record<string, Answer> = {}, saved: SavedProg
   });
   vi.stubGlobal('fetch', fetchMock);
   return { answers, progress, requests };
+}
+
+/** Leaves the tab and comes back, which loads what is on the page again. */
+export function returnToTab(): void {
+  act(() => {
+    focusManager.setFocused(false);
+    focusManager.setFocused(true);
+  });
 }
 
 export function renderLearning(path: string) {

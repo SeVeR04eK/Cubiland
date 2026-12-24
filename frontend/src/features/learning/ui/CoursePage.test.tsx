@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { setAuthState } from '@/features/identity/test/fixtures';
 
-import { course, renderLearning, sections, stubApi } from '../test/fixtures';
+import { course, renderLearning, returnToTab, sections, stubApi } from '../test/fixtures';
 
 const PATH = '/courses/course-1';
 
@@ -58,6 +58,24 @@ describe('CoursePage', () => {
     expect(screen.getByRole('dialog', { name: 'Lesson 3 is still locked' })).toHaveTextContent(
       'It opens when you finish lesson 2, White cross.',
     );
+  });
+
+  it('still knows the chosen lesson after the lessons were loaded again', async () => {
+    const { answers } = stubApi({}, { completed: ['notation'] });
+    renderLearning(PATH);
+    await userEvent.click(await screen.findByRole('button', { name: '3. First-layer corners' }));
+
+    const [first, second] = sections;
+    const [corners, ...others] = second!.lessons.toReversed();
+    const renamed = [...others.toReversed(), { ...corners!, title: 'The four corners' }];
+    answers[`${PATH}/sections`] = {
+      status: 200,
+      body: { items: [first, { ...second!, lessons: renamed }] },
+    };
+    returnToTab();
+
+    expect(await screen.findByText('3. The four corners')).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Lesson 3 is still locked' })).toBeVisible();
   });
 
   it('says "Start" while the next lesson has not been opened', async () => {

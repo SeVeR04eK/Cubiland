@@ -67,7 +67,9 @@ export function CourseCatalogPage() {
     );
   }
 
-  return <Courses shown={shown} others={entries.filter((entry) => entry !== shown)} />;
+  const others = entries.filter((entry) => entry !== shown);
+  // Another course starts over, without a dialog about a lesson of this one.
+  return <Courses key={shown.course.id} shown={shown} others={others} />;
 }
 
 function Courses({ shown, others }: { shown: CourseEntry; others: CourseEntry[] }) {

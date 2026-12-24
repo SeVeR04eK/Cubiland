@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { setAuthState } from '@/features/identity/test/fixtures';
 
-import { course, renderLearning, stubApi } from '../test/fixtures';
+import { course, renderLearning, returnToTab, sections, stubApi } from '../test/fixtures';
 
 /** The lessons of the course as the strip of cubes shows them. */
 async function lessons() {
@@ -115,6 +115,41 @@ describe('CourseCatalogPage', () => {
     expect(screen.getByRole('link', { name: 'CFOP' })).toHaveAttribute('href', '/courses/course-2');
     expect(screen.getByText('1 lesson')).toBeVisible();
     expect(screen.getAllByText('In preparation')).toHaveLength(1);
+  });
+
+  it('closes the dialog about a lesson when another course takes the place of its own', async () => {
+    const other = { ...course, id: 'course-2', title: 'CFOP', lesson_count: 1, position: 2 };
+    const otherProgress = '/courses/course-2/progress';
+    const lesson = { ...sections[0]!.lessons[0]!, id: 'first-pair', title: 'First pair' };
+    const { answers } = stubApi({
+      '/courses': { status: 200, body: { items: [course, other], pagination: { total: 2 } } },
+      '/courses/course-2/sections': {
+        status: 200,
+        body: { items: [{ ...sections[0]!, id: 'pairs', lessons: [lesson] }] },
+      },
+      [otherProgress]: { status: 500 },
+    });
+    renderLearning('/courses');
+    await userEvent.click(await screen.findByRole('button', { name: 'Locked White cross' }));
+    const dialog = screen.getByRole('dialog', { name: 'Lesson 2 is still locked' });
+
+    // The user began the other course on another device.
+    const begun = {
+      lesson_id: 'first-pair',
+      status: 'IN_PROGRESS',
+      started_at: '2026-12-24T10:00:00',
+      completed_at: null,
+      is_locked: false,
+    };
+    answers[otherProgress] = {
+      status: 200,
+      body: { lessons: [begun], next_lesson_id: 'first-pair' },
+    };
+    returnToTab();
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'CFOP' })).toBeVisible();
+    expect(dialog).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it.each(['sections', 'progress'])('can load the %s of the course again', async (missing) => {

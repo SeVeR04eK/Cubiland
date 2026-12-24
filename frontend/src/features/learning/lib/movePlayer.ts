@@ -91,6 +91,8 @@ export function createMovePlayer(moves: PlayerMove[], options: MovePlayerOptions
   let position = { index: 0, progress: rest(0) };
   let selected = 0;
   let paused = false;
+  /** The glide that is under way, or in which it was paused. */
+  let active: Glide | undefined;
   let request: number | undefined;
 
   function place(index: number, progress: number) {
@@ -122,6 +124,7 @@ export function createMovePlayer(moves: PlayerMove[], options: MovePlayerOptions
         onEnd?.();
         return;
       }
+      active = glide;
       const { spans, wait, duration, ease } = glide;
       if (elapsed === 0) {
         const { index, from } = spans[0]!;
@@ -187,15 +190,28 @@ export function createMovePlayer(moves: PlayerMove[], options: MovePlayerOptions
   function play() {
     // Begins again, unless it was stopped in the middle or the first move is selected.
     const goesOn = paused || (selected === 0 && position.progress < 1);
-    const first = goesOn ? position : { index: 0, progress: 0 };
-    paused = false;
+    let first = goesOn ? position : { index: 0, progress: 0 };
     const isStill = prefersReducedMotion();
-
     const glides: Glide[] = [];
+
+    // It was stopped while a move was taken back, so that comes first.
+    const span = paused ? active?.spans[0] : undefined;
+    if (span && span.to < span.from && !isStill) {
+      const { index, progress } = position;
+      glides.push({
+        spans: [{ index, from: progress, to: 0 }],
+        wait: 0,
+        duration: Math.max(WALK * progress, 1),
+        ease: easeInOut,
+      });
+      first = { index: index + 1, progress: 0 };
+    }
+    paused = false;
+
     for (let index = first.index; index <= last; index += 1) {
       const { move, state } = at(index);
       const from = index === first.index ? first.progress : 0;
-      const wait = index === first.index ? 0 : HOLD;
+      const wait = glides.length === 0 ? 0 : HOLD;
       if (isStill) {
         const still = [{ index, from: rest(index), to: rest(index) }];
         glides.push({ spans: still, wait: STILL, duration: 1, ease: easeOut });

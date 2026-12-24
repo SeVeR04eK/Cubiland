@@ -18,7 +18,9 @@ interface LessonDialogProps {
 /** Says why a lesson does not open, and what opens it. */
 export function LessonDialog({ courseId, lessons, next, lesson, onClose }: LessonDialogProps) {
   const signedIn = useAuthStore((state) => state.status === 'authenticated');
-  const open = lesson !== null;
+  // By id, because the lessons may have been loaded again since it was chosen.
+  const number = lessons.findIndex(({ id }) => id === lesson?.id) + 1;
+  const open = number > 0;
 
   if (!signedIn) {
     const loginState: LoginLocationState = {
@@ -45,7 +47,6 @@ export function LessonDialog({ courseId, lessons, next, lesson, onClose }: Lesso
     );
   }
 
-  const number = lesson ? lessons.indexOf(lesson) + 1 : 0;
   return (
     <Dialog
       open={open}

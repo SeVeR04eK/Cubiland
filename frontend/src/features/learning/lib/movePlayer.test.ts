@@ -99,6 +99,30 @@ describe('createMovePlayer', () => {
     expect(poses.at(-1)).toMatchObject({ move: 'L', progress: restProgress('L') });
   });
 
+  it('goes on taking a move back when it was paused on the way', () => {
+    const { player, poses, onSelect } = setup(SINGLE);
+    const progress = () => poses.at(-1)!.progress ?? 0;
+
+    player.play();
+    // Until the first move has been made and is on its way back.
+    vi.advanceTimersByTime(700);
+    while (poses.at(-2)?.progress === undefined || progress() >= (poses.at(-2)?.progress ?? 0)) {
+      vi.advanceTimersByTime(16);
+    }
+    vi.advanceTimersByTime(48);
+    player.pause();
+    const stopped = progress();
+    const before = poses.length;
+    player.play();
+    vi.advanceTimersByTime(200);
+
+    const back = poses.slice(before).map((pose) => pose.progress ?? 0);
+    expect(stopped).toBeGreaterThan(0);
+    expect(back.every((value, index) => value <= (back[index - 1] ?? stopped))).toBe(true);
+    vi.advanceTimersByTime(6000);
+    expect(onSelect.mock.calls).toEqual([[1], [2]]);
+  });
+
   it('finishes the last move, and begins again after that', () => {
     const { player, poses, onSelect } = setup(SINGLE);
 
