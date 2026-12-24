@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -52,6 +52,20 @@ describe('StartPage', () => {
     await userEvent.click(screen.getByRole('link', { name: 'Time it now' }));
 
     expect(screen.getByText(`Timer with ${moves}`)).toBeInTheDocument();
+  });
+
+  it('shows the scramble of the new day after midnight', () => {
+    vi.useFakeTimers({ now: new Date(2026, 11, 24, 23, 59) });
+    renderPage();
+    const moves = (day: Date) => `${dailyScramble(day).moves} `;
+    const shows = (text: string) =>
+      section('Today’s scramble').queryByText((_, element) => element?.textContent === text);
+    expect(shows(moves(new Date(2026, 11, 24)))).toBeInTheDocument();
+
+    act(() => vi.advanceTimersByTime(2 * 60_000));
+
+    expect(shows(moves(new Date(2026, 11, 25)))).toBeInTheDocument();
+    vi.useRealTimers();
   });
 
   describe('the cube of the six letters', () => {

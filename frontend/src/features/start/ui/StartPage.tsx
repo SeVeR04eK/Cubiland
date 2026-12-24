@@ -1,5 +1,5 @@
 import { Globe } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo } from 'react';
 import { Link } from 'react-router';
 
 import {
@@ -14,6 +14,7 @@ import { cubeStateFromMoves, SOLVED_CUBE, spacedMoves } from '@/shared/lib/cubeS
 import { cx } from '@/shared/lib/cx';
 import { dailyScramble } from '@/shared/lib/dailyScramble';
 import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
+import { useToday } from '@/shared/lib/useToday';
 import { ButtonLink, Cube, Logo, TextLink } from '@/shared/ui';
 
 import { sampleSolves } from '../lib/sampleAccount';
@@ -118,7 +119,8 @@ function Timer() {
 
 function Progress() {
   const isPhone = usePhoneLayout();
-  const [solves] = useState(() => sampleSolves());
+  const today = useToday();
+  const solves = useMemo(() => sampleSolves(new Date(today)), [today]);
   const best = Math.min(...solves.map(({ best_ms }) => best_ms ?? Infinity));
 
   return (
@@ -217,7 +219,8 @@ function Questions() {
 }
 
 function TodaysScramble() {
-  const [{ moves, state }] = useState(() => dailyScramble());
+  const today = useToday();
+  const { moves, state } = useMemo(() => dailyScramble(new Date(today)), [today]);
   const timer: TimerLocationState = { scramble: moves };
 
   return (
