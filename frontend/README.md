@@ -190,9 +190,28 @@ the worker's logs.
 See [Authentication and Security](../docs/04-architecture/AUTHENTICATION_AND_SECURITY.md)
 for the backend side.
 
+## Start page
+
+`src/features/start` is what a visitor sees at `/`. It is complete without the
+server: nothing on it is loaded, so nothing on it can fail or move.
+
+- **Lessons:** the nine cubes come from `BEGINNER_LESSONS` in the learning feature.
+  "Start lesson 1" uses the id from `backend/content/courses`, and a visitor signs
+  in or creates an account first.
+- **Six letters:** the buttons turn a `TurningCube`. It waits in the middle of its
+  first move; the next press goes on from there.
+- **Sample account:** `lib/sampleAccount.ts` has its times in seconds and the days
+  before today, so the chart always ends today. `SolveTimesChart` draws it, the same
+  one as in the statistics.
+- **Algorithms:** `lib/lastLayer.ts` has the name and the moves of all 78 cases. The
+  pictures are worked out from the moves, so change only the moves. On a phone the
+  cases are plain pictures.
+- **Today's scramble** is `dailyScramble()`, the same for everyone on a day. "Time it
+  now" hands it to the timer as router state.
+
 ## Overview
 
-`src/features/overview` is the home page at `/`. For a signed-in user it shows the
+`src/features/overview` is the home page at `/` of a signed-in user. It shows the
 course to continue, the best single and Ao5, the solves of today, the learning
 streak and the three newest solves. It has no data of its own: it uses the queries
 of the learning, solving and statistics features, so a new solve or a completed
@@ -205,8 +224,6 @@ lesson shows here as well.
   the zone. Both are loaded again at midnight while the page is open.
 - **Failures:** a part that cannot be loaded says so, and the rest of the page
   stays. Only if nothing can be loaded, the page is replaced by an error.
-- **Visitors** see the first course, the timer and empty numbers. Only the public
-  course endpoints are called for them.
 
 ## Courses
 
@@ -361,7 +378,7 @@ imports from solving, never the other way round.
 ```text
 src/
 ├── app/         # App root, providers, routes and app-level pages
-├── features/    # Feature modules (identity, learning, overview, profile, settings, solving, statistics)
+├── features/    # Feature modules (identity, learning, overview, profile, settings, solving, start, statistics)
 ├── services/    # API client (tokens, refresh, CSRF) and other integrations
 ├── shared/
 │   ├── config/  # Environment configuration
