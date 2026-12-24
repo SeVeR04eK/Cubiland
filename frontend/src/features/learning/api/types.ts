@@ -61,6 +61,13 @@ export interface LessonProgress {
   is_locked: boolean;
 }
 
+/** The days in a row on which the user started or completed a lesson. */
+export interface LearningStreak {
+  day_count: number;
+  /** If false, the streak ends unless the user continues it today. */
+  includes_today: boolean;
+}
+
 export interface CourseProgress {
   course_id: string;
   lesson_count: number;

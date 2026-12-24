@@ -1,6 +1,13 @@
 import { apiRequest } from '@/services/api';
 
-import type { Course, CourseProgress, CourseSection, Lesson, LessonProgress } from './types';
+import type {
+  Course,
+  CourseProgress,
+  CourseSection,
+  LearningStreak,
+  Lesson,
+  LessonProgress,
+} from './types';
 
 /** The API's largest page. */
 const MAX_PAGE = 100;
@@ -48,6 +55,15 @@ export function fetchCourseProgress(
   return apiRequest<CourseProgress>(`/courses/${encodeURIComponent(courseId)}/progress`, {
     signal,
   });
+}
+
+/** The API cannot know when a day begins for the user, so it is told the time zone. */
+export function fetchLearningStreak(signal?: AbortSignal): Promise<LearningStreak> {
+  const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
+  return apiRequest<LearningStreak>(
+    `/learning/streak?${new URLSearchParams({ time_zone: timeZone })}`,
+    { signal },
+  );
 }
 
 export function recordLessonOpened(lessonId: string): Promise<LessonProgress> {

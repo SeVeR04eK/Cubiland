@@ -4,6 +4,7 @@ import {
   fetchCourse,
   fetchCourseProgress,
   fetchCourses,
+  fetchLearningStreak,
   fetchLesson,
   fetchSections,
 } from './learningApi';
@@ -34,4 +35,10 @@ export const courseProgressQuery = (courseId: string) =>
   queryOptions({
     queryKey: ['course-progress', courseId],
     queryFn: ({ signal }) => fetchCourseProgress(courseId, signal),
+  });
+
+export const learningStreakQuery = () =>
+  queryOptions({
+    queryKey: ['learning-streak'],
+    queryFn: ({ signal }) => fetchLearningStreak(signal),
   });
