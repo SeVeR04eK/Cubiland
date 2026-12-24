@@ -129,9 +129,9 @@ describe('OverviewPage', () => {
     ]);
     expect(within(rows[0]!).getByRole('link')).toHaveAttribute(
       'href',
-      '/timer/history/solve-3?session=all',
+      '/statistics/history/solve-3',
     );
-    expect(link('Open solve history')).toHaveAttribute('href', '/timer/history?session=all');
+    expect(link('Open solve history')).toHaveAttribute('href', '/statistics/history');
   });
 
   it('counts only the solves of the local day', async () => {

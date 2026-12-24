@@ -11,6 +11,7 @@ import {
   resetSolvingStores,
   session,
   storedSolve,
+  stubPhone,
   stubSolvingApi,
 } from '../test/fixtures';
 
@@ -261,12 +262,7 @@ describe('the sessions', () => {
   });
 
   it('rise over the timer on a phone', async () => {
-    vi.stubGlobal('matchMedia', (query: string) => ({
-      matches: query.includes('max-width'),
-      media: query,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-    }));
+    stubPhone();
     stubSessions();
     renderTimer();
     const user = userEvent.setup();
