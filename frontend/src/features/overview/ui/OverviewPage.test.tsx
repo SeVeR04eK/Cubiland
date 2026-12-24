@@ -171,7 +171,7 @@ describe('OverviewPage', () => {
       body: { day_count: 1, includes_today: true },
     };
     await userEvent.click(await screen.findByRole('button', { name: 'Complete lesson' }));
-    await screen.findByRole('heading', { name: 'Lesson complete' });
+    await screen.findByRole('heading', { name: 'Lesson 2 is done' });
     await act(() => router.navigate('/'));
 
     expect(await screen.findByText('2 / 3 lessons')).toBeInTheDocument();

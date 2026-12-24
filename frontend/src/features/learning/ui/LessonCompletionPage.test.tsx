@@ -1,5 +1,5 @@
 import { onlineManager } from '@tanstack/react-query';
-import { act, screen } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -16,20 +16,27 @@ describe('LessonCompletionPage', () => {
     onlineManager.setOnline(true);
   });
 
-  it('confirms the lesson and leads to the course and the next lesson', async () => {
+  it('confirms the lesson and leads to the next one', async () => {
     stubApi({}, { completed: ['notation', 'cross'] });
     renderLearning(PATH);
 
-    expect(await screen.findByText('Lesson 02 · White cross')).toBeInTheDocument();
-    expect(screen.getByText('Your learning progress has been saved.')).toBeInTheDocument();
-    expect(screen.getByText('2 / 3 lessons')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Return to course' })).toHaveAttribute(
-      'href',
-      '/courses/course-1',
-    );
-    expect(screen.getByRole('link', { name: 'Continue learning' })).toHaveAttribute(
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Lesson 2 is done' }),
+    ).toBeVisible();
+    expect(screen.getByText('Lesson 3 is open now: First-layer corners.')).toBeVisible();
+    const map = screen.getByRole('list', { name: 'Lessons of the course' });
+    expect(
+      within(map)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['1Notation, done', '2White cross, done', '3First-layer corners, next']);
+    expect(screen.getByRole('link', { name: 'Start lesson 3' })).toHaveAttribute(
       'href',
       '/courses/course-1/lessons/corners',
+    );
+    expect(screen.getByRole('link', { name: 'Back to the course' })).toHaveAttribute(
+      'href',
+      '/courses/course-1',
     );
   });
 
@@ -38,9 +45,10 @@ describe('LessonCompletionPage', () => {
     renderLearning('/courses/course-1/lessons/corners/complete');
 
     expect(
-      await screen.findByText('You have completed every lesson of this course.'),
-    ).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Continue learning' })).not.toBeInTheDocument();
+      await screen.findByText('You have finished all three lessons of the course.'),
+    ).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Time a solve' })).toHaveAttribute('href', '/timer');
+    expect(screen.queryByRole('link', { name: /Start|Continue/ })).not.toBeInTheDocument();
   });
 
   it.each([
@@ -51,7 +59,9 @@ describe('LessonCompletionPage', () => {
     const { requests } = stubApi({}, { completed: ['notation'] });
     renderLearning(path);
 
-    expect(await screen.findByText('No lesson completion has been recorded.')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'This lesson is not finished' }),
+    ).toBeVisible();
     expect(requests.filter((item) => !item.startsWith('GET'))).toEqual([]);
   });
 
@@ -63,13 +73,11 @@ describe('LessonCompletionPage', () => {
     onlineManager.setOnline(false);
     await userEvent.click(complete);
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Your progress could not be loaded.',
-    );
+    expect(await screen.findByRole('heading', { name: 'Your lessons did not load' })).toBeVisible();
     expect(progress.completed).toContain('cross');
     act(() => onlineManager.setOnline(true));
 
-    expect(await screen.findByText('2 / 3 lessons')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Lesson 2 is done' })).toBeVisible();
   });
 
   it('shows the loading state, then an error that can be retried', async () => {
@@ -79,13 +87,11 @@ describe('LessonCompletionPage', () => {
     );
     renderLearning(PATH);
 
-    expect(screen.getByRole('status')).toHaveTextContent('Loading your progress…');
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Your progress could not be loaded.',
-    );
+    expect(screen.getByRole('status')).toHaveTextContent('Loading your lessons');
+    const again = await screen.findByRole('button', { name: 'Load them again' });
     delete answers['/courses/course-1/progress'];
-    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await userEvent.click(again);
 
-    expect(await screen.findByText('2 / 3 lessons')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Lesson 2 is done' })).toBeVisible();
   });
 });

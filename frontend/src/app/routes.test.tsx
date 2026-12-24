@@ -133,8 +133,8 @@ describe('routes', () => {
     });
 
     it.each([
-      ['/courses/course-1/lessons/lesson-1', 'Loading the lesson…'],
-      ['/courses/course-1/lessons/lesson-1/complete', 'Loading your progress…'],
+      ['/courses/course-1/lessons/lesson-1', 'Loading the lesson'],
+      ['/courses/course-1/lessons/lesson-1/complete', 'Loading your lessons'],
     ])('opens %s for signed-in users only', (path, loading) => {
       setAuthState('authenticated');
       renderAt(path);

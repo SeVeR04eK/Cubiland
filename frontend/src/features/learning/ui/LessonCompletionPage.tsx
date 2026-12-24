@@ -1,124 +1,173 @@
 import { useQuery } from '@tanstack/react-query';
-import { useParams } from 'react-router';
+import { useLocation, useParams } from 'react-router';
 
 import { cx } from '@/shared/lib/cx';
-import { ButtonLink, Card, EmptyState, ErrorState, LoadingState, WorkspacePage } from '@/shared/ui';
+import { numberWord } from '@/shared/lib/numberWords';
+import { Button, ButtonLink, MatPage, TextLink } from '@/shared/ui';
 
-import { courseProgressQuery, courseQuery, sectionsQuery } from '../api/queries';
+import { courseProgressQuery, sectionsQuery } from '../api/queries';
+import type { CourseProgress, LessonSummary } from '../api/types';
 import {
   coursePath,
   isUnavailable,
-  lessonCount,
-  lessonNumber,
   lessonPath,
   lessonsInOrder,
   lessonState,
   nextLesson,
+  startLabel,
 } from '../lib/course';
-import styles from './Learning.module.css';
-import { StateScreen } from './StateScreen';
+import { lessonGuide } from '../lib/lessonGuides';
+import { loadFailure } from '../model/loadFailure';
+import styles from './LessonCompletionPage.module.css';
 
 /** Confirms a completed lesson and leads on. Opening its address completes nothing. */
 export function LessonCompletionPage() {
   const { courseId = '', lessonId = '' } = useParams();
-  const course = useQuery(courseQuery(courseId));
   const sections = useQuery(sectionsQuery(courseId));
   const progress = useQuery(courseProgressQuery(courseId));
-  const queries = [course, sections, progress];
+  const queries = [sections, progress];
 
   const lessons = lessonsInOrder(sections.data ?? []);
   const index = lessons.findIndex((item) => item.id === lessonId);
-  const lesson = lessons[index];
-  const completed = lessonState(progress.data, lessonId) === 'COMPLETED';
+  const toCourse = (kind: 'primary' | 'secondary') => (
+    <ButtonLink to={coursePath(courseId)} kind={kind}>
+      Go to the course
+    </ButtonLink>
+  );
 
-  if (course.data && progress.data && lesson && completed) {
-    const next = nextLesson(lessons, progress.data);
+  if (progress.data && index >= 0 && lessonState(progress.data, lessonId) === 'COMPLETED') {
     return (
-      <WorkspacePage
-        title="Lesson complete"
-        subtitle={
-          progress.data.next_lesson_id
-            ? 'Your learning progress has been saved.'
-            : 'You have completed every lesson of this course.'
-        }
-      >
-        <Card as="section" title="Progress saved" headingLevel={2} className={styles.saved}>
-          <div className={styles.savedLesson}>
-            <p>{course.data.title}</p>
-            <p>
-              Lesson {lessonNumber(index)} · {lesson.title}
-            </p>
-            <p className={styles.overline}>
-              {progress.data.completed_lesson_count} / {lessonCount(progress.data.lesson_count)}
-            </p>
-            <div aria-hidden="true" className={styles.bar}>
-              {progress.data.lessons.map((item) => (
-                <span
-                  key={item.lesson_id}
-                  className={cx(item.status === 'COMPLETED' && styles.barDone)}
-                />
-              ))}
-            </div>
-          </div>
-          <div className={styles.actions}>
-            <ButtonLink to={coursePath(courseId)}>Return to course</ButtonLink>
-            {next && (
-              <ButtonLink to={lessonPath(courseId, next.id)} kind="secondary">
-                Continue learning
-              </ButtonLink>
-            )}
-          </div>
-        </Card>
-      </WorkspacePage>
+      <CompletedLesson
+        courseId={courseId}
+        lessons={lessons}
+        index={index}
+        progress={progress.data}
+      />
     );
   }
 
   // Without a connection, loading is paused and goes on once there is one.
   const isOffline = queries.some((query) => query.isPaused);
+  const isMissing = queries.some((query) => isUnavailable(query.error));
+  const failure = loadFailure(queries);
 
-  // Not completed according to old data; wait for what is being loaded.
-  if (!isOffline && queries.some((query) => query.isPending || query.isFetching)) {
+  if (isOffline || (failure.hasFailed && !isMissing)) {
     return (
-      <StateScreen>
-        <LoadingState
-          headingLevel={1}
-          title="Lesson complete"
-          description="Loading your progress…"
-        />
-      </StateScreen>
+      <MatPage
+        cube="stuck"
+        title="Your lessons did not load"
+        text="Check your connection, then load them again. What you have finished is not affected."
+        actions={
+          <>
+            <Button loading={failure.isRetrying} loadingLabel="Loading" onClick={failure.retry}>
+              Load them again
+            </Button>
+            {toCourse('secondary')}
+          </>
+        }
+      />
     );
   }
 
-  if (isOffline || queries.some((query) => query.isError && !isUnavailable(query.error))) {
+  // Not completed according to old data; wait for what is being loaded.
+  if (queries.some((query) => query.isPending || query.isFetching)) {
     return (
-      <StateScreen>
-        <ErrorState
-          headingLevel={1}
-          title="Lesson complete"
-          message="Your progress could not be loaded."
-          onRetry={() => {
-            for (const query of queries) {
-              if (query.isError || query.isPaused) void query.refetch();
-            }
-          }}
-          action={
-            <ButtonLink to={coursePath(courseId)} kind="secondary">
-              Return to course
-            </ButtonLink>
-          }
-        />
-      </StateScreen>
+      <main data-ground="mat" className={styles.page}>
+        <h1 className="visually-hidden">Lesson complete</h1>
+        <p role="status" className="visually-hidden">
+          Loading your lessons
+        </p>
+      </main>
     );
   }
 
   return (
-    <StateScreen>
-      <EmptyState
-        headingLevel={1}
-        title="Lesson complete"
-        description="No lesson completion has been recorded."
-        action={<ButtonLink to={coursePath(courseId)}>Return to course</ButtonLink>}
-      />
-    </StateScreen>
+    <MatPage
+      cube="lostCorner"
+      title="This lesson is not finished"
+      text="Complete it at the end of its text. The next one opens then."
+      actions={toCourse('primary')}
+    />
   );
+}
+
+interface CompletedLessonProps {
+  courseId: string;
+  lessons: LessonSummary[];
+  /** The place of the finished lesson in the course. */
+  index: number;
+  progress: CourseProgress;
+}
+
+function CompletedLesson({ courseId, lessons, index, progress }: CompletedLessonProps) {
+  const location = useLocation();
+  // Only right after the lesson, and not when the page is opened again.
+  const justDone = Boolean((location.state as { justDone?: boolean } | null)?.justDone);
+  const next = nextLesson(lessons, progress);
+
+  return (
+    <main data-ground="mat" className={styles.page}>
+      <ol
+        aria-label="Lessons of the course"
+        className={cx(styles.map, lessons.length > 9 && styles.large, justDone && styles.justDone)}
+      >
+        {lessons.map((lesson, place) => {
+          const isDone = lessonState(progress, lesson.id) === 'COMPLETED';
+          const isNext = lesson.id === next?.id;
+          return (
+            <li
+              key={lesson.id}
+              className={cx(
+                styles.sticker,
+                isDone && styles.done,
+                isNext && styles.next,
+                place === index && styles.current,
+              )}
+            >
+              <span className={styles.number}>{place + 1}</span>
+              <span title={lesson.title} className={styles.name}>
+                {lesson.title}
+                <span className="visually-hidden">
+                  {isDone ? ', done' : isNext ? ', next' : ', locked'}
+                </span>
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      <div className={styles.text}>
+        <h1 className={styles.title}>Lesson {index + 1} is done</h1>
+        <p className={styles.lead}>{whatNow(lessons, index, next)}</p>
+        <div className={styles.actions}>
+          {next && (
+            <ButtonLink to={lessonPath(courseId, next.id)}>
+              {startLabel(progress, next)} lesson {lessons.indexOf(next) + 1}
+            </ButtonLink>
+          )}
+          <ButtonLink to="/timer" kind={next ? 'secondary' : 'primary'}>
+            Time a solve
+          </ButtonLink>
+        </div>
+        <p className={styles.back}>
+          <TextLink to={coursePath(courseId)}>Back to the course</TextLink>
+        </p>
+      </div>
+    </main>
+  );
+}
+
+/** What the reader can do now, and what comes next. */
+function whatNow(lessons: LessonSummary[], index: number, next: LessonSummary | undefined): string {
+  const outcome = lessonGuide(lessons[index]!.id).outcome;
+  let following: string;
+  if (next) {
+    const { purpose } = lessonGuide(next.id);
+    following = `Lesson ${lessons.indexOf(next) + 1} is open now: ${purpose ? `it ${purpose}` : next.title}.`;
+  } else {
+    following =
+      lessons.length === 1
+        ? 'That was the whole course.'
+        : `You have finished all ${numberWord(lessons.length)} lessons of the course.`;
+  }
+  return outcome ? `${outcome} ${following}` : following;
 }

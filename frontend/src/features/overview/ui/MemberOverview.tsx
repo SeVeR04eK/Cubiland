@@ -73,7 +73,7 @@ export function MemberOverview() {
   const isLoading = coursesLoading || queries.some((query) => query.isPending && !query.isFetched);
   const hasData =
     courses.entries !== undefined || queries.some((query) => query.data !== undefined);
-  const isIncomplete = courses.isIncomplete || queries.some((query) => query.isError);
+  const isIncomplete = courses.hasFailed || queries.some((query) => query.isError);
   const retry = () => {
     courses.retry();
     for (const query of queries) if (query.isError) void query.refetch();

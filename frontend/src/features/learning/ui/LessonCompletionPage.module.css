@@ -1,0 +1,174 @@
+.page {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(48px, 7.2223vw, 104px);
+  align-items: center;
+  width: 100%;
+  max-width: calc(var(--page-width) + 2 * var(--page-gutter));
+  margin-inline: auto;
+  padding: 40px var(--page-gutter);
+}
+
+.map {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* With more than nine lessons, a row holds four. */
+.large {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* Its measures follow its own width, from a phone to a large screen. */
+.sticker {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  container-type: inline-size;
+  aspect-ratio: 1;
+  border-radius: 14.9% / 14.9%;
+  background-color: var(--mat-control);
+  color: var(--text-quiet);
+}
+
+.done {
+  background-color: var(--action-ground);
+  color: #fff;
+}
+
+.next {
+  background-color: #fff;
+  color: var(--mat-ground);
+}
+
+.number {
+  padding: clamp(12px, 10.7cqw, 20px) clamp(11px, 9.6cqw, 18px) 0;
+  font: 600 clamp(19px, 14.9cqw, 28px) / 1.2143 var(--font);
+}
+
+.name {
+  display: -webkit-box;
+  margin: 0 clamp(11px, 9.6cqw, 18px) clamp(12px, 10.7cqw, 20px);
+  overflow: hidden;
+  font: 500 clamp(15px, 10.65cqw, 20px) / 1.2 var(--font);
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.done .name {
+  font-weight: 600;
+}
+
+/*
+ * The sticker of the lesson that was just finished turns blue, and then the
+ * next one turns white. Each colour comes up from the grey sticker below it.
+ */
+.justDone :is(.current, .next) {
+  background-color: var(--mat-control);
+}
+
+.justDone :is(.current, .next)::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-color: var(--action-ground);
+  content: '';
+  animation: colour 280ms var(--easing-out) 160ms backwards;
+}
+
+.justDone .next::before {
+  background-color: #fff;
+  animation-delay: 440ms;
+}
+
+.justDone .next {
+  animation: ink 200ms ease 440ms backwards;
+}
+
+@keyframes colour {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes ink {
+  from {
+    color: var(--mat-text);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .justDone :is(.next, .current),
+  .justDone :is(.next, .current)::before {
+    animation: none;
+  }
+}
+
+.title {
+  font: var(--type-lesson-title);
+  letter-spacing: var(--tracking-lesson-title);
+}
+
+.lead {
+  margin-top: 20px;
+  color: var(--text-light);
+  font: var(--type-lead);
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 40px;
+}
+
+.back {
+  margin-top: 28px;
+}
+
+@media (max-width: 959px) {
+  .page {
+    display: block;
+    padding-block: 12px 28px;
+  }
+
+  .map {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    max-width: 480px;
+  }
+
+  .text {
+    margin-top: 32px;
+  }
+
+  .lead {
+    margin-top: 10px;
+  }
+
+  .actions {
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 36px;
+  }
+
+  .actions > a {
+    width: 100%;
+  }
+
+  /* The tab bar is close enough. */
+  .back {
+    display: none;
+  }
+}

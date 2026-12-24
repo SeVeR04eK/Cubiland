@@ -1,0 +1,422 @@
+.page {
+  display: grid;
+  flex: 1;
+  grid-template-columns: max(400px, 36.1111%) minmax(0, 1fr);
+}
+
+/* Inside the mat, 100% is its own width, so its margin comes from what is left. */
+.mat {
+  --mat-start: max(var(--page-margin), 100% - 440px);
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 48px 56px 0 var(--mat-start);
+  overflow: hidden;
+}
+
+.head {
+  max-width: 100%;
+}
+
+.stickers {
+  display: block;
+  width: calc(184px * var(--stickers-share));
+}
+
+.title {
+  margin-top: 40px;
+  font: var(--type-page-title);
+  letter-spacing: var(--tracking-page-title);
+  overflow-wrap: anywhere;
+}
+
+.lead {
+  margin-top: 12px;
+  color: var(--text-light);
+  font: var(--type-lead);
+  overflow-wrap: anywhere;
+}
+
+.summary {
+  margin-top: 20px;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.action {
+  margin-top: 32px;
+}
+
+.free {
+  margin-top: 28px;
+  color: var(--text-light);
+  font: var(--type-reading);
+}
+
+.visitorActions {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: flex-start;
+  margin: 28px 0 64px;
+}
+
+/*
+ * The cube stands at the foot of the mat and reaches out of it. If the list is
+ * short, less of the cube is seen.
+ */
+.caption {
+  margin-top: auto;
+  padding-top: 64px;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.result {
+  --result: clamp(470px, 42.035vw, 605.3px);
+
+  flex: 1 1 calc(0.65 * var(--result));
+  width: var(--result);
+  max-height: calc(0.9023 * var(--result));
+  margin: 20px 0 0 calc(-0.3742 * var(--result));
+}
+
+.resultCube {
+  --lesson-box: var(--result);
+  --lesson-cube: var(--result);
+}
+
+.sheet {
+  padding: 44px var(--page-margin) 72px 72px;
+}
+
+.sheet > * {
+  max-width: 768px;
+}
+
+.sheet ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bySection {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.heading {
+  margin-bottom: 14px;
+  font: var(--type-section-title);
+  letter-spacing: var(--tracking-section-title);
+  overflow-wrap: anywhere;
+}
+
+.row {
+  --lesson-box: 96px;
+  --lesson-cube: 83.5px;
+
+  position: relative;
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  min-height: 108px;
+  padding-block: 4px;
+  border-top: 1px solid var(--line);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.rowTitle {
+  font: var(--type-row-title);
+  overflow-wrap: anywhere;
+}
+
+.locked .rowTitle {
+  color: var(--text-quiet);
+  font: var(--type-row-title-quiet);
+}
+
+/* The whole row can be chosen. */
+.open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.open::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.objective {
+  margin-top: 4px;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+  overflow-wrap: anywhere;
+}
+
+.phoneState {
+  display: none;
+}
+
+.state {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  width: 132px;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.state > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.done,
+.done.state {
+  color: var(--action-ground);
+  font: var(--type-label);
+}
+
+.done.state > svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* As wide as the state of the other rows. */
+.continue {
+  margin-right: 25px;
+}
+
+.forVisitor {
+  padding-bottom: 64px;
+}
+
+.forVisitor .row {
+  --lesson-box: 84px;
+  --lesson-cube: 70.8px;
+
+  min-height: 92px;
+}
+
+.forVisitor .row:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.forVisitor .objective {
+  margin-top: 0;
+}
+
+.forVisitor .row:first-child .rowTitle {
+  color: var(--ink);
+  font: var(--type-row-title);
+}
+
+.forVisitor .state {
+  width: 20px;
+}
+
+.forVisitor .state > svg {
+  width: 20px;
+  height: 20px;
+}
+
+.headShape {
+  width: 184px;
+  height: 184px;
+}
+
+.leadShape {
+  height: 150px;
+  margin-top: 40px;
+}
+
+.actionShape {
+  width: 195px;
+  height: 52px;
+  margin-top: 32px;
+}
+
+.cubeShape {
+  flex: none;
+  width: calc(0.7 * var(--lesson-box));
+  height: calc(0.7 * var(--lesson-box));
+  margin-inline: calc(0.15 * var(--lesson-box));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .open:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .page {
+    grid-template-columns: calc(var(--page-gutter) + 440px) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 959px) {
+  .page {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mat {
+    align-items: stretch;
+    padding: 12px var(--page-gutter) 32px;
+  }
+
+  .head {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .stickers {
+    flex: none;
+    width: calc(104px * var(--stickers-share));
+  }
+
+  .title {
+    min-width: 0;
+    margin-top: 0;
+  }
+
+  .summary,
+  .free {
+    margin-top: 18px;
+    color: var(--text-light);
+    font: var(--type-reading);
+  }
+
+  .action,
+  .visitorActions {
+    align-items: stretch;
+    margin: 20px 0 0;
+  }
+
+  .action > a {
+    width: 100%;
+  }
+
+  .visitorActions > :last-child {
+    align-self: center;
+  }
+
+  /* The stickers say enough about the course where there is less room. */
+  .lead:has(~ .summary),
+  .caption,
+  .result {
+    display: none;
+  }
+
+  .sheet {
+    flex: 1;
+    padding: 32px var(--page-gutter) 40px;
+  }
+
+  .sheet > * {
+    max-width: none;
+  }
+
+  .bySection {
+    gap: 28px;
+  }
+
+  .heading {
+    margin-bottom: 10px;
+  }
+
+  .row,
+  .forVisitor .row {
+    --lesson-box: 68px;
+    --lesson-cube: 66.5px;
+
+    gap: 14px;
+    min-height: 92px;
+  }
+
+  .rowTitle {
+    line-height: 24px;
+  }
+
+  .locked .rowTitle,
+  .forVisitor .row:first-child .rowTitle {
+    line-height: 24px;
+  }
+
+  .bySection .objective,
+  .forVisitor .objective {
+    display: none;
+  }
+
+  .phoneState {
+    display: block;
+    color: var(--ink);
+    font: var(--type-label);
+  }
+
+  .phoneState.done {
+    color: var(--action-ground);
+  }
+
+  .locked .phoneState {
+    color: var(--text-quiet);
+    font: var(--type-label-quiet);
+  }
+
+  .state {
+    width: auto;
+  }
+
+  .state > svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .done.state > svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .stateLabel {
+    display: none;
+  }
+
+  .continue {
+    margin-right: 0;
+  }
+
+  .headShape {
+    width: 100%;
+    height: 104px;
+  }
+
+  .leadShape {
+    height: 54px;
+    margin-top: 18px;
+  }
+
+  .actionShape {
+    width: 100%;
+    margin-top: 20px;
+  }
+}
