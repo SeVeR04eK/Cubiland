@@ -1,76 +1,85 @@
 import { Link } from 'react-router';
 
-import { formatRecentDateTime } from '@/shared/lib/formatDate';
-import { Button, Spinner, StatusMessage } from '@/shared/ui';
+import { formatClock, formatLongDay, isToday } from '@/shared/lib/formatDate';
+import { LinkButton, Skeleton, TextLink } from '@/shared/ui';
 
 import type { Course, LessonSummary } from '../api/types';
-import { lessonNumber, lessonPath } from '../lib/course';
+import { coursePath, lessonPath } from '../lib/course';
 import { type CourseEntry, useCourseList } from '../model/useCourseList';
-import styles from './Learning.module.css';
-import tableStyles from './LessonActivity.module.css';
+import styles from './LessonActivity.module.css';
+import { LessonCube } from './LessonCube';
 
-/** The lessons the user has started and completed, the latest first. */
+/** The lessons the user has started and finished, the latest first. */
 export function LessonActivity() {
   const { entries, isPending, hasFailed, isRetrying, retry } = useCourseList();
 
-  if (hasFailed) {
+  if (hasFailed && !isRetrying) {
     return (
-      <div className={styles.notice}>
-        <StatusMessage tone="error">Your lesson history could not be loaded.</StatusMessage>
-        <Button kind="secondary" loading={isRetrying} onClick={retry}>
-          Retry
-        </Button>
-      </div>
+      <p role="alert" className={styles.note}>
+        Your activity did not load. <LinkButton onClick={retry}>Load it again</LinkButton>
+      </p>
     );
   }
+  if (!entries || isPending) return <ActivityLoading />;
 
-  if (!entries || isPending) {
+  const events = lessonEvents(entries);
+  if (events.length === 0) {
+    const first = entries.find(({ course }) => course.lesson_count > 0)?.course;
     return (
-      <p role="status" className={styles.loading}>
-        <Spinner />
-        Loading your lesson history…
+      <p className={styles.note}>
+        The lessons you start and finish appear here.{' '}
+        <TextLink to={first ? coursePath(first.id) : '/courses'}>Go to the lessons</TextLink>
       </p>
     );
   }
 
-  const events = lessonEvents(entries);
-  if (events.length === 0) {
-    return <p className={styles.secondary}>You have not started a lesson yet.</p>;
-  }
-
+  const hasCourses = new Set(events.map(({ course }) => course.id)).size > 1;
   return (
-    <table aria-label="Lesson history" className={tableStyles.table}>
-      <thead>
-        <tr>
-          <th scope="col">Lesson</th>
-          <th scope="col">Activity</th>
-          <th scope="col">Recorded at</th>
-        </tr>
-      </thead>
-      <tbody>
-        {events.map(({ course, lesson, number, activity, at }) => (
-          <tr key={`${lesson.id} ${activity}`}>
-            <th scope="row">
-              <span className={styles.number}>{number}</span>
-              <Link to={lessonPath(course.id, lesson.id)}>{lesson.title}</Link>
-              <small className={tableStyles.course}>{course.title}</small>
-            </th>
-            <td className={activity === 'Completed' ? styles.done : undefined}>{activity}</td>
-            <td>
-              <time dateTime={at}>{formatRecentDateTime(at)}</time>
-            </td>
-          </tr>
+    <ul className={styles.events}>
+      {events.map(({ course, lesson, number, activity, at }) => (
+        <li key={`${lesson.id} ${activity}`} className={styles.event}>
+          <LessonCube lessonId={lesson.id} ground="sheet" className={styles.cube} />
+          <div className={styles.about}>
+            <Link to={lessonPath(course.id, lesson.id)} className={styles.title}>
+              {lesson.title}
+            </Link>
+            <p className={styles.quiet}>
+              Lesson {number} {hasCourses && `of ${course.title} `}
+              {activity}
+            </p>
+          </div>
+          <time dateTime={at} className={styles.quiet}>
+            {isToday(at) ? 'Today' : formatLongDay(at)}, {formatClock(at)}
+          </time>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ActivityLoading() {
+  return (
+    <>
+      <p role="status" className="visually-hidden">
+        Loading your activity
+      </p>
+      <div aria-hidden="true" className={styles.events}>
+        {Array.from({ length: 3 }, (_, index) => (
+          <div key={index} className={styles.event}>
+            <Skeleton className={styles.cubeShape} />
+            <Skeleton width={150} height={20} />
+          </div>
         ))}
-      </tbody>
-    </table>
+      </div>
+    </>
   );
 }
 
 interface LessonEvent {
   course: Course;
   lesson: LessonSummary;
-  number: string;
-  activity: 'Started' | 'Completed';
+  number: number;
+  activity: 'started' | 'finished';
   at: string;
 }
 
@@ -78,11 +87,11 @@ function lessonEvents(entries: CourseEntry[]): LessonEvent[] {
   const events = entries.flatMap(({ course, lessons, progress }) =>
     lessons.flatMap((lesson, index) => {
       const saved = progress?.lessons.find((item) => item.lesson_id === lesson.id);
-      const about = { course, lesson, number: lessonNumber(index) };
+      const about = { course, lesson, number: index + 1 };
       const found: LessonEvent[] = [];
-      if (saved?.started_at) found.push({ ...about, activity: 'Started', at: saved.started_at });
+      if (saved?.started_at) found.push({ ...about, activity: 'started', at: saved.started_at });
       if (saved?.completed_at) {
-        found.push({ ...about, activity: 'Completed', at: saved.completed_at });
+        found.push({ ...about, activity: 'finished', at: saved.completed_at });
       }
       return found;
     }),

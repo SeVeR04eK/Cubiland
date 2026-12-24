@@ -14,9 +14,10 @@ export function useTimerSettings(): TimerSettings {
   return (signedIn && data) || DEFAULT_TIMER_SETTINGS;
 }
 
-const DECIMALS = { SECONDS: 0, CENTISECONDS: 2, MILLISECONDS: 3 } as const;
+/** How many digits after the point a time has with this smallest unit. */
+export const TIME_DECIMALS = { SECONDS: 0, CENTISECONDS: 2, MILLISECONDS: 3 } as const;
 
 /** How many digits after the point the user wants to see in a time. */
 export function useTimeDecimals(): 0 | 2 | 3 {
-  return DECIMALS[useTimerSettings().time_precision];
+  return TIME_DECIMALS[useTimerSettings().time_precision];
 }

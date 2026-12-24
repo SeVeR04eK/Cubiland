@@ -47,9 +47,9 @@ describe('routes', () => {
   });
 
   it.each([
-    ['/account', 'Account details'],
+    ['/account', 'Speedy Cuber'],
     ['/account/edit', 'Edit profile'],
-    ['/settings', 'Settings'],
+    ['/settings', 'Timer settings'],
   ])('shows %s to signed-in users only', (path, heading) => {
     setAuthState('authenticated');
     renderAt(path);

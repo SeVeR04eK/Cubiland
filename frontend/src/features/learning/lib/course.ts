@@ -19,13 +19,6 @@ export const lessonCompletionPath = (courseId: string, lessonId: string) =>
 /** What the reader can do with a lesson. */
 export type LessonState = LessonStatus | 'LOCKED';
 
-export const LESSON_STATES: Record<LessonState, string> = {
-  COMPLETED: 'Complete',
-  IN_PROGRESS: 'In progress',
-  NOT_STARTED: 'Not started',
-  LOCKED: 'Locked',
-};
-
 /** Without progress every lesson is locked, as it is for a visitor. */
 export function lessonState(progress: CourseProgress | undefined, lessonId: string): LessonState {
   const lesson = progress?.lessons.find((item) => item.lesson_id === lessonId);
@@ -91,11 +84,6 @@ export function courseToContinue<
 /** Every lesson of a course in the order learners take them. */
 export function lessonsInOrder(sections: CourseSection[]): LessonSummary[] {
   return sections.flatMap((section) => section.lessons);
-}
-
-/** A lesson's place in its course as the design writes it: 01, 02, … */
-export function lessonNumber(index: number): string {
-  return String(index + 1).padStart(2, '0');
 }
 
 export function lessonCount(count: number): string {

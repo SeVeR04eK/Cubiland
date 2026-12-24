@@ -1,13 +1,21 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, screen, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { jsonResponse, setAuthState } from '@/features/identity/test/fixtures';
 import { renderRoutes } from '@/features/identity/test/renderRoutes';
 
-import { DEFAULT_TIMER_SETTINGS, type TimerSettings } from '../api/settingsApi';
+import { useToastStore } from '@/shared/ui/Toast/toastStore';
+
+import { DEFAULT_TIMER_SETTINGS, type TimerSettings, timerSettingsQuery } from '../api/settingsApi';
+import { useTimerPreferences } from '../model/useTimerPreferences';
 import { TimerPreferences } from './TimerPreferences';
+
+function Preferences() {
+  const { data } = useQuery(timerSettingsQuery());
+  return <TimerPreferences form={useTimerPreferences(data)} />;
+}
 
 describe('TimerPreferences', () => {
   let stored: TimerSettings;
@@ -16,6 +24,7 @@ describe('TimerPreferences', () => {
   let answered: Promise<void>;
 
   beforeEach(() => {
+    useToastStore.setState({ toasts: [] });
     setAuthState('authenticated');
     stored = DEFAULT_TIMER_SETTINGS;
     failing = false;
@@ -52,7 +61,7 @@ describe('TimerPreferences', () => {
           path: '/',
           element: (
             <QueryClientProvider client={client}>
-              <TimerPreferences />
+              <Preferences />
             </QueryClientProvider>
           ),
         },
@@ -62,38 +71,45 @@ describe('TimerPreferences', () => {
     );
   }
 
-  const choose = (label: string, option: string) =>
-    userEvent.selectOptions(screen.getByLabelText(label), option);
-  const save = () => userEvent.click(screen.getByRole('button', { name: 'Save preferences' }));
+  const choice = (label: string, option: string) =>
+    within(screen.getByRole('radiogroup', { name: label })).getByRole('radio', { name: option });
+  const choose = (label: string, option: string) => userEvent.click(choice(label, option));
+  const save = () => userEvent.click(screen.getByRole('button', { name: 'Save settings' }));
+  const loaded = () => screen.findByRole('radiogroup', { name: 'Inspection' });
+  const saved = () => screen.findByText('Settings saved');
 
   it('shows the saved settings', async () => {
     stored = { ...stored, inspection: '15S', hold_duration_ms: 550, auto_save_solves: false };
     renderForm();
-    expect(screen.getByRole('status')).toHaveTextContent('Loading your preferences…');
+    expect(screen.getByRole('status')).toHaveTextContent('Loading your settings');
+    expect(screen.getByRole('button', { name: 'Save settings' })).toBeDisabled();
 
-    expect(await screen.findByLabelText('WCA Inspection')).toHaveDisplayValue('15s');
-    expect(screen.getByLabelText('Hold duration')).toHaveDisplayValue('0.55 seconds');
-    expect(screen.getByLabelText('Precision')).toHaveDisplayValue('0.01 seconds');
-    expect(screen.getByLabelText('Inspection countdown')).toBeChecked();
-    expect(screen.getByLabelText('Auto-save solves')).not.toBeChecked();
+    await loaded();
+    expect(choice('Inspection', '15 s')).toBeChecked();
+    expect(choice('Hold before start', '0.55 s')).toBeChecked();
+    expect(choice('Smallest unit', '0.01 s')).toBeChecked();
+    expect(screen.getByRole('switch', { name: 'Show the countdown' })).toBeChecked();
+    expect(screen.getByRole('switch', { name: 'Save every solve' })).not.toBeChecked();
+    expect(screen.getByRole('switch', { name: 'Alerts' })).toHaveAccessibleDescription(
+      'A call after 8 and after 12 seconds.',
+    );
   });
 
   it('sends only what was changed', async () => {
     renderForm();
-    await screen.findByLabelText('WCA Inspection');
+    await loaded();
 
-    await choose('Hold duration', '0.00 seconds');
-    await choose('Timer start / stop', 'Space release / Space');
-    await userEvent.click(screen.getByLabelText('Auto-save solves'));
+    await choose('Hold before start', '0 s');
+    await choose('Stop with', 'Spacebar');
+    await userEvent.click(screen.getByRole('switch', { name: 'Save every solve' }));
     await save();
 
-    expect(await screen.findByText('Your preferences have been saved.')).toBeInTheDocument();
+    expect(await saved()).toBeInTheDocument();
     expect(updates).toEqual([
       { hold_duration_ms: 0, stop_trigger: 'SPACE', auto_save_solves: false },
     ]);
 
-    await choose('Precision', '0.001 seconds');
-    expect(screen.queryByText('Your preferences have been saved.')).not.toBeInTheDocument();
+    await choose('Smallest unit', '0.001 s');
     await save();
 
     await waitFor(() => expect(updates[1]).toEqual({ time_precision: 'MILLISECONDS' }));
@@ -101,96 +117,98 @@ describe('TimerPreferences', () => {
 
   it('does not send a setting that was put back', async () => {
     renderForm();
-    await screen.findByLabelText('WCA Inspection');
+    await loaded();
 
-    await choose('Hold duration', '0.55 seconds');
-    await choose('Hold duration', '0.30 seconds');
-    await choose('Precision', '1 second');
+    await choose('Hold before start', '0.55 s');
+    await choose('Hold before start', '0.3 s');
+    await choose('Smallest unit', '1 s');
     await save();
 
-    expect(await screen.findByText('Your preferences have been saved.')).toBeInTheDocument();
+    expect(await saved()).toBeInTheDocument();
     expect(updates).toEqual([{ time_precision: 'SECONDS' }]);
   });
 
   it('does not call a change saved that was made during the save', async () => {
     renderForm();
-    await screen.findByLabelText('WCA Inspection');
-    await choose('Hold duration', '0.55 seconds');
+    await loaded();
+    await choose('Hold before start', '0.55 s');
     const answer = holdUpdates();
     await save();
-    await choose('Hold duration', '0.30 seconds');
+    await choose('Hold before start', '0.3 s');
 
     answer();
 
-    const button = await screen.findByRole('button', { name: 'Save preferences' });
-    expect(screen.queryByText('Your preferences have been saved.')).not.toBeInTheDocument();
-    expect(screen.getByLabelText('Hold duration')).toHaveDisplayValue('0.30 seconds');
+    const button = await screen.findByRole('button', { name: 'Save settings' });
+    await waitFor(() => expect(button).not.toHaveAttribute('aria-disabled', 'true'));
+    expect(screen.queryByText('Settings saved')).not.toBeInTheDocument();
+    expect(choice('Hold before start', '0.3 s')).toBeChecked();
     await userEvent.click(button);
     await waitFor(() => expect(updates[1]).toEqual({ hold_duration_ms: 300 }));
   });
 
   it('saves one after the other when the form is left and opened again', async () => {
     const router = renderForm();
-    await screen.findByLabelText('WCA Inspection');
-    await choose('Precision', '0.001 seconds');
+    await loaded();
+    await choose('Smallest unit', '0.001 s');
     const answer = holdUpdates();
     await save();
     await act(() => router.navigate('/elsewhere'));
     await act(() => router.navigate('/'));
-    await choose('Precision', '1 second');
+    await choose('Smallest unit', '1 s');
     await save();
     expect(updates).toHaveLength(1);
 
     answer();
 
-    expect(await screen.findByText('Your preferences have been saved.')).toBeInTheDocument();
+    expect(await saved()).toBeInTheDocument();
     expect(updates).toEqual([{ time_precision: 'MILLISECONDS' }, { time_precision: 'SECONDS' }]);
-    expect(screen.getByLabelText('Precision')).toHaveDisplayValue('1 second');
+    expect(choice('Smallest unit', '1 s')).toBeChecked();
   });
 
   it('offers what depends on the inspection only together with it', async () => {
     renderForm();
-    await screen.findByLabelText('WCA Inspection');
-    const alerts = screen.getByLabelText('Inspection alerts · 8s and 12s');
-    const penalties = screen.getByLabelText('Time penalties');
+    await loaded();
+    const alerts = screen.getByRole('switch', { name: 'Alerts' });
+    const lateStart = choice('Late start', 'By hand');
     expect(alerts).toBeDisabled();
-    expect(penalties).toBeDisabled();
+    expect(lateStart).toBeDisabled();
 
-    await choose('WCA Inspection', '17s');
+    await choose('Inspection', '17 s');
     expect(alerts).toBeEnabled();
-    expect(penalties).toBeDisabled();
+    expect(lateStart).toBeDisabled();
 
-    await choose('WCA Inspection', '15s');
-    expect(penalties).toBeEnabled();
+    await choose('Inspection', '15 s');
+    expect(lateStart).toBeEnabled();
   });
 
   it('keeps the changes when they could not be saved, and saves them on another try', async () => {
     renderForm();
-    await screen.findByLabelText('WCA Inspection');
-    await choose('WCA Inspection', '15s');
+    await loaded();
+    await choose('Inspection', '15 s');
     failing = true;
     await save();
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Your preferences were not saved. Try again.',
-    );
-    expect(screen.getByLabelText('WCA Inspection')).toHaveDisplayValue('15s');
+    expect(await screen.findByText('The settings could not be saved')).toBeInTheDocument();
+    expect(choice('Inspection', '15 s')).toBeChecked();
 
     failing = false;
-    await save();
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
 
-    expect(await screen.findByText('Your preferences have been saved.')).toBeInTheDocument();
+    expect(await saved()).toBeInTheDocument();
     expect(stored.inspection).toBe('15S');
   });
 
-  it('can be loaded again after a failure', async () => {
+  it('says that a save failed also after the page is left', async () => {
+    const router = renderForm();
+    await loaded();
+    await choose('Smallest unit', '1 s');
     failing = true;
-    renderForm();
-    expect(await screen.findByText('Your preferences could not be loaded.')).toBeInTheDocument();
+    const answer = holdUpdates();
+    await save();
+    await act(() => router.navigate('/elsewhere'));
 
-    failing = false;
-    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    answer();
 
-    expect(await screen.findByLabelText('WCA Inspection')).toHaveDisplayValue('Off');
+    expect(await screen.findByText('The settings could not be saved')).toBeInTheDocument();
   });
 });

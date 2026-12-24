@@ -14,6 +14,10 @@
   color: var(--sheet-ink);
 }
 
+.choice:has(:disabled) {
+  opacity: 0.5;
+}
+
 .option {
   position: relative;
   display: block;

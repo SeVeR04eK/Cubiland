@@ -170,6 +170,7 @@ Authentication uses JWT Access Tokens and Refresh Tokens.
 | POST | `/auth/refresh` | Rotate and refresh authentication tokens | Valid refresh session |
 | POST | `/auth/logout` | Revoke the current session | Authenticated session |
 | POST | `/auth/logout-all` | Revoke all sessions for the authenticated user | Authenticated session |
+| GET | `/auth/account` | Retrieve the authenticated user's email address | Authenticated |
 
 ### 4.2 Registration and Login
 
@@ -208,6 +209,9 @@ for retry; permanent or exhausted failures are marked failed.
 
 Verification returns `204 No Content` on success. Invalid, expired, and
 consumed tokens all return `400 Bad Request`.
+
+`GET /auth/account` returns `{"email": "..."}`. The profile that
+`GET /users/me` returns does not contain the address.
 
 The API must not return password hashes or stored refresh-token hashes.
 

@@ -52,6 +52,7 @@ from src.modules.identity.domain.exceptions import (
     InvalidRefreshSessionError,
     LoginRateLimitExceededError,
     UnverifiedUserError,
+    UserNotFoundError,
 )
 from src.modules.identity.domain.value_objects.email import Email
 from src.modules.identity.domain.value_objects.password_hash import PasswordHash
@@ -593,6 +594,16 @@ def test_logout_of_replaced_session_revokes_only_its_active_descendant() -> None
     assert revoked is True
     assert work.sessions.by_id[active_session.id].revoked_at == NOW
     assert work.sessions.by_id[other_device.id].revoked_at is None
+
+
+def test_get_email_returns_the_address_of_an_existing_user() -> None:
+    service, work = _service([])
+
+    assert asyncio.run(service.get_email(USER_ID)) == Email("player@example.com")
+
+    work.users.user = None
+    with pytest.raises(UserNotFoundError):
+        asyncio.run(service.get_email(USER_ID))
 
 
 def test_logout_all_revokes_only_authenticated_users_sessions() -> None:

@@ -19,7 +19,7 @@
 
 .count {
   color: var(--text-quiet);
-  font: var(--type-label-quiet);
+  font: var(--type-small);
   font-variant-numeric: tabular-nums;
 }
 

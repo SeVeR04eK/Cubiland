@@ -1,216 +1,239 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, type ReactNode, useId } from 'react';
 
-import { useAuthStore } from '@/features/identity';
-import { useMounted } from '@/shared/lib/useMounted';
-import {
-  Button,
-  Card,
-  ErrorState,
-  LoadingState,
-  SelectField,
-  StatusMessage,
-  Switch,
-  toast,
-} from '@/shared/ui';
+import { cx } from '@/shared/lib/cx';
+import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
+import { Button, Choice, Skeleton, Switch } from '@/shared/ui';
 
-import { type TimerSettings, timerSettingsQuery, updateTimerSettings } from '../api/settingsApi';
+import type { TimerSettings } from '../api/settingsApi';
+import type { TimerPreferencesForm } from '../model/useTimerPreferences';
 import styles from './TimerPreferences.module.css';
 
 type Options<Key extends keyof TimerSettings> = { value: TimerSettings[Key]; label: string }[];
 
 const INSPECTIONS: Options<'inspection'> = [
   { value: 'OFF', label: 'Off' },
-  { value: '15S', label: '15s' },
-  { value: '17S', label: '17s' },
+  { value: '15S', label: '15 s' },
+  { value: '17S', label: '17 s' },
 ];
-const STOP_TRIGGERS: Options<'stop_trigger'> = [
-  { value: 'ANY_KEY', label: 'Space release / any key' },
-  { value: 'SPACE', label: 'Space release / Space' },
+const LATE_STARTS: Options<'time_penalties'> = [
+  { value: 'MANUAL', label: 'By hand' },
+  { value: 'INSPECTION_AND_MANUAL', label: 'Automatic' },
 ];
 const HOLD_DURATIONS: Options<'hold_duration_ms'> = [
-  { value: 0, label: '0.00 seconds' },
-  { value: 300, label: '0.30 seconds' },
-  { value: 550, label: '0.55 seconds' },
+  { value: 0, label: '0 s' },
+  { value: 300, label: '0.3 s' },
+  { value: 550, label: '0.55 s' },
+];
+const STOP_TRIGGERS: Options<'stop_trigger'> = [
+  { value: 'ANY_KEY', label: 'Any key' },
+  { value: 'SPACE', label: 'Spacebar' },
+];
+const STOP_TRIGGERS_ON_PHONE: Options<'stop_trigger'> = [
+  { value: 'ANY_KEY', label: 'Any key or touch' },
+  { value: 'SPACE', label: 'Spacebar' },
 ];
 const PRECISIONS: Options<'time_precision'> = [
-  { value: 'CENTISECONDS', label: '0.01 seconds' },
-  { value: 'MILLISECONDS', label: '0.001 seconds' },
-  { value: 'SECONDS', label: '1 second' },
-];
-const TIME_PENALTIES: Options<'time_penalties'> = [
-  { value: 'INSPECTION_AND_MANUAL', label: 'Inspection + manual (+2 / DNF)' },
-  { value: 'MANUAL', label: 'Manual only (+2 / DNF)' },
+  { value: 'SECONDS', label: '1 s' },
+  { value: 'CENTISECONDS', label: '0.01 s' },
+  { value: 'MILLISECONDS', label: '0.001 s' },
 ];
 
-const TITLE = 'Timer preferences';
-const NOT_SAVED = 'Your preferences were not saved. Try again.';
+/** The form for the settings of the timer. */
+export function TimerPreferences({ form }: { form: TimerPreferencesForm }) {
+  const isPhone = usePhoneLayout();
+  const { values, change, isSaving, save } = form;
 
-/** The form for the timer's settings. */
-export function TimerPreferences() {
-  const query = useQuery(timerSettingsQuery());
-
-  if (query.data) return <PreferencesForm saved={query.data} />;
-  if (query.isError) {
-    return (
-      <ErrorState
-        title={TITLE}
-        message="Your preferences could not be loaded."
-        onRetry={() => void query.refetch()}
-      />
-    );
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void save();
   }
-  return <LoadingState title={TITLE} description="Loading your preferences…" />;
-}
 
-/** The changes that differ from these settings. */
-function without(changes: Partial<TimerSettings>, settings: TimerSettings): Partial<TimerSettings> {
-  return Object.fromEntries(
-    Object.entries(changes).filter(
-      ([name, value]) => value !== settings[name as keyof TimerSettings],
-    ),
+  // What has no effect without inspection keeps its value, but cannot be changed.
+  const inspects = values?.inspection !== 'OFF';
+  return (
+    <form className={styles.form} aria-busy={!values} onSubmit={handleSubmit}>
+      {!values && (
+        <p role="status" className="visually-hidden">
+          Loading your settings
+        </p>
+      )}
+      <Section title="Before the solve">
+        <Setting title="Inspection" text="Look at the cube before the clock starts." isWide>
+          {(describedBy) =>
+            values && (
+              <Choice
+                label="Inspection"
+                describedBy={describedBy}
+                options={INSPECTIONS}
+                value={values.inspection}
+                className={styles.choice}
+                onChange={(inspection) => change({ inspection })}
+              />
+            )
+          }
+        </Setting>
+        <Setting
+          title="Alerts"
+          text="A call after 8 and after 12 seconds."
+          textOnPhone="After 8 and after 12 seconds."
+        >
+          {(describedBy) =>
+            values && (
+              <Switch
+                label="Alerts"
+                describedBy={describedBy}
+                checked={values.inspection_alerts}
+                disabled={!inspects}
+                onChange={(inspection_alerts) => change({ inspection_alerts })}
+              />
+            )
+          }
+        </Setting>
+        <Setting title="Show the countdown" text="See the seconds you have left.">
+          {(describedBy) =>
+            values && (
+              <Switch
+                label="Show the countdown"
+                describedBy={describedBy}
+                checked={values.inspection_countdown}
+                disabled={!inspects}
+                onChange={(inspection_countdown) => change({ inspection_countdown })}
+              />
+            )
+          }
+        </Setting>
+        <Setting
+          title="Late start"
+          text="After 15 seconds +2, after 17 seconds DNF."
+          textOnPhone="After 15 seconds +2, after 17 seconds DNF."
+          isWide
+        >
+          {(describedBy) =>
+            values && (
+              <Choice
+                label="Late start"
+                describedBy={describedBy}
+                options={LATE_STARTS}
+                value={values.time_penalties}
+                disabled={values.inspection !== '15S'}
+                className={styles.choice}
+                onChange={(time_penalties) => change({ time_penalties })}
+              />
+            )
+          }
+        </Setting>
+      </Section>
+
+      <Section title="Start and stop">
+        <Setting title="Hold before start" text="How long you hold the spacebar." isWide>
+          {(describedBy) =>
+            values && (
+              <Choice
+                label="Hold before start"
+                describedBy={describedBy}
+                options={HOLD_DURATIONS}
+                value={values.hold_duration_ms}
+                className={styles.choice}
+                onChange={(hold_duration_ms) => change({ hold_duration_ms })}
+              />
+            )
+          }
+        </Setting>
+        <Setting title="Stop with" text="Any key also means touch and mouse." isWide>
+          {(describedBy) =>
+            values && (
+              <Choice
+                label="Stop with"
+                describedBy={describedBy}
+                options={isPhone ? STOP_TRIGGERS_ON_PHONE : STOP_TRIGGERS}
+                value={values.stop_trigger}
+                className={styles.choice}
+                onChange={(stop_trigger) => change({ stop_trigger })}
+              />
+            )
+          }
+        </Setting>
+      </Section>
+
+      <Section title="The result">
+        <Setting title="Smallest unit" text="Times are always stored in milliseconds." isWide>
+          {(describedBy) =>
+            values && (
+              <Choice
+                label="Smallest unit"
+                describedBy={describedBy}
+                options={PRECISIONS}
+                value={values.time_precision}
+                className={styles.choice}
+                onChange={(time_precision) => change({ time_precision })}
+              />
+            )
+          }
+        </Setting>
+        <Setting
+          title="Save every solve"
+          text="If off, you save the solves you choose."
+          textOnPhone="If off, you save the solves you choose."
+        >
+          {(describedBy) =>
+            values && (
+              <Switch
+                label="Save every solve"
+                describedBy={describedBy}
+                checked={values.auto_save_solves}
+                onChange={(auto_save_solves) => change({ auto_save_solves })}
+              />
+            )
+          }
+        </Setting>
+      </Section>
+
+      <div className={styles.foot}>
+        <Button type="submit" disabled={!values} loading={isSaving} loadingLabel="Saving">
+          Save settings
+        </Button>
+        <p className={styles.text}>Used on every device you sign in on.</p>
+      </div>
+    </form>
   );
 }
 
-function PreferencesForm({ saved }: { saved: TimerSettings }) {
-  const queryClient = useQueryClient();
-  const isMounted = useMounted();
-  // Only what the user changed, so that saving leaves the rest alone.
-  const [changes, setChanges] = useState<Partial<TimerSettings>>({});
-  const [status, setStatus] = useState<'editing' | 'saving' | 'saved' | 'failed'>('editing');
-  const values = { ...saved, ...changes };
-
-  function change(changed: Partial<TimerSettings>) {
-    setChanges((current) => ({ ...current, ...changed }));
-    if (status !== 'saving') setStatus('editing');
-  }
-
-  // One after the other, also from a form that was left and opened again, so
-  // that the answers come in the order in which the server saved them.
-  const update = useMutation({
-    mutationFn: updateTimerSettings,
-    scope: { id: 'timer-settings' },
-    networkMode: 'always',
-    onMutate: () => useAuthStore.getState().user?.id,
-    onSuccess: async (updated, _sent, userId) => {
-      // Someone else may have signed in by the time the server answers.
-      if (useAuthStore.getState().user?.id !== userId) return;
-      const { queryKey } = timerSettingsQuery();
-      // An answer from before the change must not replace this one.
-      await queryClient.cancelQueries({ queryKey });
-      queryClient.setQueryData(queryKey, updated);
-    },
-  });
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const sent = without(changes, saved);
-    if (Object.keys(sent).length === 0) {
-      setChanges({});
-      setStatus('saved');
-      return;
-    }
-
-    const userId = useAuthStore.getState().user?.id;
-    setStatus('saving');
-    try {
-      const updated = await update.mutateAsync(sent);
-      // Keeps what the user changed again in the meantime.
-      setChanges((current) => without(current, updated));
-      setStatus('saved');
-    } catch {
-      if (isMounted()) setStatus('failed');
-      // The form is gone, so say it where the user is now.
-      else if (useAuthStore.getState().user?.id === userId) toast.error(NOT_SAVED);
-    }
-  }
-
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  const id = useId();
   return (
-    <Card as="section" title={TITLE} headingLevel={2}>
-      <form className={styles.form} onSubmit={handleSubmit}>
-        <div className={styles.column}>
-          <SelectField
-            label="WCA Inspection"
-            options={INSPECTIONS}
-            value={values.inspection}
-            onChange={(inspection) => change({ inspection })}
-          />
-          <SelectField
-            label="Timer start / stop"
-            options={STOP_TRIGGERS}
-            value={values.stop_trigger}
-            onChange={(stop_trigger) => change({ stop_trigger })}
-          />
-          <SelectField
-            label="Hold duration"
-            options={HOLD_DURATIONS}
-            value={values.hold_duration_ms}
-            onChange={(hold_duration_ms) => change({ hold_duration_ms })}
-          />
-          <SelectField
-            label="Precision"
-            options={PRECISIONS}
-            value={values.time_precision}
-            onChange={(time_precision) => change({ time_precision })}
-          />
-        </div>
+    <section aria-labelledby={id}>
+      <h2 id={id} className={styles.heading}>
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
 
-        <div className={styles.column}>
-          {/* What has no effect without inspection keeps its value, but cannot be changed. */}
-          <SelectField
-            label="Time penalties"
-            options={TIME_PENALTIES}
-            value={values.time_penalties}
-            disabled={values.inspection !== '15S'}
-            onChange={(time_penalties) => change({ time_penalties })}
-          />
-          <div className={styles.switches}>
-            <Switch
-              label="Inspection alerts · 8s and 12s"
-              checked={values.inspection_alerts}
-              disabled={values.inspection === 'OFF'}
-              onChange={(inspection_alerts) => change({ inspection_alerts })}
-            />
-            <Switch
-              label="Inspection countdown"
-              checked={values.inspection_countdown}
-              disabled={values.inspection === 'OFF'}
-              onChange={(inspection_countdown) => change({ inspection_countdown })}
-            />
-            <Switch
-              label="Auto-save solves"
-              checked={values.auto_save_solves}
-              onChange={(auto_save_solves) => change({ auto_save_solves })}
-            />
-          </div>
-        </div>
+interface SettingProps {
+  title: string;
+  text: string;
+  /** The text on a phone, where most settings do without it. */
+  textOnPhone?: string;
+  /** Whether the control takes a line of its own on a phone. */
+  isWide?: boolean;
+  /** The control, which the text with this id describes. Nothing while it loads. */
+  children: (describedBy: string) => ReactNode;
+}
 
-        <div className={styles.hints}>
-          <p>
-            WCA mode: +2 after 15s; DNF after 17s. The 17s option is for practice and gives no
-            penalty.
-          </p>
-          <p>Hold to arm, release to start. Choose how to stop above.</p>
-        </div>
-
-        <Button
-          type="submit"
-          className={styles.save}
-          loading={status === 'saving'}
-          loadingLabel="Saving…"
-        >
-          Save preferences
-        </Button>
-        <div className={styles.status}>
-          {status === 'saved' && Object.keys(changes).length === 0 ? (
-            <StatusMessage tone="success">Your preferences have been saved.</StatusMessage>
-          ) : status === 'failed' ? (
-            <StatusMessage tone="error">{NOT_SAVED}</StatusMessage>
-          ) : (
-            <p className={styles.note}>Choose your defaults, then save your preferences.</p>
-          )}
-        </div>
-      </form>
-    </Card>
+function Setting({ title, text, textOnPhone, isWide, children }: SettingProps) {
+  const id = useId();
+  const isPhone = usePhoneLayout();
+  const shown = isPhone ? textOnPhone : text;
+  return (
+    <div className={cx(styles.setting, isWide && styles.wide)}>
+      <div className={styles.about}>
+        <p className={styles.title}>{title}</p>
+        <p id={id} className={shown ? styles.text : 'visually-hidden'}>
+          {shown ?? text}
+        </p>
+      </div>
+      {children(id) || <Skeleton className={isWide ? styles.choiceShape : styles.switchShape} />}
+    </div>
   );
 }

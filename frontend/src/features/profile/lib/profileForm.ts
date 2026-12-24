@@ -12,7 +12,8 @@ export interface ProfileForm {
 export type ProfileField = keyof ProfileForm;
 export type ProfileErrors = Partial<Record<ProfileField, string>>;
 
-export const PROFILE_FIELDS: ProfileField[] = ['username', 'display_name', 'bio'];
+/** From the top of the form to its foot. */
+export const PROFILE_FIELDS: ProfileField[] = ['display_name', 'username', 'bio'];
 /** The backend's limit, counted in characters rather than UTF-16 units. */
 export const BIO_MAX_LENGTH = 500;
 
@@ -26,7 +27,7 @@ export function validateProfile(form: ProfileForm): ProfileErrors {
   if (usernameError) errors.username = usernameError;
 
   const displayName = form.display_name.trim();
-  if (!displayName) errors.display_name = 'Enter a display username.';
+  if (!displayName) errors.display_name = 'Enter a name.';
   else if ([...displayName].length > DISPLAY_NAME_MAX_LENGTH) {
     errors.display_name = `Use at most ${DISPLAY_NAME_MAX_LENGTH} characters.`;
   }
@@ -62,13 +63,23 @@ export function serverProfileErrors(error: unknown): ProfileErrors {
   return errors;
 }
 
-export function profileErrorMessage(error: unknown): string {
+export interface ProfileFailure {
+  title: string;
+  description?: string;
+}
+
+/** What to say when no field is to blame, or none that the form knows. */
+export function profileFailure(error: unknown): ProfileFailure {
   if (error instanceof ApiError && error.isNetworkError) {
     // The answer may have been lost after the changes were saved.
-    return 'The server did not confirm your changes. Check your connection and try again.';
+    return {
+      title: 'The server did not confirm your changes',
+      description: 'Check your connection, then try again.',
+    };
   }
-  if (error instanceof ApiError && error.status === 422) {
-    return 'Your changes were not saved. Review the fields.';
-  }
-  return 'Your changes were not saved. Try again in a moment.';
+  return {
+    title: 'The profile could not be saved',
+    description:
+      error instanceof ApiError && error.status === 422 ? 'Look at the fields again.' : undefined,
+  };
 }
