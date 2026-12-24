@@ -1,5 +1,11 @@
-export { overviewQuery, sessionsQuery, timesQuery } from './api/queries';
-export type { Penalty, StatisticsResult, StatisticsTimes } from './api/types';
+export {
+  latestSolvesQuery,
+  overviewQuery,
+  sessionsQuery,
+  solvesTodayQuery,
+  timesQuery,
+} from './api/queries';
+export type { Penalty, Solve, StatisticsResult, StatisticsTimes } from './api/types';
 export { type Average, DNF, formatAverage, METRICS } from './lib/averages';
 export { type Decimals, formatResult, formatTime } from './lib/formatTime';
 export { saveUnsavedSolves, useUnsavedSolves } from './model/unsavedSolves';
