@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { cubeStateFromMoves, SOLVED_CUBE } from './cubeState';
+import { cubeStateFromMoves, invertMoves, SOLVED_CUBE } from './cubeState';
 
 describe('cubeStateFromMoves', () => {
   it('leaves the cube solved without moves', () => {
@@ -68,5 +68,14 @@ describe('cubeStateFromMoves', () => {
 
   it.each(['Q', 'R3', 'Mw', 'xw', 'RU', '(R', '2R'])('rejects the unknown move %s', (move) => {
     expect(() => cubeStateFromMoves(`R ${move} U`)).toThrow(`Unknown move: ${move}`);
+  });
+
+  it.each([
+    ["R U R' U'", "U R U' R'"],
+    ['F2 B’', 'B F2'],
+    ['', ''],
+  ])('undoes %s with %s', (moves, inverse) => {
+    expect(invertMoves(moves)).toBe(inverse);
+    expect(cubeStateFromMoves(`${moves} ${inverse}`)).toEqual(SOLVED_CUBE);
   });
 });

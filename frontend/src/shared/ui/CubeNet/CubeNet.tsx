@@ -1,10 +1,6 @@
-type Face = 'U' | 'L' | 'F' | 'R' | 'B' | 'D';
+import type { CubeState } from '@/shared/lib/cubeState';
 
-/**
- * Stickers of each face, row by row, as colour initials: white, yellow, red,
- * orange, blue, green. Each face is seen unfolded, as in the net.
- */
-export type CubeState = Record<Face, string>;
+type Face = keyof CubeState;
 
 export interface CubeNetProps {
   state: CubeState;

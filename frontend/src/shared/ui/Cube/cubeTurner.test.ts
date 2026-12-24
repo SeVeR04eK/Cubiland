@@ -1,0 +1,95 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { cubeStateFromMoves, SOLVED_CUBE } from '@/shared/lib/cubeState';
+
+import { createCubeTurner, type CubePose } from './cubeTurner';
+
+function setup(initial: CubePose = { state: SOLVED_CUBE }) {
+  const draw = vi.fn<(pose: CubePose) => void>();
+  const onMove = vi.fn();
+  const onRest = vi.fn();
+  const turner = createCubeTurner(initial, { draw, onMove, onRest });
+  const progress = () => draw.mock.calls.map(([pose]) => pose.progress ?? 0);
+  return { turner, draw, onMove, onRest, progress, last: () => draw.mock.lastCall?.[0] };
+}
+
+/** Goes on until the cube is at rest and returns how long that took. */
+function rest(onRest: () => void) {
+  const start = performance.now();
+  while (vi.mocked(onRest).mock.calls.length === 0) vi.advanceTimersToNextFrame();
+  return performance.now() - start;
+}
+
+describe('createCubeTurner', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  it('makes the moves one after another and ends in their state', () => {
+    const { turner, onMove, onRest, last } = setup();
+
+    turner.turn("R U R' U'");
+    rest(onRest);
+
+    expect(onMove.mock.calls.flat()).toEqual(['R', 'U', "R'", "U'"]);
+    expect(last()).toEqual({ state: cubeStateFromMoves("R U R' U'") });
+  });
+
+  it('goes on from a layer that already stands in the middle of the move', () => {
+    const { turner, onRest, progress } = setup({ state: SOLVED_CUBE, move: 'R', progress: 0.4 });
+
+    turner.turn('R');
+    vi.advanceTimersToNextFrame();
+
+    expect(progress()[0]).toBeCloseTo(0.4, 2);
+    rest(onRest);
+  });
+
+  it('hurries when another move comes, without a jump and without losing a move', () => {
+    const calm = setup();
+    calm.turner.turn('R U');
+    const calmTime = rest(calm.onRest);
+
+    const { turner, onRest, progress, last } = setup();
+    turner.turn('R');
+    vi.advanceTimersByTime(150);
+    turner.turn('U');
+    const hurriedTime = 150 + rest(onRest);
+
+    expect(hurriedTime).toBeLessThan(calmTime - 50);
+    expect(last()?.state).toEqual(cubeStateFromMoves('R U'));
+    const steps = progress().map((value, index, all) => value - (all[index - 1] ?? 0));
+    // A layer never springs back, except to begin the next move.
+    expect(steps.filter((step) => step < 0)).toHaveLength(2);
+    expect(Math.max(...steps)).toBeLessThan(0.35);
+  });
+
+  it('forgets the moves that were left when it shows another pose', () => {
+    const { turner, draw, last } = setup();
+
+    turner.turn('R U F');
+    vi.advanceTimersByTime(100);
+    turner.show({ state: SOLVED_CUBE });
+    draw.mockClear();
+    vi.advanceTimersByTime(2000);
+
+    expect(draw).not.toHaveBeenCalled();
+    expect(last()).toBeUndefined();
+  });
+
+  it('does not turn with Reduced Motion', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    const { turner, draw, onRest, last } = setup();
+
+    turner.turn("R U'");
+
+    expect(draw).toHaveBeenCalledTimes(2);
+    expect(onRest).toHaveBeenCalledOnce();
+    expect(last()).toEqual({ state: cubeStateFromMoves("R U'") });
+  });
+});

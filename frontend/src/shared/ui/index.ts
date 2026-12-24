@@ -28,4 +28,10 @@ export {
 } from './StateDisplay/StateDisplay';
 export { AppHeader, type AppHeaderProps, HeaderLink } from './AppHeader/AppHeader';
 export { WorkspacePage, type WorkspacePageProps } from './WorkspacePage/WorkspacePage';
-export { CubeNet, type CubeNetProps, type CubeState } from './CubeNet/CubeNet';
+export { CubeNet, type CubeNetProps } from './CubeNet/CubeNet';
+export { Cube, type CubeProps } from './Cube/Cube';
+export { TurningCube, type TurningCubeHandle, type TurningCubeProps } from './Cube/TurningCube';
+export type { CubePose } from './Cube/cubeTurner';
+export { StickerFace, type StickerFaceProps } from './StickerFace/StickerFace';
+export { Avatar, type AvatarProps } from './Avatar/Avatar';
+export { STICKER_COLORS } from './stickerColors';

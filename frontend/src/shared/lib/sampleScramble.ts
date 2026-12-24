@@ -1,4 +1,4 @@
-import type { CubeState } from '@/shared/ui';
+import type { CubeState } from './cubeState';
 
 /**
  * The scramble that the design shows, and the cube it leads to from a solved

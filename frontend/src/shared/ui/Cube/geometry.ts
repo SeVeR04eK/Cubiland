@@ -1,0 +1,301 @@
+import {
+  type Axis,
+  type CubeState,
+  FACES,
+  type Layer,
+  type Point,
+  STICKER_POINTS,
+  type Turn,
+} from '@/shared/lib/cubeState';
+
+/*
+ * The proportions of the cube pictures in the design. The cube is seen from
+ * above its front right corner, in an isometric projection. All lengths are in
+ * cubies, and one cubie is UNIT long in the picture.
+ */
+export const UNIT = 100;
+const COS_30 = Math.sqrt(3) / 2;
+const STICKER_HALF = 0.455;
+const STICKER_RADIUS = 0.13;
+const BODY_INSET = 0.035;
+export const BODY_STROKE = 0.0858 * UNIT;
+/** Distance of a cubic Bézier's control point that draws a quarter of a circle. */
+const ARC = 0.5523;
+
+/** Where the light comes from: above, and a little from the left of the front. */
+const LIGHT: Point = [-0.375, 1.787, 1];
+
+const BODY = '#0b0c0e';
+/** The inside of the cube, seen where a layer has turned away. */
+const INSIDE = '#23262c';
+
+type Tones = readonly [top: string, front: string, right: string];
+
+const TONES: Record<string, Tones> = {
+  W: ['#ffffff', '#edeff3', '#d5dae2'],
+  Y: ['#ffdc45', '#ffc91c', '#e8a400'],
+  G: ['#24c26f', '#12a259', '#0a7a42'],
+  B: ['#3a8bff', '#237af8', '#0045d4'],
+  R: ['#f24a3f', '#de2f25', '#b3180f'],
+  O: ['#ff9238', '#fa7414', '#d95300'],
+};
+
+/** Pieces that do not matter are dark on the mat and light on the sheet. */
+const PLAIN_TONES: Record<CubeGround, Tones> = {
+  mat: ['#4b515d', '#3a3f49', '#2b2f37'],
+  sheet: ['#e3e7ed', '#cdd3dc', '#b3bac6'],
+};
+
+export type CubeGround = 'mat' | 'sheet';
+
+/** A turn that is under way: 0 has not begun, 1 is complete. */
+export interface TurnInProgress extends Turn {
+  progress: number;
+}
+
+export interface Shape {
+  key: string;
+  d: string;
+  fill: string;
+  /** Bodies have an outline in their own colour, which rounds their corners. */
+  outlined?: boolean;
+}
+
+/** Turns a point clockwise, seen from the positive end of the axis. */
+function rotate([x, y, z]: Point, axis: Axis, angle: number): Point {
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  if (axis === 0) return [x, y * cos + z * sin, z * cos - y * sin];
+  if (axis === 1) return [x * cos - z * sin, y, z * cos + x * sin];
+  return [x * cos + y * sin, y * cos - x * sin, z];
+}
+
+function project([x, y, z]: Point): string {
+  const left = (x - z) * COS_30 * UNIT;
+  const top = ((x + z) / 2 - y) * UNIT;
+  return `${left.toFixed(1)} ${top.toFixed(1)}`;
+}
+
+function mix(from: string, to: string, share: number): string {
+  const channels = [1, 3, 5].map((start) => {
+    const a = parseInt(from.slice(start, start + 2), 16);
+    const b = parseInt(to.slice(start, start + 2), 16);
+    return Math.round(a + (b - a) * share)
+      .toString(16)
+      .padStart(2, '0');
+  });
+  return `#${channels.join('')}`;
+}
+
+/** The tone of a sticker that faces the given way. */
+function shade([top, front, right]: Tones, normal: Point): string {
+  const light = normal[0] * LIGHT[0] + normal[1] * LIGHT[1] + normal[2] * LIGHT[2];
+  if (light >= LIGHT[2]) {
+    return mix(front, top, Math.min(1, (light - LIGHT[2]) / (LIGHT[1] - LIGHT[2])));
+  }
+  return mix(front, right, Math.min(1, (LIGHT[2] - light) / (LIGHT[2] - LIGHT[0])));
+}
+
+function add(a: Point, b: Point, length = 1): Point {
+  return [a[0] + b[0] * length, a[1] + b[1] * length, a[2] + b[2] * length];
+}
+
+function unitVector(axis: Axis, length: number): Point {
+  return [axis === 0 ? length : 0, axis === 1 ? length : 0, axis === 2 ? length : 0];
+}
+
+/** The four corners of a rectangle, in order, and the directions of its sides. */
+function corners(center: Point, u: Point, v: Point, halfU: number, halfV: number) {
+  const signs = [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, 1],
+  ] as const;
+  return signs.map(([a, b]) => add(add(center, u, a * halfU), v, b * halfV));
+}
+
+function polygonPath(points: readonly Point[]): string {
+  return `M${points.map(project).join('L')}Z`;
+}
+
+/** A square with round corners, as a path that is still exact when projected. */
+function stickerPath(center: Point, u: Point, v: Point, turned: (point: Point) => Point): string {
+  const points = corners(center, u, v, STICKER_HALF, STICKER_HALF);
+  const steps = points.map((corner, index) => {
+    const before = points[(index + 3) % 4] as Point;
+    const after = points[(index + 1) % 4] as Point;
+    const towards = (point: Point, distance: number) =>
+      add(corner, add(point, corner, -1), distance / (2 * STICKER_HALF));
+    const curve = [
+      towards(before, STICKER_RADIUS),
+      towards(before, STICKER_RADIUS * (1 - ARC)),
+      towards(after, STICKER_RADIUS * (1 - ARC)),
+      towards(after, STICKER_RADIUS),
+    ].map((point) => project(turned(point)));
+    return `${index === 0 ? 'M' : 'L'}${curve[0]}C${curve.slice(1).join(' ')}`;
+  });
+  return `${steps.join('')}Z`;
+}
+
+/** A part of the cube that moves as one: neighbouring layers along an axis. */
+interface Slab {
+  layers: readonly Layer[];
+  turning: boolean;
+}
+
+function slabs(turn: TurnInProgress | undefined): Slab[] {
+  if (!turn) return [{ layers: [-1, 0, 1], turning: false }];
+  const result: { layers: Layer[]; turning: boolean }[] = [];
+  for (const layer of [-1, 0, 1] as const) {
+    const turning = turn.layers.includes(layer);
+    const last = result.at(-1);
+    if (last && last.turning === turning) last.layers.push(layer);
+    else result.push({ layers: [layer], turning });
+  }
+  return result;
+}
+
+/** Whether a face that points this way can be seen. */
+function isVisible(normal: Point): boolean {
+  return normal[0] + normal[1] + normal[2] > 0.001;
+}
+
+/**
+ * Everything that is drawn for a cube, from back to front. The viewer looks
+ * from the positive end of every axis, so drawing the layers along the axis of
+ * the turn in order puts the nearer ones on top.
+ */
+export function cubeShapes(state: CubeState, ground: CubeGround, turn?: TurnInProgress): Shape[] {
+  const axis: Axis = turn?.axis ?? 1;
+  const angle = turn ? (turn.quarters * turn.progress * Math.PI) / 2 : 0;
+  const shapes: Shape[] = [];
+
+  for (const { layers, turning } of slabs(turn)) {
+    const turned = (point: Point) => (turning ? rotate(point, axis, angle) : point);
+    const from = (layers[0] ?? 0) - 0.5;
+    const to = (layers.at(-1) ?? 0) + 0.5;
+
+    for (const side of [1, 0, 2] as const) {
+      for (const direction of [1, -1]) {
+        if (!isVisible(turned(unitVector(side, direction)))) continue;
+        const [first, second] = ([0, 1, 2] as const).filter((other) => other !== side) as [
+          Axis,
+          Axis,
+        ];
+        const middle = (from + to) / 2;
+        const alongAxis = side === axis;
+        const position = alongAxis ? (direction > 0 ? to : from) : direction * 1.5;
+        const center = add(unitVector(side, position), unitVector(axis, alongAxis ? 0 : middle));
+        const half = (other: Axis) => (other === axis ? (to - from) / 2 : 1.5) - BODY_INSET;
+        const outline = corners(
+          center,
+          unitVector(first, 1),
+          unitVector(second, 1),
+          half(first),
+          half(second),
+        ).map(turned);
+        shapes.push({
+          key: `body ${layers.join()} ${side} ${direction}`,
+          d: polygonPath(outline),
+          fill: Math.abs(position) < 1.5 ? INSIDE : BODY,
+          outlined: true,
+        });
+      }
+    }
+
+    for (const face of FACES) {
+      [...state[face]].forEach((color, index) => {
+        const point = STICKER_POINTS[face](Math.floor(index / 3), index % 3);
+        const layer = Math.max(-1, Math.min(1, point[axis])) as Layer;
+        const tones = color === 'X' ? PLAIN_TONES[ground] : TONES[color];
+        if (!tones || !layers.includes(layer)) return;
+
+        const side = point.findIndex((value) => Math.abs(value) === 2) as Axis;
+        const direction = Math.sign(point[side]);
+        const normal = turned(unitVector(side, direction));
+        if (!isVisible(normal)) return;
+
+        const [first, second] = ([0, 1, 2] as const).filter((other) => other !== side) as [
+          Axis,
+          Axis,
+        ];
+        const center = point.map((value) =>
+          Math.abs(value) === 2 ? direction * 1.5 : value,
+        ) as unknown as Point;
+        shapes.push({
+          key: `${face}${index}`,
+          d: stickerPath(center, unitVector(first, 1), unitVector(second, 1), turned),
+          fill: shade(tones, normal),
+        });
+      });
+    }
+  }
+  return shapes;
+}
+
+const SHADOW_HALF = 1.52;
+const SHADOW_FLOOR = -1.555;
+const SHADOW_SHIFT: Point = [1.05, 0, -0.2];
+
+/** The flat shadow on the mat, to the right of the cube. */
+export const SHADOW_PATH = (() => {
+  const floor = (x: number, z: number): Point => [x * SHADOW_HALF, SHADOW_FLOOR, z * SHADOW_HALF];
+  return polygonPath([
+    floor(-1, -1),
+    add(floor(-1, -1), SHADOW_SHIFT),
+    add(floor(1, -1), SHADOW_SHIFT),
+    add(floor(1, 1), SHADOW_SHIFT),
+    floor(1, 1),
+    floor(-1, 1),
+  ]);
+})();
+
+/** Where the arrow of a clockwise turn begins on each face that can be seen. */
+const ARROW_STARTS: Partial<Record<Axis, number>> = { 0: -106.5, 1: -14.5, 2: 75.5 };
+const ARROW_RADIUS = 1.02;
+const ARROW_HALF_WIDTH = 0.0925;
+const ARROW_SWEEP = 119;
+const ARROW_HEAD_SWEEP = 22.8;
+const ARROW_HEAD_RADII = [1.294, 0.679] as const;
+
+/**
+ * An arrow over the turning face that shows its direction. The left, down and
+ * back faces point away from the viewer, so they have none.
+ */
+export function arrowPath({ axis, layers, quarters }: Turn): string | undefined {
+  const start = ARROW_STARTS[axis];
+  if (start === undefined || layers.length !== 1 || layers[0] !== 1) return undefined;
+
+  const clockwise = quarters > 0;
+  const total = ARROW_SWEEP + ARROW_HEAD_SWEEP;
+  // The plane of the face, with angles that grow clockwise.
+  const at = (radius: number, sweep: number): Point => {
+    const angle = ((clockwise ? start + sweep : start + total - sweep) * Math.PI) / 180;
+    const u = radius * Math.cos(angle);
+    const v = radius * Math.sin(angle);
+    if (axis === 0) return [1.58, v, u];
+    if (axis === 1) return [u, 1.58, v];
+    return [v, u, 1.58];
+  };
+
+  const steps = Array.from({ length: 25 }, (_, index) => (index / 24) * ARROW_SWEEP);
+  return polygonPath([
+    ...steps.map((sweep) => at(ARROW_RADIUS + ARROW_HALF_WIDTH, sweep)),
+    at(ARROW_HEAD_RADII[0], ARROW_SWEEP),
+    at(0.97, total),
+    at(ARROW_HEAD_RADII[1], ARROW_SWEEP),
+    ...steps.reverse().map((sweep) => at(ARROW_RADIUS - ARROW_HALF_WIDTH, sweep)),
+  ]);
+}
+
+/** The box around a cube that is not turning, without its shadow. */
+const HALF_WIDTH = (3 - BODY_INSET) * COS_30 * UNIT + BODY_STROKE / 2;
+const TOP = (3 - BODY_INSET) * UNIT + BODY_STROKE / 2;
+const BOTTOM = (3 - 1.5 * BODY_INSET) * UNIT + BODY_STROKE / 2;
+export const CUBE_BOX = {
+  left: -HALF_WIDTH,
+  top: -TOP,
+  width: 2 * HALF_WIDTH,
+  height: TOP + BOTTOM,
+};
