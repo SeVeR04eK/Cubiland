@@ -88,6 +88,22 @@ def left_out(metric: Metric, times_ms: Sequence[int | None]) -> set[int]:
     return {*ranked[:trim], *ranked[len(ranked) - trim :]}
 
 
+def result_of(metric: Metric, times_ms: Sequence[int | None]) -> Result | None:
+    """Return the result of these solves alone; None if they are too few.
+
+    None among ``times_ms`` stands for a DNF.
+    """
+    rule = METRIC_RULES[metric]
+    if len(times_ms) != rule.solves:
+        return None
+    skipped = left_out(metric, times_ms)
+    counted = [time_ms for i, time_ms in enumerate(times_ms) if i not in skipped]
+    timed = [time_ms for time_ms in counted if time_ms is not None]
+    if len(timed) < len(counted):
+        return Result(time_ms=None)
+    return Result(mean_ms(sum(timed), len(timed)))
+
+
 def mean_ms(total_ms: int, count: int) -> int | None:
     """Return the mean in whole milliseconds, half a millisecond rounded up."""
     if count == 0:

@@ -4,8 +4,18 @@ from operator import itemgetter
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import ColumnElement, Select, case, delete, func, select, true
-from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy import (
+    ColumnElement,
+    Select,
+    case,
+    delete,
+    func,
+    or_,
+    select,
+    true,
+    tuple_,
+)
+from sqlalchemy.dialects.postgresql import aggregate_order_by, insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.modules.solving.domain import (
@@ -13,6 +23,7 @@ from src.modules.solving.domain import (
     FastestSolve,
     Penalty,
     SessionSummary,
+    SessionTimes,
     Solve,
     SolveFilter,
     SolveGroup,
@@ -176,13 +187,20 @@ class SqlAlchemySolveResultRepository:
         )
 
     async def summarize_groups(
-        self, user_id: UserId, session_id: UUID | None, *, max_groups: int
+        self,
+        user_id: UserId,
+        session_id: UUID | None,
+        *,
+        max_groups: int,
+        last_times: int,
     ) -> list[SolveGroup]:
         order = (SolveModel.solved_at, SolveModel.id)
         solves = (
             select(
-                _RESULT_MS.label("result_ms"),
+                SolveModel.id,
+                SolveModel.session_id,
                 SolveModel.solved_at,
+                _RESULT_MS.label("result_ms"),
                 (func.row_number().over(order_by=order) - 1).label("position"),
                 func.count().over().label("solve_count"),
             )
@@ -191,17 +209,47 @@ class SqlAlchemySolveResultRepository:
         )
         # Rounded up. Both divisions are integer divisions.
         group_size = (solves.c.solve_count + max_groups - 1) // max_groups
-        rows = await self._session.execute(
+        number = solves.c.position + 1
+        is_last = or_(number % group_size == 0, number == solves.c.solve_count)
+        groups = (
             select(
+                func.min(solves.c.position).label("position"),
                 func.min(solves.c.solved_at).label("first_solved_at"),
                 func.max(solves.c.solved_at).label("last_solved_at"),
                 func.count().label("solve_count"),
                 func.count(solves.c.result_ms).label("timed_count"),
                 func.coalesce(func.sum(solves.c.result_ms), 0).label("total_ms"),
                 func.min(solves.c.result_ms).label("fastest_ms"),
+                # Of the one that is the last. There is no max() for a UUID.
+                func.array_agg(solves.c.id).filter(is_last).label("last_ids"),
+                func.array_agg(solves.c.session_id)
+                .filter(is_last)
+                .label("last_session_ids"),
             )
             .group_by(solves.c.position // group_size)
-            .order_by(func.min(solves.c.position))
+            .subquery()
+        )
+        # Looked up for the few groups instead of for every solve.
+        last = (
+            select(_RESULT_MS.label("result_ms"), *order)
+            .where(
+                SolveModel.session_id == groups.c.last_session_ids[1],
+                tuple_(*order) <= tuple_(groups.c.last_solved_at, groups.c.last_ids[1]),
+            )
+            .order_by(*(column.desc() for column in order))
+            .limit(last_times)
+            .correlate(groups)
+            .subquery()
+        )
+        last_times_ms = select(
+            func.array_agg(
+                aggregate_order_by(last.c.result_ms, last.c.solved_at, last.c.id)
+            )
+        ).scalar_subquery()
+        rows = await self._session.execute(
+            select(groups, last_times_ms.label("last_times_ms")).order_by(
+                groups.c.position
+            )
         )
         return [
             SolveGroup(
@@ -211,13 +259,14 @@ class SqlAlchemySolveResultRepository:
                 dnf_count=row.solve_count - row.timed_count,
                 total_ms=int(row.total_ms),
                 fastest_ms=row.fastest_ms,
+                last_times_ms=row.last_times_ms,
             )
             for row in rows
         ]
 
     async def newest_times(
         self, user_id: UserId, session_id: UUID | None, *, limit: int
-    ) -> AsyncIterator[tuple[UUID, Sequence[int | None]]]:
+    ) -> AsyncIterator[SessionTimes]:
         newest = (
             select(
                 SolveModel.session_id,
@@ -240,7 +289,9 @@ class SqlAlchemySolveResultRepository:
         # Streamed through a cursor: the parts belong to one statement and thus
         # to one state of the history, and only one part is in memory.
         result = await self._session.stream(
-            select(newest.c.session_id, newest.c.result_ms).order_by(
+            select(
+                newest.c.session_id, newest.c.result_ms, newest.c.solved_at
+            ).order_by(
                 session_newest.desc(),
                 session_newest_id.desc(),
                 newest.c.solved_at.desc(),
@@ -249,8 +300,13 @@ class SqlAlchemySolveResultRepository:
             execution_options={"yield_per": _TIMES_PART},
         )
         async for rows in result.partitions():
-            for solve_session_id, solves in groupby(rows, key=itemgetter(0)):
-                yield solve_session_id, [row.result_ms for row in solves]
+            for solve_session_id, part in groupby(rows, key=itemgetter(0)):
+                solves = list(part)
+                yield SessionTimes(
+                    session_id=solve_session_id,
+                    times_ms=[row.result_ms for row in solves],
+                    solved_at=[row.solved_at for row in solves],
+                )
 
 
 class SqlAlchemySolveSessionRepository:

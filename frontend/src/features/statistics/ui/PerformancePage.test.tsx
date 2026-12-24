@@ -1,361 +1,338 @@
-import { QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { setAuthState } from '@/features/identity/test/fixtures';
-import type { Solve } from '@/features/solving/api/types';
+import { setAuthState, testUser } from '@/features/identity/test/fixtures';
+import { addUnsavedSolve } from '@/features/solving/model/unsavedSolves';
 import {
-  createTestClient,
   resetSolvingStores,
   session,
   storedSolve,
   stubSolvingApi,
 } from '@/features/solving/test/fixtures';
 
-import { PerformancePage } from './PerformancePage';
+import { renderStatistics, solvesOf } from '../test/fixtures';
 
-/** Solves a minute apart, given oldest first. */
-const solves = (results: (number | 'DNF')[]): Solve[] =>
-  results
-    .map((result, index) =>
-      storedSolve(`solve-${String(index).padStart(4, '0')}`, 'session-1', {
-        duration_ms: result === 'DNF' ? 5_000 : result,
-        penalty: result === 'DNF' ? 'DNF' : 'NONE',
-        solved_at: new Date(Date.UTC(2026, 10, 11, 10, index)).toISOString(),
-      }),
-    )
-    .reverse();
-
-function renderPage(path = '/statistics') {
-  const router = createMemoryRouter(
-    [
-      { path: '/statistics/:average?', element: <PerformancePage /> },
-      { path: '/timer', element: <p>Timer page</p> },
-    ],
-    { initialEntries: [path] },
-  );
-  const client = createTestClient();
-  render(
-    <QueryClientProvider client={client}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>,
-  );
-  return { client, router };
-}
-
-const averages = () =>
-  screen.queryAllByRole('term').map((term) => [term.textContent, term.nextSibling?.textContent]);
-const rows = () =>
-  within(screen.getByRole('table', { hidden: true }))
-    .getAllByRole('row', { hidden: true })
-    .slice(1)
-    .map((row) => [...row.children].slice(1).map((cell) => cell.textContent));
+const title = (name: string | RegExp) => screen.findByRole('heading', { level: 1, name });
+/** What the list of best times says, without the words for screen readers. */
+const rows = (name: string | RegExp = /^Best times/) =>
+  within(screen.getByRole('region', { name }))
+    .getAllByRole('listitem')
+    .map((row) => row.textContent);
+/** Twelve solves, each a second faster than the one before. */
+const twelve = Array.from({ length: 12 }, (_, index) => 32_000 - index * 1_000);
 
 describe('PerformancePage', () => {
   beforeEach(() => {
+    // Dates of the same year are written without it.
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-24T09:00:00') });
     resetSolvingStores();
     setAuthState('authenticated');
   });
 
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
 
-  it('shows the personal best and which solves the mean covers', async () => {
-    const api = stubSolvingApi();
-    api.solves = solves([47_300, 45_130, 'DNF', 42_810]);
-    renderPage();
+  describe('with few solves', () => {
+    it('counts the solves that are missing for the next average', async () => {
+      const api = stubSolvingApi([session('main', 'Session 1')]);
+      api.solves = solvesOf([95_000, 94_000, 93_520, 92_660]);
+      renderStatistics();
 
-    const best = await screen.findByRole('region', { name: 'Personal best' });
-    expect(best).toHaveTextContent('42.81 s');
-    expect(best).toHaveTextContent('Fastest of 4 solves');
-    expect(within(best).getByRole('link')).toHaveAttribute(
-      'href',
-      '/timer/history/solve-0003?session=all',
-    );
-    const mean = screen.getByRole('region', { name: 'Mean' });
-    expect(mean).toHaveTextContent('45.08 s');
-    expect(mean).toHaveTextContent('Of all 3 solves with a time · 1 DNF left out');
-    expect(screen.getByRole('link', { name: 'Open timer' })).toHaveAttribute('href', '/timer');
-    expect(screen.getByRole('link', { name: 'Solve history' })).toHaveAttribute(
-      'href',
-      '/timer/history?session=all',
-    );
+      expect(await title('One more solve for your first average of 5')).toBeInTheDocument();
+      expect(screen.getByText('Your last solve was your fastest so far: 1:32.66.')).toBeVisible();
+      expect(rows()).toEqual([
+        'Single1:32.66Your fastest solve',
+        'Mo31:33.39Three solves in a row',
+        'Ao5one more solve',
+        'Ao128 more solves',
+        'Ao2521 more solves',
+        'Ao5046 more solves',
+        'Ao10096 more solves',
+      ]);
+      expect(screen.getByRole('link', { name: 'Your fastest solve' })).toHaveAttribute(
+        'href',
+        '/statistics/history/main-4',
+      );
+      expect(screen.getByRole('link', { name: 'Three solves in a row' })).toHaveAttribute(
+        'href',
+        '/statistics/mo3',
+      );
+    });
+
+    it('counts within one session, as an average never has solves of two', async () => {
+      const api = stubSolvingApi([session('main', 'Session 1'), session('other', 'Evenings')]);
+      api.solves = [...solvesOf([20_000, 19_000], 'main'), ...solvesOf([22_000], 'other')];
+      renderStatistics();
+
+      expect(await title('One more solve for your first mean of 3')).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          /An average takes its solves from one session, and Session 1 has the most/,
+        ),
+      ).toBeInTheDocument();
+    });
+
+    it('starts empty', async () => {
+      stubSolvingApi([session('main', 'Session 1')]);
+      renderStatistics();
+
+      expect(await title('No solves yet')).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Open timer' })).toHaveAttribute('href', '/timer');
+      expect(rows()[0]).toBe('Singleone more solve');
+    });
+
+    it('says so when every solve is a DNF', async () => {
+      const api = stubSolvingApi([session('main', 'Session 1')]);
+      api.solves = solvesOf(['DNF']);
+      renderStatistics();
+
+      expect(await screen.findByText(/^So far every solve is a DNF/)).toBeInTheDocument();
+      expect(rows()[0]).toBe('SingleDNFNo solve with a time yet');
+    });
+  });
+
+  describe('with an average of 12', () => {
+    it('says how much faster it became, and the numbers behind that', async () => {
+      const api = stubSolvingApi([session('main', 'Session 1')]);
+      api.solves = solvesOf([...twelve, 20_000, 'DNF', 19_000]);
+      renderStatistics();
+
+      // From 21 to 32 seconds, without the fastest and the slowest, to a lower one.
+      expect(await title(/^\d(\.\d)? seconds faster since 11\sNovember$/)).toBeInTheDocument();
+      expect(screen.getByText(/^Your average of 12 went from 26\.50 to /)).toBeInTheDocument();
+      const [best, mean] = screen.getAllByRole('term').map((term) => term.parentElement);
+      expect(best).toHaveTextContent('Personal best19.00');
+      expect(mean).toHaveTextContent('Mean of 14 solves25.50');
+      expect(screen.getByRole('img', { name: /^Your times from 11 Nov/ })).toHaveAccessibleName(
+        /the fastest 19\.00, the average of 12 now /,
+      );
+    });
+
+    it('lists the best times with their day, the newest and a way to the solves', async () => {
+      const api = stubSolvingApi([session('main', 'Session 1')]);
+      api.solves = solvesOf([...twelve, 30_000]);
+      renderStatistics();
+      await title(/since 11\sNovember/);
+
+      expect(rows()[0]).toMatch(/^Single21\.0011 November.*now 30\.00/);
+      expect(rows()[1]).toMatch(/^Mo322\.0011 November.*now 24\.33/);
+      expect(rows().at(-1)).toBe('Ao10087 more solves to go');
+      expect(screen.getByRole('link', { name: /See solves.*of the best Ao5/ })).toHaveAttribute(
+        'href',
+        '/statistics/ao5',
+      );
+      expect(screen.getByRole('link', { name: /See solve.*of the best Single/ })).toHaveAttribute(
+        'href',
+        '/statistics/history/main-12',
+      );
+    });
+
+    it('shows where the times land', async () => {
+      const api = stubSolvingApi([session('main', 'Session 1')]);
+      api.solves = solvesOf(twelve);
+      renderStatistics();
+      await title('Your first average of 12');
+
+      const piles = within(screen.getByRole('region', { name: 'Where your times land' }));
+      for (const pile of ['20 to 25: 4 solves', '25 to 30: 5 solves', '30 to 35: 3 solves']) {
+        expect(piles.getByText(pile)).toBeInTheDocument();
+      }
+      expect(screen.getByText('One sticker is one solve, in steps of five seconds.')).toBeVisible();
+    });
+
+    it('says how many solves a sticker of the chart stands for', async () => {
+      const api = stubSolvingApi([session('main', 'Session 1')]);
+      api.solves = solvesOf(Array.from({ length: 450 }, (_, index) => 30_000 - index * 10));
+      renderStatistics();
+
+      expect(await screen.findByText(/A sticker is the mean of up to 5 solves\./)).toBeVisible();
+      expect(screen.getByText('One sticker is up to 50 solves, in steps of five seconds.'));
+    });
+
+    it('leaves a gap in the line and a cross where a DNF is', async () => {
+      const api = stubSolvingApi([session('main', 'Session 1')]);
+      api.solves = solvesOf([...twelve, 'DNF', 'DNF', ...twelve]);
+      renderStatistics();
+
+      const chart = await screen.findByRole('img', { name: /^Your times/ });
+      const paths = [...chart.querySelectorAll('path')].map((path) => path.getAttribute('d')!);
+      expect(paths.filter((d) => d.includes('l8 8'))).toHaveLength(2);
+      expect(paths.at(-1)?.match(/M/g)).toHaveLength(2);
+    });
   });
 
   it.each([
-    [2, []],
-    [20, ['Mo3', 'Ao5', 'Ao12']],
-    [57, ['Mo3', 'Ao5', 'Ao12', 'Ao25', 'Ao50']],
-  ])('shows the best of every average that %i solves are enough for', async (count, names) => {
-    const api = stubSolvingApi();
-    api.solves = solves(Array<number>(count).fill(20_000));
-    renderPage();
-    await screen.findByRole('region', { name: 'Personal best' });
-
-    expect(averages()).toEqual(names.map((name) => [name, '20.00 s']));
-  });
-
-  it('takes the best averages from one session each', async () => {
-    const api = stubSolvingApi();
-    const [newer, older] = [solves([9_000, 9_000, 9_000]), solves([10_000, 10_000])];
-    api.solves = [...newer, ...older.map((item) => ({ ...item, session_id: 'session-2' }))];
-    renderPage();
-    await screen.findByRole('region', { name: 'Personal best' });
-
-    // Five solves, but no session has five.
-    expect(averages()).toEqual([['Mo3', '9.00 s']]);
-    expect(screen.getByText(/in a row within one session/)).toBeInTheDocument();
-  });
-
-  it.each([
-    ['SECONDS', '12 s'],
-    ['MILLISECONDS', '12.459 s'],
+    ['SECONDS', '12'],
+    ['MILLISECONDS', '12.459'],
   ] as const)('shows every time in %s when the user wants that', async (time_precision, time) => {
-    const api = stubSolvingApi();
+    const api = stubSolvingApi([session('main', 'Session 1')]);
     api.settings = { ...api.settings, time_precision };
-    api.solves = solves([12_459, 12_459, 12_459]);
-    renderPage();
+    api.solves = solvesOf(Array<number>(12).fill(12_459));
+    renderStatistics();
+    await title('Your first average of 12');
 
-    const best = await screen.findByRole('region', { name: 'Personal best' });
-    await waitFor(() => expect(best).toHaveTextContent(time));
-    expect(screen.getByRole('region', { name: 'Mean' })).toHaveTextContent(time);
-    expect(averages()).toEqual([['Mo3', time]]);
-    expect(screen.getByText(`${time} · PB`)).toBeInTheDocument();
-    expect(rows()).toEqual([[time], [time], [time]]);
+    await waitFor(() => expect(rows()[0]).toMatch(new RegExp(`^Single${time}11 Nov`)));
+    expect(screen.getAllByText(time, { selector: 'dd' })).toHaveLength(2);
   });
 
-  describe('the solves of a best average', () => {
-    const dialog = (name = 'Best Ao5') => screen.findByRole('dialog', { name });
-    const listed = async (name?: string) =>
-      within(await within(await dialog(name)).findByRole('table'))
-        .getAllByRole('row')
-        .slice(1)
-        .map((row) => row.children[1]?.textContent);
-    const open = async (name: string) =>
-      userEvent.click(await screen.findByRole('link', { name: `View solves of the best ${name}` }));
-
+  describe('of one session', () => {
     function stubTwoSessions() {
-      const api = stubSolvingApi([session('session-2', 'Evening'), session('session-1', 'Main')]);
-      const evening = solves([20_000, 12_000, 'DNF', 8_000, 11_000, 13_000]);
-      api.solves = [
-        ...evening.map((item) => ({ ...item, id: `evening-${item.id}`, session_id: 'session-2' })),
-        ...solves([30_000, 30_000, 30_000]),
-      ];
+      const api = stubSolvingApi([session('evenings', 'Evenings'), session('main', 'Session 1')]);
+      api.solves = [...solvesOf(twelve, 'evenings'), ...solvesOf([12_000, 13_000], 'main')];
       return api;
     }
 
-    it('are listed with their session, the ones left out and the personal best', async () => {
+    it('is chosen above the page and kept in the address', async () => {
       stubTwoSessions();
-      const { router } = renderPage();
-      await open('Ao5');
+      const { address } = renderStatistics();
+      await screen.findByRole('heading', { name: 'Best times' });
 
-      expect(await listed()).toEqual(['12.00', '(DNF)', '(8.00)PB', '11.00', '13.00']);
-      const shown = within(await dialog());
-      expect(shown.getByText('12.00 s')).toBeInTheDocument();
-      expect(shown.getByText(/5 solves in a row/)).toHaveTextContent(
-        '5 solves in a row in Evening. The fastest and the slowest, in brackets, do not count.',
+      await userEvent.click(screen.getByRole('button', { name: 'Evenings' }));
+
+      expect(
+        await screen.findByRole('heading', { name: 'Best times in this session' }),
+      ).toBeInTheDocument();
+      expect(address()).toBe('/statistics?session=evenings');
+      expect(screen.getByRole('button', { name: 'Evenings' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
       );
-      expect(shown.getByRole('link', { name: 'Evening' })).toHaveAttribute(
-        'href',
-        '/timer/history?session=session-2',
-      );
-      expect(shown.getByRole('link', { name: /details of 11\.00/ })).toHaveAttribute(
-        'href',
-        '/timer/history/evening-solve-0004?session=session-2',
-      );
-      expect(router.state.location.pathname).toBe('/statistics/ao5');
-    });
-
-    it('close with a step back, also when the address was opened directly', async () => {
-      stubTwoSessions();
-      const { router } = renderPage('/statistics/mo3');
-      expect(await listed('Best Mo3')).toHaveLength(3);
-      expect(within(await dialog('Best Mo3')).getByText(/All of them count/)).toBeInTheDocument();
-
-      await userEvent.click(screen.getByRole('button', { name: 'Close' }));
-      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-      expect(router.state.location.pathname).toBe('/statistics');
-
-      await open('Ao5');
-      await userEvent.click(within(await dialog()).getByRole('button', { name: 'Close' }));
-      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-      expect(router.state.location.pathname).toBe('/statistics');
-    });
-
-    it('say how many a long average leaves out', async () => {
-      const api = stubSolvingApi();
-      api.solves = solves([...Array(25).keys()].map((index) => 10_000 + index * 1_000));
-      renderPage('/statistics/ao25');
-
-      const times = await listed('Best Ao25');
-      expect(times.filter((time) => time?.startsWith('('))).toEqual([
-        '(10.00)PB',
-        '(11.00)',
-        '(33.00)',
-        '(34.00)',
-      ]);
-      expect(screen.getByText(/The 2 fastest and the 2 slowest/)).toBeInTheDocument();
-    });
-
-    it('can be loaded again when that failed', async () => {
-      const api = stubTwoSessions();
-      const request = 'GET /statistics/times/AO5/best';
-      api.failures[request] = 'network-error';
-      renderPage('/statistics/ao5');
-      const shown = within(await dialog());
-      expect(await shown.findByText('These solves could not be loaded.')).toBeInTheDocument();
-
-      delete api.failures[request];
-      await userEvent.click(shown.getByRole('button', { name: 'Retry' }));
-
-      expect(await listed()).toHaveLength(5);
-    });
-
-    it('stay with a note when they could not be updated', async () => {
-      const api = stubTwoSessions();
-      const { client } = renderPage('/statistics/ao5');
-      expect(await listed()).toHaveLength(5);
-
-      const request = 'GET /statistics/times/AO5/best';
-      api.failures[request] = 'network-error';
-      await client.invalidateQueries({ queryKey: ['statistics', 'best-solves'] });
-      const shown = within(await dialog());
-      expect(await shown.findByText('These solves could not be updated.')).toBeInTheDocument();
-      expect(await listed()).toHaveLength(5);
-
-      delete api.failures[request];
-      await userEvent.click(shown.getByRole('button', { name: 'Retry' }));
+      // The personal best is in the other session.
       await waitFor(() =>
-        expect(shown.queryByText('These solves could not be updated.')).not.toBeInTheDocument(),
+        expect(screen.getAllByRole('term')[0]).toHaveTextContent('Best in this session'),
+      );
+      expect(screen.getByRole('link', { name: 'History' })).toHaveAttribute(
+        'href',
+        '/statistics/history?session=evenings',
+      );
+      expect(screen.getByRole('link', { name: /best Ao5/ })).toHaveAttribute(
+        'href',
+        '/statistics/ao5?session=evenings',
+      );
+
+      await userEvent.click(screen.getByRole('button', { name: /^All/ }));
+      expect(address()).toBe('/statistics');
+    });
+
+    it('takes the place of the one before when all of it is there', async () => {
+      const api = stubTwoSessions();
+      renderStatistics();
+      await screen.findByRole('heading', { name: 'Best times' });
+      expect(rows()[0]).toMatch(/^Single12\.00/);
+      const release = api.hold('GET /statistics/overview');
+
+      await userEvent.click(screen.getByRole('button', { name: 'Evenings' }));
+      await waitFor(() =>
+        expect(
+          api.requests.filter(({ request }) => request === 'GET /statistics/times'),
+        ).toHaveLength(2),
+      );
+
+      expect(screen.getByRole('main')).toHaveAttribute('aria-busy', 'true');
+      expect(screen.getByRole('heading', { name: 'Best times' })).toBeInTheDocument();
+      expect(rows()[0]).toMatch(/^Single12\.00/);
+      expect(screen.getByRole('link', { name: /See solve.*of the best Single/ })).toHaveAttribute(
+        'href',
+        '/statistics/history/main-1',
+      );
+
+      release();
+      expect(
+        await screen.findByRole('heading', { name: 'Best times in this session' }),
+      ).toBeInTheDocument();
+      expect(rows()[0]).toMatch(/^Single21\.00/);
+      expect(screen.getByRole('main')).toHaveAttribute('aria-busy', 'false');
+    });
+
+    it('is that of all sessions when it was deleted', async () => {
+      stubTwoSessions();
+      renderStatistics('/statistics?session=gone');
+
+      expect(await title('Your first average of 12')).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Best times' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /^All/ })).toHaveAttribute('aria-pressed', 'true');
+    });
+
+    it('can be one of a menu when there are many', async () => {
+      stubSolvingApi(
+        ['Evenings', 'School breaks', 'Holidays', 'One-handed'].map((name) =>
+          session(name.toLowerCase(), name),
+        ),
+      );
+      const { address } = renderStatistics();
+      const filters = within(await screen.findByRole('group', { name: 'Session' }));
+      expect(filters.queryByRole('button', { name: 'One-handed' })).not.toBeInTheDocument();
+
+      await userEvent.click(filters.getByRole('button', { name: '2 more' }));
+      await userEvent.click(filters.getByRole('button', { name: /One-handed/ }));
+
+      expect(address()).toBe('/statistics?session=one-handed');
+      // It stands beside the others now, and one of them is in the menu.
+      expect(filters.getByRole('button', { name: 'One-handed' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      const more = filters.getByRole('button', { name: '2 more' });
+      expect(more).toHaveAttribute('aria-expanded', 'false');
+      expect(more).toHaveFocus();
+    });
+  });
+
+  describe('loading', () => {
+    it('says that it loads', () => {
+      const api = stubSolvingApi();
+      api.failures['GET /statistics/trends'] = 'pending';
+      renderStatistics();
+
+      expect(screen.getByRole('status')).toHaveTextContent('Loading your statistics');
+    });
+
+    it('can be tried again when it failed', async () => {
+      const api = stubSolvingApi([session('main', 'Session 1')]);
+      api.solves = solvesOf(twelve);
+      api.failures['GET /statistics/trends'] = { status: 500 };
+      renderStatistics();
+      expect(await title('Your statistics did not load')).toBeInTheDocument();
+
+      delete api.failures['GET /statistics/trends'];
+      await userEvent.click(screen.getByRole('button', { name: 'Load again' }));
+
+      expect(await title('Your first average of 12')).toBeInTheDocument();
+    });
+
+    it('keeps the numbers when they could not be updated, and says so', async () => {
+      const api = stubSolvingApi([session('main', 'Session 1')]);
+      api.solves = solvesOf(twelve);
+      const { client } = renderStatistics();
+      await title('Your first average of 12');
+
+      api.failures['GET /statistics/overview'] = 'network-error';
+      await client.invalidateQueries({ queryKey: ['statistics'] });
+
+      expect(await screen.findByText('Your statistics could not be updated')).toBeInTheDocument();
+      expect(await title('Your first average of 12')).toBeInTheDocument();
+      delete api.failures['GET /statistics/overview'];
+      await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+      await waitFor(() =>
+        expect(screen.queryByText('Your statistics could not be updated')).not.toBeInTheDocument(),
       );
     });
 
-    it('are missing while no session has enough of them', async () => {
-      stubTwoSessions();
-      renderPage('/statistics/ao100');
+    it('says which solves are missing because they are not saved', async () => {
+      const api = stubSolvingApi([session('main', 'Session 1')]);
+      addUnsavedSolve({ ...storedSolve('waiting', 'main'), user_id: testUser.id });
+      renderStatistics();
+      expect(await screen.findByText('1 solve is not saved yet')).toBeInTheDocument();
 
-      const shown = within(await dialog('Best Ao100'));
-      expect(await shown.findByText(/No session has enough solves/)).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: 'Save again' }));
+
+      await waitFor(() => expect(api.solves).toHaveLength(1));
+      await waitFor(() =>
+        expect(screen.queryByText('1 solve is not saved yet')).not.toBeInTheDocument(),
+      );
     });
-
-    it('are not looked for with an unknown address', async () => {
-      stubTwoSessions();
-      renderPage('/statistics/single');
-      await screen.findByRole('region', { name: 'Personal best' });
-
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    });
-  });
-
-  it('draws one solve and says the same in words and in a table', async () => {
-    const api = stubSolvingApi();
-    api.solves = solves([42_810]);
-    renderPage();
-
-    const chart = await screen.findByRole('img', { name: /^Solve times/ });
-    expect(chart).toHaveAccessibleName(/Personal best 42\.81 s, mean 42\.81 s/);
-    expect(within(chart).getByText('42.81 s · PB')).toBeInTheDocument();
-    expect(rows()).toEqual([['42.81 s']]);
-    expect(screen.getByText(/Your only solve with a time/)).toBeInTheDocument();
-  });
-
-  it.each([
-    [101, 'up to 2'],
-    [102, '2'],
-  ])('says how many solves a point stands for with %i of them', async (count, solvesPerPoint) => {
-    const api = stubSolvingApi();
-    api.solves = solves(Array<number>(count).fill(20_000));
-    renderPage();
-
-    const chart = await screen.findByRole('img', { name: /^Means/ });
-    expect(chart).toHaveAccessibleName(new RegExp(`^Means of ${solvesPerPoint} solves,`));
-    expect(
-      screen.getByText(new RegExp(`Each point is the mean of ${solvesPerPoint} solves`)),
-    ).toBeInTheDocument();
-    expect(screen.getByText(`Mean of ${solvesPerPoint} solves`)).toBeInTheDocument();
-  });
-
-  it('breaks the line at a DNF and marks it', async () => {
-    const api = stubSolvingApi();
-    api.solves = solves([20_000, 21_000, 'DNF', 19_000, 22_000]);
-    renderPage();
-
-    const chart = await screen.findByRole('img', { name: /^Solve times/ });
-    const paths = [...chart.querySelectorAll('path')].map((path) => path.getAttribute('d') ?? '');
-    expect(paths.filter((d) => d.includes('l6 6'))).toHaveLength(1);
-    // The solve line comes first; it starts again after the DNF.
-    expect(paths[0]?.match(/M/g)).toHaveLength(2);
-    expect(within(screen.getByRole('list', { name: 'Legend' })).getByText('DNF')).toBeVisible();
-    expect(rows()).toEqual([['22.00 s'], ['19.00 s'], ['DNF'], ['21.00 s'], ['20.00 s']]);
-  });
-
-  it('draws means of several solves when there are hundreds', async () => {
-    const api = stubSolvingApi();
-    api.solves = solves(Array.from({ length: 450 }, (_, index) => 30_000 - index * 10));
-    renderPage();
-
-    expect(await screen.findByText(/Each point is the mean of 5 solves/)).toBeInTheDocument();
-    expect(rows()).toHaveLength(90);
-    expect(rows()[0]).toEqual(['25.53 s', '25.51 s', '5', '0']);
-  });
-
-  it('asks for a first solve when none has a time', async () => {
-    const api = stubSolvingApi();
-    api.solves = solves(['DNF']);
-    renderPage();
-
-    expect(
-      await screen.findByText('No eligible solves yet. Record a solve to review your performance.'),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Open timer' })).toHaveAttribute('href', '/timer');
-  });
-
-  it('says that it loads', () => {
-    const api = stubSolvingApi();
-    api.failures['GET /statistics/trends'] = 'pending';
-    renderPage();
-
-    expect(screen.getByRole('status')).toHaveTextContent('Loading your performance…');
-  });
-
-  it('loads again what failed', async () => {
-    const api = stubSolvingApi();
-    api.solves = solves([20_000]);
-    api.failures['GET /statistics/trends'] = { status: 500 };
-    renderPage();
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Your performance could not be loaded. Try again.',
-    );
-
-    delete api.failures['GET /statistics/trends'];
-    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
-
-    await waitFor(() =>
-      expect(screen.getByRole('region', { name: 'Personal best' })).toHaveTextContent('20.00 s'),
-    );
-    expect(api.requests.filter(({ request }) => request.endsWith('/overview'))).toHaveLength(1);
-  });
-
-  it.each([
-    ['with solves', [20_000]],
-    ['without any', []],
-  ])('says when it could not be updated, %s', async (_, times) => {
-    const api = stubSolvingApi();
-    api.solves = solves(times);
-    const { client } = renderPage();
-    await screen.findByRole('link', { name: 'Open timer' });
-
-    api.failures['GET /statistics/overview'] = { status: 500 };
-    await client.invalidateQueries({ queryKey: ['statistics'] });
-    expect(await screen.findByText('Your performance could not be updated.')).toBeInTheDocument();
-
-    delete api.failures['GET /statistics/overview'];
-    api.solves = solves([18_000]);
-    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
-
-    await waitFor(() =>
-      expect(screen.queryByText('Your performance could not be updated.')).not.toBeInTheDocument(),
-    );
   });
 });

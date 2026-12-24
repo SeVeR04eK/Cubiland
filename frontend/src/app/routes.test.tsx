@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { createMemoryRouter, type RouteObject, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -21,6 +21,7 @@ function renderAt(path: string, routeTable = routes) {
       <RouterProvider router={router} />
     </QueryClientProvider>,
   );
+  return router;
 }
 
 /** A link of the navigation; the page can have one with the same name. */
@@ -49,7 +50,6 @@ describe('routes', () => {
     ['/account', 'Account details'],
     ['/account/edit', 'Edit profile'],
     ['/settings', 'Settings'],
-    ['/statistics', 'Performance'],
   ])('shows %s to signed-in users only', (path, heading) => {
     setAuthState('authenticated');
     renderAt(path);
@@ -177,20 +177,34 @@ describe('routes', () => {
       expect(mainLink('Timer')).toHaveAttribute('aria-current', 'page');
     });
 
-    it.each(['/timer/history', '/timer/history/solve-1'])(
-      'opens %s for a signed-in user and sends a visitor to sign in',
-      (path) => {
-        setAuthState('authenticated');
-        renderAt(path);
-        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Solve history');
-        expect(mainLink('Timer')).toHaveAttribute('aria-current', 'page');
-        cleanup();
+    it.each([
+      '/statistics',
+      '/statistics/history',
+      '/statistics/history/solve-1',
+      '/statistics/ao5',
+    ])('opens %s for a signed-in user and sends a visitor to sign in', (path) => {
+      setAuthState('authenticated');
+      renderAt(path);
+      expect(mainLink('Statistics')).toHaveAttribute('aria-current', 'page');
+      cleanup();
 
-        setAuthState('anonymous');
-        renderAt(path);
-        expect(screen.getByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument();
-      },
-    );
+      setAuthState('anonymous');
+      renderAt(path);
+      expect(screen.getByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument();
+    });
+
+    it.each([
+      ['/timer/history', '/statistics/history'],
+      ['/timer/history/solve-1?session=all', '/statistics/history/solve-1'],
+      ['/timer/history?session=main', '/statistics/history?session=main'],
+    ])('leads from the old address %s to %s', async (old, address) => {
+      setAuthState('authenticated');
+      const router = renderAt(old);
+
+      await waitFor(() =>
+        expect(router.state.location.pathname + router.state.location.search).toBe(address),
+      );
+    });
   });
 
   it('renders the not found page for an unknown path', () => {

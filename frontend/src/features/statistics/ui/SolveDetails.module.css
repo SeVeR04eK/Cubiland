@@ -1,0 +1,152 @@
+/* A long time has smaller figures, which does not move what stands below. */
+.time {
+  display: flex;
+  align-items: flex-end;
+  min-height: calc(var(--size) * 0.84);
+}
+
+.about {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-top: 40px;
+}
+
+.about > :first-child:not(:only-child) {
+  margin-top: 1px;
+}
+
+.date {
+  white-space: nowrap;
+}
+
+.origin {
+  min-width: 0;
+  color: var(--text-light);
+  font: var(--type-label-quiet);
+  overflow-wrap: anywhere;
+}
+
+/* With the shadow, which reaches out of the cube to the right and below. */
+.picture {
+  width: min(312.2px, 80%);
+  margin: 44px 0 0 3px;
+  aspect-ratio: 312.2 / 389;
+}
+
+.cube {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.moves {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 59px);
+  margin-top: 36px;
+  color: var(--ink);
+  font: 500 24px / 40px var(--font);
+}
+
+.actions {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 36px;
+}
+
+/* In the space that is there anyway, so that nothing moves with a penalty. */
+.measured {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  color: var(--text-quiet);
+  font: var(--type-small);
+}
+
+.averages {
+  margin-top: 36px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.heading {
+  font: var(--type-row-title);
+}
+
+.averages > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.averages li {
+  display: flex;
+  gap: 21px;
+  align-items: center;
+  min-height: 48px;
+}
+
+.average {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-light);
+  font: var(--type-label-quiet);
+}
+
+.value {
+  color: var(--ink);
+  font: var(--type-label);
+}
+
+/* While it loads */
+.timeShape {
+  width: 304px;
+  height: 126px;
+}
+
+.aboutShape {
+  margin-top: 40px;
+}
+
+.cubeShape {
+  height: 92%;
+}
+
+@media (max-width: 959px) {
+  .about {
+    margin-top: 32px;
+  }
+
+  /* There is no room for it on one line. */
+  .number {
+    display: none;
+  }
+
+  /* The cube and its shadow stand in the middle together. */
+  .picture {
+    width: 242.9px;
+    margin: 28px 0 0 calc(50% - 146.2px);
+  }
+
+  .moves {
+    grid-template-columns: repeat(auto-fill, 50px);
+    margin-top: 24px;
+    font: 500 25px / 40px var(--font);
+  }
+
+  .actions {
+    gap: 10px;
+    margin-top: 28px;
+  }
+
+  .timeShape {
+    width: 246px;
+    height: 104px;
+  }
+
+  .aboutShape {
+    margin-top: 32px;
+  }
+}

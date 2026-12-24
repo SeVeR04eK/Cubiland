@@ -1,15 +1,14 @@
 import { queryOptions } from '@tanstack/react-query';
 
-import type { Penalty, StatisticsResult, StatisticsTimes } from '@/features/solving';
+import type { Metric, Penalty, StatisticsResult } from '@/features/solving';
 import { apiRequest } from '@/services/api';
-
-export type Metric = StatisticsTimes['metrics'][number]['metric'];
 
 export interface SolveOfAverage {
   id: string;
   session_id: string;
   duration_ms: number;
   penalty: Penalty;
+  scramble: string | null;
   solved_at: string;
   /** Among the fastest or slowest solves, which do not count. */
   is_left_out: boolean;
@@ -22,9 +21,16 @@ interface BestSolves {
   solves: SolveOfAverage[];
 }
 
-/** The solves of a best average. The key makes a changed solve load them again. */
-export const bestSolvesQuery = (metric: Metric) =>
+/**
+ * The solves of the best average in one session, or with null in any. The key
+ * makes a changed solve load them again.
+ */
+export const bestSolvesQuery = (metric: Metric, sessionId: string | null = null) =>
   queryOptions({
-    queryKey: ['statistics', 'best-solves', metric],
-    queryFn: ({ signal }) => apiRequest<BestSolves>(`/statistics/times/${metric}/best`, { signal }),
+    queryKey: ['statistics', 'best-solves', metric, sessionId],
+    queryFn: ({ signal }) =>
+      apiRequest<BestSolves>(
+        `/statistics/times/${metric}/best${sessionId === null ? '' : `?session_id=${encodeURIComponent(sessionId)}`}`,
+        { signal },
+      ),
   });

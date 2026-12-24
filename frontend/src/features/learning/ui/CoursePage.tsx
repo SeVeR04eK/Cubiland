@@ -19,7 +19,7 @@ import {
   startLabel,
 } from '../lib/course';
 import { lessonGuide } from '../lib/lessonGuides';
-import { loadFailure } from '../model/loadFailure';
+import { loadFailure } from '@/shared/lib/loadFailure';
 import styles from './CoursePage.module.css';
 import { LessonCube } from './LessonCube';
 import { LessonDialog } from './LessonDialog';

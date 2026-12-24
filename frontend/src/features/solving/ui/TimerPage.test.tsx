@@ -689,7 +689,7 @@ describe('TimerPage', () => {
     });
 
     it('leads to every solve of the session', async () => {
-      const api = stubSolvingApi();
+      stubSolvingApi();
       const { router } = renderTimer();
       await untilSession();
       expect(screen.queryByRole('link', { name: /solve/ })).not.toBeInTheDocument();
@@ -700,11 +700,10 @@ describe('TimerPage', () => {
 
       await userEvent.click(screen.getByRole('link', { name: 'All 2 solves' }));
 
-      expect(router.state.location.pathname).toBe('/timer/history');
-      expect(await screen.findByRole('link', { name: /^View details of 12\.34/ })).toHaveAttribute(
-        'href',
-        `/timer/history/${api.solves[1]?.id}`,
-      );
+      expect(router.state.location).toMatchObject({
+        pathname: '/statistics/history',
+        search: '?session=session-1',
+      });
     });
 
     it('says that a solve could not be saved, and saves it on request', async () => {

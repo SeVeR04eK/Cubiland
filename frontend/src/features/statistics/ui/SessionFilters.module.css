@@ -1,0 +1,106 @@
+.filters {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* A long name gives way before the others do. */
+.filters > .session {
+  flex: 0 1 auto;
+  min-width: 80px;
+}
+
+.others {
+  position: relative;
+  flex: none;
+}
+
+.toggle {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 44px;
+  padding: 9px 12px 9px 17px;
+  border: 1px solid var(--mat-line);
+  border-radius: var(--radius-control);
+  background-color: transparent;
+  color: #fff;
+  font: var(--type-label);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--duration-feedback) ease;
+}
+
+.open {
+  background-color: var(--mat-control);
+}
+
+.chevron {
+  flex: none;
+  transition: transform var(--duration-transition) var(--easing-out);
+}
+
+.open .chevron {
+  transform: rotate(180deg);
+}
+
+/* It grows from the button that opens it. */
+.menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 2;
+  width: 320px;
+  padding: 10px;
+  border-radius: var(--radius-panel);
+  background-color: var(--mat-raised);
+  transform-origin: calc(100% - 50px) top;
+  transition:
+    opacity var(--duration-feedback) ease,
+    transform var(--duration-feedback) var(--easing-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+.menu[data-state='closed'] {
+  opacity: 0;
+  transform: scale(0.96);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .toggle:hover {
+    background-color: var(--mat-control);
+  }
+}
+
+@media (max-width: 959px) {
+  .largeOnly {
+    display: none;
+  }
+
+  .filters {
+    flex-wrap: wrap;
+  }
+
+  .toggle {
+    min-height: 40px;
+    padding: 7px 10px 7px 13px;
+  }
+
+  /* As wide as the page allows, wherever the button stands. */
+  .others {
+    position: static;
+  }
+
+  .menu {
+    right: auto;
+    left: 0;
+    width: min(320px, 100%);
+    transform-origin: center top;
+  }
+}

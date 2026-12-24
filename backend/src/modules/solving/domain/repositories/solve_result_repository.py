@@ -27,7 +27,11 @@ class SolveSummary:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class SolveGroup:
-    """Consecutive solves. ``total_ms`` and ``fastest_ms`` leave out DNFs."""
+    """Consecutive solves. ``total_ms`` and ``fastest_ms`` leave out DNFs.
+
+    ``last_times_ms`` are the times of the solves that the session of the last
+    one ends with there, oldest first. None stands for a DNF.
+    """
 
     first_solved_at: datetime
     last_solved_at: datetime
@@ -35,6 +39,16 @@ class SolveGroup:
     dnf_count: int
     total_ms: int
     fastest_ms: int | None
+    last_times_ms: Sequence[int | None]
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class SessionTimes:
+    """Consecutive solves of one session, newest first. None stands for a DNF."""
+
+    session_id: UUID
+    times_ms: Sequence[int | None]
+    solved_at: Sequence[datetime]
 
 
 class SolveResultRepository(Protocol):
@@ -51,22 +65,26 @@ class SolveResultRepository(Protocol):
     ) -> SolveSummary: ...
 
     async def summarize_groups(
-        self, user_id: UserId, session_id: UUID | None, *, max_groups: int
+        self,
+        user_id: UserId,
+        session_id: UUID | None,
+        *,
+        max_groups: int,
+        last_times: int,
     ) -> list[SolveGroup]:
         """Split the solves, oldest first, into groups of the same size.
 
         The size is the smallest that needs no more than ``max_groups``, so up
         to that many solves have a group each. Only the last can be smaller.
+        Each comes with up to ``last_times`` times that lead to its last solve.
         """
         ...
 
     def newest_times(
         self, user_id: UserId, session_id: UUID | None, *, limit: int
-    ) -> AsyncIterator[tuple[UUID, Sequence[int | None]]]:
+    ) -> AsyncIterator[SessionTimes]:
         """Read the times of the newest solves in parts, session by session.
 
-        Each part belongs to the session it is given with. The session with the
-        newest solve comes first, and the solves of a session are newest first.
-        None stands for a DNF.
+        The session with the newest solve comes first.
         """
         ...

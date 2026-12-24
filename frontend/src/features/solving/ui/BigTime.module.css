@@ -1,0 +1,28 @@
+/* The figures stand closer together than --clock-width says. */
+.place {
+  --size: 150px;
+  --width: calc(var(--clock-width) * 0.92);
+
+  display: block;
+  width: min(100%, var(--width) * var(--size));
+  container-type: inline-size;
+}
+
+.time {
+  display: block;
+  color: var(--ink);
+  font: 500 min(var(--size), 100cqi / var(--width)) / 0.84 var(--font);
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+.fraction {
+  font-size: 0.62em;
+  letter-spacing: -0.03em;
+}
+
+@media (max-width: 959px) {
+  .place {
+    --size: 124px;
+  }
+}

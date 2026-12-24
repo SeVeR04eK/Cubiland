@@ -34,7 +34,7 @@ export function RecentSolves({ solves, personalBestId }: RecentSolvesProps) {
               {solves.map((solve) => (
                 <tr key={solve.id}>
                   <td>
-                    <Link to={`/timer/history/${solve.id}?session=all`}>
+                    <Link to={`/statistics/history/${solve.id}`}>
                       <time dateTime={solve.solved_at}>
                         {formatRecentDateTime(solve.solved_at)}
                       </time>
@@ -48,7 +48,7 @@ export function RecentSolves({ solves, personalBestId }: RecentSolvesProps) {
               ))}
             </tbody>
           </table>
-          <Link to="/timer/history?session=all" className={styles.link}>
+          <Link to="/statistics/history" className={styles.link}>
             Open solve history
           </Link>
         </>

@@ -243,7 +243,8 @@ missing course says so at once.
 ## Timer
 
 `src/features/solving` holds the timer at `/timer`, which is open to everyone,
-and the solve history at `/timer/history`, which needs an account.
+and what other features need to show solves. The history of the solves belongs
+to the [statistics](#statistics).
 
 **Timing.** `useHoldTimer` starts the timer when the spacebar or the touch
 screen is held for 0.3 seconds and released, and stops it on any key, a touch
@@ -289,13 +290,11 @@ changed stays empty there until the solve is saved. So do the mean and every bes
 unsaved solve is older than the loaded ones, because it may already be stored. The PB badge marks the fastest of all the
 user's solves, not only of the session.
 
-**History.** The history lists the solves of the timer's current session,
-newest first and 50 at a time. `?session=<id>` shows another session and
-`?session=all` every solve. The details open over the list at
-`/timer/history/:solveId`. The penalty can be corrected there, and the solve
-deleted. Changes made in one place go through `showSavedSolve`,
-`showChangedSolve` or `forgetSolve` in `api/queries.ts`, which update every
-loaded list and the statistics.
+**Changes.** `useSolveChanges` corrects the penalty of a saved solve, which is
+shown before the API answers, and deletes solves, which a message can undo.
+Changes made in one place go through `showSavedSolve`, `showChangedSolve` or
+`forgetSolve` in `api/queries.ts`, which update every loaded list and the
+statistics.
 
 **Visitors.** Their solves are kept in memory (`model/visitorSolves.ts`), so
 they are gone after a reload. They are not moved into an account.
@@ -328,16 +327,30 @@ build (`npm run build` and `npm run preview`).
 
 ## Statistics
 
-`src/features/statistics` holds the Performance page at `/statistics`. It shows
-the personal best, the mean, the best averages there are enough solves for, and
-the solve times over time, for the saved solves of all sessions. A best average
-always comes from one session, and `/statistics/ao5` opens a dialog with its solves.
-`useDialogRoute` closes such a dialog; the solve details use it as well.
+`src/features/statistics` holds three pages, which need an account.
+`StatisticsLayout` gives the first two their tabs and the choice of a session.
+The choice stays in the address, `?session=<id>`, on every page.
+
+**Performance** at `/statistics` says how the average of 12 has changed since
+the first one, and shows every solve, the best times and how the times are
+spread. `lib/progress.ts` words the title. Until there is an average of 12, the
+page counts the solves that are missing for the next average instead.
 
 The chart is an SVG without a library. Solves stand at equal distances, because
-days without any would press the others together. A DNF breaks the line and is
-marked below it. With more than 100 solves each point is the mean of several in
-a row. The same values are in a table under the chart.
+days without any would press the others together. A DNF is a cross above the
+highest line, and leaves a gap in the average if that becomes a DNF. With more
+than 100 solves each sticker is the mean of several in a row. A few very slow
+times, such as that of a timer that nobody stopped, do not decide the scale
+(`usualTimes`); an arrow above the highest line stands for them.
+
+**History** at `/statistics/history` lists the solves by day, 50 at a time. The
+last day waits for its other solves before it is shown (`lib/days.ts`). The
+solve at `/statistics/history/:solveId` is open beside the list, by default the
+newest one, where its penalty can be corrected and the solve deleted. On a phone
+it has a page of its own. The old addresses under `/timer/history` lead here.
+
+**The solves of a best average** are at `/statistics/ao5` and so on. A best
+average always comes from one session.
 
 Query keys start with `statistics`, so that the functions in
 `features/solving/api/queries.ts` reach them after every change. The feature

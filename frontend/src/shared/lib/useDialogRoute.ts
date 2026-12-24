@@ -10,7 +10,7 @@ interface DialogState {
 export const FROM_PAGE: DialogState = { fromPage: true };
 
 /**
- * For a dialog that has its own address, such as /timer/history/:solveId. The
+ * For a dialog that has its own address, such as /statistics/history/:solveId. The
  * function closes it: with a step back, or by going to the page when the
  * address was opened directly.
  */

@@ -8,13 +8,12 @@ import { DEFAULT_TIMER_SETTINGS } from '@/features/settings';
 import { Toaster } from '@/shared/ui';
 import { useToastStore } from '@/shared/ui/Toast/toastStore';
 
-import type { Solve, SolveSession, TimedSolve } from '../api/types';
+import type { Solve, SolveSession, TimeDistribution, TimedSolve } from '../api/types';
 import {
   byNewest,
   calculateMetric,
   calculateStatistics,
   DNF,
-  fasterOf,
   METRICS,
   resultOf,
 } from '../lib/averages';
@@ -22,7 +21,6 @@ import { useSelectedSession } from '../model/selectedSession';
 import { useUnsavedSolves } from '../model/unsavedSolves';
 import { fastestOf } from '../model/useSessionStatistics';
 import { useVisitorSolves } from '../model/visitorSolves';
-import { SolveHistoryPage } from '../ui/SolveHistoryPage';
 import { TimerPage } from '../ui/TimerPage';
 
 const DATE = '2026-12-22T10:00:00Z';
@@ -77,6 +75,47 @@ function meanOf(solves: Solve[]) {
   };
 }
 
+type Rule = (typeof METRICS)[number];
+
+/** The best solves in a row of a metric. They are always of one session. */
+function bestRangeOf(rule: Rule, solves: Solve[]) {
+  const newestFirst = solves.toSorted(byNewest);
+  let best: { total: number; range: Solve[]; counting: Solve[] } | undefined;
+  for (const id of new Set(newestFirst.map((solve) => solve.session_id))) {
+    const own = newestFirst.filter((solve) => solve.session_id === id);
+    for (let start = 0; start + rule.solves <= own.length; start += 1) {
+      const range = own.slice(start, start + rule.solves);
+      const ranked = range.toSorted((a, b) => resultOf(a) - resultOf(b));
+      const counting = ranked.slice(rule.trim, ranked.length - rule.trim);
+      // Not rounded, as in the API. A DNF makes it infinite.
+      const total = counting.reduce((sum, solve) => sum + resultOf(solve), 0);
+      if (!best || total < best.total) best = { total, range, counting };
+    }
+  }
+  if (!best) return undefined;
+  const result = toResult(calculateMetric(best.range.map(resultOf), rule).current)!;
+  return { ...best, result };
+}
+
+/** Each range is five seconds long, which the API decides by the times. */
+function distributionOf(solves: Solve[]): TimeDistribution | null {
+  const times = solves.map(resultOf).filter((result) => result !== DNF);
+  if (times.length === 0) return null;
+  const step_ms = 5_000;
+  const [first, last] = [Math.min(...times), Math.max(...times)].map((time) =>
+    Math.floor(time / step_ms),
+  ) as [number, number];
+  return {
+    step_ms,
+    ranges: Array.from({ length: last - first + 1 }, (_, index) => {
+      const from_ms = (first + index) * step_ms;
+      const to_ms = from_ms + step_ms;
+      const solve_count = times.filter((time) => time >= from_ms && time < to_ms).length;
+      return { from_ms, to_ms, solve_count };
+    }),
+  };
+}
+
 function statisticsOf(kind: string | undefined, solves: Solve[]): unknown {
   const { mean, dnfs, total: total_ms } = meanOf(solves);
   const solve_count = solves.length;
@@ -94,23 +133,27 @@ function statisticsOf(kind: string | undefined, solves: Solve[]): unknown {
   }
   if (kind === 'times') {
     // An average never mixes sessions. The newest session has the current ones.
-    const newestFirst = solves.toSorted(byNewest);
-    const sessions = [...new Set(newestFirst.map((solve) => solve.session_id))].map((id) =>
-      calculateStatistics(solves.filter((solve) => solve.session_id === id)),
-    );
+    const newest = solves.toSorted(byNewest)[0]?.session_id;
+    const current = calculateStatistics(solves.filter((solve) => solve.session_id === newest));
     return {
       solve_count,
       mean_ms: mean,
-      metrics: METRICS.map(({ metric }, index) => ({
-        metric,
-        current: toResult(sessions[0]?.[index]?.current),
-        best: toResult(
-          sessions.reduce<number | null>(
-            (best, items) => fasterOf(best, items[index]?.best ?? null),
-            null,
-          ),
-        ),
-      })),
+      metrics: METRICS.map((rule, index) => {
+        const best = bestRangeOf(rule, solves);
+        return {
+          metric: rule.metric,
+          current: toResult(current[index]?.current),
+          best: best
+            ? {
+                ...best.result,
+                session_id: best.range[0]!.session_id,
+                first_solved_at: best.range.at(-1)!.solved_at,
+                last_solved_at: best.range[0]!.solved_at,
+              }
+            : null,
+        };
+      }),
+      distribution: distributionOf(solves),
     };
   }
   const size = Math.ceil(solve_count / 100);
@@ -127,32 +170,30 @@ function statisticsOf(kind: string | undefined, solves: Solve[]): unknown {
       dnf_count,
       mean_ms,
       best_ms: best ? resultOf(best) : null,
+      ao12: ao12At(group.at(-1)!, oldestFirst),
     });
   }
   return { points };
 }
 
+/** The average of 12 of a session that ends with a solve. */
+function ao12At(last: Solve, oldestFirst: Solve[]) {
+  const own = oldestFirst.slice(0, oldestFirst.indexOf(last) + 1);
+  const results = own.filter((solve) => solve.session_id === last.session_id).map(resultOf);
+  const rule = METRICS.find(({ metric }) => metric === 'AO12')!;
+  return toResult(calculateMetric(results.reverse(), rule).current);
+}
+
 /** The solves of the best average, as the API finds them. */
 function bestSolvesOf(metric: string | undefined, solves: Solve[]): unknown {
-  const rule = METRICS.find((item) => item.metric === metric)!;
-  const newestFirst = solves.toSorted(byNewest);
-  let best: { total: number; range: Solve[]; counting: Solve[] } | undefined;
-  for (const id of new Set(newestFirst.map((solve) => solve.session_id))) {
-    const own = newestFirst.filter((solve) => solve.session_id === id);
-    for (let start = 0; start + rule.solves <= own.length; start += 1) {
-      const range = own.slice(start, start + rule.solves);
-      const ranked = range.toSorted((a, b) => resultOf(a) - resultOf(b));
-      const counting = ranked.slice(rule.trim, ranked.length - rule.trim);
-      // Not rounded, as in the API. A DNF makes it infinite.
-      const total = counting.reduce((sum, solve) => sum + resultOf(solve), 0);
-      if (!best || total < best.total) best = { total, range, counting };
-    }
-  }
-  const range = best?.range ?? [];
+  const best = bestRangeOf(
+    METRICS.find((item) => item.metric === metric)!,
+    solves,
+  );
   return {
     metric,
-    result: toResult(calculateMetric(range.map(resultOf), rule).current),
-    solves: range
+    result: best?.result ?? null,
+    solves: (best?.range ?? [])
       .map((solve) => ({ ...solve, is_left_out: !best!.counting.includes(solve) }))
       .reverse(),
   };
@@ -165,6 +206,7 @@ type Failure = { status: number; field?: string } | 'network-error' | 'pending';
  * failures, such as "POST /solves", fail until they are taken out again.
  */
 export function stubSolvingApi(sessions = [session('session-1', 'Session 1')]) {
+  const held = new Map<string, Promise<void>>();
   const api = {
     /** Newest first, as the API lists them. */
     sessions,
@@ -172,6 +214,16 @@ export function stubSolvingApi(sessions = [session('session-1', 'Session 1')]) {
     settings: DEFAULT_TIMER_SETTINGS,
     failures: {} as Record<string, Failure>,
     requests: [] as { request: string; body?: unknown }[],
+    /** Leaves requests like this one without an answer until the returned function is called. */
+    hold(request: string): () => void {
+      let release = () => {};
+      const answer = new Promise<void>((resolve) => (release = resolve));
+      held.set(request, answer);
+      return () => {
+        if (held.get(request) === answer) held.delete(request);
+        release();
+      };
+    },
   };
 
   function answer(method: string, path: string, query: URLSearchParams, body: unknown): Response {
@@ -264,12 +316,22 @@ export function stubSolvingApi(sessions = [session('session-1', 'Session 1')]) {
       const failure = api.failures[request];
       if (failure === 'pending') return new Promise(() => {});
       if (failure === 'network-error') return Promise.reject(new TypeError('Failed to fetch'));
-      return Promise.resolve(
-        failure ? failed(failure) : answer(method, path, url.searchParams, body),
-      );
+      const respond = () =>
+        failure ? failed(failure) : answer(method, path, url.searchParams, body);
+      return held.get(request)?.then(respond) ?? Promise.resolve(respond());
     }),
   );
   return api;
+}
+
+/** The width of a phone, or with false that of a desktop. */
+export function stubPhone(isPhone = true): void {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: isPhone && query.includes('max-width'),
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
 }
 
 export function resetSolvingStores(): void {
@@ -288,7 +350,7 @@ export function renderTimer(path: InitialEntry = '/timer') {
   const router = createMemoryRouter(
     [
       { path: '/timer', element: <TimerPage /> },
-      { path: '/timer/history/:solveId?', element: <SolveHistoryPage /> },
+      { path: '/statistics/history', element: <p>History</p> },
       { path: '/login', element: <p>Sign-in page</p> },
       { path: '/register', element: <p>Registration page</p> },
     ],

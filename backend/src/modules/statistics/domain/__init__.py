@@ -10,6 +10,12 @@ from src.modules.statistics.domain.averages import (
     SolveRange,
     left_out,
     mean_ms,
+    result_of,
+)
+from src.modules.statistics.domain.distribution import (
+    TimeDistribution,
+    TimeRange,
+    distribute,
 )
 
 __all__ = [
@@ -20,6 +26,10 @@ __all__ = [
     "MetricRule",
     "Result",
     "SolveRange",
+    "TimeDistribution",
+    "TimeRange",
+    "distribute",
     "left_out",
     "mean_ms",
+    "result_of",
 ]

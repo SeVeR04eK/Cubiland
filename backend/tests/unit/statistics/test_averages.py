@@ -12,6 +12,7 @@ from src.modules.statistics.domain import (
     SolveRange,
     left_out,
     mean_ms,
+    result_of,
 )
 
 DNF = Result(time_ms=None)
@@ -249,3 +250,18 @@ def test_the_fastest_and_slowest_solves_are_left_out(
     metric: Metric, times: list[int | None], expected: set[int]
 ) -> None:
     assert left_out(metric, times) == expected
+
+
+@pytest.mark.parametrize("metric", list(Metric))
+def test_the_result_of_the_right_number_of_solves_is_their_average(
+    metric: Metric,
+) -> None:
+    generator = random.Random(7)
+    solves = METRIC_RULES[metric].solves
+    for _ in range(50):
+        times_ms = [
+            None if generator.random() < 0.05 else generator.randint(9_000, 20_000)
+            for _ in range(solves)
+        ]
+        assert result_of(metric, times_ms) == _current(metric, times_ms)
+    assert result_of(metric, [10_000] * (solves - 1)) is None

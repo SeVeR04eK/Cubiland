@@ -1,0 +1,49 @@
+import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query';
+
+import { type Metric, METRICS, type Solve, timesQuery, toAverage } from '@/features/solving';
+
+import { bestSolvesQuery } from '../api/bestSolves';
+import { leftOutOf } from '../lib/leftOut';
+
+export interface AverageOfSolve {
+  metric: Metric;
+  label: string;
+  value: number | null;
+  /** Such as "left out as the fastest"; missing if the solve counts, or while that is not known. */
+  role: string | undefined;
+}
+
+/** The best averages that a solve is part of, of one session or with null of all. */
+export function useAveragesOf(
+  solve: Pick<Solve, 'id' | 'session_id' | 'solved_at'>,
+  sessionId: string | null,
+): AverageOfSolve[] {
+  const times = useQuery({ ...timesQuery(sessionId), placeholderData: keepPreviousData });
+  const solvedAt = Date.parse(solve.solved_at);
+  const averages = METRICS.flatMap((rule) => {
+    const best = times.data?.metrics.find(({ metric }) => metric === rule.metric)?.best;
+    const isIn =
+      best?.session_id === solve.session_id &&
+      Date.parse(best.first_solved_at) <= solvedAt &&
+      solvedAt <= Date.parse(best.last_solved_at);
+    return rule.solves > 1 && isIn ? [{ ...rule, value: toAverage(best) }] : [];
+  });
+
+  const solves = useQueries({
+    // A mean has no solves that are left out.
+    queries: averages.map(({ metric, trim }) => ({
+      ...bestSolvesQuery(metric, sessionId),
+      enabled: trim > 0,
+    })),
+  });
+
+  return averages.map(({ metric, label, trim, value }, index) => {
+    const leftOut = leftOutOf(solves[index]?.data?.solves ?? []).get(solve.id);
+    return {
+      metric,
+      label,
+      value,
+      role: leftOut && `left out as ${trim === 1 ? '' : 'one of '}the ${leftOut}`,
+    };
+  });
+}

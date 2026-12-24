@@ -1,4 +1,4 @@
-import type { RouteObject } from 'react-router';
+import { type LoaderFunctionArgs, redirect, type RouteObject } from 'react-router';
 
 import {
   CheckEmailPage,
@@ -19,8 +19,13 @@ import {
 } from '@/features/learning';
 import { OverviewPage } from '@/features/overview';
 import { AccountPage, EditProfilePage, SettingsPage } from '@/features/profile';
-import { SolveHistoryPage, TimerPage } from '@/features/solving';
-import { PerformancePage } from '@/features/statistics';
+import { TimerPage } from '@/features/solving';
+import {
+  BestAveragePage,
+  PerformancePage,
+  SolveHistoryPage,
+  StatisticsLayout,
+} from '@/features/statistics';
 
 import { AppLayout } from './layout/AppLayout';
 import { BareLayout } from './layout/BareLayout';
@@ -28,6 +33,16 @@ import type { PageFrame } from './layout/pageFrame';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { PageLoading } from './pages/PageLoading';
 import { RouteErrorPage } from './pages/RouteErrorPage';
+
+/** The solve history was part of the timer, and people may have kept its address. */
+function toStatistics({ params, request }: LoaderFunctionArgs) {
+  const session = new URL(request.url).searchParams.get('session');
+  const isOne = session !== null && session !== 'all';
+  return redirect(
+    `/statistics/history${params.solveId ? `/${params.solveId}` : ''}` +
+      (isOne ? `?${new URLSearchParams({ session })}` : ''),
+  );
+}
 
 export const routes: RouteObject[] = [
   {
@@ -56,7 +71,39 @@ export const routes: RouteObject[] = [
                   { path: 'account', element: <AccountPage /> },
                   { path: 'account/edit', element: <EditProfilePage /> },
                   { path: 'settings', element: <SettingsPage /> },
-                  { path: 'statistics/:average?', element: <PerformancePage /> },
+                  {
+                    path: 'statistics',
+                    element: <StatisticsLayout />,
+                    children: [
+                      { index: true, element: <PerformancePage /> },
+                      {
+                        path: 'history',
+                        element: <SolveHistoryPage />,
+                        children: [
+                          {
+                            // The list stays when a solve opens beside it.
+                            path: ':solveId',
+                            element: null,
+                            handle: {
+                              back: {
+                                label: 'History',
+                                to: (_, search) => `/statistics/history${search}`,
+                              },
+                              account: false,
+                            } satisfies PageFrame,
+                          },
+                        ],
+                      },
+                    ],
+                  },
+                  {
+                    path: 'statistics/:average',
+                    element: <BestAveragePage />,
+                    handle: {
+                      back: { label: 'Performance', to: (_, search) => `/statistics${search}` },
+                      tabBar: false,
+                    } satisfies PageFrame,
+                  },
                 ],
               },
               // Courses are open to everyone; reading a lesson needs an account.
@@ -90,17 +137,9 @@ export const routes: RouteObject[] = [
                 ],
               },
               // The timer is open to everyone; saving solves needs an account.
-              {
-                path: 'timer',
-                children: [
-                  { index: true, element: <TimerPage /> },
-                  {
-                    element: <RequireAuth />,
-                    // One route, so that the list stays when the details open over it.
-                    children: [{ path: 'history/:solveId?', element: <SolveHistoryPage /> }],
-                  },
-                ],
-              },
+              { path: 'timer', element: <TimerPage /> },
+              // Where the solve history was before.
+              { path: 'timer/history/:solveId?', loader: toStatistics },
               { path: '*', element: <NotFoundPage /> },
             ],
           },

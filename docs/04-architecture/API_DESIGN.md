@@ -565,7 +565,7 @@ Statistics are calculated from the authenticated user's solve records on every r
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
 | GET | `/statistics/overview` | Retrieve the personal best, the mean and the number of solves | Authenticated |
-| GET | `/statistics/times` | Retrieve the current and best single and averages | Authenticated |
+| GET | `/statistics/times` | Retrieve the current and best single and averages, and how many solves took how long | Authenticated |
 | GET | `/statistics/times/{metric}/best` | Retrieve the solves of a best single or average | Authenticated |
 | GET | `/statistics/trends` | Retrieve the solve times over time | Authenticated |
 
@@ -603,29 +603,61 @@ All times are whole milliseconds and include the penalty. Clients cut off the di
     {
       "metric": "SINGLE",
       "current": { "is_dnf": true, "time_ms": null },
-      "best": { "is_dnf": false, "time_ms": 10000 }
+      "best": {
+        "is_dnf": false,
+        "time_ms": 10000,
+        "session_id": "5f3c2b1a-7d6e-4c5b-8a99-1e2d3c4b5a69",
+        "first_solved_at": "2026-12-23T12:00:00Z",
+        "last_solved_at": "2026-12-23T12:00:00Z"
+      }
     },
     {
       "metric": "MO3",
       "current": { "is_dnf": true, "time_ms": null },
-      "best": { "is_dnf": false, "time_ms": 11000 }
+      "best": {
+        "is_dnf": false,
+        "time_ms": 11000,
+        "session_id": "5f3c2b1a-7d6e-4c5b-8a99-1e2d3c4b5a69",
+        "first_solved_at": "2026-12-23T12:00:00Z",
+        "last_solved_at": "2026-12-23T12:02:00Z"
+      }
     },
     {
       "metric": "AO5",
       "current": { "is_dnf": false, "time_ms": 15667 },
-      "best": { "is_dnf": false, "time_ms": 12667 }
+      "best": {
+        "is_dnf": false,
+        "time_ms": 12667,
+        "session_id": "5f3c2b1a-7d6e-4c5b-8a99-1e2d3c4b5a69",
+        "first_solved_at": "2026-12-23T12:00:00Z",
+        "last_solved_at": "2026-12-23T12:04:00Z"
+      }
     },
     { "metric": "AO12", "current": null, "best": null },
     { "metric": "AO25", "current": null, "best": null },
     { "metric": "AO50", "current": null, "best": null },
     { "metric": "AO100", "current": null, "best": null }
-  ]
+  ],
+  "distribution": {
+    "step_ms": 2000,
+    "ranges": [
+      { "from_ms": 10000, "to_ms": 12000, "solve_count": 2 },
+      { "from_ms": 12000, "to_ms": 14000, "solve_count": 1 },
+      { "from_ms": 14000, "to_ms": 16000, "solve_count": 1 },
+      { "from_ms": 16000, "to_ms": 18000, "solve_count": 0 },
+      { "from_ms": 18000, "to_ms": 20000, "solve_count": 0 },
+      { "from_ms": 20000, "to_ms": 22000, "solve_count": 1 }
+    ]
+  }
 }
 ```
 
 - `metrics` always contains `SINGLE`, `MO3`, `AO5`, `AO12`, `AO25`, `AO50` and `AO100`, in this order.
 - An average never mixes sessions. Without `session_id`, `best` is the best of any session, and `current` belongs to the session with the newest solve.
 - `current` and `best` are null while there are too few solves. A DNF is a value, with `is_dnf` true and no time.
+- `session_id`, `first_solved_at` and `last_solved_at` of a `best` tell which solves it consists of. Section 8.4 returns the solves themselves.
+- `distribution` counts the solves by their time, without the DNFs. The ranges have the same size (`step_ms`), start at round times and leave no gap; `from_ms` belongs to a range, `to_ms` does not. It is null without a time.
+- There are at most 10 ranges. So that a few very slow solves do not make them useless, the slowest 5 % do not count for their size. If those need more ranges, the last one holds every slower solve, and its `to_ms` is null.
 - To limit the work of a request, the statistics cover at most the newest 50,000 solves. `solve_count` is the number they cover.
 
 ### 8.4 Solves of a Best Result
@@ -642,6 +674,7 @@ All times are whole milliseconds and include the penalty. Clients cut off the di
       "session_id": "5f3c2b1a-7d6e-4c5b-8a99-1e2d3c4b5a69",
       "duration_ms": 10000,
       "penalty": "NONE",
+      "scramble": "D2 F2 U' L2 F2 U B2 R2 D' F2 U2 L' B D' F' R2 U' R D F",
       "solved_at": "2026-12-23T12:00:00Z",
       "is_left_out": true
     }
@@ -666,7 +699,8 @@ All times are whole milliseconds and include the penalty. Clients cut off the di
       "solve_count": 3,
       "dnf_count": 1,
       "mean_ms": 11001,
-      "best_ms": 10000
+      "best_ms": 10000,
+      "ao12": null
     }
   ]
 }
@@ -675,6 +709,7 @@ All times are whole milliseconds and include the penalty. Clients cut off the di
 - `points` covers the whole history, oldest first, with at most 100 points.
 - Up to 100 solves have a point each. In a longer history, a point stands for several consecutive solves: always the same number, except that the last point can have fewer.
 - `mean_ms` and `best_ms` leave out DNFs. Both are null if every solve of the point is a DNF.
+- `ao12` is the Ao12 that ends with the last solve of the point, in the session of that solve. It has the same form as `current` in Section 8.3, and is null while that session has too few solves.
 
 ## 9. Admin API
 

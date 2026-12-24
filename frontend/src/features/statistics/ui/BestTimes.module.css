@@ -1,0 +1,176 @@
+.times {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.heading {
+  font: var(--type-section-title);
+  letter-spacing: var(--tracking-section-title);
+}
+
+.rows {
+  display: grid;
+  grid-template-columns: 84px minmax(112px, auto) minmax(0, 1fr) minmax(118px, auto) 92px;
+  margin: 14px 0 0;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+
+.row,
+.firstRow {
+  display: grid;
+  grid-column: 1 / -1;
+  align-items: center;
+  min-height: 56px;
+  border-top: 1px solid var(--line);
+}
+
+.row {
+  grid-template-columns: subgrid;
+}
+
+.label {
+  font: var(--type-reading-strong);
+}
+
+.time {
+  padding-right: 12px;
+  font: var(--type-row-title);
+  white-space: nowrap;
+}
+
+.quiet,
+.now,
+.more,
+.missing {
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.now {
+  padding-right: 12px;
+  white-space: nowrap;
+}
+
+.link {
+  justify-self: end;
+}
+
+.missing {
+  grid-column: 2 / -1;
+}
+
+.phoneOnly {
+  display: none;
+}
+
+.firstRow {
+  position: relative;
+  grid-template-columns: 120px 260px minmax(0, 456px) minmax(0, 1fr);
+  min-height: 64px;
+}
+
+.rowLink {
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+  text-decoration: none;
+}
+
+.rowLink::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.stickers {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2 / 4;
+  gap: 4px;
+}
+
+.done,
+.open {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  background-color: var(--action-ground);
+}
+
+.open {
+  background-color: var(--placeholder);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rowLink:hover {
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+/* Beside the piles there is not always room for the newest time. */
+@container (max-width: 590px) {
+  .rows {
+    grid-template-columns: 84px minmax(112px, auto) minmax(0, 1fr) auto;
+  }
+
+  .now {
+    display: none;
+  }
+}
+
+@media (max-width: 959px) {
+  .times > .rows,
+  .rows {
+    grid-template-columns: 76px minmax(92px, auto) minmax(0, 1fr) auto;
+    margin-top: 12px;
+    border-bottom: 0;
+  }
+
+  .label {
+    font: var(--type-reading);
+  }
+
+  .now {
+    display: none;
+  }
+
+  .largeOnly {
+    display: none;
+  }
+
+  .phoneOnly {
+    display: inline;
+  }
+
+  .firstRow {
+    grid-template-columns: 76px minmax(92px, auto) minmax(0, 1fr);
+    min-height: 56px;
+  }
+
+  /* The stickers stand below the text, which leaves room for all of them. */
+  .stickers {
+    grid-row: 2;
+    grid-column: 2 / -1;
+    gap: 3px;
+    margin: 4px 0 14px;
+  }
+
+  .more {
+    grid-row: 1;
+    grid-column: 2 / -1;
+    padding-top: 12px;
+  }
+
+  .label:has(+ .stickers) {
+    padding-top: 12px;
+  }
+
+  .stickers > span {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+  }
+}
