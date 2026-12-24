@@ -97,7 +97,7 @@ Modules should maintain clear boundaries and communicate through well-defined in
 - Vite
 - React Router
 - CSS Modules, with design tokens as CSS custom properties
-- Lucide icons and the Inter font, self-hosted
+- Lucide icons and the Rubik font, self-hosted
 
 The frontend is a single application. The MVP contains the user-facing platform; the administrative interface is added to the same application after the MVP.
 

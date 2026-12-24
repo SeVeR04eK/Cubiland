@@ -135,22 +135,18 @@ signed-in users off `/login`, `/register`, `/check-email` and
 `/resend-verification` and `/forgot-password`; the emailed links `/verify-email` and `/reset-password` open for everyone. Route guards
 only shape the UI; the API enforces authorization on every request.
 
-**Screens.** The sign-in, registration and "Check your email" screens are
-built from the hi-fi frames in `design/screens/03-ui-design`
-(`01-01-login`, `01-02-registration`,
-`auth-email-verification-pending-verification` and the `mobile-*` frames),
-not from the `02-wireframes`. While a request runs or after it fails, the
-form is replaced by the design's loading or error card; Try again returns to
-the form with its values kept. The "Scramble of the day" beside the forms is
-the design's fixed scramble, not served by the API.
+**Screens.** The pages for signing in, creating an account and the emailed links
+are built from the frames 01 in `design/screens/03-ui-design`. `AuthPage` puts
+the title and a cube on the mat and the form on the sheet beside it. A form
+stays on the page while its request runs and after it fails.
 
-**Workspace.** Signed-in pages share the header and sidebar in
-`src/app/layout`. The sidebar lists only destinations that exist, currently
-Overview, Learning, Timer, Statistics and Settings; the account card at its bottom has a menu
-with Account details and Sign out. Below 1280 px the header's button shows the sidebar in
-place of the page. `PublicLayout` frames the pages that are open to everyone:
-the workspace for signed-in users, and a header with a sign-in link for
-visitors.
+**Frame of the pages.** `AppLayout` in `src/app/layout` frames every page, for
+users and for visitors. The navigation stands at the top, and on a phone at the
+foot as a tab bar. It lists only destinations that exist: Learn, Timer and
+Statistics. The overview is behind the logo, and the account menu has the
+account, the timer settings and signing out. A route's `handle` (`PageFrame` in
+`pageFrame.ts`) says when the top bar of a phone shows a way back or another
+content, and when there is no tab bar.
 
 **Account.** `src/features/profile` holds `/account`, `/account/edit` and
 `/settings`. The profile is the auth store's `user`; saving sends only the
@@ -242,12 +238,12 @@ so a new solve or a completed lesson shows here as well.
 `src/features/learning` shows the published courses from the API with TanStack
 Query:
 
-| Route                                  | Page                                    | Visitors                         |
-| -------------------------------------- | --------------------------------------- | -------------------------------- |
-| `/courses`                             | Course catalog, Learning in the sidebar | Yes, with Sign in to start       |
-| `/courses/:courseId`                   | A course and its lessons                | Yes, with the lessons locked     |
-| `/courses/:courseId/lessons/:lessonId` | A lesson                                | Sent to sign in, then back to it |
-| `…/lessons/:lessonId/complete`         | Confirms a completed lesson             | Sent to sign in, then back to it |
+| Route                                  | Page                                 | Visitors                         |
+| -------------------------------------- | ------------------------------------ | -------------------------------- |
+| `/courses`                             | The courses, Learn in the navigation | Yes, with Sign in to start       |
+| `/courses/:courseId`                   | A course and its lessons             | Yes, with the lessons locked     |
+| `/courses/:courseId/lessons/:lessonId` | A lesson                             | Sent to sign in, then back to it |
+| `…/lessons/:lessonId/complete`         | Confirms a completed lesson          | Sent to sign in, then back to it |
 
 Only the interface asks for an account; the API serves published lessons to
 everyone.
@@ -290,11 +286,9 @@ without a solve. `lib/inspection.ts` has its rules: the seconds left, and the
 seconds and twice after 12, and shows it as text.
 
 **Focus.** From the moment the timer is held until the solve ends, the clock
-covers the page and is all there is to see. The inspection covers it too, with
-a hint and its cancel button under the clock. The clock rests in the middle of
-its card, as in the design, and glides to the middle of the screen and back.
-This replaces the running frames of the design, which keep the scramble and a
-Stop button.
+fills the screen and is all there is to see: red while it is held, green when
+letting go starts the solve. The inspection fills it too, with a hint and its
+cancel button under the clock. The clock never animates.
 
 **Saving.** `model/unsavedSolves.ts` puts a finished solve into `localStorage`
 before it is sent, and removes it once the API has confirmed it. Solves that
@@ -303,10 +297,11 @@ next visit. Each solve has its own ID, so sending it twice stores it once. With
 auto-save off, a solve is kept nowhere until the user presses Save solve, and
 the next solve replaces it.
 
-**Sessions.** Solves go into the chosen session, by default the newest one.
-The Sessions button opens a list to choose, create, rename and delete them. The
-choice is remembered in the browser. The panel shows the last ten solves of the
-session, newest first, and its current and best averages.
+**Sessions.** Solves go into the chosen session, by default the newest one. The
+name of the session on the sheet opens a popover to choose another; a list of
+all sessions has what is needed to create, rename and delete them. The choice is
+remembered in the browser. The sheet shows the averages of the session and its
+latest solves, newest first.
 
 **Averages.** `lib/averages.ts` follows the same rules as the API, which are in
 [BUSINESS_RULES.md](../docs/02-requirements/BUSINESS_RULES.md), section 6.1;
@@ -338,10 +333,10 @@ library cannot be loaded or does not answer within 30 seconds. If the worker
 could not start, trying again fails too until the page is reloaded.
 
 `cubeStateFromMoves` from `@/shared/lib/cubeState` turns a scramble or an
-algorithm into the state that `CubeNet` draws:
+algorithm into the state that `Cube` draws:
 
 ```tsx
-<CubeNet state={cubeStateFromMoves("R U R' U'")} />
+<Cube state={cubeStateFromMoves("R U R' U'")} />
 ```
 
 It starts from a solved cube with white on top and green in front, or from the
@@ -410,46 +405,61 @@ summarised in [Design-System.md](../docs/03-design/Design-System.md). Run the
 dev server and open <http://localhost:3000/design-system> to see every
 shared component and state; the page exists in development only.
 
-**Tokens.** `src/shared/styles/tokens.css` defines the palette, colour
-roles, spacing (`--space-1` = 4 px up to `--space-24` = 96 px), radii,
-elevation, text styles (`font: var(--text-body)`) and motion as CSS custom
-properties. Style components with CSS Modules and role tokens such as
-`--color-surface-base` or `--color-text-secondary`, not raw colours or the
-primitive ramps. Breakpoints are mobile ≤ 767 px, tablet 768–1279 px and
-desktop ≥ 1280 px. Inter and JetBrains Mono (scrambles and overlines) are
-self-hosted from `@fontsource-variable`.
+**Tokens.** `src/shared/styles/tokens.css` defines the colours, radii, text
+styles, page measures and motion as CSS custom properties. Every part of a page
+stands on one of two grounds, set with `data-ground`: the dark `mat` for the
+cube, the clock and actions, and the white `sheet` for reading and forms. The
+ground sets the role tokens, such as `--ink`, `--text-quiet`, `--line` and
+`--link`, so a component looks right on both. Style components with CSS Modules
+and these tokens, not with raw colours. Set text with a text style and its
+tracking, for example `font: var(--type-page-title)` and
+`letter-spacing: var(--tracking-page-title)`.
+
+**Widths.** The design is drawn at 1440 and at 390 px. The layout for phones
+applies up to 959 px, where the mat stands above the sheet. The content is at
+most 1280 px wide; `--page-margin` and `--page-gutter` keep it in line with the
+navigation.
+
+**Font.** Rubik is self-hosted from `@fontsource-variable`. Until it has loaded,
+`fonts.css` stretches Arial to its measures, so that no line breaks differently
+afterwards.
+
+**Motion.** Only `transform`, `opacity` and `clip-path` move, with the durations
+and curves of `tokens.css`. `usePresence` keeps an element on the page until it
+has moved out, and turns it around when it is opened again on its way. What is
+used all the time, such as the clock and the navigation, does not move. With
+Reduced Motion, every change applies at once.
 
 **Icons.** The design's icons are Lucide, so use
 [`lucide-react`](https://lucide.dev/icons/) (24 px, 2 px stroke by default)
 instead of copying SVGs from the export. Mark decorative icons
 `aria-hidden`.
 
-**Logo and app icons.** The header uses
-`src/shared/assets/cubiland-logo.png`, four times its displayed size for
-high-density screens. `public/` holds the favicon, the home-screen icons and
-`manifest.json`, which are served from the site root. All are scaled from
-`cubiland-logo-original.png`; the app does not import that file, so it is not
-part of the bundle.
+**Logo and app icons.** `Logo` draws the sign and the name as an SVG. `public/`
+holds the favicon, the home-screen icons and `manifest.json`, which are served
+from the site root. The icons are scaled from
+`src/shared/assets/cubiland-logo-original.png`; the app does not import that
+file, so it is not part of the bundle.
 
 **Components.** Import from `@/shared/ui`:
 
-| Component                                                  | Use                                                                                                                                                               |
-| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Button`, `ButtonLink`                                     | Actions and navigation styled as buttons: `primary`, `secondary`, `outline`, `achievement` (rewards only), `destructive`; `loading` keeps focus and blocks clicks |
-| `IconButton`                                               | Icon-only button: 44 × 44 px, or 40 × 40 px when `outline`; `label` is required                                                                                   |
-| `TextField`                                                | Labeled input with `hint`, `error`, `success` and `validating` messages                                                                                           |
-| `PasswordField`                                            | `TextField` for passwords with a show or hide button                                                                                                              |
-| `TextArea`                                                 | Multi-line text input styled as `TextField`, with a hint and error                                                                                                |
-| `SelectField`                                              | Labeled choice from a list on the native `<select>`; the list follows the design where the browser can style it                                                   |
-| `Switch`                                                   | Labeled on or off switch                                                                                                                                          |
-| `Card`                                                     | Content surface with optional title, description, metadata and loading state                                                                                      |
-| `Dialog`                                                   | Modal on the native `<dialog>`; controlled by `open` and `onClose`                                                                                                |
-| `toast`, `Toaster`                                         | `toast.success()`, `toast.error()`, `toast.info()`; `Toaster` is mounted in `App`                                                                                 |
-| `LoadingState`, `EmptyState`, `ErrorState`, `SuccessState` | The design's feedback cards, titled after the screen they stand for; use `variant="form"` for a failed form                                                       |
-| `StatusMessage`, `Spinner`                                 | Explicit error or success line; decorative spinner                                                                                                                |
-| `AppHeader`, `HeaderLink`                                  | The global header with the logo and wordmark and a link or control on the right; `variant="workspace"` above the sidebar                                          |
-| `CubeNet`                                                  | Unfolded 3×3×3 cube; show its scramble as text next to it                                                                                                         |
-| `WorkspacePage`                                            | Heading, subtitle and content of a signed-in page                                                                                                                 |
+| Component                                | Use                                                                                                                                                                             |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`, `ButtonLink`                   | Actions and links styled as buttons: `primary` for the main one, `secondary`, `outline` for a third one on the mat, `destructive`; `loading` keeps the focus and ignores clicks |
+| `IconButton`                             | Button with only an icon; `label` is required                                                                                                                                   |
+| `TextLink`, `LinkButton`                 | A link in the colour of its ground, and an action that looks like one                                                                                                           |
+| `TextField`, `PasswordField`, `TextArea` | Labeled fields with a `hint` or an `error` below them; `TextArea` can show a `count`                                                                                            |
+| `Switch`, `Choice`                       | On or off, and a choice between two to four short values. The visible name stands beside them                                                                                   |
+| `Filter`, `Tabs`                         | A button that narrows a page down to one part, and links between the pages of one area                                                                                          |
+| `Dialog`                                 | Modal on the native `<dialog>`, controlled by `open` and `onClose`; with `sheet` it rises from the foot of a phone                                                              |
+| `toast`, `Toaster`                       | `toast.success()`, `toast.error()`, `toast.info()`, with an `action` such as Undo; `Toaster` is mounted in `App`                                                                |
+| `useFailureMessage`                      | A message for as long as something has failed, with another try                                                                                                                 |
+| `StatusMessage`                          | The result of a form or a dialog, beside it                                                                                                                                     |
+| `MatPage`                                | A page that says what has happened and where to go on, such as a failed load or a wrong address                                                                                 |
+| `Skeleton`                               | A gray shape where content is loading; say what is loading in a text for screen readers                                                                                         |
+| `Cube`, `TurningCube`, `StickerFace`     | A 3×3×3 cube in any state, one that turns its layers, and one face from the front                                                                                               |
+| `Avatar`, `RecordTag`, `Logo`            | The picture made from a name, the mark of a personal best, and the logo                                                                                                         |
+| `TopBarEnd`                              | Puts something at the end of the top bar of a phone                                                                                                                             |
 
 Toasts render behind an open modal dialog, which sits in the browser's top
 layer. Report the outcome of an action started in a dialog with the

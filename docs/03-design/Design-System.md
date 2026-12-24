@@ -1,7 +1,7 @@
 # Cubiland — Design System
 
 **Version:** 2.0  
-**Status:** Designed; not yet implemented in the frontend  
+**Status:** Implemented in the frontend  
 **Last Updated:** 2026-12-24
 
 ## 1. Overview
@@ -253,24 +253,25 @@ From holding to stopping, only the clock is on the screen.
 | Desktop | 1440 px | Navigation at the top | Mat and sheet side by side or as a band |
 | Phone | 390 px | Top bar and tab bar | Single column, mat above sheet |
 
-The widths in between are not designed yet, and not every desktop screen has a
-phone version (see the [Sitemap](Sitemap.md)). The app currently switches its
-layout at 767 px and 1279 px, as defined in version 1.0.
+The widths in between are not designed, and not every desktop screen has a
+phone version (see the [Sitemap](Sitemap.md)). The app uses the layout for
+phones up to 959 px, and above that keeps the content at most 1280 px wide.
 
 Every device keeps full functionality; mobile is not a reduced version. The
 accessibility target is WCAG 2.2 AA.
 
 ## 11. Implementation
 
-The frontend still implements version 1.0: the CSS custom properties in
-`frontend/src/shared/styles/tokens.css`, the shared components in
-`frontend/src/shared/ui/` and the development-only `/design-system` page show
-the previous design until the screens are rebuilt. Only the logo is already
-the new one. See the [frontend README](../../frontend/README.md#design-system).
+The CSS custom properties in `frontend/src/shared/styles/tokens.css` hold the
+values of this document, and `frontend/src/shared/ui/` the shared components.
+The development-only `/design-system` page shows them all. See the
+[frontend README](../../frontend/README.md#design-system).
 
-The design does not define motion. The app's values from version 1.0 are 150 ms
-for feedback and 200 ms for transitions; with Reduced Motion, state changes
-apply immediately.
+The design does not define motion. The app uses 150 ms for feedback, 200 ms for
+transitions and 280 ms for what rises from the foot of a phone. Only position,
+opacity and clipping are animated, and nothing that people use all the time,
+such as the clock and the navigation. With Reduced Motion, state changes apply
+immediately.
 
 ## 12. Design References
 

@@ -1,7 +1,7 @@
 # Cubiland — User Flows
 
 **Version:** 2.0  
-**Status:** Designed; not yet implemented in the frontend  
+**Status:** Implemented for the pages that exist; see the [Sitemap](Sitemap.md), section 4  
 **Last Updated:** 2026-12-24
 
 ## 1. Overview
