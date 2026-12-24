@@ -33,7 +33,7 @@ describe('courseToContinue', () => {
 
   it.each([
     ['the course used last', [untouched, older, newer], newer],
-    ['another one once that is completed', [done, untouched, older], older],
+    ['the next of the catalog once that is completed', [done, untouched, older], untouched],
     ['the first of the catalog without any progress', [untouched, entry('second')], untouched],
     ['the course completed last when none is left', [entry('early', 11, 12), done], done],
   ])('is %s', (_, entries, expected) => {

@@ -75,10 +75,11 @@ export function courseToContinue<
   Entry extends { course: Course; progress: CourseProgress | undefined },
 >(entries: Entry[]): Entry | undefined {
   const withLessons = entries.filter(({ course }) => course.lesson_count > 0);
-  const open = withLessons.filter(({ progress }) => progress?.next_lesson_id);
-  return (open.length > 0 ? open : withLessons).toSorted(
+  const isOpen = ({ progress }: Entry) => Boolean(progress?.next_lesson_id);
+  const last = withLessons.toSorted(
     (a, b) => lastActivity(b.progress) - lastActivity(a.progress),
   )[0];
+  return last && isOpen(last) ? last : (withLessons.find(isOpen) ?? last);
 }
 
 /** Every lesson of a course in the order learners take them. */
