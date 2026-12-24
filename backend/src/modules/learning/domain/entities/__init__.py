@@ -12,6 +12,7 @@ from src.modules.learning.domain.entities.course_progress import (
     CourseProgress,
     LessonProgress,
 )
+from src.modules.learning.domain.entities.learning_streak import LearningStreak
 from src.modules.learning.domain.entities.user_lesson_progress import (
     LessonProgressStatus,
     UserLessonProgress,
@@ -24,6 +25,7 @@ __all__ = [
     "Course",
     "CourseProgress",
     "CourseSection",
+    "LearningStreak",
     "Lesson",
     "LessonProgress",
     "LessonProgressStatus",

@@ -209,6 +209,14 @@ class SqlAlchemyUserLessonProgressRepository:
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
+    async def list_for_user(self, user_id: UserId) -> list[UserLessonProgress]:
+        models = await self._session.scalars(
+            select(UserLessonProgressModel).where(
+                UserLessonProgressModel.user_id == user_id.value
+            )
+        )
+        return [_progress_from_model(model) for model in models]
+
     async def list_for_lessons(
         self, user_id: UserId, lesson_ids: Sequence[UUID]
     ) -> list[UserLessonProgress]:

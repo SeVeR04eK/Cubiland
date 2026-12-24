@@ -9,6 +9,10 @@ from src.shared.domain import UserId
 class UserLessonProgressRepository(Protocol):
     """Every method is limited to one user, so no progress of another can leak."""
 
+    async def list_for_user(self, user_id: UserId) -> list[UserLessonProgress]:
+        """Return all of the user's progress, also in lessons no longer published."""
+        ...
+
     async def list_for_lessons(
         self, user_id: UserId, lesson_ids: Sequence[UUID]
     ) -> list[UserLessonProgress]:

@@ -46,6 +46,7 @@ A rule marked **TBD** is intentionally unresolved. It must not be implemented ba
 | BR-LRN-004 | **Decision confirmed 2026-12-23:** Users complete the lessons of a course one by one, in the order of the course. A lesson stays locked until every lesson before it is completed. A lesson is completed with an explicit action, can then be opened again and stays completed. |
 | BR-LRN-005 | **Decision confirmed 2026-11-22:** CFOP and Full CFOP are explicitly excluded from the MVP. They will be considered for future phases. |
 | BR-LRN-006 | Additional puzzle types and methods may be added in later product stages; exact scope is **TBD**. |
+| BR-LRN-007 | A learning streak is the number of days in a row on which a user started or completed a lesson. It ends when a whole day passes without either. Opening a lesson again does not count, because it is not recorded. Days begin at midnight in the user's current time zone. |
 
 ## 6. Solve and Statistics Rules
 
@@ -59,6 +60,7 @@ A rule marked **TBD** is intentionally unresolved. It must not be implemented ba
 | BR-SLV-006 | When an eligible solve is edited or deleted, dependent statistics must reflect the updated dataset. |
 | BR-SLV-007 | **Decision confirmed 2026-12-23:** Statistics are calculated as described in section 6.1, for all of a user's solves or for one session. |
 | BR-SLV-008 | A visitor's solves are never saved: they stay in the open page until it is reloaded (DEC-021). |
+| BR-SLV-009 | The solves of today are all solves from midnight to the next midnight in the user's current time zone, including DNFs. |
 
 ### 6.1 Statistics Formulas
 

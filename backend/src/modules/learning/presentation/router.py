@@ -1,6 +1,7 @@
 from collections.abc import Awaitable, Callable
 from typing import Annotated
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
@@ -18,6 +19,7 @@ from src.modules.learning.presentation.schemas import (
     CourseListResponse,
     CourseProgressResponse,
     CourseResponse,
+    LearningStreakResponse,
     LessonListResponse,
     LessonProgressResponse,
     LessonResponse,
@@ -25,6 +27,7 @@ from src.modules.learning.presentation.schemas import (
     PaginationResponse,
     SectionListResponse,
     SectionResponse,
+    TimeZoneName,
 )
 from src.shared.domain import UserId
 
@@ -106,6 +109,23 @@ def build_router(current_user_id: CurrentUserIdDependency) -> APIRouter:
     """
     router = APIRouter(tags=["learning"])
     router.include_router(public_router)
+
+    @router.get("/learning/streak")
+    async def get_learning_streak(
+        time_zone: Annotated[
+            TimeZoneName,
+            Query(
+                description=(
+                    "IANA name of the user's time zone, such as Europe/London. "
+                    "It decides when a day begins."
+                )
+            ),
+        ],
+        user_id: Annotated[UserId, Depends(current_user_id)],
+        service: ProgressService,
+    ) -> LearningStreakResponse:
+        streak = await service.get_streak(user_id, ZoneInfo(time_zone))
+        return LearningStreakResponse.from_streak(streak)
 
     @router.get("/courses/{course_id}/progress")
     async def get_course_progress(

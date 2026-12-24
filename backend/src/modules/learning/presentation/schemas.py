@@ -1,8 +1,10 @@
 from datetime import datetime
+from functools import cache
 from typing import Annotated, Literal, Self
 from uuid import UUID
+from zoneinfo import available_timezones
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from src.modules.learning.application.course_service import (
     CourseOverview,
@@ -11,11 +13,30 @@ from src.modules.learning.application.course_service import (
 )
 from src.modules.learning.domain import (
     CourseProgress,
+    LearningStreak,
     Lesson,
     LessonProgress,
     LessonProgressStatus,
     SkillLevel,
 )
+
+
+@cache
+def _time_zone_names() -> frozenset[str]:
+    # Reads a directory, so it is done only once.
+    return frozenset(available_timezones())
+
+
+def _known_time_zone(name: str) -> str:
+    # Compared with the known names, because ZoneInfo opens a file with the name
+    # it is given. A client must not decide which, and some names, such as very
+    # long ones, fail with an OSError instead of "not found".
+    if name not in _time_zone_names():
+        raise ValueError("Must be the name of an IANA time zone.")
+    return name
+
+
+type TimeZoneName = Annotated[str, AfterValidator(_known_time_zone)]
 
 
 class CourseResponse(BaseModel):
@@ -230,6 +251,22 @@ class CourseProgressResponse(BaseModel):
                 for lesson in progress.lessons
             ],
         )
+
+
+class LearningStreakResponse(BaseModel):
+    day_count: int = Field(
+        description=(
+            "Days in a row on which the user started or completed a lesson, up to "
+            "today or yesterday."
+        )
+    )
+    includes_today: bool = Field(
+        description="If false, the streak ends unless the user continues it today."
+    )
+
+    @classmethod
+    def from_streak(cls, streak: LearningStreak) -> Self:
+        return cls(day_count=streak.day_count, includes_today=streak.includes_today)
 
 
 def _publication_time(value: datetime | None) -> datetime:

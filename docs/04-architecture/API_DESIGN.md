@@ -437,6 +437,21 @@ Course progress is derived from the progress records of lessons belonging to the
 - `next_lesson_id` is the lesson to continue with: the first one that is not completed. It is null when there is none left. The lessons after it are locked, unless they are already completed.
 - Only published lessons count. Progress in an archived lesson is kept, and counts again if the lesson returns.
 
+### 6.4 Learning Streak
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| GET | `/learning/streak` | Retrieve on how many days in a row the user has been learning | Authenticated |
+
+```json
+{ "day_count": 2, "includes_today": false }
+```
+
+- The rule is BR-LRN-007 in `../02-requirements/BUSINESS_RULES.md`. The streak is derived from `started_at` and `completed_at` of the user's lesson progress on every request.
+- `time_zone` is required, because it decides when a day begins. It is an IANA name, such as `Europe/London`, which browsers know as `Intl.DateTimeFormat().resolvedOptions().timeZone`. Renamed zones, such as `Asia/Calcutta`, are accepted. An unknown name is answered with 422.
+- `includes_today` is false if the last day of the streak was yesterday. The streak then ends unless the user continues it today.
+- Without a streak, `day_count` is 0.
+
 ## 7. Timer and Solve Records API
 
 The timer runs on the frontend. The backend stores completed solves and provides solve history and statistics inputs.
@@ -519,6 +534,7 @@ For MVP:
 - `sort_by` supports `solved_at` and `duration_ms`. `duration_ms` is the measured time, so penalties do not affect the order.
 - `sort_order` supports `asc` and `desc`.
 - `from` and `to` are inclusive ISO 8601 date-time boundaries.
+- To count the solves of today, a client sends its local day as `from` and `to` with `limit=1` and reads `pagination.total`. The API does not know the time zone of the user. `to` is one millisecond before the next local midnight, which is not always 24 hours after the last one, because the clocks change. Without `to`, solves from a device whose clock is ahead could count too early.
 - The API validates limits and filter values.
 
 ### 7.4 Solve Sessions
