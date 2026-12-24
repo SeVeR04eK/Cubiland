@@ -21,7 +21,7 @@ export interface CubeTurnerOptions {
   /** Called when no move is left. */
   onRest?: () => void;
   /** Milliseconds for a quarter turn; slower where the turn is the lesson. */
-  quarterTurn?: number;
+  quarterTurn?: () => number | undefined;
 }
 
 export interface CubeTurner {
@@ -31,6 +31,13 @@ export interface CubeTurner {
   show: (pose: CubePose) => void;
   /** Stands still in the middle of a move, for when the cube leaves the page. */
   stop: () => void;
+}
+
+/** Whether two moves are the same turn, also if they are written differently. */
+function isSameTurn(move: string, other: string | undefined): boolean {
+  return (
+    other !== undefined && JSON.stringify(parseMove(move)) === JSON.stringify(parseMove(other))
+  );
 }
 
 /** Starts and ends gently, as a hand turns a layer. */
@@ -44,7 +51,7 @@ function easeInOut(time: number): number {
  * the moves are done at once.
  */
 export function createCubeTurner(initial: CubePose, options: CubeTurnerOptions): CubeTurner {
-  const { draw, onMove, onRest, quarterTurn = QUARTER_TURN } = options;
+  const { draw, onMove, onRest, quarterTurn } = options;
   let pose = initial;
   /** The first one is the move under way. */
   let queue: { move: string; hurried: boolean }[] = [];
@@ -82,7 +89,7 @@ export function createCubeTurner(initial: CubePose, options: CubeTurnerOptions):
       const { move, hurried } = current;
       if (elapsed === 0) {
         // A layer that already stands in the middle of this move goes on from there.
-        from = pose.move === move ? (pose.progress ?? 0) : 0;
+        from = isSameTurn(move, pose.move) ? (pose.progress ?? 0) : 0;
         onMove?.(move);
       }
 
@@ -93,7 +100,7 @@ export function createCubeTurner(initial: CubePose, options: CubeTurnerOptions):
       elapsed += passed * (hurried ? HURRY : 1);
 
       const half = Math.abs(parseMove(move).quarters) === 2;
-      const duration = quarterTurn * (half ? 1.5 : 1);
+      const duration = (quarterTurn?.() ?? QUARTER_TURN) * (half ? 1.5 : 1);
       if (elapsed < duration) {
         const progress = from + (1 - from) * easeInOut(elapsed / duration);
         setPose({ state: pose.state, move, progress });
@@ -111,7 +118,11 @@ export function createCubeTurner(initial: CubePose, options: CubeTurnerOptions):
     const next = splitMoves(moves);
     if (next.length === 0) return;
     if (prefersReducedMotion()) {
-      for (const move of next) {
+      // The setting can change during a turn, so finish what is left of it first.
+      const [current, ...waiting] = queue.map(({ move }) => move);
+      stop();
+      if (current) setPose({ state: cubeStateFromMoves(current, pose.state) });
+      for (const move of [...waiting, ...next]) {
         onMove?.(move);
         setPose({ state: cubeStateFromMoves(move, pose.state) });
       }

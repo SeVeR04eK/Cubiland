@@ -240,7 +240,7 @@ export function DesignSystemPage() {
             />
           </Sample>
           <Sample name="On and off">
-            <Switch label="Alerts" checked={alerts} onChange={setAlerts} />
+            <Switch label="On and off" checked={alerts} onChange={setAlerts} />
           </Sample>
           <Sample name="Record">
             <span className={styles.inline}>

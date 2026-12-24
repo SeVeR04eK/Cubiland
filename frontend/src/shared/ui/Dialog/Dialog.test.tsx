@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -115,6 +115,35 @@ describe('Dialog', () => {
     rerender(<Dialog open={false} onClose={onClose} title="Settings" />);
 
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('keeps its content, also what was typed, until it has faded out', async () => {
+    class FakeTransition {
+      finish = () => {};
+      finished = new Promise<void>((resolve) => {
+        this.finish = resolve;
+      });
+    }
+    const fade = new FakeTransition();
+    vi.stubGlobal('CSSTransition', FakeTransition);
+    const dialog = (open: boolean) => (
+      <Dialog open={open} onClose={vi.fn()} title={open ? 'Rename Evenings' : ''}>
+        {open && <input aria-label="Name" defaultValue="Evenings" />}
+      </Dialog>
+    );
+    const { container, rerender } = render(dialog(true));
+    const element = container.querySelector('dialog') as HTMLDialogElement;
+    element.getAnimations = () => [fade as unknown as Animation];
+    await userEvent.type(screen.getByLabelText('Name'), ' and mornings');
+
+    rerender(dialog(false));
+
+    expect(element).toHaveTextContent('Rename Evenings');
+    expect(element.querySelector('input')).toHaveValue('Evenings and mornings');
+
+    await act(async () => fade.finish());
+    expect(element).toBeEmptyDOMElement();
+    vi.unstubAllGlobals();
   });
 
   it('shows an explicit status', () => {

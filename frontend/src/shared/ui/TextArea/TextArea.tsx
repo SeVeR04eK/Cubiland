@@ -41,7 +41,7 @@ export function TextArea({
         <label className={styles.label} htmlFor={inputId}>
           {label}
         </label>
-        {count && <span className={styles.count}>{count}</span>}
+        {count != null && <span className={styles.count}>{count}</span>}
       </div>
       <div className={styles.control}>
         <textarea

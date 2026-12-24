@@ -46,9 +46,9 @@ export function Choice<Value extends string | number>({
       selected.style.clipPath = `inset(3px ${right}px 3px ${option.offsetLeft}px round 6px)`;
     }
     cut();
-    // The text gets wider or narrower once the font has loaded.
+    // The options get wider or narrower once the font has loaded.
     const observer = window.ResizeObserver ? new ResizeObserver(cut) : undefined;
-    observer?.observe(row);
+    for (const element of [row, ...row.querySelectorAll('label')]) observer?.observe(element);
     return () => observer?.disconnect();
   }, [index, options]);
 

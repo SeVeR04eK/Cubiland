@@ -31,7 +31,10 @@ export function usePresence<Element extends HTMLElement>(
     let cancelled = false;
     // Reading the animations applies the new styles first, so the transitions
     // that they start are in the list.
-    const animations = ref.current?.getAnimations?.({ subtree: true }) ?? [];
+    // An endless animation, such as that of a loading shape, is not waited for.
+    const animations = (ref.current?.getAnimations?.({ subtree: true }) ?? []).filter(
+      (animation) => animation instanceof CSSTransition,
+    );
     void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
       if (cancelled) return;
       setPresent(false);

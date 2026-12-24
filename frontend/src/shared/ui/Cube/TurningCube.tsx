@@ -67,26 +67,28 @@ export function TurningCube({
   const groupRef = useRef<SVGGElement>(null);
   const poseRef = useRef(initial);
   const turnerRef = useRef<CubeTurner>(undefined);
-  const callbacksRef = useRef({ onMove, onRest });
+  const propsRef = useRef({ ground, arrow, onMove, onRest, quarterTurn });
 
+  // Other colours or an arrow do not interrupt a turn that is under way.
   useLayoutEffect(() => {
-    callbacksRef.current = { onMove, onRest };
-  });
+    propsRef.current = { ground, arrow, onMove, onRest, quarterTurn };
+    if (groupRef.current) drawPose(groupRef.current, poseRef.current, ground, arrow);
+  }, [ground, arrow, onMove, onRest, quarterTurn]);
 
   useLayoutEffect(() => {
     const turner = createCubeTurner(poseRef.current, {
       draw(pose) {
         poseRef.current = pose;
+        const { ground, arrow } = propsRef.current;
         if (groupRef.current) drawPose(groupRef.current, pose, ground, arrow);
       },
-      onMove: (move) => callbacksRef.current.onMove?.(move),
-      onRest: () => callbacksRef.current.onRest?.(),
-      quarterTurn,
+      onMove: (move) => propsRef.current.onMove?.(move),
+      onRest: () => propsRef.current.onRest?.(),
+      quarterTurn: () => propsRef.current.quarterTurn,
     });
-    turner.show(poseRef.current);
     turnerRef.current = turner;
     return () => turner.stop();
-  }, [ground, arrow, quarterTurn]);
+  }, []);
 
   useImperativeHandle(
     ref,

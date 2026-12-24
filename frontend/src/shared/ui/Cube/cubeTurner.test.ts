@@ -40,10 +40,13 @@ describe('createCubeTurner', () => {
     expect(last()).toEqual({ state: cubeStateFromMoves("R U R' U'") });
   });
 
-  it('goes on from a layer that already stands in the middle of the move', () => {
-    const { turner, onRest, progress } = setup({ state: SOLVED_CUBE, move: 'R', progress: 0.4 });
+  it.each([
+    ['R', 'R'],
+    ['Rw', 'r'],
+  ])('goes on from a layer in the middle of %s when it turns %s', (move, turn) => {
+    const { turner, onRest, progress } = setup({ state: SOLVED_CUBE, move, progress: 0.4 });
 
-    turner.turn('R');
+    turner.turn(turn);
     vi.advanceTimersToNextFrame();
 
     expect(progress()[0]).toBeCloseTo(0.4, 2);
@@ -91,5 +94,19 @@ describe('createCubeTurner', () => {
     expect(draw).toHaveBeenCalledTimes(2);
     expect(onRest).toHaveBeenCalledOnce();
     expect(last()).toEqual({ state: cubeStateFromMoves("R U'") });
+  });
+
+  it('finishes the moves that are left when Reduced Motion is turned on', () => {
+    const { turner, onMove, onRest, last } = setup();
+
+    turner.turn('R U');
+    vi.advanceTimersByTime(100);
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    turner.turn('F');
+    vi.advanceTimersByTime(2000);
+
+    expect(last()).toEqual({ state: cubeStateFromMoves('R U F') });
+    expect(onMove.mock.calls.flat()).toEqual(['R', 'U', 'F']);
+    expect(onRest).toHaveBeenCalledOnce();
   });
 });

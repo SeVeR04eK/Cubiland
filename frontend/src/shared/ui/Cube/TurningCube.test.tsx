@@ -49,4 +49,24 @@ describe('TurningCube', () => {
 
     expect(onMove).toHaveBeenCalledExactlyOnceWith('R');
   });
+
+  it('goes on turning when its ground changes', () => {
+    const onRest = vi.fn();
+    const ref = createRef<TurningCubeHandle>();
+    const cube = (ground: 'mat' | 'sheet') => (
+      <TurningCube ref={ref} initial={{ state: SOLVED_CUBE }} ground={ground} onRest={onRest} />
+    );
+    const { container, rerender } = render(cube('mat'));
+
+    act(() => ref.current?.turn('R U'));
+    act(() => vi.advanceTimersByTime(100));
+    rerender(cube('sheet'));
+    act(() => vi.advanceTimersByTime(3000));
+
+    expect(onRest).toHaveBeenCalledOnce();
+    const turned = cubeStateFromMoves('R U');
+    expect(picture(container)).toEqual(
+      picture(render(<Cube state={turned} ground="sheet" />).container),
+    );
+  });
 });
