@@ -50,6 +50,7 @@ def test_openapi_contains_all_identity_authentication_routes() -> None:
 
     assert authentication_routes <= paths.keys()
     assert all("post" in paths[path] for path in authentication_routes)
+    assert "get" in paths["/api/v1/auth/account"]
 
 
 def test_application_registers_centralized_exception_handlers() -> None:

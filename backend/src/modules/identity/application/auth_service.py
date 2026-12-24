@@ -58,6 +58,7 @@ from src.modules.identity.domain.exceptions import (
     InvalidRefreshSessionError,
     LoginRateLimitExceededError,
     UnverifiedUserError,
+    UserNotFoundError,
 )
 from src.modules.identity.domain.value_objects.email import Email
 from src.modules.identity.domain.value_objects.role import Role
@@ -638,6 +639,13 @@ class IdentityAuthService:
         if revoked:
             security_logger.info("security_event_refresh_session_revoked")
         return revoked
+
+    async def get_email(self, user_id: UserId) -> Email:
+        async with self._unit_of_work.transaction() as work:
+            user = await work.users.get_by_id(user_id)
+        if user is None:
+            raise UserNotFoundError
+        return user.email
 
     async def logout_all(self, user_id: UserId) -> int:
         async with self._unit_of_work.transaction() as work:

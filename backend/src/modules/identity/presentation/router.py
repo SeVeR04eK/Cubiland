@@ -38,6 +38,7 @@ from src.modules.identity.domain.exceptions import (
     InvalidRefreshSessionError,
     LoginRateLimitExceededError,
     UnverifiedUserError,
+    UserNotFoundError,
 )
 from src.modules.identity.presentation.dependencies import (
     AuthenticatedUser,
@@ -47,6 +48,7 @@ from src.modules.identity.presentation.dependencies import (
 )
 from src.modules.identity.presentation.schemas import (
     AccountProfileResponse,
+    AccountResponse,
     LoginRequest,
     LoginResponse,
     PasswordResetConfirmRequest,
@@ -299,6 +301,22 @@ async def refresh(
         access_token=result.access_token,
         expires_in=result.access_token_expires_in,
     )
+
+
+@router.get("/account")
+async def get_account(
+    session: Annotated[AsyncSession, Depends(get_session)],
+    user: Annotated[AuthenticatedUser, Depends(get_current_user)],
+    auth: Annotated[IdentityAuthService, Depends(get_auth_service)],
+) -> AccountResponse:
+    """What only the owner of the account sees; the profile leaves it out."""
+    # As in logout_all: the unit of work opens its own transaction.
+    await session.commit()
+    try:
+        email = await auth.get_email(user.id)
+    except UserNotFoundError:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND) from None
+    return AccountResponse(email=email.value)
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)

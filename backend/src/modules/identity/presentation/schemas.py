@@ -44,6 +44,10 @@ class AccountProfileResponse(BaseModel):
     updated_at: datetime
 
 
+class AccountResponse(BaseModel):
+    email: str
+
+
 class LoginResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
