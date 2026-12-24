@@ -4,31 +4,20 @@ import { validateRegistration } from './registrationValidation';
 
 const valid = {
   username: 'speedy_01',
-  display_name: '',
-  password: 'correct-horse',
-  confirm_password: 'correct-horse',
   email: 'cuber@example.com',
+  password: 'correct-horse',
 };
 
 describe('validateRegistration', () => {
-  it('accepts valid details with an empty display name', () => {
+  it('accepts valid details', () => {
     expect(validateRegistration(valid)).toEqual({});
   });
 
-  it('requires every mandatory field', () => {
-    expect(
-      validateRegistration({
-        username: ' ',
-        display_name: '',
-        password: '',
-        confirm_password: '',
-        email: '',
-      }),
-    ).toEqual({
+  it('requires every field', () => {
+    expect(validateRegistration({ username: ' ', email: '', password: '' })).toEqual({
       username: 'Choose a username.',
-      password: 'Choose a password.',
-      confirm_password: 'Confirm your password.',
       email: 'Enter your email address.',
+      password: 'Choose a password.',
     });
   });
 
@@ -49,22 +38,10 @@ describe('validateRegistration', () => {
   );
 
   it('checks the password length', () => {
-    const short = validateRegistration({ ...valid, password: 'short', confirm_password: 'short' });
+    const short = validateRegistration({ ...valid, password: 'short' });
     expect(short.password).toBe('Use at least 8 characters.');
     const long = 'x'.repeat(129);
-    expect(
-      validateRegistration({ ...valid, password: long, confirm_password: long }).password,
-    ).toBe('Use at most 128 characters.');
-  });
-
-  it('requires the confirmation to match the password', () => {
-    expect(
-      validateRegistration({ ...valid, confirm_password: 'correct-horsE' }).confirm_password,
-    ).toBe('Passwords do not match.');
-  });
-
-  it('limits the display name', () => {
-    expect(validateRegistration({ ...valid, display_name: 'x'.repeat(129) }).display_name).toBe(
+    expect(validateRegistration({ ...valid, password: long }).password).toBe(
       'Use at most 128 characters.',
     );
   });

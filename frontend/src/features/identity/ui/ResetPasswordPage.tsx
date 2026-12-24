@@ -1,43 +1,33 @@
-import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
-import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
+import { type FormEvent, useRef, useState } from 'react';
+import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
 
 import { ApiError, isUnconfirmed, REQUEST_TIMEOUT_MS, withDeadline } from '@/services/api';
 import { useMounted } from '@/shared/lib/useMounted';
-import {
-  Button,
-  ButtonLink,
-  ErrorState,
-  LoadingState,
-  PasswordField,
-  SuccessState,
-} from '@/shared/ui';
+import { Button, ButtonLink, PasswordField, StatusMessage, TextLink } from '@/shared/ui';
 
 import * as authApi from '../api/authApi';
-import { recoveryErrorMessage } from '../lib/authErrors';
+import { PASSWORD_REFUSED, recoveryErrorMessage } from '../lib/authErrors';
 import {
   PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
   validateNewPassword,
-  validatePasswordConfirmation,
 } from '../lib/registrationValidation';
 import { useAuthStore } from '../model/authStore';
+import { authCubes } from './authCubes';
 import styles from './AuthForm.module.css';
 import { AuthPage } from './AuthPage';
+import type { ForgotPasswordLocationState } from './ForgotPasswordPage';
+import { LinkExpired } from './LinkExpired';
 
 /** Router state that replaces the token once it has been used. */
 interface RecoveredLocationState {
   recovered: true;
 }
 
-interface FieldErrors {
-  password?: string;
-  confirmPassword?: string;
-}
-
 type SubmitState =
-  | { kind: 'editing'; focus?: keyof FieldErrors }
+  | { kind: 'editing'; failure?: string }
   | { kind: 'submitting' }
-  | { kind: 'rejected'; maybeSaved: boolean }
-  | { kind: 'failed'; message: string };
+  | { kind: 'rejected'; maybeSaved: boolean };
 
 /** Landing page of the emailed link, /reset-password?token=… */
 export function ResetPasswordPage() {
@@ -49,15 +39,13 @@ export function ResetPasswordPage() {
   if ((location.state as RecoveredLocationState | null)?.recovered) {
     return (
       <AuthPage
-        title="Recover access"
-        subtitle="Get back to your Cubiland account."
-        className={styles.recoveryPage}
+        title="Your new password is saved"
+        lead="You are signed out everywhere. Sign in again on each device you use."
+        cube={authCubes.solved}
       >
-        <SuccessState
-          title="Recover access"
-          message="Your account access has been recovered."
-          action={<ButtonLink to="/login">Back to sign in</ButtonLink>}
-        />
+        <div className={styles.actions}>
+          <ButtonLink to="/login">Sign in</ButtonLink>
+        </div>
       </AuthPage>
     );
   }
@@ -69,25 +57,16 @@ function ResetPassword({ token }: { token: string }) {
   const navigate = useNavigate();
   const isMounted = useMounted();
   const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [fieldError, setFieldError] = useState<string>();
   const [submit, setSubmit] = useState<SubmitState>({ kind: 'editing' });
   const passwordRef = useRef<HTMLInputElement>(null);
-  const confirmPasswordRef = useRef<HTMLInputElement>(null);
   /** An earlier attempt got no answer, so it may have used up the link. */
   const unconfirmed = useRef(false);
-  const titleId = useId();
 
-  useEffect(() => {
-    if (submit.kind !== 'editing' || !submit.focus) return;
-    const ref = submit.focus === 'password' ? passwordRef : confirmPasswordRef;
-    ref.current?.focus();
-  }, [submit]);
-
-  function showForm(errors: FieldErrors) {
-    setFieldErrors(errors);
-    const focus = !errors.password && errors.confirmPassword ? 'confirmPassword' : 'password';
-    setSubmit({ kind: 'editing', focus });
+  function refuse(message: string) {
+    setFieldError(message);
+    setSubmit({ kind: 'editing' });
+    passwordRef.current?.focus();
   }
 
   async function finish() {
@@ -106,12 +85,10 @@ function ResetPassword({ token }: { token: string }) {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const errors: FieldErrors = {
-      password: validateNewPassword(password),
-      confirmPassword: validatePasswordConfirmation(password, confirmPassword),
-    };
-    if (errors.password || errors.confirmPassword) {
-      showForm(errors);
+    if (submit.kind === 'submitting') return;
+    const invalid = validateNewPassword(password);
+    if (invalid) {
+      refuse(invalid);
       return;
     }
 
@@ -129,16 +106,12 @@ function ResetPassword({ token }: { token: string }) {
       if (error instanceof ApiError && error.status === 400) {
         setSubmit({ kind: 'rejected', maybeSaved: unconfirmed.current });
       } else if (error instanceof ApiError && error.status === 422) {
-        // The backend checks a list of breached passwords but does not name
-        // the rule that failed.
-        showForm({
-          password: 'This password is too common or has appeared in a data breach. Choose another.',
-        });
+        refuse(PASSWORD_REFUSED);
       } else {
         const message = recoveryErrorMessage(error);
         setSubmit({
-          kind: 'failed',
-          message: isUnconfirmed(error)
+          kind: 'editing',
+          failure: isUnconfirmed(error)
             ? `${message} Your new password may already be saved.`
             : message,
         });
@@ -149,97 +122,79 @@ function ResetPassword({ token }: { token: string }) {
     await finish();
   }
 
-  let content;
-  if (submit.kind === 'submitting') {
-    content = <LoadingState title="Set a new password" description="Saving your new password…" />;
-  } else if (submit.kind === 'rejected' && submit.maybeSaved) {
-    content = (
-      <ErrorState
-        title="Check your new password"
-        message="This link no longer works, so the new password from your earlier attempt may be saved. Try signing in with that one."
-        action={
-          <>
-            <ButtonLink to="/login">Back to sign in</ButtonLink>
-            <ButtonLink to="/forgot-password" kind="secondary">
-              Request a new link
-            </ButtonLink>
-          </>
-        }
-      />
+  if (submit.kind === 'rejected' && submit.maybeSaved) {
+    return (
+      <AuthPage
+        title="Try your new password"
+        lead="This link no longer works, so the password from your first try may be saved already."
+        cube={authCubes.twoLayers}
+      >
+        <div className={styles.actions}>
+          <ButtonLink to="/login">Sign in</ButtonLink>
+          <ButtonLink to="/forgot-password" kind="secondary">
+            Send a new link
+          </ButtonLink>
+        </div>
+      </AuthPage>
     );
-  } else if (submit.kind === 'rejected') {
-    content = (
-      <ErrorState
-        title="Recovery link expired"
-        message="This link has expired or was already used."
-        action={<ButtonLink to="/forgot-password">Request a new link</ButtonLink>}
-      />
-    );
-  } else if (submit.kind === 'failed') {
-    content = (
-      <ErrorState
-        variant="form"
-        title="Set a new password"
-        message={submit.message}
-        onRetry={() => showForm({})}
-      />
-    );
-  } else {
-    content = (
-      <section aria-labelledby={titleId} className={styles.card}>
-        <h2 id={titleId}>Set a new password</h2>
+  }
 
-        <form className={styles.form} noValidate onSubmit={handleSubmit}>
+  if (submit.kind === 'rejected') {
+    return (
+      <LinkExpired
+        send={authApi.requestPasswordReset}
+        onSent={(email) => {
+          const next: ForgotPasswordLocationState = { email, sent: true };
+          void navigate('/forgot-password', { state: next });
+        }}
+        explain={recoveryErrorMessage}
+      >
+        <TextLink to="/login">Back to sign in</TextLink>
+      </LinkExpired>
+    );
+  }
+
+  const failure = submit.kind === 'editing' ? submit.failure : undefined;
+  return (
+    <AuthPage
+      title="Set a new password"
+      lead="You are then signed out everywhere. Sign in again on each device you use."
+      cube={authCubes.twoLayers}
+    >
+      <form className={styles.form} noValidate onSubmit={handleSubmit}>
+        {failure && (
+          <StatusMessage tone="error" boxed className={styles.alert}>
+            {failure}
+          </StatusMessage>
+        )}
+        <div className={styles.fields}>
           <PasswordField
             ref={passwordRef}
             label="New password"
             name="password"
             autoComplete="new-password"
-            placeholder="Enter your new password"
-            hint="Saving it signs you out on every device."
+            hint={`At least ${PASSWORD_MIN_LENGTH} characters.`}
             value={password}
             maxLength={PASSWORD_MAX_LENGTH}
-            error={fieldErrors.password}
+            required
+            readOnly={submit.kind === 'submitting'}
+            error={fieldError}
             onChange={(event) => {
               setPassword(event.target.value);
-              setFieldErrors((current) => ({ ...current, password: undefined }));
+              setFieldError(undefined);
             }}
           />
-          <PasswordField
-            ref={confirmPasswordRef}
-            label="Confirm new password"
-            name="confirm_password"
-            autoComplete="new-password"
-            placeholder="Confirm your new password"
-            value={confirmPassword}
-            maxLength={PASSWORD_MAX_LENGTH}
-            error={fieldErrors.confirmPassword}
-            onChange={(event) => {
-              setConfirmPassword(event.target.value);
-              setFieldErrors((current) => ({ ...current, confirmPassword: undefined }));
-            }}
-          />
-          <Button type="submit" fullWidth className={styles.submit}>
-            Save new password
-          </Button>
-        </form>
-
-        <p className={styles.footer}>
-          <Link to="/login" className={styles.link}>
-            Back to sign in
-          </Link>
-        </p>
-      </section>
-    );
-  }
-
-  return (
-    <AuthPage
-      title="Recover access"
-      subtitle="Get back to your Cubiland account."
-      className={styles.recoveryPage}
-    >
-      {content}
+        </div>
+        <Button
+          type="submit"
+          fullWidth
+          className={styles.submit}
+          loading={submit.kind === 'submitting'}
+          loadingLabel="Saving"
+        >
+          Save password
+        </Button>
+      </form>
     </AuthPage>
   );
 }

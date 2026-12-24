@@ -4,12 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { jsonResponse } from '../test/fixtures';
 import { renderRoutes } from '../test/renderRoutes';
-import { CheckEmailPage, RESEND_COOLDOWN_SECONDS } from './CheckEmailPage';
-import { LoginPage } from './LoginPage';
+import { CheckEmailPage } from './CheckEmailPage';
+import { RESEND_COOLDOWN_SECONDS } from './SendAgain';
 
 const routes = [
   { path: '/check-email', element: <CheckEmailPage /> },
-  { path: '/login', element: <LoginPage /> },
   { path: '/register', element: <p>Registration</p> },
 ];
 
@@ -29,58 +28,60 @@ describe('CheckEmailPage', () => {
     vi.useRealTimers();
   });
 
-  // One act per second: each tick schedules the next after React re-renders.
   function passSeconds(seconds: number) {
-    for (let second = 0; second < seconds; second += 1) {
-      act(() => {
-        vi.advanceTimersByTime(1000);
-      });
-    }
+    act(() => {
+      vi.advanceTimersByTime(seconds * 1000);
+    });
   }
 
   function passCooldown() {
     passSeconds(RESEND_COOLDOWN_SECONDS);
   }
 
-  it('shows the address and the pending verification status', () => {
+  it('shows the address and where to look', () => {
     renderRoutes(routes, entry);
 
     expect(screen.getByRole('heading', { level: 1, name: 'Check your email' })).toBeInTheDocument();
-    expect(screen.getByText('Look for a verification link in your inbox.')).toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', { level: 2, name: 'cuber@example.com' }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('Pending verification');
-    expect(screen.getByRole('link', { name: 'Change email address' })).toHaveAttribute(
+    expect(screen.getByText(/We sent a link to/)).toHaveTextContent('cuber@example.com');
+    expect(screen.getByText('Nothing there? Look in your spam folder.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Use another address' })).toHaveAttribute(
       'href',
       '/register',
     );
   });
 
-  it('counts down before a resend is allowed', () => {
+  it('counts the time that the tab spent asleep', () => {
     renderRoutes(routes, entry);
+    // The clock goes on, but no timer runs until the tab is back.
+    vi.setSystemTime(Date.now() + 2 * RESEND_COOLDOWN_SECONDS * 1000);
+    passSeconds(1);
 
-    expect(screen.getByRole('button', { name: 'Resend verification email' })).toBeDisabled();
-    expect(screen.getByText('You can resend in 01:00')).toBeInTheDocument();
-
-    passSeconds(15);
-    expect(screen.getByText('You can resend in 00:45')).toBeInTheDocument();
-
-    passCooldown();
-    expect(screen.getByRole('button', { name: 'Resend verification email' })).toBeEnabled();
-    expect(screen.queryByText(/You can resend in/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Send it again' })).toBeEnabled();
   });
 
-  it('resends the email, confirms it and restarts the countdown', async () => {
+  it('counts down before the email can be sent again', () => {
+    renderRoutes(routes, entry);
+
+    expect(screen.getByRole('button', { name: 'Send it again in 1:00' })).toBeDisabled();
+
+    passSeconds(15);
+    expect(screen.getByRole('button', { name: 'Send it again in 0:45' })).toBeDisabled();
+
+    passCooldown();
+    expect(screen.getByRole('button', { name: 'Send it again' })).toBeEnabled();
+  });
+
+  it('sends the email again without claiming that it arrives, and counts down anew', async () => {
     fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
     renderRoutes(routes, entry);
     passCooldown();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Resend verification email' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Send it again' }));
 
-    expect(await screen.findByText('New link requested')).toBeInTheDocument();
-    expect(screen.getByText(/Use the link in the most recent email/)).toBeInTheDocument();
-    expect(screen.getByText('You can resend in 01:00')).toBeInTheDocument();
+    expect(await screen.findByText(/a new link is on its way/)).toHaveTextContent(
+      'If cuber@example.com still has to be confirmed',
+    );
+    expect(screen.getByRole('button', { name: 'Send it again in 1:00' })).toBeDisabled();
     const [url, init] = fetchMock.mock.calls[0] ?? [];
     expect(url).toBe('/api/v1/auth/resend-verification');
     expect(init?.body).toBe('{"email":"cuber@example.com"}');
@@ -91,17 +92,10 @@ describe('CheckEmailPage', () => {
     renderRoutes(routes, entry);
     passCooldown();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Resend verification email' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Send it again' }));
 
-    expect(await screen.findByText(/Too many attempts/)).toBeInTheDocument();
-  });
-
-  it('goes to sign in with the email filled in', async () => {
-    renderRoutes(routes, entry);
-
-    await userEvent.click(screen.getByRole('link', { name: "I've verified my email" }));
-
-    expect(screen.getByLabelText('Username or email')).toHaveValue('cuber@example.com');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Too many attempts.');
+    expect(screen.getByRole('button', { name: 'Send it again' })).toBeEnabled();
   });
 
   it('sends a visitor without a registration back to the form', () => {

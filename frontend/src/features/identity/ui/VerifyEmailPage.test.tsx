@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { jsonResponse } from '../test/fixtures';
+import { jsonResponse, setAuthState } from '../test/fixtures';
 import { renderRoutes } from '../test/renderRoutes';
 import { CheckEmailPage } from './CheckEmailPage';
 import { ResendVerificationPage } from './ResendVerificationPage';
@@ -27,6 +27,7 @@ describe('VerifyEmailPage', () => {
   const fetchMock = vi.fn<typeof fetch>();
 
   beforeEach(() => {
+    setAuthState('anonymous');
     vi.stubGlobal('fetch', fetchMock);
   });
 
@@ -39,10 +40,10 @@ describe('VerifyEmailPage', () => {
     fetchMock.mockResolvedValue(jsonResponse(204));
     const router = renderRoutes(routes, '/verify-email?token=abc');
 
-    expect(screen.getByRole('status')).toHaveTextContent('Verifying your email…');
+    expect(screen.getByRole('heading', { name: 'Confirming your email' })).toBeInTheDocument();
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Email verified' }),
-    ).toBeInTheDocument();
+      await screen.findByRole('heading', { level: 1, name: 'Your email is confirmed' }),
+    ).toHaveFocus();
 
     // StrictMode runs the effect twice, but the token works only once.
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -51,8 +52,7 @@ describe('VerifyEmailPage', () => {
     expect(init?.body).toBe('{"token":"abc"}');
     expect(router.state.location.search).toBe('');
 
-    await userEvent.click(screen.getByRole('link', { name: 'Continue to Cubiland' }));
-    expect(screen.getByText('Home')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
   });
 
   it('offers a new link when the token is rejected', async () => {
@@ -62,17 +62,15 @@ describe('VerifyEmailPage', () => {
     renderRoutes(routes, '/verify-email?token=old');
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Verification link expired' }),
+      await screen.findByRole('heading', { level: 1, name: 'This link no longer works' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'This link has expired or was already used.',
+
+    await user.type(screen.getByLabelText('Email'), 'cuber@example.com');
+    await user.click(screen.getByRole('button', { name: 'Send a new link' }));
+
+    expect(await screen.findByText(/a new link is on its way/)).toHaveTextContent(
+      'cuber@example.com',
     );
-
-    await user.type(screen.getByLabelText('Email address'), 'cuber@example.com');
-    await user.click(screen.getByRole('button', { name: 'Resend verification email' }));
-
-    expect(await screen.findByText('New link requested')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'cuber@example.com' })).toBeInTheDocument();
   });
 
   it('retries the same link after a failure that did not judge it', async () => {
@@ -80,10 +78,12 @@ describe('VerifyEmailPage', () => {
     fetchMock.mockResolvedValueOnce(jsonResponse(204));
     renderRoutes(routes, '/verify-email?token=abc');
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('The server could not be reached.');
-    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByText(/The server could not be reached./)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
 
-    expect(await screen.findByRole('heading', { name: 'Email verified' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Your email is confirmed' }),
+    ).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
@@ -107,10 +107,17 @@ describe('VerifyEmailPage', () => {
     expect(screen.getByText('Home')).toBeInTheDocument();
   });
 
+  it('leads someone who is signed in to the overview', () => {
+    setAuthState('authenticated');
+    renderRoutes(routes, { pathname: '/verify-email', state: { verified: true } });
+
+    expect(screen.getByRole('link', { name: 'Go to the overview' })).toHaveAttribute('href', '/');
+  });
+
   it('asks for the address when opened without a token', () => {
     renderRoutes(routes, '/verify-email');
 
-    expect(screen.getByRole('heading', { name: 'Verify your email' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Confirm your email' })).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });

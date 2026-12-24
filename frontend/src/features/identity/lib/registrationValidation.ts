@@ -1,22 +1,14 @@
 export interface RegistrationForm {
   username: string;
-  display_name: string;
-  password: string;
-  confirm_password: string;
   email: string;
+  password: string;
 }
 
 export type RegistrationField = keyof RegistrationForm;
 export type RegistrationErrors = Partial<Record<RegistrationField, string>>;
 
 /** Field order of the design, used to focus the first invalid field. */
-export const REGISTRATION_FIELDS: RegistrationField[] = [
-  'username',
-  'display_name',
-  'email',
-  'password',
-  'confirm_password',
-];
+export const REGISTRATION_FIELDS: RegistrationField[] = ['username', 'email', 'password'];
 
 // The backend's limits (identity RegisterRequest and the Username value
 // object); checking them here saves a round trip for the common mistakes.
@@ -51,31 +43,14 @@ export function validateNewPassword(password: string): string | undefined {
   return undefined;
 }
 
-export function validatePasswordConfirmation(
-  password: string,
-  confirmation: string,
-): string | undefined {
-  if (!confirmation) return 'Confirm your password.';
-  if (confirmation !== password) return 'Passwords do not match.';
-  return undefined;
-}
-
 export function validateRegistration(form: RegistrationForm): RegistrationErrors {
   const errors: RegistrationErrors = {};
 
   const usernameError = validateUsername(form.username);
   if (usernameError) errors.username = usernameError;
 
-  // Optional: the backend uses the username when it is left empty.
-  if (form.display_name.trim().length > DISPLAY_NAME_MAX_LENGTH) {
-    errors.display_name = `Use at most ${DISPLAY_NAME_MAX_LENGTH} characters.`;
-  }
-
   const passwordError = validateNewPassword(form.password);
   if (passwordError) errors.password = passwordError;
-
-  const confirmationError = validatePasswordConfirmation(form.password, form.confirm_password);
-  if (confirmationError) errors.confirm_password = confirmationError;
 
   const emailError = validateEmail(form.email);
   if (emailError) errors.email = emailError;

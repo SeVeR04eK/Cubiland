@@ -78,7 +78,7 @@ describe('routes', () => {
     renderAt('/register');
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Create an account' }),
+      screen.getByRole('heading', { level: 1, name: 'Create your account' }),
     ).toBeInTheDocument();
   });
 
@@ -101,7 +101,9 @@ describe('routes', () => {
 
       renderAt('/verify-email?token=abc');
 
-      expect(await screen.findByRole('heading', { name: 'Email verified' })).toBeInTheDocument();
+      expect(
+        await screen.findByRole('heading', { name: 'Your email is confirmed' }),
+      ).toBeInTheDocument();
       vi.unstubAllGlobals();
     },
   );

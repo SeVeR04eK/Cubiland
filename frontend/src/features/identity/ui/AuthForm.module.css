@@ -1,91 +1,120 @@
-/* Distance from the header to the page title in the 1080 px high frames. */
-.signInPage {
-  --auth-page-offset: 22.4vh;
-}
-
-.registerPage {
-  --auth-page-offset: 17.4vh;
-}
-
-.recoveryPage {
-  --auth-page-offset: 24.1vh;
-}
-
-/* The "Account access form" card of the sign-in and registration screens. */
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  /* The design draws the 1 px border inside the box, so it is taken off the padding. */
-  padding: 23px;
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-surface);
-  background-color: var(--color-surface-raised);
-}
-
+/* The distances of "Create account"; the other pages change some of them. */
 .form {
+  --above-fields: 28px;
+  --between-fields: 20px;
+  --above-submit: 28px;
+
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+}
+
+.signIn {
+  --above-fields: 32px;
+}
+
+.oneField {
+  --above-submit: 24px;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--between-fields);
+  padding-top: var(--above-fields);
+}
+
+.alert {
+  margin-top: 24px;
+}
+
+.alert + .fields {
+  padding-top: 24px;
 }
 
 .submit {
-  margin-top: var(--space-2);
-  font-weight: var(--font-weight-semibold);
+  margin-top: var(--above-submit);
 }
 
-/* A link that belongs to the form, below its button. */
-.formLink {
-  align-self: flex-start;
+.below {
+  margin-top: 24px;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
 }
 
-/* 14 px above and below the divider. */
-.footer {
+/* Stands outside the centred column, which therefore keeps its place. */
+.unconfirmed {
+  margin-block: 8px -32px;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
-  margin-top: -2px;
-  padding-top: 14px;
-  border-top: 1px solid var(--color-border-subtle);
-  color: var(--color-text-secondary);
+  gap: 16px;
+  margin-top: 32px;
 }
 
-.footerLine {
-  flex-basis: 100%;
+.spam {
+  margin-top: 28px;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
 }
 
-.verificationHint {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  color: var(--color-text-secondary);
-}
-
-.link {
-  border-radius: 4px;
-  font: var(--text-label);
-  color: var(--color-link);
-  text-decoration: none;
-  text-underline-offset: 4px;
-}
-
-.link:hover {
-  text-decoration: underline;
-}
-
-/* Explains why the user is on the sign-in screen, e.g. after a sign-out. */
-.notice {
+.again {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-3);
-  border-radius: var(--radius-control);
-  background-color: var(--color-surface-interactive);
-  font: var(--text-caption);
-  color: var(--color-text-secondary);
+  gap: 16px;
+  align-items: start;
+  margin-top: 20px;
+  font-variant-numeric: tabular-nums;
 }
 
-.noticeTitle {
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
+.timer {
+  display: none;
+}
+
+@media (max-width: 959px) {
+  .form {
+    --above-fields: 20px;
+    --between-fields: 16px;
+    --above-submit: 22px;
+  }
+
+  .signIn {
+    --above-fields: 22px;
+    --between-fields: 18px;
+    --above-submit: 24px;
+  }
+
+  .alert {
+    margin-top: 20px;
+  }
+
+  .alert + .fields {
+    padding-top: 20px;
+  }
+
+  .below {
+    margin-top: 18px;
+  }
+
+  .signIn + .below {
+    margin-block: 20px 28px;
+  }
+
+  .unconfirmed {
+    margin-block: -20px 28px;
+  }
+
+  .timer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    justify-content: space-between;
+    margin-top: auto;
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+    font: var(--type-label-quiet);
+  }
 }
