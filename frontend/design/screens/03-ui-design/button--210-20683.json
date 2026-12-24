@@ -1,0 +1,62 @@
+{
+  "id": "210:20683",
+  "name": "Button",
+  "type": "TEXT",
+  "x": 3280,
+  "y": 1042,
+  "width": 96,
+  "height": 34,
+  "absoluteBoundingBox": {
+    "x": 3280,
+    "y": 7526,
+    "width": 96,
+    "height": 34
+  },
+  "fills": [
+    {
+      "type": "SOLID",
+      "visible": true,
+      "opacity": 1,
+      "blendMode": "NORMAL",
+      "color": {
+        "r": 0.09,
+        "g": 0.098,
+        "b": 0.118,
+        "hex": "#17191E"
+      },
+      "boundVariables": {
+        "color": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:7fd048f25e4bca950e12f03de54f316b0cc3e5e2/35:60"
+        }
+      }
+    }
+  ],
+  "boundVariables": {
+    "fills": [
+      {
+        "type": "VARIABLE_ALIAS",
+        "id": "VariableID:7fd048f25e4bca950e12f03de54f316b0cc3e5e2/35:60"
+      }
+    ]
+  },
+  "characters": "Button",
+  "fontName": {
+    "family": "Rubik",
+    "style": "SemiBold"
+  },
+  "fontSize": 28,
+  "fontWeight": 600,
+  "textAlignHorizontal": "LEFT",
+  "textAlignVertical": "TOP",
+  "textAutoResize": "WIDTH_AND_HEIGHT",
+  "letterSpacing": {
+    "unit": "PIXELS",
+    "value": -0.3
+  },
+  "lineHeight": {
+    "unit": "PIXELS",
+    "value": 34
+  },
+  "textStyleId": "S:f4adba0f78d651a3370c4874647f9bdc515d0e40,35:161"
+}

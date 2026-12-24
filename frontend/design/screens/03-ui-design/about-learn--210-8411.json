@@ -1,0 +1,146 @@
+{
+  "id": "210:8411",
+  "name": "About Learn",
+  "type": "FRAME",
+  "x": 160,
+  "y": 160,
+  "width": 2400,
+  "height": 220,
+  "absoluteBoundingBox": {
+    "x": 160,
+    "y": 14732,
+    "width": 2400,
+    "height": 220
+  },
+  "layoutSizingVertical": "HUG",
+  "layoutMode": "VERTICAL",
+  "clipsContent": false,
+  "layoutWrap": "NO_WRAP",
+  "primaryAxisSizingMode": "AUTO",
+  "counterAxisSizingMode": "FIXED",
+  "primaryAxisAlignItems": "MIN",
+  "counterAxisAlignItems": "MIN",
+  "counterAxisAlignContent": "AUTO",
+  "paddingLeft": 0,
+  "paddingRight": 0,
+  "paddingTop": 0,
+  "paddingBottom": 0,
+  "itemSpacing": 20,
+  "counterAxisSpacing": 20,
+  "itemReverseZIndex": false,
+  "strokesIncludedInLayout": true,
+  "children": [
+    {
+      "id": "210:8412",
+      "name": "Learn",
+      "type": "TEXT",
+      "x": 0,
+      "y": 0,
+      "width": 2400,
+      "height": 140,
+      "absoluteBoundingBox": {
+        "x": 160,
+        "y": 14732,
+        "width": 2400,
+        "height": 140
+      },
+      "layoutAlign": "STRETCH",
+      "layoutSizingHorizontal": "FILL",
+      "layoutSizingVertical": "HUG",
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.09,
+            "g": 0.098,
+            "b": 0.118,
+            "sourceColor": {
+              "space": "SRGB",
+              "r": 0.09,
+              "g": 0.098,
+              "b": 0.118
+            }
+          },
+          "boundVariables": {}
+        }
+      ],
+      "characters": "Learn",
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 128,
+      "fontWeight": 600,
+      "textAlignHorizontal": "LEFT",
+      "textAlignVertical": "TOP",
+      "textAutoResize": "HEIGHT",
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": -2.4
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 140
+      }
+    },
+    {
+      "id": "210:8413",
+      "name": "Nine lessons, nine stickers. A lesson opens when t",
+      "type": "TEXT",
+      "x": 0,
+      "y": 160,
+      "width": 2400,
+      "height": 60,
+      "absoluteBoundingBox": {
+        "x": 160,
+        "y": 14892,
+        "width": 2400,
+        "height": 60
+      },
+      "layoutAlign": "STRETCH",
+      "layoutSizingHorizontal": "FILL",
+      "layoutSizingVertical": "HUG",
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.09,
+            "g": 0.098,
+            "b": 0.118,
+            "sourceColor": {
+              "space": "SRGB",
+              "r": 0.09,
+              "g": 0.098,
+              "b": 0.118
+            }
+          },
+          "boundVariables": {}
+        }
+      ],
+      "characters": "Nine lessons, nine stickers. A lesson opens when the one before it is finished.",
+      "fontName": {
+        "family": "Rubik",
+        "style": "Regular"
+      },
+      "fontSize": 44,
+      "fontWeight": 400,
+      "textAlignHorizontal": "LEFT",
+      "textAlignVertical": "TOP",
+      "textAutoResize": "HEIGHT",
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 60
+      }
+    }
+  ]
+}

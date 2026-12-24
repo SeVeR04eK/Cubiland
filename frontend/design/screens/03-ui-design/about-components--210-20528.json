@@ -1,0 +1,146 @@
+{
+  "id": "210:20528",
+  "name": "About Components",
+  "type": "FRAME",
+  "x": 160,
+  "y": 160,
+  "width": 2400,
+  "height": 220,
+  "absoluteBoundingBox": {
+    "x": 160,
+    "y": 6644,
+    "width": 2400,
+    "height": 220
+  },
+  "layoutSizingVertical": "HUG",
+  "layoutMode": "VERTICAL",
+  "clipsContent": false,
+  "layoutWrap": "NO_WRAP",
+  "primaryAxisSizingMode": "AUTO",
+  "counterAxisSizingMode": "FIXED",
+  "primaryAxisAlignItems": "MIN",
+  "counterAxisAlignItems": "MIN",
+  "counterAxisAlignContent": "AUTO",
+  "paddingLeft": 0,
+  "paddingRight": 0,
+  "paddingTop": 0,
+  "paddingBottom": 0,
+  "itemSpacing": 20,
+  "counterAxisSpacing": 20,
+  "itemReverseZIndex": false,
+  "strokesIncludedInLayout": true,
+  "children": [
+    {
+      "id": "210:20529",
+      "name": "Components",
+      "type": "TEXT",
+      "x": 0,
+      "y": 0,
+      "width": 2400,
+      "height": 140,
+      "absoluteBoundingBox": {
+        "x": 160,
+        "y": 6644,
+        "width": 2400,
+        "height": 140
+      },
+      "layoutAlign": "STRETCH",
+      "layoutSizingHorizontal": "FILL",
+      "layoutSizingVertical": "HUG",
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.09,
+            "g": 0.098,
+            "b": 0.118,
+            "sourceColor": {
+              "space": "SRGB",
+              "r": 0.09,
+              "g": 0.098,
+              "b": 0.118
+            }
+          },
+          "boundVariables": {}
+        }
+      ],
+      "characters": "Components",
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 128,
+      "fontWeight": 600,
+      "textAlignHorizontal": "LEFT",
+      "textAlignVertical": "TOP",
+      "textAutoResize": "HEIGHT",
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": -2.4
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 140
+      }
+    },
+    {
+      "id": "210:20530",
+      "name": "The parts that every screen shares. Change one here and it changes everywhere.",
+      "type": "TEXT",
+      "x": 0,
+      "y": 160,
+      "width": 2400,
+      "height": 60,
+      "absoluteBoundingBox": {
+        "x": 160,
+        "y": 6804,
+        "width": 2400,
+        "height": 60
+      },
+      "layoutAlign": "STRETCH",
+      "layoutSizingHorizontal": "FILL",
+      "layoutSizingVertical": "HUG",
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.09,
+            "g": 0.098,
+            "b": 0.118,
+            "sourceColor": {
+              "space": "SRGB",
+              "r": 0.09,
+              "g": 0.098,
+              "b": 0.118
+            }
+          },
+          "boundVariables": {}
+        }
+      ],
+      "characters": "The parts that every screen shares. Change one here and it changes everywhere.",
+      "fontName": {
+        "family": "Rubik",
+        "style": "Regular"
+      },
+      "fontSize": 44,
+      "fontWeight": 400,
+      "textAlignHorizontal": "LEFT",
+      "textAlignVertical": "TOP",
+      "textAutoResize": "HEIGHT",
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 60
+      }
+    }
+  ]
+}

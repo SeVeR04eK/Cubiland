@@ -1,0 +1,135 @@
+{
+  "id": "210:20524",
+  "name": "New design",
+  "type": "FRAME",
+  "x": 0,
+  "y": 0,
+  "width": 3999,
+  "height": 504,
+  "absoluteBoundingBox": {
+    "x": 0,
+    "y": 0,
+    "width": 3999,
+    "height": 504
+  },
+  "layoutSizingHorizontal": "HUG",
+  "layoutSizingVertical": "HUG",
+  "layoutMode": "VERTICAL",
+  "clipsContent": false,
+  "layoutWrap": "NO_WRAP",
+  "primaryAxisSizingMode": "AUTO",
+  "counterAxisSizingMode": "AUTO",
+  "primaryAxisAlignItems": "MIN",
+  "counterAxisAlignItems": "MIN",
+  "counterAxisAlignContent": "AUTO",
+  "paddingLeft": 0,
+  "paddingRight": 0,
+  "paddingTop": 0,
+  "paddingBottom": 0,
+  "itemSpacing": 32,
+  "counterAxisSpacing": 0,
+  "itemReverseZIndex": false,
+  "strokesIncludedInLayout": true,
+  "children": [
+    {
+      "id": "210:20525",
+      "name": "Cubiland, new design",
+      "type": "TEXT",
+      "x": 0,
+      "y": 0,
+      "width": 3193,
+      "height": 340,
+      "absoluteBoundingBox": {
+        "x": 0,
+        "y": 0,
+        "width": 3193,
+        "height": 340
+      },
+      "layoutSizingHorizontal": "HUG",
+      "layoutSizingVertical": "HUG",
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.965,
+            "g": 0.969,
+            "b": 0.976,
+            "hex": "#F6F7F9"
+          },
+          "boundVariables": {}
+        }
+      ],
+      "characters": "Cubiland, new design",
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 320,
+      "fontWeight": 600,
+      "textAlignHorizontal": "LEFT",
+      "textAlignVertical": "TOP",
+      "textAutoResize": "WIDTH_AND_HEIGHT",
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": -6
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 340
+      }
+    },
+    {
+      "id": "210:20526",
+      "name": "December 2026. Desktop 1440 and phone 390. Everything on the left is the earlier design.",
+      "type": "TEXT",
+      "x": 0,
+      "y": 372,
+      "width": 3999,
+      "height": 132,
+      "absoluteBoundingBox": {
+        "x": 0,
+        "y": 372,
+        "width": 3999,
+        "height": 132
+      },
+      "layoutSizingHorizontal": "HUG",
+      "layoutSizingVertical": "HUG",
+      "fills": [
+        {
+          "type": "SOLID",
+          "visible": true,
+          "opacity": 1,
+          "blendMode": "NORMAL",
+          "color": {
+            "r": 0.965,
+            "g": 0.969,
+            "b": 0.976,
+            "hex": "#F6F7F9"
+          },
+          "boundVariables": {}
+        }
+      ],
+      "characters": "December 2026. Desktop 1440 and phone 390. Everything on the left is the earlier design.",
+      "fontName": {
+        "family": "Rubik",
+        "style": "Regular"
+      },
+      "fontSize": 96,
+      "fontWeight": 400,
+      "textAlignHorizontal": "LEFT",
+      "textAlignVertical": "TOP",
+      "textAutoResize": "WIDTH_AND_HEIGHT",
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 132
+      }
+    }
+  ]
+}

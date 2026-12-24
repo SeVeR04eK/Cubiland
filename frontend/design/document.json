@@ -1830,2850 +1830,1652 @@
           "boundVariables": {}
         }
       ],
-      "flowStartingPoints": [
-        {
-          "nodeId": "166:8307",
-          "name": "Cubiland · Core journey 1"
-        },
-        {
-          "nodeId": "166:6106",
-          "name": "Cubiland · Account and onboarding 2"
-        },
-        {
-          "nodeId": "166:8841",
-          "name": "Cubiland · Account and onboarding 1"
-        },
-        {
-          "nodeId": "166:6875",
-          "name": "Cubiland · Timer and history 1"
-        },
-        {
-          "nodeId": "166:9009",
-          "name": "Flow 1"
-        }
-      ],
+      "flowStartingPoints": [],
       "children": [
         {
+          "kind": "section",
+          "id": "210:5217",
+          "name": "Start page",
+          "x": 10360,
+          "y": 900,
+          "width": 2720,
+          "height": 8072,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.867,
+                "g": 0.886,
+                "b": 0.914,
+                "hex": "#DDE2E9"
+              },
+              "boundVariables": {}
+            }
+          ],
+          "children": [
+            {
+              "kind": "screen",
+              "id": "210:5218",
+              "name": "About Start page",
+              "type": "FRAME",
+              "x": 160,
+              "y": 160,
+              "width": 2400,
+              "height": 300,
+              "file": "screens/03-ui-design/about-start-page--210-5218.json",
+              "png": "png/03-ui-design/about-start-page--210-5218.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:5222",
+              "name": "00-01 Start page for visitors",
+              "type": "FRAME",
+              "x": 160,
+              "y": 648,
+              "width": 1440,
+              "height": 7249.266,
+              "file": "screens/03-ui-design/00-01-start-page-for-visitors--210-5222.json",
+              "png": "png/03-ui-design/00-01-start-page-for-visitors--210-5222.png",
+              "parts": [
+                {
+                  "id": "210:5223",
+                  "name": "Opening",
+                  "png": "png/03-ui-design/00-01-start-page-for-visitors--210-5222/opening--210-5223.png"
+                },
+                {
+                  "id": "210:5268",
+                  "name": "The course",
+                  "png": "png/03-ui-design/00-01-start-page-for-visitors--210-5222/the-course--210-5268.png"
+                },
+                {
+                  "id": "210:5585",
+                  "name": "Try the moves",
+                  "png": "png/03-ui-design/00-01-start-page-for-visitors--210-5222/try-the-moves--210-5585.png"
+                },
+                {
+                  "id": "210:5651",
+                  "name": "The timer",
+                  "png": "png/03-ui-design/00-01-start-page-for-visitors--210-5222/the-timer--210-5651.png"
+                },
+                {
+                  "id": "210:5662",
+                  "name": "Progress",
+                  "png": "png/03-ui-design/00-01-start-page-for-visitors--210-5222/progress--210-5662.png"
+                },
+                {
+                  "id": "210:5755",
+                  "name": "Algorithms",
+                  "png": "png/03-ui-design/00-01-start-page-for-visitors--210-5222/algorithms--210-5755.png"
+                },
+                {
+                  "id": "210:6201",
+                  "name": "Patterns",
+                  "png": "png/03-ui-design/00-01-start-page-for-visitors--210-5222/patterns--210-6201.png"
+                },
+                {
+                  "id": "210:6347",
+                  "name": "Questions",
+                  "png": "png/03-ui-design/00-01-start-page-for-visitors--210-5222/questions--210-6347.png"
+                },
+                {
+                  "id": "210:6362",
+                  "name": "Today's scramble",
+                  "png": "png/03-ui-design/00-01-start-page-for-visitors--210-5222/today-s-scramble--210-6362.png"
+                },
+                {
+                  "id": "210:6425",
+                  "name": "Footer",
+                  "png": "png/03-ui-design/00-01-start-page-for-visitors--210-5222/footer--210-6425.png"
+                }
+              ]
+            },
+            {
+              "kind": "screen",
+              "id": "210:6437",
+              "name": "00-01 Start page, phone",
+              "type": "FRAME",
+              "x": 1720,
+              "y": 648,
+              "width": 390,
+              "height": 7264.281,
+              "file": "screens/03-ui-design/00-01-start-page-phone--210-6437.json",
+              "png": "png/03-ui-design/00-01-start-page-phone--210-6437.png",
+              "parts": [
+                {
+                  "id": "210:6438",
+                  "name": "Mat",
+                  "png": "png/03-ui-design/00-01-start-page-phone--210-6437/mat--210-6438.png"
+                },
+                {
+                  "id": "210:6483",
+                  "name": "Sheet",
+                  "png": "png/03-ui-design/00-01-start-page-phone--210-6437/sheet--210-6483.png"
+                },
+                {
+                  "id": "210:6800",
+                  "name": "Mat",
+                  "png": "png/03-ui-design/00-01-start-page-phone--210-6437/mat--210-6800.png"
+                },
+                {
+                  "id": "210:6860",
+                  "name": "Column",
+                  "png": "png/03-ui-design/00-01-start-page-phone--210-6437/column--210-6860.png"
+                },
+                {
+                  "id": "210:6872",
+                  "name": "Sheet",
+                  "png": "png/03-ui-design/00-01-start-page-phone--210-6437/sheet--210-6872.png"
+                },
+                {
+                  "id": "210:6959",
+                  "name": "Mat",
+                  "png": "png/03-ui-design/00-01-start-page-phone--210-6437/mat--210-6959.png"
+                },
+                {
+                  "id": "210:7401",
+                  "name": "Sheet",
+                  "png": "png/03-ui-design/00-01-start-page-phone--210-6437/sheet--210-7401.png"
+                },
+                {
+                  "id": "210:7513",
+                  "name": "Column",
+                  "png": "png/03-ui-design/00-01-start-page-phone--210-6437/column--210-7513.png"
+                },
+                {
+                  "id": "210:7527",
+                  "name": "Mat",
+                  "png": "png/03-ui-design/00-01-start-page-phone--210-6437/mat--210-7527.png"
+                },
+                {
+                  "id": "210:7587",
+                  "name": "Footer",
+                  "png": "png/03-ui-design/00-01-start-page-phone--210-6437/footer--210-7587.png"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "section",
+          "id": "210:7596",
+          "name": "Account access",
+          "x": 0,
+          "y": 10084,
+          "width": 9560,
+          "height": 3888,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.867,
+                "g": 0.886,
+                "b": 0.914,
+                "hex": "#DDE2E9"
+              },
+              "boundVariables": {}
+            }
+          ],
+          "children": [
+            {
+              "kind": "screen",
+              "id": "210:7597",
+              "name": "About Account access",
+              "type": "FRAME",
+              "x": 160,
+              "y": 160,
+              "width": 2400,
+              "height": 360,
+              "file": "screens/03-ui-design/about-account-access--210-7597.json",
+              "png": "png/03-ui-design/about-account-access--210-7597.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:7601",
+              "name": "01-01 Sign in",
+              "type": "FRAME",
+              "x": 160,
+              "y": 708,
+              "width": 1440,
+              "height": 900,
+              "file": "screens/03-ui-design/01-01-sign-in--210-7601.json",
+              "png": "png/03-ui-design/01-01-sign-in--210-7601.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:7674",
+              "name": "01-01 Sign in, wrong details",
+              "type": "FRAME",
+              "x": 1720,
+              "y": 708,
+              "width": 1440,
+              "height": 900,
+              "file": "screens/03-ui-design/01-01-sign-in-wrong-details--210-7674.json",
+              "png": "png/03-ui-design/01-01-sign-in-wrong-details--210-7674.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:7751",
+              "name": "01-02 Create account",
+              "type": "FRAME",
+              "x": 3280,
+              "y": 708,
+              "width": 1440,
+              "height": 900,
+              "file": "screens/03-ui-design/01-02-create-account--210-7751.json",
+              "png": "png/03-ui-design/01-02-create-account--210-7751.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:7805",
+              "name": "01-02 Create account, corrections needed",
+              "type": "FRAME",
+              "x": 4840,
+              "y": 708,
+              "width": 1440,
+              "height": 900,
+              "file": "screens/03-ui-design/01-02-create-account-corrections-needed--210-7805.json",
+              "png": "png/03-ui-design/01-02-create-account-corrections-needed--210-7805.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:7859",
+              "name": "01-04 Check your email",
+              "type": "FRAME",
+              "x": 6400,
+              "y": 708,
+              "width": 1440,
+              "height": 900,
+              "file": "screens/03-ui-design/01-04-check-your-email--210-7859.json",
+              "png": "png/03-ui-design/01-04-check-your-email--210-7859.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:7910",
+              "name": "01-05 Email confirmed",
+              "type": "FRAME",
+              "x": 7960,
+              "y": 708,
+              "width": 1440,
+              "height": 900,
+              "file": "screens/03-ui-design/01-05-email-confirmed--210-7910.json",
+              "png": "png/03-ui-design/01-05-email-confirmed--210-7910.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:7954",
+              "name": "01-06 Link expired",
+              "type": "FRAME",
+              "x": 160,
+              "y": 1796,
+              "width": 1440,
+              "height": 900,
+              "file": "screens/03-ui-design/01-06-link-expired--210-7954.json",
+              "png": "png/03-ui-design/01-06-link-expired--210-7954.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:8006",
+              "name": "01-03 Forgot password",
+              "type": "FRAME",
+              "x": 1720,
+              "y": 1796,
+              "width": 1440,
+              "height": 900,
+              "file": "screens/03-ui-design/01-03-forgot-password--210-8006.json",
+              "png": "png/03-ui-design/01-03-forgot-password--210-8006.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:8057",
+              "name": "01-03 New password",
+              "type": "FRAME",
+              "x": 3280,
+              "y": 1796,
+              "width": 1440,
+              "height": 900,
+              "file": "screens/03-ui-design/01-03-new-password--210-8057.json",
+              "png": "png/03-ui-design/01-03-new-password--210-8057.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:8108",
+              "name": "02-02 Starting point",
+              "type": "FRAME",
+              "x": 4840,
+              "y": 1796,
+              "width": 1440,
+              "height": 900,
+              "file": "screens/03-ui-design/02-02-starting-point--210-8108.json",
+              "png": "png/03-ui-design/02-02-starting-point--210-8108.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:8182",
+              "name": "02-03 Ready to begin",
+              "type": "FRAME",
+              "x": 6400,
+              "y": 1796,
+              "width": 1440,
+              "height": 900,
+              "file": "screens/03-ui-design/02-03-ready-to-begin--210-8182.json",
+              "png": "png/03-ui-design/02-03-ready-to-begin--210-8182.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:8241",
+              "name": "01-01 Sign in, phone",
+              "type": "FRAME",
+              "x": 160,
+              "y": 2884,
+              "width": 390,
+              "height": 844,
+              "file": "screens/03-ui-design/01-01-sign-in-phone--210-8241.json",
+              "png": "png/03-ui-design/01-01-sign-in-phone--210-8241.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:8290",
+              "name": "01-02 Create account, phone",
+              "type": "FRAME",
+              "x": 670,
+              "y": 2884,
+              "width": 390,
+              "height": 844,
+              "file": "screens/03-ui-design/01-02-create-account-phone--210-8290.json",
+              "png": "png/03-ui-design/01-02-create-account-phone--210-8290.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:8340",
+              "name": "02-02 Starting point, phone",
+              "type": "FRAME",
+              "x": 1241,
+              "y": 2884,
+              "width": 390,
+              "height": 844,
+              "file": "screens/03-ui-design/02-02-starting-point-phone--210-8340.json",
+              "png": "png/03-ui-design/02-02-starting-point-phone--210-8340.png"
+            }
+          ]
+        },
+        {
+          "kind": "section",
+          "id": "210:8410",
+          "name": "Learn",
+          "x": 0,
+          "y": 14572,
+          "width": 8000,
+          "height": 4315,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.867,
+                "g": 0.886,
+                "b": 0.914,
+                "hex": "#DDE2E9"
+              },
+              "boundVariables": {}
+            }
+          ],
+          "children": [
+            {
+              "kind": "screen",
+              "id": "210:8411",
+              "name": "About Learn",
+              "type": "FRAME",
+              "x": 160,
+              "y": 160,
+              "width": 2400,
+              "height": 220,
+              "file": "screens/03-ui-design/about-learn--210-8411.json",
+              "png": "png/03-ui-design/about-learn--210-8411.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:8414",
+              "name": "04-01 Courses",
+              "type": "FRAME",
+              "x": 160,
+              "y": 568,
+              "width": 1440,
+              "height": 1016,
+              "file": "screens/03-ui-design/04-01-courses--210-8414.json",
+              "png": "png/03-ui-design/04-01-courses--210-8414.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:8789",
+              "name": "04-02 Course",
+              "type": "FRAME",
+              "x": 1720,
+              "y": 568,
+              "width": 1440,
+              "height": 1548,
+              "file": "screens/03-ui-design/04-02-course--210-8789.json",
+              "png": "png/03-ui-design/04-02-course--210-8789.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:9219",
+              "name": "04-02 Course, without an account",
+              "type": "FRAME",
+              "x": 3280,
+              "y": 568,
+              "width": 1440,
+              "height": 1061,
+              "file": "screens/03-ui-design/04-02-course-without-an-account--210-9219.json",
+              "png": "png/03-ui-design/04-02-course-without-an-account--210-9219.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:9593",
+              "name": "04-03 Lesson",
+              "type": "FRAME",
+              "x": 4840,
+              "y": 568,
+              "width": 1440,
+              "height": 1260,
+              "file": "screens/03-ui-design/04-03-lesson--210-9593.json",
+              "png": "png/03-ui-design/04-03-lesson--210-9593.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:9827",
+              "name": "04-04 Lesson complete",
+              "type": "FRAME",
+              "x": 6400,
+              "y": 568,
+              "width": 1440,
+              "height": 900,
+              "file": "screens/03-ui-design/04-04-lesson-complete--210-9827.json",
+              "png": "png/03-ui-design/04-04-lesson-complete--210-9827.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:9868",
+              "name": "04-01 Courses, phone",
+              "type": "FRAME",
+              "x": 160,
+              "y": 2304,
+              "width": 390,
+              "height": 1281,
+              "file": "screens/03-ui-design/04-01-courses-phone--210-9868.json",
+              "png": "png/03-ui-design/04-01-courses-phone--210-9868.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:10229",
+              "name": "04-02 Course, phone",
+              "type": "FRAME",
+              "x": 670,
+              "y": 2304,
+              "width": 390,
+              "height": 1636,
+              "file": "screens/03-ui-design/04-02-course-phone--210-10229.json",
+              "png": "png/03-ui-design/04-02-course-phone--210-10229.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:10614",
+              "name": "04-03 Lesson, phone",
+              "type": "FRAME",
+              "x": 1180,
+              "y": 2304,
+              "width": 390,
+              "height": 1851.203,
+              "file": "screens/03-ui-design/04-03-lesson-phone--210-10614.json",
+              "png": "png/03-ui-design/04-03-lesson-phone--210-10614.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:10849",
+              "name": "04-04 Lesson complete, phone",
+              "type": "FRAME",
+              "x": 1690,
+              "y": 2304,
+              "width": 390,
+              "height": 844,
+              "file": "screens/03-ui-design/04-04-lesson-complete-phone--210-10849.json",
+              "png": "png/03-ui-design/04-04-lesson-complete-phone--210-10849.png"
+            }
+          ]
+        },
+        {
+          "kind": "section",
+          "id": "210:10889",
+          "name": "Algorithms",
+          "x": 0,
+          "y": 19487,
+          "width": 6440,
+          "height": 4510,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.867,
+                "g": 0.886,
+                "b": 0.914,
+                "hex": "#DDE2E9"
+              },
+              "boundVariables": {}
+            }
+          ],
+          "children": [
+            {
+              "kind": "screen",
+              "id": "210:10890",
+              "name": "About Algorithms",
+              "type": "FRAME",
+              "x": 160,
+              "y": 160,
+              "width": 2400,
+              "height": 300,
+              "file": "screens/03-ui-design/about-algorithms--210-10890.json",
+              "png": "png/03-ui-design/about-algorithms--210-10890.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:10894",
+              "name": "05-01 Algorithms, PLL",
+              "type": "FRAME",
+              "x": 160,
+              "y": 648,
+              "width": 1440,
+              "height": 1544,
+              "file": "screens/03-ui-design/05-01-algorithms-pll--210-10894.json",
+              "png": "png/03-ui-design/05-01-algorithms-pll--210-10894.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:11237",
+              "name": "05-01 Algorithms, OLL",
+              "type": "FRAME",
+              "x": 1720,
+              "y": 648,
+              "width": 1440,
+              "height": 1678,
+              "file": "screens/03-ui-design/05-01-algorithms-oll--210-11237.json",
+              "png": "png/03-ui-design/05-01-algorithms-oll--210-11237.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:11702",
+              "name": "05-02 Algorithm, T",
+              "type": "FRAME",
+              "x": 3280,
+              "y": 648,
+              "width": 1440,
+              "height": 1284.375,
+              "file": "screens/03-ui-design/05-02-algorithm-t--210-11702.json",
+              "png": "png/03-ui-design/05-02-algorithm-t--210-11702.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:12001",
+              "name": "05-01 Algorithms, nothing found",
+              "type": "FRAME",
+              "x": 4840,
+              "y": 648,
+              "width": 1440,
+              "height": 846,
+              "file": "screens/03-ui-design/05-01-algorithms-nothing-found--210-12001.json",
+              "png": "png/03-ui-design/05-01-algorithms-nothing-found--210-12001.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:12030",
+              "name": "05-01 Algorithms, phone",
+              "type": "FRAME",
+              "x": 160,
+              "y": 2514,
+              "width": 390,
+              "height": 1836,
+              "file": "screens/03-ui-design/05-01-algorithms-phone--210-12030.json",
+              "png": "png/03-ui-design/05-01-algorithms-phone--210-12030.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:12244",
+              "name": "05-01 Algorithms, OLL, phone",
+              "type": "FRAME",
+              "x": 670,
+              "y": 2514,
+              "width": 390,
+              "height": 1508,
+              "file": "screens/03-ui-design/05-01-algorithms-oll-phone--210-12244.json",
+              "png": "png/03-ui-design/05-01-algorithms-oll-phone--210-12244.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:12464",
+              "name": "05-02 Algorithm, T, phone",
+              "type": "FRAME",
+              "x": 1248,
+              "y": 2514,
+              "width": 390,
+              "height": 1479.281,
+              "file": "screens/03-ui-design/05-02-algorithm-t-phone--210-12464.json",
+              "png": "png/03-ui-design/05-02-algorithm-t-phone--210-12464.png"
+            }
+          ]
+        },
+        {
+          "kind": "section",
+          "id": "210:12646",
+          "name": "Timer",
+          "x": 10360,
+          "y": 9572,
+          "width": 8000,
+          "height": 3748,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.867,
+                "g": 0.886,
+                "b": 0.914,
+                "hex": "#DDE2E9"
+              },
+              "boundVariables": {}
+            }
+          ],
+          "children": [
+            {
+              "kind": "screen",
+              "id": "210:12647",
+              "name": "About Timer",
+              "type": "FRAME",
+              "x": 160,
+              "y": 160,
+              "width": 2400,
+              "height": 220,
+              "file": "screens/03-ui-design/about-timer--210-12647.json",
+              "png": "png/03-ui-design/about-timer--210-12647.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:12650",
+              "name": "06-03 Timer, ready",
+              "type": "FRAME",
+              "x": 160,
+              "y": 568,
+              "width": 1440,
+              "height": 900,
+              "file": "screens/03-ui-design/06-03-timer-ready--210-12650.json",
+              "png": "png/03-ui-design/06-03-timer-ready--210-12650.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:12810",
+              "name": "06-03 Timer, inspection",
+              "type": "FRAME",
+              "x": 1720,
+              "y": 568,
+              "width": 1440,
+              "height": 900,
+              "file": "screens/03-ui-design/06-03-timer-inspection--210-12810.json",
+              "png": "png/03-ui-design/06-03-timer-inspection--210-12810.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:12834",
+              "name": "06-03 Timer, holding",
+              "type": "FRAME",
+              "x": 3280,
+              "y": 568,
+              "width": 1440,
+              "height": 900,
+              "file": "screens/03-ui-design/06-03-timer-holding--210-12834.json",
+              "png": "png/03-ui-design/06-03-timer-holding--210-12834.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:12838",
+              "name": "06-03 Timer, ready to start",
+              "type": "FRAME",
+              "x": 4840,
+              "y": 568,
+              "width": 1440,
+              "height": 900,
+              "file": "screens/03-ui-design/06-03-timer-ready-to-start--210-12838.json",
+              "png": "png/03-ui-design/06-03-timer-ready-to-start--210-12838.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:12843",
+              "name": "06-03 Timer, running",
+              "type": "FRAME",
+              "x": 6400,
+              "y": 568,
+              "width": 1440,
+              "height": 900,
+              "file": "screens/03-ui-design/06-03-timer-running--210-12843.json",
+              "png": "png/03-ui-design/06-03-timer-running--210-12843.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:12847",
+              "name": "06-04 Timer, solved",
+              "type": "FRAME",
+              "x": 160,
+              "y": 1656,
+              "width": 1440,
+              "height": 900,
+              "file": "screens/03-ui-design/06-04-timer-solved--210-12847.json",
+              "png": "png/03-ui-design/06-04-timer-solved--210-12847.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:13012",
+              "name": "06-04 Timer, personal best",
+              "type": "FRAME",
+              "x": 1720,
+              "y": 1656,
+              "width": 1440,
+              "height": 900,
+              "file": "screens/03-ui-design/06-04-timer-personal-best--210-13012.json",
+              "png": "png/03-ui-design/06-04-timer-personal-best--210-13012.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:13176",
+              "name": "06-04 Timer, solve not saved",
+              "type": "FRAME",
+              "x": 3280,
+              "y": 1656,
+              "width": 1440,
+              "height": 900,
+              "file": "screens/03-ui-design/06-04-timer-solve-not-saved--210-13176.json",
+              "png": "png/03-ui-design/06-04-timer-solve-not-saved--210-13176.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:13344",
+              "name": "06-03 Timer, sessions",
+              "type": "FRAME",
+              "x": 4840,
+              "y": 1656,
+              "width": 1440,
+              "height": 900,
+              "file": "screens/03-ui-design/06-03-timer-sessions--210-13344.json",
+              "png": "png/03-ui-design/06-03-timer-sessions--210-13344.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:13453",
+              "name": "06-03 Timer, without an account",
+              "type": "FRAME",
+              "x": 6400,
+              "y": 1656,
+              "width": 1440,
+              "height": 900,
+              "file": "screens/03-ui-design/06-03-timer-without-an-account--210-13453.json",
+              "png": "png/03-ui-design/06-03-timer-without-an-account--210-13453.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:13578",
+              "name": "06-03 Timer, ready, phone",
+              "type": "FRAME",
+              "x": 160,
+              "y": 2744,
+              "width": 390,
+              "height": 844,
+              "file": "screens/03-ui-design/06-03-timer-ready-phone--210-13578.json",
+              "png": "png/03-ui-design/06-03-timer-ready-phone--210-13578.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:13662",
+              "name": "06-03 Timer, ready to start, phone",
+              "type": "FRAME",
+              "x": 686,
+              "y": 2744,
+              "width": 390,
+              "height": 844,
+              "file": "screens/03-ui-design/06-03-timer-ready-to-start-phone--210-13662.json",
+              "png": "png/03-ui-design/06-03-timer-ready-to-start-phone--210-13662.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:13667",
+              "name": "06-03 Timer, running, phone",
+              "type": "FRAME",
+              "x": 1336,
+              "y": 2744,
+              "width": 390,
+              "height": 844,
+              "file": "screens/03-ui-design/06-03-timer-running-phone--210-13667.json",
+              "png": "png/03-ui-design/06-03-timer-running-phone--210-13667.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:13671",
+              "name": "06-04 Timer, solved, phone",
+              "type": "FRAME",
+              "x": 1897,
+              "y": 2744,
+              "width": 390,
+              "height": 844,
+              "file": "screens/03-ui-design/06-04-timer-solved-phone--210-13671.json",
+              "png": "png/03-ui-design/06-04-timer-solved-phone--210-13671.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:13740",
+              "name": "06-03 Timer, sessions, phone",
+              "type": "FRAME",
+              "x": 2438,
+              "y": 2744,
+              "width": 390,
+              "height": 844,
+              "file": "screens/03-ui-design/06-03-timer-sessions-phone--210-13740.json",
+              "png": "png/03-ui-design/06-03-timer-sessions-phone--210-13740.png"
+            }
+          ]
+        },
+        {
+          "kind": "section",
+          "id": "210:13805",
+          "name": "Overview",
+          "x": 13680,
+          "y": 900,
+          "width": 4393,
+          "height": 2418,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.867,
+                "g": 0.886,
+                "b": 0.914,
+                "hex": "#DDE2E9"
+              },
+              "boundVariables": {}
+            }
+          ],
+          "children": [
+            {
+              "kind": "screen",
+              "id": "210:13806",
+              "name": "About Overview",
+              "type": "FRAME",
+              "x": 160,
+              "y": 160,
+              "width": 2400,
+              "height": 220,
+              "file": "screens/03-ui-design/about-overview--210-13806.json",
+              "png": "png/03-ui-design/about-overview--210-13806.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:13809",
+              "name": "03-01 Overview, first day",
+              "type": "FRAME",
+              "x": 160,
+              "y": 568,
+              "width": 1440,
+              "height": 988,
+              "file": "screens/03-ui-design/03-01-overview-first-day--210-13809.json",
+              "png": "png/03-ui-design/03-01-overview-first-day--210-13809.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:13902",
+              "name": "03-01 Overview",
+              "type": "FRAME",
+              "x": 1720,
+              "y": 568,
+              "width": 1440,
+              "height": 1331.625,
+              "file": "screens/03-ui-design/03-01-overview--210-13902.json",
+              "png": "png/03-ui-design/03-01-overview--210-13902.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:14136",
+              "name": "03-01 Overview, phone",
+              "type": "FRAME",
+              "x": 3280,
+              "y": 568,
+              "width": 390,
+              "height": 1690.094,
+              "file": "screens/03-ui-design/03-01-overview-phone--210-14136.json",
+              "png": "png/03-ui-design/03-01-overview-phone--210-14136.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:14345",
+              "name": "08-05 Account menu, phone",
+              "type": "FRAME",
+              "x": 3790,
+              "y": 568,
+              "width": 390,
+              "height": 844,
+              "file": "screens/03-ui-design/08-05-account-menu-phone--210-14345.json",
+              "png": "png/03-ui-design/08-05-account-menu-phone--210-14345.png"
+            }
+          ]
+        },
+        {
+          "kind": "section",
+          "id": "210:14402",
+          "name": "Foundations",
+          "x": 0,
+          "y": 900,
+          "width": 6440,
+          "height": 4984,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.867,
+                "g": 0.886,
+                "b": 0.914,
+                "hex": "#DDE2E9"
+              },
+              "boundVariables": {}
+            }
+          ],
+          "children": [
+            {
+              "kind": "screen",
+              "id": "210:14403",
+              "name": "About Foundations",
+              "type": "FRAME",
+              "x": 160,
+              "y": 160,
+              "width": 2400,
+              "height": 220,
+              "file": "screens/03-ui-design/about-foundations--210-14403.json",
+              "png": "png/03-ui-design/about-foundations--210-14403.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:14406",
+              "name": "20-01 Foundations",
+              "type": "FRAME",
+              "x": 160,
+              "y": 568,
+              "width": 1440,
+              "height": 4255.75,
+              "file": "screens/03-ui-design/20-01-foundations--210-14406.json",
+              "png": "png/03-ui-design/20-01-foundations--210-14406.png",
+              "parts": [
+                {
+                  "id": "210:14407",
+                  "name": "Sheet",
+                  "png": "png/03-ui-design/20-01-foundations--210-14406/sheet--210-14407.png"
+                },
+                {
+                  "id": "210:14434",
+                  "name": "Mat",
+                  "png": "png/03-ui-design/20-01-foundations--210-14406/mat--210-14434.png"
+                },
+                {
+                  "id": "210:14459",
+                  "name": "Sheet",
+                  "png": "png/03-ui-design/20-01-foundations--210-14406/sheet--210-14459.png"
+                },
+                {
+                  "id": "210:14636",
+                  "name": "Sheet",
+                  "png": "png/03-ui-design/20-01-foundations--210-14406/sheet--210-14636.png"
+                },
+                {
+                  "id": "210:14656",
+                  "name": "Mat",
+                  "png": "png/03-ui-design/20-01-foundations--210-14406/mat--210-14656.png"
+                },
+                {
+                  "id": "210:14819",
+                  "name": "Sheet",
+                  "png": "png/03-ui-design/20-01-foundations--210-14406/sheet--210-14819.png"
+                }
+              ]
+            },
+            {
+              "kind": "screen",
+              "id": "210:14963",
+              "name": "20-02 Controls",
+              "type": "FRAME",
+              "x": 1720,
+              "y": 568,
+              "width": 1440,
+              "height": 1720,
+              "file": "screens/03-ui-design/20-02-controls--210-14963.json",
+              "png": "png/03-ui-design/20-02-controls--210-14963.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:15112",
+              "name": "13-01 Dialogs",
+              "type": "FRAME",
+              "x": 3280,
+              "y": 568,
+              "width": 1440,
+              "height": 1322,
+              "file": "screens/03-ui-design/13-01-dialogs--210-15112.json",
+              "png": "png/03-ui-design/13-01-dialogs--210-15112.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:15212",
+              "name": "13-02 Messages, loading and menus",
+              "type": "FRAME",
+              "x": 4840,
+              "y": 568,
+              "width": 1440,
+              "height": 893,
+              "file": "screens/03-ui-design/13-02-messages-loading-and-menus--210-15212.json",
+              "png": "png/03-ui-design/13-02-messages-loading-and-menus--210-15212.png"
+            }
+          ]
+        },
+        {
+          "kind": "section",
+          "id": "210:15327",
+          "name": "Practice",
+          "x": 0,
+          "y": 24597,
+          "width": 7501,
+          "height": 1834,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.867,
+                "g": 0.886,
+                "b": 0.914,
+                "hex": "#DDE2E9"
+              },
+              "boundVariables": {}
+            }
+          ],
+          "children": [
+            {
+              "kind": "screen",
+              "id": "210:15328",
+              "name": "About Practice",
+              "type": "FRAME",
+              "x": 160,
+              "y": 160,
+              "width": 2400,
+              "height": 300,
+              "file": "screens/03-ui-design/about-practice--210-15328.json",
+              "png": "png/03-ui-design/about-practice--210-15328.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:15332",
+              "name": "06-01 Practice",
+              "type": "FRAME",
+              "x": 160,
+              "y": 648,
+              "width": 1440,
+              "height": 900,
+              "file": "screens/03-ui-design/06-01-practice--210-15332.json",
+              "png": "png/03-ui-design/06-01-practice--210-15332.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:15414",
+              "name": "06-02 Drill, question",
+              "type": "FRAME",
+              "x": 1720,
+              "y": 648,
+              "width": 1440,
+              "height": 900,
+              "file": "screens/03-ui-design/06-02-drill-question--210-15414.json",
+              "png": "png/03-ui-design/06-02-drill-question--210-15414.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:15481",
+              "name": "06-02 Drill, right answer",
+              "type": "FRAME",
+              "x": 3280,
+              "y": 648,
+              "width": 1440,
+              "height": 900,
+              "file": "screens/03-ui-design/06-02-drill-right-answer--210-15481.json",
+              "png": "png/03-ui-design/06-02-drill-right-answer--210-15481.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:15560",
+              "name": "06-02 Drill, result",
+              "type": "FRAME",
+              "x": 4840,
+              "y": 648,
+              "width": 1440,
+              "height": 907,
+              "file": "screens/03-ui-design/06-02-drill-result--210-15560.json",
+              "png": "png/03-ui-design/06-02-drill-result--210-15560.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:15758",
+              "name": "06-01 Practice, phone",
+              "type": "FRAME",
+              "x": 6400,
+              "y": 648,
+              "width": 390,
+              "height": 1025.891,
+              "file": "screens/03-ui-design/06-01-practice-phone--210-15758.json",
+              "png": "png/03-ui-design/06-01-practice-phone--210-15758.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:15821",
+              "name": "06-02 Drill, question, phone",
+              "type": "FRAME",
+              "x": 6910,
+              "y": 648,
+              "width": 390,
+              "height": 844,
+              "file": "screens/03-ui-design/06-02-drill-question-phone--210-15821.json",
+              "png": "png/03-ui-design/06-02-drill-question-phone--210-15821.png"
+            }
+          ]
+        },
+        {
+          "kind": "section",
+          "id": "210:15879",
+          "name": "Statistics",
+          "x": 10360,
+          "y": 13920,
+          "width": 6440,
+          "height": 4379,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.867,
+                "g": 0.886,
+                "b": 0.914,
+                "hex": "#DDE2E9"
+              },
+              "boundVariables": {}
+            }
+          ],
+          "children": [
+            {
+              "kind": "screen",
+              "id": "210:15880",
+              "name": "About Statistics",
+              "type": "FRAME",
+              "x": 160,
+              "y": 160,
+              "width": 2400,
+              "height": 300,
+              "file": "screens/03-ui-design/about-statistics--210-15880.json",
+              "png": "png/03-ui-design/about-statistics--210-15880.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:15884",
+              "name": "07-03 Statistics, performance",
+              "type": "FRAME",
+              "x": 160,
+              "y": 648,
+              "width": 1440,
+              "height": 1315,
+              "file": "screens/03-ui-design/07-03-statistics-performance--210-15884.json",
+              "png": "png/03-ui-design/07-03-statistics-performance--210-15884.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:16119",
+              "name": "07-03 Statistics, first solves",
+              "type": "FRAME",
+              "x": 1720,
+              "y": 648,
+              "width": 1440,
+              "height": 1081,
+              "file": "screens/03-ui-design/07-03-statistics-first-solves--210-16119.json",
+              "png": "png/03-ui-design/07-03-statistics-first-solves--210-16119.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:16209",
+              "name": "07-03 Statistics, solves of an average",
+              "type": "FRAME",
+              "x": 3280,
+              "y": 648,
+              "width": 1440,
+              "height": 1246.109,
+              "file": "screens/03-ui-design/07-03-statistics-solves-of-an-average--210-16209.json",
+              "png": "png/03-ui-design/07-03-statistics-solves-of-an-average--210-16209.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:16450",
+              "name": "07-01 Solve history, one solve open",
+              "type": "FRAME",
+              "x": 4840,
+              "y": 648,
+              "width": 1440,
+              "height": 1570,
+              "file": "screens/03-ui-design/07-01-solve-history-one-solve-open--210-16450.json",
+              "png": "png/03-ui-design/07-01-solve-history-one-solve-open--210-16450.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:16673",
+              "name": "07-03 Statistics, phone",
+              "type": "FRAME",
+              "x": 160,
+              "y": 2406,
+              "width": 390,
+              "height": 1813,
+              "file": "screens/03-ui-design/07-03-statistics-phone--210-16673.json",
+              "png": "png/03-ui-design/07-03-statistics-phone--210-16673.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:16896",
+              "name": "07-01 Solve history, phone",
+              "type": "FRAME",
+              "x": 670,
+              "y": 2406,
+              "width": 390,
+              "height": 1316,
+              "file": "screens/03-ui-design/07-01-solve-history-phone--210-16896.json",
+              "png": "png/03-ui-design/07-01-solve-history-phone--210-16896.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:17014",
+              "name": "07-02 Solve details, phone",
+              "type": "FRAME",
+              "x": 1199,
+              "y": 2406,
+              "width": 390,
+              "height": 878.547,
+              "file": "screens/03-ui-design/07-02-solve-details-phone--210-17014.json",
+              "png": "png/03-ui-design/07-02-solve-details-phone--210-17014.png"
+            }
+          ]
+        },
+        {
+          "kind": "section",
+          "id": "210:17083",
+          "name": "Profile and account",
+          "x": 10360,
+          "y": 18899,
+          "width": 4880,
+          "height": 5171,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.867,
+                "g": 0.886,
+                "b": 0.914,
+                "hex": "#DDE2E9"
+              },
+              "boundVariables": {}
+            }
+          ],
+          "children": [
+            {
+              "kind": "screen",
+              "id": "210:17084",
+              "name": "About Profile and account",
+              "type": "FRAME",
+              "x": 160,
+              "y": 160,
+              "width": 2400,
+              "height": 300,
+              "file": "screens/03-ui-design/about-profile-and-account--210-17084.json",
+              "png": "png/03-ui-design/about-profile-and-account--210-17084.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:17088",
+              "name": "08-01 Profile, achievements",
+              "type": "FRAME",
+              "x": 160,
+              "y": 648,
+              "width": 1440,
+              "height": 1439.734,
+              "file": "screens/03-ui-design/08-01-profile-achievements--210-17088.json",
+              "png": "png/03-ui-design/08-01-profile-achievements--210-17088.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:17382",
+              "name": "08-03 Stars and level",
+              "type": "FRAME",
+              "x": 1720,
+              "y": 648,
+              "width": 1440,
+              "height": 1431,
+              "file": "screens/03-ui-design/08-03-stars-and-level--210-17382.json",
+              "png": "png/03-ui-design/08-03-stars-and-level--210-17382.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:17589",
+              "name": "08-02 Coins",
+              "type": "FRAME",
+              "x": 3280,
+              "y": 648,
+              "width": 1440,
+              "height": 1098,
+              "file": "screens/03-ui-design/08-02-coins--210-17589.json",
+              "png": "png/03-ui-design/08-02-coins--210-17589.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:17657",
+              "name": "08-05 Account",
+              "type": "FRAME",
+              "x": 160,
+              "y": 2276,
+              "width": 1440,
+              "height": 1144,
+              "file": "screens/03-ui-design/08-05-account--210-17657.json",
+              "png": "png/03-ui-design/08-05-account--210-17657.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:17895",
+              "name": "08-06 Edit profile",
+              "type": "FRAME",
+              "x": 1720,
+              "y": 2276,
+              "width": 1440,
+              "height": 900,
+              "file": "screens/03-ui-design/08-06-edit-profile--210-17895.json",
+              "png": "png/03-ui-design/08-06-edit-profile--210-17895.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:17930",
+              "name": "08-07 Settings",
+              "type": "FRAME",
+              "x": 3280,
+              "y": 2276,
+              "width": 1440,
+              "height": 1118,
+              "file": "screens/03-ui-design/08-07-settings--210-17930.json",
+              "png": "png/03-ui-design/08-07-settings--210-17930.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:18032",
+              "name": "08-01 Profile, phone",
+              "type": "FRAME",
+              "x": 160,
+              "y": 3608,
+              "width": 390,
+              "height": 1304.438,
+              "file": "screens/03-ui-design/08-01-profile-phone--210-18032.json",
+              "png": "png/03-ui-design/08-01-profile-phone--210-18032.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:18315",
+              "name": "08-07 Settings, phone",
+              "type": "FRAME",
+              "x": 670,
+              "y": 3608,
+              "width": 390,
+              "height": 1403,
+              "file": "screens/03-ui-design/08-07-settings-phone--210-18315.json",
+              "png": "png/03-ui-design/08-07-settings-phone--210-18315.png"
+            }
+          ]
+        },
+        {
+          "kind": "section",
+          "id": "210:18389",
+          "name": "Shop and Premium",
+          "x": 10360,
+          "y": 24670,
+          "width": 6440,
+          "height": 4314,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.867,
+                "g": 0.886,
+                "b": 0.914,
+                "hex": "#DDE2E9"
+              },
+              "boundVariables": {}
+            }
+          ],
+          "children": [
+            {
+              "kind": "screen",
+              "id": "210:18390",
+              "name": "About Shop and Premium",
+              "type": "FRAME",
+              "x": 160,
+              "y": 160,
+              "width": 2400,
+              "height": 300,
+              "file": "screens/03-ui-design/about-shop-and-premium--210-18390.json",
+              "png": "png/03-ui-design/about-shop-and-premium--210-18390.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:18394",
+              "name": "10-01 Shop, digits chosen",
+              "type": "FRAME",
+              "x": 160,
+              "y": 648,
+              "width": 1440,
+              "height": 1636.219,
+              "file": "screens/03-ui-design/10-01-shop-digits-chosen--210-18394.json",
+              "png": "png/03-ui-design/10-01-shop-digits-chosen--210-18394.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:18784",
+              "name": "10-02 Shop, confirm purchase",
+              "type": "FRAME",
+              "x": 1720,
+              "y": 648,
+              "width": 1440,
+              "height": 900,
+              "file": "screens/03-ui-design/10-02-shop-confirm-purchase--210-18784.json",
+              "png": "png/03-ui-design/10-02-shop-confirm-purchase--210-18784.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:19184",
+              "name": "10-02 Shop, mat chosen",
+              "type": "FRAME",
+              "x": 3280,
+              "y": 648,
+              "width": 1440,
+              "height": 1636.219,
+              "file": "screens/03-ui-design/10-02-shop-mat-chosen--210-19184.json",
+              "png": "png/03-ui-design/10-02-shop-mat-chosen--210-19184.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:19533",
+              "name": "10-03 Shop, what you own",
+              "type": "FRAME",
+              "x": 4840,
+              "y": 648,
+              "width": 1440,
+              "height": 1000.797,
+              "file": "screens/03-ui-design/10-03-shop-what-you-own--210-19533.json",
+              "png": "png/03-ui-design/10-03-shop-what-you-own--210-19533.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:19661",
+              "name": "11-02 Premium",
+              "type": "FRAME",
+              "x": 160,
+              "y": 2472,
+              "width": 1440,
+              "height": 1349,
+              "file": "screens/03-ui-design/11-02-premium--210-19661.json",
+              "png": "png/03-ui-design/11-02-premium--210-19661.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:19791",
+              "name": "11-03 Checkout",
+              "type": "FRAME",
+              "x": 1720,
+              "y": 2472,
+              "width": 1440,
+              "height": 900,
+              "file": "screens/03-ui-design/11-03-checkout--210-19791.json",
+              "png": "png/03-ui-design/11-03-checkout--210-19791.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:19877",
+              "name": "10-01 Shop, phone",
+              "type": "FRAME",
+              "x": 3280,
+              "y": 2472,
+              "width": 390,
+              "height": 1681.813,
+              "file": "screens/03-ui-design/10-01-shop-phone--210-19877.json",
+              "png": "png/03-ui-design/10-01-shop-phone--210-19877.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:20217",
+              "name": "11-02 Premium, phone",
+              "type": "FRAME",
+              "x": 3790,
+              "y": 2472,
+              "width": 390,
+              "height": 1310,
+              "file": "screens/03-ui-design/11-02-premium-phone--210-20217.json",
+              "png": "png/03-ui-design/11-02-premium-phone--210-20217.png"
+            }
+          ]
+        },
+        {
+          "kind": "section",
+          "id": "210:20355",
+          "name": "When something goes wrong",
+          "x": 13680,
+          "y": 3918,
+          "width": 3320,
+          "height": 1628,
+          "fills": [
+            {
+              "type": "SOLID",
+              "visible": true,
+              "opacity": 1,
+              "blendMode": "NORMAL",
+              "color": {
+                "r": 0.867,
+                "g": 0.886,
+                "b": 0.914,
+                "hex": "#DDE2E9"
+              },
+              "boundVariables": {}
+            }
+          ],
+          "children": [
+            {
+              "kind": "screen",
+              "id": "210:20356",
+              "name": "About When something goes wrong",
+              "type": "FRAME",
+              "x": 160,
+              "y": 160,
+              "width": 2400,
+              "height": 220,
+              "file": "screens/03-ui-design/about-when-something-goes-wrong--210-20356.json",
+              "png": "png/03-ui-design/about-when-something-goes-wrong--210-20356.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:20359",
+              "name": "12-01 Page not found",
+              "type": "FRAME",
+              "x": 160,
+              "y": 568,
+              "width": 1440,
+              "height": 900,
+              "file": "screens/03-ui-design/12-01-page-not-found--210-20359.json",
+              "png": "png/03-ui-design/12-01-page-not-found--210-20359.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:20481",
+              "name": "12-02 Page did not load",
+              "type": "FRAME",
+              "x": 1720,
+              "y": 568,
+              "width": 1440,
+              "height": 900,
+              "file": "screens/03-ui-design/12-02-page-did-not-load--210-20481.json",
+              "png": "png/03-ui-design/12-02-page-did-not-load--210-20481.png"
+            }
+          ]
+        },
+        {
           "kind": "screen",
-          "id": "166:5069",
-          "name": "Design System v1.0",
+          "id": "210:20524",
+          "name": "New design",
           "type": "FRAME",
           "x": 0,
-          "y": 1104,
-          "width": 1600,
-          "height": 13627.705,
-          "file": "screens/03-ui-design/design-system-v1-0--166-5069.json",
-          "png": "png/03-ui-design/design-system-v1-0--166-5069.png",
-          "parts": [
-            {
-              "id": "166:5070",
-              "name": "Cubiland · System index",
-              "png": "png/03-ui-design/design-system-v1-0--166-5069/cubiland-system-index--166-5070.png"
-            },
-            {
-              "id": "166:5076",
-              "name": "01 · Design Foundation",
-              "png": "png/03-ui-design/design-system-v1-0--166-5069/01-design-foundation--166-5076.png"
-            },
-            {
-              "id": "166:5087",
-              "name": "02 · Color System",
-              "png": "png/03-ui-design/design-system-v1-0--166-5069/02-color-system--166-5087.png"
-            },
-            {
-              "id": "166:5280",
-              "name": "03 · Typography",
-              "png": "png/03-ui-design/design-system-v1-0--166-5069/03-typography--166-5280.png"
-            },
-            {
-              "id": "166:5313",
-              "name": "04 · Layout & Spacing",
-              "png": "png/03-ui-design/design-system-v1-0--166-5069/04-layout-spacing--166-5313.png"
-            },
-            {
-              "id": "166:5357",
-              "name": "05 · Shapes, Shadows & Effects",
-              "png": "png/03-ui-design/design-system-v1-0--166-5069/05-shapes-shadows-effects--166-5357.png"
-            },
-            {
-              "id": "166:5376",
-              "name": "06 · Iconography",
-              "png": "png/03-ui-design/design-system-v1-0--166-5069/06-iconography--166-5376.png"
-            },
-            {
-              "id": "166:5473",
-              "name": "07 · Components & States",
-              "png": "png/03-ui-design/design-system-v1-0--166-5069/07-components-states--166-5473.png"
-            },
-            {
-              "id": "166:6045",
-              "name": "08 · Animation & Interaction",
-              "png": "png/03-ui-design/design-system-v1-0--166-5069/08-animation-interaction--166-6045.png"
-            },
-            {
-              "id": "166:6059",
-              "name": "09 · Responsive Guidelines",
-              "png": "png/03-ui-design/design-system-v1-0--166-5069/09-responsive-guidelines--166-6059.png"
-            },
-            {
-              "id": "166:6076",
-              "name": "10 · Accessibility",
-              "png": "png/03-ui-design/design-system-v1-0--166-5069/10-accessibility--166-6076.png"
-            }
-          ]
-        },
-        {
-          "kind": "section",
-          "id": "166:6105",
-          "name": "High-Fidelity UI",
-          "x": 1980,
-          "y": 1104,
-          "width": 8254,
-          "height": 12776,
-          "fills": [
-            {
-              "type": "SOLID",
-              "visible": true,
-              "opacity": 1,
-              "blendMode": "NORMAL",
-              "color": {
-                "r": 0.267,
-                "g": 0.267,
-                "b": 0.267,
-                "hex": "#444444"
-              },
-              "boundVariables": {}
-            }
-          ],
-          "children": [
-            {
-              "kind": "screen",
-              "id": "166:6106",
-              "name": "01.01 — Login",
-              "type": "FRAME",
-              "x": 134,
-              "y": 96,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/01-01-login--166-6106.json",
-              "png": "png/03-ui-design/01-01-login--166-6106.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:6136",
-              "name": "01.02 — Registration",
-              "type": "FRAME",
-              "x": 2174,
-              "y": 96,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/01-02-registration--166-6136.json",
-              "png": "png/03-ui-design/01-02-registration--166-6136.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:6177",
-              "name": "01.03 — Password Recovery",
-              "type": "FRAME",
-              "x": 4214,
-              "y": 96,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/01-03-password-recovery--166-6177.json",
-              "png": "png/03-ui-design/01-03-password-recovery--166-6177.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:6195",
-              "name": "02.01 — Welcome",
-              "type": "FRAME",
-              "x": 6254,
-              "y": 96,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/02-01-welcome--166-6195.json",
-              "png": "png/03-ui-design/02-01-welcome--166-6195.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:6233",
-              "name": "02.02 — Skill Selection",
-              "type": "FRAME",
-              "x": 134,
-              "y": 1536,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/02-02-skill-selection--166-6233.json",
-              "png": "png/03-ui-design/02-02-skill-selection--166-6233.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:6276",
-              "name": "02.03 — Initial Setup",
-              "type": "FRAME",
-              "x": 2174,
-              "y": 1536,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/02-03-initial-setup--166-6276.json",
-              "png": "png/03-ui-design/02-03-initial-setup--166-6276.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:6314",
-              "name": "03.01 — Main Dashboard",
-              "type": "FRAME",
-              "x": 4214,
-              "y": 1536,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/03-01-main-dashboard--166-6314.json",
-              "png": "png/03-ui-design/03-01-main-dashboard--166-6314.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:6411",
-              "name": "03.02 — Learning Progress",
-              "type": "FRAME",
-              "x": 6254,
-              "y": 1536,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/03-02-learning-progress--166-6411.json",
-              "png": "png/03-ui-design/03-02-learning-progress--166-6411.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:6463",
-              "name": "04.01 — Course Catalog",
-              "type": "FRAME",
-              "x": 2174,
-              "y": 2976,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/04-01-course-catalog--166-6463.json",
-              "png": "png/03-ui-design/04-01-course-catalog--166-6463.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:6541",
-              "name": "04.02 — Course Details",
-              "type": "FRAME",
-              "x": 4214,
-              "y": 2976,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/04-02-course-details--166-6541.json",
-              "png": "png/03-ui-design/04-02-course-details--166-6541.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:6594",
-              "name": "04.03 — Lesson",
-              "type": "FRAME",
-              "x": 6254,
-              "y": 2976,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/04-03-lesson--166-6594.json",
-              "png": "png/03-ui-design/04-03-lesson--166-6594.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:6683",
-              "name": "04.04 — Lesson Completion",
-              "type": "FRAME",
-              "x": 134,
-              "y": 4416,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/04-04-lesson-completion--166-6683.json",
-              "png": "png/03-ui-design/04-04-lesson-completion--166-6683.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:6733",
-              "name": "05.01 — Catalog",
-              "type": "FRAME",
-              "x": 2174,
-              "y": 4416,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/05-01-catalog--166-6733.json",
-              "png": "png/03-ui-design/05-01-catalog--166-6733.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:6786",
-              "name": "05.02 — Details",
-              "type": "FRAME",
-              "x": 4214,
-              "y": 4416,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/05-02-details--166-6786.json",
-              "png": "png/03-ui-design/05-02-details--166-6786.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:6834",
-              "name": "06.02 — Training Session",
-              "type": "FRAME",
-              "x": 134,
-              "y": 5856,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/06-02-training-session--166-6834.json",
-              "png": "png/03-ui-design/06-02-training-session--166-6834.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:6875",
-              "name": "06.03 — Timer",
-              "type": "FRAME",
-              "x": 2174,
-              "y": 5856,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/06-03-timer--166-6875.json",
-              "png": "png/03-ui-design/06-03-timer--166-6875.png"
-            },
-            {
-              "kind": "screen",
-              "id": "173:15768",
-              "name": "06.04 — Solve Result",
-              "type": "FRAME",
-              "x": 4214,
-              "y": 5856,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/06-04-solve-result--173-15768.json",
-              "png": "png/03-ui-design/06-04-solve-result--173-15768.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7040",
-              "name": "07.01 — Solve History",
-              "type": "FRAME",
-              "x": 6254,
-              "y": 5856,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/07-01-solve-history--166-7040.json",
-              "png": "png/03-ui-design/07-01-solve-history--166-7040.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7097",
-              "name": "07.02 — Solve Detail",
-              "type": "FRAME",
-              "x": 134,
-              "y": 7296,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/07-02-solve-detail--166-7097.json",
-              "png": "png/03-ui-design/07-02-solve-detail--166-7097.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7165",
-              "name": "07.03 — Statistics Dashboard",
-              "type": "FRAME",
-              "x": 2174,
-              "y": 7296,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/07-03-statistics-dashboard--166-7165.json",
-              "png": "png/03-ui-design/07-03-statistics-dashboard--166-7165.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7238",
-              "name": "08.01 — Profile & Gamification · Achievements",
-              "type": "FRAME",
-              "x": 4214,
-              "y": 7296,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/08-01-profile-gamification-achievements--166-7238.json",
-              "png": "png/03-ui-design/08-01-profile-gamification-achievements--166-7238.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7329",
-              "name": "08.02 — Profile & Gamification · Rewards",
-              "type": "FRAME",
-              "x": 6254,
-              "y": 7296,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/08-02-profile-gamification-rewards--166-7329.json",
-              "png": "png/03-ui-design/08-02-profile-gamification-rewards--166-7329.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7384",
-              "name": "08.03 — Profile & Gamification · Levels",
-              "type": "FRAME",
-              "x": 134,
-              "y": 8736,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/08-03-profile-gamification-levels--166-7384.json",
-              "png": "png/03-ui-design/08-03-profile-gamification-levels--166-7384.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7431",
-              "name": "08.04 — Profile & Gamification · Stars",
-              "type": "FRAME",
-              "x": 2174,
-              "y": 8736,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/08-04-profile-gamification-stars--166-7431.json",
-              "png": "png/03-ui-design/08-04-profile-gamification-stars--166-7431.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7478",
-              "name": "08.05 — Account Details",
-              "type": "FRAME",
-              "x": 4214,
-              "y": 8736,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/08-05-account-details--166-7478.json",
-              "png": "png/03-ui-design/08-05-account-details--166-7478.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7519",
-              "name": "08.06 — Edit Profile",
-              "type": "FRAME",
-              "x": 6254,
-              "y": 8736,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/08-06-edit-profile--166-7519.json",
-              "png": "png/03-ui-design/08-06-edit-profile--166-7519.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7554",
-              "name": "08.07 — Settings",
-              "type": "FRAME",
-              "x": 134,
-              "y": 10176,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/08-07-settings--166-7554.json",
-              "png": "png/03-ui-design/08-07-settings--166-7554.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7602",
-              "name": "10.01 — Catalog",
-              "type": "FRAME",
-              "x": 2174,
-              "y": 10176,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/10-01-catalog--166-7602.json",
-              "png": "png/03-ui-design/10-01-catalog--166-7602.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7660",
-              "name": "10.02 — Item Details",
-              "type": "FRAME",
-              "x": 4214,
-              "y": 10176,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/10-02-item-details--166-7660.json",
-              "png": "png/03-ui-design/10-02-item-details--166-7660.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7705",
-              "name": "10.03 — Inventory",
-              "type": "FRAME",
-              "x": 6254,
-              "y": 10176,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/10-03-inventory--166-7705.json",
-              "png": "png/03-ui-design/10-03-inventory--166-7705.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7776",
-              "name": "11.02 — Features",
-              "type": "FRAME",
-              "x": 2174,
-              "y": 11616,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/11-02-features--166-7776.json",
-              "png": "png/03-ui-design/11-02-features--166-7776.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7836",
-              "name": "06.01 — Practise",
-              "type": "FRAME",
-              "x": 6254,
-              "y": 4416,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/06-01-practise--166-7836.json",
-              "png": "png/03-ui-design/06-01-practise--166-7836.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7877",
-              "name": "03.01 — Main Dashboard · Guest",
-              "type": "FRAME",
-              "x": 134,
-              "y": 2976,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/03-01-main-dashboard-guest--166-7877.json",
-              "png": "png/03-ui-design/03-01-main-dashboard-guest--166-7877.png"
-            }
-          ]
-        },
-        {
-          "kind": "section",
-          "id": "166:7940",
-          "name": "High-Fidelity UI · Inline feedback states",
-          "x": 2000,
-          "y": 14240,
-          "width": 2376,
-          "height": 8106,
-          "fills": [
-            {
-              "type": "SOLID",
-              "visible": true,
-              "opacity": 1,
-              "blendMode": "NORMAL",
-              "color": {
-                "r": 0.267,
-                "g": 0.267,
-                "b": 0.267,
-                "hex": "#444444"
-              },
-              "boundVariables": {}
-            }
-          ],
-          "children": [
-            {
-              "kind": "screen",
-              "id": "166:7941",
-              "name": "01.01 — Login · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 150,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/01-01-login-empty--166-7941.json",
-              "png": "png/03-ui-design/01-01-login-empty--166-7941.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7943",
-              "name": "01.01 — Login · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 150,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/01-01-login-loading--166-7943.json",
-              "png": "png/03-ui-design/01-01-login-loading--166-7943.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7945",
-              "name": "01.01 — Login · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 150,
-              "width": 440,
-              "height": 180,
-              "file": "screens/03-ui-design/01-01-login-error--166-7945.json",
-              "png": "png/03-ui-design/01-01-login-error--166-7945.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7947",
-              "name": "01.01 — Login · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 150,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/01-01-login-success--166-7947.json",
-              "png": "png/03-ui-design/01-01-login-success--166-7947.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7949",
-              "name": "01.02 — Registration · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 370,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/01-02-registration-empty--166-7949.json",
-              "png": "png/03-ui-design/01-02-registration-empty--166-7949.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7951",
-              "name": "01.02 — Registration · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 370,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/01-02-registration-loading--166-7951.json",
-              "png": "png/03-ui-design/01-02-registration-loading--166-7951.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7953",
-              "name": "01.02 — Registration · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 370,
-              "width": 440,
-              "height": 206,
-              "file": "screens/03-ui-design/01-02-registration-error--166-7953.json",
-              "png": "png/03-ui-design/01-02-registration-error--166-7953.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7956",
-              "name": "01.02 — Registration · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 370,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/01-02-registration-success--166-7956.json",
-              "png": "png/03-ui-design/01-02-registration-success--166-7956.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7958",
-              "name": "01.03 — Password Recovery · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 590,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/01-03-password-recovery-empty--166-7958.json",
-              "png": "png/03-ui-design/01-03-password-recovery-empty--166-7958.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7960",
-              "name": "01.03 — Password Recovery · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 590,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/01-03-password-recovery-loading--166-7960.json",
-              "png": "png/03-ui-design/01-03-password-recovery-loading--166-7960.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7962",
-              "name": "01.03 — Password Recovery · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 590,
-              "width": 440,
-              "height": 180,
-              "file": "screens/03-ui-design/01-03-password-recovery-error--166-7962.json",
-              "png": "png/03-ui-design/01-03-password-recovery-error--166-7962.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7964",
-              "name": "01.03 — Password Recovery · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 590,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/01-03-password-recovery-success--166-7964.json",
-              "png": "png/03-ui-design/01-03-password-recovery-success--166-7964.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7966",
-              "name": "02.01 — Welcome · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 810,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/02-01-welcome-empty--166-7966.json",
-              "png": "png/03-ui-design/02-01-welcome-empty--166-7966.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7968",
-              "name": "02.01 — Welcome · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 810,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/02-01-welcome-loading--166-7968.json",
-              "png": "png/03-ui-design/02-01-welcome-loading--166-7968.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7970",
-              "name": "02.01 — Welcome · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 810,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/02-01-welcome-error--166-7970.json",
-              "png": "png/03-ui-design/02-01-welcome-error--166-7970.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7972",
-              "name": "02.01 — Welcome · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 810,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/02-01-welcome-success--166-7972.json",
-              "png": "png/03-ui-design/02-01-welcome-success--166-7972.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7974",
-              "name": "02.02 — Skill Selection · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 1030,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/02-02-skill-selection-empty--166-7974.json",
-              "png": "png/03-ui-design/02-02-skill-selection-empty--166-7974.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7976",
-              "name": "02.02 — Skill Selection · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 1030,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/02-02-skill-selection-loading--166-7976.json",
-              "png": "png/03-ui-design/02-02-skill-selection-loading--166-7976.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7978",
-              "name": "02.02 — Skill Selection · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 1030,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/02-02-skill-selection-error--166-7978.json",
-              "png": "png/03-ui-design/02-02-skill-selection-error--166-7978.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7980",
-              "name": "02.02 — Skill Selection · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 1030,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/02-02-skill-selection-success--166-7980.json",
-              "png": "png/03-ui-design/02-02-skill-selection-success--166-7980.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7982",
-              "name": "02.03 — Initial Setup · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 1250,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/02-03-initial-setup-empty--166-7982.json",
-              "png": "png/03-ui-design/02-03-initial-setup-empty--166-7982.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7984",
-              "name": "02.03 — Initial Setup · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 1250,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/02-03-initial-setup-loading--166-7984.json",
-              "png": "png/03-ui-design/02-03-initial-setup-loading--166-7984.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7986",
-              "name": "02.03 — Initial Setup · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 1250,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/02-03-initial-setup-error--166-7986.json",
-              "png": "png/03-ui-design/02-03-initial-setup-error--166-7986.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7988",
-              "name": "02.03 — Initial Setup · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 1250,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/02-03-initial-setup-success--166-7988.json",
-              "png": "png/03-ui-design/02-03-initial-setup-success--166-7988.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7990",
-              "name": "03.01 — Main Dashboard · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 1470,
-              "width": 440,
-              "height": 182,
-              "file": "screens/03-ui-design/03-01-main-dashboard-empty--166-7990.json",
-              "png": "png/03-ui-design/03-01-main-dashboard-empty--166-7990.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7992",
-              "name": "03.01 — Main Dashboard · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 1470,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/03-01-main-dashboard-loading--166-7992.json",
-              "png": "png/03-ui-design/03-01-main-dashboard-loading--166-7992.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7994",
-              "name": "03.01 — Main Dashboard · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 1470,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/03-01-main-dashboard-error--166-7994.json",
-              "png": "png/03-ui-design/03-01-main-dashboard-error--166-7994.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7996",
-              "name": "03.01 — Main Dashboard · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 1470,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/03-01-main-dashboard-success--166-7996.json",
-              "png": "png/03-ui-design/03-01-main-dashboard-success--166-7996.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:7998",
-              "name": "03.02 — Learning Progress · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 1690,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/03-02-learning-progress-empty--166-7998.json",
-              "png": "png/03-ui-design/03-02-learning-progress-empty--166-7998.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8000",
-              "name": "03.02 — Learning Progress · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 1690,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/03-02-learning-progress-loading--166-8000.json",
-              "png": "png/03-ui-design/03-02-learning-progress-loading--166-8000.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8002",
-              "name": "03.02 — Learning Progress · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 1690,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/03-02-learning-progress-error--166-8002.json",
-              "png": "png/03-ui-design/03-02-learning-progress-error--166-8002.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8004",
-              "name": "03.02 — Learning Progress · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 1690,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/03-02-learning-progress-success--166-8004.json",
-              "png": "png/03-ui-design/03-02-learning-progress-success--166-8004.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8006",
-              "name": "03.03 — Practice · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 1910,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/03-03-practice-empty--166-8006.json",
-              "png": "png/03-ui-design/03-03-practice-empty--166-8006.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8008",
-              "name": "03.03 — Practice · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 1910,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/03-03-practice-loading--166-8008.json",
-              "png": "png/03-ui-design/03-03-practice-loading--166-8008.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8010",
-              "name": "03.03 — Practice · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 1910,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/03-03-practice-error--166-8010.json",
-              "png": "png/03-ui-design/03-03-practice-error--166-8010.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8012",
-              "name": "03.03 — Practice · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 1910,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/03-03-practice-success--166-8012.json",
-              "png": "png/03-ui-design/03-03-practice-success--166-8012.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8014",
-              "name": "04.01 — Course Catalog · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 2130,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/04-01-course-catalog-empty--166-8014.json",
-              "png": "png/03-ui-design/04-01-course-catalog-empty--166-8014.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8016",
-              "name": "04.01 — Course Catalog · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 2130,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/04-01-course-catalog-loading--166-8016.json",
-              "png": "png/03-ui-design/04-01-course-catalog-loading--166-8016.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8018",
-              "name": "04.01 — Course Catalog · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 2130,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/04-01-course-catalog-error--166-8018.json",
-              "png": "png/03-ui-design/04-01-course-catalog-error--166-8018.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8020",
-              "name": "04.01 — Course Catalog · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 2130,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/04-01-course-catalog-success--166-8020.json",
-              "png": "png/03-ui-design/04-01-course-catalog-success--166-8020.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8022",
-              "name": "04.02 — Course Details · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 2350,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/04-02-course-details-empty--166-8022.json",
-              "png": "png/03-ui-design/04-02-course-details-empty--166-8022.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8024",
-              "name": "04.02 — Course Details · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 2350,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/04-02-course-details-loading--166-8024.json",
-              "png": "png/03-ui-design/04-02-course-details-loading--166-8024.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8026",
-              "name": "04.02 — Course Details · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 2350,
-              "width": 440,
-              "height": 182,
-              "file": "screens/03-ui-design/04-02-course-details-error--166-8026.json",
-              "png": "png/03-ui-design/04-02-course-details-error--166-8026.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8028",
-              "name": "04.02 — Course Details · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 2350,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/04-02-course-details-success--166-8028.json",
-              "png": "png/03-ui-design/04-02-course-details-success--166-8028.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8030",
-              "name": "04.03 — Lesson · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 2570,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/04-03-lesson-empty--166-8030.json",
-              "png": "png/03-ui-design/04-03-lesson-empty--166-8030.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8032",
-              "name": "04.03 — Lesson · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 2570,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/04-03-lesson-loading--166-8032.json",
-              "png": "png/03-ui-design/04-03-lesson-loading--166-8032.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8034",
-              "name": "04.03 — Lesson · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 2570,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/04-03-lesson-error--166-8034.json",
-              "png": "png/03-ui-design/04-03-lesson-error--166-8034.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8036",
-              "name": "04.03 — Lesson · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 2570,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/04-03-lesson-success--166-8036.json",
-              "png": "png/03-ui-design/04-03-lesson-success--166-8036.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8038",
-              "name": "04.04 — Lesson Completion · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 2790,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/04-04-lesson-completion-empty--166-8038.json",
-              "png": "png/03-ui-design/04-04-lesson-completion-empty--166-8038.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8040",
-              "name": "04.04 — Lesson Completion · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 2790,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/04-04-lesson-completion-loading--166-8040.json",
-              "png": "png/03-ui-design/04-04-lesson-completion-loading--166-8040.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8042",
-              "name": "04.04 — Lesson Completion · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 2790,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/04-04-lesson-completion-error--166-8042.json",
-              "png": "png/03-ui-design/04-04-lesson-completion-error--166-8042.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8044",
-              "name": "04.04 — Lesson Completion · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 2790,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/04-04-lesson-completion-success--166-8044.json",
-              "png": "png/03-ui-design/04-04-lesson-completion-success--166-8044.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8046",
-              "name": "05.01 — Catalog · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 3010,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/05-01-catalog-empty--166-8046.json",
-              "png": "png/03-ui-design/05-01-catalog-empty--166-8046.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8048",
-              "name": "05.01 — Catalog · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 3010,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/05-01-catalog-loading--166-8048.json",
-              "png": "png/03-ui-design/05-01-catalog-loading--166-8048.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8050",
-              "name": "05.01 — Catalog · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 3010,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/05-01-catalog-error--166-8050.json",
-              "png": "png/03-ui-design/05-01-catalog-error--166-8050.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8052",
-              "name": "05.01 — Catalog · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 3010,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/05-01-catalog-success--166-8052.json",
-              "png": "png/03-ui-design/05-01-catalog-success--166-8052.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8054",
-              "name": "05.02 — Details · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 3230,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/05-02-details-empty--166-8054.json",
-              "png": "png/03-ui-design/05-02-details-empty--166-8054.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8056",
-              "name": "05.02 — Details · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 3230,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/05-02-details-loading--166-8056.json",
-              "png": "png/03-ui-design/05-02-details-loading--166-8056.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8058",
-              "name": "05.02 — Details · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 3230,
-              "width": 440,
-              "height": 182,
-              "file": "screens/03-ui-design/05-02-details-error--166-8058.json",
-              "png": "png/03-ui-design/05-02-details-error--166-8058.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8060",
-              "name": "05.02 — Details · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 3230,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/05-02-details-success--166-8060.json",
-              "png": "png/03-ui-design/05-02-details-success--166-8060.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8062",
-              "name": "05.03 — Practice · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 3450,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/05-03-practice-empty--166-8062.json",
-              "png": "png/03-ui-design/05-03-practice-empty--166-8062.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8064",
-              "name": "05.03 — Practice · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 3450,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/05-03-practice-loading--166-8064.json",
-              "png": "png/03-ui-design/05-03-practice-loading--166-8064.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8066",
-              "name": "05.03 — Practice · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 3450,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/05-03-practice-error--166-8066.json",
-              "png": "png/03-ui-design/05-03-practice-error--166-8066.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8068",
-              "name": "05.03 — Practice · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 3450,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/05-03-practice-success--166-8068.json",
-              "png": "png/03-ui-design/05-03-practice-success--166-8068.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8070",
-              "name": "06.01 — Exercises · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 3670,
-              "width": 440,
-              "height": 182,
-              "file": "screens/03-ui-design/06-01-exercises-empty--166-8070.json",
-              "png": "png/03-ui-design/06-01-exercises-empty--166-8070.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8072",
-              "name": "06.01 — Exercises · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 3670,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/06-01-exercises-loading--166-8072.json",
-              "png": "png/03-ui-design/06-01-exercises-loading--166-8072.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8074",
-              "name": "06.01 — Exercises · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 3670,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/06-01-exercises-error--166-8074.json",
-              "png": "png/03-ui-design/06-01-exercises-error--166-8074.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8076",
-              "name": "06.01 — Exercises · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 3670,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/06-01-exercises-success--166-8076.json",
-              "png": "png/03-ui-design/06-01-exercises-success--166-8076.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8078",
-              "name": "06.02 — Training Session · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 3890,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/06-02-training-session-empty--166-8078.json",
-              "png": "png/03-ui-design/06-02-training-session-empty--166-8078.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8080",
-              "name": "06.02 — Training Session · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 3890,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/06-02-training-session-loading--166-8080.json",
-              "png": "png/03-ui-design/06-02-training-session-loading--166-8080.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8082",
-              "name": "06.02 — Training Session · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 3890,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/06-02-training-session-error--166-8082.json",
-              "png": "png/03-ui-design/06-02-training-session-error--166-8082.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8084",
-              "name": "06.02 — Training Session · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 3890,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/06-02-training-session-success--166-8084.json",
-              "png": "png/03-ui-design/06-02-training-session-success--166-8084.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8086",
-              "name": "06.03 — Timer · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 4110,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/06-03-timer-empty--166-8086.json",
-              "png": "png/03-ui-design/06-03-timer-empty--166-8086.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8088",
-              "name": "06.03 — Timer · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 4110,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/06-03-timer-loading--166-8088.json",
-              "png": "png/03-ui-design/06-03-timer-loading--166-8088.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8090",
-              "name": "06.03 — Timer · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 4110,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/06-03-timer-error--166-8090.json",
-              "png": "png/03-ui-design/06-03-timer-error--166-8090.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8092",
-              "name": "06.03 — Timer · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 4110,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/06-03-timer-success--166-8092.json",
-              "png": "png/03-ui-design/06-03-timer-success--166-8092.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8094",
-              "name": "06.04 — Solve Result · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 4330,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/06-04-solve-result-empty--166-8094.json",
-              "png": "png/03-ui-design/06-04-solve-result-empty--166-8094.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8096",
-              "name": "06.04 — Solve Result · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 4330,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/06-04-solve-result-loading--166-8096.json",
-              "png": "png/03-ui-design/06-04-solve-result-loading--166-8096.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8098",
-              "name": "06.04 — Solve Result · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 4330,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/06-04-solve-result-error--166-8098.json",
-              "png": "png/03-ui-design/06-04-solve-result-error--166-8098.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8100",
-              "name": "06.04 — Solve Result · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 4330,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/06-04-solve-result-success--166-8100.json",
-              "png": "png/03-ui-design/06-04-solve-result-success--166-8100.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8102",
-              "name": "07.01 — Solve History · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 4550,
-              "width": 440,
-              "height": 182,
-              "file": "screens/03-ui-design/07-01-solve-history-empty--166-8102.json",
-              "png": "png/03-ui-design/07-01-solve-history-empty--166-8102.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8104",
-              "name": "07.01 — Solve History · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 4550,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/07-01-solve-history-loading--166-8104.json",
-              "png": "png/03-ui-design/07-01-solve-history-loading--166-8104.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8106",
-              "name": "07.01 — Solve History · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 4550,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/07-01-solve-history-error--166-8106.json",
-              "png": "png/03-ui-design/07-01-solve-history-error--166-8106.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8108",
-              "name": "07.01 — Solve History · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 4550,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/07-01-solve-history-success--166-8108.json",
-              "png": "png/03-ui-design/07-01-solve-history-success--166-8108.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8110",
-              "name": "07.02 — Solve Details · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 4770,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/07-02-solve-details-empty--166-8110.json",
-              "png": "png/03-ui-design/07-02-solve-details-empty--166-8110.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8112",
-              "name": "07.02 — Solve Details · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 4770,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/07-02-solve-details-loading--166-8112.json",
-              "png": "png/03-ui-design/07-02-solve-details-loading--166-8112.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8114",
-              "name": "07.02 — Solve Details · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 4770,
-              "width": 440,
-              "height": 182,
-              "file": "screens/03-ui-design/07-02-solve-details-error--166-8114.json",
-              "png": "png/03-ui-design/07-02-solve-details-error--166-8114.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8116",
-              "name": "07.02 — Solve Details · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 4770,
-              "width": 440,
-              "height": 182,
-              "file": "screens/03-ui-design/07-02-solve-details-success--166-8116.json",
-              "png": "png/03-ui-design/07-02-solve-details-success--166-8116.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8118",
-              "name": "07.03 — Statistics Dashboard · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 4990,
-              "width": 440,
-              "height": 182,
-              "file": "screens/03-ui-design/07-03-statistics-dashboard-empty--166-8118.json",
-              "png": "png/03-ui-design/07-03-statistics-dashboard-empty--166-8118.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8120",
-              "name": "07.03 — Statistics Dashboard · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 4990,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/07-03-statistics-dashboard-loading--166-8120.json",
-              "png": "png/03-ui-design/07-03-statistics-dashboard-loading--166-8120.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8122",
-              "name": "07.03 — Statistics Dashboard · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 4990,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/07-03-statistics-dashboard-error--166-8122.json",
-              "png": "png/03-ui-design/07-03-statistics-dashboard-error--166-8122.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8124",
-              "name": "07.03 — Statistics Dashboard · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 4990,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/07-03-statistics-dashboard-success--166-8124.json",
-              "png": "png/03-ui-design/07-03-statistics-dashboard-success--166-8124.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8126",
-              "name": "08.01 — Achievements · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 5210,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/08-01-achievements-empty--166-8126.json",
-              "png": "png/03-ui-design/08-01-achievements-empty--166-8126.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8128",
-              "name": "08.01 — Achievements · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 5210,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/08-01-achievements-loading--166-8128.json",
-              "png": "png/03-ui-design/08-01-achievements-loading--166-8128.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8130",
-              "name": "08.01 — Achievements · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 5210,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/08-01-achievements-error--166-8130.json",
-              "png": "png/03-ui-design/08-01-achievements-error--166-8130.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8132",
-              "name": "08.01 — Achievements · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 5210,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/08-01-achievements-success--166-8132.json",
-              "png": "png/03-ui-design/08-01-achievements-success--166-8132.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8134",
-              "name": "08.02 — Rewards · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 5430,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/08-02-rewards-empty--166-8134.json",
-              "png": "png/03-ui-design/08-02-rewards-empty--166-8134.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8136",
-              "name": "08.02 — Rewards · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 5430,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/08-02-rewards-loading--166-8136.json",
-              "png": "png/03-ui-design/08-02-rewards-loading--166-8136.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8138",
-              "name": "08.02 — Rewards · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 5430,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/08-02-rewards-error--166-8138.json",
-              "png": "png/03-ui-design/08-02-rewards-error--166-8138.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8140",
-              "name": "08.02 — Rewards · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 5430,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/08-02-rewards-success--166-8140.json",
-              "png": "png/03-ui-design/08-02-rewards-success--166-8140.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8142",
-              "name": "08.03 — Levels · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 5650,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/08-03-levels-empty--166-8142.json",
-              "png": "png/03-ui-design/08-03-levels-empty--166-8142.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8144",
-              "name": "08.03 — Levels · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 5650,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/08-03-levels-loading--166-8144.json",
-              "png": "png/03-ui-design/08-03-levels-loading--166-8144.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8146",
-              "name": "08.03 — Levels · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 5650,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/08-03-levels-error--166-8146.json",
-              "png": "png/03-ui-design/08-03-levels-error--166-8146.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8148",
-              "name": "08.03 — Levels · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 5650,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/08-03-levels-success--166-8148.json",
-              "png": "png/03-ui-design/08-03-levels-success--166-8148.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8150",
-              "name": "08.04 — Stars · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 5870,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/08-04-stars-empty--166-8150.json",
-              "png": "png/03-ui-design/08-04-stars-empty--166-8150.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8152",
-              "name": "08.04 — Stars · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 5870,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/08-04-stars-loading--166-8152.json",
-              "png": "png/03-ui-design/08-04-stars-loading--166-8152.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8154",
-              "name": "08.04 — Stars · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 5870,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/08-04-stars-error--166-8154.json",
-              "png": "png/03-ui-design/08-04-stars-error--166-8154.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8156",
-              "name": "08.04 — Stars · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 5870,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/08-04-stars-success--166-8156.json",
-              "png": "png/03-ui-design/08-04-stars-success--166-8156.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8158",
-              "name": "09.01 — User Profile · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 6090,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/09-01-user-profile-empty--166-8158.json",
-              "png": "png/03-ui-design/09-01-user-profile-empty--166-8158.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8160",
-              "name": "09.01 — User Profile · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 6090,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/09-01-user-profile-loading--166-8160.json",
-              "png": "png/03-ui-design/09-01-user-profile-loading--166-8160.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8162",
-              "name": "09.01 — User Profile · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 6090,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/09-01-user-profile-error--166-8162.json",
-              "png": "png/03-ui-design/09-01-user-profile-error--166-8162.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8164",
-              "name": "09.01 — User Profile · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 6090,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/09-01-user-profile-success--166-8164.json",
-              "png": "png/03-ui-design/09-01-user-profile-success--166-8164.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8166",
-              "name": "09.02 — Edit Profile · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 6310,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/09-02-edit-profile-empty--166-8166.json",
-              "png": "png/03-ui-design/09-02-edit-profile-empty--166-8166.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8168",
-              "name": "09.02 — Edit Profile · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 6310,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/09-02-edit-profile-loading--166-8168.json",
-              "png": "png/03-ui-design/09-02-edit-profile-loading--166-8168.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8170",
-              "name": "09.02 — Edit Profile · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 6310,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/09-02-edit-profile-error--166-8170.json",
-              "png": "png/03-ui-design/09-02-edit-profile-error--166-8170.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8172",
-              "name": "09.02 — Edit Profile · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 6310,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/09-02-edit-profile-success--166-8172.json",
-              "png": "png/03-ui-design/09-02-edit-profile-success--166-8172.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8174",
-              "name": "09.03 — Settings · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 6530,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/09-03-settings-empty--166-8174.json",
-              "png": "png/03-ui-design/09-03-settings-empty--166-8174.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8176",
-              "name": "09.03 — Settings · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 6530,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/09-03-settings-loading--166-8176.json",
-              "png": "png/03-ui-design/09-03-settings-loading--166-8176.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8178",
-              "name": "09.03 — Settings · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 6530,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/09-03-settings-error--166-8178.json",
-              "png": "png/03-ui-design/09-03-settings-error--166-8178.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8180",
-              "name": "09.03 — Settings · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 6530,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/09-03-settings-success--166-8180.json",
-              "png": "png/03-ui-design/09-03-settings-success--166-8180.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8182",
-              "name": "10.01 — Catalog · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 6750,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/10-01-catalog-empty--166-8182.json",
-              "png": "png/03-ui-design/10-01-catalog-empty--166-8182.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8184",
-              "name": "10.01 — Catalog · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 6750,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/10-01-catalog-loading--166-8184.json",
-              "png": "png/03-ui-design/10-01-catalog-loading--166-8184.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8186",
-              "name": "10.01 — Catalog · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 6750,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/10-01-catalog-error--166-8186.json",
-              "png": "png/03-ui-design/10-01-catalog-error--166-8186.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8188",
-              "name": "10.01 — Catalog · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 6750,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/10-01-catalog-success--166-8188.json",
-              "png": "png/03-ui-design/10-01-catalog-success--166-8188.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8190",
-              "name": "10.02 — Item Details · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 6970,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/10-02-item-details-empty--166-8190.json",
-              "png": "png/03-ui-design/10-02-item-details-empty--166-8190.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8192",
-              "name": "10.02 — Item Details · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 6970,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/10-02-item-details-loading--166-8192.json",
-              "png": "png/03-ui-design/10-02-item-details-loading--166-8192.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8194",
-              "name": "10.02 — Item Details · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 6970,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/10-02-item-details-error--166-8194.json",
-              "png": "png/03-ui-design/10-02-item-details-error--166-8194.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8196",
-              "name": "10.02 — Item Details · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 6970,
-              "width": 440,
-              "height": 182,
-              "file": "screens/03-ui-design/10-02-item-details-success--166-8196.json",
-              "png": "png/03-ui-design/10-02-item-details-success--166-8196.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8198",
-              "name": "10.03 — Inventory · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 7190,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/10-03-inventory-empty--166-8198.json",
-              "png": "png/03-ui-design/10-03-inventory-empty--166-8198.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8200",
-              "name": "10.03 — Inventory · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 7190,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/10-03-inventory-loading--166-8200.json",
-              "png": "png/03-ui-design/10-03-inventory-loading--166-8200.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8202",
-              "name": "10.03 — Inventory · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 7190,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/10-03-inventory-error--166-8202.json",
-              "png": "png/03-ui-design/10-03-inventory-error--166-8202.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8204",
-              "name": "10.03 — Inventory · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 7190,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/10-03-inventory-success--166-8204.json",
-              "png": "png/03-ui-design/10-03-inventory-success--166-8204.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8206",
-              "name": "11.01 — Overview · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 7410,
-              "width": 440,
-              "height": 158,
-              "file": "screens/03-ui-design/11-01-overview-empty--166-8206.json",
-              "png": "png/03-ui-design/11-01-overview-empty--166-8206.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8208",
-              "name": "11.01 — Overview · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 7410,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/11-01-overview-loading--166-8208.json",
-              "png": "png/03-ui-design/11-01-overview-loading--166-8208.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8210",
-              "name": "11.01 — Overview · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 7410,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/11-01-overview-error--166-8210.json",
-              "png": "png/03-ui-design/11-01-overview-error--166-8210.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8212",
-              "name": "11.01 — Overview · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 7410,
-              "width": 440,
-              "height": 158,
-              "file": "screens/03-ui-design/11-01-overview-success--166-8212.json",
-              "png": "png/03-ui-design/11-01-overview-success--166-8212.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8214",
-              "name": "11.02 — Features · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 7630,
-              "width": 440,
-              "height": 158,
-              "file": "screens/03-ui-design/11-02-features-empty--166-8214.json",
-              "png": "png/03-ui-design/11-02-features-empty--166-8214.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8216",
-              "name": "11.02 — Features · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 7630,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/11-02-features-loading--166-8216.json",
-              "png": "png/03-ui-design/11-02-features-loading--166-8216.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8218",
-              "name": "11.02 — Features · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 7630,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/11-02-features-error--166-8218.json",
-              "png": "png/03-ui-design/11-02-features-error--166-8218.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8220",
-              "name": "11.02 — Features · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 7630,
-              "width": 440,
-              "height": 158,
-              "file": "screens/03-ui-design/11-02-features-success--166-8220.json",
-              "png": "png/03-ui-design/11-02-features-success--166-8220.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8222",
-              "name": "11.03 — Upgrade Flow · Empty",
-              "type": "FRAME",
-              "x": 48,
-              "y": 7850,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/11-03-upgrade-flow-empty--166-8222.json",
-              "png": "png/03-ui-design/11-03-upgrade-flow-empty--166-8222.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8224",
-              "name": "11.03 — Upgrade Flow · Loading",
-              "type": "FRAME",
-              "x": 504,
-              "y": 7850,
-              "width": 440,
-              "height": 102,
-              "file": "screens/03-ui-design/11-03-upgrade-flow-loading--166-8224.json",
-              "png": "png/03-ui-design/11-03-upgrade-flow-loading--166-8224.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8226",
-              "name": "11.03 — Upgrade Flow · Error",
-              "type": "FRAME",
-              "x": 960,
-              "y": 7850,
-              "width": 440,
-              "height": 178,
-              "file": "screens/03-ui-design/11-03-upgrade-flow-error--166-8226.json",
-              "png": "png/03-ui-design/11-03-upgrade-flow-error--166-8226.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8228",
-              "name": "11.03 — Upgrade Flow · Success",
-              "type": "FRAME",
-              "x": 1416,
-              "y": 7850,
-              "width": 440,
-              "height": 158,
-              "file": "screens/03-ui-design/11-03-upgrade-flow-success--166-8228.json",
-              "png": "png/03-ui-design/11-03-upgrade-flow-success--166-8228.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8230",
-              "name": "Feedback section title",
-              "type": "TEXT",
-              "x": 48,
-              "y": 32,
-              "width": 192,
-              "height": 32,
-              "file": "screens/03-ui-design/feedback-section-title--166-8230.json"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8231",
-              "name": "Feedback section description",
-              "type": "TEXT",
-              "x": 48,
-              "y": 72,
-              "width": 569,
-              "height": 20,
-              "file": "screens/03-ui-design/feedback-section-description--166-8231.json"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8232",
-              "name": "Empty column",
-              "type": "TEXT",
-              "x": 48,
-              "y": 118,
-              "width": 44,
-              "height": 20,
-              "file": "screens/03-ui-design/empty-column--166-8232.json"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8233",
-              "name": "Loading column",
-              "type": "TEXT",
-              "x": 504,
-              "y": 118,
-              "width": 55,
-              "height": 20,
-              "file": "screens/03-ui-design/loading-column--166-8233.json"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8234",
-              "name": "Error column",
-              "type": "TEXT",
-              "x": 960,
-              "y": 118,
-              "width": 34,
-              "height": 20,
-              "file": "screens/03-ui-design/error-column--166-8234.json"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8235",
-              "name": "Success column",
-              "type": "TEXT",
-              "x": 1416,
-              "y": 118,
-              "width": 58,
-              "height": 20,
-              "file": "screens/03-ui-design/success-column--166-8235.json"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8236",
-              "name": "Auth · Field validation",
-              "type": "FRAME",
-              "x": 1888,
-              "y": 150,
-              "width": 440,
-              "height": 173.2,
-              "file": "screens/03-ui-design/auth-field-validation--166-8236.json",
-              "png": "png/03-ui-design/auth-field-validation--166-8236.png"
-            }
-          ]
-        },
-        {
-          "kind": "section",
-          "id": "166:8243",
-          "name": "High-Fidelity UI · Dialogs & overlays",
-          "x": 10694,
-          "y": 1104,
-          "width": 1600,
-          "height": 1600,
-          "fills": [
-            {
-              "type": "SOLID",
-              "visible": true,
-              "opacity": 1,
-              "blendMode": "NORMAL",
-              "color": {
-                "r": 0.267,
-                "g": 0.267,
-                "b": 0.267,
-                "hex": "#444444"
-              },
-              "boundVariables": {}
-            }
-          ],
-          "children": [
-            {
-              "kind": "screen",
-              "id": "166:8244",
-              "name": "Dialog / Delete solve?",
-              "type": "FRAME",
-              "x": 40,
-              "y": 80,
-              "width": 520,
-              "height": 202,
-              "file": "screens/03-ui-design/dialog-delete-solve--166-8244.json",
-              "png": "png/03-ui-design/dialog-delete-solve--166-8244.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8246",
-              "name": "Inline / Solve not saved",
-              "type": "FRAME",
-              "x": 800,
-              "y": 80,
-              "width": 440,
-              "height": 162,
-              "file": "screens/03-ui-design/inline-solve-not-saved--166-8246.json",
-              "png": "png/03-ui-design/inline-solve-not-saved--166-8246.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8248",
-              "name": "Dialog / Confirm purchase",
-              "type": "FRAME",
-              "x": 40,
-              "y": 440,
-              "width": 520,
-              "height": 202,
-              "file": "screens/03-ui-design/dialog-confirm-purchase--166-8248.json",
-              "png": "png/03-ui-design/dialog-confirm-purchase--166-8248.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8250",
-              "name": "Dialog / Insufficient currency",
-              "type": "FRAME",
-              "x": 800,
-              "y": 440,
-              "width": 520,
-              "height": 202,
-              "file": "screens/03-ui-design/dialog-insufficient-currency--166-8250.json",
-              "png": "png/03-ui-design/dialog-insufficient-currency--166-8250.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8252",
-              "name": "Dialog / Already owned",
-              "type": "FRAME",
-              "x": 40,
-              "y": 800,
-              "width": 520,
-              "height": 182,
-              "file": "screens/03-ui-design/dialog-already-owned--166-8252.json",
-              "png": "png/03-ui-design/dialog-already-owned--166-8252.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8254",
-              "name": "Dialog / Item unavailable",
-              "type": "FRAME",
-              "x": 800,
-              "y": 800,
-              "width": 520,
-              "height": 182,
-              "file": "screens/03-ui-design/dialog-item-unavailable--166-8254.json",
-              "png": "png/03-ui-design/dialog-item-unavailable--166-8254.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8256",
-              "name": "Dialog / Access required",
-              "type": "FRAME",
-              "x": 40,
-              "y": 1160,
-              "width": 520,
-              "height": 182,
-              "file": "screens/03-ui-design/dialog-access-required--166-8256.json",
-              "png": "png/03-ui-design/dialog-access-required--166-8256.png"
-            }
-          ]
-        },
-        {
-          "kind": "section",
-          "id": "166:8258",
-          "name": "High-Fidelity UI · Reusable interaction components",
-          "x": 10694,
-          "y": 3104,
-          "width": 1600,
-          "height": 1600,
-          "fills": [
-            {
-              "type": "SOLID",
-              "visible": true,
-              "opacity": 1,
-              "blendMode": "NORMAL",
-              "color": {
-                "r": 0.267,
-                "g": 0.267,
-                "b": 0.267,
-                "hex": "#444444"
-              },
-              "boundVariables": {}
-            }
-          ],
-          "children": [
-            {
-              "kind": "screen",
-              "id": "166:8259",
-              "name": "Cubiland UI/Timer lifecycle",
-              "type": "COMPONENT_SET",
-              "x": 40,
-              "y": 80,
-              "width": 1128,
-              "height": 1440,
-              "file": "screens/03-ui-design/cubiland-ui-timer-lifecycle--166-8259.json",
-              "png": "png/03-ui-design/cubiland-ui-timer-lifecycle--166-8259.png"
-            }
-          ]
-        },
-        {
-          "kind": "section",
-          "id": "166:8306",
-          "name": "Interactive Prototype · Start here",
-          "x": 10694,
-          "y": 5104,
-          "width": 2107,
-          "height": 1240,
-          "fills": [
-            {
-              "type": "SOLID",
-              "visible": true,
-              "opacity": 1,
-              "blendMode": "NORMAL",
-              "color": {
-                "r": 0.267,
-                "g": 0.267,
-                "b": 0.267,
-                "hex": "#444444"
-              },
-              "boundVariables": {}
-            }
-          ],
-          "children": [
-            {
-              "kind": "screen",
-              "id": "166:8307",
-              "name": "Cubiland · Prototype start",
-              "type": "FRAME",
-              "x": 107,
-              "y": 80,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/cubiland-prototype-start--166-8307.json",
-              "png": "png/03-ui-design/cubiland-prototype-start--166-8307.png"
-            }
-          ]
-        },
-        {
-          "kind": "section",
-          "id": "166:8365",
-          "name": "Cubiland · Interactive UI controls",
-          "x": 13254,
-          "y": 1104,
-          "width": 3441,
-          "height": 4200,
-          "fills": [
-            {
-              "type": "SOLID",
-              "visible": true,
-              "opacity": 1,
-              "blendMode": "NORMAL",
-              "color": {
-                "r": 0.267,
-                "g": 0.267,
-                "b": 0.267,
-                "hex": "#444444"
-              },
-              "boundVariables": {}
-            }
-          ],
-          "children": [
-            {
-              "kind": "screen",
-              "id": "166:8366",
-              "name": "Cubiland/Timer settings/Inspection alerts · 8s and 12s",
-              "type": "COMPONENT_SET",
-              "x": 0,
-              "y": 1900,
-              "width": 528,
-              "height": 140,
-              "file": "screens/03-ui-design/cubiland-timer-settings-inspection-alerts-8s-and-12s--166-8366.json",
-              "png": "png/03-ui-design/cubiland-timer-settings-inspection-alerts-8s-and-12s--166-8366.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8371",
-              "name": "Cubiland/Timer settings/Inspection countdown",
-              "type": "COMPONENT_SET",
-              "x": 1140,
-              "y": 1900,
-              "width": 528,
-              "height": 140,
-              "file": "screens/03-ui-design/cubiland-timer-settings-inspection-countdown--166-8371.json",
-              "png": "png/03-ui-design/cubiland-timer-settings-inspection-countdown--166-8371.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8376",
-              "name": "Cubiland/Timer settings/Auto-save solves",
-              "type": "COMPONENT_SET",
-              "x": 2280,
-              "y": 1900,
-              "width": 528,
-              "height": 140,
-              "file": "screens/03-ui-design/cubiland-timer-settings-auto-save-solves--166-8376.json",
-              "png": "png/03-ui-design/cubiland-timer-settings-auto-save-solves--166-8376.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8381",
-              "name": "Cubiland/Timer settings/Precision",
-              "type": "COMPONENT_SET",
-              "x": 0,
-              "y": 900,
-              "width": 1068,
-              "height": 812,
-              "file": "screens/03-ui-design/cubiland-timer-settings-precision--166-8381.json",
-              "png": "png/03-ui-design/cubiland-timer-settings-precision--166-8381.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8406",
-              "name": "Cubiland/Timer settings/Hold duration",
-              "type": "COMPONENT_SET",
-              "x": 2280,
-              "y": 0,
-              "width": 1068,
-              "height": 812,
-              "file": "screens/03-ui-design/cubiland-timer-settings-hold-duration--166-8406.json",
-              "png": "png/03-ui-design/cubiland-timer-settings-hold-duration--166-8406.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8431",
-              "name": "Cubiland/Timer settings/Timer start / stop",
-              "type": "COMPONENT_SET",
-              "x": 1140,
-              "y": 0,
-              "width": 1068,
-              "height": 812,
-              "file": "screens/03-ui-design/cubiland-timer-settings-timer-start-stop--166-8431.json",
-              "png": "png/03-ui-design/cubiland-timer-settings-timer-start-stop--166-8431.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8456",
-              "name": "Cubiland/Timer settings/Time penalties",
-              "type": "COMPONENT_SET",
-              "x": 2280,
-              "y": 900,
-              "width": 1068,
-              "height": 494,
-              "file": "screens/03-ui-design/cubiland-timer-settings-time-penalties--166-8456.json",
-              "png": "png/03-ui-design/cubiland-timer-settings-time-penalties--166-8456.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8471",
-              "name": "Cubiland/Timer settings/WCA Inspection",
-              "type": "COMPONENT_SET",
-              "x": 0,
-              "y": 0,
-              "width": 1068,
-              "height": 812,
-              "file": "screens/03-ui-design/cubiland-timer-settings-wca-inspection--166-8471.json",
-              "png": "png/03-ui-design/cubiland-timer-settings-wca-inspection--166-8471.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8496",
-              "name": "Cubiland/Timer settings/Scramble type",
-              "type": "COMPONENT_SET",
-              "x": 1140,
-              "y": 900,
-              "width": 1068,
-              "height": 812,
-              "file": "screens/03-ui-design/cubiland-timer-settings-scramble-type--166-8496.json",
-              "png": "png/03-ui-design/cubiland-timer-settings-scramble-type--166-8496.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8521",
-              "name": "Cubiland/Algorithm catalog/Search states",
-              "type": "COMPONENT_SET",
-              "x": 0,
-              "y": 2200,
-              "width": 3416,
-              "height": 1584,
-              "file": "screens/03-ui-design/cubiland-algorithm-catalog-search-states--166-8521.json",
-              "png": "png/03-ui-design/cubiland-algorithm-catalog-search-states--166-8521.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8636",
-              "name": "Cubiland/Inline link",
-              "type": "COMPONENT_SET",
-              "x": 10,
-              "y": 3910,
-              "width": 368,
-              "height": 68,
-              "file": "screens/03-ui-design/cubiland-inline-link--166-8636.json",
-              "png": "png/03-ui-design/cubiland-inline-link--166-8636.png"
-            }
-          ]
-        },
-        {
-          "kind": "screen",
-          "id": "166:8641",
-          "name": "Cubiland/Badge/Premium · Compact",
-          "type": "COMPONENT",
-          "x": 16794,
-          "y": 2044,
-          "width": 55,
-          "height": 18,
-          "file": "screens/03-ui-design/cubiland-badge-premium-compact--166-8641.json",
-          "png": "png/03-ui-design/cubiland-badge-premium-compact--166-8641.png"
-        },
-        {
-          "kind": "screen",
-          "id": "166:8643",
-          "name": "Cubiland/Badge/Sub 60 · Compact",
-          "type": "COMPONENT",
-          "x": 16794,
-          "y": 2124,
-          "width": 49,
-          "height": 20,
-          "file": "screens/03-ui-design/cubiland-badge-sub-60-compact--166-8643.json",
-          "png": "png/03-ui-design/cubiland-badge-sub-60-compact--166-8643.png"
-        },
-        {
-          "kind": "screen",
-          "id": "166:8645",
-          "name": "Cubiland/Badge/CFOP · Compact",
-          "type": "COMPONENT",
-          "x": 16794,
-          "y": 2204,
-          "width": 39,
-          "height": 20,
-          "file": "screens/03-ui-design/cubiland-badge-cfop-compact--166-8645.json",
-          "png": "png/03-ui-design/cubiland-badge-cfop-compact--166-8645.png"
-        },
-        {
-          "kind": "screen",
-          "id": "166:8647",
-          "name": "Cubiland/Badge/1K Solves · Compact",
-          "type": "COMPONENT",
-          "x": 16794,
-          "y": 2284,
-          "width": 61,
-          "height": 20,
-          "file": "screens/03-ui-design/cubiland-badge-1k-solves-compact--166-8647.json",
-          "png": "png/03-ui-design/cubiland-badge-1k-solves-compact--166-8647.png"
-        },
-        {
-          "kind": "section",
-          "id": "166:8649",
-          "name": "Cubiland · Algorithm detail states",
-          "x": 13254,
-          "y": 5704,
-          "width": 2064,
-          "height": 1208,
-          "fills": [
-            {
-              "type": "SOLID",
-              "visible": true,
-              "opacity": 1,
-              "blendMode": "NORMAL",
-              "color": {
-                "r": 0.267,
-                "g": 0.267,
-                "b": 0.267,
-                "hex": "#444444"
-              },
-              "boundVariables": {}
-            }
-          ],
-          "children": [
-            {
-              "kind": "screen",
-              "id": "166:8650",
-              "name": "05.02 — Details · T perm",
-              "type": "FRAME",
-              "x": 64,
-              "y": 48,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/05-02-details-t-perm--166-8650.json",
-              "png": "png/03-ui-design/05-02-details-t-perm--166-8650.png"
-            }
-          ]
-        },
-        {
-          "kind": "screen",
-          "id": "166:8698",
-          "name": "Auth / Email Verification — Pending verification",
-          "type": "FRAME",
-          "x": 3600,
           "y": 0,
-          "width": 1920,
-          "height": 1080,
-          "file": "screens/03-ui-design/auth-email-verification-pending-verification--166-8698.json",
-          "png": "png/03-ui-design/auth-email-verification-pending-verification--166-8698.png"
-        },
-        {
-          "kind": "screen",
-          "id": "166:8729",
-          "name": "Auth / Email Verification — Email successfully resent",
-          "type": "FRAME",
-          "x": 5640,
-          "y": 0,
-          "width": 1920,
-          "height": 1080,
-          "file": "screens/03-ui-design/auth-email-verification-email-successfully-resent--166-8729.json",
-          "png": "png/03-ui-design/auth-email-verification-email-successfully-resent--166-8729.png"
-        },
-        {
-          "kind": "screen",
-          "id": "166:8760",
-          "name": "Auth / Email Verification — Verification successful",
-          "type": "FRAME",
-          "x": 7680,
-          "y": 0,
-          "width": 1920,
-          "height": 1080,
-          "file": "screens/03-ui-design/auth-email-verification-verification-successful--166-8760.json",
-          "png": "png/03-ui-design/auth-email-verification-verification-successful--166-8760.png"
-        },
-        {
-          "kind": "screen",
-          "id": "166:8785",
-          "name": "Auth / Email Verification — Verification link expired",
-          "type": "FRAME",
-          "x": 9720,
-          "y": 0,
-          "width": 1920,
-          "height": 1080,
-          "file": "screens/03-ui-design/auth-email-verification-verification-link-expired--166-8785.json",
-          "png": "png/03-ui-design/auth-email-verification-verification-link-expired--166-8785.png"
-        },
-        {
-          "kind": "screen",
-          "id": "166:8812",
-          "name": "Auth / Email Verification — Verification error",
-          "type": "FRAME",
-          "x": 11760,
-          "y": 0,
-          "width": 1920,
-          "height": 1080,
-          "file": "screens/03-ui-design/auth-email-verification-verification-error--166-8812.json",
-          "png": "png/03-ui-design/auth-email-verification-verification-error--166-8812.png"
+          "width": 3999,
+          "height": 504,
+          "file": "screens/03-ui-design/new-design--210-20524.json",
+          "png": "png/03-ui-design/new-design--210-20524.png"
         },
         {
           "kind": "section",
-          "id": "166:8840",
-          "name": "Mobile · Authentication / 390",
-          "x": 10704,
-          "y": 7304,
-          "width": 1398,
-          "height": 1004,
+          "id": "210:20527",
+          "name": "Components",
+          "x": 0,
+          "y": 6484,
+          "width": 6440,
+          "height": 1880,
           "fills": [
             {
               "type": "SOLID",
@@ -4681,101 +3483,10 @@
               "opacity": 1,
               "blendMode": "NORMAL",
               "color": {
-                "r": 0.075,
-                "g": 0.075,
-                "b": 0.086,
-                "hex": "#131316"
-              },
-              "boundVariables": {
-                "color": {
-                  "type": "VARIABLE_ALIAS",
-                  "id": "VariableID:27:8"
-                }
-              }
-            }
-          ],
-          "children": [
-            {
-              "kind": "screen",
-              "id": "166:8841",
-              "name": "Mobile · Sign in",
-              "type": "FRAME",
-              "x": 36,
-              "y": 80,
-              "width": 390,
-              "height": 844,
-              "file": "screens/03-ui-design/mobile-sign-in--166-8841.json",
-              "png": "png/03-ui-design/mobile-sign-in--166-8841.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8866",
-              "name": "Mobile · Create account",
-              "type": "FRAME",
-              "x": 486,
-              "y": 80,
-              "width": 390,
-              "height": 844,
-              "file": "screens/03-ui-design/mobile-create-account--166-8866.json",
-              "png": "png/03-ui-design/mobile-create-account--166-8866.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8903",
-              "name": "Mobile · Recover access",
-              "type": "FRAME",
-              "x": 936,
-              "y": 80,
-              "width": 390,
-              "height": 844,
-              "file": "screens/03-ui-design/mobile-recover-access--166-8903.json",
-              "png": "png/03-ui-design/mobile-recover-access--166-8903.png"
-            },
-            {
-              "kind": "screen",
-              "id": "166:8921",
-              "name": "Cubiland/Auth · Password visibility",
-              "type": "COMPONENT_SET",
-              "x": 36,
-              "y": 952,
-              "width": 92,
-              "height": 36,
-              "file": "screens/03-ui-design/cubiland-auth-password-visibility--166-8921.json",
-              "png": "png/03-ui-design/cubiland-auth-password-visibility--166-8921.png"
-            }
-          ]
-        },
-        {
-          "kind": "screen",
-          "id": "166:8933",
-          "name": "Workspace · User menu",
-          "type": "FRAME",
-          "x": 13024,
-          "y": 5264,
-          "width": 194,
-          "height": 108,
-          "file": "screens/03-ui-design/workspace-user-menu--166-8933.json",
-          "png": "png/03-ui-design/workspace-user-menu--166-8933.png"
-        },
-        {
-          "kind": "section",
-          "id": "166:8938",
-          "name": "Timer · Desktop focus states",
-          "x": 10704,
-          "y": 8504,
-          "width": 4040,
-          "height": 1240,
-          "fills": [
-            {
-              "type": "SOLID",
-              "visible": true,
-              "opacity": 1,
-              "blendMode": "NORMAL",
-              "color": {
-                "r": 0.267,
-                "g": 0.267,
-                "b": 0.267,
-                "hex": "#444444"
+                "r": 0.867,
+                "g": 0.886,
+                "b": 0.914,
+                "hex": "#DDE2E9"
               },
               "boundVariables": {}
             }
@@ -4783,192 +3494,421 @@
           "children": [
             {
               "kind": "screen",
-              "id": "166:8939",
-              "name": "06.03 — Timer · Running",
+              "id": "210:20528",
+              "name": "About Components",
               "type": "FRAME",
-              "x": 54,
-              "y": 80,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/06-03-timer-running--166-8939.json",
-              "png": "png/03-ui-design/06-03-timer-running--166-8939.png"
+              "x": 160,
+              "y": 160,
+              "width": 2400,
+              "height": 220,
+              "file": "screens/03-ui-design/about-components--210-20528.json",
+              "png": "png/03-ui-design/about-components--210-20528.png"
             },
             {
               "kind": "screen",
-              "id": "166:8949",
-              "name": "06.03 — Timer · First solve",
-              "type": "FRAME",
-              "x": 2040,
-              "y": 80,
-              "width": 1920,
-              "height": 1080,
-              "file": "screens/03-ui-design/06-03-timer-first-solve--166-8949.json",
-              "png": "png/03-ui-design/06-03-timer-first-solve--166-8949.png"
-            }
-          ]
-        },
-        {
-          "kind": "section",
-          "id": "166:9008",
-          "name": "Cubiland · 390 px mobile workspace",
-          "x": 10704,
-          "y": 9704,
-          "width": 1740,
-          "height": 1590,
-          "fills": [
-            {
-              "type": "SOLID",
-              "visible": true,
-              "opacity": 1,
-              "blendMode": "NORMAL",
-              "color": {
-                "r": 0.075,
-                "g": 0.075,
-                "b": 0.086,
-                "hex": "#131316"
-              },
-              "boundVariables": {
-                "color": {
-                  "type": "VARIABLE_ALIAS",
-                  "id": "VariableID:27:8"
-                }
-              }
-            }
-          ],
-          "children": [
-            {
-              "kind": "screen",
-              "id": "166:9009",
-              "name": "Overview · Mobile",
-              "type": "FRAME",
-              "x": 40,
-              "y": 68,
-              "width": 390,
-              "height": 846,
-              "file": "screens/03-ui-design/overview-mobile--166-9009.json",
-              "png": "png/03-ui-design/overview-mobile--166-9009.png"
+              "id": "210:20531",
+              "name": "Logo",
+              "type": "TEXT",
+              "x": 5288,
+              "y": 520,
+              "width": 67,
+              "height": 34,
+              "file": "screens/03-ui-design/logo--210-20531.json"
             },
             {
               "kind": "screen",
-              "id": "166:9060",
-              "name": "Timer · Mobile ready",
-              "type": "FRAME",
-              "x": 460,
-              "y": 68,
-              "width": 390,
-              "height": 844,
-              "file": "screens/03-ui-design/timer-mobile-ready--166-9060.json",
-              "png": "png/03-ui-design/timer-mobile-ready--166-9060.png"
+              "id": "210:20532",
+              "name": "Only on the mat. On white, its white side would disappear.",
+              "type": "TEXT",
+              "x": 5288,
+              "y": 558,
+              "width": 426,
+              "height": 24,
+              "file": "screens/03-ui-design/only-on-the-mat-on-white-its-white-side-would-disappear--210-20532.json"
             },
             {
               "kind": "screen",
-              "id": "166:9094",
-              "name": "Timer · Mobile running",
+              "id": "210:20533",
+              "name": "Logo on the mat",
               "type": "FRAME",
-              "x": 880,
-              "y": 68,
-              "width": 390,
-              "height": 844,
-              "file": "screens/03-ui-design/timer-mobile-running--166-9094.json",
-              "png": "png/03-ui-design/timer-mobile-running--166-9094.png"
+              "x": 5288,
+              "y": 602,
+              "width": 339,
+              "height": 360,
+              "file": "screens/03-ui-design/logo-on-the-mat--210-20533.json",
+              "png": "png/03-ui-design/logo-on-the-mat--210-20533.png"
             },
             {
               "kind": "screen",
-              "id": "166:9120",
-              "name": "Timer · Mobile first solve",
-              "type": "FRAME",
-              "x": 1300,
-              "y": 68,
-              "width": 390,
-              "height": 1030,
-              "file": "screens/03-ui-design/timer-mobile-first-solve--166-9120.json",
-              "png": "png/03-ui-design/timer-mobile-first-solve--166-9120.png"
+              "id": "210:20539",
+              "name": "Icons",
+              "type": "TEXT",
+              "x": 4980,
+              "y": 1042,
+              "width": 74,
+              "height": 34,
+              "file": "screens/03-ui-design/icons--210-20539.json"
             },
             {
               "kind": "screen",
-              "id": "166:9196",
-              "name": "Workspace · Mobile navigation",
-              "type": "FRAME",
-              "x": 40,
-              "y": 970,
-              "width": 332,
-              "height": 514,
-              "file": "screens/03-ui-design/workspace-mobile-navigation--166-9196.json",
-              "png": "png/03-ui-design/workspace-mobile-navigation--166-9196.png"
-            }
-          ]
-        },
-        {
-          "kind": "section",
-          "id": "166:9235",
-          "name": "Cubiland · Identity components",
-          "x": 17154,
-          "y": 1104,
-          "width": 696,
-          "height": 360,
-          "fills": [
-            {
-              "type": "SOLID",
-              "visible": true,
-              "opacity": 1,
-              "blendMode": "NORMAL",
-              "color": {
-                "r": 0.267,
-                "g": 0.267,
-                "b": 0.267,
-                "hex": "#444444"
-              },
-              "boundVariables": {}
-            }
-          ],
-          "children": [
+              "id": "210:20540",
+              "name": "One line weight at every size.",
+              "type": "TEXT",
+              "x": 4980,
+              "y": 1080,
+              "width": 215,
+              "height": 24,
+              "file": "screens/03-ui-design/one-line-weight-at-every-size--210-20540.json"
+            },
             {
               "kind": "screen",
-              "id": "166:9236",
-              "name": "Cubiland/Facelet progress",
+              "id": "210:20541",
+              "name": "Icons on the mat",
+              "type": "FRAME",
+              "x": 4980,
+              "y": 1124,
+              "width": 1300,
+              "height": 416,
+              "file": "screens/03-ui-design/icons-on-the-mat--210-20541.json",
+              "png": "png/03-ui-design/icons-on-the-mat--210-20541.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:20683",
+              "name": "Button",
+              "type": "TEXT",
+              "x": 3280,
+              "y": 1042,
+              "width": 96,
+              "height": 34,
+              "file": "screens/03-ui-design/button--210-20683.json"
+            },
+            {
+              "kind": "screen",
+              "id": "210:20684",
+              "name": "One main action on each screen. The others step back.",
+              "type": "TEXT",
+              "x": 3280,
+              "y": 1080,
+              "width": 406,
+              "height": 24,
+              "file": "screens/03-ui-design/one-main-action-on-each-screen-the-others-step-back--210-20684.json"
+            },
+            {
+              "kind": "screen",
+              "id": "210:20685",
+              "name": "Button",
               "type": "COMPONENT_SET",
-              "x": 40,
-              "y": 60,
-              "width": 616,
-              "height": 76,
-              "file": "screens/03-ui-design/cubiland-facelet-progress--166-9236.json",
-              "png": "png/03-ui-design/cubiland-facelet-progress--166-9236.png"
+              "x": 3280,
+              "y": 1124,
+              "width": 482,
+              "height": 512,
+              "file": "screens/03-ui-design/button--210-20685.json",
+              "png": "png/03-ui-design/button--210-20685.png"
             },
             {
               "kind": "screen",
-              "id": "166:9367",
-              "name": "Cubiland/Sticker",
-              "type": "COMPONENT",
-              "x": 40,
-              "y": 180,
-              "width": 10,
-              "height": 10,
-              "file": "screens/03-ui-design/cubiland-sticker--166-9367.json",
-              "png": "png/03-ui-design/cubiland-sticker--166-9367.png"
+              "id": "210:20722",
+              "name": "Main",
+              "type": "TEXT",
+              "x": 3786,
+              "y": 1178,
+              "width": 36,
+              "height": 24,
+              "file": "screens/03-ui-design/main--210-20722.json"
             },
             {
               "kind": "screen",
-              "id": "166:9368",
-              "name": "Cubiland/Cube net · Scramble preview",
-              "type": "COMPONENT",
-              "x": 120,
-              "y": 180,
-              "width": 178,
-              "height": 132,
-              "file": "screens/03-ui-design/cubiland-cube-net-scramble-preview--166-9368.json",
-              "png": "png/03-ui-design/cubiland-cube-net-scramble-preview--166-9368.png"
+              "id": "210:20723",
+              "name": "Second, on the mat",
+              "type": "TEXT",
+              "x": 3786,
+              "y": 1254,
+              "width": 145,
+              "height": 24,
+              "file": "screens/03-ui-design/second-on-the-mat--210-20723.json"
             },
             {
               "kind": "screen",
-              "id": "166:9429",
-              "name": "Cubiland/Record tag",
-              "type": "COMPONENT",
-              "x": 340,
-              "y": 180,
-              "width": 31,
-              "height": 20,
-              "file": "screens/03-ui-design/cubiland-record-tag--166-9429.json",
-              "png": "png/03-ui-design/cubiland-record-tag--166-9429.png"
+              "id": "210:20724",
+              "name": "Third, on the mat",
+              "type": "TEXT",
+              "x": 3786,
+              "y": 1330,
+              "width": 127,
+              "height": 24,
+              "file": "screens/03-ui-design/third-on-the-mat--210-20724.json"
+            },
+            {
+              "kind": "screen",
+              "id": "210:20725",
+              "name": "Second, on the sheet",
+              "type": "TEXT",
+              "x": 3786,
+              "y": 1406,
+              "width": 158,
+              "height": 24,
+              "file": "screens/03-ui-design/second-on-the-sheet--210-20725.json"
+            },
+            {
+              "kind": "screen",
+              "id": "210:20726",
+              "name": "Delete",
+              "type": "TEXT",
+              "x": 3786,
+              "y": 1482,
+              "width": 48,
+              "height": 24,
+              "file": "screens/03-ui-design/delete--210-20726.json"
+            },
+            {
+              "kind": "screen",
+              "id": "210:20727",
+              "name": "Not yet possible",
+              "type": "TEXT",
+              "x": 3786,
+              "y": 1558,
+              "width": 119,
+              "height": 24,
+              "file": "screens/03-ui-design/not-yet-possible--210-20727.json"
+            },
+            {
+              "kind": "screen",
+              "id": "210:20728",
+              "name": "Filter",
+              "type": "TEXT",
+              "x": 4040,
+              "y": 1042,
+              "width": 73,
+              "height": 34,
+              "file": "screens/03-ui-design/filter--210-20728.json"
+            },
+            {
+              "kind": "screen",
+              "id": "210:20729",
+              "name": "Chooses what a list shows.",
+              "type": "TEXT",
+              "x": 4040,
+              "y": 1080,
+              "width": 200,
+              "height": 24,
+              "file": "screens/03-ui-design/chooses-what-a-list-shows--210-20729.json"
+            },
+            {
+              "kind": "screen",
+              "id": "210:20730",
+              "name": "Filter",
+              "type": "COMPONENT_SET",
+              "x": 4040,
+              "y": 1124,
+              "width": 330,
+              "height": 192,
+              "file": "screens/03-ui-design/filter--210-20730.json",
+              "png": "png/03-ui-design/filter--210-20730.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:20739",
+              "name": "Switch",
+              "type": "TEXT",
+              "x": 4480,
+              "y": 1042,
+              "width": 95,
+              "height": 34,
+              "file": "screens/03-ui-design/switch--210-20739.json"
+            },
+            {
+              "kind": "screen",
+              "id": "210:20740",
+              "name": "On and off.",
+              "type": "TEXT",
+              "x": 4480,
+              "y": 1080,
+              "width": 80,
+              "height": 24,
+              "file": "screens/03-ui-design/on-and-off--210-20740.json"
+            },
+            {
+              "kind": "screen",
+              "id": "210:20741",
+              "name": "Field",
+              "type": "TEXT",
+              "x": 160,
+              "y": 1420,
+              "width": 66,
+              "height": 34,
+              "file": "screens/03-ui-design/field--210-20741.json"
+            },
+            {
+              "kind": "screen",
+              "id": "210:20742",
+              "name": "The label stands above, help below. An error says how to correct it.",
+              "type": "TEXT",
+              "x": 160,
+              "y": 1458,
+              "width": 493,
+              "height": 24,
+              "file": "screens/03-ui-design/the-label-stands-above-help-below-an-error-says-how-to-corre--210-20742.json"
+            },
+            {
+              "kind": "screen",
+              "id": "210:20743",
+              "name": "Field",
+              "type": "COMPONENT_SET",
+              "x": 160,
+              "y": 1502,
+              "width": 1432,
+              "height": 192,
+              "file": "screens/03-ui-design/field--210-20743.json",
+              "png": "png/03-ui-design/field--210-20743.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:20770",
+              "name": "Top bar",
+              "type": "TEXT",
+              "x": 3280,
+              "y": 520,
+              "width": 100,
+              "height": 34,
+              "file": "screens/03-ui-design/top-bar--210-20770.json"
+            },
+            {
+              "kind": "screen",
+              "id": "210:20771",
+              "name": "On a phone. The logo or a way back, and the account, a word or nothing.",
+              "type": "TEXT",
+              "x": 3280,
+              "y": 558,
+              "width": 532,
+              "height": 24,
+              "file": "screens/03-ui-design/on-a-phone-the-logo-or-a-way-back-and-the-account-a-word-or--210-20771.json"
+            },
+            {
+              "kind": "screen",
+              "id": "210:20772",
+              "name": "Top bar",
+              "type": "COMPONENT_SET",
+              "x": 3280,
+              "y": 602,
+              "width": 884,
+              "height": 308,
+              "file": "screens/03-ui-design/top-bar--210-20772.json",
+              "png": "png/03-ui-design/top-bar--210-20772.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:20818",
+              "name": "Tab bar",
+              "type": "TEXT",
+              "x": 4284,
+              "y": 520,
+              "width": 99,
+              "height": 34,
+              "file": "screens/03-ui-design/tab-bar--210-20818.json"
+            },
+            {
+              "kind": "screen",
+              "id": "210:20819",
+              "name": "On a phone. Hidden from hold until stop.",
+              "type": "TEXT",
+              "x": 4284,
+              "y": 558,
+              "width": 299,
+              "height": 24,
+              "file": "screens/03-ui-design/on-a-phone-hidden-from-hold-until-stop--210-20819.json"
+            },
+            {
+              "kind": "screen",
+              "id": "210:20820",
+              "name": "Tab bar",
+              "type": "COMPONENT_SET",
+              "x": 4284,
+              "y": 602,
+              "width": 884,
+              "height": 344,
+              "file": "screens/03-ui-design/tab-bar--210-20820.json",
+              "png": "png/03-ui-design/tab-bar--210-20820.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:20917",
+              "name": "Navigation",
+              "type": "TEXT",
+              "x": 160,
+              "y": 520,
+              "width": 146,
+              "height": 34,
+              "file": "screens/03-ui-design/navigation--210-20917.json"
+            },
+            {
+              "kind": "screen",
+              "id": "210:20918",
+              "name": "On a desktop. Choose the active page and whether the person has an account.",
+              "type": "TEXT",
+              "x": 160,
+              "y": 558,
+              "width": 584,
+              "height": 24,
+              "file": "screens/03-ui-design/on-a-desktop-choose-the-active-page-and-whether-the-person-h--210-20918.json"
+            },
+            {
+              "kind": "screen",
+              "id": "210:20919",
+              "name": "Navigation",
+              "type": "COMPONENT_SET",
+              "x": 160,
+              "y": 602,
+              "width": 3000,
+              "height": 756,
+              "file": "screens/03-ui-design/navigation--210-20919.json",
+              "png": "png/03-ui-design/navigation--210-20919.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:21271",
+              "name": "Switch",
+              "type": "COMPONENT_SET",
+              "x": 4480,
+              "y": 1124,
+              "width": 216,
+              "height": 108,
+              "file": "screens/03-ui-design/switch--210-21271.json",
+              "png": "png/03-ui-design/switch--210-21271.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:21276",
+              "name": "Record on the mat",
+              "type": "FRAME",
+              "x": 4740,
+              "y": 1124,
+              "width": 112,
+              "height": 102,
+              "file": "screens/03-ui-design/record-on-the-mat--210-21276.json",
+              "png": "png/03-ui-design/record-on-the-mat--210-21276.png"
+            },
+            {
+              "kind": "screen",
+              "id": "210:21279",
+              "name": "Record",
+              "type": "TEXT",
+              "x": 4740,
+              "y": 1042,
+              "width": 97,
+              "height": 34,
+              "file": "screens/03-ui-design/record--210-21279.json"
+            },
+            {
+              "kind": "screen",
+              "id": "210:21280",
+              "name": "A best time, or new.",
+              "type": "TEXT",
+              "x": 4740,
+              "y": 1080,
+              "width": 146,
+              "height": 24,
+              "file": "screens/03-ui-design/a-best-time-or-new--210-21280.json"
             }
           ]
         }

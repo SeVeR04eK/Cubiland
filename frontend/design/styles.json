@@ -454,207 +454,28 @@
           }
         }
       ]
-    },
-    {
-      "id": "S:dec059cd6a883eec4185c215fa3664d346259e26,27:68",
-      "name": "Cubing Dark/text/primary",
-      "key": "dec059cd6a883eec4185c215fa3664d346259e26",
-      "description": "",
-      "remote": true,
-      "boundVariables": {
-        "paints": [
-          {
-            "type": "VARIABLE_ALIAS",
-            "id": "VariableID:92fa5dd9aa03c623b088889e0129961e24bd07d6/27:63"
-          }
-        ]
-      },
-      "paints": [
-        {
-          "type": "SOLID",
-          "visible": true,
-          "opacity": 1,
-          "blendMode": "NORMAL",
-          "color": {
-            "r": 0.98,
-            "g": 0.98,
-            "b": 0.98,
-            "hex": "#FAFAFA"
-          },
-          "boundVariables": {
-            "color": {
-              "type": "VARIABLE_ALIAS",
-              "id": "VariableID:92fa5dd9aa03c623b088889e0129961e24bd07d6/27:63"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "S:56967ae1170ac674b6e8cba2878fc1913e5e4599,27:44",
-      "name": "Cubing Dark/border/default",
-      "key": "56967ae1170ac674b6e8cba2878fc1913e5e4599",
-      "description": "",
-      "remote": true,
-      "boundVariables": {
-        "paints": [
-          {
-            "type": "VARIABLE_ALIAS",
-            "id": "VariableID:27f508dda14e0b32a4ba6f816ea3a592d007c10d/27:39"
-          }
-        ]
-      },
-      "paints": [
-        {
-          "type": "SOLID",
-          "visible": true,
-          "opacity": 1,
-          "blendMode": "NORMAL",
-          "color": {
-            "r": 0.247,
-            "g": 0.247,
-            "b": 0.275,
-            "hex": "#3F3F46"
-          },
-          "boundVariables": {
-            "color": {
-              "type": "VARIABLE_ALIAS",
-              "id": "VariableID:27f508dda14e0b32a4ba6f816ea3a592d007c10d/27:39"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "S:058e028486b588ac888e4cdd623b14d41fcf7641,27:60",
-      "name": "Cubing Dark/text/secondary",
-      "key": "058e028486b588ac888e4cdd623b14d41fcf7641",
-      "description": "",
-      "remote": true,
-      "boundVariables": {
-        "paints": [
-          {
-            "type": "VARIABLE_ALIAS",
-            "id": "VariableID:36d366b3132270756af6601869f72c1d2c2e5082/27:55"
-          }
-        ]
-      },
-      "paints": [
-        {
-          "type": "SOLID",
-          "visible": true,
-          "opacity": 1,
-          "blendMode": "NORMAL",
-          "color": {
-            "r": 0.631,
-            "g": 0.631,
-            "b": 0.667,
-            "hex": "#A1A1AA"
-          },
-          "boundVariables": {
-            "color": {
-              "type": "VARIABLE_ALIAS",
-              "id": "VariableID:36d366b3132270756af6601869f72c1d2c2e5082/27:55"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "S:0fe05c463b1eedcfaaa560be17d14b803173f875,27:36",
-      "name": "Cubing Dark/surface/elevated",
-      "key": "0fe05c463b1eedcfaaa560be17d14b803173f875",
-      "description": "",
-      "remote": true,
-      "boundVariables": {
-        "paints": [
-          {
-            "type": "VARIABLE_ALIAS",
-            "id": "VariableID:53713aa18625c8c8ea5ddef37d7be29264079a66/27:31"
-          }
-        ]
-      },
-      "paints": [
-        {
-          "type": "SOLID",
-          "visible": true,
-          "opacity": 1,
-          "blendMode": "NORMAL",
-          "color": {
-            "r": 0.153,
-            "g": 0.153,
-            "b": 0.165,
-            "hex": "#27272A"
-          },
-          "boundVariables": {
-            "color": {
-              "type": "VARIABLE_ALIAS",
-              "id": "VariableID:53713aa18625c8c8ea5ddef37d7be29264079a66/27:31"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "S:bfef8e4e143b874e482e35c8c4d5b77e2b0137a3,27:44",
-      "name": "Cubing Dark/border/default",
-      "key": "bfef8e4e143b874e482e35c8c4d5b77e2b0137a3",
-      "description": "",
-      "remote": true,
-      "boundVariables": {
-        "paints": [
-          {
-            "type": "VARIABLE_ALIAS",
-            "id": "VariableID:27f508dda14e0b32a4ba6f816ea3a592d007c10d/27:39"
-          }
-        ]
-      },
-      "paints": [
-        {
-          "type": "SOLID",
-          "visible": true,
-          "opacity": 1,
-          "blendMode": "NORMAL",
-          "color": {
-            "r": 0.247,
-            "g": 0.247,
-            "b": 0.275,
-            "hex": "#3F3F46"
-          },
-          "boundVariables": {
-            "color": {
-              "type": "VARIABLE_ALIAS",
-              "id": "VariableID:27f508dda14e0b32a4ba6f816ea3a592d007c10d/27:39"
-            }
-          }
-        }
-      ]
     }
   ],
   "text": [
     {
-      "id": "S:afa00873df377e403ac2dc85eff526ef5a4955a5,16:272",
-      "name": "Cubiland/H1",
-      "key": "afa00873df377e403ac2dc85eff526ef5a4955a5",
-      "description": "DESIGN_SYSTEM.txt · Inter 32/40 Bold",
-      "remote": true,
+      "id": "S:49486665b0b200e5d3e0de4b42ad991ac8497717,",
+      "name": "Desktop/Start page 84",
+      "key": "49486665b0b200e5d3e0de4b42ad991ac8497717",
+      "description": "",
+      "remote": false,
       "boundVariables": {},
       "fontName": {
-        "family": "Inter",
-        "style": "Bold",
-        "variationSettings": {
-          "slnt": 0,
-          "wght": 700
-        }
+        "family": "Rubik",
+        "style": "SemiBold"
       },
-      "fontSize": 32,
+      "fontSize": 84,
       "letterSpacing": {
-        "unit": "PERCENT",
-        "value": 0
+        "unit": "PIXELS",
+        "value": -1.8
       },
       "lineHeight": {
         "unit": "PIXELS",
-        "value": 40
+        "value": 86
       },
       "leadingTrim": "NONE",
       "paragraphIndent": 0,
@@ -664,23 +485,181 @@
       "textDecoration": "NONE"
     },
     {
-      "id": "S:3a410129de9a4b42af60561c3044b5519bf14383,16:292",
-      "name": "Cubiland/Body Large",
-      "key": "3a410129de9a4b42af60561c3044b5519bf14383",
-      "description": "DESIGN_SYSTEM.txt · Inter 16/24 Regular",
-      "remote": true,
+      "id": "S:747379746f7f03b3d53060fe9dccec5cd099fc3b,",
+      "name": "Desktop/Lesson title 60",
+      "key": "747379746f7f03b3d53060fe9dccec5cd099fc3b",
+      "description": "",
+      "remote": false,
       "boundVariables": {},
       "fontName": {
-        "family": "Inter",
-        "style": "Regular",
-        "variationSettings": {
-          "slnt": 0,
-          "wght": 400
-        }
+        "family": "Rubik",
+        "style": "SemiBold"
       },
-      "fontSize": 16,
+      "fontSize": 60,
       "letterSpacing": {
-        "unit": "PERCENT",
+        "unit": "PIXELS",
+        "value": -1.2
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 66
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:fea63942245698351025ce7d89d25d1863c2291f,",
+      "name": "Desktop/Page title 48",
+      "key": "fea63942245698351025ce7d89d25d1863c2291f",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 48,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": -0.8
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 54
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:8a5cd7f01baedd8c528ca153db71c670e56780e4,",
+      "name": "Desktop/Section title 28",
+      "key": "8a5cd7f01baedd8c528ca153db71c670e56780e4",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 28,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": -0.3
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 34
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:dbccd5d42677a93282c856eb3ef9a071b8dedc5a,",
+      "name": "Desktop/Dialog title 25",
+      "key": "dbccd5d42677a93282c856eb3ef9a071b8dedc5a",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 25,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": -0.3
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 31
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:f8df9d72c0664b1de704ad70cccefa94928ab51e,",
+      "name": "Desktop/Row title 20",
+      "key": "f8df9d72c0664b1de704ad70cccefa94928ab51e",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 20,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 28
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:ef89de3993bbd914085f67485763426e8b5bbee2,",
+      "name": "Desktop/Row title 20 quiet",
+      "key": "ef89de3993bbd914085f67485763426e8b5bbee2",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 20,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 28
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:35a127f11b2e75e39084309025f623822f7097df,",
+      "name": "Desktop/Tile title 20",
+      "key": "35a127f11b2e75e39084309025f623822f7097df",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 20,
+      "letterSpacing": {
+        "unit": "PIXELS",
         "value": 0
       },
       "lineHeight": {
@@ -695,28 +674,24 @@
       "textDecoration": "NONE"
     },
     {
-      "id": "S:d68d07c2620b699fb56a35eccc39156db1cb6053,16:298",
-      "name": "Cubiland/Body",
-      "key": "d68d07c2620b699fb56a35eccc39156db1cb6053",
-      "description": "DESIGN_SYSTEM.txt · Inter 14/20 Regular",
-      "remote": true,
+      "id": "S:45ba8951626a0c8c939323de42b852530fc7c3ee,",
+      "name": "Desktop/Tile title 20 quiet",
+      "key": "45ba8951626a0c8c939323de42b852530fc7c3ee",
+      "description": "",
+      "remote": false,
       "boundVariables": {},
       "fontName": {
-        "family": "Inter",
-        "style": "Regular",
-        "variationSettings": {
-          "slnt": 0,
-          "wght": 400
-        }
+        "family": "Rubik",
+        "style": "Medium"
       },
-      "fontSize": 14,
+      "fontSize": 20,
       "letterSpacing": {
-        "unit": "PERCENT",
+        "unit": "PIXELS",
         "value": 0
       },
       "lineHeight": {
         "unit": "PIXELS",
-        "value": 20
+        "value": 24
       },
       "leadingTrim": "NONE",
       "paragraphIndent": 0,
@@ -726,54 +701,19 @@
       "textDecoration": "NONE"
     },
     {
-      "id": "S:7d57868bb465cebb8c88c0bdca8930f7a1236d54,16:304",
-      "name": "Cubiland/Caption",
-      "key": "7d57868bb465cebb8c88c0bdca8930f7a1236d54",
-      "description": "DESIGN_SYSTEM.txt · Inter 12/16 Medium",
-      "remote": true,
+      "id": "S:5f1f6e4eb1b8640efde1a475dbb078d03d20a0e5,",
+      "name": "Desktop/Lead 20",
+      "key": "5f1f6e4eb1b8640efde1a475dbb078d03d20a0e5",
+      "description": "",
+      "remote": false,
       "boundVariables": {},
       "fontName": {
-        "family": "Inter",
-        "style": "Medium",
-        "variationSettings": {
-          "slnt": 0,
-          "wght": 500
-        }
+        "family": "Rubik",
+        "style": "Regular"
       },
-      "fontSize": 12,
+      "fontSize": 20,
       "letterSpacing": {
-        "unit": "PERCENT",
-        "value": 0
-      },
-      "lineHeight": {
         "unit": "PIXELS",
-        "value": 16
-      },
-      "leadingTrim": "NONE",
-      "paragraphIndent": 0,
-      "paragraphSpacing": 0,
-      "listSpacing": 0,
-      "textCase": "ORIGINAL",
-      "textDecoration": "NONE"
-    },
-    {
-      "id": "S:34bbd37ef1115df840f351a51e435c456fd8c88d,16:279",
-      "name": "Cubiland/H2",
-      "key": "34bbd37ef1115df840f351a51e435c456fd8c88d",
-      "description": "DESIGN_SYSTEM.txt · Inter 24/32 Semi Bold",
-      "remote": true,
-      "boundVariables": {},
-      "fontName": {
-        "family": "Inter",
-        "style": "Semi Bold",
-        "variationSettings": {
-          "slnt": 0,
-          "wght": 600
-        }
-      },
-      "fontSize": 24,
-      "letterSpacing": {
-        "unit": "PERCENT",
         "value": 0
       },
       "lineHeight": {
@@ -788,23 +728,19 @@
       "textDecoration": "NONE"
     },
     {
-      "id": "S:36102732710420e211e931e89d2108632cf2ed61,16:286",
-      "name": "Cubiland/H3",
-      "key": "36102732710420e211e931e89d2108632cf2ed61",
-      "description": "DESIGN_SYSTEM.txt · Inter 20/28 Semi Bold",
-      "remote": true,
+      "id": "S:9d17a67951fc036627af57b1cb3545af3d8ea2a2,",
+      "name": "Desktop/Reading text 17",
+      "key": "9d17a67951fc036627af57b1cb3545af3d8ea2a2",
+      "description": "",
+      "remote": false,
       "boundVariables": {},
       "fontName": {
-        "family": "Inter",
-        "style": "Semi Bold",
-        "variationSettings": {
-          "slnt": 0,
-          "wght": 600
-        }
+        "family": "Rubik",
+        "style": "Regular"
       },
-      "fontSize": 20,
+      "fontSize": 17,
       "letterSpacing": {
-        "unit": "PERCENT",
+        "unit": "PIXELS",
         "value": 0
       },
       "lineHeight": {
@@ -817,39 +753,2141 @@
       "listSpacing": 0,
       "textCase": "ORIGINAL",
       "textDecoration": "NONE"
-    }
-  ],
-  "effect": [
+    },
     {
-      "id": "S:fc5181ad27cea07a07cc9560016d084275fc1d1f,16:308",
-      "name": "Cubiland/Elevation/Subtle",
-      "key": "fc5181ad27cea07a07cc9560016d084275fc1d1f",
-      "description": "Implementation choice: subtle depth only. Zinc 950, 24%, y=4, blur=16, spread=0.",
+      "id": "S:db1a5c49d6e69ba80f470226850475b834a202bf,",
+      "name": "Desktop/Reading text 17 strong",
+      "key": "db1a5c49d6e69ba80f470226850475b834a202bf",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 17,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 28
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:61154467717c3c8db19e0be9f3790d0c79af44eb,",
+      "name": "Desktop/Scramble 32",
+      "key": "61154467717c3c8db19e0be9f3790d0c79af44eb",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 32,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 50
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:6c31460478499086a48110b9122053e7df8ab5db,",
+      "name": "Desktop/Moves 32",
+      "key": "6c31460478499086a48110b9122053e7df8ab5db",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 32,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 44
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:cc279cafb383af611bbced77e40df7f87e505a78,",
+      "name": "Desktop/Scramble 24",
+      "key": "cc279cafb383af611bbced77e40df7f87e505a78",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 24,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 40
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:ecf7b0d044d8fe6fa769d14c0cfdee5b0ca72b2d,",
+      "name": "Desktop/Scramble 22",
+      "key": "ecf7b0d044d8fe6fa769d14c0cfdee5b0ca72b2d",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 22,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 34
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:94ab47b2fa370ef39445e5ca8d6caf5caa578c57,",
+      "name": "Desktop/Algorithm 15",
+      "key": "94ab47b2fa370ef39445e5ca8d6caf5caa578c57",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Regular"
+      },
+      "fontSize": 15,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 22
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:d29845ccd973abdde810fcb316eccdf02a6e633b,",
+      "name": "Desktop/Wordmark 21",
+      "key": "d29845ccd973abdde810fcb316eccdf02a6e633b",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 21,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": -0.2
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 28
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:34508314e11ecdc706c3441210be58b6bfca2476,",
+      "name": "Phone/Start page 46",
+      "key": "34508314e11ecdc706c3441210be58b6bfca2476",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 46,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": -1.1
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 49
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:b63e2e7f630ee4975b4023d22f211c8fa26e6ca3,",
+      "name": "Phone/Lesson title 40",
+      "key": "b63e2e7f630ee4975b4023d22f211c8fa26e6ca3",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 40,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": -0.6
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 45
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:e4fab49061af9bb9b64480d5e10bf24c1cd7f6b5,",
+      "name": "Phone/Page title 34",
+      "key": "e4fab49061af9bb9b64480d5e10bf24c1cd7f6b5",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 34,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": -0.6
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 40
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:f990af9db3d5aceaad770d969a3895c6fc4fc4b2,",
+      "name": "Phone/Section title 24",
+      "key": "f990af9db3d5aceaad770d969a3895c6fc4fc4b2",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 24,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": -0.2
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 30
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:e2a26fadec267a94dbcc41d70fc0aa594db493bc,",
+      "name": "Phone/Row title 19",
+      "key": "e2a26fadec267a94dbcc41d70fc0aa594db493bc",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 19,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 26
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:bf4a4bb196e0dc023f0a9320c88ce8063ae0357b,",
+      "name": "Phone/Row title 19 quiet",
+      "key": "bf4a4bb196e0dc023f0a9320c88ce8063ae0357b",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 19,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 26
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:7f2eac4bcd7004845df6d736cf9c1dcccce68758,",
+      "name": "Phone/Lead 18",
+      "key": "7f2eac4bcd7004845df6d736cf9c1dcccce68758",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Regular"
+      },
+      "fontSize": 18,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 28
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:8cda5a2258562c1007f21dc1987a1e3cf7ed4c29,",
+      "name": "Phone/Reading text 17",
+      "key": "8cda5a2258562c1007f21dc1987a1e3cf7ed4c29",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Regular"
+      },
+      "fontSize": 17,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 27
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:c519df77d749835a44e02d7d52aa5355da85426f,",
+      "name": "Phone/Reading text 17 strong",
+      "key": "c519df77d749835a44e02d7d52aa5355da85426f",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 17,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 27
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:77b541ed395ebf85929697a9f37c3f1d276ff40d,",
+      "name": "Phone/Scramble 25",
+      "key": "77b541ed395ebf85929697a9f37c3f1d276ff40d",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 25,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 38
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:c103e6e4105e1f1bba4b0125114ee940a5deee05,",
+      "name": "Phone/Scramble 25 open",
+      "key": "c103e6e4105e1f1bba4b0125114ee940a5deee05",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 25,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 40
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:251028fee0b7130aff913dc8750bbc0ba087df6e,",
+      "name": "Phone/Moves 25",
+      "key": "251028fee0b7130aff913dc8750bbc0ba087df6e",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 25,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 34
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:10fdce98a803c36aac220b5691827cde20c67763,",
+      "name": "Phone/Algorithm 16",
+      "key": "10fdce98a803c36aac220b5691827cde20c67763",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Regular"
+      },
+      "fontSize": 16,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 22
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:f6c4f7b4c0dfce1843added83d4ecb8b05967c9d,",
+      "name": "Phone/Tile label 16",
+      "key": "f6c4f7b4c0dfce1843added83d4ecb8b05967c9d",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 16,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 20
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:e14370bb6bcf7e70d26626656e4ff9831b7e6935,",
+      "name": "Phone/Tile label 16 quiet",
+      "key": "e14370bb6bcf7e70d26626656e4ff9831b7e6935",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Regular"
+      },
+      "fontSize": 16,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 20
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:501126efbe29ef84d3ba5374c4cf7a20f9028e89,",
+      "name": "Phone/Wordmark 19",
+      "key": "501126efbe29ef84d3ba5374c4cf7a20f9028e89",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 19,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": -0.2
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 28
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:ac89a1f130ba7cd138954d71c7fccbc623ac5f6d,",
+      "name": "Phone/Menu 12",
+      "key": "ac89a1f130ba7cd138954d71c7fccbc623ac5f6d",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 12,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 16
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:3e162e6e72b3a33fde47169bab8bb3d98fdbf06a,",
+      "name": "Both/Button 17",
+      "key": "3e162e6e72b3a33fde47169bab8bb3d98fdbf06a",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 17,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 24
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:fa8adb5bfdc7416795c5d302917ddc504280d4cd,",
+      "name": "Both/Field 17",
+      "key": "fa8adb5bfdc7416795c5d302917ddc504280d4cd",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Regular"
+      },
+      "fontSize": 17,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 24
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:0c0fc1c8dd15fb04821eb5649f3355ce696899c0,",
+      "name": "Both/Label 16",
+      "key": "0c0fc1c8dd15fb04821eb5649f3355ce696899c0",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 16,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 24
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:1e893ae35fafc34e09274d43a754f8921fb9945a,",
+      "name": "Both/Label 16 quiet",
+      "key": "1e893ae35fafc34e09274d43a754f8921fb9945a",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Regular"
+      },
+      "fontSize": 16,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 24
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:b03bcd2df122dcb5ef2f72c00572458906949425,",
+      "name": "Both/Label 16 strong",
+      "key": "b03bcd2df122dcb5ef2f72c00572458906949425",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 16,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 24
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:251c13de2ea0117d070dee8e10065cb2dc275b46,",
+      "name": "Both/Small 14",
+      "key": "251c13de2ea0117d070dee8e10065cb2dc275b46",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Regular"
+      },
+      "fontSize": 14,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 20
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:29beb1b781a7fab6425733bb2d12b1ca36460e46,",
+      "name": "Both/Small 14 strong",
+      "key": "29beb1b781a7fab6425733bb2d12b1ca36460e46",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 14,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 20
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:e414d20943681094221c2649cb0486caa1de886a,",
+      "name": "Both/Tag 13",
+      "key": "e414d20943681094221c2649cb0486caa1de886a",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 13,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 18
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:1f480ac23f0af4138491946ef99b53081848a1af,",
+      "name": "Both/Label 16 link",
+      "key": "1f480ac23f0af4138491946ef99b53081848a1af",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 16,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 24
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "UNDERLINE"
+    },
+    {
+      "id": "S:526a560293d2eb0a69314b3065a2fd83372b3284,",
+      "name": "Both/Small 14 strong link",
+      "key": "526a560293d2eb0a69314b3065a2fd83372b3284",
+      "description": "",
+      "remote": false,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 14,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 20
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "UNDERLINE"
+    },
+    {
+      "id": "S:47027d705d21641371cea9665909da74ff33df04,35:259",
+      "name": "Desktop/Wordmark 21",
+      "key": "47027d705d21641371cea9665909da74ff33df04",
+      "description": "",
       "remote": true,
       "boundVariables": {},
-      "effects": [
-        {
-          "type": "DROP_SHADOW",
-          "visible": true,
-          "radius": 16,
-          "boundVariables": {},
-          "color": {
-            "r": 0.035,
-            "g": 0.035,
-            "b": 0.043,
-            "a": 0.24,
-            "hex": "#09090B3D"
-          },
-          "offset": {
-            "x": 0,
-            "y": 4
-          },
-          "spread": 0,
-          "blendMode": "NORMAL",
-          "showShadowBehindNode": true
-        }
-      ]
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 21,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": -0.2
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 28
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:352652c73bb2a52a0aeffa5235a1b6805cd90305,35:398",
+      "name": "Both/Label 16",
+      "key": "352652c73bb2a52a0aeffa5235a1b6805cd90305",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 16,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 24
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:acf052f81dab5a6664369a09ee7d78ee6478ac39,35:140",
+      "name": "Desktop/Start page 84",
+      "key": "acf052f81dab5a6664369a09ee7d78ee6478ac39",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 84,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": -1.8
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 86
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:63ce25fa39368fe1c4d686c4aecf09dd2bf98bfa,35:203",
+      "name": "Desktop/Lead 20",
+      "key": "63ce25fa39368fe1c4d686c4aecf09dd2bf98bfa",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Regular"
+      },
+      "fontSize": 20,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 32
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:a322f7e4a992fda8b420c2c56b273e3e95e914b7,35:384",
+      "name": "Both/Button 17",
+      "key": "a322f7e4a992fda8b420c2c56b273e3e95e914b7",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 17,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 24
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:f812d24cf14c5aa782eabcc9bc0c10415a1ec667,35:154",
+      "name": "Desktop/Page title 48",
+      "key": "f812d24cf14c5aa782eabcc9bc0c10415a1ec667",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 48,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": -0.8
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 54
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:f362418aec4653bd5c1066af97a7f797735386d5,35:210",
+      "name": "Desktop/Reading text 17",
+      "key": "f362418aec4653bd5c1066af97a7f797735386d5",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Regular"
+      },
+      "fontSize": 17,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 28
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:fd278a93791bc79fb27e27061afb9995e46e84c0,35:440",
+      "name": "Both/Label 16 link",
+      "key": "fd278a93791bc79fb27e27061afb9995e46e84c0",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 16,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 24
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "UNDERLINE"
+    },
+    {
+      "id": "S:3736b37154bda8fdda39c81869eee742332abd67,35:175",
+      "name": "Desktop/Row title 20",
+      "key": "3736b37154bda8fdda39c81869eee742332abd67",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 20,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 28
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:ac32a7d7ed705229800abf57dec495805ca8d0ec,35:405",
+      "name": "Both/Label 16 quiet",
+      "key": "ac32a7d7ed705229800abf57dec495805ca8d0ec",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Regular"
+      },
+      "fontSize": 16,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 24
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:f6d4e158646d3d4b31b92425b987b994b9d23c9f,35:419",
+      "name": "Both/Small 14",
+      "key": "f6d4e158646d3d4b31b92425b987b994b9d23c9f",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Regular"
+      },
+      "fontSize": 14,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 20
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:146d92df536134e418e37864b8d5a48c0f4ca9b3,35:147",
+      "name": "Desktop/Lesson title 60",
+      "key": "146d92df536134e418e37864b8d5a48c0f4ca9b3",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 60,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": -1.2
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 66
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:d0cea203423b4e1af6bc892a2edada3ce14d2190,35:224",
+      "name": "Desktop/Scramble 32",
+      "key": "d0cea203423b4e1af6bc892a2edada3ce14d2190",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 32,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 50
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:8b8b308caa8c6479e82cce04651cf39f9688f3bd,35:371",
+      "name": "Phone/Wordmark 19",
+      "key": "8b8b308caa8c6479e82cce04651cf39f9688f3bd",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 19,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": -0.2
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 28
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:6fdd480d4b79acb2a2279d1bb97e65e42f46a9fb,35:266",
+      "name": "Phone/Start page 46",
+      "key": "6fdd480d4b79acb2a2279d1bb97e65e42f46a9fb",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 46,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": -1.1
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 49
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:bf024a92dec2d8651696d5c091a83ceb0aa7b2da,35:308",
+      "name": "Phone/Lead 18",
+      "key": "bf024a92dec2d8651696d5c091a83ceb0aa7b2da",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Regular"
+      },
+      "fontSize": 18,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 28
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:0d87085f20b91b425c709ee1a648448d1eb81b05,35:280",
+      "name": "Phone/Page title 34",
+      "key": "0d87085f20b91b425c709ee1a648448d1eb81b05",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 34,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": -0.6
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 40
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:c7ebf102f1460881bceec5bc45fbd718aba752a9,35:315",
+      "name": "Phone/Reading text 17",
+      "key": "c7ebf102f1460881bceec5bc45fbd718aba752a9",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Regular"
+      },
+      "fontSize": 17,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 27
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:758d800cb3dfaa455e33eb265d4a4d1b09b17cba,35:357",
+      "name": "Phone/Tile label 16",
+      "key": "758d800cb3dfaa455e33eb265d4a4d1b09b17cba",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 16,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 20
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:4b9efbb4c4f078b20e2381867f915aafb3368d85,35:294",
+      "name": "Phone/Row title 19",
+      "key": "4b9efbb4c4f078b20e2381867f915aafb3368d85",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 19,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 26
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:802d6667b35f1afd29115dc7d1710af9296acc25,35:336",
+      "name": "Phone/Scramble 25 open",
+      "key": "802d6667b35f1afd29115dc7d1710af9296acc25",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 25,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 40
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:09a5b09ecf4b0d8eb9c488920b657c70b4bdf4a1,35:245",
+      "name": "Desktop/Scramble 22",
+      "key": "09a5b09ecf4b0d8eb9c488920b657c70b4bdf4a1",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 22,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 34
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:32a06c1bfd06ac113fe8c250dbc05aa179fc71d6,35:391",
+      "name": "Both/Field 17",
+      "key": "32a06c1bfd06ac113fe8c250dbc05aa179fc71d6",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Regular"
+      },
+      "fontSize": 17,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 24
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:f4adba0f78d651a3370c4874647f9bdc515d0e40,35:161",
+      "name": "Desktop/Section title 28",
+      "key": "f4adba0f78d651a3370c4874647f9bdc515d0e40",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 28,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": -0.3
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 34
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:5e6ce51f0a57da599100483ad4eb558dc0047d79,35:426",
+      "name": "Both/Small 14 strong",
+      "key": "5e6ce51f0a57da599100483ad4eb558dc0047d79",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 14,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 20
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:6c5e1592aa0eb66d18a85e7fc735751894199456,35:217",
+      "name": "Desktop/Reading text 17 strong",
+      "key": "6c5e1592aa0eb66d18a85e7fc735751894199456",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 17,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 28
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:d0c1f892d1c0064519a3d271f669377991653f47,35:412",
+      "name": "Both/Label 16 strong",
+      "key": "d0c1f892d1c0064519a3d271f669377991653f47",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 16,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 24
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:4acb7d742b83846a363a98274114f3c935b59379,35:182",
+      "name": "Desktop/Row title 20 quiet",
+      "key": "4acb7d742b83846a363a98274114f3c935b59379",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 20,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 28
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:bb0b9c7c6d3603852c128e09e8d59321c155411a,35:189",
+      "name": "Desktop/Tile title 20",
+      "key": "bb0b9c7c6d3603852c128e09e8d59321c155411a",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 20,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 24
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:96b2ba95e1a4d3aa950472f15084bdd94c3038e4,35:196",
+      "name": "Desktop/Tile title 20 quiet",
+      "key": "96b2ba95e1a4d3aa950472f15084bdd94c3038e4",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 20,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 24
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:a3eb1ea16947122ba1e92b6e7503c69fb0012d18,35:273",
+      "name": "Phone/Lesson title 40",
+      "key": "a3eb1ea16947122ba1e92b6e7503c69fb0012d18",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 40,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": -0.6
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 45
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:14ec07a30390e487440515511e9781edb8d0ba7c,35:364",
+      "name": "Phone/Tile label 16 quiet",
+      "key": "14ec07a30390e487440515511e9781edb8d0ba7c",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Regular"
+      },
+      "fontSize": 16,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 20
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:fd44ee154b56e6ef211fb5840e7eb9365a591d2c,35:287",
+      "name": "Phone/Section title 24",
+      "key": "fd44ee154b56e6ef211fb5840e7eb9365a591d2c",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 24,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": -0.2
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 30
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:47181a88f910e0ed2b716417f138efd27013220e,35:301",
+      "name": "Phone/Row title 19 quiet",
+      "key": "47181a88f910e0ed2b716417f138efd27013220e",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 19,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 26
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:62b575036d6fde18f86a03fdd26f599dd15a727a,35:377",
+      "name": "Phone/Menu 12",
+      "key": "62b575036d6fde18f86a03fdd26f599dd15a727a",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 12,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 16
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:04865555520b9f59e24390142f99095ef7f6c9fe,35:322",
+      "name": "Phone/Reading text 17 strong",
+      "key": "04865555520b9f59e24390142f99095ef7f6c9fe",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 17,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 27
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:abc93c1639f868ab16bf2e2a61bfd7ba6e84b819,35:252",
+      "name": "Desktop/Algorithm 15",
+      "key": "abc93c1639f868ab16bf2e2a61bfd7ba6e84b819",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Regular"
+      },
+      "fontSize": 15,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 22
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:84c3720ceacd9d661eb043754c85a77857301b57,35:231",
+      "name": "Desktop/Moves 32",
+      "key": "84c3720ceacd9d661eb043754c85a77857301b57",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 32,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 44
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:deae415683dc6539b5ed0210a74f00f9fd7fcac9,35:350",
+      "name": "Phone/Algorithm 16",
+      "key": "deae415683dc6539b5ed0210a74f00f9fd7fcac9",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Regular"
+      },
+      "fontSize": 16,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 22
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:fed0417d42bb6b1efd4bac8eb5df129c06e14144,35:343",
+      "name": "Phone/Moves 25",
+      "key": "fed0417d42bb6b1efd4bac8eb5df129c06e14144",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 25,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 34
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:5a779fc286b4787cf940db325b302712b92f46c9,35:432",
+      "name": "Both/Tag 13",
+      "key": "5a779fc286b4787cf940db325b302712b92f46c9",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 13,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 18
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:dc20808b4d612effabfde3d396e454ed722f01e0,35:448",
+      "name": "Both/Small 14 strong link",
+      "key": "dc20808b4d612effabfde3d396e454ed722f01e0",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 14,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 20
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "UNDERLINE"
+    },
+    {
+      "id": "S:6b4bde9f16170488c11c2b964c5ac2684eddccfc,35:329",
+      "name": "Phone/Scramble 25",
+      "key": "6b4bde9f16170488c11c2b964c5ac2684eddccfc",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 25,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 38
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:3815ba2ded8902db7f812d4f7c910f7021305879,35:168",
+      "name": "Desktop/Dialog title 25",
+      "key": "3815ba2ded8902db7f812d4f7c910f7021305879",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "SemiBold"
+      },
+      "fontSize": 25,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": -0.3
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 31
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
+    },
+    {
+      "id": "S:ccc6347fae1f5dd8b4f5bc51686adebd6267437b,35:238",
+      "name": "Desktop/Scramble 24",
+      "key": "ccc6347fae1f5dd8b4f5bc51686adebd6267437b",
+      "description": "",
+      "remote": true,
+      "boundVariables": {},
+      "fontName": {
+        "family": "Rubik",
+        "style": "Medium"
+      },
+      "fontSize": 24,
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 40
+      },
+      "leadingTrim": "NONE",
+      "paragraphIndent": 0,
+      "paragraphSpacing": 0,
+      "listSpacing": 0,
+      "textCase": "ORIGINAL",
+      "textDecoration": "NONE"
     }
   ],
+  "effect": [],
   "grid": []
 }
