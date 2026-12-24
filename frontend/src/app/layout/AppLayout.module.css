@@ -147,6 +147,11 @@
     padding-bottom: calc(72px + env(safe-area-inset-bottom));
   }
 
+  /* A field that gets the focus must not end up behind the tab bar. */
+  html:has(.hasTabBar) {
+    scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+
   .bar {
     height: 60px;
   }
