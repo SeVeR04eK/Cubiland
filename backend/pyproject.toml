@@ -22,6 +22,9 @@ dependencies = [
     "httpx (>=0.29.0,<0.30.0)",
     "cryptography>=44.0.0,<47.0.0",
     "pyyaml (>=6.0.2,<7.0.0)",
+    # The system files of the Docker image lack old names, such as Europe/Kiev,
+    # which browsers still send.
+    "tzdata (>=2026.2)",
 ]
 
 [dependency-groups]
