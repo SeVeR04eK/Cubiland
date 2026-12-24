@@ -1,7 +1,6 @@
-import { ButtonLink } from '@/shared/ui';
+import { TextLink } from '@/shared/ui';
 
 import type { LessonBlock } from '../api/types';
-import learning from './Learning.module.css';
 import styles from './LessonBlocks.module.css';
 
 /** The body of a lesson. Texts are plain text, so nothing is parsed as markup. */
@@ -19,7 +18,7 @@ export function LessonBlocks({ blocks }: { blocks: LessonBlock[] }) {
 function Block({ block }: { block: LessonBlock }) {
   switch (block.type) {
     case 'heading':
-      return <h2 className={`${learning.overline} ${styles.heading}`}>{block.text}</h2>;
+      return <h2>{block.text}</h2>;
     case 'paragraph':
       return <p>{block.text}</p>;
     case 'list': {
@@ -33,11 +32,15 @@ function Block({ block }: { block: LessonBlock }) {
       );
     }
     case 'moves':
-      return (
-        <div className={styles.moves}>
-          <code className={styles.notation}>{block.notation}</code>
-          <p>{block.description}</p>
-        </div>
+      // The cube beside the text shows the moves. A single one is listed here,
+      // too, because the text explains what its letter means.
+      return block.notation.includes(' ') ? (
+        <p>{block.description}</p>
+      ) : (
+        <p className={styles.move}>
+          <strong className={styles.letter}>{block.notation}</strong>
+          <span>{block.description}</span>
+        </p>
       );
     case 'image':
       return (
@@ -48,13 +51,12 @@ function Block({ block }: { block: LessonBlock }) {
       );
     case 'practice':
       return (
-        <section className={styles.practice}>
-          <h2 className={`${learning.overline} ${styles.heading}`}>Practice</h2>
-          <p>{block.text}</p>
-          <ButtonLink to="/timer" kind="secondary" className={styles.practiceAction}>
-            Practise with timer
-          </ButtonLink>
-        </section>
+        <aside className={styles.practice}>
+          <p>
+            <strong>Practice.</strong> {block.text}
+          </p>
+          <TextLink to="/timer">Get a scramble</TextLink>
+        </aside>
       );
     default:
       // The API may add block types; an older page leaves them out.

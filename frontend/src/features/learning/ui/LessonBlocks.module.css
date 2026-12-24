@@ -1,78 +1,109 @@
 .blocks {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  line-height: 22px;
-  color: var(--color-text-secondary);
+  font: var(--type-reading);
+  overflow-wrap: anywhere;
 }
 
-.heading {
-  margin-top: 22px;
+.blocks > * {
+  margin-top: 14px;
 }
 
-.heading:first-child {
-  margin-top: 0;
+.blocks > h2 {
+  margin-top: 36px;
+  font: var(--type-section-title);
+  letter-spacing: var(--tracking-section-title);
+}
+
+.blocks > h2:first-child {
+  margin-top: 40px;
+}
+
+.blocks > h2 + * {
+  margin-top: 12px;
 }
 
 .list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin: 0;
-  padding-left: var(--space-6);
+  padding-left: 24px;
 }
 
-.list li::marker {
-  color: var(--color-text-primary);
+ol.list {
+  list-style: decimal;
 }
 
-.moves {
+ul.list {
+  list-style: disc;
+}
+
+.list > li {
+  padding-left: 4px;
+}
+
+.list > li + li {
+  margin-top: 8px;
+}
+
+.move {
   display: flex;
-  flex-wrap: wrap;
+  gap: 16px;
   align-items: baseline;
-  gap: var(--space-1) 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
 }
 
-.moves p {
-  flex: 1 1 220px;
+.blocks > .move + .move {
+  margin-top: 12px;
 }
 
-/* Wide enough for one move, so the descriptions of a list of moves line up. */
-.notation {
-  min-width: 36px;
-  padding: 1px var(--space-2);
-  border-radius: 6px;
-  background-color: var(--color-surface-interactive);
-  font: var(--text-scramble);
-  text-align: center;
-  color: var(--color-text-primary);
+.letter {
+  flex: none;
+  width: 32px;
+  font: var(--type-row-title);
 }
 
-.figure {
-  margin: var(--space-2) 0;
-}
-
-.figure img {
+.figure > img {
+  display: block;
+  max-width: 100%;
   height: auto;
+  border-radius: var(--radius-control);
 }
 
-.figure figcaption {
-  margin-top: var(--space-2);
-  font: var(--text-caption);
+.figure > figcaption {
+  margin-top: 8px;
+  color: var(--text-quiet);
+  font: var(--type-small);
 }
 
-.practice {
+.blocks > .practice {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-top: 22px;
-  color: var(--color-text-primary);
+  gap: 16px;
+  align-items: flex-start;
+  margin-top: 40px;
+  padding: 24px 28px;
+  border-radius: var(--radius-control);
+  background-color: var(--soft);
 }
 
-.practice .heading {
-  margin-top: 0;
+.practice strong {
+  font-weight: 500;
 }
 
-.practiceAction {
-  align-self: flex-start;
+@media (max-width: 959px) {
+  .blocks > * {
+    margin-top: 12px;
+  }
+
+  .blocks > h2,
+  .blocks > h2:first-child {
+    margin-top: 28px;
+  }
+
+  .blocks > h2 + * {
+    margin-top: 8px;
+  }
+
+  .blocks > .practice {
+    gap: 10px;
+    margin-top: 28px;
+    padding: 18px;
+  }
 }

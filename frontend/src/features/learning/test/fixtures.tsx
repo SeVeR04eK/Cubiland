@@ -1,9 +1,11 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render } from '@testing-library/react';
+import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, render } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { vi } from 'vitest';
 
 import { jsonResponse } from '@/features/identity/test/fixtures';
+import { Toaster } from '@/shared/ui';
+import { useToastStore } from '@/shared/ui/Toast/toastStore';
 
 import type { Course, CourseProgress, CourseSection, Lesson } from '../api/types';
 import { lessonsInOrder } from '../lib/course';
@@ -75,11 +77,24 @@ const DEFAULT_ANSWERS: Record<string, Answer> = {
   '/courses/course-1': { status: 200, body: course },
   '/courses/course-1/sections': { status: 200, body: { items: sections } },
   '/learning/streak': { status: 200, body: { day_count: 0, includes_today: false } },
-  '/lessons/notation': { status: 200, body: { ...lesson, id: 'notation', title: 'Notation' } },
+  '/lessons/notation': {
+    status: 200,
+    body: {
+      ...lesson,
+      id: 'notation',
+      title: 'Notation',
+      content: { ...lesson.content, objective: 'Read a sequence of moves.' },
+    },
+  },
   '/lessons/cross': { status: 200, body: lesson },
   '/lessons/corners': {
     status: 200,
-    body: { ...lesson, id: 'corners', title: 'First-layer corners' },
+    body: {
+      ...lesson,
+      id: 'corners',
+      title: 'First-layer corners',
+      content: { ...lesson.content, objective: 'Place the four white corners.' },
+    },
   },
 };
 
@@ -118,6 +133,7 @@ function courseProgress({ completed, opened }: Required<SavedProgress>): CourseP
  * answer for a path, such as a failure, comes before the saved progress.
  */
 export function stubApi(overrides: Record<string, Answer> = {}, saved: SavedProgress = {}) {
+  useToastStore.setState({ toasts: [] });
   const answers: Record<string, Answer> = { ...DEFAULT_ANSWERS, ...overrides };
   const progress = { completed: saved.completed ?? [], opened: saved.opened ?? [] };
   const requests: string[] = [];
@@ -149,6 +165,14 @@ export function stubApi(overrides: Record<string, Answer> = {}, saved: SavedProg
   return { answers, progress, requests };
 }
 
+/** Leaves the tab and comes back, which loads what is on the page again. */
+export function returnToTab(): void {
+  act(() => {
+    focusManager.setFocused(false);
+    focusManager.setFocused(true);
+  });
+}
+
 export function renderLearning(path: string) {
   const router = createMemoryRouter(
     [
@@ -158,6 +182,7 @@ export function renderLearning(path: string) {
       { path: '/courses/:courseId/lessons/:lessonId', element: <LessonPage /> },
       { path: '/courses/:courseId/lessons/:lessonId/complete', element: <LessonCompletionPage /> },
       { path: '/login', element: <p>Sign-in page</p> },
+      { path: '/register', element: <p>Registration page</p> },
     ],
     { initialEntries: [path] },
   );
@@ -165,6 +190,7 @@ export function renderLearning(path: string) {
   render(
     <QueryClientProvider client={client}>
       <RouterProvider router={router} />
+      <Toaster />
     </QueryClientProvider>,
   );
   return router;

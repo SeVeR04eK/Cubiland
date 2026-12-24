@@ -33,12 +33,12 @@ export function VisitorOverview() {
 }
 
 function FirstCourseCard() {
-  const { entries, isPending, isIncomplete, isRetrying, retry } = useCourseList();
+  const { entries, isPending, hasFailed, isRetrying, retry } = useCourseList();
   const entry = courseToContinue(entries ?? []);
   const firstLesson = entry?.lessons[0];
 
   // Lessons of another course that are missing do not matter here.
-  const failed = !firstLesson && (isIncomplete || isRetrying);
+  const failed = !firstLesson && hasFailed;
 
   // Without buttons, because the first one would push the other aside.
   if (isPending && !isRetrying) {

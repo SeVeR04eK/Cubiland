@@ -6,14 +6,7 @@ import type {
   CourseSection,
   LessonStatus,
   LessonSummary,
-  SkillLevel,
 } from '../api/types';
-
-export const SKILL_LEVELS: Record<SkillLevel, string> = {
-  BEGINNER: 'Beginner',
-  INTERMEDIATE: 'Intermediate',
-  ADVANCED: 'Advanced',
-};
 
 export const coursePath = (courseId: string) => `/courses/${courseId}`;
 
@@ -39,16 +32,29 @@ export function lessonState(progress: CourseProgress | undefined, lessonId: stri
   return !lesson || lesson.is_locked ? 'LOCKED' : lesson.status;
 }
 
+/** What the user has to do before a locked lesson opens. */
+export function whatOpens(
+  lessons: LessonSummary[],
+  number: number,
+  next: LessonSummary | undefined,
+): string {
+  const before = lessons[number - 2];
+  if (!before) return 'Lessons open one after another.';
+  if (!next || before.id === next.id) {
+    return `It opens when you finish lesson ${number - 1}, ${before.title}.`;
+  }
+  return `Lessons open one after another. Lesson ${lessons.indexOf(next) + 1}, ${next.title}, is next.`;
+}
+
 /** Whether the user has opened or completed any lesson of the course. */
 export function hasStarted(progress: CourseProgress): boolean {
   return progress.lessons.some((lesson) => lesson.status !== 'NOT_STARTED');
 }
 
-/** What the link to the next lesson is called on a page that lists the lessons. */
-export function resumeLabel(progress: CourseProgress): string {
-  if (!hasStarted(progress)) return 'Start course';
-  const next = progress.lessons.find((lesson) => lesson.lesson_id === progress.next_lesson_id);
-  return next?.status === 'IN_PROGRESS' ? 'Resume lesson' : 'Resume course';
+/** What a button does with the next lesson: "Start" or "Continue". */
+export function startLabel(progress: CourseProgress, next: LessonSummary): 'Start' | 'Continue' {
+  const lesson = progress.lessons.find((item) => item.lesson_id === next.id);
+  return lesson?.status === 'IN_PROGRESS' ? 'Continue' : 'Start';
 }
 
 /** The lesson to continue with, or undefined when every lesson is completed. */

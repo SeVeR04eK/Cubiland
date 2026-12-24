@@ -1,0 +1,180 @@
+.page {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 47.2222% minmax(0, 1fr);
+}
+
+.mat {
+  display: grid;
+  align-items: end;
+  padding-left: max(var(--page-margin), 100% - 600px);
+}
+
+/*
+ * Stays beside the text. It is at least as high as the window below the
+ * navigation and stands still once its foot is reached.
+ */
+.tools {
+  position: sticky;
+  bottom: 0;
+  min-height: calc(100vh - 76px);
+  min-height: calc(100dvh - 76px);
+  padding: 36px 0 48px;
+  overflow: clip visible;
+}
+
+.place {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  min-height: 36px;
+  padding-right: 24px;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.place > svg {
+  flex: none;
+  width: calc(36px * var(--stickers-share));
+}
+
+.place > strong {
+  color: var(--ink);
+  font: var(--type-label);
+  overflow-wrap: anywhere;
+}
+
+.place > span {
+  flex: none;
+}
+
+.phonePlace {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: var(--mat-text);
+  font: var(--type-label-quiet);
+}
+
+.phonePlace > svg {
+  width: calc(26px * var(--stickers-share));
+}
+
+.picture {
+  --lesson-box: 78.6%;
+  --lesson-cube: 86.7%;
+
+  margin: 104px 0 0 7%;
+}
+
+.sheet {
+  padding: 56px var(--page-margin) 60px 72px;
+}
+
+.sheet > * {
+  max-width: 592px;
+}
+
+.title {
+  font: var(--type-page-title);
+  letter-spacing: var(--tracking-page-title);
+  overflow-wrap: anywhere;
+}
+
+.lead {
+  margin-top: 12px;
+  font: var(--type-lead);
+  overflow-wrap: anywhere;
+}
+
+.end {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  margin-top: 32px;
+}
+
+.end > :first-child {
+  flex: none;
+}
+
+.end > p {
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+  overflow-wrap: anywhere;
+}
+
+.titleShape {
+  width: min(420px, 100%);
+  height: 54px;
+}
+
+.leadShape {
+  margin-top: 16px;
+}
+
+.textShape {
+  margin-top: 40px;
+}
+
+@media (min-width: 1440px) {
+  .page {
+    grid-template-columns: calc(var(--page-gutter) + 600px) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 959px) {
+  .page {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mat {
+    display: block;
+    padding: 8px var(--page-gutter) 28px;
+  }
+
+  .tools {
+    position: static;
+    min-height: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  /* The top bar says it. */
+  .place {
+    display: none;
+  }
+
+  .picture {
+    --lesson-box: min(73.1%, 340px);
+    --lesson-cube: 100%;
+
+    margin: 20px auto;
+  }
+
+  .sheet {
+    flex: 1;
+    padding: 32px var(--page-gutter) 40px;
+  }
+
+  .sheet > * {
+    max-width: none;
+  }
+
+  .lead {
+    margin-top: 8px;
+  }
+
+  .end {
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+    margin-top: 24px;
+    text-align: center;
+  }
+
+  .end > a {
+    width: 100%;
+  }
+}

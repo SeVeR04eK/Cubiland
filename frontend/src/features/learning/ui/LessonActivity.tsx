@@ -11,13 +11,13 @@ import tableStyles from './LessonActivity.module.css';
 
 /** The lessons the user has started and completed, the latest first. */
 export function LessonActivity() {
-  const { entries, isPending, isIncomplete, retry } = useCourseList();
+  const { entries, isPending, hasFailed, isRetrying, retry } = useCourseList();
 
-  if (isIncomplete) {
+  if (hasFailed) {
     return (
       <div className={styles.notice}>
         <StatusMessage tone="error">Your lesson history could not be loaded.</StatusMessage>
-        <Button kind="secondary" onClick={retry}>
+        <Button kind="secondary" loading={isRetrying} onClick={retry}>
           Retry
         </Button>
       </div>

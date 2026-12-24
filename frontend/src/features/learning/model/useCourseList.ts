@@ -5,6 +5,7 @@ import { useAuthStore } from '@/features/identity';
 import { courseProgressQuery, coursesQuery, sectionsQuery } from '../api/queries';
 import type { Course, CourseProgress, LessonSummary } from '../api/types';
 import { lessonsInOrder } from '../lib/course';
+import { loadFailure } from './loadFailure';
 
 export interface CourseEntry {
   course: Course;
@@ -33,12 +34,6 @@ export function useCourseList() {
       progress: progress[index]?.data,
     })),
     isPending: queries.some((query) => query.isPending),
-    /** Data that is already here stays when a later refresh fails. */
-    isIncomplete: queries.some((query) => query.isError && !query.data),
-    /** Loading again what failed before. */
-    isRetrying: queries.some((query) => query.isPending && query.isFetched),
-    retry: () => {
-      for (const query of queries) if (query.isError) void query.refetch();
-    },
+    ...loadFailure(queries),
   };
 }

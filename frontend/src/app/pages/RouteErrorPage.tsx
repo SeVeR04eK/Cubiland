@@ -1,13 +1,11 @@
-import { Button, ButtonLink } from '@/shared/ui';
-
-import { MatPage } from './MatPage';
-import { StuckCube } from './StuckCube';
+import { Button, ButtonLink, MatPage } from '@/shared/ui';
 
 // Shown when a route throws while rendering, so one broken screen does not
 // blank the whole app.
 export function RouteErrorPage() {
   return (
     <MatPage
+      cube="stuck"
       title="The page got stuck"
       text="Something went wrong while loading it. Your saved solves and lessons are not affected."
       actions={
@@ -18,7 +16,6 @@ export function RouteErrorPage() {
           </ButtonLink>
         </>
       }
-      picture={<StuckCube />}
     />
   );
 }
