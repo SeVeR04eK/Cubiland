@@ -60,12 +60,15 @@ describe('routes', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument();
   });
 
-  it('sends a signed-out visitor from / to the sign-in page', () => {
+  it('shows a signed-out visitor at / where to begin', () => {
     setAuthState('anonymous');
 
     renderAt('/');
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Overview' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Open timer' })).toHaveAttribute('href', '/timer');
+    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
+    expect(screen.queryByRole('button', { name: 'Account menu' })).not.toBeInTheDocument();
   });
 
   it('renders the registration page for a signed-out visitor', () => {

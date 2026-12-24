@@ -18,13 +18,13 @@ import {
   LessonCompletionPage,
   LessonPage,
 } from '@/features/learning';
+import { OverviewPage } from '@/features/overview';
 import { AccountPage, EditProfilePage, SettingsPage } from '@/features/profile';
 import { SolveHistoryPage, TimerPage } from '@/features/solving';
 import { PerformancePage } from '@/features/statistics';
 
 import { AppLayout } from './layout/AppLayout';
 import { PublicLayout } from './layout/PublicLayout';
-import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { PageLoading } from './pages/PageLoading';
 import { RouteErrorPage } from './pages/RouteErrorPage';
@@ -36,6 +36,8 @@ export const routes: RouteObject[] = [
     // Rendered while the first matched route is still lazy-loading.
     hydrateFallbackElement: <PageLoading />,
     children: [
+      // The home page, which also shows visitors where to begin.
+      { element: <PublicLayout />, children: [{ index: true, element: <OverviewPage /> }] },
       // Signed-in pages.
       {
         element: <RequireAuth />,
@@ -43,7 +45,6 @@ export const routes: RouteObject[] = [
           {
             element: <AppLayout />,
             children: [
-              { index: true, element: <HomePage /> },
               { path: 'account', element: <AccountPage /> },
               { path: 'account/edit', element: <EditProfilePage /> },
               { path: 'settings', element: <SettingsPage /> },
