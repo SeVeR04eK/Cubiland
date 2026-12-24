@@ -355,6 +355,18 @@ describe('OverviewPage', () => {
     },
   );
 
+  it('still counts the lessons of a completed course that cannot be loaded', async () => {
+    stubApis(
+      { '/courses/course-1/sections': { status: 404 } },
+      { completed: ['notation', 'cross', 'corners'] },
+    );
+    renderPage();
+
+    await title('Every lesson is done');
+    expect(screen.getByRole('img', { name: '3 of 3 lessons done' })).toBeInTheDocument();
+    expect(screen.getByText('Beginner 3×3×3').parentElement).toHaveTextContent('3 of 3 done');
+  });
+
   it('shows an error when nothing can be loaded, and tries again', async () => {
     const { learning, solving } = stubApis({
       '/courses': 'network-error',

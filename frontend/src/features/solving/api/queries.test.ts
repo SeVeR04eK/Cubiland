@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { createTestClient, storedSolve } from '../test/fixtures';
+import { createTestClient, session, storedSolve, stubSolvingApi } from '../test/fixtures';
 import {
   forgetSolve,
   latestSolvesQuery,
@@ -46,6 +46,8 @@ describe('showSavedSolve', () => {
 });
 
 describe('the solves of all sessions', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
   const [newest, older] = [solve('newest', 20), solve('older', 10)];
 
   function loaded() {
@@ -59,6 +61,22 @@ describe('the solves of all sessions', () => {
       client.getQueryState(query.queryKey)?.isInvalidated;
     return { client, isStale };
   }
+
+  it('are of another session when the only solve of the newest one is deleted meanwhile', async () => {
+    const api = stubSolvingApi([session('session-1', 'One'), session('session-2', 'Two')]);
+    const only = { ...solve('only', 30), session_id: 'session-2' };
+    api.solves = [only, older];
+    const request = globalThis.fetch;
+    vi.stubGlobal('fetch', async (...args: Parameters<typeof fetch>) => {
+      const response = await request(...args);
+      api.solves = [older];
+      return response;
+    });
+
+    const { items } = await createTestClient().fetchQuery(latestSolvesQuery());
+
+    expect(items).toEqual([older]);
+  });
 
   it('are loaded again after a new solve', () => {
     const { client, isStale } = loaded();

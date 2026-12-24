@@ -48,14 +48,19 @@ export const LATEST_SOLVES = 12;
 export const latestSolvesQuery = () =>
   queryOptions({
     queryKey: ['solves', 'latest'],
-    queryFn: async ({ signal }) => {
-      const latest = await fetchSolves({ sessionId: null, limit: LATEST_SOLVES }, signal);
-      const sessionId = latest.items[0]?.session_id;
-      return sessionId === undefined || latest.items.every((s) => s.session_id === sessionId)
-        ? latest
-        : fetchSolves({ sessionId, limit: LATEST_SOLVES }, signal);
-    },
+    queryFn: ({ signal }) => fetchLatestSolves(signal),
   });
+
+async function fetchLatestSolves(signal: AbortSignal): Promise<Page<Solve>> {
+  const latest = await fetchSolves({ sessionId: null, limit: LATEST_SOLVES }, signal);
+  const sessionId = latest.items[0]?.session_id;
+  if (sessionId === undefined || latest.items.every((solve) => solve.session_id === sessionId)) {
+    return latest;
+  }
+  const ofSession = await fetchSolves({ sessionId, limit: LATEST_SOLVES }, signal);
+  // Its only solve may have been deleted on another device in the meantime.
+  return ofSession.items.length > 0 ? ofSession : fetchLatestSolves(signal);
+}
 
 /** How many solves the user has saved today, in any session. */
 export const solvesTodayQuery = () =>

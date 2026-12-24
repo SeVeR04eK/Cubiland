@@ -76,15 +76,15 @@ export function NextStep({ isLoading, entries, entry, next, objective }: Overvie
         {entry && progress && (
           <div className={styles.course}>
             <LessonStickers
-              lessonCount={entry.lessons.length}
+              lessonCount={progress.lesson_count}
               progress={progress}
               className={styles.stickers}
             />
             <p className={styles.courseText}>
               <span className={styles.courseTitle}>{entry.course.title}</span>
               {next
-                ? `Lesson ${entry.lessons.indexOf(next) + 1} of ${entry.lessons.length}`
-                : `${entry.lessons.length} of ${entry.lessons.length} done`}
+                ? `Lesson ${entry.lessons.indexOf(next) + 1} of ${progress.lesson_count}`
+                : `${progress.lesson_count} of ${progress.lesson_count} done`}
             </p>
           </div>
         )}
