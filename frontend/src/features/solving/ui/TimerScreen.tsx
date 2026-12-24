@@ -29,6 +29,7 @@ import { newId } from '../lib/newId';
 import { prepareSound } from '../lib/sound';
 import { type TimerPhase, useHoldTimer } from '../model/useHoldTimer';
 import { useInspectionAlerts } from '../model/useInspectionAlerts';
+import { useGivenScramble } from '../model/useGivenScramble';
 import { useScrambles } from '../model/useScrambles';
 import styles from './Timer.module.css';
 
@@ -62,7 +63,7 @@ export function TimerScreen({
   tabs,
   paused = false,
 }: TimerScreenProps) {
-  const { scramble, started, failures, next } = useScrambles();
+  const { scramble, started, failures, next } = useScrambles(useGivenScramble());
   const moves = scramble.status === 'ready' ? scramble.moves : null;
   const stageRef = useRef<HTMLElement>(null);
   const scrambleTitleId = useId();

@@ -94,6 +94,15 @@ describe('TimerPage', () => {
       expect(screen.getByText('Stopped at 12.45 s')).toBeInTheDocument();
     });
 
+    it('begins with the scramble of the link that led here, and forgets it', async () => {
+      const { router } = renderTimer({ pathname: '/timer', state: { scramble: "L F' U2" } });
+      expect(screen.getByText("L F' U2")).toBeInTheDocument();
+      await waitFor(() => expect(router.state.location.state).toBeNull());
+
+      await timeSolve(12_000);
+      expect(await screen.findByText("R U R'")).toBeInTheDocument();
+    });
+
     it('does not start when the spacebar is released too early', async () => {
       renderTimer();
       await screen.findByText("R U R'");

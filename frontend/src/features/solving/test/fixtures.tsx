@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { createMemoryRouter, RouterProvider } from 'react-router';
+import { createMemoryRouter, type InitialEntry, RouterProvider } from 'react-router';
 import { expect, vi } from 'vitest';
 
 import { jsonResponse } from '@/features/identity/test/fixtures';
@@ -257,7 +257,7 @@ export function createTestClient(): QueryClient {
   return new QueryClient({ defaultOptions: { queries: { retry: false } } });
 }
 
-export function renderTimer(path = '/timer') {
+export function renderTimer(path: InitialEntry = '/timer') {
   const router = createMemoryRouter(
     [
       { path: '/timer', element: <TimerPage /> },
