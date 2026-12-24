@@ -2,10 +2,16 @@ import type { QueryClient } from '@tanstack/react-query';
 
 import { ApiError } from '@/services/api';
 
-import { forgetSolve, recentSolvesQuery, showSavedSolve } from '../api/queries';
+import { forgetSolve, recentSolvesQuery, reloadSolves, showSavedSolve } from '../api/queries';
 import { createSolve, deleteSolve as requestDeletion } from '../api/solvingApi';
 import type { TimedSolve } from '../api/types';
-import { dropUnsavedSolve, saveUnsavedSolves, useUnsavedSolves } from './unsavedSolves';
+import {
+  addUnsavedSolve,
+  dropUnsavedSolve,
+  saveUnsavedSolves,
+  sessionIdOf,
+  useUnsavedSolves,
+} from './unsavedSolves';
 
 /** Deletes a solve for good, also one that is still on its way to the API. */
 export async function deleteSolve(queryClient: QueryClient, solve: TimedSolve): Promise<void> {
@@ -19,9 +25,20 @@ export async function deleteSolve(queryClient: QueryClient, solve: TimedSolve): 
     await requestDeletion(id);
   } catch (error) {
     // It never arrived, or was deleted in another tab.
-    if (!(error instanceof ApiError && error.status === 404)) throw error;
+    if (!(error instanceof ApiError && error.status === 404)) {
+      // It is still the user's, and goes on waiting.
+      if (waiting) {
+        addUnsavedSolve(waiting);
+        void saveUnsavedSolves(queryClient, waiting.user_id);
+      }
+      throw error;
+    }
   }
-  if (session_id === null) return;
+  // It ended before the sessions were loaded, so it is not known which list has it.
+  if (session_id === null) {
+    reloadSolves(queryClient);
+    return;
+  }
   const recent = queryClient.getQueryData(recentSolvesQuery(session_id).queryKey);
   // One that was dropped on its way was never counted in the lists.
   if (!waiting || recent?.items.some((item) => item.id === id)) {
@@ -31,5 +48,6 @@ export async function deleteSolve(queryClient: QueryClient, solve: TimedSolve): 
 
 /** Brings a deleted solve back as it was. */
 export async function restoreSolve(queryClient: QueryClient, solve: TimedSolve): Promise<void> {
-  showSavedSolve(queryClient, await createSolve(solve));
+  const session_id = await sessionIdOf(queryClient, solve);
+  showSavedSolve(queryClient, await createSolve({ ...solve, session_id }));
 }

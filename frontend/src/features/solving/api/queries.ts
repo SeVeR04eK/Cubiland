@@ -122,6 +122,13 @@ export function showSavedSolve(queryClient: QueryClient, solve: Solve): void {
   void queryClient.invalidateQueries({ queryKey: ['solve-sessions'] });
 }
 
+/** Loads everything about solves again, when it is not known what the API has stored. */
+export function reloadSolves(queryClient: QueryClient): void {
+  resetStatistics(queryClient);
+  void queryClient.invalidateQueries({ queryKey: ['solves'] });
+  void queryClient.invalidateQueries({ queryKey: ['solve-sessions'] });
+}
+
 /** What the lists need to find a solve. */
 type ListedSolve = Pick<Solve, 'id' | 'session_id'>;
 

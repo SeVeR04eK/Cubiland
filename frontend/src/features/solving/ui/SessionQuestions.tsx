@@ -4,6 +4,7 @@ import { countOf } from '@/shared/lib/countOf';
 import { Button, Dialog, TextField } from '@/shared/ui';
 
 import type { SolveSession } from '../api/types';
+import { useUnsavedSolves } from '../model/unsavedSolves';
 import { useSessionChanges } from '../model/useSessionChanges';
 import { NAME_MAX_LENGTH } from './sessionName';
 
@@ -114,6 +115,10 @@ function DeleteDialog({
   onDeleted,
 }: QuestionProps & Pick<SessionQuestionsProps, 'onDeleted'>) {
   const { remove } = useSessionChanges();
+  // They go with the session, although the API does not know them yet.
+  const waiting = useUnsavedSolves(
+    ({ solves }) => solves.filter((solve) => solve.session_id === session?.id).length,
+  );
 
   function close() {
     if (remove.isPending) return;
@@ -136,7 +141,7 @@ function DeleteDialog({
       onClose={close}
       closeButton={false}
       title={session && `Delete ${session.name}?`}
-      description={session && `${lossOf(session.solve_count)} This cannot be undone.`}
+      description={session && `${lossOf(session.solve_count + waiting)} This cannot be undone.`}
       status={
         remove.isError
           ? { tone: 'error', message: 'The session could not be deleted. Try again.' }

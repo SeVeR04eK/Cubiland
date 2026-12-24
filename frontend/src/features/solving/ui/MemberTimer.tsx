@@ -58,7 +58,6 @@ export function MemberTimer({ userId }: { userId: string }) {
   const settings = useQuery(timerSettingsQuery());
 
   const [latest, setLast] = useState<LastSolve | null>(null);
-  const last = latest?.isDeleted ? null : latest;
   const [sessionsIntent, setSessionsIntent] = useState<'new' | 'change' | null>(null);
   const [retrying, setRetrying] = useState(false);
   const nameRef = useRef<HTMLDivElement>(null);
@@ -67,6 +66,10 @@ export function MemberTimer({ userId }: { userId: string }) {
   const member = useMemberSolves(userId);
   const { sessions, session, sessionId, solves, total, metrics, personalBest, failed } = member;
   const now: Standing = { personalBest: personalBest && personalBest.time, metrics, total };
+  // The list knows more about it, such as the session that it was saved in.
+  const listed = solves.find(({ id }) => id === latest?.solve.id);
+  const last =
+    latest === null || latest.isDeleted ? null : { ...latest, solve: listed ?? latest.solve };
 
   // Solves left by an earlier visit, such as a tab closed before the answer.
   useEffect(() => {

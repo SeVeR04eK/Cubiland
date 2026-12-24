@@ -1,5 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query';
 
+import { reloadSolves } from '../api/queries';
 import type { Penalty } from '../api/types';
 import {
   addUnsavedSolve,
@@ -30,5 +31,7 @@ export async function changePenalty(
   await saveUnsavedSolves(queryClient, solve.user_id);
   if (!isWaiting(solve.id)) return true;
   dropUnsavedSolve(solve.id);
+  // The API may have the change although its answer got lost.
+  reloadSolves(queryClient);
   return false;
 }

@@ -68,7 +68,14 @@ function change(update: (solves: UnsavedSolve[]) => UnsavedSolve[]): void {
   useUnsavedSolves.setState({ solves });
 }
 
+/**
+ * Those the user deleted in this tab. A missing solve alone does not tell:
+ * another tab may just have saved it.
+ */
+const dropped = new Set<string>();
+
 export function addUnsavedSolve(solve: UnsavedSolve): void {
+  dropped.delete(solve.id);
   change((solves) => [...solves, solve]);
 }
 
@@ -81,12 +88,19 @@ export function changeUnsavedSolve(id: string, changes: Partial<TimedSolve>): vo
  * to its save was lost, and sending it again would bring it back.
  */
 export function dropUnsavedSolve(id: string): void {
+  dropped.add(id);
   change((solves) => solves.filter((solve) => solve.id !== id));
 }
 
 /** Drops the solves of a session that the user deleted. */
 export function dropUnsavedSolves(sessionId: string): void {
-  change((solves) => solves.filter((solve) => solve.session_id !== sessionId));
+  change((solves) =>
+    solves.filter((solve) => {
+      if (solve.session_id !== sessionId) return true;
+      dropped.add(solve.id);
+      return false;
+    }),
+  );
 }
 
 /** The newest session, which the timer uses until the user chooses one. */
@@ -96,13 +110,17 @@ function newest([session]: SolveSession[]): SolveSession {
   return session;
 }
 
+/** The session a solve goes into. One that ended before they were loaded has none yet. */
+export async function sessionIdOf(
+  queryClient: QueryClient,
+  { session_id }: TimedSolve,
+): Promise<string> {
+  return session_id ?? newest(await queryClient.ensureQueryData(sessionsQuery())).id;
+}
+
 async function save(queryClient: QueryClient, solve: UnsavedSolve): Promise<Solve> {
-  let sessionId = solve.session_id;
-  if (sessionId === null) {
-    // It ended before the sessions were loaded.
-    sessionId = newest(await queryClient.ensureQueryData(sessionsQuery())).id;
-    changeUnsavedSolve(solve.id, { session_id: sessionId });
-  }
+  const sessionId = await sessionIdOf(queryClient, solve);
+  if (solve.session_id === null) changeUnsavedSolve(solve.id, { session_id: sessionId });
   // Requests use the current sign-in, which may be someone else's by now.
   if (useAuthStore.getState().user?.id !== solve.user_id) throw new Error('The user signed out.');
   let saved = await createSolve({ ...solve, session_id: sessionId });
@@ -137,15 +155,16 @@ async function saveAll(queryClient: QueryClient, userId: string): Promise<void> 
     tried.add(solve.id);
     try {
       const saved = await save(queryClient, solve).catch((error: unknown) => {
-        if (error instanceof ApiError && error.fieldError('session_id')) {
+        const isSessionGone = error instanceof ApiError && error.fieldError('session_id');
+        // With a session that the user deletes, its solves go as well.
+        if (isSessionGone && !dropped.has(solve.id)) {
           return saveInNewestSession(queryClient, solve);
         }
         throw error;
       });
-      // Deleted while it was being sent: whoever did that deletes it there too.
-      const isKept = useUnsavedSolves.getState().solves.some(({ id }) => id === saved.id);
       change((solves) => solves.filter((item) => item.id !== saved.id));
-      if (isKept) showSavedSolve(queryClient, saved);
+      // Deleted while it was being sent: whoever did that deletes it there too.
+      if (!dropped.has(saved.id)) showSavedSolve(queryClient, saved);
       // It can come back at once, with another penalty.
       tried.delete(solve.id);
     } catch (error) {

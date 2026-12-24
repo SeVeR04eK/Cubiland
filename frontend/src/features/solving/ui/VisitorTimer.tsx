@@ -80,7 +80,8 @@ export function VisitorTimer() {
       sheet={
         <SessionSheet
           name={<h2 className={sheetStyles.title}>This visit</h2>}
-          solves={showsAll ? newestFirst : newestFirst.slice(0, SHOWN_SOLVES)}
+          solves={newestFirst}
+          rows={showsAll ? total : SHOWN_SOLVES}
           total={total}
           metrics={metrics.filter(
             ({ metric, current }) => isPhone || current !== null || FIRST_METRICS.includes(metric),

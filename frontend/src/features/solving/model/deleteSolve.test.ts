@@ -6,6 +6,7 @@ import { recentSolvesQuery } from '../api/queries';
 import {
   createTestClient,
   resetSolvingStores,
+  session,
   storedSolve,
   stubSolvingApi,
 } from '../test/fixtures';
@@ -70,6 +71,26 @@ describe('deleteSolve', () => {
     expect(useUnsavedSolves.getState().solves).toEqual([]);
     expect(listed()).toEqual(['b', 'a']);
     expect(api.solves).toHaveLength(2);
+  });
+
+  it('lets a waiting solve wait on when it cannot be deleted', async () => {
+    const { api, client } = await loadSolves();
+    api.failures['POST /solves'] = 'network-error';
+    api.failures['DELETE /solves/new'] = 'network-error';
+    addUnsavedSolve(unsaved());
+
+    await expect(deleteSolve(client, unsaved())).rejects.toThrow();
+
+    expect(useUnsavedSolves.getState().solves).toMatchObject([{ id: 'new' }]);
+  });
+
+  it('restores a solve from before the sessions were loaded into the newest one', async () => {
+    const { api, client } = await loadSolves();
+    api.sessions = [session('session-2', 'Evening'), ...api.sessions];
+
+    await restoreSolve(client, { ...unsaved(), session_id: null });
+
+    expect(api.solves[0]).toMatchObject({ id: 'new', session_id: 'session-2' });
   });
 
   it('waits for a solve that is just being saved, so that it does not stay', async () => {

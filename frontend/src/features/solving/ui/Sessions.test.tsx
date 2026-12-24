@@ -2,8 +2,9 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { setAuthState } from '@/features/identity/test/fixtures';
+import { setAuthState, testUser } from '@/features/identity/test/fixtures';
 
+import { addUnsavedSolve } from '../model/unsavedSolves';
 import {
   holdSpace,
   renderTimer,
@@ -107,6 +108,12 @@ describe('the sessions', () => {
     await user.click(sheet().getByRole('button', { name: 'Rename First' }));
     expect(holdSpace().defaultPrevented).toBe(false);
     expect(screen.getByRole('timer')).toHaveAttribute('data-phase', 'ready');
+    await user.keyboard('{Escape}');
+
+    await user.click(sheet().getByRole('button', { name: 'Delete First' }));
+    expect(dialog().getByRole('button', { name: 'Cancel' })).toHaveFocus();
+    expect(holdSpace().defaultPrevented).toBe(false);
+    expect(screen.getByRole('timer')).toHaveAttribute('data-phase', 'ready');
   });
 
   it('begin with a new one, and the timer goes on in it', async () => {
@@ -206,6 +213,16 @@ describe('the sessions', () => {
     expect(api.solves).toEqual([]);
     // The timer goes on in the session that is left.
     expect(rows()[0]).toHaveTextContent(/^EveningIn use/);
+  });
+
+  it('count a solve that is not saved yet among those that are lost', async () => {
+    const { api, user } = await openSessions();
+    api.failures['POST /solves'] = 'network-error';
+    act(() => addUnsavedSolve({ ...storedSolve('new', 'session-1'), user_id: testUser.id }));
+
+    await user.click(sheet().getByRole('button', { name: 'Delete First' }));
+
+    expect(dialog().getByText(/^Its 3 solves are deleted too/)).toBeInTheDocument();
   });
 
   it('start over with a first one when the last one is deleted', async () => {

@@ -25,6 +25,8 @@ export interface SessionSheetProps {
   name: ReactNode;
   /** Newest first; of a long session only the last ones. */
   solves: readonly TimedSolve[];
+  /** How many of them to list. The others still count towards the averages. */
+  rows?: number;
   /** How many there are. Unknown while they load. */
   total: number | undefined;
   metrics: readonly SessionMetric[] | undefined;
@@ -35,7 +37,7 @@ export interface SessionSheetProps {
   unsavedIds?: readonly string[];
   /** Leads to every solve. */
   link?: ReactNode;
-  /** Every solve that is given, instead of as many as fit on the screen. */
+  /** All of these rows, instead of as many as fit on the screen. */
   isExpanded?: boolean;
   /** Stands in place of the solves, for example when they could not be loaded. */
   failure?: ReactNode;
@@ -54,6 +56,7 @@ const AO5 = METRICS.find(({ metric }) => metric === 'AO5')!;
 function Details({
   name,
   solves,
+  rows = MOST_ROWS,
   total,
   metrics,
   personalBestId,
@@ -65,7 +68,7 @@ function Details({
   note,
 }: SessionSheetProps) {
   const decimals = useTimeDecimals();
-  const shown = isExpanded ? solves : solves.slice(0, MOST_ROWS);
+  const shown = solves.slice(0, rows);
   const averages = useMemo(() => {
     const results = solves.map(resultOf);
     return results.map(

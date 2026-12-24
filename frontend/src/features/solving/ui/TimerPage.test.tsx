@@ -410,6 +410,21 @@ describe('TimerPage', () => {
       expect(time()).toBe('12.34');
     });
 
+    it('leaves the penalty alone while the solve is deleted', async () => {
+      setAuthState('authenticated');
+      const api = stubSolvingApi();
+      renderTimer();
+      await screen.findByRole('button', { name: 'Session 1' });
+      await timeSolve(12_340);
+      await saved();
+      api.failures[`DELETE /solves/${api.solves[0]?.id}`] = 'pending';
+
+      await userEvent.click(within(stage()).getByRole('button', { name: 'Delete' }));
+
+      expect(screen.getByRole('button', { name: '+2' })).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'DNF' })).toBeDisabled();
+    });
+
     it('leaves the clock to a solve that ended before Undo', async () => {
       setAuthState('authenticated');
       const api = stubSolvingApi();
@@ -522,6 +537,8 @@ describe('TimerPage', () => {
       await timeSolve(16_000);
       expect(solves()).toHaveLength(5);
       expect(solves()[0]).toBe('6 16.00');
+      // The first one is not listed, but counts.
+      expect(rowsOf('Last solves')[1]).toEqual(['5', '15.00', '13.00']);
 
       await userEvent.click(screen.getByRole('button', { name: 'All 6 solves' }));
       expect(solves()).toHaveLength(6);

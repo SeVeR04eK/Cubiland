@@ -36,7 +36,8 @@ export function SolveResult({ solve, remark, inspects, onPenalty, onDelete }: So
         {remark?.detail && <span className={styles.detail}> {remark.detail}</span>}
       </p>
       <div className={styles.actions}>
-        <PenaltyButtons penalty={solve.penalty} onChange={onPenalty} />
+        {/* A changed solve is saved again, which would bring a deleted one back. */}
+        <PenaltyButtons penalty={solve.penalty} disabled={deleting} onChange={onPenalty} />
         <Button
           kind="secondary"
           size="small"

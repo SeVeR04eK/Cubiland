@@ -50,6 +50,11 @@
   transform: translateX(-50%);
 }
 
+/* Whoever uses it sees it also while only the clock is on the screen. */
+.start:focus-visible {
+  z-index: 1101;
+}
+
 .start:active:not(:disabled) {
   transform: translateX(-50%);
 }
