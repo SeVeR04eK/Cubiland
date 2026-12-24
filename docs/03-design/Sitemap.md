@@ -1,91 +1,141 @@
 # Cubiland — Sitemap
 
-**Version:** 1.0  
-**Status:** Completed  
-**Last Updated:** 2026-11-21
+**Version:** 2.0  
+**Status:** Designed; not yet implemented in the frontend  
+**Last Updated:** 2026-12-24
 
 ## 1. Overview
 
 This document defines the information architecture and hierarchical structure of Cubiland.
 
-It describes the platform's main sections, pages, and navigation relationships.
+It describes the platform's main sections, pages, and navigation relationships, as shown in the design of December 2026. The numbers are the numbers of the screens in Figma and in `frontend/design/screens/03-ui-design/`.
 
-## 2. Main Application Structure
+## 2. Navigation Structure
 
-### 2.1 Dashboard
-- Dashboard Overview
-- Quick Access
-- Learning Progress
-- Recent Activity
+| Place | Signed in | Visitor |
+|---|---|---|
+| Navigation at the top (desktop) | Learn, Algorithms, Practice, Timer, Statistics, Shop | Learn, Algorithms, Practice, Timer, Statistics |
+| Right end of the navigation (desktop) | Picture and name, which open the account menu | Sign in, Create account |
+| Account menu (desktop) | Profile, Account, Timer settings, Premium, Sign out | – |
+| Tab bar at the bottom (phone) | Learn, Algorithms, Timer, Practice, Statistics | Not on the pages drawn so far |
+| Account menu (phone) | Overview, Profile and achievements, Shop, Account, Timer settings, Premium, Sign out | – |
 
-### 2.2 Learning
-- Courses
-- Course Details
-- Lessons
-- Learning Paths
-- Video Lessons
-- Premium Lessons
+From holding the timer until stopping it, no navigation is visible. On a phone, the start page, account access, lessons, drills and the session list have no tab bar.
 
-### 2.3 Algorithms
-- Algorithm Library
-- Algorithm Details
-- Algorithm Practice
+## 3. Pages
 
-### 2.4 Practice
-- Practice
-- Training Categories
+"Phone" says whether the design has a phone version of the page.
 
-### 2.5 Timer
-- Timer
-- Scramble
-- Solve History
+### 3.1 Start Page
 
-### 2.6 Statistics & Progress
-- Performance Statistics
-- Personal Records
-- Average Times
-- Progress Tracking
+| Screen | Page | Phone |
+|---|---|---|
+| 00-01 | Start page for visitors | Yes |
 
-### 2.7 Profile & Gamification
-- User Profile
-- Stars
-- Levels
-- Achievements
-- Rewards
+### 3.2 Account Access
 
-### 2.8 Shop
-- Shop
-- Currency
-- Cosmetics
+| Screen | Page | Phone |
+|---|---|---|
+| 01-01 | Sign in | Yes |
+| 01-02 | Create account | Yes |
+| 01-03 | Forgot password (request a reset email) | No |
+| 01-03 | New password (`/reset-password?token=...`, opened from the reset email) | No |
+| 01-04 | Check your email | No |
+| 01-05 | Email confirmed (`/verify-email?token=...`, opened from the verification email) | No |
+| 01-06 | Link expired | No |
+| 02-02 | Starting point (how fast the user solves a cube) | Yes |
+| 02-03 | Ready to begin | No |
 
-### 2.9 Settings
-- Account Settings
-- Application Preferences
-- Timer Settings
-- Interface Settings
+### 3.3 Overview
 
-### 2.10 Premium
-- Premium Overview
-- Premium Features
-- Subscription
+| Screen | Page | Phone |
+|---|---|---|
+| 03-01 | Overview: next lesson, last 12 solves, own numbers, practice from the lessons | Yes |
 
-## 3. Authentication
+### 3.4 Learn
 
-- Login
-- Registration
-- Email Verification (`/verify-email?token=...`, opened from the verification email)
-- Password Recovery (request a reset email)
-- Reset Password (`/reset-password?token=...`, opened from the reset email)
+| Screen | Page | Phone |
+|---|---|---|
+| 04-01 | Courses | Yes |
+| 04-02 | Course with its lessons; a separate version for visitors | Yes |
+| 04-03 | Lesson | Yes |
+| 04-04 | Lesson complete | Yes |
 
-## 4. Navigation Structure
+### 3.5 Algorithms
 
-The main application navigation provides access to the primary platform sections.
+| Screen | Page | Phone |
+|---|---|---|
+| 05-01 | Algorithms: 21 PLL and 57 OLL cases, with search and filters | Yes |
+| 05-02 | One algorithm | Yes |
 
-Profile and Gamification are combined into one section. Profile access is located in the bottom user navigation area rather than as a separate main sidebar item.
+### 3.6 Practice
 
-Practice and Timer are separate navigation sections.
+| Screen | Page | Phone |
+|---|---|---|
+| 06-01 | Practice: the list of drills | Yes |
+| 06-02 | Drill: question, right answer, result | Question only |
 
-## 5. Future Expansion
+### 3.7 Timer
+
+| Screen | Page | Phone |
+|---|---|---|
+| 06-03 | Timer with scramble, session and averages | Yes |
+| 06-03 | Sessions: use, rename, delete, create | Yes |
+| 06-04 | Result of a solve | Yes |
+
+### 3.8 Statistics
+
+| Screen | Page | Phone |
+|---|---|---|
+| 07-03 | Performance: trend, best times, where the times land | Yes |
+| 07-03 | The solves of a best average | No |
+| 07-01 | Solve history | Yes |
+| 07-02 | Solve details; on a desktop a solve opens inside the history | Yes |
+
+### 3.9 Profile and Account
+
+| Screen | Page | Phone |
+|---|---|---|
+| 08-01 | Profile with achievements | Yes |
+| 08-02 | Coins | No |
+| 08-03 | Stars and level | No |
+| 08-05 | Account: email, username, password, plan, activity, signing out | Account menu only |
+| 08-06 | Edit profile | No |
+| 08-07 | Timer settings | Yes |
+
+### 3.10 Shop and Premium
+
+| Screen | Page | Phone |
+|---|---|---|
+| 10-01 | Shop: timer digits, mats and sticker sets | Yes |
+| 10-02 | Confirm a purchase | No |
+| 10-03 | What you own | No |
+| 11-02 | Premium | Yes |
+| 11-03 | Checkout | No |
+
+### 3.11 When Something Goes Wrong
+
+| Screen | Page | Phone |
+|---|---|---|
+| 12-01 | Page not found | No |
+| 12-02 | Page did not load | No |
+
+## 4. Release Scope
+
+A screen in the design does not mean that the page is part of the first release.
+
+- **Algorithms and the CFOP drills** are marked in the design as planned after the first release.
+- **Stars, coins, achievements, levels, the shop and Premium** are marked "TBD (Post-MVP)" in the [functional requirements](../02-requirements/FUNCTIONAL_REQUIREMENTS.md).
+
+## 5. Changes from Version 1.0
+
+- The dashboard is now called Overview.
+- The sidebar is replaced by a navigation at the top, and by a tab bar on a phone.
+- Solve history moved from Timer to Statistics.
+- Profile, account and timer settings are reached through the account menu.
+- There is no separate learning progress page. The account page shows the started and finished lessons.
+
+## 6. Future Expansion
 
 The following areas are reserved for potential future development:
 
@@ -96,8 +146,12 @@ The following areas are reserved for potential future development:
 
 These areas are not considered part of the current MVP unless explicitly included in the final product scope. Administration was confirmed as post-MVP on 2026-12-22.
 
-## 6. Information Architecture Reference
+The plan table on the Premium page (11-02) mentions community, competitions, challenges and a leaderboard. It is a sample, and these areas have no screens yet.
+
+## 7. Information Architecture Reference
+
+**Figma UI Design:** [Cubiland — UI Design](https://www.figma.com/design/koIB4YZF2P1bfkXj0xOpLa/Cubiland-%E2%80%94-UX-UI-Design?node-id=1-845)
 
 **Figma Sitemap:** [Cubiland — Figma Sitemap](https://www.figma.com/design/koIB4YZF2P1bfkXj0xOpLa/Cubiland-%E2%80%94-UX-UI-Design?node-id=2-2&t=kjRGJoPFvCzcoXBv-4)
 
-The Figma information architecture diagram serves as the visual reference for the platform's navigation hierarchy.
+The Figma sitemap is a draft of 2026-11-11 and was not redrawn. Where it differs, this document and the UI Design page apply.
