@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -50,11 +50,16 @@ const requested = (api: ReturnType<typeof stubSolvingApi>, request: string) =>
 
 describe('SolveHistoryPage', () => {
   beforeEach(() => {
+    // Dates of the same year are written without it.
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-24T09:00:00') });
     resetSolvingStores();
     setAuthState('authenticated');
   });
 
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
 
   describe('the list', () => {
     it('has the solves of every session by day, with the mean of each day', async () => {
@@ -247,6 +252,31 @@ describe('SolveHistoryPage', () => {
       );
     });
 
+    it('stays the last one chosen while earlier changes are saved', async () => {
+      const api = stubHistory();
+      const releaseFirst = api.hold('PATCH /solves/solve-3');
+      renderStatistics(`${HISTORY}/solve-3`);
+      await openTime('48.61');
+
+      // Pressed again, it takes the penalty back.
+      for (let press = 1; press <= 3; press += 1) {
+        await userEvent.click(details().getByRole('button', { name: '+2' }));
+      }
+      const releaseOthers = api.hold('PATCH /solves/solve-3');
+      releaseFirst();
+      await waitFor(() => expect(requested(api, 'PATCH /solves/solve-3')).toBe(2));
+      const releaseLast = api.hold('PATCH /solves/solve-3');
+      releaseOthers();
+      await waitFor(() => expect(requested(api, 'PATCH /solves/solve-3')).toBe(3));
+
+      // The API has it without a penalty now, until the last change arrives.
+      expect(api.solves[1]).toMatchObject({ penalty: 'NONE' });
+      expect(await openTime('50.61+')).toBeInTheDocument();
+      releaseLast();
+      await waitFor(() => expect(api.solves[1]).toMatchObject({ penalty: 'PLUS_TWO' }));
+      expect(await openTime('50.61+')).toBeInTheDocument();
+    });
+
     it('moves the personal best to the next fastest solve', async () => {
       stubHistory();
       renderStatistics(`${HISTORY}/solve-3`);
@@ -390,6 +420,37 @@ describe('SolveHistoryPage', () => {
 
       await waitFor(() => expect(address()).toBe(HISTORY));
       await waitFor(() => expect(times('12 November')).toEqual(['50.00PB']));
+
+      await act(() => router.navigate(1));
+      expect(
+        await screen.findByRole('heading', { name: 'This solve does not exist' }),
+      ).toBeInTheDocument();
+    });
+
+    it('stays where the user goes while a solve is deleted', async () => {
+      const api = stubHistory();
+      const release = api.hold('DELETE /solves/solve-3');
+      const { router, address } = renderStatistics('/timer');
+      await act(() => router.navigate(HISTORY));
+      await userEvent.click(await row('48'));
+      await userEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+      await userEvent.click(await screen.findByRole('button', { name: 'Delete solve' }));
+
+      await act(() => router.navigate(-1));
+      release();
+
+      expect(await screen.findByText('Solve deleted')).toBeInTheDocument();
+      await waitFor(() => expect(times('12 November')).toEqual(['50.00PB']));
+      expect(address()).toBe(HISTORY);
+    });
+
+    it('does not load the averages, which only a large screen shows', async () => {
+      const api = stubHistory();
+      renderStatistics(`${HISTORY}/solve-3`);
+
+      expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('48.61');
+      await waitFor(() => expect(requested(api, 'GET /statistics/overview')).toBe(1));
+      expect(requested(api, 'GET /statistics/times')).toBe(0);
     });
   });
 });

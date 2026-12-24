@@ -206,6 +206,7 @@ type Failure = { status: number; field?: string } | 'network-error' | 'pending';
  * failures, such as "POST /solves", fail until they are taken out again.
  */
 export function stubSolvingApi(sessions = [session('session-1', 'Session 1')]) {
+  const held = new Map<string, Promise<void>>();
   const api = {
     /** Newest first, as the API lists them. */
     sessions,
@@ -213,6 +214,16 @@ export function stubSolvingApi(sessions = [session('session-1', 'Session 1')]) {
     settings: DEFAULT_TIMER_SETTINGS,
     failures: {} as Record<string, Failure>,
     requests: [] as { request: string; body?: unknown }[],
+    /** Leaves requests like this one without an answer until the returned function is called. */
+    hold(request: string): () => void {
+      let release = () => {};
+      const answer = new Promise<void>((resolve) => (release = resolve));
+      held.set(request, answer);
+      return () => {
+        if (held.get(request) === answer) held.delete(request);
+        release();
+      };
+    },
   };
 
   function answer(method: string, path: string, query: URLSearchParams, body: unknown): Response {
@@ -305,9 +316,9 @@ export function stubSolvingApi(sessions = [session('session-1', 'Session 1')]) {
       const failure = api.failures[request];
       if (failure === 'pending') return new Promise(() => {});
       if (failure === 'network-error') return Promise.reject(new TypeError('Failed to fetch'));
-      return Promise.resolve(
-        failure ? failed(failure) : answer(method, path, url.searchParams, body),
-      );
+      const respond = () =>
+        failure ? failed(failure) : answer(method, path, url.searchParams, body);
+      return held.get(request)?.then(respond) ?? Promise.resolve(respond());
     }),
   );
   return api;

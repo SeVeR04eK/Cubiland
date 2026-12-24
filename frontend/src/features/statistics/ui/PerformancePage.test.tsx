@@ -24,11 +24,16 @@ const twelve = Array.from({ length: 12 }, (_, index) => 32_000 - index * 1_000);
 
 describe('PerformancePage', () => {
   beforeEach(() => {
+    // Dates of the same year are written without it.
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-24T09:00:00') });
     resetSolvingStores();
     setAuthState('authenticated');
   });
 
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
 
   describe('with few solves', () => {
     it('counts the solves that are missing for the next average', async () => {
@@ -131,11 +136,10 @@ describe('PerformancePage', () => {
       renderStatistics();
       await title('Your first average of 12');
 
-      expect(rows('Where your times land')).toEqual([
-        '20 to 25: 4 solves',
-        '25 to 30: 5 solves',
-        '30 to 35: 3 solves',
-      ]);
+      const piles = within(screen.getByRole('region', { name: 'Where your times land' }));
+      for (const pile of ['20 to 25: 4 solves', '25 to 30: 5 solves', '30 to 35: 3 solves']) {
+        expect(piles.getByText(pile)).toBeInTheDocument();
+      }
       expect(screen.getByText('One sticker is one solve, in steps of five seconds.')).toBeVisible();
     });
 
@@ -213,6 +217,36 @@ describe('PerformancePage', () => {
       expect(address()).toBe('/statistics');
     });
 
+    it('takes the place of the one before when all of it is there', async () => {
+      const api = stubTwoSessions();
+      renderStatistics();
+      await screen.findByRole('heading', { name: 'Best times' });
+      expect(rows()[0]).toMatch(/^Single12\.00/);
+      const release = api.hold('GET /statistics/overview');
+
+      await userEvent.click(screen.getByRole('button', { name: 'Evenings' }));
+      await waitFor(() =>
+        expect(
+          api.requests.filter(({ request }) => request === 'GET /statistics/times'),
+        ).toHaveLength(2),
+      );
+
+      expect(screen.getByRole('main')).toHaveAttribute('aria-busy', 'true');
+      expect(screen.getByRole('heading', { name: 'Best times' })).toBeInTheDocument();
+      expect(rows()[0]).toMatch(/^Single12\.00/);
+      expect(screen.getByRole('link', { name: /See solve.*of the best Single/ })).toHaveAttribute(
+        'href',
+        '/statistics/history/main-1',
+      );
+
+      release();
+      expect(
+        await screen.findByRole('heading', { name: 'Best times in this session' }),
+      ).toBeInTheDocument();
+      expect(rows()[0]).toMatch(/^Single21\.00/);
+      expect(screen.getByRole('main')).toHaveAttribute('aria-busy', 'false');
+    });
+
     it('is that of all sessions when it was deleted', async () => {
       stubTwoSessions();
       renderStatistics('/statistics?session=gone');
@@ -241,10 +275,9 @@ describe('PerformancePage', () => {
         'aria-pressed',
         'true',
       );
-      expect(filters.getByRole('button', { name: '2 more' })).toHaveAttribute(
-        'aria-expanded',
-        'false',
-      );
+      const more = filters.getByRole('button', { name: '2 more' });
+      expect(more).toHaveAttribute('aria-expanded', 'false');
+      expect(more).toHaveFocus();
     });
   });
 
