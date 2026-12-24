@@ -1,11 +1,9 @@
-import { ButtonLink, LostCornerCube } from '@/shared/ui';
-
-import { MatPage } from './MatPage';
-import styles from './MatPage.module.css';
+import { ButtonLink, MatPage } from '@/shared/ui';
 
 export function NotFoundPage() {
   return (
     <MatPage
+      cube="lostCorner"
       title="This piece does not belong here"
       text="The page you are looking for does not exist, or it has moved."
       actions={
@@ -16,7 +14,6 @@ export function NotFoundPage() {
           </ButtonLink>
         </>
       }
-      picture={<LostCornerCube className={styles.lostCorner} />}
     />
   );
 }

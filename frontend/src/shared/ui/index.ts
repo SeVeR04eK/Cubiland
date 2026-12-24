@@ -27,6 +27,7 @@ export {
   type SuccessStateProps,
 } from './StateDisplay/StateDisplay';
 export { AppHeader, type AppHeaderProps, HeaderLink } from './AppHeader/AppHeader';
+export { MatPage, type MatPageProps } from './MatPage/MatPage';
 export { WorkspacePage, type WorkspacePageProps } from './WorkspacePage/WorkspacePage';
 export { CubeNet, type CubeNetProps } from './CubeNet/CubeNet';
 export { Choice, type ChoiceProps } from './Choice/Choice';
