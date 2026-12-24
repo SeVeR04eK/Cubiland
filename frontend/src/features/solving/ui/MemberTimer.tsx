@@ -42,6 +42,8 @@ interface LastSolve {
   before: Standing;
   /** With auto-save off it waits until the user saves it, and is nowhere else. */
   isOptional: boolean;
+  /** Undo brings it back, unless another solve has taken its place. */
+  isDeleted?: boolean;
 }
 
 /**
@@ -55,7 +57,8 @@ export function MemberTimer({ userId }: { userId: string }) {
   const inspects = useTimerSettings().inspection !== 'OFF';
   const settings = useQuery(timerSettingsQuery());
 
-  const [last, setLast] = useState<LastSolve | null>(null);
+  const [latest, setLast] = useState<LastSolve | null>(null);
+  const last = latest?.isDeleted ? null : latest;
   const [sessionsIntent, setSessionsIntent] = useState<'new' | 'change' | null>(null);
   const [retrying, setRetrying] = useState(false);
   const nameRef = useRef<HTMLDivElement>(null);
@@ -84,7 +87,7 @@ export function MemberTimer({ userId }: { userId: string }) {
 
   const isLast = (id: string) => (current: LastSolve | null) => current?.solve.id === id;
   /** Unless another solve has ended in the meantime. */
-  const changeLast = (id: string, change: (current: LastSolve) => LastSolve | null) =>
+  const changeLast = (id: string, change: (current: LastSolve) => LastSolve) =>
     setLast((current) => (current && isLast(id)(current) ? change(current) : current));
 
   async function setPenalty({ solve, isOptional }: LastSolve, penalty: Penalty) {
@@ -107,14 +110,18 @@ export function MemberTimer({ userId }: { userId: string }) {
       toast.error('The solve could not be deleted');
       return;
     }
-    changeLast(solve.id, () => null);
-    const undo = () =>
-      void restoreSolve(queryClient, solve).catch(() =>
+    changeLast(solve.id, (current) => ({ ...current, isDeleted: true }));
+    async function undo() {
+      try {
+        await restoreSolve(queryClient, solve);
+        changeLast(solve.id, (current) => ({ ...current, isDeleted: false }));
+      } catch {
         toast.error('The solve could not be restored', {
-          action: { label: 'Try again', onSelect: undo },
-        }),
-      );
-    toast.success('Solve deleted', { action: { label: 'Undo', onSelect: undo } });
+          action: { label: 'Try again', onSelect: () => void undo() },
+        });
+      }
+    }
+    toast.success('Solve deleted', { action: { label: 'Undo', onSelect: () => void undo() } });
   }
 
   function closeSessions() {

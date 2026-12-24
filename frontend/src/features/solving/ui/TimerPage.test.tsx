@@ -407,6 +407,25 @@ describe('TimerPage', () => {
       await waitFor(() => expect(solves()).toEqual(['2 PB12.34', '1 20.00']));
       expect(api.solves).toHaveLength(2);
       expect(api.solves[0]).toMatchObject({ id: solve?.id, solved_at: solve?.solved_at });
+      expect(time()).toBe('12.34');
+    });
+
+    it('leaves the clock to a solve that ended before Undo', async () => {
+      setAuthState('authenticated');
+      const api = stubSolvingApi();
+      renderTimer();
+      await screen.findByRole('button', { name: 'Session 1' });
+      await timeSolve(12_340);
+      await saved();
+      await userEvent.click(within(stage()).getByRole('button', { name: 'Delete' }));
+      await screen.findByText('Solve deleted');
+      await timeSolve(15_000);
+
+      await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+
+      await waitFor(() => expect(api.solves).toHaveLength(2));
+      expect(time()).toBe('15.00');
+      await waitFor(() => expect(solves()).toEqual(['2 15.00', '1 PB12.34']));
     });
 
     it('keeps the solve when it cannot be deleted', async () => {
