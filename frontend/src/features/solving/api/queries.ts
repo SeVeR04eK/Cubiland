@@ -1,4 +1,9 @@
-import { infiniteQueryOptions, type QueryClient, queryOptions } from '@tanstack/react-query';
+import {
+  infiniteQueryOptions,
+  type QueryClient,
+  queryOptions,
+  skipToken,
+} from '@tanstack/react-query';
 
 import { byNewest } from '../lib/averages';
 import { localDay } from '../lib/localDay';
@@ -54,6 +59,21 @@ export const solvesTodayQuery = () =>
       const page = await fetchSolves({ sessionId: null, limit: 1, period }, signal);
       return page.pagination.total;
     },
+  });
+
+/** Which one it is in its session, counted from the first. */
+export const solveNumberQuery = (
+  solve: Pick<Solve, 'id' | 'session_id' | 'solved_at'> | undefined,
+) =>
+  queryOptions({
+    queryKey: ['solves', 'number', solve?.id],
+    queryFn: solve
+      ? async ({ signal }) => {
+          const period = { to: solve.solved_at };
+          const page = await fetchSolves({ sessionId: solve.session_id, limit: 1, period }, signal);
+          return page.pagination.total;
+        }
+      : skipToken,
   });
 
 export const solveQuery = (solveId: string) =>

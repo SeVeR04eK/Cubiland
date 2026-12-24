@@ -5,6 +5,7 @@ import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { useTimeDecimals } from '@/features/settings';
 import { countOf } from '@/shared/lib/countOf';
 import { cx } from '@/shared/lib/cx';
+import { formatDay, formatDayAndTime } from '@/shared/lib/formatDate';
 import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
 import {
   Button,
@@ -17,7 +18,6 @@ import {
 } from '@/shared/ui';
 
 import type { SolveSession } from '../api/types';
-import { formatDay, formatDayAndTime } from '../lib/formatDate';
 import { formatTime } from '../lib/formatTime';
 import { useSessionChanges } from '../model/useSessionChanges';
 import { NAME_MAX_LENGTH } from './sessionName';

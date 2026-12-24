@@ -1,11 +1,10 @@
-import { Check, ChevronDown, Pencil, Plus } from 'lucide-react';
+import { ChevronDown, Pencil, Plus } from 'lucide-react';
 
-import { countOf } from '@/shared/lib/countOf';
-import { cx } from '@/shared/lib/cx';
 import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
 import { usePopover } from '@/shared/lib/usePopover';
 
 import type { SolveSession } from '../api/types';
+import { SessionChoices } from './SessionChoices';
 import styles from './SessionPicker.module.css';
 
 interface SessionPickerProps {
@@ -79,34 +78,15 @@ export function SessionPicker({
       </h2>
       {present && (
         <div ref={menuRef} id={id} data-state={state} inert={!open} className={styles.menu}>
-          <ul className={styles.sessions}>
-            {sessions.map((session) => {
-              const isCurrent = session.id === current.id;
-              return (
-                <li key={session.id}>
-                  <button
-                    type="button"
-                    aria-current={isCurrent || undefined}
-                    className={cx(styles.session, isCurrent && styles.current)}
-                    onClick={() => select(session.id)}
-                  >
-                    <span className={styles.name} title={session.name}>
-                      {session.name}
-                    </span>{' '}
-                    <span className={styles.count}>
-                      {countOf(
-                        isCurrent ? (total ?? session.solve_count) : session.solve_count,
-                        'solve',
-                      )}
-                    </span>
-                    <span aria-hidden="true" className={styles.check}>
-                      {isCurrent && <Check size={20} strokeWidth={3} />}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+          <SessionChoices
+            sessions={sessions.map((session) =>
+              session.id === current.id
+                ? { ...session, solve_count: total ?? session.solve_count }
+                : session,
+            )}
+            currentId={current.id}
+            onSelect={select}
+          />
           <button type="button" className={styles.action} onClick={() => manage('new')}>
             <Plus aria-hidden="true" size={20} />
             New session

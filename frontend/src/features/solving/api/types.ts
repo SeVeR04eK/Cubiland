@@ -49,6 +49,20 @@ export interface StatisticsOverview {
   mean_ms: number | null;
 }
 
+/** The best of consecutive solves in one session, and when they were made. */
+export interface BestResult extends StatisticsResult {
+  session_id: string;
+  first_solved_at: string;
+  last_solved_at: string;
+}
+
+/** How many solves took how long, in ranges of the same size without a gap. */
+export interface TimeDistribution {
+  step_ms: number;
+  /** At most 10, from the fastest solve on. The last one is open if `to_ms` is null. */
+  ranges: { from_ms: number; to_ms: number | null; solve_count: number }[];
+}
+
 export interface StatisticsTimes {
   /** At most the newest 50,000 solves count. */
   solve_count: number;
@@ -57,8 +71,10 @@ export interface StatisticsTimes {
   metrics: {
     metric: 'SINGLE' | 'MO3' | 'AO5' | 'AO12' | 'AO25' | 'AO50' | 'AO100';
     current: StatisticsResult | null;
-    best: StatisticsResult | null;
+    best: BestResult | null;
   }[];
+  /** null without a time. */
+  distribution: TimeDistribution | null;
 }
 
 export interface Page<Item> {

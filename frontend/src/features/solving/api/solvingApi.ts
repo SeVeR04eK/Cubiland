@@ -42,7 +42,7 @@ interface SolvesQuery {
   limit: number;
   offset?: number;
   /** The first and the last moment to include. */
-  period?: { from: string; to: string };
+  period?: { from?: string; to: string };
 }
 
 /** Part of the user's solves, or of those in one session, newest first. */

@@ -25,8 +25,7 @@
   content: '';
 }
 
-.label,
-.name {
+.label {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -70,17 +69,6 @@
   pointer-events: none;
 }
 
-/* A cut row shows that there are more. */
-.sessions {
-  max-height: min(312px, 100dvh - 260px);
-  margin: 0;
-  padding: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  list-style: none;
-}
-
-.session,
 .action {
   display: flex;
   gap: 12px;
@@ -97,42 +85,16 @@
   cursor: pointer;
 }
 
-.session:focus-visible,
 .action:focus-visible {
   outline-offset: -3px;
 }
 
-.session {
-  min-height: 48px;
-  font: var(--type-reading-strong);
-}
-
-.current {
-  background-color: var(--soft);
-}
-
-.name {
-  flex: 1;
-}
-
-.count {
-  flex: none;
-  color: var(--text-quiet);
-  font: var(--type-label-quiet);
-}
-
-.check {
-  display: flex;
-  flex: none;
-  width: 20px;
-}
-
-.sessions + .action {
+ul + .action {
   position: relative;
   margin-top: 17px;
 }
 
-.sessions + .action::before {
+ul + .action::before {
   position: absolute;
   inset: -9px 0 auto;
   height: 1px;
@@ -145,7 +107,6 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .session:hover,
   .action:hover {
     background-color: var(--soft);
   }

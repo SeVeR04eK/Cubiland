@@ -1,0 +1,59 @@
+/* A cut row shows that there are more. */
+.sessions {
+  max-height: min(312px, 100dvh - 260px);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.session {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--ink);
+  font: var(--type-reading-strong);
+  text-align: left;
+  cursor: pointer;
+}
+
+.session:focus-visible {
+  outline-offset: -3px;
+}
+
+.current {
+  background-color: var(--soft);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count {
+  flex: none;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.check {
+  display: flex;
+  flex: none;
+  width: 20px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .session:hover {
+    background-color: var(--soft);
+  }
+}
