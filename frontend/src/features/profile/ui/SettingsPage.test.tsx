@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -14,8 +14,10 @@ describe('SettingsPage', () => {
   let stored: TimerSettings;
   let failing: boolean;
   let updates: unknown[];
+  let answered: Promise<void>;
 
   beforeEach(() => {
+    answered = Promise.resolve();
     useToastStore.setState({ toasts: [] });
     setAuthState('authenticated');
     stored = { ...DEFAULT_TIMER_SETTINGS, inspection: '15S' };
@@ -24,7 +26,10 @@ describe('SettingsPage', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn<typeof fetch>(async (_input, init) => {
-        if (init?.method === 'PATCH') updates.push(JSON.parse(String(init.body)));
+        if (init?.method === 'PATCH') {
+          updates.push(JSON.parse(String(init.body)));
+          await answered;
+        }
         if (failing) return jsonResponse(503);
         if (init?.method === 'PATCH') stored = { ...stored, ...JSON.parse(String(init.body)) };
         return jsonResponse(200, stored);
@@ -33,6 +38,13 @@ describe('SettingsPage', () => {
   });
 
   afterEach(() => vi.unstubAllGlobals());
+
+  /** Updates are not answered until the returned function is called. */
+  function holdUpdates() {
+    let answer = () => {};
+    answered = new Promise((resolve) => (answer = resolve));
+    return () => answer();
+  }
 
   function renderPage() {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -45,6 +57,7 @@ describe('SettingsPage', () => {
       [
         { path: '/settings', element },
         { path: '/timer', element: <p>Timer</p> },
+        { path: '/courses', element: <p>Courses</p> },
       ],
       '/settings',
     );
@@ -120,6 +133,38 @@ describe('SettingsPage', () => {
 
     expect(await screen.findByText('Timer')).toBeInTheDocument();
     expect(updates).toEqual([{ time_precision: 'SECONDS' }]);
+  });
+
+  it('opens the timer with the settings on the page when an earlier save is still running', async () => {
+    renderPage();
+    await loaded();
+    await choose('Smallest unit', '1 s');
+    const answer = holdUpdates();
+    await userEvent.click(screen.getByRole('button', { name: 'Save settings' }));
+    // As it was before, but the running save changes it.
+    await choose('Smallest unit', '0.01 s');
+    await userEvent.click(screen.getByRole('link', { name: 'Try it' }));
+    expect(screen.queryByText('Timer')).not.toBeInTheDocument();
+
+    answer();
+
+    expect(await screen.findByText('Timer')).toBeInTheDocument();
+    expect(updates).toEqual([{ time_precision: 'SECONDS' }, { time_precision: 'CENTISECONDS' }]);
+    expect(stored.time_precision).toBe('CENTISECONDS');
+  });
+
+  it('does not pull a user back who left before the changes were saved', async () => {
+    const router = renderPage();
+    await loaded();
+    await choose('Smallest unit', '1 s');
+    const answer = holdUpdates();
+    await userEvent.click(screen.getByRole('link', { name: 'Try it' }));
+    await act(() => router.navigate('/courses'));
+
+    answer();
+
+    expect(await screen.findByText('Settings saved')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/courses');
   });
 
   it('stays when the changes could not be saved for the timer', async () => {

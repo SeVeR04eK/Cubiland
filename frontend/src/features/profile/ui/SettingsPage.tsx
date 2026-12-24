@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 
 import { TimerPreferences, timerSettingsQuery, useTimerPreferences } from '@/features/settings';
 import { loadFailure } from '@/shared/lib/loadFailure';
+import { useMounted } from '@/shared/lib/useMounted';
 import { Button, ButtonLink, MatPage } from '@/shared/ui';
 
 import styles from './SettingsPage.module.css';
@@ -11,6 +12,7 @@ import { SolvePreview } from './SolvePreview';
 /** How the timer works, beside what that means for the next solve. */
 export function SettingsPage() {
   const navigate = useNavigate();
+  const isMounted = useMounted();
   const query = useQuery(timerSettingsQuery());
   const failure = loadFailure([query]);
   const form = useTimerPreferences(query.data);
@@ -44,9 +46,10 @@ export function SettingsPage() {
           size="small"
           onClick={async (event) => {
             // The timer has to run as this page says.
-            if (!form.hasChanges) return;
+            if (!form.hasChanges && !form.isSaving) return;
             event.preventDefault();
-            if (await form.save()) await navigate('/timer');
+            // The user may have gone somewhere else in the meantime.
+            if ((await form.save()) && isMounted()) await navigate('/timer');
           }}
         >
           Try it

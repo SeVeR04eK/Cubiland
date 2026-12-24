@@ -3,16 +3,17 @@ import { useNavigate } from 'react-router';
 
 import { type CurrentUser, DISPLAY_NAME_MAX_LENGTH, useAuthStore } from '@/features/identity';
 import { useMounted } from '@/shared/lib/useMounted';
-import { Button, ButtonLink, StatusMessage, TextArea, TextField, toast } from '@/shared/ui';
+import { Button, ButtonLink, TextArea, TextField, toast, useFailureMessage } from '@/shared/ui';
 
 import * as profileApi from '../api/profileApi';
 import {
   BIO_MAX_LENGTH,
   PROFILE_FIELDS,
   profileChanges,
-  profileErrorMessage,
   type ProfileErrors,
   type ProfileField,
+  type ProfileFailure,
+  profileFailure,
   profileToForm,
   serverProfileErrors,
   validateProfile,
@@ -21,7 +22,8 @@ import accountStyles from './AccountPage.module.css';
 import styles from './EditProfilePage.module.css';
 import { ProfileMat } from './ProfileMat';
 
-type SubmitState = { kind: 'editing'; failure?: string } | { kind: 'saving' };
+type SubmitState =
+  { kind: 'editing' } | { kind: 'saving' } | { kind: 'failed'; message: ProfileFailure };
 
 /** Changes the name, the username and what the user says about themself. */
 export function EditProfilePage() {
@@ -55,7 +57,6 @@ function ProfileEditor({ user }: { user: CurrentUser }) {
   const changes = profileChanges(user, values);
   const changed = Object.keys(changes).length > 0;
   const isSaving = submit.kind === 'saving';
-  const failure = submit.kind === 'editing' ? submit.failure : undefined;
 
   function showForm(errors: ProfileErrors) {
     setFieldErrors(errors);
@@ -67,10 +68,16 @@ function ProfileEditor({ user }: { user: CurrentUser }) {
   function update(field: ProfileField, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
     setFieldErrors((current) => ({ ...current, [field]: undefined }));
+    // What failed was an earlier version of the changes.
+    setSubmit({ kind: 'editing' });
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    void save();
+  }
+
+  async function save() {
     if (!changed || isSaving) return;
     const errors = validateProfile(values);
     if (Object.keys(errors).length > 0) {
@@ -88,16 +95,20 @@ function ProfileEditor({ user }: { user: CurrentUser }) {
       toast.success('Profile saved');
       if (isMounted()) await navigate('/account');
     } catch (error) {
+      const message = profileFailure(error);
       if (!isMounted()) {
         // The form is gone, so say it where the user is now.
-        if (isSignedIn()) toast.error(profileErrorMessage(error));
+        if (isSignedIn()) toast.error(message.title, { description: message.description });
         return;
       }
       const serverErrors = serverProfileErrors(error);
       if (Object.keys(serverErrors).length > 0) showForm(serverErrors);
-      else setSubmit({ kind: 'editing', failure: profileErrorMessage(error) });
+      else setSubmit({ kind: 'failed', message });
     }
   }
+
+  const failure = submit.kind === 'failed' ? submit.message : undefined;
+  useFailureMessage(failure ?? { title: '' }, failure !== undefined, () => void save());
 
   // Without a name there is no new picture yet.
   const name = values.display_name.trim() || user.display_name;
@@ -116,11 +127,6 @@ function ProfileEditor({ user }: { user: CurrentUser }) {
         <div>
           <h1 className={styles.title}>Edit profile</h1>
           <form className={styles.form} noValidate onSubmit={handleSubmit}>
-            {failure && (
-              <StatusMessage tone="error" boxed>
-                {failure}
-              </StatusMessage>
-            )}
             <TextField
               ref={nameRef}
               label="Name"

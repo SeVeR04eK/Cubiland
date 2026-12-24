@@ -37,6 +37,7 @@ export function useTimerPreferences(saved: TimerSettings | undefined): TimerPref
   const [hasFailed, setHasFailed] = useState(false);
   /** The changes when an answer arrives, which can be others than those sent. */
   const latest = useRef(changes);
+  const running = useRef<Promise<boolean>>(undefined);
 
   function keep(next: Partial<TimerSettings>) {
     latest.current = next;
@@ -60,13 +61,25 @@ export function useTimerPreferences(saved: TimerSettings | undefined): TimerPref
     },
   });
 
-  async function save(): Promise<boolean> {
-    if (!saved || update.isPending) return false;
-    const sent = without(latest.current, saved);
+  /** A save that is still running can change what there is to save, so it comes first. */
+  function save(): Promise<boolean> {
     setHasFailed(false);
+    const before = running.current;
+    const next = before ? before.then(() => send(true)) : send(false);
+    running.current = next;
+    void next.then(() => {
+      if (running.current === next) running.current = undefined;
+    });
+    return next;
+  }
+
+  async function send(isFollowUp: boolean): Promise<boolean> {
+    const current = queryClient.getQueryData(timerSettingsQuery().queryKey);
+    if (!current) return false;
+    const sent = without(latest.current, current);
     if (Object.keys(sent).length === 0) {
       keep({});
-      toast.success('Settings saved');
+      if (!isFollowUp) toast.success('Settings saved');
       return true;
     }
 

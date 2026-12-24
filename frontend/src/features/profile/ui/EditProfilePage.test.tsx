@@ -1,4 +1,4 @@
-import { act, screen } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -89,19 +89,34 @@ describe('EditProfilePage', () => {
     expect(screen.getByLabelText('Username')).toHaveFocus();
   });
 
-  it('reports a failure above the form, which keeps the changes', async () => {
+  it('reports a failure, keeps the changes and saves them on another try', async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse(503));
     renderRoutes(routes, '/account/edit');
 
     await replace('About you', 'New bio');
     await save();
-    expect(await screen.findByRole('alert')).toHaveTextContent('Your changes were not saved.');
+    expect(await screen.findByText('The profile could not be saved')).toBeInTheDocument();
     expect(screen.getByLabelText('About you')).toHaveValue('New bio');
 
     fetchMock.mockResolvedValue(jsonResponse(200, { ...testUser, bio: 'New bio' }));
-    await save();
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
 
     expect(await screen.findByText('Account')).toBeInTheDocument();
+    expect(screen.queryByText('The profile could not be saved')).not.toBeInTheDocument();
+  });
+
+  it('forgets a failure when the changes are changed', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(503));
+    renderRoutes(routes, '/account/edit');
+    await replace('About you', 'New bio');
+    await save();
+    await screen.findByText('The profile could not be saved');
+
+    await userEvent.type(screen.getByLabelText('About you'), '!');
+
+    await waitFor(() =>
+      expect(screen.queryByText('The profile could not be saved')).not.toBeInTheDocument(),
+    );
   });
 
   it('shows the new name and username while they are typed', async () => {
@@ -138,7 +153,7 @@ describe('EditProfilePage', () => {
 
   it.each([
     [200, 'Profile saved'],
-    [503, 'Your changes were not saved. Try again in a moment.'],
+    [503, 'The profile could not be saved'],
   ])('reports a late %i without pulling back a user who left', async (status, message) => {
     let answer: (response: Response) => void = () => undefined;
     fetchMock.mockImplementation(
@@ -168,8 +183,6 @@ describe('EditProfilePage', () => {
     await replace('About you', 'New bio');
     await save();
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'The server did not confirm your changes.',
-    );
+    expect(await screen.findByText('The server did not confirm your changes')).toBeInTheDocument();
   });
 });
