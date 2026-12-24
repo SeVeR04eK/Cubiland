@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, tzinfo
 from uuid import UUID, uuid4
 
 from src.modules.learning.application.exceptions import (
@@ -8,6 +8,7 @@ from src.modules.learning.application.exceptions import (
 from src.modules.learning.application.unit_of_work import LearningUnitOfWork
 from src.modules.learning.domain import (
     CourseProgress,
+    LearningStreak,
     LessonProgress,
     LessonProgressStatus,
     UserLessonProgress,
@@ -42,6 +43,11 @@ class LearningProgressService:
         if not progress.lessons and await work.courses.get_course(course_id) is None:
             raise ContentNotAvailableError()
         return progress
+
+    async def get_streak(self, user_id: UserId, time_zone: tzinfo) -> LearningStreak:
+        # Lessons that were withdrawn count too: the user did learn on that day.
+        records = await self._unit_of_work.progress.list_for_user(user_id)
+        return LearningStreak.from_records(records, datetime.now(UTC), time_zone)
 
     async def start_lesson(self, user_id: UserId, lesson_id: UUID) -> LessonProgress:
         """Record that the user opened the lesson, unless it is locked.

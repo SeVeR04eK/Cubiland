@@ -1,5 +1,5 @@
 from collections.abc import Iterator, Sequence
-from datetime import UTC, datetime
+from datetime import UTC, datetime, tzinfo
 from uuid import UUID, uuid4
 
 import pytest
@@ -7,17 +7,27 @@ from fastapi.testclient import TestClient
 
 from src.core.rate_limiting import limiter
 from src.main import api_app
+from src.modules.identity.domain.value_objects.role import Role
+from src.modules.identity.presentation.dependencies import (
+    AuthenticatedUser,
+    get_current_user,
+)
 from src.modules.learning.application.course_service import CourseService
 from src.modules.learning.domain import (
     Course,
     CourseSection,
+    LearningStreak,
     Lesson,
     LessonContent,
     PublicationStatus,
     SkillLevel,
 )
 from src.modules.learning.domain.lesson_content import MovesBlock
-from src.modules.learning.presentation.dependencies import get_course_service
+from src.modules.learning.presentation.dependencies import (
+    get_course_service,
+    get_learning_progress_service,
+)
+from src.shared.domain import UserId
 
 PUBLISHED_AT = datetime(2026, 1, 1, tzinfo=UTC)
 COURSE_ID, SECTION_ID, LESSON_ID = uuid4(), uuid4(), uuid4()
@@ -211,6 +221,7 @@ def test_unavailable_content_is_not_found(client: TestClient, path: str) -> None
         ("GET", "lessons/{}/progress"),
         ("PUT", "lessons/{}/progress"),
         ("POST", "lessons/{}/complete"),
+        ("GET", "learning/streak?time_zone=UTC"),
     ],
 )
 def test_progress_needs_a_signed_in_user(
@@ -219,3 +230,60 @@ def test_progress_needs_a_signed_in_user(
     response = client.request(method, f"/api/v1/{path.format(LESSON_ID)}")
 
     assert response.status_code == 401
+
+
+class StreakService:
+    """Answers with a streak and remembers the time zone it was asked for."""
+
+    time_zone: tzinfo | None = None
+
+    async def get_streak(self, user_id: UserId, time_zone: tzinfo) -> LearningStreak:
+        self.time_zone = time_zone
+        return LearningStreak(2, includes_today=False)
+
+
+@pytest.fixture
+def streaks(client: TestClient) -> Iterator[StreakService]:
+    """Signs the client in."""
+    service = StreakService()
+    overrides = api_app.dependency_overrides
+    overrides[get_learning_progress_service] = lambda: service
+    overrides[get_current_user] = lambda: AuthenticatedUser(
+        id=UserId.new(), roles=(Role.USER,)
+    )
+    try:
+        yield service
+    finally:
+        overrides.pop(get_learning_progress_service, None)
+        overrides.pop(get_current_user, None)
+
+
+# Chrome reports the last two, although both were renamed.
+@pytest.mark.parametrize("name", ["UTC", "Europe/Kyiv", "Europe/Kiev", "Asia/Calcutta"])
+def test_streak_uses_the_time_zone_of_the_client(
+    client: TestClient, streaks: StreakService, name: str
+) -> None:
+    response = client.get("/api/v1/learning/streak", params={"time_zone": name})
+
+    assert response.status_code == 200
+    assert response.json() == {"day_count": 2, "includes_today": False}
+    assert str(streaks.time_zone) == name
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "",
+        "?time_zone=",
+        "?time_zone=Europe",
+        "?time_zone=../../etc/passwd",
+        f"?time_zone={'a' * 300}",
+    ],
+)
+def test_streak_rejects_an_unknown_time_zone(
+    client: TestClient, streaks: StreakService, query: str
+) -> None:
+    response = client.get(f"/api/v1/learning/streak{query}")
+
+    assert response.status_code == 422
+    assert streaks.time_zone is None

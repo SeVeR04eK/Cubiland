@@ -3,7 +3,7 @@
 import asyncio
 from collections.abc import AsyncIterator, Coroutine, Sequence
 from dataclasses import replace
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import uuid4
 
@@ -354,6 +354,40 @@ async def test_locks_follow_changes_of_the_course(
     await import_courses(isolated_session_factory, COURSE, full)
     assert await api.open(second) == completed
     assert (await api.course(full))["next_lesson_id"] == str(first.id)
+
+
+async def test_streak_follows_the_days_of_the_users_progress(
+    api: Api, isolated_session_factory: Sessions
+) -> None:
+    withdrawn = lesson("Withdrawn")
+    extra = course(section(withdrawn), position=2)
+    await import_courses(isolated_session_factory, COURSE, extra)
+    now = datetime.now(UTC)
+    # A zone where it is about noon, so that no day ends during the test. The
+    # sign is inverted in these names: Etc/GMT+2 is two hours behind UTC.
+    params = {"time_zone": f"Etc/GMT{now.hour - 12:+d}"}
+    async with isolated_session_factory.begin() as session:
+        for item, days in ((withdrawn, 2), (NOTATION, 1)):
+            at = now - timedelta(days=days)
+            session.add(
+                _record(
+                    user_id=api.user.value,
+                    lesson_id=item.id,
+                    created_at=at,
+                    updated_at=at,
+                )
+            )
+    await import_courses(isolated_session_factory, COURSE)
+
+    before = _json(await api.get("learning/streak", params=params))
+    await api.complete(NOTATION)
+    after = _json(await api.get("learning/streak", params=params))
+    api.user = api.other_user
+    other = _json(await api.get("learning/streak", params=params))
+
+    assert before == {"day_count": 2, "includes_today": False}
+    assert after == {"day_count": 3, "includes_today": True}
+    assert other == {"day_count": 0, "includes_today": False}
 
 
 async def test_deleting_the_account_deletes_its_progress(
