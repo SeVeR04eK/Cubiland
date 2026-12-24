@@ -1,0 +1,13 @@
+/*
+ * The corner drops out of the cube once, when the page opens. The distance leads
+ * from where it lies to its place in the cube, in the units of the picture.
+ */
+.corner {
+  animation: drop 520ms var(--easing-in-out) 350ms backwards;
+}
+
+@keyframes drop {
+  from {
+    transform: translate(-103.9px, -315px);
+  }
+}

@@ -4,7 +4,8 @@ import { parseMove } from '@/shared/lib/cubeState';
 
 import { CubeFrame, type CubeFrameProps } from './CubeFrame';
 import type { CubePose } from './cubeTurner';
-import { arrowPath, BODY_STROKE, type CubeGround, cubeShapes } from './geometry';
+import { arrowPath, type CubeGround, cubeShapes } from './geometry';
+import { Shapes } from './Shapes';
 
 export interface CubeProps extends CubePose, CubeFrameProps {
   /** The ground it stands on, which decides the grey of plain pieces. */
@@ -30,16 +31,7 @@ export const Cube = memo(function Cube({
 
   return (
     <CubeFrame {...frame}>
-      {cubeShapes(state, ground, turn && { ...turn, progress }).map((shape) => (
-        <path
-          key={shape.key}
-          d={shape.d}
-          fill={shape.fill}
-          stroke={shape.outlined ? shape.fill : undefined}
-          strokeWidth={BODY_STROKE}
-          strokeLinejoin="round"
-        />
-      ))}
+      <Shapes shapes={cubeShapes(state, ground, turn && { ...turn, progress })} />
       {arrowShape && <path d={arrowShape} fill="#fff" />}
     </CubeFrame>
   );

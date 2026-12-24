@@ -1,0 +1,23 @@
+.logo {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  color: var(--mat-ink);
+  font: var(--type-wordmark);
+  letter-spacing: var(--tracking-wordmark);
+}
+
+.sign {
+  flex: none;
+  height: 34px;
+}
+
+@media (max-width: 959px) {
+  .logo {
+    gap: 10px;
+  }
+
+  .sign {
+    height: 28px;
+  }
+}
