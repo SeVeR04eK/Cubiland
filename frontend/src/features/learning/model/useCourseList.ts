@@ -5,7 +5,7 @@ import { useAuthStore } from '@/features/identity';
 import { courseProgressQuery, coursesQuery, sectionsQuery } from '../api/queries';
 import type { Course, CourseProgress, LessonSummary } from '../api/types';
 import { lessonsInOrder } from '../lib/course';
-import { loadFailure } from './loadFailure';
+import { loadFailure } from '@/shared/lib/loadFailure';
 
 export interface CourseEntry {
   course: Course;

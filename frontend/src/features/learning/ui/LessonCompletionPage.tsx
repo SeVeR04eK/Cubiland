@@ -17,7 +17,7 @@ import {
   startLabel,
 } from '../lib/course';
 import { lessonGuide } from '../lib/lessonGuides';
-import { loadFailure } from '../model/loadFailure';
+import { loadFailure } from '@/shared/lib/loadFailure';
 import styles from './LessonCompletionPage.module.css';
 
 /** Confirms a completed lesson and leads on. Opening its address completes nothing. */

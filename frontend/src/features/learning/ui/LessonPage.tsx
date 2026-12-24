@@ -19,7 +19,7 @@ import {
 } from '../lib/course';
 import { lessonGuide } from '../lib/lessonGuides';
 import { lessonMoves } from '../lib/moves';
-import { loadFailure } from '../model/loadFailure';
+import { loadFailure } from '@/shared/lib/loadFailure';
 import { useSaveProgress } from '../model/useSaveProgress';
 import { LessonBlocks } from './LessonBlocks';
 import { LessonCube } from './LessonCube';
