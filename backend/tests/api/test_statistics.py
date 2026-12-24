@@ -20,7 +20,10 @@ from src.modules.identity.presentation.dependencies import (
 from src.modules.statistics.application.statistics_service import StatisticsService
 from src.shared.domain import UserId
 
-PATHS = [f"/api/v1/statistics/{name}" for name in ("overview", "times", "trends")]
+PATHS = [
+    f"/api/v1/statistics/{name}"
+    for name in ("overview", "times", "times/AO5/best", "trends")
+]
 
 
 @pytest.fixture
@@ -55,3 +58,13 @@ def test_an_invalid_session_id_is_reported(client: TestClient, path: str) -> Non
     assert response.status_code == 422
     details = response.json()["error"]["details"]
     assert [item["field"] for item in details] == ["session_id"]
+
+
+def test_an_unknown_metric_is_reported(client: TestClient) -> None:
+    api_app.dependency_overrides[get_current_user] = lambda: AuthenticatedUser(
+        id=UserId.new(), roles=(Role.USER,)
+    )
+
+    response = client.get("/api/v1/statistics/times/AO7/best")
+
+    assert response.status_code == 422

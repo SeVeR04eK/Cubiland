@@ -67,6 +67,27 @@ class MetricResult:
     best: Result | None
 
 
+@dataclass(frozen=True, slots=True)
+class SolveRange:
+    """Consecutive solves of a session, counted from its newest one."""
+
+    session_id: UUID
+    offset: int
+    count: int
+
+
+def left_out(metric: Metric, times_ms: Sequence[int | None]) -> set[int]:
+    """Return the positions of the solves that an average leaves out.
+
+    ``times_ms`` are the solves of one average. None stands for a DNF.
+    """
+    trim = METRIC_RULES[metric].trim
+    ranked = sorted(
+        range(len(times_ms)), key=lambda i: (times_ms[i] is None, times_ms[i] or 0)
+    )
+    return {*ranked[:trim], *ranked[len(ranked) - trim :]}
+
+
 def mean_ms(total_ms: int, count: int) -> int | None:
     """Return the mean in whole milliseconds, half a millisecond rounded up."""
     if count == 0:
@@ -76,17 +97,17 @@ def mean_ms(total_ms: int, count: int) -> int | None:
 
 
 class MetricCalculator:
-    """Calculates every metric in one pass over the solves, session by session.
+    """Calculates metrics in one pass over the solves, session by session.
 
     An average never mixes sessions: ``current`` belongs to the first session
     and ``best`` is the best of any. The calculator keeps no more than the 100
     solves of the longest average, so the history can be read in parts.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, metrics: Iterable[Metric] = Metric) -> None:
         self._windows = {
-            metric: _Window(rule.solves, rule.trim)
-            for metric, rule in METRIC_RULES.items()
+            metric: _Window(METRIC_RULES[metric].solves, METRIC_RULES[metric].trim)
+            for metric in metrics
         }
         self._session_id: UUID | None = None
         self._solve_count = 0
@@ -98,9 +119,9 @@ class MetricCalculator:
 
         The solves of one session have to follow each other.
         """
-        if self._session_id not in (None, session_id):
+        if self._session_id != session_id:
             for window in self._windows.values():
-                window.start_older_session()
+                window.start_session(session_id)
         self._session_id = session_id
         timed = [time_ms for time_ms in times_ms if time_ms is not None]
         self._solve_count += len(times_ms)
@@ -119,6 +140,10 @@ class MetricCalculator:
         """The mean of every solve that is not a DNF."""
         return mean_ms(self._total_ms, self._timed_count)
 
+    def best_range(self, metric: Metric) -> SolveRange | None:
+        """Return the solves of the best result: the newest of equally good ones."""
+        return self._windows[metric].best_range
+
     def results(self) -> list[MetricResult]:
         return [
             MetricResult(
@@ -132,12 +157,15 @@ class _Window:
     """The consecutive solves of one average, moved along the history."""
 
     __slots__ = (
-        "_is_newest_session",
+        "_added",
+        "_session_id",
+        "_session_number",
         "_size",
         "_sorted",
         "_times",
         "_trim",
         "best",
+        "best_range",
         "current",
     )
 
@@ -146,37 +174,49 @@ class _Window:
         self._trim = trim
         self._times: deque[int] = deque()
         self._sorted: list[int] = []
-        self._is_newest_session = True
+        self._session_id: UUID | None = None
+        self._session_number = 0
+        # How many solves of the session were added.
+        self._added = 0
         # Sums of the solves that count, or _DNF. Every sum of a window has the
         # same number of solves, so comparing sums compares the averages, and
         # before rounding.
         self.current: int | None = None
         self.best: int | None = None
+        self.best_range: SolveRange | None = None
 
-    def start_older_session(self) -> None:
+    def start_session(self, session_id: UUID) -> None:
         self._times.clear()
         self._sorted.clear()
-        self._is_newest_session = False
+        self._session_id = session_id
+        self._session_number += 1
+        self._added = 0
 
     def add(self, times_ms: Iterable[int]) -> None:
         # Runs for every solve of a history, so it looks up attributes only once.
         size, start, end = self._size, self._trim, self._size - self._trim
         times, ordered = self._times, self._sorted
         current, best = self.current, self.best
+        is_newest_session = self._session_number == 1
+        added, best_end = self._added, None
         for time_ms in times_ms:
+            added += 1
             times.append(time_ms)
             insort(ordered, time_ms)
             if len(times) < size:
                 continue
             total = _DNF if ordered[end - 1] == _DNF else sum(ordered[start:end])
-            if current is None and self._is_newest_session:
+            if current is None and is_newest_session:
                 # The first full window holds the newest solves.
                 current = total
             if best is None or total < best:
                 best = total
+                best_end = added
             # Makes room for the next solve.
             del ordered[bisect_left(ordered, times.popleft())]
-        self.current, self.best = current, best
+        self.current, self.best, self._added = current, best, added
+        if best_end is not None and self._session_id is not None:
+            self.best_range = SolveRange(self._session_id, best_end - size, size)
 
     def result(self, total: int | None) -> Result | None:
         if total is None:

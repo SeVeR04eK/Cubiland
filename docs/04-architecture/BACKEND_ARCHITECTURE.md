@@ -330,7 +330,7 @@ Examples:
 - Learning provides course and lesson information to the user-facing application.
 - Content Management manages course content through its import command and, after the MVP, its own administrative operations. Learning owns the course tables: Content Management imports only Learning's domain package, and `src/composition/content_management.py` supplies the repository. Learning does not depend on Content Management.
 - Solving owns solve records.
-- Statistics uses solve data through an explicitly defined module interface: the `SolveResultRepository` in Solving's domain package, the only package of Solving it imports. Solving implements it and `src/composition/statistics.py` connects the two, as for Content Management and Learning. Solving applies the penalty and adds up; the formulas belong to Statistics. Solving does not depend on Statistics.
+- Statistics uses solve data through an explicitly defined module interface: the `SolveResultRepository` and the `SolveRepository` in Solving's domain package, the only package of Solving it imports. Solving implements them and `src/composition/statistics.py` connects the two, as for Content Management and Learning. Solving applies the penalty and adds up; the formulas belong to Statistics. Solving does not depend on Statistics.
 
 ## 7. Database Access
 

@@ -5,7 +5,9 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query
 
 from src.modules.statistics.application.statistics_service import StatisticsService
+from src.modules.statistics.domain import Metric
 from src.modules.statistics.presentation.schemas import (
+    BestSolvesResponse,
     StatisticsOverviewResponse,
     TimeStatisticsResponse,
     TrendPointResponse,
@@ -52,6 +54,18 @@ def build_router(
     ) -> TimeStatisticsResponse:
         return TimeStatisticsResponse.from_statistics(
             await service.get_times(user_id, session_id)
+        )
+
+    @router.get("/times/{metric}/best")
+    async def get_best_solves(
+        metric: Metric,
+        user_id: Annotated[UserId, Depends(current_user_id)],
+        service: Annotated[StatisticsService, Depends(statistics_service)],
+        session_id: SessionId = None,
+    ) -> BestSolvesResponse:
+        """Return the solves of the best result of a metric."""
+        return BestSolvesResponse.from_best(
+            await service.get_best_solves(user_id, session_id, metric)
         )
 
     @router.get("/trends")

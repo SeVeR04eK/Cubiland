@@ -9,6 +9,8 @@ from src.modules.statistics.domain import (
     MetricCalculator,
     MetricResult,
     Result,
+    SolveRange,
+    left_out,
     mean_ms,
 )
 
@@ -176,6 +178,12 @@ def test_history_in_parts_gives_the_results_of_the_definition() -> None:
         assert timed, item.metric
         assert item.current == averages[-1]
         assert item.best == Result(min(timed))
+        # The best range holds the solves of the best average.
+        best = calculator.best_range(item.metric)
+        assert best is not None
+        solves = newest_first[best.offset : best.offset + best.count]
+        assert len(solves) == rule.solves
+        assert _average(solves, rule.trim) == item.best
 
 
 def test_no_average_mixes_the_solves_of_two_sessions() -> None:
@@ -202,3 +210,42 @@ def test_best_is_the_best_of_all_sessions_and_current_of_the_first() -> None:
     mo3 = {item.metric: item for item in calculator.results()}[Metric.MO3]
     # The newest session has too few solves for one.
     assert mo3 == MetricResult(Metric.MO3, current=None, best=Result(11_000))
+
+
+def test_the_best_range_is_counted_from_the_newest_solve_of_its_session() -> None:
+    calculator = MetricCalculator([Metric.MO3])
+    newer, older = uuid4(), uuid4()
+    calculator.add(newer, [20_000, 20_000, 20_000, 20_000])
+    # In two parts, with the best solves on both sides.
+    calculator.add(older, [30_000, 30_000, 11_000])
+    assert calculator.best_range(Metric.MO3) == SolveRange(newer, 0, 3)
+    calculator.add(older, [11_000, 11_000, 30_000])
+
+    assert calculator.best_range(Metric.MO3) == SolveRange(older, 2, 3)
+
+
+def test_without_enough_solves_there_is_no_best_range() -> None:
+    calculator = MetricCalculator()
+    calculator.add(SESSION, [10_000, 10_000])
+
+    assert calculator.best_range(Metric.SINGLE) == SolveRange(SESSION, 0, 1)
+    assert calculator.best_range(Metric.MO3) is None
+
+
+@pytest.mark.parametrize(
+    ("metric", "times", "expected"),
+    [
+        (Metric.MO3, [10_000, None, 12_000], set()),
+        (Metric.AO5, [12_000, 9_000, 11_000, 15_000, 10_000], {1, 3}),
+        (Metric.AO5, [12_000, 9_000, None, 15_000, 10_000], {1, 2}),
+        # Of equal solves, one is left out at each end.
+        (Metric.AO5, [9_000] * 5, {0, 4}),
+        (Metric.AO25, [*range(25)], {0, 1, 23, 24}),
+        (Metric.AO50, [*range(50)], {0, 1, 2, 47, 48, 49}),
+        (Metric.AO100, [*range(100)], {0, 1, 2, 3, 4, 95, 96, 97, 98, 99}),
+    ],
+)
+def test_the_fastest_and_slowest_solves_are_left_out(
+    metric: Metric, times: list[int | None], expected: set[int]
+) -> None:
+    assert left_out(metric, times) == expected

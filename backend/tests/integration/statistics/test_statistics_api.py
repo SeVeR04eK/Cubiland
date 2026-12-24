@@ -341,7 +341,44 @@ async def test_averages_of_all_solves_never_mix_sessions(
             assert metric["best"] == (_time(min(bests)) if bests else None)
 
 
-@pytest.mark.parametrize("name", ["overview", "times", "trends"])
+async def test_the_solves_of_a_best_average_are_returned(api: Api) -> None:
+    session, other = await api.add_session(), await api.add_session()
+    ids = await api.add_solves(
+        session, [30_000, 12_000, (8_000, "PLUS_TWO"), 9_000, DNF, 11_000, 30_000]
+    )
+    await api.add_solves(other, [8_000] * 4, start=NOW + timedelta(hours=1))
+
+    best = await api.statistics("times/AO5/best")
+
+    assert best["metric"] == "AO5"
+    assert best["result"] == _time(11_000) == (await api.metric("AO5"))["best"]
+    assert best["solves"][1] == {
+        "id": str(ids[2]),
+        "session_id": str(session),
+        "duration_ms": 8_000,
+        "penalty": "PLUS_TWO",
+        "solved_at": "2026-12-23T12:02:00Z",
+        "is_left_out": False,
+    }
+    # Oldest first. The fastest solve and the DNF do not count.
+    assert [(item["id"], item["is_left_out"]) for item in best["solves"]] == [
+        (str(ids[1]), False),
+        (str(ids[2]), False),
+        (str(ids[3]), True),
+        (str(ids[4]), True),
+        (str(ids[5]), False),
+    ]
+    assert await api.statistics("times/AO5/best", session) == best
+    # Too few solves, in one session and in any.
+    for name, chosen in (("AO5", other), ("AO12", None)):
+        assert await api.statistics(f"times/{name}/best", chosen) == {
+            "metric": name,
+            "result": None,
+            "solves": [],
+        }
+
+
+@pytest.mark.parametrize("name", ["overview", "times", "times/SINGLE/best", "trends"])
 async def test_solves_of_another_user_never_count(api: Api, name: str) -> None:
     empty = await api.statistics(name)
     foreign = await api.add_session(api.other_user)
