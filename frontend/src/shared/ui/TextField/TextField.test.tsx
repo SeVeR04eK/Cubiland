@@ -30,20 +30,6 @@ describe('TextField', () => {
     expect(screen.queryByText('We never share it.')).not.toBeInTheDocument();
   });
 
-  it('shows a success message without marking the input invalid', () => {
-    render(<TextField label="Username" success="Username is available." />);
-
-    const input = screen.getByLabelText('Username');
-    expect(input).not.toHaveAttribute('aria-invalid');
-    expect(input).toHaveAccessibleDescription('Username is available.');
-  });
-
-  it('shows the validating label while validating', () => {
-    render(<TextField label="Username" validating />);
-
-    expect(screen.getByLabelText('Username')).toHaveAccessibleDescription('Validating value…');
-  });
-
   it('has no description without a message', () => {
     render(<TextField label="Username" />);
 

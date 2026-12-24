@@ -1,141 +1,162 @@
 .button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  min-height: var(--control-height);
-  padding: 0 var(--space-4);
-  border: 0;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  max-width: 100%;
+  border: 0 solid transparent;
   border-radius: var(--radius-control);
-  font: var(--text-body);
+  font: var(--type-button);
   text-align: center;
+  text-decoration: none;
   cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
   transition:
-    background-color var(--duration-feedback) var(--easing-out),
-    color var(--duration-feedback) var(--easing-out);
+    background-color var(--duration-feedback) ease,
+    border-color var(--duration-feedback) ease,
+    color var(--duration-feedback) ease,
+    transform var(--duration-feedback) var(--easing-out);
+}
+
+.large {
+  min-height: 52px;
+  padding: 14px 24px;
+}
+
+.small {
+  min-height: 44px;
+  padding: 10px 18px;
+  font: var(--type-label);
 }
 
 .fullWidth {
   width: 100%;
 }
 
-.primary {
-  background-color: var(--color-action);
-  color: var(--color-text-on-action);
+/* Both labels lie in the same cell, so the wider one decides the width. */
+.label,
+.busyLabel {
+  display: inline-flex;
+  grid-area: 1 / 1;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
 }
 
-.primary:hover {
-  background-color: var(--color-action-hover);
-}
-
-.primary:active {
-  background-color: var(--color-action-pressed);
-}
-
-.secondary {
-  background-color: var(--color-surface-interactive);
-  color: var(--color-text-primary);
-}
-
-.secondary:hover,
-.secondary:active {
-  background-color: var(--color-surface-interactive-hover);
-}
-
-/* A quieter alternative beside a primary action on a raised card. */
-.outline {
-  border: 1px solid var(--color-border-control);
-  background-color: var(--color-surface-base);
-  color: var(--color-text-primary);
-}
-
-.outline:hover,
-.outline:active {
-  background-color: var(--color-surface-interactive);
-}
-
-.achievement {
-  background-color: var(--color-achievement);
-  color: var(--color-text-on-accent);
-}
-
-.achievement:hover {
-  background-color: var(--color-achievement-hover);
-}
-
-.achievement:active {
-  background-color: var(--color-achievement-pressed);
-}
-
-.destructive {
-  background-color: var(--color-danger);
-  color: var(--color-text-on-accent);
-}
-
-.destructive:hover {
-  background-color: var(--color-danger-hover);
-}
-
-.destructive:active {
-  background-color: var(--color-danger-pressed);
-}
-
-/* A loading button keeps its colours; it only stops reacting. */
-.loading,
-.loading:hover,
-.loading:active {
-  cursor: progress;
-}
-
-.primary.loading:hover,
-.primary.loading:active {
-  background-color: var(--color-action);
-  color: var(--color-text-on-action);
-}
-
-.secondary.loading:hover,
-.secondary.loading:active {
-  background-color: var(--color-surface-interactive);
-}
-
-.outline.loading:hover,
-.outline.loading:active {
-  background-color: var(--color-surface-base);
-}
-
-.achievement.loading:hover,
-.achievement.loading:active {
-  background-color: var(--color-achievement);
-}
-
-.destructive.loading:hover,
-.destructive.loading:active {
-  background-color: var(--color-danger);
-  color: var(--color-text-on-accent);
-}
-
-.button:disabled,
-.button:disabled:hover,
-.button:disabled:active {
-  background-color: var(--color-surface-raised);
-  color: var(--color-text-muted);
-  cursor: not-allowed;
-}
-
-.outline:disabled {
-  border-color: var(--color-border-subtle);
-}
-
-/* Keeps a disabled button visible on a card, which has the same fill. */
-.secondary:disabled {
-  box-shadow: inset 0 0 0 1px var(--color-border-subtle);
+.loading .label {
+  visibility: hidden;
 }
 
 .icon {
   display: inline-flex;
-  flex-shrink: 0;
 }
 
-.link {
-  text-decoration: none;
+.button:active:not(:disabled, .loading) {
+  transform: scale(0.97);
+}
+
+/* Main */
+.primary {
+  background-color: var(--action-ground);
+  color: var(--action-text);
+}
+
+/* Second: filled on the mat, outlined on the sheet */
+.secondary {
+  background-color: var(--mat-control);
+  color: var(--action-text);
+}
+
+[data-ground='sheet'] .secondary {
+  padding-inline: 24px;
+  border: 1px solid var(--sheet-border);
+  background-color: transparent;
+  color: var(--sheet-ink);
+}
+
+[data-ground='sheet'] .secondary.small {
+  padding-block: 9px;
+  padding-inline: 18px;
+}
+
+/* Third on the mat */
+.outline {
+  border: 1px solid var(--mat-line);
+  background-color: transparent;
+  color: var(--action-text);
+}
+
+.destructive {
+  background-color: var(--signal-stop);
+  color: var(--action-text);
+}
+
+.outline.large,
+[data-ground='sheet'] .secondary.large {
+  padding-block: 13px;
+}
+
+.outline.small {
+  padding-block: 9px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .primary:hover {
+    background-color: var(--action-hover);
+  }
+
+  .secondary:hover {
+    background-color: color-mix(in srgb, var(--mat-control), #fff 8%);
+  }
+
+  [data-ground='sheet'] .secondary:hover {
+    background-color: var(--sheet-soft);
+  }
+
+  .outline:hover {
+    background-color: var(--mat-control);
+  }
+
+  .destructive:hover {
+    background-color: color-mix(in srgb, var(--signal-stop), #000 14%);
+  }
+}
+
+.primary:active {
+  background-color: var(--action-pressed);
+}
+
+.secondary:active {
+  background-color: color-mix(in srgb, var(--mat-control), #000 14%);
+}
+
+[data-ground='sheet'] .secondary:active {
+  background-color: var(--sheet-line);
+}
+
+.outline:active {
+  background-color: var(--mat-raised);
+}
+
+.destructive:active {
+  background-color: color-mix(in srgb, var(--signal-stop), #000 26%);
+}
+
+/* Working */
+.loading,
+.loading:hover,
+.loading:active {
+  cursor: default;
+}
+
+.primary.loading {
+  background-color: var(--action-busy);
+}
+
+/* Not yet possible: the label says why or when. */
+.button:disabled {
+  border-color: transparent;
+  background-color: var(--sheet-line);
+  color: var(--sheet-text);
+  pointer-events: none;
 }

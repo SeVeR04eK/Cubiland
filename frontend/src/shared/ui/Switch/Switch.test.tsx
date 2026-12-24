@@ -9,8 +9,9 @@ describe('Switch', () => {
     const onChange = vi.fn();
     render(<Switch label="Alerts" checked onChange={onChange} />);
 
-    expect(screen.getByRole('switch', { name: 'Alerts' })).toBeChecked();
-    await userEvent.click(screen.getByText('Alerts'));
+    const alerts = screen.getByRole('switch', { name: 'Alerts' });
+    expect(alerts).toBeChecked();
+    await userEvent.click(alerts);
 
     expect(onChange).toHaveBeenCalledExactlyOnceWith(false);
   });

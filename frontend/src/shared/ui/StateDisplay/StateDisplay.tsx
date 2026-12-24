@@ -21,7 +21,7 @@ interface StatePanelProps
   actionsClassName?: string;
 }
 
-/** Shared 440 px feedback card of the design's empty, loading and error states. */
+/** Shared layout of the design's empty, loading and error states. */
 function StatePanel({
   title,
   description,

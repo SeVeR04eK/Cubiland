@@ -7,10 +7,20 @@ export interface Toast {
   tone: ToastTone;
   title: string;
   description?: string;
+  action?: ToastAction;
+  /** Whether it stays until the user dismisses it. */
+  persistent: boolean;
+}
+
+/** What the user can do about it, such as "Undo" or "Try again". */
+export interface ToastAction {
+  label: string;
+  onSelect: () => void;
 }
 
 export interface ToastOptions {
   description?: string;
+  action?: ToastAction;
   /**
    * Milliseconds before the toast closes itself; null keeps it until it is
    * dismissed. Errors default to null so they are not missed.
@@ -50,7 +60,14 @@ export const useToastStore = create<ToastState>()((set, get) => ({
         : tone === 'error'
           ? null
           : DEFAULT_TOAST_DURATION;
-    const toast: Toast = { id, tone, title, description: options.description };
+    const toast: Toast = {
+      id,
+      tone,
+      title,
+      description: options.description,
+      action: options.action,
+      persistent: duration === null,
+    };
 
     const kept = [...get().toasts, toast];
     while (kept.length > MAX_TOASTS) {

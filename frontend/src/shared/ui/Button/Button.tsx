@@ -2,17 +2,22 @@ import type { ButtonHTMLAttributes, MouseEvent, ReactNode } from 'react';
 
 import { cx } from '@/shared/lib/cx';
 
-import { Spinner } from '../Spinner/Spinner';
 import styles from './Button.module.css';
 
-export type ButtonKind = 'primary' | 'secondary' | 'outline' | 'achievement' | 'destructive';
+/**
+ * primary: the one main action of a screen. secondary: steps back, filled on
+ * the mat and outlined on the sheet. outline: a third action on the mat.
+ * destructive: only for what cannot be brought back.
+ */
+export type ButtonKind = 'primary' | 'secondary' | 'outline' | 'destructive';
+export type ButtonSize = 'large' | 'small';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** Visual style. Achievement (yellow) is reserved for rewards. */
   kind?: ButtonKind;
-  /** Shows a spinner and busy text, and ignores clicks. */
+  size?: ButtonSize;
+  /** Shows what is happening instead of the label, and ignores clicks. */
   loading?: boolean;
-  /** Text shown while loading. */
+  /** What is happening, such as "Saving". */
   loadingLabel?: string;
   /** Icon shown before the label; it is hidden from assistive technology. */
   icon?: ReactNode;
@@ -21,8 +26,9 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 export function Button({
   kind = 'primary',
+  size = 'large',
   loading = false,
-  loadingLabel = 'Loading…',
+  loadingLabel = 'Loading',
   icon,
   fullWidth = false,
   type = 'button',
@@ -48,6 +54,7 @@ export function Button({
       className={cx(
         styles.button,
         styles[kind],
+        styles[size],
         loading && styles.loading,
         fullWidth && styles.fullWidth,
         className,
@@ -56,16 +63,16 @@ export function Button({
       aria-disabled={loading || rest['aria-disabled']}
       onClick={handleClick}
     >
-      {loading ? (
-        <Spinner />
-      ) : (
-        icon && (
+      {/* The label keeps its place while loading, so the button keeps its width. */}
+      <span className={styles.label} aria-hidden={loading || undefined}>
+        {icon && (
           <span className={styles.icon} aria-hidden="true">
             {icon}
           </span>
-        )
-      )}
-      {loading ? loadingLabel : children}
+        )}
+        {children}
+      </span>
+      {loading && <span className={styles.busyLabel}>{loadingLabel}</span>}
     </button>
   );
 }

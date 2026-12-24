@@ -1,0 +1,38 @@
+.tabs {
+  display: flex;
+  gap: 32px;
+}
+
+.tab {
+  position: relative;
+  padding-block: 14px;
+  color: var(--text-quiet);
+  font: var(--type-button);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--duration-feedback) ease;
+}
+
+.tab::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background-color: transparent;
+  content: '';
+}
+
+.tab[aria-current] {
+  color: var(--ink);
+}
+
+.tab[aria-current]::after {
+  background-color: var(--brand-azure);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tab:hover {
+    color: var(--ink);
+  }
+}

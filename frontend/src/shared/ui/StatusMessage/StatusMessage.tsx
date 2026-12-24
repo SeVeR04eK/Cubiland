@@ -10,7 +10,7 @@ export type StatusTone = 'error' | 'success';
 export interface StatusMessageProps {
   tone: StatusTone;
   children: ReactNode;
-  /** Frames the message and colours its text, as in the form feedback card. */
+  /** Gives the message its own ground, for the result of a whole form. */
   boxed?: boolean;
   className?: string;
 }
@@ -28,7 +28,7 @@ export function StatusMessage({ tone, boxed = false, children, className }: Stat
       role={tone === 'error' ? 'alert' : 'status'}
       className={cx(styles.status, styles[tone], boxed && styles.boxed, className)}
     >
-      <Icon aria-hidden="true" size={20} className={styles.icon} />
+      <Icon aria-hidden="true" size={22} className={styles.icon} />
       <span>{children}</span>
     </p>
   );
