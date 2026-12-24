@@ -1,7 +1,0 @@
-/* Centres a state display on an otherwise empty page. */
-.page {
-  display: grid;
-  place-items: center;
-  min-height: 100vh;
-  padding: var(--space-6) var(--space-4);
-}

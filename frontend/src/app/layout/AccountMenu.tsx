@@ -1,40 +1,58 @@
-import { Ellipsis } from 'lucide-react';
-import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react';
+import { ChevronDown, ChevronRight, House, LogOut, Settings, User, X } from 'lucide-react';
+import { type FocusEvent, useEffect, useId, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
 import { useAuthStore } from '@/features/identity';
+import { cx } from '@/shared/lib/cx';
+import { usePresence } from '@/shared/lib/usePresence';
+import { Avatar } from '@/shared/ui';
 
 import styles from './AccountMenu.module.css';
 
-interface AccountMenuProps {
-  /** Called when a destination is chosen. */
-  onNavigate: () => void;
-}
+const LINKS = [
+  { to: '/', label: 'Overview', icon: House, phoneOnly: true },
+  { to: '/account', label: 'Account', icon: User },
+  { to: '/settings', label: 'Timer settings', icon: Settings },
+];
 
-/** The sidebar's account card: who is signed in, and a menu for the account. */
-export function AccountMenu({ onNavigate }: AccountMenuProps) {
+/**
+ * Who is signed in, and the pages about them. On a large screen the menu hangs
+ * from the name; on a phone it takes the place of the page.
+ */
+export function AccountMenu() {
   const navigate = useNavigate();
-  const displayName = useAuthStore((state) => state.user?.display_name) ?? '';
+  const name = useAuthStore((state) => state.user?.display_name) ?? '';
+  const username = useAuthStore((state) => state.user?.username) ?? '';
   const logout = useAuthStore((state) => state.logout);
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
-  const cardRef = useRef<HTMLDivElement>(null);
+  const { ref: menuRef, present, state } = usePresence<HTMLDivElement>(open);
+  const rootRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const menuId = useId();
 
   useEffect(() => {
     if (!open) return;
     function handlePointerDown(event: PointerEvent) {
-      if (!cardRef.current?.contains(event.target as Node)) setOpen(false);
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    }
+    // On the document, because Safari does not focus a button that is clicked.
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      toggleRef.current?.focus();
     }
     document.addEventListener('pointerdown', handlePointerDown);
-    return () => document.removeEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, [open]);
 
-  function handleKeyDown(event: KeyboardEvent) {
-    if (event.key !== 'Escape' || !open) return;
-    setOpen(false);
-    toggleRef.current?.focus();
+  // The keyboard has left the menu, so the menu must not cover the page.
+  function handleBlur(event: FocusEvent) {
+    if (event.relatedTarget && !rootRef.current?.contains(event.relatedTarget)) setOpen(false);
   }
 
   async function handleSignOut() {
@@ -47,13 +65,7 @@ export function AccountMenu({ onNavigate }: AccountMenuProps) {
   }
 
   return (
-    <div ref={cardRef} className={styles.card} onKeyDown={handleKeyDown}>
-      <span aria-hidden="true" className={styles.avatar}>
-        {[...displayName][0]?.toUpperCase()}
-      </span>
-      <span className={styles.name} title={displayName}>
-        {displayName}
-      </span>
+    <div ref={rootRef} className={styles.root} onBlur={handleBlur}>
       <button
         ref={toggleRef}
         type="button"
@@ -63,29 +75,47 @@ export function AccountMenu({ onNavigate }: AccountMenuProps) {
         aria-controls={menuId}
         onClick={() => setOpen((value) => !value)}
       >
-        <Ellipsis aria-hidden="true" size={18} />
+        <Avatar name={name} size={36} className={styles.picture} />
+        <span className={styles.name} title={name}>
+          {name}
+        </span>
+        <ChevronDown aria-hidden="true" size={18} className={styles.chevron} />
+        <X aria-hidden="true" size={26} className={styles.cross} />
       </button>
-      <div id={menuId} hidden={!open} className={styles.menu}>
-        <Link
-          to="/account"
-          className={styles.menuItem}
-          onClick={() => {
-            setOpen(false);
-            onNavigate();
-          }}
-        >
-          Account details
-        </Link>
-        <button
-          type="button"
-          className={styles.menuItem}
-          disabled={signingOut}
-          aria-busy={signingOut || undefined}
-          onClick={handleSignOut}
-        >
-          {signingOut ? 'Signing out…' : 'Sign out'}
-        </button>
-      </div>
+      {present && (
+        <div ref={menuRef} id={menuId} data-state={state} inert={!open} className={styles.menu}>
+          <div className={styles.head}>
+            <Avatar name={name} size={44} className={styles.headPicture} />
+            <div className={styles.headText}>
+              <p className={styles.headName} title={name}>
+                {name}
+              </p>
+              <p className={styles.headDetail}>{username}</p>
+            </div>
+          </div>
+          <ul className={styles.items}>
+            {LINKS.map(({ to, label, icon: Icon, phoneOnly }) => (
+              <li key={to} className={cx(phoneOnly && styles.phoneOnly)}>
+                <Link to={to} className={styles.item} onClick={() => setOpen(false)}>
+                  <Icon aria-hidden="true" size={20} className={styles.icon} />
+                  {label}
+                  <ChevronRight aria-hidden="true" size={20} className={styles.forward} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <button
+            type="button"
+            className={cx(styles.item, styles.signOut)}
+            disabled={signingOut}
+            aria-busy={signingOut || undefined}
+            onClick={handleSignOut}
+          >
+            <LogOut aria-hidden="true" size={20} className={styles.icon} />
+            {signingOut ? 'Signing out' : 'Sign out'}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

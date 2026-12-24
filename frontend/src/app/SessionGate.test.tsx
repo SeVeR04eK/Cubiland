@@ -34,7 +34,7 @@ describe('SessionGate', () => {
     renderGate();
 
     expect(initialize).toHaveBeenCalled();
-    expect(screen.getByRole('status')).toHaveTextContent('Checking your session…');
+    expect(screen.getByRole('status')).toHaveTextContent('Checking your session');
     expect(screen.queryByText('App content')).not.toBeInTheDocument();
   });
 
@@ -50,8 +50,9 @@ describe('SessionGate', () => {
     renderGate();
     act(() => setAuthState('error'));
 
-    expect(screen.getByRole('alert')).toHaveTextContent('The server could not be reached.');
-    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(screen.getByRole('heading', { name: 'The page got stuck' })).toBeInTheDocument();
+    expect(screen.getByText(/The server could not be reached/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Load it again' }));
 
     expect(initialize).toHaveBeenCalledTimes(2);
   });

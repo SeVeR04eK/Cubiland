@@ -1,0 +1,64 @@
+.page {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 528fr) minmax(0, 680fr);
+  gap: 72px;
+  align-items: center;
+  width: 100%;
+  max-width: calc(var(--page-width) + 2 * var(--page-gutter));
+  margin-inline: auto;
+  padding: 40px var(--page-gutter);
+}
+
+.title {
+  font: var(--type-lesson-title);
+  letter-spacing: var(--tracking-lesson-title);
+}
+
+.lead {
+  max-width: 480px;
+  margin-top: 16px;
+  color: var(--text-light);
+  font: var(--type-lead);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 36px;
+}
+
+/* The cubes reach out of their boxes, so each one stands where the design has it. */
+.lostCorner,
+.stuck {
+  display: block;
+  height: auto;
+}
+
+.lostCorner {
+  width: 65.2%;
+  margin: 0.4% 0 14.7% 1.2%;
+}
+
+.stuck {
+  width: 74%;
+  margin: -5.6% 0 8.3% 1.4%;
+}
+
+@media (max-width: 959px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+    align-content: start;
+    padding-block: 24px 48px;
+  }
+
+  .actions {
+    margin-top: 28px;
+  }
+
+  .picture {
+    max-width: 340px;
+  }
+}

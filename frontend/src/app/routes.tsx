@@ -24,7 +24,8 @@ import { SolveHistoryPage, TimerPage } from '@/features/solving';
 import { PerformancePage } from '@/features/statistics';
 
 import { AppLayout } from './layout/AppLayout';
-import { PublicLayout } from './layout/PublicLayout';
+import { BareLayout } from './layout/BareLayout';
+import type { PageFrame } from './layout/pageFrame';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { PageLoading } from './pages/PageLoading';
 import { RouteErrorPage } from './pages/RouteErrorPage';
@@ -32,56 +33,77 @@ import { RouteErrorPage } from './pages/RouteErrorPage';
 export const routes: RouteObject[] = [
   {
     path: '/',
-    errorElement: <RouteErrorPage />,
+    errorElement: (
+      <BareLayout>
+        <RouteErrorPage />
+      </BareLayout>
+    ),
     // Rendered while the first matched route is still lazy-loading.
     hydrateFallbackElement: <PageLoading />,
     children: [
-      // The home page, which also shows visitors where to begin.
-      { element: <PublicLayout />, children: [{ index: true, element: <OverviewPage /> }] },
-      // Signed-in pages.
       {
-        element: <RequireAuth />,
+        element: <AppLayout />,
         children: [
           {
-            element: <AppLayout />,
+            // Inside the layout, so that the navigation stays when a page breaks.
+            errorElement: <RouteErrorPage />,
             children: [
-              { path: 'account', element: <AccountPage /> },
-              { path: 'account/edit', element: <EditProfilePage /> },
-              { path: 'settings', element: <SettingsPage /> },
-              { path: 'statistics/:average?', element: <PerformancePage /> },
-            ],
-          },
-        ],
-      },
-      // Courses are open to everyone; reading a lesson needs an account.
-      {
-        path: 'courses',
-        element: <PublicLayout />,
-        children: [
-          { index: true, element: <CourseCatalogPage /> },
-          { path: ':courseId', element: <CoursePage /> },
-          {
-            element: <RequireAuth />,
-            children: [
-              { path: ':courseId/lessons/:lessonId', element: <LessonPage /> },
+              // The home page, which also shows visitors where to begin.
+              { index: true, element: <OverviewPage /> },
+              // Signed-in pages.
               {
-                path: ':courseId/lessons/:lessonId/complete',
-                element: <LessonCompletionPage />,
+                element: <RequireAuth />,
+                children: [
+                  { path: 'account', element: <AccountPage /> },
+                  { path: 'account/edit', element: <EditProfilePage /> },
+                  { path: 'settings', element: <SettingsPage /> },
+                  { path: 'statistics/:average?', element: <PerformancePage /> },
+                ],
               },
+              // Courses are open to everyone; reading a lesson needs an account.
+              {
+                path: 'courses',
+                children: [
+                  { index: true, element: <CourseCatalogPage /> },
+                  {
+                    path: ':courseId',
+                    element: <CoursePage />,
+                    handle: { back: { label: 'Learn', to: () => '/courses' } } satisfies PageFrame,
+                  },
+                  {
+                    element: <RequireAuth />,
+                    children: [
+                      {
+                        path: ':courseId/lessons/:lessonId',
+                        element: <LessonPage />,
+                        handle: {
+                          back: { label: 'Course', to: ({ courseId }) => `/courses/${courseId}` },
+                          tabBar: false,
+                          account: false,
+                        } satisfies PageFrame,
+                      },
+                      {
+                        path: ':courseId/lessons/:lessonId/complete',
+                        element: <LessonCompletionPage />,
+                      },
+                    ],
+                  },
+                ],
+              },
+              // The timer is open to everyone; saving solves needs an account.
+              {
+                path: 'timer',
+                children: [
+                  { index: true, element: <TimerPage /> },
+                  {
+                    element: <RequireAuth />,
+                    // One route, so that the list stays when the details open over it.
+                    children: [{ path: 'history/:solveId?', element: <SolveHistoryPage /> }],
+                  },
+                ],
+              },
+              { path: '*', element: <NotFoundPage /> },
             ],
-          },
-        ],
-      },
-      // The timer is open to everyone; saving solves needs an account.
-      {
-        path: 'timer',
-        element: <PublicLayout />,
-        children: [
-          { index: true, element: <TimerPage /> },
-          {
-            element: <RequireAuth />,
-            // One route, so that the list stays when the details open over it.
-            children: [{ path: 'history/:solveId?', element: <SolveHistoryPage /> }],
           },
         ],
       },
@@ -122,7 +144,6 @@ export const routes: RouteObject[] = [
             },
           ]
         : []),
-      { path: '*', element: <NotFoundPage /> },
     ],
   },
 ];

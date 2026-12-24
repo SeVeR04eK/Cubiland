@@ -1,23 +1,24 @@
-import { ButtonLink, ErrorState } from '@/shared/ui';
+import { Button, ButtonLink } from '@/shared/ui';
 
-import styles from './StatePage.module.css';
+import { MatPage } from './MatPage';
+import { StuckCube } from './StuckCube';
 
 // Shown when a route throws while rendering, so one broken screen does not
 // blank the whole app.
 export function RouteErrorPage() {
   return (
-    <main className={styles.page}>
-      <ErrorState
-        headingLevel={1}
-        title="Something went wrong"
-        message="This page could not be displayed."
-        onRetry={() => window.location.reload()}
-        action={
-          <ButtonLink kind="secondary" to="/">
-            Go to the home page
+    <MatPage
+      title="The page got stuck"
+      text="Something went wrong while loading it. Your saved solves and lessons are not affected."
+      actions={
+        <>
+          <Button onClick={() => window.location.reload()}>Load it again</Button>
+          <ButtonLink to="/" kind="secondary">
+            Go to the overview
           </ButtonLink>
-        }
-      />
-    </main>
+        </>
+      }
+      picture={<StuckCube />}
+    />
   );
 }
