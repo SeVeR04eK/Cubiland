@@ -34,18 +34,21 @@ export function BestAverageDialog({ average, personalBestId, onClose }: BestAver
   const sessionName = sessions.data?.find(({ id }) => id === sessionId)?.name;
   const leftOut = solves.filter((solve) => solve.is_left_out).length;
 
+  // The solves from before stay when loading them again fails.
+  const failedNote = query.isError && (
+    <div className={styles.failed}>
+      <StatusMessage tone="error">
+        {`These solves could not be ${query.data ? 'updated' : 'loaded'}.`}
+      </StatusMessage>
+      <Button kind="secondary" onClick={() => void query.refetch()}>
+        Retry
+      </Button>
+    </div>
+  );
+
   let content;
-  if (query.isError && !query.data) {
-    content = (
-      <div className={styles.failed}>
-        <StatusMessage tone="error">These solves could not be loaded.</StatusMessage>
-        <Button kind="secondary" onClick={() => void query.refetch()}>
-          Retry
-        </Button>
-      </div>
-    );
-  } else if (!query.data) {
-    content = (
+  if (!query.data) {
+    content = !query.isError && (
       <p role="status" className={styles.note}>
         Loading the solves…
       </p>
@@ -120,6 +123,7 @@ export function BestAverageDialog({ average, personalBestId, onClose }: BestAver
 
   return (
     <Dialog open={average !== undefined} onClose={onClose} title={`Best ${label}`}>
+      {failedNote}
       {content}
     </Dialog>
   );

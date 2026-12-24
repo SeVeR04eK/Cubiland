@@ -212,6 +212,25 @@ describe('PerformancePage', () => {
       expect(await listed()).toHaveLength(5);
     });
 
+    it('stay with a note when they could not be updated', async () => {
+      const api = stubTwoSessions();
+      const { client } = renderPage('/statistics/ao5');
+      expect(await listed()).toHaveLength(5);
+
+      const request = 'GET /statistics/times/AO5/best';
+      api.failures[request] = 'network-error';
+      await client.invalidateQueries({ queryKey: ['statistics', 'best-solves'] });
+      const shown = within(await dialog());
+      expect(await shown.findByText('These solves could not be updated.')).toBeInTheDocument();
+      expect(await listed()).toHaveLength(5);
+
+      delete api.failures[request];
+      await userEvent.click(shown.getByRole('button', { name: 'Retry' }));
+      await waitFor(() =>
+        expect(shown.queryByText('These solves could not be updated.')).not.toBeInTheDocument(),
+      );
+    });
+
     it('are missing while no session has enough of them', async () => {
       stubTwoSessions();
       renderPage('/statistics/ao100');
@@ -239,6 +258,22 @@ describe('PerformancePage', () => {
     expect(within(chart).getByText('42.81 s · PB')).toBeInTheDocument();
     expect(rows()).toEqual([['42.81 s']]);
     expect(screen.getByText(/Your only solve with a time/)).toBeInTheDocument();
+  });
+
+  it.each([
+    [101, 'up to 2'],
+    [102, '2'],
+  ])('says how many solves a point stands for with %i of them', async (count, solvesPerPoint) => {
+    const api = stubSolvingApi();
+    api.solves = solves(Array<number>(count).fill(20_000));
+    renderPage();
+
+    const chart = await screen.findByRole('img', { name: /^Means/ });
+    expect(chart).toHaveAccessibleName(new RegExp(`^Means of ${solvesPerPoint} solves,`));
+    expect(
+      screen.getByText(new RegExp(`Each point is the mean of ${solvesPerPoint} solves`)),
+    ).toBeInTheDocument();
+    expect(screen.getByText(`Mean of ${solvesPerPoint} solves`)).toBeInTheDocument();
   });
 
   it('breaks the line at a DNF and marks it', async () => {

@@ -67,6 +67,9 @@ export function SolveTimesChart({ points, mean, decimals }: SolveTimesChartProps
   const first = points[0]!;
   const last = points.at(-1)!;
   const grouped = points.some((point) => point.solve_count > 1);
+  // The last point can have fewer solves than the others.
+  const perPoint =
+    last.solve_count < first.solve_count ? `up to ${first.solve_count}` : first.solve_count;
   const days = dayRange(first.first_solved_at, last.last_solved_at);
 
   const personalBest = Math.min(...points.map((point) => point.best_ms ?? Infinity));
@@ -116,7 +119,7 @@ export function SolveTimesChart({ points, mean, decimals }: SolveTimesChartProps
   }
 
   const shown = active === null ? undefined : points[active];
-  const valueName = grouped ? `Mean of ${first.solve_count} solves` : 'Solve time';
+  const valueName = grouped ? `Mean of ${perPoint} solves` : 'Solve time';
 
   return (
     <section aria-labelledby="solve-times" className={styles.card}>
@@ -126,7 +129,7 @@ export function SolveTimesChart({ points, mean, decimals }: SolveTimesChartProps
       <div className={styles.about}>
         <p>
           {days} · Your saved solves
-          {grouped && <> · Each point is the mean of {first.solve_count} solves</>}
+          {grouped && <> · Each point is the mean of {perPoint} solves</>}
         </p>
         <ul aria-label="Legend" className={styles.legend}>
           <li>
@@ -156,7 +159,7 @@ export function SolveTimesChart({ points, mean, decimals }: SolveTimesChartProps
         <svg
           role="img"
           aria-label={
-            `${grouped ? `Means of ${first.solve_count} solves` : 'Solve times'}, ${days}. ` +
+            `${grouped ? `Means of ${perPoint} solves` : 'Solve times'}, ${days}. ` +
             `Personal best ${formatDuration(personalBest, decimals)}, mean ${formatDuration(mean, decimals)}. ` +
             'Every value is in the table below.'
           }
