@@ -17,7 +17,6 @@ import {
   LessonCompletionPage,
   LessonPage,
 } from '@/features/learning';
-import { OverviewPage } from '@/features/overview';
 import { AccountPage, EditProfilePage, SettingsPage } from '@/features/profile';
 import { TimerPage } from '@/features/solving';
 import {
@@ -30,6 +29,7 @@ import {
 import { AppLayout } from './layout/AppLayout';
 import { BareLayout } from './layout/BareLayout';
 import type { PageFrame } from './layout/pageFrame';
+import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { PageLoading } from './pages/PageLoading';
 import { RouteErrorPage } from './pages/RouteErrorPage';
@@ -63,7 +63,7 @@ export const routes: RouteObject[] = [
             errorElement: <RouteErrorPage />,
             children: [
               // The home page, which also shows visitors where to begin.
-              { index: true, element: <OverviewPage /> },
+              { index: true, element: <HomePage /> },
               // Signed-in pages.
               {
                 element: <RequireAuth />,

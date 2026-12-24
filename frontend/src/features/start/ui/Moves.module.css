@@ -1,0 +1,152 @@
+.moves {
+  display: grid;
+  grid-template:
+    'picture .' 1fr 'picture text' auto 'picture controls' auto 'picture .' 1fr
+    / minmax(0, 560fr) minmax(0, 632fr);
+  column-gap: clamp(40px, 6.1111vw, 88px);
+  min-height: 716.3px;
+  padding: 88px var(--page-gutter);
+}
+
+/* The shadow and a turning layer reach out of the cube's own box. */
+.picture {
+  grid-area: picture;
+  align-self: center;
+  padding: 0 0 44px 5%;
+}
+
+.cube {
+  display: block;
+  width: 80.2%;
+  height: auto;
+}
+
+.text {
+  grid-area: text;
+}
+
+.title {
+  font: var(--type-page-title);
+  letter-spacing: var(--tracking-page-title);
+}
+
+.lead {
+  margin-top: 16px;
+  color: var(--text-light);
+  font: var(--type-lead);
+}
+
+.controls {
+  grid-area: controls;
+  padding-top: 36px;
+}
+
+.letters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 178px));
+  gap: 12px;
+}
+
+.letter {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  height: 104px;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background-color: var(--mat-control);
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition:
+    background-color var(--duration-feedback) ease,
+    color var(--duration-feedback) ease,
+    transform var(--duration-feedback) var(--easing-out);
+}
+
+.letter:active {
+  transform: scale(0.97);
+}
+
+.sign {
+  color: #fff;
+  font: 600 40px / 44px var(--font);
+  letter-spacing: -0.02em;
+  transition: color var(--duration-feedback) ease;
+}
+
+.turning {
+  background-color: #fff;
+  color: var(--sheet-text);
+}
+
+.turning > .sign {
+  color: var(--sheet-ink);
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .letter:not(.turning):hover {
+    background-color: color-mix(in srgb, var(--mat-control), #fff 8%);
+  }
+}
+
+@media (max-width: 959px) {
+  .moves {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding-block: 48px 56px;
+  }
+
+  .text {
+    order: -1;
+  }
+
+  .lead {
+    margin-top: 12px;
+    font: var(--type-reading);
+  }
+
+  .largeOnly,
+  .actions {
+    display: none;
+  }
+
+  .picture {
+    align-self: auto;
+    padding: 0;
+  }
+
+  .cube {
+    width: 238.7px;
+    margin: 29.4px 0 54.9px calc(50% - 144.15px);
+  }
+
+  .controls {
+    padding-top: 0;
+  }
+
+  .letters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .letter {
+    height: 88px;
+    padding: 12px 14px;
+  }
+
+  .sign {
+    font: 600 34px / 36px var(--font);
+  }
+}
