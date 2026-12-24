@@ -259,7 +259,9 @@ def streaks(client: TestClient) -> Iterator[StreakService]:
 
 
 # Chrome reports the last two, although both were renamed.
-@pytest.mark.parametrize("name", ["UTC", "Europe/Kyiv", "Europe/Kiev", "Asia/Calcutta"])
+@pytest.mark.parametrize(
+    "name", ["UTC", "Europe/London", "Europe/Kiev", "Asia/Calcutta"]
+)
 def test_streak_uses_the_time_zone_of_the_client(
     client: TestClient, streaks: StreakService, name: str
 ) -> None:

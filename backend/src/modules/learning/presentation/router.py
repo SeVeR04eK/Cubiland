@@ -116,8 +116,8 @@ def build_router(current_user_id: CurrentUserIdDependency) -> APIRouter:
             TimeZoneName,
             Query(
                 description=(
-                    "IANA name of the user's time zone, such as Europe/Kyiv. It "
-                    "decides when a day begins."
+                    "IANA name of the user's time zone, such as Europe/London. "
+                    "It decides when a day begins."
                 )
             ),
         ],

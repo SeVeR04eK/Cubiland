@@ -448,7 +448,7 @@ Course progress is derived from the progress records of lessons belonging to the
 ```
 
 - The rule is BR-LRN-007 in `../02-requirements/BUSINESS_RULES.md`. The streak is derived from `started_at` and `completed_at` of the user's lesson progress on every request.
-- `time_zone` is required, because it decides when a day begins. It is an IANA name, such as `Europe/Kyiv`, which browsers know as `Intl.DateTimeFormat().resolvedOptions().timeZone`. Renamed zones, such as `Europe/Kiev`, are accepted. An unknown name is answered with 422.
+- `time_zone` is required, because it decides when a day begins. It is an IANA name, such as `Europe/London`, which browsers know as `Intl.DateTimeFormat().resolvedOptions().timeZone`. Renamed zones, such as `Asia/Calcutta`, are accepted. An unknown name is answered with 422.
 - `includes_today` is false if the last day of the streak was yesterday. The streak then ends unless the user continues it today.
 - Without a streak, `day_count` is 0.
 

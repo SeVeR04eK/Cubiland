@@ -12,7 +12,7 @@ from src.modules.learning.domain import (
 from src.shared.domain import UserId
 
 NOW = datetime(2026, 12, 24, 12, tzinfo=UTC)
-KYIV = ZoneInfo("Europe/Kyiv")
+BERLIN = ZoneInfo("Europe/Berlin")
 
 
 def _progress(
@@ -62,26 +62,26 @@ def test_starting_and_completing_a_lesson_both_count() -> None:
 
 
 def test_time_zone_decides_when_a_day_begins() -> None:
-    # 23:30 on 23 December in UTC, but already 01:30 on the 24th in Kyiv.
+    # 23:30 on 23 December in UTC, but already 00:30 on the 24th in Berlin.
     records = [_progress(datetime(2026, 12, 23, 23, 30, tzinfo=UTC))]
 
     in_utc = LearningStreak.from_records(records, NOW, UTC)
-    in_kyiv = LearningStreak.from_records(records, NOW, KYIV)
+    in_berlin = LearningStreak.from_records(records, NOW, BERLIN)
 
     assert in_utc == LearningStreak(1, includes_today=False)
-    assert in_kyiv == LearningStreak(1, includes_today=True)
+    assert in_berlin == LearningStreak(1, includes_today=True)
 
 
 def test_day_with_a_clock_change_is_one_day() -> None:
-    # In Kyiv 25 October 2026 has 25 hours. These are half an hour after it
+    # In Berlin 25 October 2026 has 25 hours. These are half an hour after it
     # began, half an hour before it ended, and half an hour into the next day.
     moments = [
-        datetime(2026, 10, 24, 21, 30, tzinfo=UTC),
-        datetime(2026, 10, 25, 21, 30, tzinfo=UTC),
+        datetime(2026, 10, 24, 22, 30, tzinfo=UTC),
         datetime(2026, 10, 25, 22, 30, tzinfo=UTC),
+        datetime(2026, 10, 25, 23, 30, tzinfo=UTC),
     ]
     records = [_progress(moment) for moment in moments]
 
-    streak = LearningStreak.from_records(records, moments[-1], KYIV)
+    streak = LearningStreak.from_records(records, moments[-1], BERLIN)
 
     assert streak == LearningStreak(2, includes_today=True)
