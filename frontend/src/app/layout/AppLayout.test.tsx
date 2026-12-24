@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -6,7 +6,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAuthStore } from '@/features/identity';
 import { setAuthState } from '@/features/identity/test/fixtures';
 
+import { TopBarEnd } from '@/shared/ui';
+
 import { AppLayout } from './AppLayout';
+import type { PageFrame } from './pageFrame';
 
 describe('AppLayout', () => {
   let logout: ReturnType<typeof vi.fn<() => Promise<void>>>;
@@ -17,7 +20,7 @@ describe('AppLayout', () => {
     useAuthStore.setState({ logout });
   });
 
-  function renderLayout() {
+  function renderLayout(path = '/') {
     const router = createMemoryRouter(
       [
         {
@@ -26,11 +29,24 @@ describe('AppLayout', () => {
           children: [
             { index: true, element: <p>Page</p> },
             { path: 'account', element: <p>Account page</p> },
+            {
+              path: 'courses/:courseId/lesson',
+              element: (
+                <>
+                  <p>Lesson page</p>
+                  <TopBarEnd>3 of 9</TopBarEnd>
+                </>
+              ),
+              handle: {
+                back: { label: 'Course', to: ({ courseId }) => `/courses/${courseId}` },
+                tabBar: false,
+              } satisfies PageFrame,
+            },
           ],
         },
         { path: '/login', element: <p>Sign-in page</p> },
       ],
-      { initialEntries: ['/'] },
+      { initialEntries: [path] },
     );
     render(<RouterProvider router={router} />);
   }
@@ -41,33 +57,46 @@ describe('AppLayout', () => {
     return user;
   }
 
-  it('shows the header, the navigation, the account and the page', () => {
-    renderLayout();
+  it('shows the logo, the destinations, the account and the page', () => {
+    renderLayout('/account');
 
     expect(screen.getByRole('link', { name: 'Cubiland' })).toHaveAttribute('href', '/');
-    const nav = screen.getByRole('navigation', { name: 'Workspace' });
-    const overview = screen.getByRole('link', { name: 'Overview' });
-    expect(nav).toContainElement(overview);
-    expect(overview).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByText('Speedy Cuber')).toBeInTheDocument();
-    expect(screen.getByText('Page')).toBeInTheDocument();
+    const navigation = screen.getByRole('navigation', { name: 'Main' });
+    expect(
+      within(navigation)
+        .getAllByRole('link')
+        .map((link) => [link.textContent, link.getAttribute('href')]),
+    ).toEqual([
+      ['Learn', '/courses'],
+      ['Timer', '/timer'],
+      ['Statistics', '/statistics'],
+    ]);
+    expect(screen.getByRole('button', { name: 'Account menu' })).toHaveTextContent('Speedy Cuber');
+    expect(screen.getByText('Account page')).toBeInTheDocument();
   });
 
-  it('opens the collapsed navigation and closes it once a page is chosen', async () => {
-    const user = userEvent.setup();
+  it('offers visitors to sign in and to create an account, and to come back', async () => {
+    setAuthState('anonymous');
     renderLayout();
 
-    const toggle = screen.getByRole('button', { name: 'Open navigation' });
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await user.click(toggle);
-    expect(screen.getByRole('button', { name: 'Close navigation' })).toHaveAttribute(
-      'aria-expanded',
-      'true',
+    expect(screen.queryByRole('button', { name: 'Account menu' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Create account' })).toHaveAttribute(
+      'href',
+      '/register',
     );
+    await userEvent.click(screen.getByRole('link', { name: 'Sign in' }));
+    expect(screen.getByText('Sign-in page')).toBeInTheDocument();
+  });
 
-    await user.click(screen.getByRole('link', { name: 'Overview' }));
+  it('gives a page a way back and a place at the end of the top bar', () => {
+    renderLayout('/courses/beginner/lesson');
 
-    expect(screen.getByRole('button', { name: 'Open navigation' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Course' })).toHaveAttribute(
+      'href',
+      '/courses/beginner',
+    );
+    expect(within(screen.getByRole('banner')).getByText('3 of 9')).toBeInTheDocument();
+    expect(screen.getByText('Lesson page')).toBeInTheDocument();
   });
 
   it('closes the account menu on Escape and on a click outside', async () => {
@@ -85,14 +114,14 @@ describe('AppLayout', () => {
     expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
   });
 
-  it('leads to the account details and closes the menu', async () => {
+  it('leads to the account and closes the menu', async () => {
     renderLayout();
 
     const user = await openMenu();
-    await user.click(screen.getByRole('link', { name: 'Account details' }));
+    await user.click(screen.getByRole('link', { name: 'Account' }));
 
     expect(screen.getByText('Account page')).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Account details' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Account' })).not.toBeInTheDocument();
   });
 
   it('signs out and goes to the sign-in page', async () => {
@@ -112,7 +141,7 @@ describe('AppLayout', () => {
     const user = await openMenu();
     await user.click(screen.getByRole('button', { name: 'Sign out' }));
 
-    const button = screen.getByRole('button', { name: 'Signing out…' });
+    const button = screen.getByRole('button', { name: 'Signing out' });
     expect(button).toBeDisabled();
     expect(button).toHaveAttribute('aria-busy', 'true');
   });

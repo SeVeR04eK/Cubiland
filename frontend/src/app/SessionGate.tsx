@@ -2,10 +2,12 @@ import type { QueryClient } from '@tanstack/react-query';
 import { type ReactNode, useEffect } from 'react';
 
 import { startSessionSync, useAuthStore } from '@/features/identity';
-import { ErrorState } from '@/shared/ui';
+import { Button } from '@/shared/ui';
 
+import { BareLayout } from './layout/BareLayout';
+import { MatPage } from './pages/MatPage';
 import { PageLoading } from './pages/PageLoading';
-import styles from './pages/StatePage.module.css';
+import { StuckCube } from './pages/StuckCube';
 
 interface SessionGateProps {
   queryClient: QueryClient;
@@ -38,19 +40,19 @@ export function SessionGate({ queryClient, children }: SessionGateProps) {
   }, [initialize, queryClient]);
 
   if (status === 'unknown') {
-    return <PageLoading description="Checking your session…" />;
+    return <PageLoading description="Checking your session" />;
   }
 
   if (status === 'error') {
     return (
-      <main className={styles.page}>
-        <ErrorState
-          headingLevel={1}
-          title="Cubiland is unavailable"
-          message="The server could not be reached. Check your connection and try again."
-          onRetry={() => void initialize()}
+      <BareLayout>
+        <MatPage
+          title="The page got stuck"
+          text="The server could not be reached. Check your connection, then load it again."
+          actions={<Button onClick={() => void initialize()}>Load it again</Button>}
+          picture={<StuckCube />}
         />
-      </main>
+      </BareLayout>
     );
   }
 

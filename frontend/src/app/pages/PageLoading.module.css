@@ -1,0 +1,19 @@
+.page {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: 0 var(--page-gutter) 136px;
+}
+
+/* Most of the time the app is there before anyone could read this. */
+.text {
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+  animation: appear var(--duration-transition) ease 500ms backwards;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

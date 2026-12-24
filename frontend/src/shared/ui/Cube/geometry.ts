@@ -234,6 +234,48 @@ export function cubeShapes(state: CubeState, ground: CubeGround, turn?: TurnInPr
   return shapes;
 }
 
+/** One piece of a solved cube, wherever it lies, with the stickers it has there. */
+export function pieceShapes(
+  place: Point,
+  stickers: { U?: string; F?: string; R?: string },
+): Shape[] {
+  const sides = [
+    [1, stickers.U],
+    [2, stickers.F],
+    [0, stickers.R],
+  ] as const;
+  const faces = sides.map(([side, color]) => {
+    const [first, second] = ([0, 1, 2] as const).filter((other) => other !== side) as [Axis, Axis];
+    const normal = unitVector(side, 1);
+    return {
+      color,
+      normal,
+      center: add(place, normal, 0.5),
+      u: unitVector(first, 1),
+      v: unitVector(second, 1),
+    };
+  });
+  const half = 0.5 - BODY_INSET;
+  const key = place.join();
+  return [
+    ...faces.map(({ normal, center, u, v }) => ({
+      key: `${key} body ${normal.join()}`,
+      d: polygonPath(corners(center, u, v, half, half)),
+      fill: BODY,
+      outlined: true,
+    })),
+    ...faces.flatMap(({ color, normal, center, u, v }) => {
+      const tones = color && TONES[color];
+      if (!tones) return [];
+      return {
+        key: `${key} ${normal.join()}`,
+        d: stickerPath(center, u, v, (point) => point),
+        fill: shade(tones, normal),
+      };
+    }),
+  ];
+}
+
 const SHADOW_HALF = 1.52;
 const SHADOW_FLOOR = -1.555;
 const SHADOW_SHIFT: Point = [1.05, 0, -0.2];

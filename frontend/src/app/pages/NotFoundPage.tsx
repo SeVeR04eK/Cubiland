@@ -1,16 +1,22 @@
-import { ButtonLink, EmptyState } from '@/shared/ui';
+import { ButtonLink, LostCornerCube } from '@/shared/ui';
 
-import styles from './StatePage.module.css';
+import { MatPage } from './MatPage';
+import styles from './MatPage.module.css';
 
 export function NotFoundPage() {
   return (
-    <main className={styles.page}>
-      <EmptyState
-        headingLevel={1}
-        title="Page not found"
-        description="The page you are looking for does not exist."
-        action={<ButtonLink to="/">Go to the home page</ButtonLink>}
-      />
-    </main>
+    <MatPage
+      title="This piece does not belong here"
+      text="The page you are looking for does not exist, or it has moved."
+      actions={
+        <>
+          <ButtonLink to="/">Go to the overview</ButtonLink>
+          <ButtonLink to="/timer" kind="secondary">
+            Open the timer
+          </ButtonLink>
+        </>
+      }
+      picture={<LostCornerCube className={styles.lostCorner} />}
+    />
   );
 }

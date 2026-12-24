@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { setAuthState } from '@/features/identity/test/fixtures';
 
+import { AppLayout } from './layout/AppLayout';
 import { RouteErrorPage } from './pages/RouteErrorPage';
 import { routes } from './routes';
 
@@ -22,9 +23,9 @@ function renderAt(path: string, routeTable = routes) {
   );
 }
 
-/** A link of the sidebar; the page can have one with the same name. */
-const workspaceLink = (name: string) =>
-  within(screen.getByRole('navigation', { name: 'Workspace' })).getByRole('link', { name });
+/** A link of the navigation; the page can have one with the same name. */
+const mainLink = (name: string) =>
+  within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name });
 
 function Broken(): never {
   throw new Error('Broken screen');
@@ -115,25 +116,19 @@ describe('routes', () => {
     });
     afterEach(() => vi.unstubAllGlobals());
 
-    it.each(['/courses', '/courses/course-1'])(
-      'opens %s in the workspace or for visitors',
-      (path) => {
-        setAuthState('authenticated');
-        renderAt(path);
-        expect(screen.getByRole('link', { name: 'Learning' })).toHaveAttribute(
-          'aria-current',
-          'page',
-        );
-        expect(screen.getByRole('status')).toHaveTextContent('Loading');
-        cleanup();
+    it.each(['/courses', '/courses/course-1'])('opens %s for users and for visitors', (path) => {
+      setAuthState('authenticated');
+      renderAt(path);
+      expect(mainLink('Learn')).toHaveAttribute('aria-current', 'page');
+      expect(screen.getByRole('status')).toHaveTextContent('Loading');
+      cleanup();
 
-        setAuthState('anonymous');
-        renderAt(path);
-        expect(screen.queryByRole('link', { name: 'Learning' })).not.toBeInTheDocument();
-        expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
-        expect(screen.getByRole('status')).toHaveTextContent('Loading');
-      },
-    );
+      setAuthState('anonymous');
+      renderAt(path);
+      expect(mainLink('Learn')).toHaveAttribute('aria-current', 'page');
+      expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
+      expect(screen.getByRole('status')).toHaveTextContent('Loading');
+    });
 
     it.each([
       ['/courses/course-1/lessons/lesson-1', 'Loading the lesson…'],
@@ -166,18 +161,18 @@ describe('routes', () => {
 
       expect(await screen.findByRole('timer')).toBeInTheDocument();
       expect(screen.getByRole('link', { name: 'Cubiland' })).toBeInTheDocument();
-      expect(screen.queryByRole('navigation', { name: 'Workspace' })).not.toBeInTheDocument();
+      expect(mainLink('Timer')).toHaveAttribute('aria-current', 'page');
       expect(
         within(screen.getByRole('banner')).getByRole('link', { name: 'Sign in' }),
       ).toHaveAttribute('href', '/login');
     });
 
-    it('is part of the workspace for a signed-in user', async () => {
+    it('is marked in the navigation for a signed-in user', async () => {
       setAuthState('authenticated');
       renderAt('/timer');
 
       expect(await screen.findByRole('timer')).toBeInTheDocument();
-      expect(workspaceLink('Timer')).toHaveAttribute('aria-current', 'page');
+      expect(mainLink('Timer')).toHaveAttribute('aria-current', 'page');
     });
 
     it.each(['/timer/history', '/timer/history/solve-1'])(
@@ -186,7 +181,7 @@ describe('routes', () => {
         setAuthState('authenticated');
         renderAt(path);
         expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Solve history');
-        expect(workspaceLink('Timer')).toHaveAttribute('aria-current', 'page');
+        expect(mainLink('Timer')).toHaveAttribute('aria-current', 'page');
         cleanup();
 
         setAuthState('anonymous');
@@ -199,8 +194,11 @@ describe('routes', () => {
   it('renders the not found page for an unknown path', () => {
     renderAt('/does-not-exist');
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute('href', '/');
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'This piece does not belong here' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Go to the overview' })).toHaveAttribute('href', '/');
+    expect(mainLink('Learn')).toBeInTheDocument();
   });
 
   it('serves the design system gallery in development', async () => {
@@ -218,19 +216,23 @@ describe('routes', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const withBrokenRoute: RouteObject[] = [
       {
-        path: '/',
-        errorElement: <RouteErrorPage />,
-        children: [{ path: 'broken', element: <Broken /> }],
+        element: <AppLayout />,
+        children: [
+          {
+            errorElement: <RouteErrorPage />,
+            children: [{ path: 'broken', element: <Broken /> }],
+          },
+        ],
       },
     ];
 
     renderAt('/broken', withBrokenRoute);
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Something went wrong' }),
+      screen.getByRole('heading', { level: 1, name: 'The page got stuck' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('alert')).toHaveTextContent('This page could not be displayed.');
-    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('button', { name: 'Load it again' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Go to the overview' })).toHaveAttribute('href', '/');
+    expect(mainLink('Timer')).toBeInTheDocument();
   });
 });

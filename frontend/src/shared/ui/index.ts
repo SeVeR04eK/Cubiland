@@ -41,3 +41,7 @@ export type { CubePose } from './Cube/cubeTurner';
 export { StickerFace, type StickerFaceProps } from './StickerFace/StickerFace';
 export { Avatar, type AvatarProps } from './Avatar/Avatar';
 export { STICKER_COLORS } from './stickerColors';
+export { LostCornerCube } from './Cube/LostCornerCube';
+export { Logo } from './Logo/Logo';
+export { TopBarEndContext } from './TopBar/topBarEndContext';
+export { TopBarEnd } from './TopBar/TopBarEnd';

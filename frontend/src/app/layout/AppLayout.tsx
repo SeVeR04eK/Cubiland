@@ -1,46 +1,91 @@
-import { Menu, X } from 'lucide-react';
-import { useId, useState } from 'react';
-import { Outlet } from 'react-router';
+import { ArrowLeft, BookOpen, ChartLine, Timer } from 'lucide-react';
+import { useState } from 'react';
+import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
 
+import { type LoginLocationState, useAuthStore } from '@/features/identity';
 import { cx } from '@/shared/lib/cx';
-import { AppHeader, IconButton } from '@/shared/ui';
+import { ButtonLink, Logo, TopBarEndContext } from '@/shared/ui';
 
+import { AccountMenu } from './AccountMenu';
 import styles from './AppLayout.module.css';
-import { Sidebar } from './Sidebar';
+import { usePageFrame } from './pageFrame';
+
+/** The destinations that exist; the design's others join as their screens do. */
+const DESTINATIONS = [
+  { to: '/courses', label: 'Learn', icon: BookOpen },
+  { to: '/timer', label: 'Timer', icon: Timer },
+  { to: '/statistics', label: 'Statistics', icon: ChartLine },
+] as const;
 
 /**
- * Frame of the signed-in app: the workspace header above the sidebar and the
- * page. Below desktop width the sidebar is collapsed, and the header's button
- * shows it in place of the page.
+ * Frame of every page of the app, for users and for visitors. On a large screen
+ * the navigation stands at the top. On a phone it is a tab bar at the foot, and
+ * the top bar has the logo or a way back.
  */
 export function AppLayout() {
-  const [navigationOpen, setNavigationOpen] = useState(false);
-  const sidebarId = useId();
+  const { pathname } = useLocation();
+  const signedIn = useAuthStore((state) => state.status === 'authenticated');
+  const { back, tabBar, account } = usePageFrame();
+  const [topBarEnd, setTopBarEnd] = useState<HTMLElement | null>(null);
+  // The start page shows visitors where to begin, so it has no tab bar.
+  const hasTabBar = tabBar && (signedIn || pathname !== '/');
 
   return (
-    <div className={cx(styles.layout, navigationOpen && styles.navigationOpen)}>
-      <AppHeader variant="workspace">
-        <div className={styles.toggle}>
-          <IconButton
-            variant="outline"
-            label={navigationOpen ? 'Close navigation' : 'Open navigation'}
-            icon={navigationOpen ? <X size={20} /> : <Menu size={20} />}
-            aria-expanded={navigationOpen}
-            aria-controls={sidebarId}
-            onClick={() => setNavigationOpen((open) => !open)}
-          />
+    <div className={cx(styles.layout, hasTabBar && styles.hasTabBar)}>
+      <a href="#page" className={styles.skip}>
+        Skip to the page
+      </a>
+      <header data-ground="mat" className={styles.bar}>
+        <Link to="/" className={cx(styles.home, back && styles.largeOnly)}>
+          <Logo />
+        </Link>
+        {back && (
+          <Link to={back.to} className={styles.back}>
+            <ArrowLeft aria-hidden="true" size={20} />
+            {back.label}
+          </Link>
+        )}
+        <nav aria-label="Main" className={cx(styles.navigation, !hasTabBar && styles.largeOnly)}>
+          {DESTINATIONS.map(({ to, label, icon: Icon }) => (
+            <NavLink key={to} to={to} className={styles.destination}>
+              <Icon aria-hidden="true" size={24} className={styles.icon} />
+              {label}
+            </NavLink>
+          ))}
+        </nav>
+        <div ref={setTopBarEnd} className={styles.end} />
+        <div className={cx(styles.account, !account && styles.largeOnly)}>
+          {signedIn ? <AccountMenu /> : <VisitorActions from={pathname} />}
         </div>
-      </AppHeader>
-      <div className={styles.body}>
-        <Sidebar
-          id={sidebarId}
-          className={styles.sidebar}
-          onNavigate={() => setNavigationOpen(false)}
-        />
-        <div className={styles.content}>
+      </header>
+      <TopBarEndContext value={topBarEnd}>
+        <div id="page" tabIndex={-1} className={styles.page}>
           <Outlet />
         </div>
-      </div>
+      </TopBarEndContext>
+      {/* The next lesson opens at its top, and Back returns to the same place. */}
+      <ScrollRestoration />
     </div>
+  );
+}
+
+/** Come back to the page the visitor was on. */
+function VisitorActions({ from }: { from: string }) {
+  const state: LoginLocationState = { from };
+  return (
+    <>
+      <Link to="/login" state={state} className={styles.signIn}>
+        Sign in
+      </Link>
+      <ButtonLink
+        to="/register"
+        state={state}
+        kind="secondary"
+        size="small"
+        className={styles.largeOnly}
+      >
+        Create account
+      </ButtonLink>
+    </>
   );
 }

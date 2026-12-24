@@ -1,16 +1,20 @@
-import { LoadingState } from '@/shared/ui';
-
-import styles from './StatePage.module.css';
+import { BareLayout } from '../layout/BareLayout';
+import styles from './PageLoading.module.css';
 
 interface PageLoadingProps {
   description?: string;
 }
 
-/** Full-page loading display, shown while a lazy route's code or the session loads. */
-export function PageLoading({ description = 'Loading the page…' }: PageLoadingProps) {
+/** Shown while a lazy route's code or the session loads. */
+export function PageLoading({ description = 'Loading the page' }: PageLoadingProps) {
   return (
-    <main className={styles.page}>
-      <LoadingState headingLevel={1} title="Cubiland" description={description} />
-    </main>
+    <BareLayout>
+      <main data-ground="mat" className={styles.page}>
+        <h1 className="visually-hidden">Cubiland</h1>
+        <p role="status" className={styles.text}>
+          {description}
+        </p>
+      </main>
+    </BareLayout>
   );
 }
