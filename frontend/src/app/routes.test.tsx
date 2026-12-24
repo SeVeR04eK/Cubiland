@@ -47,7 +47,7 @@ describe('routes', () => {
   });
 
   it.each([
-    ['/account', 'Account details'],
+    ['/account', 'Speedy Cuber'],
     ['/account/edit', 'Edit profile'],
     ['/settings', 'Settings'],
   ])('shows %s to signed-in users only', (path, heading) => {

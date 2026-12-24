@@ -1,0 +1,62 @@
+/* Inside the mat, 100% is its own width, so its margin comes from what is left. */
+.mat {
+  padding: 52px 56px 64px max(var(--page-margin), 100% - 440px);
+}
+
+.picture {
+  display: block;
+}
+
+.name {
+  margin-top: 32px;
+  font: var(--type-page-title);
+  letter-spacing: var(--tracking-page-title);
+  overflow-wrap: anywhere;
+}
+
+.username {
+  margin-top: 4px;
+  color: var(--text-quiet);
+  font: var(--type-lead);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 959px) {
+  .mat {
+    padding: 12px var(--page-gutter) 28px;
+  }
+
+  .head {
+    display: flex;
+    gap: 16px;
+  }
+
+  .picture {
+    width: 76px;
+    height: 76px;
+  }
+
+  .names {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+  }
+
+  /* A longer name must not push the form away while it is typed. */
+  .preview .name,
+  .preview .username {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .name {
+    margin-top: 0;
+  }
+
+  .username {
+    margin-top: 0;
+    font: var(--type-label-quiet);
+  }
+}

@@ -12,7 +12,8 @@ export interface ProfileForm {
 export type ProfileField = keyof ProfileForm;
 export type ProfileErrors = Partial<Record<ProfileField, string>>;
 
-export const PROFILE_FIELDS: ProfileField[] = ['username', 'display_name', 'bio'];
+/** From the top of the form to its foot. */
+export const PROFILE_FIELDS: ProfileField[] = ['display_name', 'username', 'bio'];
 /** The backend's limit, counted in characters rather than UTF-16 units. */
 export const BIO_MAX_LENGTH = 500;
 
@@ -26,7 +27,7 @@ export function validateProfile(form: ProfileForm): ProfileErrors {
   if (usernameError) errors.username = usernameError;
 
   const displayName = form.display_name.trim();
-  if (!displayName) errors.display_name = 'Enter a display username.';
+  if (!displayName) errors.display_name = 'Enter a name.';
   else if ([...displayName].length > DISPLAY_NAME_MAX_LENGTH) {
     errors.display_name = `Use at most ${DISPLAY_NAME_MAX_LENGTH} characters.`;
   }

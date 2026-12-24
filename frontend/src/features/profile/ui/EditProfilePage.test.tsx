@@ -40,8 +40,8 @@ describe('EditProfilePage', () => {
     renderRoutes(routes, '/account/edit');
 
     expect(screen.getByLabelText('Username')).toHaveValue('speedy');
-    expect(screen.getByLabelText('Display username')).toHaveValue('Speedy Cuber');
-    expect(screen.getByLabelText('Bio')).toHaveValue('Old bio');
+    expect(screen.getByLabelText('Name')).toHaveValue('Speedy Cuber');
+    expect(screen.getByLabelText('About you')).toHaveValue('Old bio');
     expect(screen.getByRole('button', { name: 'Save changes' })).toBeDisabled();
   });
 
@@ -50,12 +50,12 @@ describe('EditProfilePage', () => {
     fetchMock.mockResolvedValue(jsonResponse(200, updated));
     renderRoutes(routes, '/account/edit');
 
-    await replace('Display username', '  Fast Cuber ');
-    await replace('Bio', '');
+    await replace('Name', '  Fast Cuber ');
+    await replace('About you', '');
     await save();
 
     expect(await screen.findByText('Account')).toBeInTheDocument();
-    expect(screen.getByText('Your profile changes have been saved.')).toBeInTheDocument();
+    expect(screen.getByText('Profile saved')).toBeInTheDocument();
     const [url, init] = fetchMock.mock.calls[0] ?? [];
     expect(url).toBe('/api/v1/users/me');
     expect(init?.method).toBe('PATCH');
@@ -67,12 +67,13 @@ describe('EditProfilePage', () => {
     renderRoutes(routes, '/account/edit');
 
     await replace('Username', 'a b');
-    await replace('Display username', '');
+    await replace('Name', '');
     await save();
 
     expect(screen.getByText('Use 3 to 30 letters, digits or underscores.')).toBeInTheDocument();
-    expect(screen.getByText('Enter a display username.')).toBeInTheDocument();
-    expect(screen.getByLabelText('Username')).toHaveFocus();
+    expect(screen.getByText('Enter a name.')).toBeInTheDocument();
+    // The first of them on the page.
+    expect(screen.getByLabelText('Name')).toHaveFocus();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -88,20 +89,55 @@ describe('EditProfilePage', () => {
     expect(screen.getByLabelText('Username')).toHaveFocus();
   });
 
-  it('reports a failure and returns to the form with the changes kept', async () => {
-    fetchMock.mockResolvedValue(jsonResponse(503));
+  it('reports a failure above the form, which keeps the changes', async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse(503));
     renderRoutes(routes, '/account/edit');
 
-    await replace('Bio', 'New bio');
+    await replace('About you', 'New bio');
     await save();
     expect(await screen.findByRole('alert')).toHaveTextContent('Your changes were not saved.');
-    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(screen.getByLabelText('About you')).toHaveValue('New bio');
 
-    expect(screen.getByLabelText('Bio')).toHaveValue('New bio');
+    fetchMock.mockResolvedValue(jsonResponse(200, { ...testUser, bio: 'New bio' }));
+    await save();
+
+    expect(await screen.findByText('Account')).toBeInTheDocument();
+  });
+
+  it('shows the new name and username while they are typed', async () => {
+    renderRoutes(routes, '/account/edit');
+
+    await replace('Name', 'Fast Cuber');
+    await replace('Username', 'Faster');
+    expect(screen.getByText('Fast Cuber')).toBeInTheDocument();
+    expect(screen.getByText('@faster')).toBeInTheDocument();
+
+    // Without a name there is nothing new to show.
+    await replace('Name', '');
+    expect(screen.getByText('Speedy Cuber')).toBeInTheDocument();
+  });
+
+  it('counts characters as the server does', async () => {
+    renderRoutes(routes, '/account/edit');
+
+    await replace('About you', 'Hi 👋 ');
+
+    expect(screen.getByText('4 of 500')).toBeInTheDocument();
+  });
+
+  it('sends the changes once, however often the form is submitted', async () => {
+    fetchMock.mockReturnValue(new Promise(() => {}));
+    renderRoutes(routes, '/account/edit');
+
+    await replace('Name', 'Fast Cuber');
+    await userEvent.type(screen.getByLabelText('Name'), '{Enter}{Enter}');
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(screen.getByLabelText('Name')).toHaveAttribute('readonly');
   });
 
   it.each([
-    [200, 'Your profile changes have been saved.'],
+    [200, 'Profile saved'],
     [503, 'Your changes were not saved. Try again in a moment.'],
   ])('reports a late %i without pulling back a user who left', async (status, message) => {
     let answer: (response: Response) => void = () => undefined;
@@ -113,7 +149,7 @@ describe('EditProfilePage', () => {
     );
     const router = renderRoutes(routes, '/account/edit');
 
-    await replace('Bio', 'New bio');
+    await replace('About you', 'New bio');
     await save();
     await act(() => router.navigate('/settings'));
     await act(async () => {
@@ -129,7 +165,7 @@ describe('EditProfilePage', () => {
     fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
     renderRoutes(routes, '/account/edit');
 
-    await replace('Bio', 'New bio');
+    await replace('About you', 'New bio');
     await save();
 
     expect(await screen.findByRole('alert')).toHaveTextContent(

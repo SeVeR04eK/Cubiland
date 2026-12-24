@@ -1,50 +1,38 @@
 import { useAuthStore } from '@/features/identity';
-import { LessonActivity } from '@/features/learning';
-import { ButtonLink, Card, WorkspacePage } from '@/shared/ui';
+import { LessonActivity, useCourseList } from '@/features/learning';
+import { ButtonLink } from '@/shared/ui';
 
-import styles from './Profile.module.css';
+import styles from './AccountPage.module.css';
+import { AccountDetails } from './AccountDetails';
+import { ProfileMat } from './ProfileMat';
+import { SigningOut } from './SigningOut';
 
-const MEMBER_SINCE = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' });
-
-/** The signed-in user's profile. */
+/** What the user has told about themself, their account and their lessons. */
 export function AccountPage() {
   const user = useAuthStore((state) => state.user);
+  const lessons = useCourseList();
   // Signing out empties the store just before the guard leaves this page.
   if (!user) return null;
 
   return (
-    <WorkspacePage title="Account details" subtitle="Your Cubiland account.">
-      <Card as="section" title="Account information" headingLevel={2} className={styles.narrow}>
-        <dl className={styles.details}>
-          <div>
-            <dt>Username</dt>
-            <dd>{user.username}</dd>
-          </div>
-          <div>
-            <dt>Display username</dt>
-            <dd>{user.display_name}</dd>
-          </div>
-          <div>
-            <dt>Member since</dt>
-            <dd>{MEMBER_SINCE.format(new Date(user.created_at))}</dd>
-          </div>
-          <div className={styles.wide}>
-            <dt>Bio</dt>
-            <dd className={user.bio ? styles.bio : styles.empty}>
-              {user.bio ?? 'You have not written a bio yet.'}
-            </dd>
-          </div>
-        </dl>
-        <div className={styles.actions}>
-          <ButtonLink to="/account/edit">Edit profile</ButtonLink>
-          <ButtonLink to="/settings" kind="secondary">
-            Settings
-          </ButtonLink>
-        </div>
-      </Card>
-      <Card as="section" title="Your activity" headingLevel={2} className={styles.narrow}>
-        <LessonActivity />
-      </Card>
-    </WorkspacePage>
+    <main className={styles.page}>
+      <ProfileMat name={user.display_name} username={user.username}>
+        {user.bio && <p className={styles.bio}>{user.bio}</p>}
+        <ButtonLink to="/account/edit" kind="secondary" className={styles.edit}>
+          Edit profile
+        </ButtonLink>
+      </ProfileMat>
+      <div data-ground="sheet" className={styles.sheet}>
+        <AccountDetails username={user.username} />
+        <section aria-labelledby="activity">
+          <h2 id="activity" className={styles.heading}>
+            Your activity
+          </h2>
+          <LessonActivity />
+        </section>
+        {/* Only once the list above has its height, so that these buttons never move. */}
+        {(!lessons.isPending || lessons.hasFailed) && <SigningOut />}
+      </div>
+    </main>
   );
 }
