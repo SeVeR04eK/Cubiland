@@ -256,17 +256,21 @@ async def test_history_is_filtered_sorted_and_paged(api: Api) -> None:
 async def test_solves_of_a_local_day_are_counted(api: Api) -> None:
     # The last solve of 21 December, two of the 22nd and the first of the 23rd,
     # where the clocks are two hours ahead of UTC.
-    for solved_at in (
-        "2026-12-21T21:59:59.999Z",
-        "2026-12-21T22:00:00Z",
-        "2026-12-22T21:59:59.999Z",
-        "2026-12-22T22:00:00Z",
-    ):
-        await api.save(solved_at=solved_at)
+    _, first, last, _ = [
+        (await api.save(solved_at=solved_at))["id"]
+        for solved_at in (
+            "2026-12-21T21:59:59.999Z",
+            "2026-12-21T22:00:00Z",
+            "2026-12-22T21:59:59.999Z",
+            "2026-12-22T22:00:00Z",
+        )
+    ]
 
     day = {"from": "2026-12-22T00:00:00+02:00", "to": "2026-12-22T23:59:59.999+02:00"}
     response = await api.get(SOLVES, params={**day, "limit": 1})
 
+    # The number alone would also be two if the offset were ignored.
+    assert await api.history(**day) == [last, first]
     assert response.json()["pagination"]["total"] == 2
 
 
