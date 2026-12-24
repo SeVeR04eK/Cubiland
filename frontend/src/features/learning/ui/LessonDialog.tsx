@@ -30,6 +30,7 @@ export function LessonDialog({ courseId, lessons, next, lesson, onClose }: Lesso
       <Dialog
         open={open}
         onClose={onClose}
+        closeLabel="Stay here"
         title="Lessons need an account"
         description="It is free. Cubiland uses it to remember which lessons you have finished."
         actions={

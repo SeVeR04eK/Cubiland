@@ -82,6 +82,27 @@ describe('Dialog', () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
+  it('can name a close button, which comes after the actions', async () => {
+    const onClose = vi.fn();
+    render(
+      <Dialog
+        open
+        onClose={onClose}
+        closeLabel="Stay here"
+        title="One solve is not saved"
+        actions={<Button>Save and leave</Button>}
+      />,
+    );
+
+    await userEvent.tab();
+    expect(screen.getByRole('button', { name: 'Save and leave' })).toHaveFocus();
+    await userEvent.tab();
+    expect(screen.getByRole('button', { name: 'Stay here' })).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
   it('asks the parent to close on Escape instead of closing itself', () => {
     const onClose = vi.fn();
     render(<Dialog open onClose={onClose} title="Settings" />);

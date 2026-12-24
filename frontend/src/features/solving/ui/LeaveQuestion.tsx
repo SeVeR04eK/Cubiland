@@ -23,6 +23,7 @@ export function LeaveQuestion({ solve, onSave }: LeaveQuestionProps) {
     <Dialog
       open={blocker.state === 'blocked'}
       onClose={() => blocker.reset?.()}
+      closeLabel="Stay here"
       title="One solve is not saved"
       description={`If you leave now, ${formatMeasured(solve, decimals)} is lost. Save it first or leave without it.`}
       actions={

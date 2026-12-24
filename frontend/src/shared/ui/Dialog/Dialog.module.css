@@ -58,7 +58,18 @@
 }
 
 .close {
-  margin: -7px -12px -6px 0;
+  margin: -7px -12px -7px 0;
+}
+
+.quietClose {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background-color: var(--ground);
+}
+
+.quietClose:not(:focus) {
+  clip-path: inset(50%);
 }
 
 .description {
@@ -109,10 +120,6 @@
 
 .sheet::backdrop {
   background-color: transparent;
-}
-
-.sheet .close {
-  margin-bottom: -7px;
 }
 
 .sheet .title {

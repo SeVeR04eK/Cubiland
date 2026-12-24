@@ -443,23 +443,23 @@ file, so it is not part of the bundle.
 
 **Components.** Import from `@/shared/ui`:
 
-| Component                                | Use                                                                                                                                                                             |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Button`, `ButtonLink`                   | Actions and links styled as buttons: `primary` for the main one, `secondary`, `outline` for a third one on the mat, `destructive`; `loading` keeps the focus and ignores clicks |
-| `IconButton`                             | Button with only an icon; `label` is required                                                                                                                                   |
-| `TextLink`, `LinkButton`                 | A link in the colour of its ground, and an action that looks like one                                                                                                           |
-| `TextField`, `PasswordField`, `TextArea` | Labeled fields with a `hint` or an `error` below them; `TextArea` can show a `count`                                                                                            |
-| `Switch`, `Choice`                       | On or off, and a choice between two to four short values. The visible name stands beside them                                                                                   |
-| `Filter`, `Tabs`                         | A button that narrows a page down to one part, and links between the pages of one area                                                                                          |
-| `Dialog`                                 | Modal on the native `<dialog>`, controlled by `open` and `onClose`; with `sheet` it rises from the foot of a phone                                                              |
-| `toast`, `Toaster`                       | `toast.success()`, `toast.error()`, `toast.info()`, with an `action` such as Undo; `Toaster` is mounted in `App`                                                                |
-| `useFailureMessage`                      | A message for as long as something has failed, with another try                                                                                                                 |
-| `StatusMessage`                          | The result of a form or a dialog, beside it                                                                                                                                     |
-| `MatPage`                                | A page that says what has happened and where to go on, such as a failed load or a wrong address                                                                                 |
-| `Skeleton`                               | A gray shape where content is loading; say what is loading in a text for screen readers                                                                                         |
-| `Cube`, `TurningCube`, `StickerFace`     | A 3×3×3 cube in any state, one that turns its layers, and one face from the front                                                                                               |
-| `Avatar`, `RecordTag`, `Logo`            | The picture made from a name, the mark of a personal best, and the logo                                                                                                         |
-| `TopBarEnd`                              | Puts something at the end of the top bar of a phone                                                                                                                             |
+| Component                                | Use                                                                                                                                                                                     |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`, `ButtonLink`                   | Actions and links styled as buttons: `primary` for the main one, `secondary`, `outline` for a third one on the mat, `destructive`; `loading` keeps the focus and ignores clicks         |
+| `IconButton`                             | Button with only an icon; `label` is required                                                                                                                                           |
+| `TextLink`, `LinkButton`                 | A link in the colour of its ground, and an action that looks like one                                                                                                                   |
+| `TextField`, `PasswordField`, `TextArea` | Labeled fields with a `hint` or an `error` below them; `TextArea` can show a `count`                                                                                                    |
+| `Switch`, `Choice`                       | On or off, and a choice between two to four short values. The visible name stands beside them                                                                                           |
+| `Filter`, `Tabs`                         | A button that narrows a page down to one part, and links between the pages of one area                                                                                                  |
+| `Dialog`                                 | Modal on the native `<dialog>`, controlled by `open` and `onClose`; with `sheet` it rises from the foot of a phone. Name a close button with `closeLabel` when no action only closes it |
+| `toast`, `Toaster`                       | `toast.success()`, `toast.error()`, `toast.info()`, with an `action` such as Undo; `Toaster` is mounted in `App`                                                                        |
+| `useFailureMessage`                      | A message for as long as something has failed, with another try                                                                                                                         |
+| `StatusMessage`                          | The result of a form or a dialog, beside it                                                                                                                                             |
+| `MatPage`                                | A page that says what has happened and where to go on, such as a failed load or a wrong address                                                                                         |
+| `Skeleton`                               | A gray shape where content is loading; say what is loading in a text for screen readers                                                                                                 |
+| `Cube`, `TurningCube`, `StickerFace`     | A 3×3×3 cube in any state, one that turns its layers, and one face from the front                                                                                                       |
+| `Avatar`, `RecordTag`, `Logo`            | The picture made from a name, the mark of a personal best, and the logo                                                                                                                 |
+| `TopBarEnd`                              | Puts something at the end of the top bar of a phone                                                                                                                                     |
 
 Toasts render behind an open modal dialog, which sits in the browser's top
 layer. Report the outcome of an action started in a dialog with the
