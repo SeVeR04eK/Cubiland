@@ -13,6 +13,7 @@ import { formatDateTime } from '../lib/formatDate';
 import { formatMeasured, formatResult } from '../lib/formatTime';
 import { changeUnsavedSolve, dropUnsavedSolve } from '../model/unsavedSolves';
 import { PenaltyButtons } from './PenaltyButtons';
+import { PersonalBestBadge } from './PersonalBestBadge';
 import styles from './SolveDialog.module.css';
 
 const isMissing = (error: unknown) => error instanceof ApiError && error.status === 404;
@@ -23,6 +24,8 @@ interface SolveDialogProps {
   /** The solve, if the history has loaded it already. */
   listed: Solve | undefined;
   sessionNames: Map<string, string>;
+  /** The fastest of all the user's solves; unknown while it loads. */
+  personalBestId: string | undefined;
   onClose: () => void;
   onDeleted: () => void;
 }
@@ -46,6 +49,7 @@ export function SolveDialog({
   solveId,
   listed,
   sessionNames,
+  personalBestId,
   onClose,
   onDeleted,
 }: SolveDialogProps) {
@@ -206,6 +210,7 @@ export function SolveDialog({
       <div>
         <p className={styles.time} style={{ '--characters': result.length } as CSSProperties}>
           {result}
+          {solve.id === personalBestId && <PersonalBestBadge />}
         </p>
         {solve.penalty !== 'NONE' && (
           <p className={styles.message}>

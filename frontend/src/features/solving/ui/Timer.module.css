@@ -396,16 +396,6 @@ html:has(.alone) {
   font: var(--font-weight-bold) 18px / 24px var(--font-mono);
 }
 
-.personalBest {
-  align-self: center;
-  padding: 2px var(--space-2);
-  border-radius: var(--radius-pill);
-  background-color: color-mix(in srgb, var(--color-achievement) 16%, transparent);
-  font: var(--text-overline);
-  color: var(--color-achievement);
-  text-decoration: none;
-}
-
 .unsavedTag {
   font: var(--text-caption);
   color: var(--color-error-text);

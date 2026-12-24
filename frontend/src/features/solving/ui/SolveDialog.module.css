@@ -4,6 +4,11 @@
     var(--font-mono);
 }
 
+.time abbr {
+  margin-left: var(--space-3);
+  vertical-align: middle;
+}
+
 .message {
   color: var(--color-text-secondary);
 }

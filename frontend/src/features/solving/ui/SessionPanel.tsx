@@ -5,6 +5,7 @@ import { cx } from '@/shared/lib/cx';
 
 import type { TimedSolve } from '../api/types';
 import { formatResult } from '../lib/formatTime';
+import { PersonalBestBadge } from './PersonalBestBadge';
 import styles from './Timer.module.css';
 
 interface SessionPanelProps {
@@ -60,11 +61,7 @@ export function SessionPanel({
                 <li key={solve.id} className={styles.tile}>
                   {total !== undefined && <span className={styles.number}>#{total - index}</span>}
                   <span className={styles.tileTime}>{formatResult(solve, decimals)}</span>
-                  {solve.id === personalBestId && (
-                    <abbr title="Personal best" className={styles.personalBest}>
-                      PB
-                    </abbr>
-                  )}
+                  {solve.id === personalBestId && <PersonalBestBadge />}
                   {isUnsaved?.(solve) && <span className={styles.unsavedTag}>Not saved</span>}
                 </li>
               ))}
