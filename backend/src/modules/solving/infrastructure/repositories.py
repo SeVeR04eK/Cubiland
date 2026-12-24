@@ -12,6 +12,7 @@ from src.modules.solving.domain import (
     PLUS_TWO_MS,
     FastestSolve,
     Penalty,
+    SessionSummary,
     Solve,
     SolveFilter,
     SolveGroup,
@@ -276,13 +277,27 @@ class SqlAlchemySolveSessionRepository:
         )
         return count or 0
 
-    async def count_solves(self, session_ids: Sequence[UUID]) -> dict[UUID, int]:
+    async def summarize(
+        self, session_ids: Sequence[UUID]
+    ) -> dict[UUID, SessionSummary]:
         rows = await self._session.execute(
-            select(SolveModel.session_id, func.count())
+            select(
+                SolveModel.session_id,
+                func.count().label("solve_count"),
+                func.min(_RESULT_MS).label("best_ms"),
+                func.max(SolveModel.solved_at).label("last_solved_at"),
+            )
             .where(SolveModel.session_id.in_(session_ids))
             .group_by(SolveModel.session_id)
         )
-        return {session_id: count for session_id, count in rows}
+        return {
+            row.session_id: SessionSummary(
+                solve_count=row.solve_count,
+                best_ms=row.best_ms,
+                last_solved_at=row.last_solved_at,
+            )
+            for row in rows
+        }
 
     async def get_for_solve(
         self, user_id: UserId, session_id: UUID

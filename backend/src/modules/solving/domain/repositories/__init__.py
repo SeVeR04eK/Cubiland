@@ -11,11 +11,13 @@ from src.modules.solving.domain.repositories.solve_result_repository import (
     SolveSummary,
 )
 from src.modules.solving.domain.repositories.solve_session_repository import (
+    SessionSummary,
     SolveSessionRepository,
 )
 
 __all__ = [
     "FastestSolve",
+    "SessionSummary",
     "SolveFilter",
     "SolveGroup",
     "SolveRepository",

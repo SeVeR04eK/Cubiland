@@ -1,9 +1,22 @@
 from collections.abc import Sequence
+from dataclasses import dataclass
+from datetime import datetime
 from typing import Protocol
 from uuid import UUID
 
 from src.modules.solving.domain.entities import SolveSession
 from src.shared.domain import UserId
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class SessionSummary:
+    """The solves of a session in short."""
+
+    solve_count: int
+    # With the penalty; None without a solve that is not a DNF.
+    best_ms: int | None
+    # None without solves.
+    last_solved_at: datetime | None
 
 
 class SolveSessionRepository(Protocol):
@@ -17,8 +30,10 @@ class SolveSessionRepository(Protocol):
 
     async def count_sessions(self, user_id: UserId) -> int: ...
 
-    async def count_solves(self, session_ids: Sequence[UUID]) -> dict[UUID, int]:
-        """Return the solves per session. Sessions without any are left out."""
+    async def summarize(
+        self, session_ids: Sequence[UUID]
+    ) -> dict[UUID, SessionSummary]:
+        """Return a summary per session. Sessions without solves are left out."""
         ...
 
     async def get_for_solve(

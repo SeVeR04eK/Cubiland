@@ -548,7 +548,8 @@ A solve session is a named group of solves, such as "One-handed". Every solve be
 | PATCH | `/solve-sessions/{session_id}` | Rename a session | Owner |
 | DELETE | `/solve-sessions/{session_id}` | Delete a session and all its solves | Owner |
 
-- A session contains `id`, `name`, `solve_count`, `created_at` and `updated_at`.
+- A session contains `id`, `name`, `solve_count`, `best_ms`, `last_solved_at`, `created_at` and `updated_at`.
+- `solve_count` includes the DNFs. `best_ms` is the fastest time with its penalty, or `null` without a solve that is not a DNF. `last_solved_at` is `null` without solves.
 - POST and PATCH take `name`, with 1 to 50 characters. Names do not have to be unique.
 - The list is paginated like the solve history.
 - A user always has a session. If there is none, "Session 1" is created by listing the sessions or by saving a solve without a `session_id`. That also applies after the last session was deleted.
