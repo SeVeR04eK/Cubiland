@@ -3,118 +3,147 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useAuthStore } from '@/features/identity';
 import { jsonResponse, setAuthState } from '@/features/identity/test/fixtures';
 import { renderRoutes } from '@/features/identity/test/renderRoutes';
-import { DEFAULT_TIMER_SETTINGS } from '@/features/settings';
-import { ApiError } from '@/services/api';
+import { DEFAULT_TIMER_SETTINGS, type TimerSettings } from '@/features/settings';
+import { useToastStore } from '@/shared/ui/Toast/toastStore';
 
 import { SettingsPage } from './SettingsPage';
 
-const routes = [
-  {
-    path: '/settings',
-    element: (
-      <QueryClientProvider client={new QueryClient()}>
-        <SettingsPage />
-      </QueryClientProvider>
-    ),
-  },
-  { path: '/login', element: <p>Sign-in page</p> },
-];
-
 describe('SettingsPage', () => {
-  const logout = vi.fn<() => Promise<void>>();
-  const logoutAll = vi.fn<() => Promise<void>>();
+  let stored: TimerSettings;
+  let failing: boolean;
+  let updates: unknown[];
 
   beforeEach(() => {
-    logout.mockReset().mockImplementation(async () => setAuthState('anonymous'));
-    logoutAll.mockReset().mockResolvedValue(undefined);
+    useToastStore.setState({ toasts: [] });
     setAuthState('authenticated');
-    useAuthStore.setState({ logout, logoutAll });
+    stored = { ...DEFAULT_TIMER_SETTINGS, inspection: '15S' };
+    failing = false;
+    updates = [];
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => jsonResponse(200, DEFAULT_TIMER_SETTINGS)),
+      vi.fn<typeof fetch>(async (_input, init) => {
+        if (init?.method === 'PATCH') updates.push(JSON.parse(String(init.body)));
+        if (failing) return jsonResponse(503);
+        if (init?.method === 'PATCH') stored = { ...stored, ...JSON.parse(String(init.body)) };
+        return jsonResponse(200, stored);
+      }),
     );
   });
 
   afterEach(() => vi.unstubAllGlobals());
 
-  async function openConfirmation() {
-    await userEvent.click(screen.getByRole('button', { name: 'Sign out on all devices' }));
-    return within(screen.getByRole('dialog', { name: 'Sign out on all devices?' }));
+  function renderPage() {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const element = (
+      <QueryClientProvider client={client}>
+        <SettingsPage />
+      </QueryClientProvider>
+    );
+    return renderRoutes(
+      [
+        { path: '/settings', element },
+        { path: '/timer', element: <p>Timer</p> },
+      ],
+      '/settings',
+    );
   }
 
-  it('has the timer preferences above the account', async () => {
-    renderRoutes(routes, '/settings');
-
-    await screen.findByLabelText('WCA Inspection');
-
-    expect(screen.getAllByRole('heading', { level: 2 }).map((item) => item.textContent)).toEqual([
-      'Timer preferences',
-      'Privacy and account',
-    ]);
-  });
-
-  it('links to the account and signs out on this device', async () => {
-    renderRoutes(routes, '/settings');
-    expect(screen.getByRole('link', { name: 'Account details' })).toHaveAttribute(
-      'href',
-      '/account',
+  const choose = (label: string, option: string) =>
+    userEvent.click(
+      within(screen.getByRole('radiogroup', { name: label })).getByRole('radio', { name: option }),
     );
+  const toggle = (label: string) => userEvent.click(screen.getByRole('switch', { name: label }));
+  const loaded = () => screen.findByRole('radiogroup', { name: 'Inspection' });
+  const steps = () => screen.getAllByRole('listitem').map((step) => step.textContent);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+  it('shows what the settings mean for the next solve, before they are saved', async () => {
+    renderPage();
+    await loaded();
+    expect(steps()).toEqual([
+      '15Seconds to plan. You are warned after 8 and 12.',
+      '0.00Hold for 0.3 seconds, until the screen turns green.',
+      '58.41Any key stops the clock and saves the time.',
+    ]);
 
-    expect(await screen.findByText('Sign-in page')).toBeInTheDocument();
-    expect(logout).toHaveBeenCalledTimes(1);
-    expect(logoutAll).not.toHaveBeenCalled();
+    await toggle('Alerts');
+    await choose('Hold before start', '0.55 s');
+    await choose('Stop with', 'Spacebar');
+    await choose('Smallest unit', '0.001 s');
+    expect(steps()).toEqual([
+      '15Seconds to plan.',
+      '0.000Hold for 0.55 seconds, until the screen turns green.',
+      '58.412The spacebar stops the clock and saves the time.',
+    ]);
+
+    await choose('Inspection', 'Off');
+    await choose('Hold before start', '0 s');
+    await choose('Smallest unit', '1 s');
+    await toggle('Save every solve');
+    expect(steps()).toEqual([
+      '0No time to plan. The clock starts when you let go.',
+      '0No need to hold. The screen turns green at once.',
+      '58The spacebar stops the clock, you save the time.',
+    ]);
+    expect(updates).toEqual([]);
   });
 
-  it('stays put when a newer session began before the sign-out finished', async () => {
-    logout.mockResolvedValue(undefined);
-    const router = renderRoutes(routes, '/settings');
+  it.each<[Partial<TimerSettings>, string]>([
+    [{}, 'Plan for 15 seconds, hold for 0.3 seconds, tap anywhere to stop.'],
+    [{ hold_duration_ms: 0 }, 'Plan for 15 seconds, let go without waiting, tap anywhere to stop.'],
+    [{ inspection: 'OFF' }, 'Hold for 0.3 seconds, tap anywhere to stop.'],
+    [{ inspection: 'OFF', hold_duration_ms: 0 }, 'Let go without waiting, tap anywhere to stop.'],
+  ])('says it in one sentence for a phone with %o', async (settings, sentence) => {
+    stored = { ...stored, ...settings };
+    renderPage();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    expect(await screen.findByText(sentence)).toBeInTheDocument();
+  });
 
-    expect(logout).toHaveBeenCalledTimes(1);
+  it('opens the timer without a request when nothing has changed', async () => {
+    const router = renderPage();
+    await loaded();
+
+    await userEvent.click(screen.getByRole('link', { name: 'Try it' }));
+
+    expect(router.state.location.pathname).toBe('/timer');
+    expect(updates).toEqual([]);
+  });
+
+  it('saves the changes before it opens the timer', async () => {
+    renderPage();
+    await loaded();
+    await choose('Smallest unit', '1 s');
+
+    await userEvent.click(screen.getByRole('link', { name: 'Try it' }));
+
+    expect(await screen.findByText('Timer')).toBeInTheDocument();
+    expect(updates).toEqual([{ time_precision: 'SECONDS' }]);
+  });
+
+  it('stays when the changes could not be saved for the timer', async () => {
+    const router = renderPage();
+    await loaded();
+    await choose('Smallest unit', '1 s');
+    failing = true;
+
+    await userEvent.click(screen.getByRole('link', { name: 'Try it' }));
+
+    expect(await screen.findByText('The settings could not be saved')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/settings');
   });
 
-  it('signs out on all devices only after confirming', async () => {
-    renderRoutes(routes, '/settings');
+  it('can be loaded again after a failure', async () => {
+    failing = true;
+    renderPage();
+    expect(
+      await screen.findByRole('heading', { name: 'Your settings did not load' }),
+    ).toBeInTheDocument();
 
-    const first = await openConfirmation();
-    await userEvent.click(first.getByRole('button', { name: 'Cancel' }));
-    expect(logoutAll).not.toHaveBeenCalled();
+    failing = false;
+    await userEvent.click(screen.getByRole('button', { name: 'Load again' }));
 
-    const second = await openConfirmation();
-    await userEvent.click(second.getByRole('button', { name: 'Sign out on all devices' }));
-
-    expect(await screen.findByText('Sign-in page')).toBeInTheDocument();
-    expect(logoutAll).toHaveBeenCalledTimes(1);
-  });
-
-  it('stays signed in and offers another try when the request fails', async () => {
-    logoutAll.mockRejectedValue(new ApiError(503, 'UNAVAILABLE', 'Unavailable.'));
-    renderRoutes(routes, '/settings');
-
-    const dialog = await openConfirmation();
-    await userEvent.click(dialog.getByRole('button', { name: 'Sign out on all devices' }));
-
-    expect(await dialog.findByRole('alert')).toHaveTextContent('You could not be signed out.');
-    expect(dialog.getByRole('button', { name: 'Sign out on all devices' })).toBeEnabled();
-  });
-
-  it('calls the result unconfirmed when the server does not answer', async () => {
-    logoutAll.mockRejectedValue(new ApiError(0, 'TIMEOUT', 'No answer.'));
-    renderRoutes(routes, '/settings');
-
-    const dialog = await openConfirmation();
-    await userEvent.click(dialog.getByRole('button', { name: 'Sign out on all devices' }));
-
-    expect(await dialog.findByRole('alert')).toHaveTextContent(
-      'The server did not confirm the sign-out.',
-    );
-    expect(dialog.getByRole('button', { name: 'Cancel' })).toBeEnabled();
+    expect(await loaded()).toBeInTheDocument();
   });
 });

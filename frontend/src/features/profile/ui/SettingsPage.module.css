@@ -1,0 +1,29 @@
+.page {
+  display: grid;
+  flex: 1;
+  grid-template-columns: max(400px, 36.1111%) minmax(0, 1fr);
+}
+
+.sheet {
+  padding: 52px var(--page-margin) 72px 72px;
+}
+
+.sheet > * {
+  max-width: 768px;
+}
+
+@media (max-width: 959px) {
+  .page {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sheet {
+    flex: 1;
+    padding: 32px var(--page-gutter) 40px;
+  }
+
+  .sheet > * {
+    max-width: none;
+  }
+}

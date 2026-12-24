@@ -1,65 +1,101 @@
-/* Two columns at the edges of the card, as in the design. */
 .form {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 496px));
-  justify-content: space-between;
-  gap: 0 var(--space-6);
-  padding-top: var(--space-3);
-}
-
-.column {
   display: flex;
   flex-direction: column;
-  gap: 21px;
+  gap: 40px;
 }
 
-.switches {
+.heading {
+  margin-bottom: 12px;
+  font: var(--type-section-title);
+  letter-spacing: var(--tracking-section-title);
+}
+
+.setting {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.hints {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 10px;
-  font: var(--text-caption);
-  color: var(--color-text-secondary);
-}
-
-.save {
-  justify-self: start;
-  min-width: 163px;
-  margin-top: var(--space-6);
-}
-
-.status {
-  display: flex;
+  gap: 24px;
   align-items: center;
-  min-height: var(--control-height);
-  margin-top: var(--space-6);
+  min-height: 76px;
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
 }
 
-.note {
-  font: var(--text-caption);
-  color: var(--color-text-secondary);
+.about {
+  flex: 1;
+  min-width: 0;
 }
 
-@media (max-width: 767px) {
+.title {
+  font: var(--type-reading-strong);
+}
+
+.text {
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.choiceShape {
+  flex: none;
+  width: 186px;
+  height: 44px;
+}
+
+.switchShape {
+  flex: none;
+  width: 48px;
+  height: 28px;
+}
+
+.foot {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+@media (max-width: 959px) {
   .form {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 21px;
+    gap: 32px;
   }
 
-  .hints,
-  .save,
-  .status {
-    margin-top: 0;
+  .heading {
+    margin-bottom: 10px;
   }
 
-  .save {
-    justify-self: stretch;
+  .setting {
+    gap: 16px;
+    min-height: 0;
+    padding-block: 14px;
+  }
+
+  .wide {
+    flex-direction: column;
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  .wide .about {
+    flex: none;
+  }
+
+  .choice {
+    display: flex;
+  }
+
+  /* The values share the width, as far as the longest of them allows. */
+  .choice label,
+  .choice span {
+    flex: 1 1 0;
+    min-width: min-content;
+  }
+
+  .choiceShape {
+    width: 100%;
+  }
+
+  .foot > button {
+    width: 100%;
+  }
+
+  .foot > p {
+    display: none;
   }
 }

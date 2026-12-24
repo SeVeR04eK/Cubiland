@@ -1,0 +1,82 @@
+/* Inside the mat, 100% is its own width, so its margin comes from what is left. */
+.mat {
+  padding: 52px 56px 64px max(var(--page-margin), 100% - 440px);
+}
+
+.title {
+  font: var(--type-page-title);
+  letter-spacing: var(--tracking-page-title);
+}
+
+.lead {
+  margin-top: 12px;
+  color: var(--text-light);
+  font: var(--type-lead);
+}
+
+.short {
+  display: none;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  margin: 44px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps .time {
+  --size: 88px;
+}
+
+.clock {
+  min-height: 86px;
+}
+
+.ready .time {
+  --ink: var(--success);
+}
+
+.timeShape {
+  width: 180px;
+  height: 74px;
+}
+
+.text {
+  min-height: 24px;
+  margin-top: 8px;
+  color: var(--text-light);
+  font: var(--type-label-quiet);
+}
+
+.action {
+  margin-top: 44px;
+}
+
+@media (max-width: 959px) {
+  .mat {
+    padding: 12px var(--page-gutter) 28px;
+  }
+
+  .lead,
+  .steps,
+  .action {
+    display: none;
+  }
+
+  .short {
+    display: block;
+    margin-top: 6px;
+    color: var(--text-light);
+    font: var(--type-reading);
+  }
+}
+
+/* Short or long, the sentence has two lines, so that the settings below it stay in place. */
+@media (max-width: 559px) {
+  .short {
+    min-height: 2lh;
+  }
+}
