@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setAuthState, testUser } from '@/features/identity/test/fixtures';
 import { useToastStore } from '@/shared/ui/Toast/toastStore';
 
+import { recentSolvesQuery } from '../api/queries';
 import { createTestClient, resetSolvingStores, session, stubSolvingApi } from '../test/fixtures';
 import {
   addUnsavedSolve,
@@ -187,6 +188,20 @@ describe('unsaved solves', () => {
     ]);
   });
 
+  it('knows which solves could not be saved', async () => {
+    const api = stubSolvingApi();
+    api.failures['POST /solves'] = 'network-error';
+    addUnsavedSolve(unsaved('a'));
+    expect(useUnsavedSolves.getState().failed).toEqual([]);
+
+    await save();
+    expect(useUnsavedSolves.getState().failed).toEqual(['a']);
+
+    delete api.failures['POST /solves'];
+    await save();
+    expect(useUnsavedSolves.getState().failed).toEqual([]);
+  });
+
   it('drops the solves of a session that the user deleted', () => {
     addUnsavedSolve(unsaved('a'));
     addUnsavedSolve(unsaved('b', { session_id: 'session-2' }));
@@ -194,6 +209,33 @@ describe('unsaved solves', () => {
     dropUnsavedSolves('session-1');
 
     expect(stored()).toEqual(['b']);
+  });
+
+  it('does not move a solve on whose session the user deletes while it is sent', async () => {
+    const api = stubSolvingApi([session('session-2', 'Evening')]);
+    addUnsavedSolve(unsaved('a'));
+
+    const saving = save();
+    dropUnsavedSolves('session-1');
+    await saving;
+
+    expect(api.requests.map(({ request }) => request)).toContain('POST /solves');
+    expect(api.solves).toEqual([]);
+  });
+
+  it('shows a solve that another tab has saved at the same time', async () => {
+    stubSolvingApi();
+    const client = createTestClient();
+    const recent = recentSolvesQuery('session-1');
+    await client.fetchQuery(recent);
+    addUnsavedSolve(unsaved('a'));
+
+    const saving = saveUnsavedSolves(client, testUser.id);
+    localStorage.removeItem(UNSAVED_SOLVES_KEY);
+    window.dispatchEvent(new StorageEvent('storage', { key: UNSAVED_SOLVES_KEY }));
+    await saving;
+
+    expect(client.getQueryData(recent.queryKey)?.items).toMatchObject([{ id: 'a' }]);
   });
 
   it('follows the changes of another tab', () => {

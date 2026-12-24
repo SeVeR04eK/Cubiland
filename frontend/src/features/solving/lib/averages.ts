@@ -95,20 +95,30 @@ export function calculateMetric(
   return { current, best };
 }
 
-/** How many solves have a time, and all these times together. */
-export function addUp(results: readonly number[]): { sum: number; timed: number } {
-  const times = results.filter((result) => result !== DNF);
-  return { sum: times.reduce((total, time) => total + time, 0), timed: times.length };
+/** One row of the averages of a session. */
+export interface SessionMetric {
+  metric: Metric;
+  label: string;
+  current: Average;
+  best: Average;
 }
 
-/** The mean of the solves that have a time; null without any. */
-export function calculateMean({ sum, timed }: { sum: number; timed: number }): number | null {
-  return timed > 0 ? mean(sum, timed) : null;
+/** Every metric of results given newest first. */
+export const calculateMetrics = (results: readonly number[]): (SessionMetric & MetricValues)[] =>
+  METRICS.map(({ metric, label, ...rule }) => ({
+    metric,
+    label,
+    ...calculateMetric(results, rule),
+  }));
+
+/** Calculated from every solve there is. */
+export function calculateStatistics(solves: readonly TimedSolve[]): SessionMetric[] {
+  return calculateMetrics(solves.toSorted(byNewest).map(resultOf));
 }
 
-/** Like "12.34", "DNF" or "—" for too few solves; nothing while it is unknown. */
+/** Like "12.34", "DNF" or "–" for too few solves; nothing while it is unknown. */
 export function formatAverage(value: Average, decimals: Decimals = 2): string {
   if (value === undefined) return '';
-  if (value === null) return '—';
+  if (value === null) return '–';
   return value === DNF ? 'DNF' : formatTime(value, decimals);
 }

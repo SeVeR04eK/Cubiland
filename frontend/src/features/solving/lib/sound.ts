@@ -1,13 +1,19 @@
 let context: AudioContext | undefined;
 
-/** Browsers allow sound only after a key, click or touch. Call it while handling one. */
+/**
+ * Browsers allow sound only after a key, click or touch. Call it while handling
+ * one. Opening the sound device can block the page for more than a tenth of a
+ * second, so it waits until the page has shown what the user did.
+ */
 export function prepareSound(): void {
-  try {
-    context ??= new AudioContext();
-    if (context.state === 'suspended') void context.resume().catch(() => {});
-  } catch {
-    // Without sound the alerts can still be read.
-  }
+  setTimeout(() => {
+    try {
+      context ??= new AudioContext();
+      if (context.state === 'suspended') void context.resume().catch(() => {});
+    } catch {
+      // Without sound the alerts can still be read.
+    }
+  }, 50);
 }
 
 /** Plays this many short beeps. Silent unless prepareSound() was called before. */

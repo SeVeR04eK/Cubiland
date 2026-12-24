@@ -1,0 +1,38 @@
+.note {
+  margin-top: 24px;
+  padding: 20px 20px 22px;
+  border-radius: var(--radius-control);
+  background-color: var(--soft);
+}
+
+.title {
+  color: var(--ink);
+  font: var(--type-row-title);
+}
+
+.text {
+  margin-top: 12px;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.actions {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-top: 16px;
+}
+
+.shortNote {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.shortNote > a {
+  flex: none;
+}

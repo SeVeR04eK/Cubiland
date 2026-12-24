@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useEffectEvent, useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
-import { Button, ButtonLink, MatPage, Skeleton, toast, TopBarEnd } from '@/shared/ui';
+import { Button, ButtonLink, MatPage, Skeleton, TopBarEnd, useFailureMessage } from '@/shared/ui';
 
 import { completeLesson, recordLessonOpened } from '../api/learningApi';
 import { courseProgressQuery, courseQuery, lessonQuery, sectionsQuery } from '../api/queries';
@@ -179,19 +179,9 @@ function useRecordOpened(courseId: string, lessonId: string, isNew: boolean) {
   useEffect(() => {
     if (isNew) mutate(lessonId);
   }, [isNew, lessonId, mutate]);
-  useFailureMessage('Your start was not saved', isError && isNew, () => mutate(lessonId));
-}
-
-/** Shows a message for as long as the page has a failure that matters. */
-function useFailureMessage(title: string, hasFailed: boolean, retry: () => void) {
-  const tryAgain = useEffectEvent(retry);
-  useEffect(() => {
-    if (!hasFailed) return;
-    const id = toast.error(title, {
-      action: { label: 'Try again', onSelect: () => tryAgain() },
-    });
-    return () => toast.dismiss(id);
-  }, [title, hasFailed]);
+  useFailureMessage({ title: 'Your start was not saved' }, isError && isNew, () =>
+    mutate(lessonId),
+  );
 }
 
 interface LessonEndProps {
@@ -216,7 +206,7 @@ function LessonEnd({ courseId, lessonId, isDone, number, following }: LessonEndP
     });
   }
   // Only the answer may have been lost; then the lesson is done.
-  useFailureMessage('The lesson could not be saved', isError && !isDone, complete);
+  useFailureMessage({ title: 'The lesson could not be saved' }, isError && !isDone, complete);
 
   if (isDone && !isPending && !isSuccess) {
     return (

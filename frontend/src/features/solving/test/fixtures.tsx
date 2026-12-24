@@ -10,9 +10,9 @@ import { useToastStore } from '@/shared/ui/Toast/toastStore';
 
 import type { Solve, SolveSession, TimedSolve } from '../api/types';
 import {
-  addUp,
   byNewest,
   calculateMetric,
+  calculateStatistics,
   DNF,
   fasterOf,
   METRICS,
@@ -20,16 +20,23 @@ import {
 } from '../lib/averages';
 import { useSelectedSession } from '../model/selectedSession';
 import { useUnsavedSolves } from '../model/unsavedSolves';
-import { calculateStatistics, fastestOf } from '../model/useSessionStatistics';
+import { fastestOf } from '../model/useSessionStatistics';
 import { useVisitorSolves } from '../model/visitorSolves';
 import { SolveHistoryPage } from '../ui/SolveHistoryPage';
-import styles from '../ui/Timer.module.css';
 import { TimerPage } from '../ui/TimerPage';
 
 const DATE = '2026-12-22T10:00:00Z';
 
 export function session(id: string, name: string): SolveSession {
-  return { id, name, solve_count: 0, created_at: DATE, updated_at: DATE };
+  return {
+    id,
+    name,
+    solve_count: 0,
+    best_ms: null,
+    last_solved_at: null,
+    created_at: DATE,
+    updated_at: DATE,
+  };
 }
 
 export function storedSolve(id: string, sessionId: string, changes: Partial<Solve> = {}): Solve {
@@ -49,9 +56,29 @@ export function storedSolve(id: string, sessionId: string, changes: Partial<Solv
 const toResult = (value: number | null | undefined) =>
   value == null ? null : { is_dnf: value === DNF, time_ms: value === DNF ? null : value };
 
+/** What the API says about the solves of a session. */
+function summaryOf(solves: Solve[]) {
+  const best = fastestOf(solves);
+  return {
+    solve_count: solves.length,
+    best_ms: best ? resultOf(best) : null,
+    last_solved_at: solves.toSorted(byNewest)[0]?.solved_at ?? null,
+  };
+}
+
+/** The mean leaves out the DNFs. */
+function meanOf(solves: Solve[]) {
+  const times = solves.map(resultOf).filter((result) => result !== DNF);
+  const total = times.reduce((sum, time) => sum + time, 0);
+  return {
+    mean: times.length > 0 ? Math.floor(total / times.length + 0.5) : null,
+    dnfs: solves.length - times.length,
+    total,
+  };
+}
+
 function statisticsOf(kind: string | undefined, solves: Solve[]): unknown {
-  const { mean, dnfs } = calculateStatistics(solves);
-  const total_ms = addUp(solves.map(resultOf)).sum;
+  const { mean, dnfs, total: total_ms } = meanOf(solves);
   const solve_count = solves.length;
   if (kind === 'overview') {
     const best = fastestOf(solves);
@@ -68,8 +95,8 @@ function statisticsOf(kind: string | undefined, solves: Solve[]): unknown {
   if (kind === 'times') {
     // An average never mixes sessions. The newest session has the current ones.
     const newestFirst = solves.toSorted(byNewest);
-    const sessions = [...new Set(newestFirst.map((solve) => solve.session_id))].map(
-      (id) => calculateStatistics(solves.filter((solve) => solve.session_id === id)).metrics,
+    const sessions = [...new Set(newestFirst.map((solve) => solve.session_id))].map((id) =>
+      calculateStatistics(solves.filter((solve) => solve.session_id === id)),
     );
     return {
       solve_count,
@@ -92,7 +119,7 @@ function statisticsOf(kind: string | undefined, solves: Solve[]): unknown {
   for (let start = 0; start < solve_count; start += size) {
     const group = oldestFirst.slice(start, start + size);
     const best = fastestOf(group);
-    const { mean: mean_ms, dnfs: dnf_count } = calculateStatistics(group);
+    const { mean: mean_ms, dnfs: dnf_count } = meanOf(group);
     points.push({
       first_solved_at: group[0]!.solved_at,
       last_solved_at: group.at(-1)!.solved_at,
@@ -156,7 +183,7 @@ export function stubSolvingApi(sessions = [session('session-1', 'Session 1')]) {
         if (api.sessions.length === 0) api.sessions = [session('session-new', 'Session 1')];
         const items = api.sessions.map((item) => ({
           ...item,
-          solve_count: api.solves.filter((solve) => solve.session_id === item.id).length,
+          ...summaryOf(api.solves.filter((solve) => solve.session_id === item.id)),
         }));
         return jsonResponse(200, {
           items,
@@ -247,7 +274,7 @@ export function stubSolvingApi(sessions = [session('session-1', 'Session 1')]) {
 
 export function resetSolvingStores(): void {
   localStorage.clear();
-  useUnsavedSolves.setState({ solves: [], saving: false });
+  useUnsavedSolves.setState({ solves: [], saving: false, failed: [] });
   useVisitorSolves.setState({ solves: [] });
   useSelectedSession.setState({ userId: null, sessionId: null });
   useToastStore.setState({ toasts: [] });
@@ -263,6 +290,7 @@ export function renderTimer(path: InitialEntry = '/timer') {
       { path: '/timer', element: <TimerPage /> },
       { path: '/timer/history/:solveId?', element: <SolveHistoryPage /> },
       { path: '/login', element: <p>Sign-in page</p> },
+      { path: '/register', element: <p>Registration page</p> },
     ],
     { initialEntries: [path] },
   );
@@ -294,7 +322,7 @@ export const releaseSpace = (time = 0) => press('keyUp', time);
 
 /** The clock has turned green: releasing it starts the solve. */
 export const untilArmed = () =>
-  waitFor(() => expect(screen.getByRole('timer')).toHaveClass(String(styles.armed)));
+  waitFor(() => expect(screen.getByRole('timer')).toHaveAttribute('data-phase', 'armed'));
 
 /** Holds the spacebar until the timer is armed, solves, and stops it. */
 export async function timeSolve(durationMs: number) {

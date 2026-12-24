@@ -1,0 +1,77 @@
+.stickers {
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 44px));
+  gap: 8px;
+  justify-content: center;
+  width: 100%;
+  margin-bottom: clamp(28px, 8.445vh, 76px);
+  padding-inline: var(--page-margin);
+}
+
+.sticker {
+  aspect-ratio: 1;
+  border-radius: 20.5%;
+  background-color: #fff;
+  transition: background-color var(--duration-feedback) ease;
+}
+
+.last {
+  background-color: var(--signal-stop-light);
+}
+
+.used {
+  background-color: var(--mat-control);
+}
+
+.notes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: clamp(20px, 7.112vh, 64px);
+  padding-inline: var(--page-margin);
+  text-align: center;
+}
+
+.call {
+  min-height: 34px;
+  color: var(--ink);
+  font: var(--type-section-title);
+  letter-spacing: var(--tracking-section-title);
+}
+
+.hint {
+  margin-top: 8px;
+  color: var(--text-quiet);
+  font: var(--type-lead);
+}
+
+.cancel {
+  margin-top: 36px;
+}
+
+.hidden {
+  visibility: hidden;
+}
+
+@media (max-width: 959px) {
+  .stickers {
+    gap: 4px;
+    margin-bottom: 40px;
+  }
+
+  .notes {
+    margin-top: 36px;
+  }
+
+  .call {
+    min-height: 30px;
+  }
+
+  .hint {
+    font: var(--type-reading);
+  }
+
+  .cancel {
+    margin-top: 28px;
+  }
+}

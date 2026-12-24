@@ -1,7 +1,6 @@
 import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
-  type RefObject,
   useEffect,
   useEffectEvent,
   useRef,
@@ -40,12 +39,14 @@ export interface FinishedAttempt {
   settings: TimerSettings;
 }
 
-const CONTROLS = 'a, button, input, select, textarea, [contenteditable]';
+const FIELDS = 'input, select, textarea, [contenteditable]';
+const CONTROLS = `a, button, ${FIELDS}`;
+
+/** The spacebar belongs to the buttons of an open dialog, however they got the focus. */
+const isBehindDialog = () => document.querySelector('dialog[open]') !== null;
 
 interface HoldTimerOptions {
   settings: TimerSettings;
-  /** The surface that is held on a touch screen. Its controls are left alone. */
-  surfaceRef: RefObject<HTMLElement | null>;
   /** The timer cannot be started, for example while a dialog is open. */
   disabled: boolean;
   /** Called while the input that began the inspection is handled. */
@@ -61,13 +62,7 @@ interface HoldTimerOptions {
  * Times come from the input events, not from when their handlers run, so a
  * busy page does not make a solve longer.
  */
-export function useHoldTimer({
-  settings,
-  surfaceRef,
-  disabled,
-  onInspect,
-  onFinish,
-}: HoldTimerOptions) {
+export function useHoldTimer({ settings, disabled, onInspect, onFinish }: HoldTimerOptions) {
   const [attempt, setAttempt] = useState<Attempt>({
     phase: 'ready',
     settings,
@@ -171,15 +166,14 @@ export function useHoldTimer({
       // The Enter that began the inspection must not start the solve as well.
       if (event.key === 'Enter' && event.repeat) event.preventDefault();
     }
-    if (event.code !== 'Space' || disabled) return;
-    // Behind the open navigation of a small screen.
-    if (surfaceRef.current?.checkVisibility?.() === false) return;
-    // Space presses a control reached with Tab. After a click it is meant for
-    // the timer, although the clicked button still has the focus. So it is on a
-    // link, which Space does not press: the one that led here keeps the focus.
-    // The control gives it up, because the browser outlines it once a key is
-    // pressed.
+    if (event.code !== 'Space' || disabled || isBehindDialog()) return;
+    // Space writes in a field, and presses a control reached with Tab. After a
+    // click it is meant for the timer, although the clicked button still has the
+    // focus. So it is on a link, which Space does not press: the one that led
+    // here keeps the focus. The control gives it up, because the browser
+    // outlines it once a key is pressed.
     const control = event.target instanceof Element ? event.target.closest(CONTROLS) : null;
+    if (control?.matches(FIELDS)) return;
     if (control && !control.matches('a') && !focusedByPointer) return;
     if (control instanceof HTMLElement) control.blur();
     event.preventDefault();
@@ -262,6 +256,7 @@ export function useHoldTimer({
     /** The attempt under way. Its times are on the clock of performance.now(). */
     attempt,
     cancelInspection: reset,
+    /** For the surface that is held on a touch screen. Its controls are left alone. */
     surfaceProps: {
       onPointerDown: (event: ReactPointerEvent) => {
         if (event.pointerType === 'mouse' || !event.isPrimary || ownsPress.current) return;

@@ -319,6 +319,29 @@ async def test_session_can_be_renamed(api: Api) -> None:
     assert await api.sessions() == [response.json()]
 
 
+async def test_sessions_show_their_best_and_last_solve(api: Api) -> None:
+    await api.save(duration_ms=12_000)
+    # Faster, but not with the penalty.
+    await api.save(
+        duration_ms=11_000, penalty="PLUS_TWO", solved_at="2026-12-22T13:00:00Z"
+    )
+    dnfs = await api.create_session("Tests")
+    await api.save(session_id=dnfs["id"], penalty="DNF")
+    empty = await api.create_session("New")
+
+    sessions = [
+        (item["name"], item["solve_count"], item["best_ms"], item["last_solved_at"])
+        for item in await api.sessions()
+    ]
+
+    assert sessions == [
+        ("New", 0, None, None),
+        ("Tests", 1, None, "2026-12-22T12:00:00Z"),
+        ("Session 1", 2, 12_000, "2026-12-22T13:00:00Z"),
+    ]
+    assert (empty["best_ms"], empty["last_solved_at"]) == (None, None)
+
+
 async def test_deleting_a_session_deletes_only_its_solves(api: Api) -> None:
     kept = await api.save()
     session = await api.create_session("Tests")

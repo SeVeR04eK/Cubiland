@@ -62,8 +62,6 @@ export function useScrambles(first?: string) {
 
   return {
     scramble,
-    /** Whether a scramble was ever shown. */
-    started: hasFirst || generates,
     /** A generator that could not start keeps failing until the page is loaded again. */
     needsReload: !generates && failures > 1,
     next,

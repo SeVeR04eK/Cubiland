@@ -6,7 +6,8 @@ import type { Penalty } from '../api/types';
 const PLUS_TWO_AFTER_MS = 15_000;
 const DNF_AFTER_MS = 17_000;
 
-const LENGTH_MS = { OFF: 0, '15S': 15_000, '17S': 17_000 };
+/** How long an inspection may take. */
+export const INSPECTION_SECONDS = { OFF: 0, '15S': 15, '17S': 17 };
 
 /** The penalty of a solve that starts after this much inspection. */
 export function inspectionPenalty(settings: TimerSettings, inspectedMs: number): Penalty {
@@ -21,5 +22,7 @@ export function formatInspection(settings: TimerSettings, inspectedMs: number): 
   if (penalty === 'DNF') return 'DNF';
   if (penalty === 'PLUS_TWO') return '+2';
   if (!settings.inspection_countdown) return 'Inspect';
-  return String(Math.max(0, Math.ceil((LENGTH_MS[settings.inspection] - inspectedMs) / 1000)));
+  return String(
+    Math.max(0, Math.ceil(INSPECTION_SECONDS[settings.inspection] - inspectedMs / 1000)),
+  );
 }

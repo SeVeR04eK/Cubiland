@@ -128,16 +128,22 @@ class SolveSessionResponse(BaseModel):
     id: UUID
     name: str
     solve_count: int
+    best_ms: int | None = Field(
+        description="With the penalty; null without a solve that is not a DNF."
+    )
+    last_solved_at: datetime | None
     created_at: datetime
     updated_at: datetime
 
     @classmethod
     def from_overview(cls, overview: SessionOverview) -> Self:
-        session = overview.session
+        session, summary = overview.session, overview.summary
         return cls(
             id=session.id,
             name=session.name,
-            solve_count=overview.solve_count,
+            solve_count=summary.solve_count,
+            best_ms=summary.best_ms,
+            last_solved_at=summary.last_solved_at,
             created_at=session.created_at,
             updated_at=session.updated_at,
         )

@@ -1,7 +1,6 @@
 import { infiniteQueryOptions, type QueryClient, queryOptions } from '@tanstack/react-query';
 
-import { byNewest, calculateMean } from '../lib/averages';
-import { resultMs } from '../lib/formatTime';
+import { byNewest } from '../lib/averages';
 import { localDay } from '../lib/localDay';
 import { fetchOverview, fetchSessions, fetchSolve, fetchSolves, fetchTimes } from './solvingApi';
 import type { Page, Solve } from './types';
@@ -80,20 +79,6 @@ export const timesQuery = (sessionId: string | null) =>
     queryFn: ({ signal }) => fetchTimes(sessionId, signal),
   });
 
-/** Counts a new solve at once, then loads the statistics again. */
-function addToStatistics(queryClient: QueryClient, solve: Solve): void {
-  const time = resultMs(solve);
-  queryClient.setQueryData(overviewQuery(solve.session_id).queryKey, (overview) => {
-    if (!overview) return undefined;
-    const solve_count = overview.solve_count + 1;
-    if (time === null) return { ...overview, solve_count, dnf_count: overview.dnf_count + 1 };
-    const total_ms = overview.total_ms + time;
-    const mean_ms = calculateMean({ sum: total_ms, timed: solve_count - overview.dnf_count });
-    return { ...overview, solve_count, total_ms, mean_ms };
-  });
-  void queryClient.invalidateQueries({ queryKey: STATISTICS_KEY });
-}
-
 /**
  * Drops the statistics after a solve was changed or deleted: a best that it was
  * part of is wrong from then on. Those on the screen are loaded again.
@@ -119,7 +104,7 @@ export function showSavedSolve(queryClient: QueryClient, solve: Solve): void {
         byNewest(solve, recent.items[index]!) > 0),
   );
   if (mayBeStored) resetStatistics(queryClient);
-  else addToStatistics(queryClient, solve);
+  else void queryClient.invalidateQueries({ queryKey: STATISTICS_KEY });
   queryClient.setQueryData<Page<Solve>>(
     queryKey,
     (page) =>
@@ -137,10 +122,20 @@ export function showSavedSolve(queryClient: QueryClient, solve: Solve): void {
   void queryClient.invalidateQueries({ queryKey: ['solve-sessions'] });
 }
 
+/** Loads everything about solves again, when it is not known what the API has stored. */
+export function reloadSolves(queryClient: QueryClient): void {
+  resetStatistics(queryClient);
+  void queryClient.invalidateQueries({ queryKey: ['solves'] });
+  void queryClient.invalidateQueries({ queryKey: ['solve-sessions'] });
+}
+
+/** What the lists need to find a solve. */
+type ListedSolve = Pick<Solve, 'id' | 'session_id'>;
+
 /** Changes every loaded page that belongs to a list with this solve, and loads the lists again. */
 function changeLists(
   queryClient: QueryClient,
-  { session_id }: Solve,
+  { session_id }: ListedSolve,
   changePage: (page: Page<Solve>) => Page<Solve>,
 ): void {
   for (const { queryKey } of [recentSolvesQuery(session_id), latestSolvesQuery()]) {
@@ -169,7 +164,7 @@ export function showChangedSolve(queryClient: QueryClient, solve: Solve): void {
  * Takes a deleted solve out of every list. It counts towards the total of each
  * page, also of those that do not show it.
  */
-export function forgetSolve(queryClient: QueryClient, solve: Solve): void {
+export function forgetSolve(queryClient: QueryClient, solve: ListedSolve): void {
   queryClient.removeQueries({ queryKey: solveQuery(solve.id).queryKey });
   changeLists(queryClient, solve, ({ items, pagination }) => ({
     items: items.filter((item) => item.id !== solve.id),

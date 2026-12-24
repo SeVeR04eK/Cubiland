@@ -4,8 +4,8 @@ import { beep } from '../lib/sound';
 
 /** As the judge calls out in a competition. */
 const ALERTS = [
-  { atMs: 8_000, text: '8 seconds used', beeps: 1 },
-  { atMs: 12_000, text: '12 seconds used', beeps: 2 },
+  { atMs: 8_000, text: '8 seconds', beeps: 1 },
+  { atMs: 12_000, text: '12 seconds', beeps: 2 },
 ];
 const SHOWN_MS = 2_000;
 

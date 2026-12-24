@@ -1,7 +1,8 @@
 import { cx } from '@/shared/lib/cx';
+import { Button } from '@/shared/ui';
 
 import type { Penalty } from '../api/types';
-import styles from './Timer.module.css';
+import styles from './PenaltyButtons.module.css';
 
 const PENALTIES: { value: Penalty; label: string; description: string }[] = [
   { value: 'PLUS_TWO', label: '+2', description: 'Add 2 seconds' },
@@ -19,17 +20,18 @@ export function PenaltyButtons({ penalty, disabled, onChange }: PenaltyButtonsPr
   return (
     <div role="group" aria-label="Penalty" className={styles.penalties}>
       {PENALTIES.map(({ value, label, description }) => (
-        <button
+        <Button
           key={value}
-          type="button"
+          kind="secondary"
+          size="small"
           title={description}
           aria-pressed={penalty === value}
           disabled={disabled}
-          className={cx(styles.penalty, penalty === value && styles.penaltySet)}
+          className={cx(styles.penalty, penalty === value && styles.set)}
           onClick={() => onChange(penalty === value ? 'NONE' : value)}
         >
           {label}
-        </button>
+        </Button>
       ))}
     </div>
   );

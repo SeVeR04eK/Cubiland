@@ -1,12 +1,30 @@
 import { fileURLToPath, URL } from 'node:url';
 
 import react from '@vitejs/plugin-react';
-import { loadEnv, type ProxyOptions } from 'vite';
+import { loadEnv, type Plugin, type ProxyOptions } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 // 127.0.0.1 rather than localhost: Node may resolve localhost to ::1, while
 // Docker Compose publishes the API on 127.0.0.1 only.
 const DEFAULT_API_PROXY_TARGET = 'http://127.0.0.1:8000';
+
+/**
+ * Loads the text font with the page. The browser would otherwise find it only
+ * when the first text is shown, and that text would change its width later.
+ */
+const preloadTextFont: Plugin = {
+  name: 'preload-text-font',
+  apply: 'build',
+  transformIndexHtml: {
+    order: 'post',
+    handler(_html, { bundle = {} }) {
+      const font = Object.keys(bundle).find((file) => /rubik-latin-wght-normal/.test(file));
+      if (!font) throw new Error('The text font is not part of the build.');
+      const attrs = { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: '' };
+      return [{ tag: 'link', attrs: { ...attrs, href: `/${font}` }, injectTo: 'head' }];
+    },
+  },
+};
 
 export default defineConfig(({ mode }) => {
   // These variables have no VITE_ prefix, so they configure the dev server
@@ -27,7 +45,7 @@ export default defineConfig(({ mode }) => {
   };
 
   return {
-    plugins: [react()],
+    plugins: [react(), preloadTextFont],
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),

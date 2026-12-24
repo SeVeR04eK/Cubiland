@@ -1,0 +1,152 @@
+.root {
+  position: relative;
+  min-width: 0;
+}
+
+.toggle {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ink);
+  font: var(--type-row-title);
+  cursor: pointer;
+}
+
+/* The area that can be touched is 44 px high. */
+.toggle::before {
+  position: absolute;
+  inset: -9px -8px;
+  content: '';
+}
+
+.label,
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chevron {
+  flex: none;
+  transition: transform var(--duration-transition) var(--easing-out);
+}
+
+.toggle[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
+}
+
+/* It grows from the name that opens it. */
+.menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: -12px;
+  z-index: 1;
+  width: 320px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background-color: var(--ground);
+  transform-origin: 40px top;
+  transition:
+    opacity var(--duration-feedback) ease,
+    transform var(--duration-feedback) var(--easing-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+.menu[data-state='closed'] {
+  opacity: 0;
+  transform: scale(0.96);
+  pointer-events: none;
+}
+
+/* A cut row shows that there are more. */
+.sessions {
+  max-height: min(312px, 100dvh - 260px);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.session,
+.action {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--ink);
+  font: var(--type-label);
+  text-align: left;
+  cursor: pointer;
+}
+
+.session:focus-visible,
+.action:focus-visible {
+  outline-offset: -3px;
+}
+
+.session {
+  min-height: 48px;
+  font: var(--type-reading-strong);
+}
+
+.current {
+  background-color: var(--soft);
+}
+
+.name {
+  flex: 1;
+}
+
+.count {
+  flex: none;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.check {
+  display: flex;
+  flex: none;
+  width: 20px;
+}
+
+.sessions + .action {
+  position: relative;
+  margin-top: 17px;
+}
+
+.sessions + .action::before {
+  position: absolute;
+  inset: -9px 0 auto;
+  height: 1px;
+  background-color: var(--line);
+  content: '';
+}
+
+.action > svg {
+  flex: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .session:hover,
+  .action:hover {
+    background-color: var(--soft);
+  }
+}

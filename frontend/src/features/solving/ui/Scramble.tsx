@@ -1,0 +1,73 @@
+import { SkipForward } from 'lucide-react';
+
+import { cx } from '@/shared/lib/cx';
+import { Button, Skeleton, StatusMessage } from '@/shared/ui';
+
+import type { ScrambleState } from '../model/useScrambles';
+import styles from './Scramble.module.css';
+
+interface ScrambleProps {
+  scramble: ScrambleState;
+  /** The generator works only after the page is loaded again. */
+  needsReload: boolean;
+  onNext: () => void;
+  /** Steps back while something else is asked. */
+  dimmed?: boolean;
+}
+
+/** The moves that scramble the cube, in columns, and a way to skip them. */
+export function Scramble({ scramble, needsReload, onNext, dimmed = false }: ScrambleProps) {
+  const hasFailed = scramble.status === 'error';
+  return (
+    <>
+      <div data-no-hold className={cx(styles.scramble, dimmed && styles.dimmed)}>
+        <h2 className="visually-hidden">Scramble</h2>
+        {scramble.status === 'ready' && (
+          <p className={styles.moves}>
+            {scramble.moves.split(' ').map((move, index) => (
+              <span key={index}>{move} </span>
+            ))}
+          </p>
+        )}
+        {scramble.status === 'loading' && (
+          <div className={cx(styles.moves, styles.shapes)}>
+            <p role="status" className="visually-hidden">
+              Preparing the scramble
+            </p>
+            {Array.from({ length: 20 }, (_, index) => (
+              <Skeleton key={index} />
+            ))}
+          </div>
+        )}
+        {hasFailed && (
+          <StatusMessage tone="error" className={styles.failure}>
+            {needsReload
+              ? 'There is no scramble. Load the page again to get one.'
+              : 'The scramble could not be prepared. The clock starts when there is one.'}
+          </StatusMessage>
+        )}
+      </div>
+      {hasFailed ? (
+        <Button
+          kind="secondary"
+          size="small"
+          className={styles.next}
+          onClick={needsReload ? () => window.location.reload() : onNext}
+        >
+          {needsReload ? 'Load the page again' : 'Try again'}
+        </Button>
+      ) : (
+        <Button
+          kind="secondary"
+          size="small"
+          icon={<SkipForward size={18} />}
+          aria-disabled={scramble.status === 'loading'}
+          className={styles.next}
+          onClick={() => scramble.status === 'ready' && onNext()}
+        >
+          Next scramble
+        </Button>
+      )}
+    </>
+  );
+}

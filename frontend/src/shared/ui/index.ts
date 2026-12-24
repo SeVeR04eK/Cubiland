@@ -15,6 +15,7 @@ export {
   type StatusTone,
 } from './StatusMessage/StatusMessage';
 export { Toaster } from './Toast/Toaster';
+export { useFailureMessage } from './Toast/useFailureMessage';
 export { toast, type ToastAction, type ToastOptions, type ToastTone } from './Toast/toastStore';
 export {
   EmptyState,

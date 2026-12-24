@@ -1,0 +1,243 @@
+.head {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+}
+
+.head > * {
+  flex: none;
+}
+
+.head > :first-child {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.name {
+  display: flex;
+}
+
+.title {
+  color: var(--ink);
+  font: var(--type-row-title);
+}
+
+.failure {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  margin-top: 16px;
+}
+
+.total {
+  flex: none;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.table,
+.table > * {
+  display: block;
+}
+
+.table {
+  font: var(--type-label-quiet);
+}
+
+.table :is(th, td) {
+  padding: 0;
+  font: inherit;
+  text-align: left;
+}
+
+.average {
+  display: grid;
+  grid-template-columns: 112px 92px 92px;
+  align-items: center;
+  height: 32px;
+}
+
+.average > :is(th, td):not(:first-child) {
+  text-align: right;
+}
+
+.average > td:nth-child(2):not(:last-child) {
+  font: var(--type-label);
+}
+
+/* The averages start 12 px below the name, and the solves 16 px below them. */
+.average.titles {
+  height: 30px;
+  margin-top: 12px;
+  padding-top: 1px;
+}
+
+.table .titles > :is(th, td) {
+  color: var(--text-quiet);
+  font: var(--type-small);
+}
+
+.solve.titles {
+  height: 32px;
+  margin-top: 16px;
+  padding-top: 1px;
+  border-block: 1px solid var(--line);
+}
+
+.solve {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 104px;
+  align-items: center;
+  height: 40px;
+}
+
+.solve > :is(th, td):not(:first-child) {
+  text-align: right;
+}
+
+.solve > th,
+.solve > :last-child,
+.number {
+  color: var(--text-quiet);
+}
+
+/* As many whole rows as the window has room for; the design has room for nine. */
+.solves {
+  display: block;
+  max-height: 360px;
+  max-height: clamp(120px, round(down, 100dvh - 510px, 40px), 800px);
+  margin-inline: -12px;
+  padding-inline: 12px;
+  overflow: hidden;
+}
+
+.expanded {
+  max-height: none;
+}
+
+/* Behind the row, and wider, so that its text stays in line with the others. */
+.last::before {
+  position: absolute;
+  inset: 0 -12px;
+  z-index: -1;
+  border-radius: var(--radius-selected);
+  background-color: var(--soft);
+  content: '';
+}
+
+.time {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  font: var(--type-label);
+  white-space: nowrap;
+}
+
+.unsaved {
+  color: var(--error);
+  font: var(--type-small-strong);
+}
+
+.dnf {
+  color: var(--error);
+}
+
+.none {
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.empty {
+  margin-top: 12px;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.all {
+  display: flex;
+  align-items: center;
+  height: 44px;
+}
+
+/* The shapes have the places of what they stand for. */
+.loadingAverages {
+  margin-top: 42px;
+}
+
+.loadingAverages > div,
+.loadingSolves > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 32px;
+}
+
+.loadingSolves {
+  margin-top: 16px;
+}
+
+.loadingSolves > div {
+  height: 48px;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 959px) {
+  .head {
+    min-height: 26px;
+  }
+
+  .summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    justify-content: space-between;
+    margin: 12px 0 0;
+  }
+
+  /* As wide as a usual time, so that the columns stay when the times arrive. */
+  .summary > div {
+    min-width: 66px;
+  }
+
+  .summary > :first-child {
+    min-width: 51px;
+  }
+
+  .summary dt {
+    color: var(--text-quiet);
+    font: var(--type-small);
+  }
+
+  .summary dd {
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    min-height: 26px;
+    margin: 0;
+    font: var(--type-row-title);
+  }
+
+  .summary .none {
+    font: inherit;
+  }
+
+  .lastSolves {
+    margin: 11px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lastSolves > li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 40px;
+    border-top: 1px solid var(--line);
+    font: var(--type-label-quiet);
+  }
+}

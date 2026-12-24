@@ -13,6 +13,7 @@ import {
   UnsavedNote,
   useUnsavedSolves,
 } from '@/features/solving';
+import { countOf } from '@/shared/lib/countOf';
 import { formatRecentDateTime } from '@/shared/lib/formatDate';
 import { FROM_PAGE, useDialogRoute } from '@/shared/lib/useDialogRoute';
 import {
@@ -30,9 +31,6 @@ import { formatDuration } from '../lib/chart';
 import { BestAverageDialog } from './BestAverageDialog';
 import styles from './PerformancePage.module.css';
 import { SolveTimesChart } from './SolveTimesChart';
-
-const count = (value: number, name: string) =>
-  `${value.toLocaleString('en-GB')} ${value === 1 ? name : `${name}s`}`;
 
 /**
  * The user's saved solves of all sessions in numbers and over time. The solves
@@ -136,7 +134,7 @@ export function PerformancePage() {
           <h2 id="personal-best">Personal best</h2>
           <p className={styles.number}>{formatDuration(personal_best.time_ms, decimals)}</p>
           <p className={styles.caption}>
-            Fastest of {count(solve_count, 'solve')} ·{' '}
+            Fastest of {countOf(solve_count, 'solve')} ·{' '}
             <Link to={`/timer/history/${personal_best.solve_id}?session=all`}>
               {formatRecentDateTime(personal_best.solved_at)}
             </Link>
@@ -146,8 +144,8 @@ export function PerformancePage() {
           <h2 id="mean">Mean</h2>
           <p className={styles.number}>{formatDuration(mean_ms, decimals)}</p>
           <p className={styles.caption}>
-            {timed === 1 ? 'Your only solve' : `Of all ${count(timed, 'solve')}`} with a time
-            {dnf_count > 0 && <> · {count(dnf_count, 'DNF')} left out</>}
+            {timed === 1 ? 'Your only solve' : `Of all ${countOf(timed, 'solve')}`} with a time
+            {dnf_count > 0 && <> · {countOf(dnf_count, 'DNF')} left out</>}
           </p>
         </section>
       </div>
@@ -176,7 +174,7 @@ export function PerformancePage() {
           <p className={styles.caption}>
             Your fastest solves in a row within one session. Mo3 is a plain mean; the others leave
             out the fastest and the slowest solves.
-            {covered < solve_count && <> Only your newest {count(covered, 'solve')} count.</>}
+            {covered < solve_count && <> Only your newest {countOf(covered, 'solve')} count.</>}
           </p>
         </section>
       )}

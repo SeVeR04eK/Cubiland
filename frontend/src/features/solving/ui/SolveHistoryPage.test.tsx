@@ -310,14 +310,11 @@ describe('SolveHistoryPage', () => {
       await screen.findByRole('table');
 
       await userEvent.click(screen.getByRole('link', { name: 'Timer' }));
-      await userEvent.click(await screen.findByRole('button', { name: 'Sessions' }));
-      const sessions = within(await dialog('Sessions'));
-      await userEvent.click(await sessions.findByRole('button', { name: 'Delete Session 1' }));
-      await userEvent.click(screen.getByRole('button', { name: 'Confirm delete' }));
+      await userEvent.click(await screen.findByRole('button', { name: 'One-handed' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Rename or delete' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Delete Session 1' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Delete session' }));
       await waitFor(() => expect(api.solves).toHaveLength(1));
-      await userEvent.click(
-        within(await dialog('Sessions')).getByRole('button', { name: 'Close' }),
-      );
       api.failures['GET /solves'] = 'pending';
       // The list that was loaded before.
       await act(() => router.navigate(ALL));
@@ -359,7 +356,7 @@ describe('SolveHistoryPage', () => {
     it('leave nothing behind for Back when they are closed', async () => {
       stubHistory();
       const { router } = renderTimer('/timer');
-      await userEvent.click(await screen.findByRole('link', { name: 'History' }));
+      await userEvent.click(await screen.findByRole('link', { name: 'See this solve' }));
 
       await userEvent.click(await detailsOf('1:04.45+'));
       const close = within(await dialog()).getByRole('button', { name: 'Close' });

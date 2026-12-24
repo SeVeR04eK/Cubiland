@@ -17,6 +17,7 @@ from src.modules.solving.domain.exceptions import (
 )
 from src.modules.solving.domain.repositories import (
     FastestSolve,
+    SessionSummary,
     SolveFilter,
     SolveGroup,
     SolveRepository,
@@ -37,6 +38,7 @@ __all__ = [
     "InvalidSolveError",
     "InvalidSolveSessionError",
     "Penalty",
+    "SessionSummary",
     "Solve",
     "SolveFilter",
     "SolveGroup",

@@ -4,14 +4,20 @@ from uuid import UUID, uuid4
 
 from src.modules.solving.application.exceptions import SolveSessionNotFoundError
 from src.modules.solving.application.unit_of_work import SolvingUnitOfWork
-from src.modules.solving.domain import FIRST_SESSION_NAME, SolveSession
+from src.modules.solving.domain import (
+    FIRST_SESSION_NAME,
+    SessionSummary,
+    SolveSession,
+)
 from src.shared.domain import UserId
+
+_WITHOUT_SOLVES = SessionSummary(solve_count=0, best_ms=None, last_solved_at=None)
 
 
 @dataclass(frozen=True, slots=True)
 class SessionOverview:
     session: SolveSession
-    solve_count: int
+    summary: SessionSummary = _WITHOUT_SOLVES
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,10 +45,10 @@ class SolveSessionService:
             sessions = await work.sessions.list_sessions(
                 user_id, limit=limit, offset=offset
             )
-            counts = await work.sessions.count_solves([item.id for item in sessions])
+            summaries = await work.sessions.summarize([item.id for item in sessions])
             return SessionPage(
                 items=[
-                    SessionOverview(session, counts.get(session.id, 0))
+                    SessionOverview(session, summaries.get(session.id, _WITHOUT_SOLVES))
                     for session in sessions
                 ],
                 total=await work.sessions.count_sessions(user_id),
@@ -52,7 +58,7 @@ class SolveSessionService:
         session = _new_session(user_id, name)
         async with self._unit_of_work.transaction() as work:
             await work.sessions.add(session)
-        return SessionOverview(session, solve_count=0)
+        return SessionOverview(session)
 
     async def rename_session(
         self, user_id: UserId, session_id: UUID, name: str
@@ -63,8 +69,8 @@ class SolveSessionService:
                 raise SolveSessionNotFoundError()
             session = session.renamed(name, datetime.now(UTC))
             await work.sessions.update(session)
-            counts = await work.sessions.count_solves([session.id])
-        return SessionOverview(session, counts.get(session.id, 0))
+            summaries = await work.sessions.summarize([session.id])
+        return SessionOverview(session, summaries.get(session.id, _WITHOUT_SOLVES))
 
     async def delete_session(self, user_id: UserId, session_id: UUID) -> None:
         """Delete the session and every solve in it."""

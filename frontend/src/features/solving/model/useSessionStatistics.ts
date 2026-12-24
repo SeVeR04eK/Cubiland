@@ -2,45 +2,16 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 import { overviewQuery, RECENT_SOLVES, timesQuery } from '../api/queries';
-import type { Page, Solve, StatisticsResult, TimedSolve } from '../api/types';
+import type { Page, Solve, StatisticsOverview, StatisticsResult, TimedSolve } from '../api/types';
 import {
-  addUp,
-  type Average,
   byNewest,
-  calculateMean,
-  calculateMetric,
+  calculateMetrics,
+  calculateStatistics,
   DNF,
   fasterOf,
-  type Metric,
-  METRICS,
   resultOf,
+  type SessionMetric,
 } from '../lib/averages';
-
-export interface SessionStatistics {
-  metrics: { metric: Metric; label: string; current: Average; best: Average }[];
-  /** Of all solves with a time. */
-  mean: Average;
-  /** How many solves the mean leaves out; unknown while it loads. */
-  dnfs: number | undefined;
-}
-
-const calculateMetrics = (results: readonly number[]) =>
-  METRICS.map(({ metric, label, ...rule }) => ({
-    metric,
-    label,
-    ...calculateMetric(results, rule),
-  }));
-
-/** Calculated from every solve there is. */
-export function calculateStatistics(solves: readonly TimedSolve[]): SessionStatistics {
-  const results = solves.toSorted(byNewest).map(resultOf);
-  const total = addUp(results);
-  return {
-    metrics: calculateMetrics(results),
-    mean: calculateMean(total),
-    dnfs: results.length - total.timed,
-  };
-}
 
 /** The fastest solve; of equally fast ones the first. Only DNFs have none. */
 export function fastestOf(solves: readonly TimedSolve[]): TimedSolve | undefined {
@@ -68,16 +39,15 @@ interface MemberSolves {
  * The averages of a signed-in user's session with the solves that are not saved
  * yet, so that they always match the solves on the screen. As long as every
  * solve of the session is loaded they are calculated here. In a longer session
- * the API adds the best averages and the mean of the solves that are not.
+ * the API adds the best averages of the solves that are not.
  */
 export function useSessionStatistics({ sessionId, recent, unsavedHere, unsaved }: MemberSolves) {
   // Loaded in time for the first solve that no longer fits.
   const long = recent !== undefined && recent.pagination.total >= RECENT_SOLVES;
   const times = useQuery({ ...timesQuery(sessionId), enabled: long });
-  const overview = useQuery({ ...overviewQuery(sessionId), enabled: long });
   const all = useQuery(overviewQuery(null));
 
-  const statistics = useMemo((): SessionStatistics | undefined => {
+  const statistics = useMemo((): SessionMetric[] | undefined => {
     if (!recent) return undefined;
     // A solve whose save went through without an answer is in both lists. The
     // one that waits here has the latest penalty.
@@ -105,57 +75,54 @@ export function useSessionStatistics({ sessionId, recent, unsavedHere, unsaved }
     );
     const fastestUnsaved = Math.min(DNF, ...unsavedHere.map(resultOf));
 
-    const added = addUp(unsavedHere.map(resultOf));
-    const removed = addUp(replaced.map(resultOf));
-    let mean: Average;
-    let dnfs: number | undefined;
-    if (overview.data && !isUnclear) {
-      const { solve_count, dnf_count, total_ms } = overview.data;
-      const timed = solve_count - dnf_count + added.timed - removed.timed;
-      mean = calculateMean({ sum: total_ms + added.sum - removed.sum, timed });
-      dnfs = solve_count + unsavedHere.length - replaced.length - timed;
-    }
-    return {
-      metrics: loaded.map(({ metric, label, current, best }) => {
-        const isSingle = metric === 'SINGLE';
-        const apiBest = times.data?.metrics.find((item) => item.metric === metric)?.best;
-        const isKnown = times.data && !isChanged && !isUnclear && (isSingle || !isBetween);
-        return {
-          metric,
-          label,
-          current: current ?? undefined,
-          best: isKnown
-            ? fasterOf(toAverage(apiBest), isSingle ? fasterOf(best, fastestUnsaved) : best)
-            : undefined,
-        };
-      }),
-      mean,
-      dnfs,
-    };
-  }, [recent, unsavedHere, times.data, overview.data]);
+    return loaded.map(({ metric, label, current, best }) => {
+      const isSingle = metric === 'SINGLE';
+      const apiBest = times.data?.metrics.find((item) => item.metric === metric)?.best;
+      const isKnown = times.data && !isChanged && !isUnclear && (isSingle || !isBetween);
+      return {
+        metric,
+        label,
+        current: current ?? undefined,
+        best: isKnown
+          ? fasterOf(toAverage(apiBest), isSingle ? fasterOf(best, fastestUnsaved) : best)
+          : undefined,
+      };
+    });
+  }, [recent, unsavedHere, times.data]);
 
-  let personalBestId: string | undefined;
-  if (all.data) {
-    const saved = (recent?.items ?? []).filter((item) => !unsaved.some(({ id }) => id === item.id));
-    const here = fastestOf([...saved, ...unsaved]);
-    const best = all.data.personal_best;
-    const latest = best && unsaved.find(({ id }) => id === best.solve_id);
-    if (!best || !latest || resultOf(latest) === best.time_ms) {
-      // Equally fast solves later on do not take the place of the first.
-      const isBeaten =
-        here &&
-        (!best ||
-          resultOf(here) < best.time_ms ||
-          (resultOf(here) === best.time_ms &&
-            Date.parse(here.solved_at) < Date.parse(best.solved_at)));
-      personalBestId = isBeaten ? here.id : best?.solve_id;
-    }
-  }
-
-  const failed = long && [times, overview].some((query) => query.isError && !query.data);
-  const retry = () => {
-    if (times.isError) void times.refetch();
-    if (overview.isError) void overview.refetch();
+  return {
+    statistics,
+    personalBest: all.data && personalBestOf(all.data.personal_best, recent, unsaved),
+    hasFailed: long && times.isError && !times.data,
+    retry: () => void times.refetch(),
   };
-  return { statistics, personalBestId, failed, retry };
+}
+
+export interface PersonalBest {
+  id: string;
+  time: number;
+}
+
+/**
+ * The fastest of all the user's solves: the saved one, unless one on this page
+ * beats it. It is null before the first time, and unknown when the saved one
+ * has got another penalty since.
+ */
+function personalBestOf(
+  best: StatisticsOverview['personal_best'],
+  recent: Page<Solve> | undefined,
+  unsaved: readonly TimedSolve[],
+): PersonalBest | null | undefined {
+  const latest = best && unsaved.find(({ id }) => id === best.solve_id);
+  if (best && latest && resultOf(latest) !== best.time_ms) return undefined;
+  const saved = (recent?.items ?? []).filter((item) => !unsaved.some(({ id }) => id === item.id));
+  const here = fastestOf([...saved, ...unsaved]);
+  // Equally fast solves later on do not take the place of the first.
+  const isBeaten =
+    here &&
+    (!best ||
+      resultOf(here) < best.time_ms ||
+      (resultOf(here) === best.time_ms && Date.parse(here.solved_at) < Date.parse(best.solved_at)));
+  if (isBeaten) return { id: here.id, time: resultOf(here) };
+  return best && { id: best.solve_id, time: best.time_ms };
 }

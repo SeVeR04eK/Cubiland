@@ -48,6 +48,29 @@ describe('Dialog', () => {
     expect(screen.queryByRole('heading', { name: 'Delete this solve?' })).not.toBeInTheDocument();
   });
 
+  it('gives the focus to the control that asks for it', async () => {
+    const dialog = (open: boolean) => (
+      <Dialog
+        open={open}
+        onClose={() => {}}
+        title="Delete Evenings?"
+        actions={
+          <>
+            <Button kind="destructive">Delete session</Button>
+            <Button data-autofocus kind="secondary">
+              Cancel
+            </Button>
+          </>
+        }
+      />
+    );
+    const { rerender } = render(dialog(false));
+
+    rerender(dialog(true));
+
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus();
+  });
+
   it('closes from the close button', async () => {
     render(<DeleteDialog />);
     await userEvent.click(screen.getByRole('button', { name: 'Delete solve' }));
