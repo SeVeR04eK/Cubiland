@@ -1,162 +1,169 @@
 /*
- * Design tokens from the Figma export (frontend/design). Roles follow the
- * "Cubing Dark" variables the 03-ui-design screens are drawn with. Components
- * use the role tokens; the primitive ramps are kept for future work, as the
- * design system asks.
+ * Design tokens of the "Cubiland" variables and text styles in the Figma export
+ * (frontend/design). The mat is the dark ground that the cube, the clock and
+ * everything the user does lie on. The sheet is the white ground for reading
+ * and filling in.
  */
 :root {
-  /* Primitives: neutral */
-  --zinc-950: #09090b;
-  --zinc-900: #111114;
-  --zinc-800: #18181b;
-  --zinc-700: #27272a;
-  --zinc-600: #3f3f46;
-  --zinc-500: #71717a;
-  --zinc-400: #a1a1aa;
-  --zinc-300: #d4d4d8;
-  --zinc-50: #fafafa;
+  /* Mat */
+  --mat-ground: #17191e;
+  --mat-deep: #0f1115;
+  --mat-raised: #22252c;
+  --mat-control: #30353f;
+  --mat-line: #6a7180;
+  --mat-text: #98a0ae;
+  --mat-text-light: #d5d9e0;
+  --mat-ink: #f6f7f9;
 
-  /* Primitives: screen surfaces, between the zinc steps */
-  --ink-900: #131316;
-  --ink-800: #1c1c20;
+  /* Sheet */
+  --sheet-ground: #fff;
+  --sheet-soft: #f2f4f7;
+  --sheet-line: #dadfe6;
+  --sheet-border: #868e9c;
+  --sheet-text: #555c69;
+  --sheet-ink: #17191e;
 
-  /* Primitives: brand blue */
-  --blue-50: #eff6ff;
-  --blue-100: #dbeafe;
-  --blue-200: #bfdbfe;
-  --blue-300: #93c5fd;
-  --blue-400: #60a5fa;
-  --blue-500: #3b82f6;
-  --blue-600: #2563eb;
-  --blue-700: #1d4ed8;
-  --blue-800: #1e40af;
-  --blue-900: #1e3a8a;
+  /* Brand and actions */
+  --brand-azure: #237af8;
+  --brand-cobalt: #0045d4;
+  --brand-sky: #6ba6ff;
+  --action-ground: #1763ea;
+  --action-hover: #1252c4;
+  --action-pressed: #0e44a6;
+  --action-busy: #4a6fb8;
+  --action-text: #fff;
 
-  /* Primitives: Rubik yellow (achievements and rewards only) */
-  --yellow-50: #fefce8;
-  --yellow-100: #fef9c3;
-  --yellow-200: #fef08a;
-  --yellow-300: #fde047;
-  --yellow-400: #facc15;
-  --yellow-500: #eab308;
-  --yellow-600: #ca8a04;
-  --yellow-700: #a16207;
+  /* Signals. Yellow is for records and stars only. */
+  --signal-record: #ffd21f;
+  --signal-ready: #0b7a41;
+  --signal-ready-light: #35d488;
+  --signal-stop: #c8261b;
+  --signal-stop-light: #ff7468;
+  --signal-stop-soft: #fcedeb;
 
-  /* Primitives: Rubik red */
-  --red-50: #fef2f2;
-  --red-100: #fee2e2;
-  --red-200: #fecaca;
-  --red-300: #fca5a5;
-  --red-400: #f87171;
-  --red-500: #ef4444;
-  --red-600: #dc2626;
-  --red-700: #b91c1c;
-
-  /* Primitives: status */
-  --green-500: #22c55e;
-  --amber-500: #f59e0b;
-
-  /* Primitives: cube stickers */
-  --sticker-white: #f4f4f5;
-  --sticker-yellow: #facc15;
-  --sticker-red: #ef4444;
-  --sticker-orange: #f97316;
-  --sticker-blue: #3b82f6;
-  --sticker-green: #22c55e;
-
-  /* Roles: surfaces, from darkest to lightest */
-  --color-canvas: var(--zinc-950);
-  --color-surface-base: var(--ink-900);
-  --color-surface-raised: var(--ink-800);
-  --color-surface-interactive: var(--zinc-700);
-  --color-surface-interactive-hover: var(--zinc-600);
-
-  /* Roles: borders */
-  --color-border-subtle: var(--zinc-700);
-  --color-border-control: var(--zinc-500);
-  --color-border-control-hover: var(--zinc-300);
-
-  /* Roles: text */
-  --color-text-primary: var(--zinc-50);
-  --color-text-secondary: var(--zinc-400);
-  --color-text-muted: var(--zinc-500); /* disabled labels only */
-  --color-text-on-action: #fff;
-  --color-text-on-accent: var(--zinc-950); /* on yellow and red fills */
-
-  /* Roles: actions, links and focus */
-  --color-action: var(--blue-600);
-  --color-action-hover: var(--blue-500);
-  --color-action-pressed: var(--blue-600);
-  --color-link: var(--blue-400);
-  --color-focus-ring: var(--blue-400);
-  --color-selected-surface: var(--blue-900);
-  --color-current-surface: rgb(96 165 250 / 13%); /* current navigation item */
-
-  /* Roles: achievements */
-  --color-achievement: var(--yellow-400);
-  --color-achievement-hover: var(--yellow-300);
-  --color-achievement-pressed: var(--yellow-500);
-
-  /* Roles: feedback */
-  --color-success: var(--green-500);
-  --color-warning: var(--amber-500);
-  --color-info: var(--blue-500);
-  --color-danger: var(--red-400);
-  --color-danger-hover: var(--red-300);
-  --color-danger-pressed: var(--red-400);
-  --color-error-text: var(--red-400);
-
-  /* Spacing: 4 px base */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 32px;
-  --space-10: 40px;
-  --space-12: 48px;
-  --space-16: 64px;
-  --space-24: 96px;
+  /* Covers the page behind a dialog. */
+  --backdrop: rgb(9 10 13 / 72%);
 
   /* Shapes */
-  --radius-control: 8px; /* buttons and inputs */
-  --radius-surface: 12px; /* cards and dialogs */
-  --radius-pill: 999px; /* badges */
-  --control-height: 40px; /* buttons and inputs */
-  --icon-button-size: 44px;
-  --icon-size: 24px;
-  --icon-size-sm: 20px;
+  --radius-control: 8px; /* buttons, fields, messages and rows in a menu */
+  --radius-panel: 12px; /* dialogs and menus */
+  --radius-selected: 6px; /* the selected part of a choice, loading shapes */
+  --radius-tag: 4px;
 
-  /* Elevation: reserved for selected surfaces and dialogs */
-  --shadow-subtle: 0 4px 16px 0 rgb(9 9 11 / 24%);
+  /* Layout */
+  --page-width: 1280px;
+  --page-margin: clamp(32px, 5.5556vw, 80px);
+  /* Aligns the content with a centred page on screens wider than the design. */
+  --page-gutter: max(var(--page-margin), (100% - var(--page-width)) / 2);
 
-  /* Typography: Inter, with JetBrains Mono for scrambles, times and overlines */
-  --font-sans:
-    'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
-    sans-serif;
-  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, Consolas, monospace;
-  --font-weight-regular: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 700;
+  /* Typography. "tracking" belongs to the style of the same name. */
+  --font:
+    'Rubik Variable', 'Rubik Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-  --text-h1: var(--font-weight-bold) 24px / 30px var(--font-sans);
-  --text-h2: var(--font-weight-semibold) 18px / 24px var(--font-sans);
-  --text-body: var(--font-weight-regular) 14px / 20px var(--font-sans);
-  --text-label: var(--font-weight-medium) 14px / 20px var(--font-sans);
-  --text-caption: var(--font-weight-regular) 12px / 16px var(--font-sans);
-  --text-scramble: var(--font-weight-medium) 14px / 22px var(--font-mono);
-  --text-overline: var(--font-weight-medium) 12px / 16px var(--font-mono);
-  --tracking-overline: 0.03em;
+  --type-start: 600 clamp(56px, 5.8334vw, 84px) / 1.0238 var(--font);
+  --tracking-start: -0.0214em;
+  --type-lesson-title: 600 clamp(44px, 4.1667vw, 60px) / 1.1 var(--font);
+  --tracking-lesson-title: -0.02em;
+  --type-page-title: 600 clamp(38px, 3.3334vw, 48px) / 1.125 var(--font);
+  --tracking-page-title: -0.0167em;
+  --type-section-title: 600 28px / 34px var(--font);
+  --tracking-section-title: -0.3px;
+  --type-dialog-title: 600 25px / 31px var(--font);
+  --tracking-dialog-title: -0.3px;
+  --type-row-title: 600 20px / 28px var(--font);
+  --type-row-title-quiet: 500 20px / 28px var(--font);
+  --type-tile-title: 600 20px / 24px var(--font);
+  --type-tile-title-quiet: 500 20px / 24px var(--font);
+  --type-lead: 400 20px / 32px var(--font);
+  --type-reading: 400 17px / 28px var(--font);
+  --type-reading-strong: 500 17px / 28px var(--font);
+  --type-scramble: 500 32px / 50px var(--font);
+  --type-moves: 500 32px / 44px var(--font);
+  --type-algorithm: 400 15px / 22px var(--font);
+  --type-wordmark: 600 21px / 28px var(--font);
 
-  /* Motion: short feedback, ease out */
+  --type-button: 500 17px / 24px var(--font);
+  --type-field: 400 17px / 24px var(--font);
+  --type-label: 500 16px / 24px var(--font);
+  --type-label-quiet: 400 16px / 24px var(--font);
+  --type-label-strong: 600 16px / 24px var(--font);
+  --type-small: 400 14px / 20px var(--font);
+  --type-small-strong: 500 14px / 20px var(--font);
+  --type-tag: 600 13px / 18px var(--font);
+  --type-tab-bar: 500 12px / 16px var(--font);
+
+  /*
+   * Motion. The design defines none, so the app adds it: quick feedback, short
+   * changes of state, and a turn of a layer, which moves across the screen.
+   */
   --duration-feedback: 150ms;
   --duration-transition: 200ms;
-  --easing-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-panel: 280ms;
+  --easing-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --easing-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --easing-panel: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 /*
- * Breakpoints (CSS custom properties cannot be used in media queries):
- * mobile ≤ 767px, tablet 768–1279px, desktop ≥ 1280px.
+ * Breakpoint (custom properties cannot be used in media queries). Up to 959 px
+ * the app has the layout and the type sizes that the design draws for a phone.
  */
+@media (max-width: 959px) {
+  :root {
+    --page-width: 720px;
+    --page-margin: 20px;
+
+    --type-start: 600 46px / 49px var(--font);
+    --tracking-start: -1.1px;
+    --type-lesson-title: 600 40px / 45px var(--font);
+    --tracking-lesson-title: -0.6px;
+    --type-page-title: 600 34px / 40px var(--font);
+    --tracking-page-title: -0.6px;
+    --type-section-title: 600 24px / 30px var(--font);
+    --tracking-section-title: -0.2px;
+    --type-row-title: 600 19px / 26px var(--font);
+    --type-row-title-quiet: 500 19px / 26px var(--font);
+    --type-tile-title: 500 16px / 20px var(--font);
+    --type-tile-title-quiet: 400 16px / 20px var(--font);
+    --type-lead: 400 18px / 28px var(--font);
+    --type-reading: 400 17px / 27px var(--font);
+    --type-reading-strong: 500 17px / 27px var(--font);
+    --type-scramble: 500 25px / 38px var(--font);
+    --type-moves: 500 25px / 34px var(--font);
+    --type-algorithm: 400 16px / 22px var(--font);
+    --type-wordmark: 600 19px / 28px var(--font);
+  }
+}
+
+/*
+ * What a component uses for its ground, so that the same link, tab or button
+ * is readable on both. Set data-ground on the element that paints the ground.
+ */
+:root,
+[data-ground='mat'] {
+  --ground: var(--mat-ground);
+  --ink: var(--mat-ink);
+  --text-light: var(--mat-text-light);
+  --text-quiet: var(--mat-text);
+  --line: var(--mat-control);
+  --control-border: var(--mat-line);
+  --soft: var(--mat-control);
+  --placeholder: var(--mat-control);
+  --link: var(--brand-sky);
+  --success: var(--signal-ready-light);
+  --error: var(--signal-stop-light);
+}
+
+[data-ground='sheet'] {
+  --ground: var(--sheet-ground);
+  --ink: var(--sheet-ink);
+  --text-light: var(--sheet-ink);
+  --text-quiet: var(--sheet-text);
+  --line: var(--sheet-line);
+  --control-border: var(--sheet-border);
+  --soft: var(--sheet-soft);
+  --placeholder: var(--sheet-line);
+  --link: var(--brand-cobalt);
+  --success: var(--signal-ready);
+  --error: var(--signal-stop);
+}

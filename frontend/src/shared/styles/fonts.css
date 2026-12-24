@@ -1,0 +1,33 @@
+/*
+ * What stands in for Rubik until it has loaded: Arial, stretched to the widths
+ * and heights of Rubik, so that no line breaks differently when it is replaced.
+ */
+@font-face {
+  font-family: 'Rubik Fallback';
+  font-weight: 300 400;
+  src: local('Arial'), local('Roboto');
+  size-adjust: 102.5%;
+  ascent-override: 91.2%;
+  descent-override: 24.4%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Rubik Fallback';
+  font-weight: 500;
+  src: local('Arial'), local('Roboto Medium'), local('Roboto');
+  size-adjust: 106%;
+  ascent-override: 88.2%;
+  descent-override: 23.6%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Rubik Fallback';
+  font-weight: 600 900;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold');
+  size-adjust: 100.6%;
+  ascent-override: 92.9%;
+  descent-override: 24.9%;
+  line-gap-override: 0%;
+}
