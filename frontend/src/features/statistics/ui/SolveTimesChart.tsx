@@ -10,8 +10,14 @@ import { formatTick, labelledPoints, timeTicks, usualTimes } from '../lib/chart'
 import styles from './SolveTimesChart.module.css';
 
 /** Where everything stands, in pixels. The lines leave room for the text on both sides. */
-const LARGE = { height: 350, left: 64, right: 70, inset: 8, top: 28.4, bottom: 284, days: 340 };
-const PHONE = { height: 270, left: 40, right: 8, inset: 8, top: 26.7, bottom: 212.7, days: 260 };
+const LARGE = { height: 350, left: 64, right: 70, inset: 8 };
+const PHONE = { height: 270, left: 40, right: 8, inset: 8 };
+/** The highest and the lowest line, and the dates below them. */
+const levelsOf = (height: number) => ({
+  top: 21.4 + 0.02 * height,
+  bottom: 0.893 * height - 28.5,
+  days: height - 10,
+});
 const BEST = 16;
 /** About how wide a letter of the labels is. */
 const LETTER = 7.5;
@@ -24,6 +30,9 @@ interface SolveTimesChartProps {
   /** The fastest solve among them. */
   best: number;
   decimals: Decimals;
+  height?: number;
+  /** What the picture shows, if these are not the user's own solves. */
+  label?: string;
   className?: string;
 }
 
@@ -60,12 +69,20 @@ function periodOf({ first_solved_at, last_solved_at }: TrendPoint): string {
  * press the others together. With more than 100 solves a sticker is the mean of
  * several in a row.
  */
-export function SolveTimesChart({ points, best, decimals, className }: SolveTimesChartProps) {
+export function SolveTimesChart({
+  points,
+  best,
+  decimals,
+  height,
+  label,
+  className,
+}: SolveTimesChartProps) {
   const { ref, width } = useWidth();
   const isPhone = usePhoneLayout();
   const [active, setActive] = useState<number | null>(null);
 
-  const box = isPhone ? PHONE : LARGE;
+  const place = isPhone ? PHONE : LARGE;
+  const box = { ...place, height: height ?? place.height, ...levelsOf(height ?? place.height) };
   const dot = isPhone ? 6 : 9;
   const averages = points.map(({ ao12 }) => ao12?.time_ms ?? null);
 
@@ -126,9 +143,10 @@ export function SolveTimesChart({ points, best, decimals, className }: SolveTime
       <svg
         role="img"
         aria-label={
+          label ??
           `Your times from ${dates[0]} to ${dates.at(-1)}, the fastest ${formatTime(best, decimals)}` +
-          `${lastAverage === null ? '' : `, the average of 12 now ${average}`}. ` +
-          'The history lists every solve.'
+            `${lastAverage === null ? '' : `, the average of 12 now ${average}`}. ` +
+            'The history lists every solve.'
         }
         width={width}
         height={box.height}
@@ -230,6 +248,7 @@ export function SolveTimesChart({ points, best, decimals, className }: SolveTime
       {shown && active !== null && (
         <div
           aria-hidden="true"
+          data-ground="mat"
           className={styles.tooltip}
           style={
             // Beside the point, on the side with more room.

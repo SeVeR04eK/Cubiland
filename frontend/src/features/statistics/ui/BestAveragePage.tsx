@@ -14,7 +14,7 @@ import {
   solveNumberQuery,
   toAverage,
 } from '@/features/solving';
-import { cubeStateFromMoves } from '@/shared/lib/cubeState';
+import { cubeStateFromMoves, spacedMoves } from '@/shared/lib/cubeState';
 import { cx } from '@/shared/lib/cx';
 import { formatClock, formatLongDay, formatRecentDay, isToday } from '@/shared/lib/formatDate';
 import { loadFailure } from '@/shared/lib/loadFailure';
@@ -212,7 +212,7 @@ function SolveRow({ solve, number, sessionName, isPersonalBest }: SolveRowProps)
         {solve.is_left_out ? `(${result})` : result}
         {isPersonalBest && <PersonalBestBadge />}
       </span>
-      <span className={styles.scramble}>{solve.scramble?.replaceAll(' ', '\u00a0 ')}</span>
+      <span className={styles.scramble}>{solve.scramble && spacedMoves(solve.scramble)}</span>
       <span className={styles.session} title={sessionName}>
         {sessionName}
       </span>

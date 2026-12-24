@@ -24,10 +24,16 @@ function randomFrom(text: string): () => number {
  */
 export function dailyScramble(day = new Date()): { moves: string; state: CubeState } {
   const random = randomFrom([day.getFullYear(), day.getMonth() + 1, day.getDate()].join('-'));
+  const moves = randomMoves(LENGTH, random);
+  return { moves, state: cubeStateFromMoves(moves) };
+}
+
+/** Face turns, none of which adds to or takes back one before it. */
+export function randomMoves(length: number, random = Math.random): string {
   const pick = <T>(items: ArrayLike<T>) => items[Math.floor(random() * items.length)] as T;
 
   const faces: string[] = [];
-  while (faces.length < LENGTH) {
+  while (faces.length < length) {
     const pair = pick(FACE_PAIRS);
     const face = pick(pair);
     // Turns of the same face, also with only its opposite between them, add up to one.
@@ -35,6 +41,5 @@ export function dailyScramble(day = new Date()): { moves: string; state: CubeSta
     if (earlier && (faces.at(-1) === face || pair.includes(faces.at(-2) ?? '-'))) continue;
     faces.push(face);
   }
-  const moves = faces.map((face) => face + pick(SUFFIXES)).join(' ');
-  return { moves, state: cubeStateFromMoves(moves) };
+  return faces.map((face) => face + pick(SUFFIXES)).join(' ');
 }

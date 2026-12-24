@@ -1,6 +1,8 @@
 import { type CubeState, cubeStateFromMoves, SOLVED_CUBE } from '@/shared/lib/cubeState';
 import type { CubePose } from '@/shared/ui';
 
+import { FIRST_LAYER, HALFWAY_TURN, WHITE_CROSS } from './lessonCubes';
+
 /** What the pages show for a lesson that is not part of its text. */
 export interface LessonGuide {
   /** The cube that stands for the lesson. */
@@ -14,23 +16,6 @@ export interface LessonGuide {
   /** What the lesson does, after "it". */
   purpose?: string;
 }
-
-// X is a piece that does not matter for the step.
-const WHITE_CROSS: CubeState = {
-  U: 'XWXWWWXWX',
-  F: 'XGXXGXXXX',
-  R: 'XRXXRXXXX',
-  D: 'XXXXXXXXX',
-  L: 'XXXXXXXXX',
-  B: 'XXXXXXXXX',
-};
-
-const FIRST_LAYER: CubeState = {
-  ...WHITE_CROSS,
-  U: 'WWWWWWWWW',
-  F: 'GGGXGXXXX',
-  R: 'RRRXRXXXX',
-};
 
 /** Four white edges around the yellow centre; the front one is above its own centre. */
 const DAISY: CubeState = {
@@ -71,7 +56,7 @@ const UNKNOWN: LessonGuide = {
 const GUIDES: Record<string, LessonGuide> = {
   // Notation
   '87fd83df-e0e7-4f9a-a4b5-1a81cd8c3b34': {
-    cube: { state: SOLVED_CUBE, move: 'R', progress: 30 / 90 },
+    cube: HALFWAY_TURN,
     isResult: false,
     start: SOLVED_CUBE,
     outcome: 'You can read every move.',
