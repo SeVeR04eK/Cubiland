@@ -198,6 +198,7 @@ for the backend side.
 server: nothing on it is loaded, so nothing on it can fail or move.
 
 - **Lessons:** the nine cubes come from `BEGINNER_LESSONS` in the learning feature.
+  Mark a lesson with `isOpen` when it is published; the others say "Later".
   "Start lesson 1" uses the id from `backend/content/courses`, and a visitor signs
   in or creates an account first.
 - **Six letters:** the buttons turn a `TurningCube`. It waits in the middle of its
