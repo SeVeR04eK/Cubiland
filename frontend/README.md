@@ -227,8 +227,8 @@ so a new solve or a completed lesson shows here as well.
   average in the chart never mixes sessions (`latestSolvesQuery`). The best results
   beside them are of all sessions.
 - **Practice:** `lib/exercises.ts` has one exercise for each lesson that has a cube.
-  It appears once the lesson is started. There is no page for drills yet, so an
-  exercise without a scramble leads to its lesson.
+  It appears once the lesson is started. The white cross leads to its
+  [drill](#practice), the others to the timer or to their lesson.
 - **Today and streak** follow the time zone of the browser. `localDay` gives the
   limits of the day for `GET /solves`, and `GET /learning/streak` gets the name of
   the zone. Both are loaded again at midnight while the page is open.
@@ -366,6 +366,27 @@ production, and the dev server and the unit tests do not show when they stop
 working. After updating Vite or `cubing`, generate a scramble in a production
 build (`npm run build` and `npm run preview`).
 
+## Practice
+
+`src/features/practice` holds the drills. They are open to everyone, like the
+timer. `lib/drills.ts` lists the ones that can be done, with their texts.
+
+- **`/practice/:drill?`** is the list with one drill open to be started. On a
+  phone its card stands in its place in the list.
+- **`/practice/:drill/run`** is the drill itself, without the navigation. Answers
+  can be given with the keys 1 to 4. Stopping leaves no result.
+- **`/practice/:drill/result`** gets the finished drill as router state, so it also
+  survives a reload.
+
+**White cross** has three scrambles without a clock, and the user says how each one
+went. **Slow solve** uses `useHoldTimer` of the timer, but shows the time only at the
+end. It is not a solve: it does not appear in the history or the statistics.
+
+**Results.** The result page saves the result of a signed-in user when it opens. The
+id is chosen when the drill ends, so sending it again after a reload does not store it
+twice. If it cannot be saved, the page says so and offers to try again. Visitors keep
+the last result of each drill until they reload or sign in.
+
 ## Statistics
 
 `src/features/statistics` holds three pages, which need an account.
@@ -414,7 +435,7 @@ imports from solving, never the other way round.
 ```text
 src/
 ├── app/         # App root, providers, routes and app-level pages
-├── features/    # Feature modules (identity, learning, overview, profile, settings, solving, start, statistics)
+├── features/    # Feature modules (identity, learning, overview, practice, profile, settings, solving, start, statistics)
 ├── services/    # API client (tokens, refresh, CSRF) and other integrations
 ├── shared/
 │   ├── config/  # Environment configuration
