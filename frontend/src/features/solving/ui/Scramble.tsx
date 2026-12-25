@@ -65,7 +65,9 @@ export function Scramble({ scramble, needsReload, onNext, dimmed = false }: Scra
           className={styles.next}
           onClick={() => scramble.status === 'ready' && onNext()}
         >
-          Next scramble
+          <span>
+            Next <span className={styles.long}>scramble</span>
+          </span>
         </Button>
       )}
     </>

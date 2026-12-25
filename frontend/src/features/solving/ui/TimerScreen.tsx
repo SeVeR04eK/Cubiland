@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { type TimerSettings, useTimeDecimals, useTimerSettings } from '@/features/settings';
 import { cubeStateFromMoves, SOLVED_CUBE } from '@/shared/lib/cubeState';
 import { cx } from '@/shared/lib/cx';
-import { Button, Cube } from '@/shared/ui';
+import { Button, CubeNet } from '@/shared/ui';
 
 import type { TimedSolve } from '../api/types';
 import { formatMeasured, formatResult, formatTime } from '../lib/formatTime';
@@ -43,7 +43,7 @@ interface TimerScreenProps {
   isChoosing?: boolean;
 }
 
-/** The timer itself: scramble, clock and cube. What happens to a solve is up to the caller. */
+/** The timer itself: scramble, clock and the scrambled cube. What happens to a solve is up to the caller. */
 export function TimerScreen({
   lastSolve,
   isRecord,
@@ -100,12 +100,7 @@ export function TimerScreen({
   return (
     <main className={styles.page}>
       <h1 className="visually-hidden">Timer</h1>
-      <section
-        aria-label="Solve timer"
-        data-ground="mat"
-        className={cx(styles.mat, lastSolve !== null && styles.solved)}
-        {...surfaceProps}
-      >
+      <section aria-label="Solve timer" data-ground="mat" className={styles.mat} {...surfaceProps}>
         <Scramble scramble={scramble} needsReload={needsReload} dimmed={isChoosing} onNext={next} />
         <div className={styles.stage}>
           <Clock
@@ -150,8 +145,8 @@ export function TimerScreen({
           )}
         </div>
         <div className={cx(styles.check, moves === null && styles.unknown)}>
-          <Cube state={moves ? cubeStateFromMoves(moves) : SOLVED_CUBE} className={styles.cube} />
-          {!lastSolve && <p>Check your scramble: white on top, green in front.</p>}
+          {!lastSolve && <p>Check your scramble: green in front, white on top.</p>}
+          <CubeNet state={moves ? cubeStateFromMoves(moves) : SOLVED_CUBE} className={styles.net} />
         </div>
         <p role="status" className="visually-hidden">
           {!running && lastSolve && `Stopped at ${formatMeasured(lastSolve, decimals)}`}
