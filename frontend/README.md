@@ -289,7 +289,13 @@ seconds and twice after 12, and shows it as text.
 **Focus.** From the moment the timer is held until the solve ends, the clock
 fills the screen and is all there is to see: red while it is held, green when
 letting go starts the solve. The inspection fills it too, with a hint and its
-cancel button under the clock. The clock never animates.
+cancel button under the clock. What stands around the clock has rows of its own,
+so the digits stay in one place from the countdown to the end of the solve.
+Each digit has a cell of the same width, also in a result.
+
+Between the page and the full screen, `Glide` moves the time with a transform in
+200 ms. The state and the measured time never wait for it, and the next press
+turns it round where it is. The colours that tell what to do change at once.
 
 **Saving.** `model/unsavedSolves.ts` puts a finished solve into `localStorage`
 before it is sent, and removes it once the API has confirmed it. Solves that
@@ -431,8 +437,8 @@ afterwards.
 **Motion.** Only `transform`, `opacity` and `clip-path` move, with the durations
 and curves of `tokens.css`. `usePresence` keeps an element on the page until it
 has moved out, and turns it around when it is opened again on its way. What is
-used all the time, such as the clock and the navigation, does not move. With
-Reduced Motion, every change applies at once.
+used all the time, such as the navigation, does not move, and the clock only
+glides to its other place. With Reduced Motion, every change applies at once.
 
 **Icons.** The design's icons are Lucide, so use
 [`lucide-react`](https://lucide.dev/icons/) (24 px, 2 px stroke by default)

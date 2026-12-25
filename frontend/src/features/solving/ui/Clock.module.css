@@ -18,6 +18,7 @@
   color: var(--ink);
   line-height: 0.84;
   white-space: nowrap;
+  transition: color var(--duration-feedback) ease;
 }
 
 .time {
@@ -45,28 +46,61 @@
   color: var(--signal-record);
 }
 
-/* Above everything else, the messages included. */
-.alone {
+/*
+ * Covers everything else, the messages included, and goes slower than it comes.
+ * It is under the time, which so can glide over it back to its place.
+ */
+.backdrop {
   position: fixed;
   inset: 0;
   z-index: 1100;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
   background-color: var(--mat-ground);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--duration-transition) var(--easing-out),
+    visibility var(--duration-transition);
+}
+
+.backdrop.shown {
+  opacity: 1;
+  visibility: visible;
+  transition-duration: var(--duration-feedback);
+}
+
+/* The signal to let go comes at once, and is gone at once when the solve starts. */
+.backdrop.go {
+  background-color: var(--signal-ready);
+}
+
+/* Stays above the backdrop until that is gone. */
+.content {
+  position: relative;
+  z-index: 0;
+  transition: z-index 0s linear var(--duration-transition);
+}
+
+/*
+ * The time is a little above the middle, where it looks centred. What stands
+ * around it has the rows above and below and never moves it.
+ */
+.alone {
+  position: fixed;
+  inset: 0;
+  z-index: 1101;
+  display: grid;
+  grid-template-rows: minmax(0, 0.8fr) auto minmax(0, 1fr);
+  justify-items: center;
+  transition: none;
   user-select: none;
   touch-action: none;
   -webkit-touch-callout: none;
 }
 
-/* The digits look centred when their line stands a little higher. */
-.alone.bare .clock {
-  padding-bottom: calc(0.131 * min(420px, 46.667vh));
-}
-
 .alone .clock {
+  grid-row: 2;
   min-height: 0;
+  transition: none;
 }
 
 .alone .time {
@@ -77,11 +111,7 @@
   color: var(--signal-stop-light);
 }
 
-.go {
-  background-color: var(--signal-ready);
-}
-
-.go .clock {
+.clock[data-phase='armed'] {
   color: #fff;
 }
 
@@ -89,10 +119,6 @@
   .place,
   .time {
     --clock-size: min(136px, 0.808 * 100vw / var(--clock-width));
-  }
-
-  .alone.bare .clock {
-    padding-bottom: calc(0.131 * min(190px, 46.667vh));
   }
 
   .alone .time {
