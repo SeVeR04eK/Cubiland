@@ -8,6 +8,7 @@ from slowapi.errors import RateLimitExceeded
 
 from src.composition.health import router as health_router
 from src.composition.learning import build_learning_router
+from src.composition.practice import build_practice_router
 from src.composition.solving import build_solving_router
 from src.composition.statistics import build_statistics_router
 from src.composition.user_profiles import build_user_profiles_router
@@ -76,6 +77,7 @@ api_router.include_router(build_user_profiles_router())
 api_router.include_router(build_learning_router())
 api_router.include_router(build_solving_router())
 api_router.include_router(build_statistics_router())
+api_router.include_router(build_practice_router())
 api_app.include_router(api_router)
 api_app.include_router(health_router)
 api_app.state.limiter = limiter
