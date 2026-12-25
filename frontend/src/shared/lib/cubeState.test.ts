@@ -73,6 +73,7 @@ describe('cubeStateFromMoves', () => {
   it.each([
     ["R U R' U'", "U R U' R'"],
     ['F2 B’', 'B F2'],
+    ["Rw M' S x y' z2", "z2 y x' S' M Rw'"],
     ['', ''],
   ])('undoes %s with %s', (moves, inverse) => {
     expect(invertMoves(moves)).toBe(inverse);
