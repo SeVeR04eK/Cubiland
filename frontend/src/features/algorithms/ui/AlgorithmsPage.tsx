@@ -9,6 +9,7 @@ import { Button, Tabs } from '@/shared/ui';
 
 import type { AlgorithmSet } from '../lib/algorithms';
 import { findAlgorithms } from '../lib/findAlgorithms';
+import { LIST_PATHS } from '../lib/paths';
 import styles from './AlgorithmsPage.module.css';
 import { NothingFound } from './NothingFound';
 import { OllCases } from './OllCases';
@@ -19,12 +20,11 @@ const LEADS: Record<AlgorithmSet, string> = {
   PLL: 'The last step of CFOP: 21 ways the top pieces can be out of place, and one sequence for each.',
   OLL: 'Turn the whole top yellow in one go: 57 patterns, grouped by the shape you see.',
 };
-const PATHS: Record<AlgorithmSet, string> = { PLL: '/algorithms', OLL: '/algorithms/oll' };
 
 /** Every case of the last layer, in two lists that are searched together. */
 export function AlgorithmsPage() {
   const isPhone = usePhoneLayout();
-  const set: AlgorithmSet = useMatch(PATHS.OLL) ? 'OLL' : 'PLL';
+  const set: AlgorithmSet = useMatch(LIST_PATHS.OLL) ? 'OLL' : 'PLL';
   const other: AlgorithmSet = set === 'PLL' ? 'OLL' : 'PLL';
   const [query, setQuery] = useAddressState('q');
   const [isOpened, setIsOpened] = useState(query !== '');
@@ -38,7 +38,7 @@ export function AlgorithmsPage() {
     return { PLL: of('PLL'), OLL: of('OLL') };
   }, [query]);
   const pathTo = (name: AlgorithmSet) =>
-    PATHS[name] + (query && `?${new URLSearchParams({ q: query })}`);
+    LIST_PATHS[name] + (query && `?${new URLSearchParams({ q: query })}`);
 
   return (
     <main className={styles.page}>
@@ -86,9 +86,9 @@ export function AlgorithmsPage() {
           onShowAll={() => setQuery('')}
         />
       ) : set === 'PLL' ? (
-        <PllCases algorithms={found.PLL} />
+        <PllCases algorithms={found.PLL} query={query} />
       ) : (
-        <OllCases algorithms={found.OLL} />
+        <OllCases algorithms={found.OLL} query={query} />
       )}
     </main>
   );
