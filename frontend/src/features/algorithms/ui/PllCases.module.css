@@ -86,6 +86,12 @@
   font: var(--type-algorithm);
 }
 
+.best {
+  margin-top: 4px;
+  color: var(--text-quiet);
+  font: var(--type-small);
+}
+
 @media (max-width: 959px) {
   .sheet {
     gap: 32px;
@@ -115,7 +121,23 @@
     font: var(--type-row-title);
   }
 
+  /* Without a position of its own, so that the link still covers the whole case. */
+  .about {
+    display: grid;
+    flex: 1;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+  }
+
   .moves {
+    grid-column: 1 / -1;
     margin-top: 0;
+  }
+
+  /* In the line of the name, at its end. */
+  .best {
+    grid-row: 1;
+    grid-column: 2;
+    margin: 0;
   }
 }
