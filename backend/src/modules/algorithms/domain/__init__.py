@@ -4,6 +4,7 @@ from src.modules.algorithms.domain.cases import CASE_IDS
 from src.modules.algorithms.domain.entities import (
     MAX_DURATION_MS,
     AlgorithmAttempt,
+    CaseAttempts,
     CaseRecord,
 )
 from src.modules.algorithms.domain.exceptions import (
@@ -18,6 +19,7 @@ __all__ = [
     "AlgorithmAttempt",
     "AlgorithmAttemptRepository",
     "AlgorithmsDomainError",
+    "CaseAttempts",
     "CaseRecord",
     "InvalidAlgorithmAttemptError",
 ]

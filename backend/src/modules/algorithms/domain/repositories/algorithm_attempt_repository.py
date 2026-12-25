@@ -1,7 +1,11 @@
 from typing import Protocol
 from uuid import UUID
 
-from src.modules.algorithms.domain.entities import AlgorithmAttempt, CaseRecord
+from src.modules.algorithms.domain.entities import (
+    AlgorithmAttempt,
+    CaseAttempts,
+    CaseRecord,
+)
 from src.shared.domain import UserId
 
 
@@ -14,12 +18,11 @@ class AlgorithmAttemptRepository(Protocol):
 
     async def list_latest(
         self, user_id: UserId, case_id: str, *, limit: int
-    ) -> list[AlgorithmAttempt]:
-        """The newest attempts at one case, newest first."""
-        ...
+    ) -> CaseAttempts:
+        """The newest attempts at one case, newest first, and its record.
 
-    async def get_record(self, user_id: UserId, case_id: str) -> CaseRecord | None:
-        """The record of one case, or None if the user never tried it."""
+        Both describe the same attempts, also while another one is saved.
+        """
         ...
 
     async def list_records(self, user_id: UserId) -> list[CaseRecord]:

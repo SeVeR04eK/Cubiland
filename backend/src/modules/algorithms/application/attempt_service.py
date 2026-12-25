@@ -4,7 +4,11 @@ from uuid import UUID
 
 from src.modules.algorithms.application.exceptions import AttemptIdUnavailableError
 from src.modules.algorithms.application.unit_of_work import AlgorithmsUnitOfWork
-from src.modules.algorithms.domain import AlgorithmAttempt, CaseRecord
+from src.modules.algorithms.domain import (
+    AlgorithmAttempt,
+    CaseAttempts,
+    CaseRecord,
+)
 from src.shared.domain import UserId
 
 
@@ -13,14 +17,6 @@ class SavedAttempt:
     attempt: AlgorithmAttempt
     # False when an earlier request had already saved it.
     created: bool
-
-
-@dataclass(frozen=True, slots=True)
-class CaseAttempts:
-    """The newest attempts at a case, and the record of all of them."""
-
-    latest: list[AlgorithmAttempt]
-    record: CaseRecord | None
 
 
 class AttemptService:
@@ -66,10 +62,9 @@ class AttemptService:
     async def list_attempts(
         self, user_id: UserId, case_id: str, *, limit: int
     ) -> CaseAttempts:
-        attempts = self._unit_of_work.attempts
-        return CaseAttempts(
-            latest=await attempts.list_latest(user_id, case_id, limit=limit),
-            record=await attempts.get_record(user_id, case_id),
+        """The newest attempts at a case, and the record of all of them."""
+        return await self._unit_of_work.attempts.list_latest(
+            user_id, case_id, limit=limit
         )
 
     async def list_records(self, user_id: UserId) -> list[CaseRecord]:
