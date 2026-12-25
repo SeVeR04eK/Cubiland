@@ -211,7 +211,10 @@ describe('OverviewPage', () => {
       'White cross, three times',
       "R U R' U', six times",
     ]);
-    expect(link('Get a scramble: White cross, three times')).toHaveAttribute('href', '/timer');
+    expect(link('Open the drill: White cross, three times')).toHaveAttribute(
+      'href',
+      '/practice/white-cross',
+    );
     expect(link("Open the lesson: R U R' U', six times")).toHaveAttribute(
       'href',
       `/courses/course-1/lessons/${LESSON_IDS.notation}`,

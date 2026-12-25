@@ -1,21 +1,27 @@
-import { ArrowLeft, BookOpen, ChartLine, Timer } from 'lucide-react';
+import { ArrowLeft, BookOpen, ChartLine, Repeat2, Timer } from 'lucide-react';
 import { useState } from 'react';
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
 
 import { type LoginLocationState, useAuthStore } from '@/features/identity';
 import { cx } from '@/shared/lib/cx';
+import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
 import { ButtonLink, Logo, TopBarEndContext } from '@/shared/ui';
 
 import { AccountMenu } from './AccountMenu';
 import styles from './AppLayout.module.css';
 import { usePageFrame } from './pageFrame';
 
-/** The destinations that exist; the design's others join as their screens do. */
-const DESTINATIONS = [
-  { to: '/courses', label: 'Learn', icon: BookOpen },
-  { to: '/timer', label: 'Timer', icon: Timer },
-  { to: '/statistics', label: 'Statistics', icon: ChartLine },
-] as const;
+const LEARN = { to: '/courses', label: 'Learn', icon: BookOpen };
+const PRACTICE = { to: '/practice', label: 'Practice', icon: Repeat2 };
+const TIMER = { to: '/timer', label: 'Timer', icon: Timer };
+const STATISTICS = { to: '/statistics', label: 'Statistics', icon: ChartLine };
+
+/**
+ * The destinations that exist; the design's others join as their screens do. In
+ * the tab bar the timer has the middle, where a thumb finds it.
+ */
+const DESTINATIONS = [LEARN, PRACTICE, TIMER, STATISTICS];
+const TAB_BAR = [LEARN, TIMER, PRACTICE, STATISTICS];
 
 /**
  * Frame of every page of the app, for users and for visitors. On a large screen
@@ -26,6 +32,7 @@ export function AppLayout() {
   const { pathname } = useLocation();
   const signedIn = useAuthStore((state) => state.status === 'authenticated');
   const { back, tabBar, account } = usePageFrame();
+  const destinations = usePhoneLayout() ? TAB_BAR : DESTINATIONS;
   const [topBarEnd, setTopBarEnd] = useState<HTMLElement | null>(null);
   // The start page shows visitors where to begin, so it has no tab bar.
   const hasTabBar = tabBar && (signedIn || pathname !== '/');
@@ -46,7 +53,7 @@ export function AppLayout() {
           </Link>
         )}
         <nav aria-label="Main" className={cx(styles.navigation, !hasTabBar && styles.largeOnly)}>
-          {DESTINATIONS.map(({ to, label, icon: Icon }) => (
+          {destinations.map(({ to, label, icon: Icon }) => (
             <NavLink key={to} to={to} className={styles.destination}>
               <Icon aria-hidden="true" size={24} className={styles.icon} />
               {label}
