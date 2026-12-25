@@ -5,8 +5,8 @@
 }
 
 .shadow {
-  fill: #0b0d10;
-  stroke: #0b0d10;
+  fill: var(--cube-shadow);
+  stroke: var(--cube-shadow);
   stroke-width: 5.5;
   stroke-linejoin: round;
 }

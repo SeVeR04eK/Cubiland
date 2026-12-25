@@ -151,6 +151,7 @@
   --control-border: var(--mat-line);
   --soft: var(--mat-control);
   --placeholder: var(--mat-control);
+  --cube-shadow: #0b0d10;
   --link: var(--brand-sky);
   --success: var(--signal-ready-light);
   --error: var(--signal-stop-light);
@@ -173,6 +174,7 @@
   --control-border: var(--sheet-border);
   --soft: var(--sheet-soft);
   --placeholder: var(--sheet-line);
+  --cube-shadow: #e3e7ed;
   --link: var(--brand-cobalt);
   --success: var(--signal-ready);
   --error: var(--signal-stop);
