@@ -3,6 +3,7 @@ import { useLocation, useParams } from 'react-router';
 
 import { cx } from '@/shared/lib/cx';
 import { numberWord } from '@/shared/lib/numberWords';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { Button, ButtonLink, MatPage, TextLink } from '@/shared/ui';
 
 import { courseProgressQuery, sectionsQuery } from '../api/queries';
@@ -22,6 +23,7 @@ import styles from './LessonCompletionPage.module.css';
 
 /** Confirms a completed lesson and leads on. Opening its address completes nothing. */
 export function LessonCompletionPage() {
+  usePageTitle('Lesson complete');
   const { courseId = '', lessonId = '' } = useParams();
   const sections = useQuery(sectionsQuery(courseId));
   const progress = useQuery(courseProgressQuery(courseId));

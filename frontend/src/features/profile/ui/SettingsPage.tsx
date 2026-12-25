@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 import { TimerPreferences, timerSettingsQuery, useTimerPreferences } from '@/features/settings';
 import { loadFailure } from '@/shared/lib/loadFailure';
 import { useMounted } from '@/shared/lib/useMounted';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { Button, ButtonLink, MatPage } from '@/shared/ui';
 
 import styles from './SettingsPage.module.css';
@@ -11,6 +12,7 @@ import { SolvePreview } from './SolvePreview';
 
 /** How the timer works, beside what that means for the next solve. */
 export function SettingsPage() {
+  usePageTitle('Timer settings');
   const navigate = useNavigate();
   const isMounted = useMounted();
   const query = useQuery(timerSettingsQuery());

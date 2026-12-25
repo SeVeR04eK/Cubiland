@@ -1,6 +1,8 @@
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { ButtonLink, MatPage } from '@/shared/ui';
 
 export function NotFoundPage() {
+  usePageTitle('Page not found');
   return (
     <MatPage
       cube="lostCorner"

@@ -444,6 +444,9 @@ sign changes, change `public/icon.svg` first, then draw the others from it:
 square, because the system rounds the corners. The first drawing of the sign is kept
 in `src/shared/assets/cubiland-logo-original.png`, which the app does not import.
 
+**Page titles.** `usePageTitle()` names a page in the browser tab. Each page calls
+it once, with a name that also fits while the page is loading.
+
 **Components.** Import from `@/shared/ui`:
 
 | Component                                | Use                                                                                                                                                                                     |

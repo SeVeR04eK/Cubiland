@@ -6,6 +6,7 @@ import { Link, useParams } from 'react-router';
 import { type LoginLocationState, useAuthStore } from '@/features/identity';
 import { cx } from '@/shared/lib/cx';
 import { numberWord, numberWordCapital } from '@/shared/lib/numberWords';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { Button, ButtonLink, MatPage, Skeleton, TextLink } from '@/shared/ui';
 
 import { courseProgressQuery, courseQuery, lessonQuery, sectionsQuery } from '../api/queries';
@@ -29,6 +30,7 @@ import { LessonStickers } from './LessonStickers';
 export function CoursePage() {
   const { courseId = '' } = useParams();
   const course = useQuery(courseQuery(courseId));
+  usePageTitle(course.data?.title ?? 'Course');
   const sections = useQuery(sectionsQuery(courseId));
   const signedIn = useAuthStore((state) => state.status === 'authenticated');
   const progress = useQuery({ ...courseProgressQuery(courseId), enabled: signedIn });
