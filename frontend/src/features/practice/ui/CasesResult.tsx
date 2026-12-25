@@ -1,0 +1,104 @@
+import { type Algorithm, CasePicture } from '@/features/algorithms';
+import { cx } from '@/shared/lib/cx';
+import { ButtonLink } from '@/shared/ui';
+
+import { inSeconds, practiseLabel, whatToLookAt } from '../lib/caseTexts';
+import { type Drill, drillPath } from '../lib/drills';
+import { caseOf } from '../lib/questions';
+import type { CaseAttempt, FinishedDrill } from '../model/finishedDrill';
+import styles from './CasesResult.module.css';
+import type { CasesLocationState } from './NameTheCaseDrill';
+import { ResultFrame } from './ResultFrame';
+
+interface CasesResultProps {
+  drill: Drill;
+  finished: FinishedDrill<CaseAttempt>;
+}
+
+/** The ten cases with their times, and those that were taken for another one. */
+export function CasesResult({ drill, finished }: CasesResultProps) {
+  // A case that a later version does not have any more is left out.
+  const answers = finished.attempts.flatMap(({ caseId, answerId, timeMs }) => {
+    const [right, given] = [caseOf(caseId), caseOf(answerId)];
+    return right && given ? [{ right, given, timeMs }] : [];
+  });
+  const mistakes = answers.filter(({ right, given }) => right !== given);
+  const missed = [...new Set(mistakes.map(({ right }) => right))];
+  const run = drillPath(drill.slug, 'run');
+  const again: CasesLocationState = { cases: missed.map(({ id }) => id) };
+
+  return (
+    <ResultFrame
+      drill={drill}
+      finished={finished}
+      advice={`${inSeconds(finished.result.average_ms ?? 0)} seconds per case. ${whatToLookAt(missed)}`}
+      actions={
+        <>
+          {missed.length > 0 && (
+            <ButtonLink to={run} replace state={again}>
+              {practiseLabel(missed)}
+            </ButtonLink>
+          )}
+          <ButtonLink to={run} replace kind={missed.length > 0 ? 'secondary' : 'primary'}>
+            Ten new questions
+          </ButtonLink>
+          {missed.length === 0 && (
+            <ButtonLink to={drillPath(drill.slug)} replace kind="secondary">
+              All drills
+            </ButtonLink>
+          )}
+        </>
+      }
+    >
+      <ol aria-label="The questions" className={styles.answers}>
+        {answers.map(({ right, given, timeMs }, index) => (
+          <li key={index}>
+            <CasePicture algorithm={right} />
+            <p className={cx(styles.name, right !== given && styles.missed)}>
+              {right === given ? right.name : `${right.name}, not ${given.name}`}
+            </p>
+            <p className={styles.time}>{inSeconds(timeMs)} s</p>
+          </li>
+        ))}
+      </ol>
+      {mistakes.length > 0 && <Comparisons pairs={pairsOf(mistakes)} />}
+    </ResultFrame>
+  );
+}
+
+type Pair = readonly [Algorithm, Algorithm];
+
+/** Each two cases that were mixed up, once and whichever way round. */
+function pairsOf(mistakes: readonly { right: Algorithm; given: Algorithm }[]): Pair[] {
+  const pairs = new Map<string, Pair>();
+  for (const { right, given } of mistakes) {
+    const key = [right.id, given.id].sort().join();
+    if (!pairs.has(key)) pairs.set(key, [right, given]);
+  }
+  return [...pairs.values()];
+}
+
+function Comparisons({ pairs }: { pairs: readonly Pair[] }) {
+  return (
+    <div className={styles.comparisons}>
+      {pairs.map((pair) => {
+        const [right, given] = pair;
+        return (
+          <section key={right.id + given.id}>
+            <h2 className={styles.question}>
+              {right.name} or {given.name}?
+            </h2>
+            <div className={styles.pair}>
+              {pair.map((item) => (
+                <figure key={item.id} className={styles.case}>
+                  <CasePicture algorithm={item} />
+                  <figcaption>{item.name}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
