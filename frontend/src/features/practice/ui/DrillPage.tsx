@@ -3,6 +3,7 @@ import { Navigate, useParams } from 'react-router';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 
 import { drillOf } from '../lib/drills';
+import { NameTheCaseDrill } from './NameTheCaseDrill';
 import { SlowSolveDrill } from './SlowSolveDrill';
 import { WhiteCrossDrill } from './WhiteCrossDrill';
 
@@ -12,6 +13,8 @@ export function DrillPage() {
   usePageTitle(drill?.title ?? 'Practice');
 
   switch (drill?.name) {
+    case 'NAME_THE_CASE':
+      return <NameTheCaseDrill drill={drill} />;
     case 'WHITE_CROSS':
       return <WhiteCrossDrill drill={drill} />;
     case 'SLOW_SOLVE':

@@ -4,6 +4,7 @@ import { cubeStateFromMoves } from '@/shared/lib/cubeState';
 import type { CubePose } from '@/shared/ui';
 
 import type { DrillName, NewDrillResult } from '../api/types';
+import { caseOf, caseOnCube } from './questions';
 
 /** The values of a result that say how it went. */
 export type Outcome = Pick<NewDrillResult, 'attempt_count'> & {
@@ -44,6 +45,18 @@ const WHITE_CROSS_LESSON = BEGINNER_LESSONS.findIndex(({ title }) => title === '
 
 /** The drills that can be done, in the order of the list. */
 export const DRILLS: readonly [Drill, ...Drill[]] = [
+  {
+    name: 'NAME_THE_CASE',
+    slug: 'name-the-case',
+    title: 'Name the case',
+    text: 'A last-layer case appears. Say which one it is before you turn anything.',
+    shortText: 'Say which case it is before you turn anything.',
+    details: 'Ten questions from the cases you pick. Colours and angle change every time.',
+    start: 'Start ten questions',
+    cube: { state: caseOnCube(caseOf('pll-t')!, 0, 1) },
+    untried: 'Not tried yet',
+    outcome: ({ success_count, attempt_count }) => `${success_count} of ${attempt_count} right`,
+  },
   {
     name: 'WHITE_CROSS',
     slug: 'white-cross',

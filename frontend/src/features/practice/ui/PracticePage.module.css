@@ -113,7 +113,7 @@
 .cube {
   display: block;
   width: 244px;
-  margin: 28px auto 64px;
+  margin: 28px auto 57px;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -192,9 +192,5 @@
     margin-bottom: 16px;
     color: var(--text-quiet);
     font: var(--type-label-quiet);
-  }
-
-  .start {
-    width: 100%;
   }
 }

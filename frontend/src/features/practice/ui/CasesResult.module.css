@@ -1,0 +1,76 @@
+.answers {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 104px));
+  gap: 32px clamp(12px, 1.8vw, 26.7px);
+  justify-content: space-between;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.name {
+  margin-top: 10px;
+  font: var(--type-label);
+}
+
+.missed {
+  color: var(--error);
+}
+
+.time {
+  color: var(--text-quiet);
+  font: var(--type-small);
+}
+
+.comparisons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 48px 80px;
+  margin-top: 56px;
+  padding-top: 52px;
+  border-top: 1px solid var(--line);
+}
+
+.question {
+  font: var(--type-section-title);
+  letter-spacing: var(--tracking-section-title);
+}
+
+.pair {
+  display: flex;
+  gap: 24px;
+  margin-top: 16px;
+}
+
+.case {
+  width: 132px;
+  margin: 0;
+  font: var(--type-label);
+  text-align: center;
+}
+
+.case figcaption {
+  margin-top: 8px;
+}
+
+@media (max-width: 1099px) {
+  .answers {
+    grid-template-columns: repeat(5, minmax(0, 104px));
+  }
+}
+
+@media (max-width: 959px) {
+  .comparisons {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    margin-top: 32px;
+    padding-top: 28px;
+  }
+}
+
+@media (max-width: 599px) {
+  .answers {
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 24px 16px;
+  }
+}

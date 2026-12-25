@@ -8,6 +8,7 @@ import { ButtonLink, Cube, Skeleton } from '@/shared/ui';
 
 import { type Drill, drillOf, drillPath, DRILLS } from '../lib/drills';
 import { useLastResults } from '../model/useLastResults';
+import { CaseChoice } from './CaseChoice';
 import styles from './PracticePage.module.css';
 
 /** The drills, with one of them open to be started. Open to everyone, as the timer is. */
@@ -38,7 +39,7 @@ export function PracticePage() {
       </div>
       {!isPhone && (
         <section data-ground="sheet" aria-labelledby="chosen-drill" className={styles.sheet}>
-          <DrillSetup drill={chosen} shadow />
+          <DrillSetup drill={chosen} />
         </section>
       )}
     </main>
@@ -112,7 +113,7 @@ function ChosenCard({ drill, lastTime, isAnswer }: ChosenCardProps) {
       aria-labelledby="chosen-drill"
       className={styles.card}
     >
-      <DrillSetup drill={drill} lastTime={lastTime} />
+      <DrillSetup drill={drill} lastTime={lastTime} isPhone />
     </section>
   );
 }
@@ -121,23 +122,27 @@ interface DrillSetupProps {
   drill: Drill;
   /** Left out where the list beside it says so. */
   lastTime?: string | null;
-  /** Only a large cube has one. */
-  shadow?: boolean;
+  isPhone?: boolean;
 }
 
 /** What will happen in a drill, and the way in. */
-function DrillSetup({ drill, lastTime, shadow }: DrillSetupProps) {
+function DrillSetup({ drill, lastTime, isPhone = false }: DrillSetupProps) {
+  const run = drillPath(drill.slug, 'run');
   return (
     <>
       <h2 id="chosen-drill" className={styles.heading}>
         {drill.title}
       </h2>
-      <p className={styles.details}>{drill.details}</p>
-      <Cube {...drill.cube} ground="sheet" shadow={shadow} className={styles.cube} />
+      <p className={styles.details}>{isPhone ? drill.shortText : drill.details}</p>
+      <Cube {...drill.cube} ground="sheet" shadow={!isPhone} className={styles.cube} />
       {lastTime && <p className={styles.cardLast}>{lastTime}</p>}
-      <ButtonLink to={drillPath(drill.slug, 'run')} className={styles.start}>
-        {drill.start}
-      </ButtonLink>
+      {drill.name === 'NAME_THE_CASE' ? (
+        <CaseChoice to={run} start={drill.start} isPhone={isPhone} />
+      ) : (
+        <ButtonLink to={run} fullWidth={isPhone}>
+          {drill.start}
+        </ButtonLink>
+      )}
     </>
   );
 }

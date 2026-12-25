@@ -1,0 +1,51 @@
+.title {
+  font: var(--type-label);
+}
+
+.groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* Filters are made for the mat, and these stand on the sheet. */
+.group {
+  min-height: 40px;
+  padding: 7px 13px;
+  border-color: var(--sheet-border);
+  color: var(--ink);
+}
+
+.group[aria-pressed='true'] {
+  padding-inline: 13px;
+  border-color: var(--sheet-ink);
+  background-color: var(--sheet-ink);
+  color: #fff;
+}
+
+.start {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  margin-top: 36px;
+}
+
+.count {
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.summary {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .group[aria-pressed='false']:hover {
+    background-color: var(--sheet-soft);
+  }
+}
