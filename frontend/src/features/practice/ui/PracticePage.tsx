@@ -1,0 +1,143 @@
+import { type ReactNode, useEffect, useRef } from 'react';
+import { Link, Navigate, useParams } from 'react-router';
+
+import { useTimeDecimals } from '@/features/settings';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
+import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
+import { ButtonLink, Cube, Skeleton } from '@/shared/ui';
+
+import { type Drill, drillOf, drillPath, DRILLS } from '../lib/drills';
+import { useLastResults } from '../model/useLastResults';
+import styles from './PracticePage.module.css';
+
+/** The drills, with one of them open to be started. Open to everyone, as the timer is. */
+export function PracticePage() {
+  usePageTitle('Practice');
+  const { drill: slug } = useParams();
+  const isPhone = usePhoneLayout();
+  const lastResult = useLastResults();
+  const decimals = useTimeDecimals();
+  const chosen = slug === undefined ? DRILLS[0] : drillOf(slug);
+  if (!chosen) return <Navigate to="/practice" replace />;
+
+  /** Null for a drill that was not done yet, and undefined while that is not known. */
+  function lastTime(drill: Drill) {
+    const last = lastResult(drill.name);
+    return last && `Last time: ${drill.outcome(last, decimals)}`;
+  }
+
+  return (
+    <main className={styles.page}>
+      <div data-ground="mat" className={styles.mat}>
+        <h1 className={styles.title}>Practice</h1>
+        <DrillList chosen={chosen} lastTime={lastTime}>
+          {isPhone && (
+            <ChosenCard drill={chosen} lastTime={lastTime(chosen)} isAnswer={slug !== undefined} />
+          )}
+        </DrillList>
+      </div>
+      {!isPhone && (
+        <section data-ground="sheet" aria-labelledby="chosen-drill" className={styles.sheet}>
+          <DrillSetup drill={chosen} shadow />
+        </section>
+      )}
+    </main>
+  );
+}
+
+interface DrillListProps {
+  chosen: Drill;
+  lastTime: (drill: Drill) => string | null | undefined;
+  /** On a phone, the card of the chosen drill takes its place in the list. */
+  children: ReactNode;
+}
+
+function DrillList({ chosen, lastTime, children: card }: DrillListProps) {
+  return (
+    <ul className={styles.drills}>
+      {DRILLS.map((drill) => {
+        const isChosen = drill === chosen;
+        if (isChosen && card) return <li key={drill.slug}>{card}</li>;
+        const last = lastTime(drill);
+        return (
+          <li key={drill.slug} className={styles.drill}>
+            <h2 className={styles.name}>
+              <Link
+                to={drillPath(drill.slug)}
+                replace
+                preventScrollReset
+                aria-current={isChosen || undefined}
+                className={styles.link}
+              >
+                {drill.title}
+              </Link>
+            </h2>
+            <p className={styles.text}>{card ? drill.shortText : drill.text}</p>
+            <p className={styles.last}>
+              {last === undefined ? (
+                <Skeleton className={styles.lastLoading} />
+              ) : (
+                (last ?? drill.untried)
+              )}
+            </p>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+interface ChosenCardProps {
+  drill: Drill;
+  lastTime: string | null | undefined;
+  /** Whether the user asked for this drill, and it is not just the first one. */
+  isAnswer: boolean;
+}
+
+function ChosenCard({ drill, lastTime, isAnswer }: ChosenCardProps) {
+  const card = useRef<HTMLElement>(null);
+
+  // The link that was tapped has become this card, which may reach out of the screen.
+  useEffect(() => {
+    if (!isAnswer) return;
+    card.current?.focus({ preventScroll: true });
+    card.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [isAnswer]);
+
+  return (
+    <section
+      ref={card}
+      tabIndex={-1}
+      data-ground="sheet"
+      aria-labelledby="chosen-drill"
+      className={styles.card}
+    >
+      <DrillSetup drill={drill} lastTime={lastTime} />
+    </section>
+  );
+}
+
+interface DrillSetupProps {
+  drill: Drill;
+  /** Left out where the list beside it says so. */
+  lastTime?: string | null;
+  /** Only a large cube has one. */
+  shadow?: boolean;
+}
+
+/** What will happen in a drill, and the way in. */
+function DrillSetup({ drill, lastTime, shadow }: DrillSetupProps) {
+  return (
+    <>
+      <h2 id="chosen-drill" className={styles.heading}>
+        {drill.title}
+      </h2>
+      <p className={styles.details}>{drill.details}</p>
+      <Cube {...drill.cube} ground="sheet" shadow={shadow} className={styles.cube} />
+      {lastTime && <p className={styles.cardLast}>{lastTime}</p>}
+      <ButtonLink to={drillPath(drill.slug, 'run')} className={styles.start}>
+        {drill.start}
+      </ButtonLink>
+    </>
+  );
+}

@@ -1,0 +1,160 @@
+.page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.mat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px 40px;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 52px var(--page-gutter) 56px;
+}
+
+.title {
+  font: var(--type-lesson-title);
+  letter-spacing: var(--tracking-lesson-title);
+}
+
+.advice {
+  margin-top: 12px;
+  color: var(--text-light);
+  font: var(--type-lead);
+}
+
+.actions {
+  display: flex;
+  gap: 16px;
+}
+
+.sheet {
+  flex: 1;
+  padding: 56px var(--page-gutter) 80px;
+  background-color: var(--ground);
+}
+
+.unsaved {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: center;
+  margin-bottom: 40px;
+}
+
+.attempts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px clamp(32px, 5vw, 72px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.net {
+  width: 100%;
+  max-width: 340px;
+  margin-bottom: 24px;
+}
+
+.how {
+  font: var(--type-row-title);
+}
+
+.failed {
+  color: var(--error);
+}
+
+.moves {
+  max-width: 340px;
+  margin-top: 6px;
+  color: var(--text-quiet);
+  font: var(--type-reading);
+}
+
+.single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.single .attempt {
+  display: flex;
+  gap: 56px;
+  align-items: center;
+}
+
+.single .net {
+  margin-bottom: 0;
+}
+
+.single .moves {
+  margin-bottom: 16px;
+}
+
+.note {
+  max-width: 560px;
+  margin-top: 56px;
+  padding-top: 40px;
+  border-top: 1px solid var(--line);
+}
+
+.noteText {
+  margin-top: 6px;
+  color: var(--text-quiet);
+  font: var(--type-reading);
+}
+
+.noteActions {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  margin-top: 20px;
+}
+
+@media (max-width: 959px) {
+  .mat {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 24px var(--page-gutter) 28px;
+  }
+
+  .actions {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .sheet {
+    padding: 28px var(--page-gutter) 40px;
+  }
+
+  .attempts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .attempt,
+  .single .attempt {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    padding-block: 20px;
+  }
+
+  .attempt:first-child {
+    padding-top: 0;
+  }
+
+  .attempt + .attempt {
+    border-top: 1px solid var(--line);
+  }
+
+  .net {
+    width: 136px;
+    margin: 0;
+  }
+
+  .note {
+    margin-top: 20px;
+    padding-top: 28px;
+  }
+}

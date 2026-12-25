@@ -1,0 +1,71 @@
+import { X } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { ScrollRestoration } from 'react-router';
+
+import { cx } from '@/shared/lib/cx';
+import { ButtonLink } from '@/shared/ui';
+
+import { type Drill, drillPath } from '../lib/drills';
+import styles from './DrillFrame.module.css';
+
+export interface DrillProgress {
+  /** What is counted, such as "Scramble". */
+  unit: string;
+  total: number;
+  /** Whether each one so far succeeded. The next one is the current one. */
+  done: readonly boolean[];
+}
+
+interface DrillFrameProps {
+  drill: Drill;
+  /** Left out for a drill with a single step. */
+  progress?: DrillProgress;
+  /** Leaves only the drill itself on the screen. */
+  bare?: boolean;
+  children: ReactNode;
+}
+
+/** A drill has the whole screen: how far it is, a way out, and nothing else around it. */
+export function DrillFrame({ drill, progress, bare = false, children }: DrillFrameProps) {
+  return (
+    <main data-ground="mat" className={styles.page}>
+      <header className={cx(styles.head, bare && styles.hidden)}>
+        {progress ? <Progress {...progress} /> : <p className={styles.count}>{drill.title}</p>}
+        <ButtonLink
+          to={drillPath(drill.slug)}
+          replace
+          kind="secondary"
+          size="small"
+          icon={<X size={18} />}
+        >
+          Stop
+        </ButtonLink>
+      </header>
+      {children}
+      <ScrollRestoration />
+    </main>
+  );
+}
+
+function Progress({ unit, total, done }: DrillProgress) {
+  return (
+    <div className={styles.progress}>
+      <span aria-hidden="true" className={styles.stickers}>
+        {Array.from({ length: total }, (_, index) => (
+          <span
+            key={index}
+            className={cx(
+              styles.sticker,
+              done[index] === true && styles.right,
+              done[index] === false && styles.wrong,
+              index === done.length && styles.current,
+            )}
+          />
+        ))}
+      </span>
+      <p role="status" className={cx(styles.count, styles.besideStickers)}>
+        {unit} {Math.min(done.length + 1, total)} of {total}
+      </p>
+    </div>
+  );
+}
