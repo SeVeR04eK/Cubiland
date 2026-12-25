@@ -1,7 +1,9 @@
 import { cx } from '@/shared/lib/cx';
 
-import { useAnswerKeys } from '../model/useAnswerKeys';
+import { useKeys } from '../model/useKeys';
 import styles from './Answers.module.css';
+
+const KEYS = ['1', '2', '3', '4'];
 
 interface AnswersProps {
   /** At most four, each with the number of its key. */
@@ -17,7 +19,7 @@ export function Answers({ answers, onAnswer, disabled = false, className }: Answ
   const answer = (index: number) => {
     if (!disabled) onAnswer(index);
   };
-  useAnswerKeys(answers.length, answer);
+  useKeys(KEYS.slice(0, answers.length), answer);
 
   return (
     <div className={cx(styles.answers, className)}>
