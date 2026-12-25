@@ -10,8 +10,12 @@ describe('describeMove', () => {
     ['R', 'Right face. Its front edge moves up.'],
     ["U'", 'Upper face. Its front edge moves right.'],
     ['F2', 'Front face, half turn.'],
-    ['x', ''],
-    ['Rw', ''],
+    ['Rw', 'Right face and the layer beside it. Their front edge moves up.'],
+    ["Dw'", 'Down face and the layer beside it. Their front edge moves left.'],
+    ['Fw2', 'Front face and the layer beside it, half turn.'],
+    ["M'", "The layer between left and right. It turns like L'."],
+    ['x', 'The whole cube. It turns like R.'],
+    ['y2', 'The whole cube, half turn.'],
   ])('says what %s does', (move, text) => {
     expect(describeMove(move)).toBe(text);
   });

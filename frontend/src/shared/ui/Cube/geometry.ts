@@ -301,43 +301,69 @@ export const SHADOW_PATH = (() => {
   ]);
 })();
 
-/** Where the arrow of a clockwise turn begins on each face that can be seen. */
-const ARROW_STARTS: Partial<Record<Axis, number>> = { 0: -106.5, 1: -14.5, 2: 75.5 };
-const ARROW_RADIUS = 1.02;
+/** The size of an arrow in cubies, and its place on its circle in degrees. */
+interface Arrow {
+  radius: number;
+  start: number;
+  sweep: number;
+  headSweep: number;
+  /** How far the head reaches to both sides, and where its point is. */
+  head: readonly [outer: number, inner: number, point: number];
+}
+
+/** Lies on a face that can be seen. A clockwise turn begins elsewhere on each of them. */
+const onFace = (axis: Axis): Arrow => ({
+  radius: 1.02,
+  start: [-106.5, -14.5, 75.5][axis]!,
+  sweep: 119,
+  headSweep: 22.8,
+  head: [1.294, 0.679, 0.97],
+});
+/** Bends around the edge between the two sides of a layer that can be seen. */
+const AROUND: Arrow = {
+  radius: 2.36,
+  start: -3,
+  sweep: 82,
+  headSweep: 14,
+  head: [2.68, 2.04, 2.34],
+};
 const ARROW_HALF_WIDTH = 0.0925;
-const ARROW_SWEEP = 119;
-const ARROW_HEAD_SWEEP = 22.8;
-const ARROW_HEAD_RADII = [1.294, 0.679] as const;
 
 /**
- * An arrow over the turning face that shows its direction. The left, down and
- * back faces point away from the viewer, so they have none.
+ * An arrow that shows the direction of a turn. It lies on the turning face. If
+ * that points away from the viewer, or is inside the cube, the arrow goes around
+ * the middle of what turns instead.
  */
-export function arrowPath({ axis, layers, quarters }: Turn): string | undefined {
-  const start = ARROW_STARTS[axis];
-  if (start === undefined || layers.length !== 1 || layers[0] !== 1) return undefined;
-
+export function arrowPath({ axis, layers, quarters }: Turn): string {
+  const isOnFace = layers.includes(1);
+  const { radius, start, sweep, headSweep, head } = isOnFace ? onFace(axis) : AROUND;
+  const height = isOnFace
+    ? 1.58
+    : layers.reduce<number>((sum, layer) => sum + layer, 0) / layers.length;
   const clockwise = quarters > 0;
-  const total = ARROW_SWEEP + ARROW_HEAD_SWEEP;
-  // The plane of the face, with angles that grow clockwise.
-  const at = (radius: number, sweep: number): Point => {
-    const angle = ((clockwise ? start + sweep : start + total - sweep) * Math.PI) / 180;
-    const u = radius * Math.cos(angle);
-    const v = radius * Math.sin(angle);
-    if (axis === 0) return [1.58, v, u];
-    if (axis === 1) return [u, 1.58, v];
-    return [v, u, 1.58];
+  const total = sweep + headSweep;
+  // The plane of the arrow, with angles that grow clockwise.
+  const at = (distance: number, along: number): Point => {
+    const angle = ((clockwise ? start + along : start + total - along) * Math.PI) / 180;
+    const u = distance * Math.cos(angle);
+    const v = distance * Math.sin(angle);
+    if (axis === 0) return [height, v, u];
+    if (axis === 1) return [u, height, v];
+    return [v, u, height];
   };
 
-  const steps = Array.from({ length: 25 }, (_, index) => (index / 24) * ARROW_SWEEP);
+  const steps = Array.from({ length: 25 }, (_, index) => (index / 24) * sweep);
   return polygonPath([
-    ...steps.map((sweep) => at(ARROW_RADIUS + ARROW_HALF_WIDTH, sweep)),
-    at(ARROW_HEAD_RADII[0], ARROW_SWEEP),
-    at(0.97, total),
-    at(ARROW_HEAD_RADII[1], ARROW_SWEEP),
-    ...steps.reverse().map((sweep) => at(ARROW_RADIUS - ARROW_HALF_WIDTH, sweep)),
+    ...steps.map((step) => at(radius + ARROW_HALF_WIDTH, step)),
+    at(head[0], sweep),
+    at(head[2], total),
+    at(head[1], sweep),
+    ...steps.reverse().map((step) => at(radius - ARROW_HALF_WIDTH, step)),
   ]);
 }
+
+/** White on every ground: its outline separates it from white stickers. */
+export const ARROW_COLORS = { fill: '#fff', stroke: BODY };
 
 const HALF_WIDTH = (3 - BODY_INSET) * COS_30 * UNIT + BODY_STROKE / 2;
 const TOP = (3 - BODY_INSET) * UNIT + BODY_STROKE / 2;

@@ -4,13 +4,13 @@ import { parseMove } from '@/shared/lib/cubeState';
 
 import { CubeFrame, type CubeFrameProps } from './CubeFrame';
 import type { CubePose } from './cubeTurner';
-import { arrowPath, type CubeGround, cubeShapes } from './geometry';
+import { ARROW_COLORS, arrowPath, BODY_STROKE, type CubeGround, cubeShapes } from './geometry';
 import { Shapes } from './Shapes';
 
 export interface CubeProps extends CubePose, CubeFrameProps {
   /** The ground it stands on, which decides the grey of plain pieces. */
   ground?: CubeGround;
-  /** Draws an arrow in the direction of the move, on the faces that can be seen. */
+  /** Draws an arrow in the direction of the move. */
   arrow?: boolean;
 }
 
@@ -28,12 +28,19 @@ export const Cube = memo(function Cube({
 }: CubeProps) {
   const turn = move ? parseMove(move) : undefined;
   const shapes = cubeShapes(state, ground, turn && { ...turn, progress });
-  const arrowShape = arrow && turn ? arrowPath(turn) : undefined;
 
   return (
     <CubeFrame {...frame}>
       <Shapes shapes={shapes} />
-      {arrowShape && <path d={arrowShape} fill="#fff" />}
+      {arrow && turn && (
+        <path
+          d={arrowPath(turn)}
+          {...ARROW_COLORS}
+          strokeWidth={BODY_STROKE}
+          strokeLinejoin="round"
+          paintOrder="stroke"
+        />
+      )}
     </CubeFrame>
   );
 });
