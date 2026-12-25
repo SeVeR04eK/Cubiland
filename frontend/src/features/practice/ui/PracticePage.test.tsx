@@ -23,6 +23,8 @@ describe('PracticePage', () => {
     stubPracticeApi();
     const router = renderPractice();
 
+    expect(await chosen('Name the case')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('link', { name: 'White cross' }));
     const cross = within(await chosen('White cross'));
     expect(cross.getByRole('link', { name: 'Start three scrambles' })).toHaveAttribute(
       'href',
@@ -70,7 +72,7 @@ describe('PracticePage', () => {
     renderPractice();
 
     expect(await screen.findByText('Your last results did not load')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Start three scrambles' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Start ten questions' })).toBeInTheDocument();
     expect(screen.queryByText('From lesson 2')).not.toBeInTheDocument();
 
     api.fails = false;
@@ -101,14 +103,14 @@ describe('PracticePage', () => {
     stubPracticeApi();
     const router = renderPractice('/practice/blindfolded');
 
-    expect(await chosen('White cross')).toBeInTheDocument();
+    expect(await chosen('Name the case')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/practice');
   });
 
   it('shows the last result of the open drill on a phone, too', async () => {
     stubPhone();
     stubPracticeApi([storedResult()]);
-    renderPractice();
+    renderPractice('/practice/white-cross');
 
     const card = within(await chosen('White cross'));
     expect(await card.findByText('Last time: 2 of 3 in one go')).toBeInTheDocument();
@@ -120,13 +122,13 @@ describe('PracticePage', () => {
     renderPractice();
 
     // The first drill is open without being asked for, so it does not take the focus.
-    expect(await chosen('White cross')).not.toHaveFocus();
-    expect(screen.queryByRole('link', { name: 'White cross' })).not.toBeInTheDocument();
+    expect(await chosen('Name the case')).not.toHaveFocus();
+    expect(screen.queryByRole('link', { name: 'Name the case' })).not.toBeInTheDocument();
     expect(screen.getByText('Solve without a clock and without stopping.')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('link', { name: 'Slow solve' }));
     expect(await chosen('Slow solve')).toHaveFocus();
-    expect(screen.getByRole('link', { name: 'White cross' })).toBeInTheDocument();
-    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+    expect(screen.getByRole('link', { name: 'Name the case' })).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem')).toHaveLength(3);
   });
 });

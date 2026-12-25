@@ -22,22 +22,29 @@
   display: flex;
   gap: 16px;
   align-items: center;
+  min-width: 0;
 }
 
 .stickers {
   display: flex;
   gap: 4px;
+  min-width: 0;
 }
 
+/* Ten of them become smaller where they do not fit beside the button. */
 .sticker {
   width: 22px;
-  height: 22px;
+  aspect-ratio: 1;
   border-radius: 5px;
   background-color: var(--mat-control);
 }
 
 .right {
   background-color: var(--brand-azure);
+}
+
+.justRight {
+  background-color: var(--success);
 }
 
 .wrong {
@@ -60,7 +67,6 @@
 
   .sticker {
     width: 20px;
-    height: 20px;
   }
 }
 

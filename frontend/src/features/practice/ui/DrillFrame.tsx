@@ -14,6 +14,8 @@ export interface DrillProgress {
   total: number;
   /** Whether each one so far succeeded. The next one is the current one. */
   done: readonly boolean[];
+  /** The last one that is done is still looked at. */
+  isLastShown?: boolean;
 }
 
 interface DrillFrameProps {
@@ -47,7 +49,8 @@ export function DrillFrame({ drill, progress, bare = false, children }: DrillFra
   );
 }
 
-function Progress({ unit, total, done }: DrillProgress) {
+function Progress({ unit, total, done, isLastShown = false }: DrillProgress) {
+  const current = isLastShown ? done.length - 1 : done.length;
   return (
     <div className={styles.progress}>
       <span aria-hidden="true" className={styles.stickers}>
@@ -56,15 +59,15 @@ function Progress({ unit, total, done }: DrillProgress) {
             key={index}
             className={cx(
               styles.sticker,
-              done[index] === true && styles.right,
+              done[index] === true && (index === current ? styles.justRight : styles.right),
               done[index] === false && styles.wrong,
-              index === done.length && styles.current,
+              index === done.length && !isLastShown && styles.current,
             )}
           />
         ))}
       </span>
       <p role="status" className={cx(styles.count, styles.besideStickers)}>
-        {unit} {Math.min(done.length + 1, total)} of {total}
+        {unit} {Math.min(current + 1, total)} of {total}
       </p>
     </div>
   );

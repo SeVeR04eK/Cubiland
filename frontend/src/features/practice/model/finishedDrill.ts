@@ -17,6 +17,14 @@ export interface ScrambleAttempt extends Attempt {
   moves: string;
 }
 
+/** One question about a case. */
+export interface CaseAttempt extends Attempt {
+  caseId: string;
+  /** The case that the user took it for. */
+  answerId: string;
+  timeMs: number;
+}
+
 /**
  * A finished drill as its result page gets it, with the address. It stays in
  * the history of the tab, so the page can also be loaded again.
