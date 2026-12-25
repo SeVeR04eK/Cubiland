@@ -26,6 +26,12 @@ export { Cube, type CubeProps } from './Cube/Cube';
 export { TurningCube, type TurningCubeHandle, type TurningCubeProps } from './Cube/TurningCube';
 export { CubeNet, type CubeNetProps } from './CubeNet/CubeNet';
 export type { CubePose } from './Cube/cubeTurner';
+export {
+  createMovePlayer,
+  type MovePlayer,
+  type PlayerMove,
+  restProgress,
+} from './Cube/movePlayer';
 export { StickerFace, type StickerFaceProps } from './StickerFace/StickerFace';
 export { Avatar, type AvatarProps } from './Avatar/Avatar';
 export { STICKER_COLORS } from './stickerColors';
