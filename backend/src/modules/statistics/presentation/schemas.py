@@ -202,6 +202,12 @@ class BestSolvesResponse(BaseModel):
         )
 
 
+_TREND_AVERAGE = (
+    "The average that ends with the last solve, in its session; null while there "
+    "are too few."
+)
+
+
 class TrendPointResponse(BaseModel):
     """One solve, or several consecutive ones in a longer history."""
 
@@ -211,12 +217,12 @@ class TrendPointResponse(BaseModel):
     dnf_count: int
     mean_ms: int | None = Field(description=_MEAN)
     best_ms: int | None = Field(description="Null if every solve is a DNF.")
-    ao12: ResultResponse | None = Field(
-        description=(
-            "The Ao12 that ends with the last solve, in its session; null while "
-            "there are too few."
-        )
-    )
+    mo3: ResultResponse | None = Field(description=_TREND_AVERAGE)
+    ao5: ResultResponse | None = Field(description=_TREND_AVERAGE)
+    ao12: ResultResponse | None = Field(description=_TREND_AVERAGE)
+    ao25: ResultResponse | None = Field(description=_TREND_AVERAGE)
+    ao50: ResultResponse | None = Field(description=_TREND_AVERAGE)
+    ao100: ResultResponse | None = Field(description=_TREND_AVERAGE)
 
     @classmethod
     def from_point(cls, point: TrendPoint) -> Self:
@@ -227,7 +233,12 @@ class TrendPointResponse(BaseModel):
             dnf_count=point.dnf_count,
             mean_ms=point.mean_ms,
             best_ms=point.best_ms,
-            ao12=ResultResponse.from_result(point.average),
+            mo3=ResultResponse.from_result(point.averages[Metric.MO3]),
+            ao5=ResultResponse.from_result(point.averages[Metric.AO5]),
+            ao12=ResultResponse.from_result(point.averages[Metric.AO12]),
+            ao25=ResultResponse.from_result(point.averages[Metric.AO25]),
+            ao50=ResultResponse.from_result(point.averages[Metric.AO50]),
+            ao100=ResultResponse.from_result(point.averages[Metric.AO100]),
         )
 
 

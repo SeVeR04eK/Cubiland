@@ -475,6 +475,9 @@ async def test_solves_of_another_user_never_count(api: Api, name: str) -> None:
     assert await api.statistics(name, uuid4()) == empty
 
 
+NO_AVERAGES = dict.fromkeys(("mo3", "ao5", "ao12", "ao25", "ao50", "ao100"))
+
+
 async def test_trend_shows_up_to_100_solves_one_by_one(api: Api) -> None:
     session = await api.add_session()
     attempts: list[Attempt] = [10_000 + number for number in range(98)]
@@ -494,7 +497,7 @@ async def test_trend_shows_up_to_100_solves_one_by_one(api: Api) -> None:
         "dnf_count": 0,
         "mean_ms": 10_000,
         "best_ms": 10_000,
-        "ao12": None,
+        **NO_AVERAGES,
     }
 
 
@@ -513,7 +516,9 @@ async def test_trend_groups_a_longer_history(api: Api) -> None:
         "dnf_count": 1,
         "mean_ms": 11_001,
         "best_ms": 10_000,
-        "ao12": None,
+        **NO_AVERAGES,
+        # Already with three solves, and one of them is a DNF.
+        "mo3": {"is_dnf": True, "time_ms": None},
     }
     assert sum(point["solve_count"] for point in points) == 202
 
@@ -533,6 +538,30 @@ async def test_trend_shows_the_average_of_12_at_each_solve(api: Api) -> None:
         _time(17_500),
         dnf,
     ]
+
+
+async def test_trend_has_every_average_as_soon_as_there_are_enough_solves(
+    api: Api,
+) -> None:
+    session = await api.add_session()
+    await api.add_solves(session, [*range(1_000, 101_000, 1_000)])
+
+    points = (await api.statistics("trends", session))["points"]
+
+    # The times rise evenly, so each average is the one in the middle.
+    for name, solves in [
+        ("mo3", 3),
+        ("ao5", 5),
+        ("ao12", 12),
+        ("ao25", 25),
+        ("ao50", 50),
+        ("ao100", 100),
+    ]:
+        averages = [point[name] for point in points]
+        assert averages[: solves - 1] == [None] * (solves - 1)
+        assert averages[solves - 1 :] == [
+            _time(last * 1_000 - (solves - 1) * 500) for last in range(solves, 101)
+        ]
 
 
 async def test_averages_of_a_trend_never_mix_sessions(api: Api) -> None:
