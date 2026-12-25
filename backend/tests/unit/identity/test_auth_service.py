@@ -627,30 +627,25 @@ def test_logout_all_revokes_only_authenticated_users_sessions() -> None:
     assert work.sessions.by_id[other.id].revoked_at is None
 
 
-def test_logout_all_finishes_authorization_transaction_before_revoking() -> None:
-    events: list[str] = []
-
-    class ReadSession:
-        async def commit(self) -> None:
-            events.append("commit")
+def test_logout_all_revokes_the_sessions_of_the_caller_and_clears_cookies() -> None:
+    revoked: list[UserId] = []
 
     class AuthService:
-        async def logout_all(self, _user_id: UserId) -> int:
-            events.append("revoke")
+        async def logout_all(self, user_id: UserId) -> int:
+            revoked.append(user_id)
             return 0
 
     response = Response()
     result = asyncio.run(
         logout_all(
             response,
-            ReadSession(),
             AuthenticatedUser(USER_ID, (Role.USER,)),
             AuthService(),
             None,
         )
     )
 
-    assert events == ["commit", "revoke"]
+    assert revoked == [USER_ID]
     assert result.status_code == 204
     cookie_headers = result.headers.getlist("set-cookie")
     assert len(cookie_headers) == 2

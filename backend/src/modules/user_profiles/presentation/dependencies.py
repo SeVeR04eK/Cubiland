@@ -16,12 +16,7 @@ from src.modules.user_profiles.infrastructure.unit_of_work import (
 async def get_user_profile_service(
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> UserProfileService:
-    """Wire the profile service per request.
-
-    FastAPI caches ``get_session`` per request, so this is the same session the
-    authentication dependency has already read through; the unit of work is
-    written to join the transaction those reads began.
-    """
+    """Wire the profile service per request."""
     return UserProfileService(SqlAlchemyUserProfilesUnitOfWork(session))
 
 

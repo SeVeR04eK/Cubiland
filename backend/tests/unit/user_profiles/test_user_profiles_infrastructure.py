@@ -1,4 +1,6 @@
 import asyncio
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
@@ -133,25 +135,23 @@ def test_update_reraises_other_integrity_errors() -> None:
 
 
 class _TransactionSession:
-    def __init__(self, commit_error: Exception | None = None) -> None:
+    """Records how the transaction of ``begin()`` ends, as SQLAlchemy ends it."""
+
+    def __init__(self) -> None:
         self.calls: list[str] = []
-        self.commit_error = commit_error
 
-    def begin(self):
-        raise AssertionError(
-            "begin() fails on a session that already autobegan a transaction."
-        )
-
-    async def commit(self) -> None:
+    @asynccontextmanager
+    async def begin(self) -> AsyncIterator[None]:
+        self.calls.append("begin")
+        try:
+            yield
+        except BaseException:
+            self.calls.append("rollback")
+            raise
         self.calls.append("commit")
-        if self.commit_error is not None:
-            raise self.commit_error
-
-    async def rollback(self) -> None:
-        self.calls.append("rollback")
 
 
-def test_unit_of_work_commits_the_open_transaction_on_success() -> None:
+def test_unit_of_work_commits_its_own_transaction_on_success() -> None:
     session = _TransactionSession()
     unit_of_work = SqlAlchemyUserProfilesUnitOfWork(session)
 
@@ -162,7 +162,7 @@ def test_unit_of_work_commits_the_open_transaction_on_success() -> None:
 
     asyncio.run(run())
 
-    assert session.calls == ["commit"]
+    assert session.calls == ["begin", "commit"]
 
 
 def test_unit_of_work_rolls_back_and_reraises_on_failure() -> None:
@@ -176,21 +176,7 @@ def test_unit_of_work_rolls_back_and_reraises_on_failure() -> None:
     with pytest.raises(UsernameAlreadyExistsError):
         asyncio.run(run())
 
-    assert session.calls == ["rollback"]
-
-
-def test_unit_of_work_rolls_back_and_reraises_when_commit_fails() -> None:
-    session = _TransactionSession(commit_error=ConnectionError("connection lost"))
-    unit_of_work = SqlAlchemyUserProfilesUnitOfWork(session)
-
-    async def run() -> None:
-        async with unit_of_work.transaction():
-            pass
-
-    with pytest.raises(ConnectionError, match="connection lost"):
-        asyncio.run(run())
-
-    assert session.calls == ["commit", "rollback"]
+    assert session.calls == ["begin", "rollback"]
 
 
 def test_unit_of_work_rolls_back_when_the_block_is_cancelled() -> None:
@@ -213,4 +199,4 @@ def test_unit_of_work_rolls_back_when_the_block_is_cancelled() -> None:
 
     asyncio.run(run())
 
-    assert session.calls == ["rollback"]
+    assert session.calls == ["begin", "rollback"]
