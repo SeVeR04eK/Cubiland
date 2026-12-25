@@ -56,6 +56,18 @@ describe('BestAveragePage', () => {
     expect(screen.getAllByText('Counts')).toHaveLength(3);
   });
 
+  it('leads from each solve to its details', async () => {
+    const { solves } = stubTwoSessions();
+    renderStatistics('/statistics/ao5');
+
+    // Both the picture and the row of the fastest one.
+    const links = await screen.findAllByRole('link', { name: '(8.00)' });
+    const fastest = solves.find(({ duration_ms }) => duration_ms === 8_000);
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(
+      Array(2).fill(`/statistics/history/${fastest?.id}`),
+    );
+  });
+
   it('takes those of one session when that was chosen', async () => {
     stubTwoSessions();
     renderStatistics('/statistics/mo3?session=main');

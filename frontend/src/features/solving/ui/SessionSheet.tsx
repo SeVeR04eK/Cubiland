@@ -17,8 +17,10 @@ import {
   type SessionMetric,
 } from '../lib/averages';
 import { formatResult } from '../lib/formatTime';
+import { useUnsavedSolves } from '../model/unsavedSolves';
 import { PersonalBestBadge } from './PersonalBestBadge';
 import styles from './SessionSheet.module.css';
+import { SolveLink } from './SolveLink';
 
 export interface SessionSheetProps {
   /** The name of the session, or the button that opens the others. */
@@ -37,6 +39,8 @@ export interface SessionSheetProps {
   unsavedIds?: readonly string[];
   /** Leads to every solve. */
   link?: ReactNode;
+  /** Whether each solve that is saved leads to its details. */
+  hasDetails?: boolean;
   /** All of these rows, instead of as many as fit on the screen. */
   isExpanded?: boolean;
   /** Stands in place of the solves, for example when they could not be loaded. */
@@ -63,6 +67,7 @@ function Details({
   lastId,
   unsavedIds,
   link,
+  hasDetails = false,
   isExpanded = false,
   failure,
   note,
@@ -116,6 +121,7 @@ function Details({
                           solve={solve}
                           isUnsaved={unsavedIds?.includes(solve.id)}
                           isBest={solve.id === personalBestId}
+                          hasDetails={hasDetails}
                         />
                       </span>
                     </td>
@@ -140,10 +146,14 @@ interface MarkedTimeProps {
   solve: TimedSolve;
   isUnsaved: boolean | undefined;
   isBest: boolean;
+  hasDetails: boolean;
 }
 
 /** There is room for one mark; that a solve is not saved is the more important one. */
-function MarkedTime({ solve, isUnsaved, isBest }: MarkedTimeProps) {
+function MarkedTime({ solve, isUnsaved, isBest, hasDetails }: MarkedTimeProps) {
+  // One that is still on its way to the API has no details there.
+  const isKnown = useUnsavedSolves(({ solves }) => !solves.some(({ id }) => id === solve.id));
+  const time = <SolveTime solve={solve} />;
   return (
     <>
       {isUnsaved ? (
@@ -151,7 +161,13 @@ function MarkedTime({ solve, isUnsaved, isBest }: MarkedTimeProps) {
       ) : (
         isBest && <PersonalBestBadge />
       )}
-      <SolveTime solve={solve} />
+      {hasDetails && isKnown ? (
+        <SolveLink solveId={solve.id} sessionId={solve.session_id}>
+          {time}
+        </SolveLink>
+      ) : (
+        time
+      )}
     </>
   );
 }
@@ -258,6 +274,7 @@ function Summary({
   lastId,
   unsavedIds,
   link,
+  hasDetails = false,
   isExpanded = false,
   failure,
   note,
@@ -307,6 +324,7 @@ function Summary({
                       solve={solve}
                       isUnsaved={unsavedIds?.includes(solve.id)}
                       isBest={solve.id === personalBestId}
+                      hasDetails={hasDetails}
                     />
                   </span>
                 </li>

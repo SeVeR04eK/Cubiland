@@ -1,7 +1,14 @@
 import type { CSSProperties } from 'react';
 
 import { useTimeDecimals } from '@/features/settings';
-import { type Decimals, DNF, formatAverage, LATEST_SOLVES, type Solve } from '@/features/solving';
+import {
+  type Decimals,
+  DNF,
+  formatAverage,
+  LATEST_SOLVES,
+  type Solve,
+  SolveLink,
+} from '@/features/solving';
 import { countOf } from '@/shared/lib/countOf';
 import { cx } from '@/shared/lib/cx';
 import { TextLink } from '@/shared/ui';
@@ -55,8 +62,10 @@ export function LastSolves({ solves: latest }: LastSolvesProps) {
                 <span aria-hidden="true" className={styles.sticker} />
               )}
               <span className={styles.time}>
-                {shortTime(result, decimals)}
-                {isBest && <span className="visually-hidden">, the best</span>}
+                <SolveLink solveId={id}>
+                  {shortTime(result, decimals)}
+                  {isBest && <span className="visually-hidden">, the best</span>}
+                </SolveLink>
               </span>
             </li>
           ))}

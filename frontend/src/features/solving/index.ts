@@ -36,4 +36,5 @@ export { BigTime } from './ui/BigTime';
 export { PenaltyButtons } from './ui/PenaltyButtons';
 export { PersonalBestBadge } from './ui/PersonalBestBadge';
 export { SessionChoices } from './ui/SessionChoices';
+export { SolveLink } from './ui/SolveLink';
 export { TimerPage } from './ui/TimerPage';

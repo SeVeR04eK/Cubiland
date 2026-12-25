@@ -59,6 +59,13 @@
   list-style: none;
 }
 
+.nets > li {
+  --reach: 10px;
+  --reach-block: 10px;
+
+  position: relative;
+}
+
 .net {
   display: block;
   width: 212px;
@@ -117,6 +124,9 @@
 }
 
 .row {
+  --reach: 12px;
+
+  position: relative;
   display: grid;
   grid-column: 1 / -1;
   grid-template-areas: 'number time scramble session date';
