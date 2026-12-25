@@ -123,6 +123,7 @@ _VALID_PRODUCTION_SETTINGS = {
     "email_outbox_encryption_key": "test-outbox-encryption-key-" * 2,
     "api_base_url": "https://api.cubiland.example",
     "frontend_url": "https://cubiland.example",
+    "cors_origins": "https://cubiland.example",
     "jwt_secret_key": "s" * 32,
     "redis_url": "redis://localhost:6379/0",
     "trusted_proxy_ips": "127.0.0.1",
@@ -210,6 +211,7 @@ def test_production_requires_explicit_trusted_proxy_ips() -> None:
         "EMAIL_OUTBOX_ENCRYPTION_KEY": "test-outbox-encryption-key-" * 2,
         "API_BASE_URL": "https://api.cubiland.example",
         "FRONTEND_URL": "https://cubiland.example",
+        "CORS_ORIGINS": "https://cubiland.example",
     }
     with patch.dict(os.environ, environment, clear=True):
         with pytest.raises(
@@ -251,6 +253,7 @@ def test_api_base_url_accepts_production_https_origin(
         email_outbox_encryption_key="test-outbox-encryption-key-" * 2,
         api_base_url=api_base_url,
         frontend_url="https://cubiland.example",
+        cors_origins="https://cubiland.example",
         jwt_secret_key="s" * 32,
         redis_url="redis://localhost:6379/0",
         trusted_proxy_ips="127.0.0.1",
@@ -328,6 +331,83 @@ def test_production_requires_an_explicit_https_frontend_url() -> None:
     with patch.dict(os.environ, environment, clear=True):
         with pytest.raises(ValidationError, match="FRONTEND_URL"):
             _settings_from_env_file(None)
+
+
+def test_production_requires_explicit_cors_origins() -> None:
+    # Without a value, the default for development would be used.
+    environment = {
+        name.upper(): value
+        for name, value in _VALID_PRODUCTION_SETTINGS.items()
+        if name != "cors_origins"
+    }
+    with patch.dict(os.environ, environment, clear=True):
+        with pytest.raises(ValidationError, match="CORS_ORIGINS must be explicitly"):
+            _settings_from_env_file(None)
+
+
+@pytest.mark.parametrize(
+    ("cors_origins", "message"),
+    [
+        ("", "CORS_ORIGINS must be explicitly"),
+        ("   ", "CORS_ORIGINS must be explicitly"),
+        ("http://cubiland.example", "only HTTPS origins"),
+        ("https://cubiland.example,http://localhost:3000", "only HTTPS origins"),
+        ("https://other.example", "the origin of FRONTEND_URL"),
+        ("https://www.cubiland.example", "the origin of FRONTEND_URL"),
+        ("https://cubiland.example:8443", "the origin of FRONTEND_URL"),
+        # Browsers send neither capitals nor the default port.
+        ("https://Cubiland.example", "the origin of FRONTEND_URL"),
+        ("https://cubiland.example:443", "the origin of FRONTEND_URL"),
+    ],
+)
+def test_production_rejects_cors_origins_that_cannot_work(
+    cors_origins: str,
+    message: str,
+) -> None:
+    with pytest.raises(ValidationError, match=message):
+        Settings.model_validate(
+            {**_VALID_PRODUCTION_SETTINGS, "cors_origins": cors_origins},
+        )
+
+
+@pytest.mark.parametrize(
+    ("frontend_url", "cors_origins"),
+    [
+        ("https://cubiland.example/", "https://cubiland.example"),
+        ("https://Cubiland.example:443", "https://cubiland.example"),
+        ("https://cubiland.example:8443", "https://cubiland.example:8443"),
+        (
+            "https://cubiland.example",
+            "https://www.cubiland.example, https://cubiland.example",
+        ),
+    ],
+)
+def test_production_accepts_the_origin_that_browsers_send(
+    frontend_url: str,
+    cors_origins: str,
+) -> None:
+    settings = Settings.model_validate(
+        {
+            **_VALID_PRODUCTION_SETTINGS,
+            "frontend_url": frontend_url,
+            "cors_origins": cors_origins,
+        }
+    )
+
+    assert settings.environment == "production"
+
+
+def test_development_keeps_its_default_cors_origins() -> None:
+    environment = {
+        "DATABASE_URL": "postgresql+asyncpg://user:password@localhost:5432/cubiland",
+    }
+    with patch.dict(os.environ, environment, clear=True):
+        settings = _settings_from_env_file(None)
+
+    assert settings.cors_origin_list == [
+        "http://localhost:3000",
+        "http://localhost:5173",
+    ]
 
 
 def test_empty_cors_origins_disable_cors() -> None:

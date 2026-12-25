@@ -157,6 +157,7 @@ The following environment variables must be explicitly configured in production:
 | `DATABASE_URL` | PostgreSQL connection string with `postgresql+asyncpg` scheme |
 | `API_BASE_URL` | Must be explicitly configured with HTTPS |
 | `FRONTEND_URL` | Must be explicitly configured with HTTPS to the deployed frontend origin |
+| `CORS_ORIGINS` | Must be explicitly configured with HTTPS origins only, and contain the origin of `FRONTEND_URL`, in lowercase and without the default port. Needed even when the frontend and the API share one origin: session refresh and logout accept only these origins |
 | `EMAIL_OUTBOX_ENCRYPTION_KEY` | Must be at least 32 characters and not a placeholder |
 | `JWT_SECRET_KEY` | Must be at least 32 characters and not a placeholder |
 | `TRUSTED_PROXY_IPS` | Must be explicitly configured |
@@ -230,7 +231,7 @@ The initial production release uses a controlled manual deployment process:
 2. Select the release commit.
 3. Build the production images.
 4. Back up the production database if an existing production database is being upgraded.
-5. Set production environment variables, including `FRONTEND_URL` with the deployed HTTPS frontend origin.
+5. Set production environment variables, including `FRONTEND_URL` with the deployed HTTPS frontend origin and `CORS_ORIGINS` with the same origin.
 6. Apply reviewed database migrations.
 7. Start or update services with the production Compose configuration.
 8. Import the course content with `scripts/import_courses.py` in the updated API container. It runs after the services, so that new lesson images are served before the lessons that use them. Never run it from an older release: that would restore old content and archive newer lessons.

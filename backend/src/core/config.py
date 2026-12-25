@@ -262,6 +262,7 @@ class Settings(BaseSettings):
                 raise ValueError(
                     "FRONTEND_URL must be explicitly configured with HTTPS in production."
                 )
+            self._validate_production_cors_origins()
             outbox_key = (
                 self.email_outbox_encryption_key.get_secret_value()
                 if self.email_outbox_encryption_key is not None
@@ -296,6 +297,27 @@ class Settings(BaseSettings):
             if _is_blank_secret(self.celery_broker_url):
                 raise ValueError("CELERY_BROKER_URL must be configured in production.")
         return self
+
+    def _validate_production_cors_origins(self) -> None:
+        # Refresh and logout accept only these origins. With a wrong list, users
+        # can sign in, but lose their session on the next refresh.
+        origins = self.cors_origin_list
+        if "cors_origins" not in self.model_fields_set or not origins:
+            raise ValueError(
+                "CORS_ORIGINS must be explicitly configured in production."
+            )
+        if any(urlsplit(origin).scheme != "https" for origin in origins):
+            raise ValueError(
+                "CORS_ORIGINS must contain only HTTPS origins in production."
+            )
+        # As browsers send it: in lowercase and without the default port.
+        frontend = urlsplit(self.frontend_url)
+        host = frontend.netloc.lower().removesuffix(":443")
+        if f"{frontend.scheme}://{host}" not in origins:
+            raise ValueError(
+                "CORS_ORIGINS must contain the origin of FRONTEND_URL in production, "
+                "in lowercase and without the default port."
+            )
 
     @property
     def cors_origin_list(self) -> list[str]:
