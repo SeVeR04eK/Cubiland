@@ -124,10 +124,10 @@ From holding the timer until stopping it, no navigation is visible. On a phone, 
 
 A screen in the design does not mean that the page is part of the first release.
 
-- **Algorithms and the CFOP drills** are marked in the design as planned after the first release. The list of algorithms and all four drills are built. Name the case asks for the cases of PLL. The design has no frames for doing One algorithm, White cross and Slow solve; they follow the frames of 06-02.
+- **Algorithms and the CFOP drills** are marked in the design as planned after the first release. The list of algorithms, the page of one algorithm and all four drills are built. Name the case asks for the cases of PLL. The page of one algorithm does not show attempts yet, and has no button to practise it. The design has no frames for doing One algorithm, White cross and Slow solve; they follow the frames of 06-02.
 - **Stars, coins, achievements, levels, the shop and Premium** are marked "TBD (Post-MVP)" in the [functional requirements](../02-requirements/FUNCTIONAL_REQUIREMENTS.md).
 
-These screens are not built yet: the starting point (02-02 and 02-03), one algorithm (05-02), the profile with achievements, coins and stars (08-01 to 08-03), and the shop and Premium (10 and 11). Until they are, the navigation does not list the shop.
+These screens are not built yet: the starting point (02-02 and 02-03), the profile with achievements, coins and stars (08-01 to 08-03), and the shop and Premium (10 and 11). Until they are, the navigation does not list the shop.
 
 ## 5. Changes from Version 1.0
 
