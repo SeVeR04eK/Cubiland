@@ -5,6 +5,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from fastapi.exceptions import RequestValidationError
 
+from src.core.schema_types import UtcDatetime
 from src.modules.solving.application.exceptions import (
     SolveIdUnavailableError,
     SolveNotFoundError,
@@ -34,7 +35,6 @@ from src.modules.solving.presentation.schemas import (
     SolveSessionRequest,
     SolveSessionResponse,
     UpdateSolveRequest,
-    UtcDatetime,
 )
 from src.shared.domain import UserId
 
