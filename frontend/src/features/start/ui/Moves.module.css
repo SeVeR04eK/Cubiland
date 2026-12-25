@@ -30,15 +30,28 @@
   letter-spacing: var(--tracking-page-title);
 }
 
+.kinds {
+  margin-top: 24px;
+}
+
+.leads {
+  display: grid;
+  margin-top: 20px;
+}
+
+.other {
+  visibility: hidden;
+}
+
 .lead {
-  margin-top: 16px;
+  grid-area: 1 / 1;
   color: var(--text-light);
   font: var(--type-lead);
 }
 
 .controls {
   grid-area: controls;
-  padding-top: 36px;
+  padding-top: 28px;
 }
 
 .letters {
@@ -112,12 +125,18 @@
     order: -1;
   }
 
+  .kinds {
+    margin-top: 16px;
+  }
+
+  .leads {
+    margin-top: 14px;
+  }
+
   .lead {
-    margin-top: 12px;
     font: var(--type-reading);
   }
 
-  .largeOnly,
   .actions {
     display: none;
   }
