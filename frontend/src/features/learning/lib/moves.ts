@@ -20,12 +20,29 @@ const FACE_MOVES: Record<string, [face: string, edge: string, there: string, bac
   B: ['Back', 'top', 'left', 'right'],
 };
 
-/** Says what a move of one face does; nothing for the moves that no lesson explains yet. */
+/** What else can turn, and the face that it follows. */
+const OTHER_MOVES: Record<string, [part: string, face: string]> = {
+  M: ['The layer between left and right', 'L'],
+  E: ['The layer between up and down', 'D'],
+  S: ['The layer between front and back', 'F'],
+  x: ['The whole cube', 'R'],
+  y: ['The whole cube', 'U'],
+  z: ['The whole cube', 'F'],
+};
+
+/** Says what a move does. */
 export function describeMove(move: string): string {
-  const [face, edge, there, back] = FACE_MOVES[move.charAt(0)] ?? [];
-  if (!face || !/^.[2']?$/.test(move)) return '';
-  if (move.endsWith('2')) return `${face} face, half turn.`;
-  return `${face} face. Its ${edge} edge moves ${move.endsWith("'") ? back : there}.`;
+  const [letter, amount] = [move.charAt(0), move.replace(/^.w?/, '')];
+  const [part, like] = OTHER_MOVES[letter] ?? [];
+  if (part)
+    return amount === '2' ? `${part}, half turn.` : `${part}. It turns like ${like}${amount}.`;
+
+  const [face, edge, there, back] = FACE_MOVES[letter] ?? [];
+  if (!face) return '';
+  const what = move.includes('w') ? `${face} face and the layer beside it` : `${face} face`;
+  if (amount === '2') return `${what}, half turn.`;
+  const whose = move.includes('w') ? 'Their' : 'Its';
+  return `${what}. ${whose} ${edge} edge moves ${amount ? back : there}.`;
 }
 
 /**

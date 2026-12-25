@@ -11,15 +11,21 @@
 }
 
 /*
+ * The cube is as large as the window has room for, together with its text and
+ * buttons. Lessons without moves have the same cube.
+ *
  * Stays beside the text. It is at least as high as the window below the
  * navigation and stands still once its foot is reached.
  */
 .tools {
+  --cube: clamp(240px, (100dvh - 474px) * 0.87, 68.2%);
+  --cube-left: calc(41.37% - var(--cube) / 2);
+
   position: sticky;
   bottom: 0;
   min-height: calc(100vh - 76px);
   min-height: calc(100dvh - 76px);
-  padding: 36px 0 48px;
+  padding: 28px 0 24px;
   overflow: clip visible;
 }
 
@@ -61,10 +67,10 @@
 }
 
 .picture {
-  --lesson-box: 78.6%;
-  --lesson-cube: 86.7%;
+  --lesson-box: var(--cube);
+  --lesson-cube: 100%;
 
-  margin: 104px 0 0 7%;
+  margin: 28px 0 0 var(--cube-left);
 }
 
 .sheet {
@@ -120,6 +126,13 @@
 @media (min-width: 1440px) {
   .page {
     grid-template-columns: calc(var(--page-gutter) + 600px) minmax(0, 1fr);
+  }
+}
+
+/* The pictures of the moves take their part of a high window. */
+@media (min-height: 1000px) {
+  .tools {
+    --cube: clamp(240px, (100dvh - 578px) * 0.87, 68.2%);
   }
 }
 

@@ -3,16 +3,16 @@
   flex-direction: column;
 }
 
-/* The turned layer and the shadow reach out of the cube, which has this room. */
+/* The turned layer, the arrow and the shadow reach out of the cube, which has this room. */
 .cube {
-  width: 68.2%;
+  width: var(--cube);
   height: auto;
-  margin: 66.6px 0 0 7.27%;
+  margin: 28px 0 0 var(--cube-left);
 }
 
 .descriptions {
   display: grid;
-  margin-top: 90.5px;
+  margin-top: 48px;
 }
 
 .description {
@@ -38,9 +38,9 @@
 
 .strip {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 132px));
+  grid-template-columns: repeat(8, minmax(0, 66px));
   gap: 4px;
-  margin: 24px 0 0;
+  margin: 16px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -49,15 +49,15 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   width: 100%;
-  height: 163px;
-  padding: 14px 0 12px;
+  height: 44px;
+  padding: 0;
   border: 0;
   border-radius: var(--radius-control);
   background: none;
   color: var(--text-quiet);
-  font: var(--type-row-title);
+  font: var(--type-label-strong);
   cursor: pointer;
 }
 
@@ -67,14 +67,28 @@
 }
 
 .tileCube {
-  width: min(89.5px, 70%);
+  display: none;
+  width: 48px;
   height: auto;
+}
+
+/* Without the pictures the cube, the text and the buttons fit into one window. */
+@media (min-width: 960px) and (min-height: 1000px) {
+  .tile {
+    justify-content: space-between;
+    height: 96px;
+    padding: 12px 0 8px;
+  }
+
+  .tileCube {
+    display: block;
+  }
 }
 
 .controls {
   display: flex;
   gap: 12px;
-  margin-top: 32px;
+  margin-top: 20px;
 }
 
 .labels {
@@ -129,23 +143,10 @@
   }
 
   .strip {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 8px;
-    margin-top: 18.7px;
-  }
-
-  .tile {
-    height: 113px;
-    padding: 10px 0 8px;
-    font: var(--type-label-strong);
-  }
-
-  .tileCube {
-    width: 58.2px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 
   .controls {
     gap: 10px;
-    margin-top: 21.3px;
   }
 }

@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'react';
 
 import type { CubeState } from '@/shared/lib/cubeState';
 import { cx } from '@/shared/lib/cx';
-import { numberWord } from '@/shared/lib/numberWords';
 import { Button, Cube, Skeleton, TurningCube, type TurningCubeHandle } from '@/shared/ui';
 
 import { createMovePlayer, type MovePlayer, restProgress } from '../lib/movePlayer';
@@ -17,7 +16,7 @@ const PLAIN = Object.fromEntries(
 
 function playLabel(count: number): string {
   if (count === 1) return 'Play the move';
-  return count === 2 ? 'Play both' : `Play all ${numberWord(count)}`;
+  return count === 2 ? 'Play both' : 'Play all';
 }
 
 /**
@@ -65,29 +64,6 @@ export function LessonPlayer({ moves }: { moves: LessonMove[] }) {
           </p>
         ))}
       </div>
-      {moves.length > 1 && (
-        <ol className={styles.strip}>
-          {moves.map((item, index) => (
-            <li key={index}>
-              <button
-                type="button"
-                aria-label={`Move ${index + 1}: ${item.move}`}
-                aria-current={index === selected ? 'step' : undefined}
-                className={styles.tile}
-                onClick={() => player.current?.select(index)}
-              >
-                <Cube
-                  state={item.state}
-                  move={item.move}
-                  progress={restProgress(item.move)}
-                  className={styles.tileCube}
-                />
-                {item.move}
-              </button>
-            </li>
-          ))}
-        </ol>
-      )}
       <div className={styles.controls}>
         {moves.length > 1 && (
           <Button
@@ -123,6 +99,29 @@ export function LessonPlayer({ moves }: { moves: LessonMove[] }) {
           />
         )}
       </div>
+      {moves.length > 1 && (
+        <ol className={styles.strip}>
+          {moves.map((item, index) => (
+            <li key={index}>
+              <button
+                type="button"
+                aria-label={`Move ${index + 1}: ${item.move}`}
+                aria-current={index === selected ? 'step' : undefined}
+                className={styles.tile}
+                onClick={() => player.current?.select(index)}
+              >
+                <Cube
+                  state={item.state}
+                  move={item.move}
+                  progress={restProgress(item.move)}
+                  className={styles.tileCube}
+                />
+                {item.move}
+              </button>
+            </li>
+          ))}
+        </ol>
+      )}
     </section>
   );
 }
@@ -135,12 +134,12 @@ export function LessonPlayerLoading() {
       <div className={styles.descriptions}>
         <Skeleton className={styles.descriptionShape} />
       </div>
+      <Skeleton className={cx(styles.controls, styles.controlsShape)} />
       <div className={styles.strip}>
-        {[1, 2, 3, 4].map((tile) => (
+        {Array.from({ length: 15 }, (_, tile) => (
           <Skeleton key={tile} className={cx(styles.tile, styles.tileShape)} />
         ))}
       </div>
-      <Skeleton className={cx(styles.controls, styles.controlsShape)} />
     </div>
   );
 }
