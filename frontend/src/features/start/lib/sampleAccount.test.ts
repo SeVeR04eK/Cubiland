@@ -19,6 +19,9 @@ describe('sampleSolves', () => {
     expect(solves.filter(({ mean_ms }) => mean_ms === null)).toHaveLength(2);
     expect(averages).toHaveLength(64 - 11);
     expect(averages.at(-1)).toBe(67_255);
+    // The page says that the lines go from 3 to 50 solves.
+    expect(solves.at(-1)!.ao50).not.toBeNull();
+    expect(solves.at(-1)!.ao100).toBeNull();
     // 17 seconds faster, from an average of 1:24.
     expect(Math.floor(averages[0]! / 1000)).toBe(84);
     expect(Math.round((averages[0]! - averages.at(-1)!) / 1000)).toBe(17);

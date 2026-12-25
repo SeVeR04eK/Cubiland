@@ -1,20 +1,25 @@
 /* It stands on the mat, and on the start page on the sheet. */
 .chart {
   --solve: var(--mat-line);
-  --average: var(--brand-azure);
   --best-label: var(--signal-record);
 
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 184px;
+  gap: 40px;
+  min-width: 0;
+}
+
+.plot {
   position: relative;
   min-width: 0;
 }
 
 [data-ground='sheet'] .chart {
   --solve: #a9b2bf;
-  --average: var(--action-ground);
   --best-label: var(--ink);
 }
 
-.chart > svg {
+.plot > svg {
   display: block;
   overflow: visible;
   /* A finger moves along the solves, and still scrolls the page. */
@@ -51,12 +56,23 @@
   stroke-linecap: round;
 }
 
-.average {
+.line {
   fill: none;
-  stroke: var(--average);
-  stroke-width: 3;
+  stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;
+  transition: opacity var(--duration-feedback) ease;
+}
+
+.mean {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-dasharray: 5 6;
+  stroke-linecap: round;
+}
+
+.hidden {
+  opacity: 0;
 }
 
 /* The dark edge keeps it apart from what is below. */
@@ -80,19 +96,38 @@
   stroke: var(--control-border);
 }
 
-.lineLabel {
-  position: absolute;
+/* The lines, with a tick for each */
+
+.lines {
   display: flex;
   flex-direction: column;
-  color: var(--text-quiet);
-  font: var(--type-small);
-  white-space: nowrap;
-  pointer-events: none;
 }
 
-.lineLabel > strong {
-  color: var(--ink);
-  font: var(--type-row-title);
+.linesHead {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 4px;
+  color: var(--text-quiet);
+  font: var(--type-small);
+}
+
+.lineName {
+  min-height: 40px;
+  font: var(--type-label-strong);
+  transition: color var(--duration-feedback) ease;
+}
+
+.off {
+  color: var(--text-quiet);
+}
+
+.dashes {
+  flex: none;
+}
+
+.lineTime {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
 }
 
 .tooltip {
@@ -113,4 +148,36 @@
 .tooltip > strong {
   color: var(--ink);
   font: var(--type-reading-strong);
+}
+
+@media (max-width: 959px) {
+  .chart {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .line {
+    stroke-width: 2;
+  }
+
+  .lines {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    column-gap: 28px;
+  }
+
+  .linesHead {
+    grid-column: 1 / -1;
+  }
+
+  .lineName {
+    min-height: 44px;
+  }
+}
+
+/* No room for them beside a time of more than a minute. */
+@media (max-width: 479px) {
+  .dashes {
+    display: none;
+  }
 }

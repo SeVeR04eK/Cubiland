@@ -378,8 +378,14 @@ spread. `lib/progress.ts` words the title. Until there is an average of 12, the
 page counts the solves that are missing for the next average instead.
 
 The chart is an SVG without a library. Solves stand at equal distances, because
-days without any would press the others together. A DNF is a cross above the
-highest line, and leaves a gap in the average if that becomes a DNF. With more
+days without any would press the others together. Every average has a line in its
+own colour, `--average-ao12` and so on in `tokens.css`, and the mean of all solves
+is dashed. Yellow and red are not among them, because they mean a record and a DNF.
+All lines show at first; the ticks beside the chart hide them, and the browser
+remembers that (`model/hiddenLines.ts`). Hidden lines still count for the scale, so
+nothing moves. The times beside the ticks are those under the pointer, or else the
+latest. A DNF is a cross above the highest line, and leaves a gap in the averages
+that become a DNF. With more
 than 100 solves each sticker is the mean of several in a row. A few very slow
 times, such as that of a timer that nobody stopped, do not decide the scale
 (`usualTimes`); an arrow above the highest line stands for them.
