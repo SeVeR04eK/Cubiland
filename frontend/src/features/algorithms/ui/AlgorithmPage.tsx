@@ -26,6 +26,7 @@ import { drawnCube, drawnCubeOf, lastLayerOf, movesOnCube } from '../lib/lastLay
 import { casePath, drillPath, listPath } from '../lib/paths';
 import { recognitionOf } from '../lib/recognition';
 import styles from './AlgorithmPage.module.css';
+import { Attempts } from './Attempts';
 import { CasePicture } from './CasePicture';
 
 /** One case of the last layer: how it looks, how to spot it, and its moves. */
@@ -126,6 +127,7 @@ function Case({ algorithm }: { algorithm: Algorithm }) {
           <p className={styles.note}>{recognitionOf(algorithm)}</p>
         </section>
         <SetUp algorithm={algorithm} />
+        {!isPhone && <Attempts caseId={id} />}
         <Neighbours algorithm={algorithm} query={query} />
       </div>
     </main>
