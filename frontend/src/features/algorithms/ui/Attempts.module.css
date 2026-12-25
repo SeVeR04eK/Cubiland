@@ -1,0 +1,65 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.title {
+  font: var(--type-section-title);
+  letter-spacing: var(--tracking-section-title);
+}
+
+.summary {
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.chart {
+  position: relative;
+  max-width: 600px;
+  height: 170px;
+  margin-top: 12px;
+}
+
+/* The label stands on its line, at the end. */
+.line {
+  position: absolute;
+  right: 0;
+  left: 0;
+  padding-bottom: 1px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-quiet);
+  font: var(--type-small);
+  text-align: right;
+  transform: translateY(-100%);
+}
+
+/* The places leave room for the labels at the end. */
+.attempt {
+  position: absolute;
+  left: calc(10px + var(--place) * (100% - 70px));
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--action-ground);
+  box-shadow: 0 0 0 2px var(--ground);
+  transform: translate(-50%, -50%);
+}
+
+/* Easier to point at than what is seen of it. */
+.attempt::after {
+  position: absolute;
+  inset: -12px;
+  content: '';
+}
+
+.best {
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--signal-record);
+}

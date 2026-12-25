@@ -12,7 +12,7 @@ const NICE_STEPS = [
   ...[1, 2, 5, 10, 15, 30].map((minutes) => minutes * MINUTE),
   ...[1, 2, 4, 6].map((hours) => hours * HOUR),
 ];
-/** The lines leave enough room between them for this many steps. */
+/** The lines of a large chart leave enough room between them for this many steps. */
 const MOST_STEPS = 5;
 /** How far below the lowest line there is room for a time, in parts of the height. */
 const ROOM_BELOW = 0.13;
@@ -21,7 +21,7 @@ const ROOM_BELOW = 0.13;
  * The lines of the time axis, at round times and none above them all. The
  * fastest time can lie a little below the lowest one.
  */
-export function timeTicks(values: readonly number[]): number[] {
+export function timeTicks(values: readonly number[], mostSteps = MOST_STEPS): number[] {
   const min = Math.min(...values);
   const max = Math.max(...values);
   for (const step of NICE_STEPS) {
@@ -31,9 +31,9 @@ export function timeTicks(values: readonly number[]): number[] {
     const high = Math.max(low + step, Math.ceil(max / step) * step);
     if (low - min > ROOM_BELOW * (high - low)) low -= step;
     const steps = Math.round((high - low) / step);
-    if (steps <= MOST_STEPS) return Array.from({ length: steps + 1 }, (_, i) => low + i * step);
+    if (steps <= mostSteps) return Array.from({ length: steps + 1 }, (_, i) => low + i * step);
   }
-  return [0, NICE_STEPS.at(-1)! * MOST_STEPS];
+  return [0, NICE_STEPS.at(-1)! * mostSteps];
 }
 
 /**
