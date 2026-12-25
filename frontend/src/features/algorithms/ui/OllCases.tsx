@@ -1,0 +1,120 @@
+import { useId } from 'react';
+
+import { splitMoves } from '@/shared/lib/cubeState';
+import { cx } from '@/shared/lib/cx';
+import { useAddressState } from '@/shared/lib/useAddressState';
+import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
+import { Cube } from '@/shared/ui';
+
+import { type Algorithm, type AlgorithmGroup, groupsOf } from '../lib/algorithms';
+import { drawnCubeOf } from '../lib/lastLayer';
+import { holdingOf } from '../lib/recognition';
+import { CasePicture } from './CasePicture';
+import styles from './OllCases.module.css';
+
+/** The case that is open at first: the one that most people learn first. */
+const FIRST = 'oll-27';
+
+/** Two groups of up to two cases stand side by side, in the place of one. */
+function inBlocks(groups: AlgorithmGroup[]): AlgorithmGroup[][] {
+  const blocks: AlgorithmGroup[][] = [];
+  for (const group of groups) {
+    const last = blocks.at(-1);
+    const isSmall = group.algorithms.length <= 2;
+    if (isSmall && last?.length === 1 && last[0]!.algorithms.length <= 2) last.push(group);
+    else blocks.push([group]);
+  }
+  return blocks;
+}
+
+/**
+ * The cases of OLL by the shape that is already yellow. On a large screen the
+ * chosen one lies on the mat beside them, with its moves.
+ */
+export function OllCases({ algorithms }: { algorithms: readonly Algorithm[] }) {
+  const isPhone = usePhoneLayout();
+  const id = useId();
+  const [chosenId, choose] = useAddressState('case');
+  // A space would make two ids of one.
+  const headingId = (group: string) => `${id}-${group.replaceAll(' ', '-')}`;
+  const withId = (wanted: string) => algorithms.find((algorithm) => algorithm.id === wanted);
+  const chosen = withId(chosenId || FIRST) ?? algorithms[0]!;
+
+  return (
+    <div className={styles.columns}>
+      <div
+        data-ground="sheet"
+        className={styles.sheet}
+        {...(!isPhone && { role: 'radiogroup', 'aria-label': 'Case' })}
+      >
+        {inBlocks(groupsOf(algorithms)).map((block) => (
+          <div key={block[0]!.name} className={styles.block}>
+            {block.map(({ name, algorithms }) => (
+              <section key={name} aria-labelledby={headingId(name)} className={styles.group}>
+                <h2 id={headingId(name)} className={styles.heading}>
+                  {name}
+                </h2>
+                <div className={styles.cases}>
+                  {algorithms.map((algorithm) =>
+                    isPhone ? (
+                      <div key={algorithm.id} className={styles.case}>
+                        <CasePicture algorithm={algorithm} />
+                        <CaseNumber algorithm={algorithm} />
+                      </div>
+                    ) : (
+                      <label
+                        key={algorithm.id}
+                        className={cx(styles.case, algorithm === chosen && styles.chosen)}
+                      >
+                        <input
+                          type="radio"
+                          name={id}
+                          checked={algorithm === chosen}
+                          className="visually-hidden"
+                          onChange={() => choose(algorithm.id)}
+                        />
+                        <CasePicture algorithm={algorithm} chosen={algorithm === chosen} />
+                        <CaseNumber algorithm={algorithm} />
+                      </label>
+                    ),
+                  )}
+                </div>
+              </section>
+            ))}
+          </div>
+        ))}
+      </div>
+      {!isPhone && <ChosenCase algorithm={chosen} />}
+    </div>
+  );
+}
+
+/** Only the number is seen, because every case here is called OLL. */
+function CaseNumber({ algorithm }: { algorithm: Algorithm }) {
+  return (
+    <span className={styles.number}>
+      <span className="visually-hidden">{algorithm.name}</span>
+      <span aria-hidden="true">{algorithm.name.replace('OLL ', '')}</span>
+    </span>
+  );
+}
+
+function ChosenCase({ algorithm }: { algorithm: Algorithm }) {
+  const { name, nickname, moves } = algorithm;
+
+  return (
+    <aside data-ground="mat" aria-label="Chosen case" className={styles.panel}>
+      <div aria-live="polite" className={styles.panelContent}>
+        <h2 className={styles.name}>{name}</h2>
+        {nickname && <p className={styles.nickname}>Also called {nickname}</p>}
+        <Cube state={drawnCubeOf(algorithm)} className={styles.cube} />
+        <p className={styles.moves}>
+          {splitMoves(moves).map((move, index) => (
+            <span key={index}>{move} </span>
+          ))}
+        </p>
+        <p className={styles.holding}>{holdingOf(algorithm)}</p>
+      </div>
+    </aside>
+  );
+}
