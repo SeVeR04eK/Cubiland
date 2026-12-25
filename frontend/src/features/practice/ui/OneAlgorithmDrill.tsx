@@ -1,7 +1,14 @@
 import { useState } from 'react';
 
 import { CasePicture } from '@/features/algorithms';
-import { BigTime, ForKeyboard, ForTouch, formatTime, useHoldTimer } from '@/features/solving';
+import {
+  BigTime,
+  ForKeyboard,
+  ForTouch,
+  formatTime,
+  newId,
+  useHoldTimer,
+} from '@/features/solving';
 import { useTimeDecimals, useTimerSettings } from '@/features/settings';
 import { cx } from '@/shared/lib/cx';
 import { Button, LinkButton } from '@/shared/ui';
@@ -35,7 +42,12 @@ export function OneAlgorithmDrill({ drill }: { drill: Drill }) {
     onFinish: ({ durationMs }) =>
       setAttempts((earlier) => [
         ...earlier,
-        { timeMs: Math.min(durationMs, MAX_DURATION_MS), succeeded: true },
+        {
+          id: newId(),
+          timeMs: Math.min(durationMs, MAX_DURATION_MS),
+          performedAt: new Date().toISOString(),
+          succeeded: true,
+        },
       ]),
   });
   const isRunning = attempt.phase === 'running';

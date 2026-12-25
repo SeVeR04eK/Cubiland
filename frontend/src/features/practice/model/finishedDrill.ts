@@ -25,9 +25,11 @@ export interface CaseAttempt extends Attempt {
   timeMs: number;
 }
 
-/** One time of an algorithm. */
+/** One time of an algorithm, which is also saved by itself. */
 export interface TimedAttempt extends Attempt {
+  id: string;
   timeMs: number;
+  performedAt: string;
 }
 
 /**
