@@ -1,0 +1,22 @@
+.moves {
+  display: grid;
+  grid-template-columns: repeat(8, 42px);
+  font: 500 20px / 32px var(--font);
+}
+
+.large {
+  grid-template-columns: repeat(7, 60px);
+  font: 600 32px / 48px var(--font);
+}
+
+@media (max-width: 959px) {
+  .moves {
+    grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+    font: 500 18px / 28px var(--font);
+  }
+
+  .large {
+    grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+    font: 600 24px / 38px var(--font);
+  }
+}
