@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { type LoginLocationState, useAuthStore } from '@/features/identity';
 import { cx } from '@/shared/lib/cx';
 import { numberWord } from '@/shared/lib/numberWords';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { Button, ButtonLink, MatPage, Skeleton, TextLink } from '@/shared/ui';
 
 import type { LessonSummary } from '../api/types';
@@ -34,6 +35,7 @@ const LATER = [
 
 /** The course the user is in, and what else there is. Open to everyone. */
 export function CourseCatalogPage() {
+  usePageTitle('Learn');
   const signedIn = useAuthStore((state) => state.status === 'authenticated');
   const { entries, isPending, hasFailed, isRetrying, retry } = useCourseList();
   const shown = entries && (courseToContinue(entries) ?? entries[0]);

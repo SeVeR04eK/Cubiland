@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { Button, ButtonLink, MatPage, Skeleton, TopBarEnd, useFailureMessage } from '@/shared/ui';
 
 import { completeLesson, recordLessonOpened } from '../api/learningApi';
@@ -38,6 +39,7 @@ function LessonLoader({ courseId, lessonId }: { courseId: string; lessonId: stri
   const course = useQuery(courseQuery(courseId));
   const sections = useQuery(sectionsQuery(courseId));
   const lesson = useQuery(lessonQuery(lessonId));
+  usePageTitle(lesson.data?.title ?? 'Lesson');
   const progress = useQuery(courseProgressQuery(courseId));
   const queries = [course, sections, lesson, progress];
 

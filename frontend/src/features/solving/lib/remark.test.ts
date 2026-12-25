@@ -42,6 +42,14 @@ describe('remarkOn', () => {
     });
   });
 
+  it('leaves the old best out when it looks the same as the new one', () => {
+    expect(remark([58_414, 58_411], 58_414)).toEqual({
+      kind: 'record',
+      text: 'Your new personal best.',
+      detail: undefined,
+    });
+  });
+
   it('counts the best of every session, and not the first solve', () => {
     expect(remark([20_000, 19_000], 15_000)?.kind).toBe('plain');
     expect(remark([20_000], null)?.kind).toBe('plain');

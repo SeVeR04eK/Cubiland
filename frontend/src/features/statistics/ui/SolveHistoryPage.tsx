@@ -22,6 +22,7 @@ import { cx } from '@/shared/lib/cx';
 import { formatClock, formatLongDay, isToday } from '@/shared/lib/formatDate';
 import { loadFailure } from '@/shared/lib/loadFailure';
 import { FROM_PAGE, useDialogRoute } from '@/shared/lib/useDialogRoute';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
 import { Button, ButtonLink, LinkButton, MatPage, Skeleton, useFailureMessage } from '@/shared/ui';
 
@@ -37,6 +38,7 @@ import styles from './SolveHistoryPage.module.css';
  * a phone it has a page of its own.
  */
 export function SolveHistoryPage() {
+  usePageTitle('Solve history');
   const { solveId } = useParams();
   const isPhone = usePhoneLayout();
   const navigate = useNavigate();

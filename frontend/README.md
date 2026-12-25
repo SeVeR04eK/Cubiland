@@ -198,6 +198,7 @@ for the backend side.
 server: nothing on it is loaded, so nothing on it can fail or move.
 
 - **Lessons:** the nine cubes come from `BEGINNER_LESSONS` in the learning feature.
+  Mark a lesson with `isOpen` when it is published; the others say "Later".
   "Start lesson 1" uses the id from `backend/content/courses`, and a visitor signs
   in or creates an account first.
 - **Six letters:** the buttons turn a `TurningCube`. It waits in the middle of its
@@ -437,9 +438,15 @@ instead of copying SVGs from the export. Mark decorative icons
 
 **Logo and app icons.** `Logo` draws the sign and the name as an SVG. `public/`
 holds the favicon, the home-screen icons and `manifest.json`, which are served
-from the site root. The icons are scaled from
-`src/shared/assets/cubiland-logo-original.png`; the app does not import that
-file, so it is not part of the bundle.
+from the site root. All of them show the sign of `Logo` on a dark tile. When the
+sign changes, change `public/icon.svg` first, then draw the others from it:
+`favicon.ico` with 16, 32 and 48 px, and the PNG icons, on which the sign takes
+64 % of the height. `icon-maskable-512.png` and `apple-touch-icon.png` fill their
+square, because the system rounds the corners. The first drawing of the sign is kept
+in `src/shared/assets/cubiland-logo-original.png`, which the app does not import.
+
+**Page titles.** `usePageTitle()` names a page in the browser tab. Each page calls
+it once, with a name that also fits while the page is loading.
 
 **Components.** Import from `@/shared/ui`:
 

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 
 import { type CurrentUser, DISPLAY_NAME_MAX_LENGTH, useAuthStore } from '@/features/identity';
 import { useMounted } from '@/shared/lib/useMounted';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { Button, ButtonLink, TextArea, TextField, toast, useFailureMessage } from '@/shared/ui';
 
 import * as profileApi from '../api/profileApi';
@@ -27,6 +28,7 @@ type SubmitState =
 
 /** Changes the name, the username and what the user says about themself. */
 export function EditProfilePage() {
+  usePageTitle('Edit profile');
   const user = useAuthStore((state) => state.user);
   return user && <ProfileEditor user={user} />;
 }

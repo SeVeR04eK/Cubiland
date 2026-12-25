@@ -19,6 +19,7 @@ import { cx } from '@/shared/lib/cx';
 import { formatClock, formatLongDay, formatRecentDay, isToday } from '@/shared/lib/formatDate';
 import { loadFailure } from '@/shared/lib/loadFailure';
 import { numberWord } from '@/shared/lib/numberWords';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { Button, ButtonLink, Cube, MatPage, Skeleton } from '@/shared/ui';
 
 import { bestSolvesQuery, type SolveOfAverage } from '../api/bestSolves';
@@ -38,6 +39,7 @@ export function BestAveragePage() {
   const average = METRICS.find(
     ({ metric, solves }) => solves > 1 && metric.toLowerCase() === wanted?.toLowerCase(),
   );
+  usePageTitle(average ? `Best ${average.label}` : 'Performance');
   const back = <ButtonLink to={`/statistics${search}`}>Go to Performance</ButtonLink>;
 
   if (!average) {

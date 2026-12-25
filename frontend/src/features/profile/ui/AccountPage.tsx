@@ -1,5 +1,6 @@
 import { useAuthStore } from '@/features/identity';
 import { LessonActivity, useCourseList } from '@/features/learning';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { ButtonLink } from '@/shared/ui';
 
 import styles from './AccountPage.module.css';
@@ -9,6 +10,7 @@ import { SigningOut } from './SigningOut';
 
 /** What the user has told about themself, their account and their lessons. */
 export function AccountPage() {
+  usePageTitle('Account');
   const user = useAuthStore((state) => state.user);
   const lessons = useCourseList();
   // Signing out empties the store just before the guard leaves this page.

@@ -30,11 +30,18 @@ const SECOND_LAYER: CubeState = {
 };
 const YELLOW_FACE: CubeState = { ...SECOND_LAYER, U: 'YYYYYYYYY' };
 
+interface BeginnerLesson {
+  title: string;
+  cube: CubePose;
+  /** Published in backend/content/courses. The others are still being written. */
+  isOpen?: boolean;
+}
+
 /** The lessons that lead a beginner from the first turn to a full solve. */
-export const BEGINNER_LESSONS: readonly { title: string; cube: CubePose }[] = [
-  { title: 'Notation', cube: HALFWAY_TURN },
-  { title: 'White cross', cube: { state: WHITE_CROSS } },
-  { title: 'First-layer corners', cube: { state: FIRST_LAYER } },
+export const BEGINNER_LESSONS: readonly BeginnerLesson[] = [
+  { title: 'Notation', cube: HALFWAY_TURN, isOpen: true },
+  { title: 'White cross', cube: { state: WHITE_CROSS }, isOpen: true },
+  { title: 'First-layer corners', cube: { state: FIRST_LAYER }, isOpen: true },
   { title: 'Second layer', cube: { state: SECOND_LAYER } },
   { title: 'Yellow cross', cube: { state: { ...SECOND_LAYER, U: 'XYXYYYXYX' } } },
   { title: 'Yellow face', cube: { state: YELLOW_FACE } },

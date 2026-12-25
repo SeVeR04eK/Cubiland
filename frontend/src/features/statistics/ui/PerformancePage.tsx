@@ -5,6 +5,7 @@ import { formatTime, overviewQuery } from '@/features/solving';
 import { countOf } from '@/shared/lib/countOf';
 import { cx } from '@/shared/lib/cx';
 import { isToday } from '@/shared/lib/formatDate';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { Button, ButtonLink, MatPage, RecordTag, useFailureMessage } from '@/shared/ui';
 
 import type { TrendPoint } from '../api/trends';
@@ -19,6 +20,7 @@ import { SolveTimesChart } from './SolveTimesChart';
 
 /** The user's saved solves in numbers and over time, of one session or of all. */
 export function PerformancePage() {
+  usePageTitle('Performance');
   const { sessions, sessionId: chosenId } = useSessionFilter();
   const decimals = useTimeDecimals();
   const { statistics, isOutdated, failure, isError } = useStatistics(chosenId);

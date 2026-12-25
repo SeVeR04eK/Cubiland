@@ -2,6 +2,7 @@ import { type ReactNode, useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router';
 
 import { cx } from '@/shared/lib/cx';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { Logo } from '@/shared/ui';
 
 import styles from './AuthPage.module.css';
@@ -34,6 +35,7 @@ export function AuthPage({
   foot,
   children,
 }: AuthPageProps) {
+  usePageTitle(title);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const shownTitle = useRef(isNextStep ? null : title);
 

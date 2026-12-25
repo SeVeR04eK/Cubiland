@@ -1,11 +1,18 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { type ReactNode, useEffect } from 'react';
 
-import { startSessionSync, useAuthStore } from '@/features/identity';
+import { type SessionProblem, startSessionSync, useAuthStore } from '@/features/identity';
 import { Button, MatPage } from '@/shared/ui';
 
 import { BareLayout } from './layout/BareLayout';
 import { PageLoading } from './pages/PageLoading';
+
+/** What a visitor can do about a session that could not be checked. */
+const PROBLEMS: Record<SessionProblem, string> = {
+  unreachable: 'The server could not be reached. Check your connection, then load it again.',
+  busy: 'There were too many requests in a short time. Wait a minute, then load it again.',
+  failed: 'The server has a problem at the moment. Wait a minute, then load it again.',
+};
 
 interface SessionGateProps {
   queryClient: QueryClient;
@@ -20,6 +27,7 @@ interface SessionGateProps {
  */
 export function SessionGate({ queryClient, children }: SessionGateProps) {
   const status = useAuthStore((state) => state.status);
+  const problem = useAuthStore((state) => state.problem) ?? 'unreachable';
   const initialize = useAuthStore((state) => state.initialize);
 
   useEffect(() => {
@@ -47,7 +55,7 @@ export function SessionGate({ queryClient, children }: SessionGateProps) {
         <MatPage
           cube="stuck"
           title="The page got stuck"
-          text="The server could not be reached. Check your connection, then load it again."
+          text={PROBLEMS[problem]}
           actions={<Button onClick={() => void initialize()}>Load it again</Button>}
         />
       </BareLayout>

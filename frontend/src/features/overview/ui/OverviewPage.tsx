@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import { useAuthStore } from '@/features/identity';
 import { saveUnsavedSolves, useUnsavedSolves } from '@/features/solving';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { Button, ButtonLink, MatPage, useFailureMessage } from '@/shared/ui';
 
 import { useOverview } from '../model/useOverview';
@@ -18,6 +19,7 @@ import styles from './OverviewPage.module.css';
  * page everything else is reached from.
  */
 export function OverviewPage() {
+  usePageTitle('Overview');
   const queryClient = useQueryClient();
   const userId = useAuthStore((state) => state.user?.id);
   const isSaving = useUnsavedSolves((state) => state.saving);
