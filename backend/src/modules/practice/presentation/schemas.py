@@ -1,16 +1,15 @@
-from datetime import UTC, datetime
-from typing import Annotated, Self
+from datetime import datetime
+from typing import Self
 from uuid import UUID
 
 from pydantic import (
     UUID4,
-    AfterValidator,
-    AwareDatetime,
     BaseModel,
     ConfigDict,
     Field,
 )
 
+from src.core.schema_types import UtcDatetime
 from src.modules.practice.domain import (
     CASE_ID_PATTERN,
     MAX_ATTEMPT_COUNT,
@@ -18,17 +17,6 @@ from src.modules.practice.domain import (
     Drill,
     DrillResult,
 )
-
-
-def _to_utc(value: datetime) -> datetime:
-    try:
-        return value.astimezone(UTC)
-    except OverflowError:
-        # For example year 1 with a positive offset.
-        raise ValueError("The date is out of range.") from None
-
-
-type UtcDatetime = Annotated[AwareDatetime, AfterValidator(_to_utc)]
 
 
 class SaveDrillResultRequest(BaseModel):
