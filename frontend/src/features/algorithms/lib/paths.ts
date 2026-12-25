@@ -13,6 +13,9 @@ export function casePath({ id }: Algorithm, query = ''): string {
   return withSearch(`/algorithms/${id}`, new URLSearchParams(query && { q: query }));
 }
 
+/** The drill that repeats the moves of a case. */
+export const drillPath = ({ id }: Algorithm) => `/practice/one-algorithm?case=${id}`;
+
 /** The list that a case stands in. */
 export function listOf(caseId: string | undefined): AlgorithmSet {
   return algorithmWithId(caseId)?.set ?? 'PLL';
