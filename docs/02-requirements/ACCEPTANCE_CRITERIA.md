@@ -93,7 +93,12 @@ Criteria use a Given/When/Then style where practical. These criteria are initial
 - **When** the user completes the exercise,
 - **Then** the system records the result according to that exercise's approved scoring rules.
 
-Section 6.2 of `BUSINESS_RULES.md` defines the results of the drills. Mastery criteria remain TBD until approved.
+### AC-ALG-03 — Attempts at an algorithm
+- **Given** a signed-in user has done the moves of a case with the clock running,
+- **When** the attempt is saved, once or repeatedly with the same id,
+- **Then** the system stores it once, and the newest attempts and the best time of the case include it.
+
+Section 6.2 of `BUSINESS_RULES.md` defines the results of the drills, and section 6.3 the attempts at algorithms. Mastery criteria remain TBD until approved.
 
 ## 6. Timer and Solve Records
 
