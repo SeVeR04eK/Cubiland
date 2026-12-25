@@ -383,6 +383,12 @@ solve at `/statistics/history/:solveId` is open beside the list, by default the
 newest one, where its penalty can be corrected and the solve deleted. On a phone
 it has a page of its own. The old addresses under `/timer/history` lead here.
 
+With a solve in the address, the list begins around it: `newerSolvesQuery` asks
+how many newer ones there are, and `historyQuery` starts 25 before it and loads
+in both directions. Its row is brought to the middle of the window once. When
+newer solves appear above, the rows stay where they are on the screen.
+`SolveLink` leads there from every other list of solves.
+
 **The solves of a best average** are at `/statistics/ao5` and so on. A best
 average always comes from one session.
 

@@ -16,6 +16,10 @@ if (typeof HTMLDialogElement.prototype.showModal !== 'function') {
   };
 }
 
+// Nor does it scroll.
+Element.prototype.scrollIntoView ??= () => {};
+window.scrollBy = () => {};
+
 afterEach(() => {
   cleanup();
 });

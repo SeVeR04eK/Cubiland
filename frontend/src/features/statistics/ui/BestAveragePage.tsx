@@ -10,6 +10,7 @@ import {
   METRICS,
   overviewQuery,
   PersonalBestBadge,
+  SolveLink,
   sessionsQuery,
   solveNumberQuery,
   toAverage,
@@ -123,6 +124,7 @@ function SolvesOfAverage({ average }: { average: Average }) {
               <NetOf
                 key={solve.id}
                 solve={solve}
+                sessionId={sessionId}
                 leftOut={leftOut.get(solve.id)}
                 isPersonalBest={solve.id === personalBestId}
               />
@@ -139,6 +141,7 @@ function SolvesOfAverage({ average }: { average: Average }) {
             <SolveRow
               key={solve.id}
               solve={solve}
+              sessionId={sessionId}
               // They follow each other in their session.
               number={number.data && number.data + index}
               sessionName={sessionName}
@@ -174,10 +177,17 @@ function BackLink({ search }: { search: string }) {
 
 interface SolveProps {
   solve: SolveOfAverage;
+  /** The session that the statistics are about; null for all. */
+  sessionId: string | null;
   isPersonalBest: boolean;
 }
 
-function NetOf({ solve, leftOut, isPersonalBest }: SolveProps & { leftOut: LeftOut | undefined }) {
+function NetOf({
+  solve,
+  sessionId,
+  leftOut,
+  isPersonalBest,
+}: SolveProps & { leftOut: LeftOut | undefined }) {
   const decimals = useTimeDecimals();
   const result = formatResult(solve, decimals);
   const role = leftOut ? `${leftOut === 'fastest' ? 'Fastest' : 'Slowest'}, left out` : 'Counts';
@@ -188,7 +198,11 @@ function NetOf({ solve, leftOut, isPersonalBest }: SolveProps & { leftOut: LeftO
       ) : (
         <span className={styles.net} />
       )}
-      <p className={styles.netTime}>{leftOut ? `(${result})` : result}</p>
+      <p className={styles.netTime}>
+        <SolveLink solveId={solve.id} sessionId={sessionId}>
+          {leftOut ? `(${result})` : result}
+        </SolveLink>
+      </p>
       <p className={styles.role}>
         {role}
         {isPersonalBest && ', personal best'}
@@ -203,7 +217,7 @@ interface SolveRowProps extends SolveProps {
   sessionName: string | undefined;
 }
 
-function SolveRow({ solve, number, sessionName, isPersonalBest }: SolveRowProps) {
+function SolveRow({ solve, sessionId, number, sessionName, isPersonalBest }: SolveRowProps) {
   const decimals = useTimeDecimals();
   const result = formatResult(solve, decimals);
   const clock = formatClock(solve.solved_at);
@@ -211,7 +225,9 @@ function SolveRow({ solve, number, sessionName, isPersonalBest }: SolveRowProps)
     <li className={styles.row}>
       <span className={styles.number}>{number}</span>
       <span className={cx(styles.rowTime, solve.is_left_out && styles.notCounted)}>
-        {solve.is_left_out ? `(${result})` : result}
+        <SolveLink solveId={solve.id} sessionId={sessionId}>
+          {solve.is_left_out ? `(${result})` : result}
+        </SolveLink>
         {isPersonalBest && <PersonalBestBadge />}
       </span>
       <span className={styles.scramble}>{solve.scramble && spacedMoves(solve.scramble)}</span>

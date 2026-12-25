@@ -112,6 +112,83 @@ describe('SolveHistoryPage', () => {
       expect(screen.queryByRole('button', { name: /earlier days/i })).not.toBeInTheDocument();
     });
 
+    it('begins around the solve that the user came for', async () => {
+      const api = stubSolvingApi([session('main', 'Session 1')]);
+      api.solves = solvesOf(Array.from({ length: 200 }, (_, index) => 20_000 + index * 10));
+      const centred = vi.spyOn(Element.prototype, 'scrollIntoView');
+      renderStatistics(`${HISTORY}/main-60`);
+
+      // 25 newer ones above it, and nothing said about the whole day.
+      expect(await row('20.59')).toHaveAttribute('aria-current', 'true');
+      expect(times('11 November')).toHaveLength(HISTORY_PAGE);
+      expect(times('11 November')[0]).toBe('20.84');
+      expect(screen.queryByText(/mean/)).not.toBeInTheDocument();
+      expect(await details().findByText(/solve 60,/)).toBeInTheDocument();
+      await waitFor(() => expect(centred).toHaveBeenCalledOnce());
+      expect(centred.mock.contexts[0]).toBe(await row('20.59'));
+
+      // Another one of the list stays where it is.
+      await userEvent.click(await row('20.70'));
+      expect(await details().findByText(/solve 71,/)).toBeInTheDocument();
+      await userEvent.click(await row('20.59'));
+      expect(centred).toHaveBeenCalledOnce();
+      centred.mockRestore();
+    });
+
+    it.each([
+      { what: 'the number of newer solves', answered: 0 },
+      { what: 'the list', answered: 1 },
+    ])('still begins there when $what had to be loaded again', async ({ answered }) => {
+      const api = stubSolvingApi([session('main', 'Session 1')]);
+      api.solves = solvesOf(Array.from({ length: 200 }, (_, index) => 20_000 + index * 10));
+      let left = answered;
+      Object.defineProperty(api.failures, 'GET /solves', {
+        configurable: true,
+        get: () => (left-- > 0 ? undefined : 'network-error'),
+      });
+      renderStatistics(`${HISTORY}/main-60`);
+      await screen.findByRole('heading', { name: 'Your solve history did not load' });
+
+      delete api.failures['GET /solves'];
+      await userEvent.click(screen.getByRole('button', { name: 'Load again' }));
+
+      expect(await row('20.59')).toHaveAttribute('aria-current', 'true');
+      expect(times('11 November')[0]).toBe('20.84');
+    });
+
+    it('loads later days on request, up to the newest solve', async () => {
+      const api = stubSolvingApi([session('main', 'Session 1')]);
+      api.solves = solvesOf(Array.from({ length: 200 }, (_, index) => 20_000 + index * 10));
+      renderStatistics(`${HISTORY}/main-140`);
+      await row('21.39');
+      expect(times('11 November')[0]).toBe('21.64');
+
+      api.failures['GET /solves'] = 'network-error';
+      await userEvent.click(screen.getByRole('button', { name: 'Show later days' }));
+      const again = await screen.findByRole('button', {
+        name: 'Later days did not load. Try again',
+      });
+      delete api.failures['GET /solves'];
+      await userEvent.click(again);
+
+      await waitFor(() => expect(times('11 November')[0]).toBe('21.99'));
+      expect(times('11 November')).toHaveLength(HISTORY_PAGE + 35);
+      expect(new Set(times('11 November')).size).toBe(HISTORY_PAGE + 35);
+      expect(screen.queryByRole('button', { name: /later days/i })).not.toBeInTheDocument();
+    });
+
+    it('begins with the newest solve again without one in the address', async () => {
+      const api = stubSolvingApi([session('main', 'Session 1')]);
+      api.solves = solvesOf(Array.from({ length: 200 }, (_, index) => 20_000 + index * 10));
+      const { router } = renderStatistics(`${HISTORY}/main-60`);
+      await row('20.59');
+
+      await act(() => router.navigate(HISTORY));
+
+      expect(await row('21.99')).toHaveAttribute('aria-current', 'true');
+      expect(screen.queryByRole('button', { name: 'Show later days' })).not.toBeInTheDocument();
+    });
+
     it('leads a user without solves to the timer', async () => {
       stubSolvingApi([session('main', 'Session 1')]);
       renderStatistics(HISTORY);

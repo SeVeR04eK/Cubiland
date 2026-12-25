@@ -5,19 +5,30 @@ export interface Day {
   /** Any of its solves, for its date. */
   at: string;
   solves: Solve[];
-  /** There may be more of them that are not loaded yet. */
+  /** There may be more of them that are not loaded. */
   isPartial: boolean;
 }
 
 /** Fewer solves than this of a day that is not complete are left out. */
 const ENOUGH = 50;
 
+interface ListedPart {
+  /** Whether there are solves to load before and after these. */
+  hasNewer?: boolean;
+  hasOlder: boolean;
+  /** Shows all of them, because one in their middle is what the user came for. */
+  isWhole?: boolean;
+}
+
 /**
  * Splits solves, newest first, into the days of the user's time zone. With more
  * to load, the last day may lack some of its solves. It then waits for them,
  * unless there is nothing else to show or it already has many.
  */
-export function groupByDay(solves: readonly Solve[], hasMore: boolean): Day[] {
+export function groupByDay(
+  solves: readonly Solve[],
+  { hasNewer = false, hasOlder, isWhole = false }: ListedPart,
+): Day[] {
   const groups = new Map<string, Solve[]>();
   for (const solve of solves) {
     const day = new Date(solve.solved_at).toDateString();
@@ -25,15 +36,14 @@ export function groupByDay(solves: readonly Solve[], hasMore: boolean): Day[] {
     if (others) others.push(solve);
     else groups.set(day, [solve]);
   }
-  const days = [...groups.values()].map((ofDay) => ({
+  const days = [...groups.values()].map((ofDay, index) => ({
     at: ofDay[0]!.solved_at,
     solves: ofDay,
-    isPartial: false,
+    isPartial: (hasNewer && index === 0) || (hasOlder && index === groups.size - 1),
   }));
   const last = days.at(-1);
-  if (!last || !hasMore) return days;
-  if (days.length > 1 && last.solves.length < ENOUGH) return days.slice(0, -1);
-  return [...days.slice(0, -1), { ...last, isPartial: true }];
+  if (!last || !hasOlder || isWhole) return days;
+  return days.length > 1 && last.solves.length < ENOUGH ? days.slice(0, -1) : days;
 }
 
 /** The mean of the solves that have a time, in whole milliseconds; null without any. */

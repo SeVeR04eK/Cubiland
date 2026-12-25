@@ -13,8 +13,8 @@ const ofDay = (day: number, count: number): Solve[] =>
     }),
   );
 
-const lengths = (solves: Solve[], hasMore: boolean) =>
-  groupByDay(solves, hasMore).map((day) => [day.solves.length, day.isPartial]);
+const lengths = (solves: Solve[], hasOlder: boolean, around = {}) =>
+  groupByDay(solves, { hasOlder, ...around }).map((day) => [day.solves.length, day.isPartial]);
 
 describe('groupByDay', () => {
   it('puts the solves of a day together', () => {
@@ -22,7 +22,7 @@ describe('groupByDay', () => {
       [3, false],
       [2, false],
     ]);
-    expect(groupByDay([], false)).toEqual([]);
+    expect(groupByDay([], { hasOlder: false })).toEqual([]);
   });
 
   it('keeps back a day that may not be complete', () => {
@@ -34,6 +34,20 @@ describe('groupByDay', () => {
     expect(lengths([...ofDay(22, 1), ...ofDay(20, 50)], true)).toEqual([
       [1, false],
       [50, true],
+    ]);
+  });
+
+  it('shows all solves around the one that the user came for', () => {
+    const solves = [...ofDay(22, 1), ...ofDay(21, 4), ...ofDay(20, 2)];
+    expect(lengths(solves, true, { isWhole: true, hasNewer: true })).toEqual([
+      [1, true],
+      [4, false],
+      [2, true],
+    ]);
+    expect(lengths(solves, false, { isWhole: true })).toEqual([
+      [1, false],
+      [4, false],
+      [2, false],
     ]);
   });
 });
