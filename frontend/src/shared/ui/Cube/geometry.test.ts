@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { cubeStateFromMoves, parseMove, SOLVED_CUBE } from '@/shared/lib/cubeState';
 
-import { arrowPath, CUBE_BOX, cubeShapes, drawnBox } from './geometry';
+import { arrowPath, cubeShapes } from './geometry';
 
 const PLAIN = { U: 'X'.repeat(9), L: '', F: 'X'.repeat(9), R: 'X'.repeat(9), B: '', D: '' };
 
@@ -82,21 +82,5 @@ describe('arrowPath', () => {
     for (const move of ['L', 'D', 'B', 'M', 'r']) {
       expect(arrowPath(parseMove(move))).toBeUndefined();
     }
-  });
-});
-
-describe('drawnBox', () => {
-  it('is the box of the cube while nothing turns', () => {
-    const box = drawnBox(cubeShapes(SOLVED_CUBE, 'mat'));
-
-    for (const side of ['left', 'top', 'width', 'height'] as const) {
-      expect(box[side]).toBeCloseTo(CUBE_BOX[side], 0);
-    }
-  });
-
-  it('is wider where a turned layer sticks out', () => {
-    const box = drawnBox(cubeShapes(SOLVED_CUBE, 'mat', { ...parseMove('R'), progress: 1 / 3 }));
-
-    expect(box.width).toBeGreaterThan(CUBE_BOX.width * 1.05);
   });
 });

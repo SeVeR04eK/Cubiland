@@ -97,7 +97,6 @@ export function LoginPage() {
       title="Sign in"
       lead={signOutReason && <span role="status">{SIGN_OUT_NOTICES[signOutReason]}</span>}
       cube={<Cube shadow state={scramble.state} />}
-      cubeLook="scramble"
       foot={<TodaysScramble moves={scramble.moves} />}
     >
       <form className={cx(styles.form, styles.signIn)} noValidate onSubmit={handleSubmit}>

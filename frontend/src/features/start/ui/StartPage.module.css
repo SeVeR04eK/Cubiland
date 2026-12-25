@@ -124,10 +124,6 @@
   height: auto;
 }
 
-.lessonCube.turned > svg {
-  width: 156.4px;
-}
-
 /* The timer when it is ready, in the size of the page */
 
 .timer {
@@ -430,10 +426,6 @@
 
   .lessonCube > svg {
     width: min(94.2px, 100%);
-  }
-
-  .lessonCube.turned > svg {
-    width: min(91.5px, 97%);
   }
 
   .timer {
