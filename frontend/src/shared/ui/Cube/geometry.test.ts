@@ -78,9 +78,13 @@ describe('arrowPath', () => {
     expect(arrowPath(parseMove("R'"))).not.toBe(arrowPath(parseMove('R')));
   });
 
-  it('is left out on faces that point away from the viewer', () => {
-    for (const move of ['L', 'D', 'B', 'M', 'r']) {
-      expect(arrowPath(parseMove(move))).toBeUndefined();
-    }
+  it('goes around what turns when its face cannot be seen', () => {
+    const arrows = (...moves: string[]) => new Set(moves.map((move) => arrowPath(parseMove(move))));
+
+    // Two layers or the whole cube turn with the face that can be seen.
+    expect(arrows('R', 'Rw', 'x').size).toBe(1);
+    const others = arrows('R', 'L', 'M', 'Lw', 'U', 'D', 'E', 'Dw', 'F', 'B', 'S', 'Bw');
+    expect(others.size).toBe(12);
+    for (const arrow of others) expect(arrow).toMatch(/^M/);
   });
 });
