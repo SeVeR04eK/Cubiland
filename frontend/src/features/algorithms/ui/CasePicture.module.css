@@ -1,0 +1,7 @@
+.body {
+  fill: #0b0c0e;
+}
+
+.chosen {
+  fill: var(--action-ground);
+}

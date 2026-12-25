@@ -1,2 +1,9 @@
-export { type Algorithm, ALGORITHMS } from './lib/lastLayer';
+export {
+  type Algorithm,
+  type AlgorithmGroup,
+  ALGORITHMS,
+  type AlgorithmSet,
+  groupsOf,
+} from './lib/algorithms';
+export { cubeOf, drawnCubeOf, lastLayerOf } from './lib/lastLayer';
 export { CasePicture } from './ui/CasePicture';
