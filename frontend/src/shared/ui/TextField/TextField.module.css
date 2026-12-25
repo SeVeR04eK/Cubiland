@@ -81,6 +81,11 @@
   opacity: 1;
 }
 
+/* Edge adds its own button to show a password; PasswordField already has one. */
+.input::-ms-reveal {
+  display: none;
+}
+
 /* The padding is inside, so that the handle for resizing stays in the corner. */
 .control:has(.multiline) {
   padding: 0;
