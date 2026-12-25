@@ -55,10 +55,12 @@ export function remarkOn(
 ): Remark | undefined {
   if (before.personalBest != null && time < before.personalBest) {
     const milestone = milestoneBetween(time, before.personalBest);
+    const oldBest = formatTime(before.personalBest, decimals);
     return {
       kind: 'record',
       text: milestone ? `Your first solve under ${milestone}.` : 'Your new personal best.',
-      detail: `The old best was ${formatTime(before.personalBest, decimals)}.`,
+      // The two can differ by less than the digits that are shown.
+      detail: oldBest === formatTime(time, decimals) ? undefined : `The old best was ${oldBest}.`,
     };
   }
 
