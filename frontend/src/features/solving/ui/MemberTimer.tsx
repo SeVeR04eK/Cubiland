@@ -230,6 +230,7 @@ export function MemberTimer({ userId }: { userId: string }) {
           <>
             {!isAway && (
               <SessionSheet
+                hasDetails
                 name={
                   session && sessions.data ? (
                     <div ref={nameRef} className={styles.name}>

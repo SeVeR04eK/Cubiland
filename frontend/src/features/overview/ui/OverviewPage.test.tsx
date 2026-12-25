@@ -132,6 +132,10 @@ describe('OverviewPage', () => {
       ...['40.00, the best', 'DNF', '44.00', '45.00', '46.00', '47.00'],
       ...['48.00', '42.81', '50.00', '51.00', '52.00', '43.00'],
     ]);
+    expect(screen.getByRole('link', { name: '40.00, the best' })).toHaveAttribute(
+      'href',
+      `/statistics/history/${solving.solves.find(({ duration_ms }) => duration_ms === 40_000)?.id}`,
+    );
     expect(screen.getByText(/your average of/)).toHaveTextContent('12, 46.88.');
     expect(screen.getByRole('link', { name: /^Solve history/ })).toHaveAttribute(
       'href',

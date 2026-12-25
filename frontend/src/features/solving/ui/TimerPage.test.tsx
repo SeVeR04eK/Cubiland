@@ -751,6 +751,9 @@ describe('TimerPage', () => {
       expect(time()).toBe('9.00');
       expect(solves()[0]).toBe('3 Not saved 9.00');
       expect(average('Mo3')).toEqual(['10.00', '10.00']);
+      // Only the API has the details of a solve.
+      const listed = within(screen.getByRole('table', { name: 'Last solves' }));
+      expect(listed.queryByRole('link', { name: '9.00' })).not.toBeInTheDocument();
 
       delete api.failures['POST /solves'];
       await userEvent.click(screen.getByRole('button', { name: 'Save again' }));
@@ -759,6 +762,10 @@ describe('TimerPage', () => {
       await waitFor(() => expect(solves()[0]).toBe('3 PB9.00'));
       expect(screen.queryByText('This solve is not saved yet.')).not.toBeInTheDocument();
       expect(api.solves).toHaveLength(3);
+      expect(listed.getByRole('link', { name: '9.00' })).toHaveAttribute(
+        'href',
+        `/statistics/history/${api.solves[0]?.id}?session=session-1`,
+      );
     });
 
     it('throws a solve away that could not be saved', async () => {
