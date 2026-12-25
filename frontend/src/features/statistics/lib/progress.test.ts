@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { METRICS } from '@/features/solving';
 
 import type { TrendPoint } from '../api/trends';
+import { averagesOf } from './averages';
 import { nextAverageTitle, progressOf, progressTitle } from './progress';
 
 const NOW = new Date('2026-12-22T19:30:00');
@@ -17,6 +18,7 @@ const point = (day: number, ao12: number | 'DNF' | null): TrendPoint => {
     dnf_count: 0,
     mean_ms: 60_000,
     best_ms: 60_000,
+    ...averagesOf(() => null),
     ao12: ao12 === null ? null : { is_dnf: ao12 === 'DNF', time_ms: ao12 === 'DNF' ? null : ao12 },
   };
 };

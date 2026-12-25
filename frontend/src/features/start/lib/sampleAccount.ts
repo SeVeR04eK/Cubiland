@@ -1,5 +1,5 @@
-import { calculateMetric, DNF, METRICS } from '@/features/solving';
-import type { TrendPoint } from '@/features/statistics';
+import { calculateMetric, DNF } from '@/features/solving';
+import { averagesOf, type TrendPoint } from '@/features/statistics';
 
 /** Seconds of a learner's first 64 solves, by the days since then. null is a DNF. */
 const DAYS: readonly { ago: number; times: readonly (number | null)[] }[] = [
@@ -20,8 +20,6 @@ const DAYS: readonly { ago: number; times: readonly (number | null)[] }[] = [
   { ago: 0, times: [71.24, 61.88, 64.92, 58.41, 66.35, 63.07] },
 ];
 
-const AO12 = METRICS.find(({ metric }) => metric === 'AO12')!;
-
 /** The solves of the sample account as the statistics have them, up to today. */
 export function sampleSolves(today = new Date()): TrendPoint[] {
   const solves = DAYS.flatMap(({ ago, times }) =>
@@ -39,7 +37,7 @@ export function sampleSolves(today = new Date()): TrendPoint[] {
   const results = solves.map(({ time }) => time ?? DNF);
 
   return solves.map(({ time, solvedAt }, index) => {
-    const average = calculateMetric(results.slice(0, index + 1).reverse(), AO12).current;
+    const latest = results.slice(0, index + 1).reverse();
     return {
       first_solved_at: solvedAt,
       last_solved_at: solvedAt,
@@ -47,7 +45,13 @@ export function sampleSolves(today = new Date()): TrendPoint[] {
       dnf_count: time === null ? 1 : 0,
       mean_ms: time,
       best_ms: time,
-      ao12: average === null ? null : { is_dnf: false, time_ms: average },
+      ...averagesOf((rule) => {
+        const average = calculateMetric(latest, rule).current;
+        if (average === null) return null;
+        return average === DNF
+          ? { is_dnf: true, time_ms: null }
+          : { is_dnf: false, time_ms: average };
+      }),
     };
   });
 }

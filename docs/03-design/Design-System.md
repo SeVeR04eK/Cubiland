@@ -81,6 +81,22 @@ Action/Text, and do not delete it before these places are changed.
 | Signal/Stop light | `#FF7468` | Holding the timer, errors on the mat |
 | Signal/Stop soft | `#FCEDEB` | Soft red ground |
 
+### Chart Lines
+
+Each average has the same color in every chart, one for the mat and one for the sheet.
+Every pair of them can be told apart, also with color blindness (CVD ΔE of at least 8),
+and all have a contrast of at least 3:1 with their ground.
+
+| Variable | On the mat | On the sheet |
+|---|---|---|
+| Average/Mo3 | `#CB5910` | `#F96008` |
+| Average/Ao5 | `#08B6A6` | `#1F9EA9` |
+| Average/Ao12 | `#237AF8` | `#1763EA` |
+| Average/Ao25 | `#DF277D` | `#FC4895` |
+| Average/Ao50 | `#3BBC09` | `#196400` |
+| Average/Ao100 | `#B484E3` | `#7700AB` |
+| Mean, dashed | `#F6F7F9` | `#17191E` |
+
 ### Color Rules
 
 - Blue is for what the user can do and what they have done.
@@ -189,6 +205,7 @@ The shared components are in the "Components" section of the Figma page
 | Filter | Selected or not | 44 px on a desktop, 40 px on a phone |
 | Field | Default, focus, error; optional link, help text and "show password" | 52 px high |
 | Switch | On, off | 48 × 28 px |
+| Checkbox | On, off, in the color of what it stands for | 20 × 20 px in a row of 40 px, on a phone 44 px |
 | Record | Label such as "PB" or "New today" | 22 px high |
 | Navigation | Active page; signed in or guest | 76 px high, top of every desktop page |
 | Top bar | Logo or a way back; account, text or empty | 60 px high, top of every phone page |
