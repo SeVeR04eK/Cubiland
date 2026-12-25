@@ -196,7 +196,14 @@ def test_shared_kernel_imports_no_module_or_wiring(path: Path) -> None:
 
 @pytest.mark.parametrize(
     "module",
-    ["learning", "content_management", "solving", "statistics", "practice"],
+    [
+        "algorithms",
+        "content_management",
+        "learning",
+        "practice",
+        "solving",
+        "statistics",
+    ],
 )
 def test_modules_use_only_allowed_modules(module: str) -> None:
     # Content Management writes course content through Learning's domain; the
