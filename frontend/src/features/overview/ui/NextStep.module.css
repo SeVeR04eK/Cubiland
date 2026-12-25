@@ -70,13 +70,6 @@
   height: auto;
 }
 
-/* Smaller, so that its turned layer has room, and on the same left edge. */
-.turned {
-  top: 55px;
-  right: calc(var(--page-gutter) + min(80px, 5.5556vw));
-  width: min(503.1px, 34.9375vw);
-}
-
 .stickersShape {
   width: 52px;
   height: 52px;
@@ -163,11 +156,6 @@
     display: block;
     width: 315.4px;
     margin-left: calc(50% - 131.2px);
-  }
-
-  .turned {
-    width: 295.4px;
-    margin-top: 14px;
   }
 
   .stickersShape {

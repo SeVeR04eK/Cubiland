@@ -84,8 +84,8 @@ function Course() {
       <ol className={styles.lessons}>
         {BEGINNER_LESSONS.map(({ title, cube, isOpen }) => (
           <li key={title} className={styles.lesson}>
-            <span className={cx(styles.lessonCube, cube.move && styles.turned)}>
-              <Cube {...cube} fit ground="sheet" />
+            <span className={styles.lessonCube}>
+              <Cube {...cube} ground="sheet" />
             </span>
             {title}
             {!isOpen && <span className={styles.later}>Later</span>}

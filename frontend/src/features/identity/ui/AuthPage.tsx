@@ -17,8 +17,6 @@ interface AuthPageProps {
   shortOnPhone?: boolean;
   /** The cube on the mat. It says where the visitor stands. */
   cube: ReactNode;
-  /** How the cube is drawn, because the design centres each drawing as a whole. */
-  cubeLook?: 'scramble' | 'notation' | 'oneTurn';
   /** Stands at the foot of the mat, on large screens only. */
   foot?: ReactNode;
   children?: ReactNode;
@@ -31,7 +29,6 @@ export function AuthPage({
   lead,
   shortOnPhone,
   cube,
-  cubeLook,
   foot,
   children,
 }: AuthPageProps) {
@@ -51,15 +48,7 @@ export function AuthPage({
         <Link to="/" className={styles.home}>
           <Logo />
         </Link>
-        <div
-          className={cx(
-            styles.cube,
-            foot ? styles.aboveFoot : undefined,
-            cubeLook && styles[cubeLook],
-          )}
-        >
-          {cube}
-        </div>
+        <div className={styles.cube}>{cube}</div>
         {foot && <div className={styles.foot}>{foot}</div>}
       </div>
       <main data-ground="sheet" className={styles.sheet}>

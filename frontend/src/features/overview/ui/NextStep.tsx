@@ -6,7 +6,6 @@ import {
   startLabel,
 } from '@/features/learning';
 import { SOLVED_CUBE } from '@/shared/lib/cubeState';
-import { cx } from '@/shared/lib/cx';
 import { ButtonLink, Cube, Skeleton } from '@/shared/ui';
 
 import type { Overview } from '../model/useOverview';
@@ -93,7 +92,7 @@ export function NextStep({ isLoading, entries, entry, next, objective }: Overvie
         <div className={styles.actions}>{actions}</div>
       </div>
       <div className={styles.picture}>
-        <Cube {...cube} shadow className={cx(styles.cube, cube.move && styles.turned)} />
+        <Cube {...cube} shadow className={styles.cube} />
       </div>
     </div>
   );

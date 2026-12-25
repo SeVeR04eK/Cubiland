@@ -95,7 +95,6 @@ export function RegisterPage() {
       lead="It is free, and so is the whole beginner course."
       shortOnPhone
       cube={authCubes.notation}
-      cubeLook="notation"
       foot={<AuthMotto>From the first turn to a full solve</AuthMotto>}
     >
       <form className={styles.form} noValidate onSubmit={handleSubmit}>

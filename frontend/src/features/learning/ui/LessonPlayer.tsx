@@ -80,7 +80,6 @@ export function LessonPlayer({ moves }: { moves: LessonMove[] }) {
                   state={item.state}
                   move={item.move}
                   progress={restProgress(item.move)}
-                  fit
                   className={styles.tileCube}
                 />
                 {item.move}

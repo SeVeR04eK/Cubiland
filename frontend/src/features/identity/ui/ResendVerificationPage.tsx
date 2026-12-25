@@ -24,7 +24,6 @@ export function ResendVerificationPage() {
       title="Confirm your email"
       lead="Enter the address of your account. If it still has to be confirmed, we send you a new link."
       cube={authCubes.oneTurn}
-      cubeLook="oneTurn"
       foot={<AuthMotto>One turn to go</AuthMotto>}
     >
       <EmailForm

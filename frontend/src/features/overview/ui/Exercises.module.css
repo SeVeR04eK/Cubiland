@@ -24,12 +24,6 @@
   height: auto;
 }
 
-/* The layer that stands out makes the cube wider, not larger. */
-.turned {
-  width: 108px;
-  margin-right: 4px;
-}
-
 .about {
   display: flex;
   flex-direction: column;
@@ -61,11 +55,6 @@
 
   .cube {
     width: 86.3px;
-  }
-
-  .turned {
-    width: 83.2px;
-    margin-right: 1.3px;
   }
 
   .text {

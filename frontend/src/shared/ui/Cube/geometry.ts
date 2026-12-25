@@ -339,33 +339,13 @@ export function arrowPath({ axis, layers, quarters }: Turn): string | undefined 
   ]);
 }
 
-/** The box around a cube that is not turning, without its shadow. */
 const HALF_WIDTH = (3 - BODY_INSET) * COS_30 * UNIT + BODY_STROKE / 2;
 const TOP = (3 - BODY_INSET) * UNIT + BODY_STROKE / 2;
 const BOTTOM = (3 - 1.5 * BODY_INSET) * UNIT + BODY_STROKE / 2;
-/** The box around a cube that is not turning. */
+/** The box around a cube that is not turning, without its shadow. */
 export const CUBE_BOX: Box = {
   left: -HALF_WIDTH,
   top: -TOP,
   width: 2 * HALF_WIDTH,
   height: TOP + BOTTOM,
 };
-
-/** The box around these shapes, which a turned layer makes wider. */
-export function drawnBox(shapes: readonly Shape[]): Box {
-  // The bodies reach furthest, and their paths have straight sides only.
-  const numbers = shapes
-    .filter(({ outlined }) => outlined)
-    .flatMap(({ d }) => d.match(/-?[\d.]+/g) ?? [])
-    .map(Number);
-  const across = numbers.filter((_, index) => index % 2 === 0);
-  const down = numbers.filter((_, index) => index % 2 === 1);
-  const left = Math.min(...across) - BODY_STROKE / 2;
-  const top = Math.min(...down) - BODY_STROKE / 2;
-  return {
-    left,
-    top,
-    width: Math.max(...across) + BODY_STROKE / 2 - left,
-    height: Math.max(...down) + BODY_STROKE / 2 - top,
-  };
-}

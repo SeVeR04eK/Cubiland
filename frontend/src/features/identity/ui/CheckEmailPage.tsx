@@ -48,7 +48,6 @@ export function CheckEmailPage() {
         </span>
       }
       cube={authCubes.oneTurn}
-      cubeLook="oneTurn"
       foot={<AuthMotto>One turn to go</AuthMotto>}
     >
       <SendAgain

@@ -1,9 +1,9 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 import { cx } from '@/shared/lib/cx';
 
 import styles from './Cube.module.css';
-import { type Box, CUBE_BOX, SHADOW_PATH } from './geometry';
+import { CUBE_BOX, SHADOW_PATH } from './geometry';
 
 export interface CubeFrameProps {
   /** Draws the flat shadow on the mat; only large cubes have one. */
@@ -18,26 +18,25 @@ export interface CubeFrameProps {
   className?: string;
 }
 
+const { left, top, width: boxWidth, height: boxHeight } = CUBE_BOX;
+
 /**
- * The picture around the pieces of a cube. By default it has the size of a cube
- * at rest; a turning layer and the shadow reach beyond it, so that nothing
- * around the cube moves during a turn. Its style knows how wide the picture is
- * compared to that size, as --cube-share.
+ * The picture around the pieces of a cube. It always has the size of a cube at
+ * rest; a turned layer and the shadow reach beyond it. So cubes beside each other
+ * are equally large, and nothing around a cube moves during a turn.
  */
 export function CubeFrame({
   shadow = false,
   width,
   label,
   className,
-  box = CUBE_BOX,
   children,
-}: CubeFrameProps & { box?: Box; children: ReactNode }) {
+}: CubeFrameProps & { children: ReactNode }) {
   return (
     <svg
-      viewBox={`${box.left} ${box.top} ${box.width} ${box.height}`}
+      viewBox={`${left} ${top} ${boxWidth} ${boxHeight}`}
       width={width}
-      height={width && (width * box.height) / box.width}
-      style={{ '--cube-share': box.width / CUBE_BOX.width } as CSSProperties}
+      height={width && (width * boxHeight) / boxWidth}
       className={cx(styles.cube, className)}
       {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
     >
