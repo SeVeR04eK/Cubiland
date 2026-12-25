@@ -63,10 +63,7 @@
 }
 
 .moves {
-  display: grid;
-  grid-template-columns: repeat(8, 42px);
   margin-top: 16px;
-  font: 500 20px / 32px var(--font);
 }
 
 .next {
@@ -135,9 +132,7 @@
 
   .moves {
     flex: 1;
-    grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
     margin-top: 0;
-    font: 500 18px / 28px var(--font);
   }
 
   .next {
