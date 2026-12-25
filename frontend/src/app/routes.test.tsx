@@ -149,6 +149,23 @@ describe('routes', () => {
     });
   });
 
+  describe('algorithms', () => {
+    it.each([
+      ['/algorithms', 'PLL 21'],
+      ['/algorithms/oll', 'OLL 57'],
+    ])('opens %s for users and for visitors', (path, tab) => {
+      for (const status of ['anonymous', 'authenticated'] as const) {
+        setAuthState(status);
+        renderAt(path);
+
+        expect(screen.getByRole('heading', { level: 1, name: 'Algorithms' })).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: tab })).toHaveAttribute('aria-current', 'page');
+        expect(mainLink('Algorithms')).toHaveAttribute('aria-current', 'page');
+        cleanup();
+      }
+    });
+  });
+
   describe('timer', () => {
     beforeEach(() => {
       vi.stubGlobal(

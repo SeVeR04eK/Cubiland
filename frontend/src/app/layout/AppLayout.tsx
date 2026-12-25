@@ -1,4 +1,4 @@
-import { ArrowLeft, BookOpen, ChartLine, Repeat2, Timer } from 'lucide-react';
+import { ArrowLeft, BookOpen, ChartLine, Grid3x3, Repeat2, Timer } from 'lucide-react';
 import { useState } from 'react';
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
 
@@ -12,6 +12,7 @@ import styles from './AppLayout.module.css';
 import { usePageFrame } from './pageFrame';
 
 const LEARN = { to: '/courses', label: 'Learn', icon: BookOpen };
+const ALGORITHMS = { to: '/algorithms', label: 'Algorithms', icon: Grid3x3 };
 const PRACTICE = { to: '/practice', label: 'Practice', icon: Repeat2 };
 const TIMER = { to: '/timer', label: 'Timer', icon: Timer };
 const STATISTICS = { to: '/statistics', label: 'Statistics', icon: ChartLine };
@@ -20,8 +21,8 @@ const STATISTICS = { to: '/statistics', label: 'Statistics', icon: ChartLine };
  * The destinations that exist; the design's others join as their screens do. In
  * the tab bar the timer has the middle, where a thumb finds it.
  */
-const DESTINATIONS = [LEARN, PRACTICE, TIMER, STATISTICS];
-const TAB_BAR = [LEARN, TIMER, PRACTICE, STATISTICS];
+const DESTINATIONS = [LEARN, ALGORITHMS, PRACTICE, TIMER, STATISTICS];
+const TAB_BAR = [LEARN, ALGORITHMS, TIMER, PRACTICE, STATISTICS];
 
 /**
  * Frame of every page of the app, for users and for visitors. On a large screen
