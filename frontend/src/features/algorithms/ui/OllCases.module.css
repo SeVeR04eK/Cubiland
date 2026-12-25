@@ -1,0 +1,161 @@
+/* The panel is 360 px wide and reaches to the edge of the window. */
+.columns {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) calc(360px + var(--page-gutter));
+}
+
+/* Inside a column, 100% is its own width, so its margin comes from what is left. */
+.sheet {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 356px);
+  gap: 36px 56px;
+  align-content: start;
+  padding: 44px 40px 72px max(var(--page-margin), 100% - 920px);
+}
+
+.block {
+  display: flex;
+  gap: 12px;
+}
+
+.group {
+  min-width: 172px;
+}
+
+.heading {
+  font: var(--type-row-title);
+}
+
+.cases {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 80px);
+  gap: 12px;
+  margin-top: 12px;
+}
+
+/* A small group takes half of the block, a larger one all of it. */
+.group:only-child {
+  flex: 1;
+}
+
+.case {
+  position: relative;
+  border-radius: var(--radius-tag);
+}
+
+.case svg {
+  width: 100%;
+  height: auto;
+}
+
+label.case {
+  cursor: pointer;
+}
+
+.case:has(:focus-visible) {
+  outline: 3px solid var(--action-ground);
+  outline-offset: 3px;
+}
+
+.number {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-quiet);
+  font: var(--type-small);
+  text-align: center;
+}
+
+.chosen .number {
+  color: var(--action-ground);
+  font-weight: 600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .case:not(.chosen):hover .number {
+    color: var(--ink);
+  }
+}
+
+.panel {
+  padding: 45px var(--page-margin) 48px 48px;
+  border-top: 1px solid var(--mat-control);
+}
+
+/* It stays beside the case that was chosen further down. */
+.panelContent {
+  position: sticky;
+  top: 45px;
+  max-width: 312px;
+}
+
+.name {
+  font: var(--type-page-title);
+  letter-spacing: var(--tracking-page-title);
+}
+
+.nickname {
+  margin-top: 4px;
+  color: var(--text-quiet);
+  font: var(--type-lead);
+}
+
+/* A low window has a smaller cube, so that the moves below it can be seen. */
+.cube {
+  width: min(97%, max(140px, (100vh - 440px) * 0.87));
+  height: auto;
+  margin-top: 32px;
+}
+
+.moves {
+  display: grid;
+  grid-template-columns: repeat(4, 74px);
+  margin-top: 28px;
+  font: 500 30px / 46px var(--font);
+}
+
+.holding {
+  margin-top: 20px;
+  color: var(--text-light);
+  font: var(--type-label-quiet);
+}
+
+@media (max-width: 959px) {
+  .columns {
+    display: flex;
+  }
+
+  .sheet {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 28px;
+    min-width: 0;
+    padding: 28px var(--page-gutter) 44px;
+  }
+
+  .block {
+    gap: 28px 14px;
+  }
+
+  .group {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .cases {
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    gap: 12px 14px;
+  }
+}
+
+/* Four in a row on every phone, and two where two groups share the row. */
+@media (max-width: 599px) {
+  .cases {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .group:not(:only-child) .cases {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

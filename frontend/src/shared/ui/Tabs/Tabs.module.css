@@ -27,6 +27,12 @@
   color: var(--ink);
 }
 
+.count {
+  margin-left: 4px;
+  color: var(--text-quiet);
+  font-variant-numeric: tabular-nums;
+}
+
 .tab[aria-current]::after {
   background-color: var(--brand-azure);
 }
