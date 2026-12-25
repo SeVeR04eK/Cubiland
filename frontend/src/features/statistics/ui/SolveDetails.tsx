@@ -11,9 +11,10 @@ import {
   type Solve,
 } from '@/features/solving';
 import { cubeStateFromMoves, splitMoves } from '@/shared/lib/cubeState';
+import { cx } from '@/shared/lib/cx';
 import { formatClock, formatDay } from '@/shared/lib/formatDate';
 import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
-import { Button, Cube, RecordTag, Skeleton, TextLink } from '@/shared/ui';
+import { Button, CubeNet, RecordTag, Skeleton, TextLink } from '@/shared/ui';
 
 import { useAveragesOf } from '../model/useAveragesOf';
 import styles from './SolveDetails.module.css';
@@ -73,9 +74,7 @@ export function SolveDetails({
       )}
       {scramble && (
         <>
-          <div className={styles.picture}>
-            <Cube state={cubeStateFromMoves(scramble)} shadow className={styles.cube} />
-          </div>
+          <CubeNet state={cubeStateFromMoves(scramble)} className={styles.net} />
           <p className="visually-hidden">Scramble: {scramble}</p>
           <p aria-hidden="true" className={styles.moves}>
             {splitMoves(scramble).map((move, index) => (
@@ -139,9 +138,7 @@ export function SolveDetailsLoading() {
       </p>
       <Skeleton className={styles.timeShape} />
       <Skeleton width={248} height={24} className={styles.aboutShape} />
-      <div className={styles.picture}>
-        <Skeleton className={styles.cubeShape} />
-      </div>
+      <Skeleton className={cx(styles.net, styles.netShape)} />
     </div>
   );
 }

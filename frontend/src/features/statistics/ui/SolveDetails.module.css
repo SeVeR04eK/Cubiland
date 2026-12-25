@@ -27,17 +27,9 @@
   overflow-wrap: anywhere;
 }
 
-/* With the shadow, which reaches out of the cube to the right and below. */
-.picture {
-  width: min(312.2px, 80%);
-  margin: 44px 0 0 3px;
-  aspect-ratio: 312.2 / 389;
-}
-
-.cube {
-  display: block;
-  width: 100%;
-  height: auto;
+.net {
+  width: min(332px, 100%);
+  margin-top: 36px;
 }
 
 .moves {
@@ -110,8 +102,9 @@
   margin-top: 40px;
 }
 
-.cubeShape {
-  height: 92%;
+.netShape {
+  height: auto;
+  aspect-ratio: 415 / 310;
 }
 
 @media (max-width: 959px) {
@@ -124,10 +117,8 @@
     display: none;
   }
 
-  /* The cube and its shadow stand in the middle together. */
-  .picture {
-    width: 242.9px;
-    margin: 28px 0 0 calc(50% - 146.2px);
+  .net {
+    margin-top: 28px;
   }
 
   .moves {

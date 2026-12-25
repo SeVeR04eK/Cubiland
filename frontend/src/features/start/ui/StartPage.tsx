@@ -12,7 +12,7 @@ import { numberWord, numberWordCapital } from '@/shared/lib/numberWords';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
 import { useToday } from '@/shared/lib/useToday';
-import { ButtonLink, Cube, Logo, TextLink } from '@/shared/ui';
+import { ButtonLink, Cube, CubeNet, Logo, TextLink } from '@/shared/ui';
 
 import { sampleSolves } from '../lib/sampleAccount';
 import { Algorithms } from './Algorithms';
@@ -237,7 +237,7 @@ function TodaysScramble() {
           ))}
         </p>
       </div>
-      <Cube state={state} shadow className={styles.todayCube} />
+      <CubeNet state={state} className={styles.todayNet} />
       <ButtonLink to="/timer" state={timer} className={styles.todayAction}>
         Time it now
       </ButtonLink>
