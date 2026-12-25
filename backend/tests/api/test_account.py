@@ -3,7 +3,6 @@ from collections.abc import Iterator
 import pytest
 from fastapi.testclient import TestClient
 
-from src.infrastructure.database.session import get_session
 from src.main import api_app
 from src.modules.identity.domain.exceptions import UserNotFoundError
 from src.modules.identity.domain.value_objects.email import Email
@@ -17,11 +16,6 @@ from src.shared.domain import UserId
 
 OWNER = UserId.new()
 ACCOUNT = "/api/v1/auth/account"
-
-
-class SessionStub:
-    async def commit(self) -> None:
-        pass
 
 
 class AuthStub:
@@ -43,13 +37,12 @@ def auth() -> AuthStub:
 def client(auth: AuthStub) -> Iterator[TestClient]:
     overrides = api_app.dependency_overrides
     overrides[get_auth_service] = lambda: auth
-    overrides[get_session] = SessionStub
     client = TestClient(api_app)
     try:
         yield client
     finally:
         client.close()
-        for dependency in (get_auth_service, get_session, get_current_user):
+        for dependency in (get_auth_service, get_current_user):
             overrides.pop(dependency, None)
 
 

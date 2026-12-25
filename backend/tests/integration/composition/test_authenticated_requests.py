@@ -1,0 +1,177 @@
+"""Signed-in requests with the real authentication and the real units of work.
+
+The other API tests replace the authentication. But both use the session of the
+request, and a unit of work cannot begin its transaction while the one of the
+authentication is still open. Only the two together show that.
+"""
+
+from collections.abc import AsyncIterator
+from datetime import UTC, datetime
+from typing import Any
+from uuid import uuid4
+
+import httpx2
+import pytest
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
+
+from src.core.config import settings
+from src.core.rate_limiting import limiter
+from src.infrastructure.database import session as session_module
+from src.main import api_app
+from src.modules.identity.domain.value_objects.role import Role
+from src.modules.identity.infrastructure.models import (
+    RoleModel,
+    UserModel,
+    UserRoleModel,
+)
+from src.modules.identity.infrastructure.password_hasher import Argon2IdPasswordHasher
+from src.modules.identity.presentation.cookies import (
+    CSRF_COOKIE_NAME,
+    CSRF_HEADER_NAME,
+)
+from src.modules.user_profiles.infrastructure.models import UserProfileModel
+from tests.integration.learning.test_course_content import import_courses
+from tests.unit.content_management.builders import course, lesson, section
+
+type Sessions = async_sessionmaker[AsyncSession]
+
+pytestmark = pytest.mark.anyio
+
+EMAIL, PASSWORD = "player@example.test", "a sufficiently long passphrase"
+LESSON = lesson("Notation")
+COURSE = course(section(LESSON))
+ORIGIN = "http://localhost:3000"
+
+
+async def _add_user(sessions: Sessions) -> None:
+    user_id, now = uuid4(), datetime.now(UTC)
+    async with sessions.begin() as session:
+        role = RoleModel(name=Role.USER.value)
+        session.add_all(
+            [
+                role,
+                UserModel(
+                    id=user_id,
+                    email=EMAIL,
+                    password_hash=Argon2IdPasswordHasher().hash(PASSWORD).value,
+                    is_active=True,
+                    is_verified=True,
+                    created_at=now,
+                    updated_at=now,
+                ),
+            ]
+        )
+        # The other rows reference these two.
+        await session.flush()
+        session.add_all(
+            [
+                UserRoleModel(user_id=user_id, role_id=role.id),
+                UserProfileModel(
+                    id=uuid4(),
+                    user_id=user_id,
+                    username="player_one",
+                    display_name="Player One",
+                    created_at=now,
+                    updated_at=now,
+                ),
+            ]
+        )
+
+
+@pytest.fixture
+async def client(
+    isolated_engine: AsyncEngine, monkeypatch: pytest.MonkeyPatch
+) -> AsyncIterator[httpx2.AsyncClient]:
+    """A signed-in client of the application on the test database."""
+    # Configured like the SessionFactory that it replaces.
+    sessions = async_sessionmaker(
+        isolated_engine, class_=AsyncSession, autoflush=False, expire_on_commit=False
+    )
+    monkeypatch.setattr(session_module, "SessionFactory", sessions)
+    monkeypatch.setattr(settings, "cors_origins", ORIGIN)
+    await _add_user(sessions)
+    await import_courses(sessions, COURSE)
+    limiter.reset()
+    try:
+        async with httpx2.AsyncClient(
+            transport=httpx2.ASGITransport(app=api_app),
+            base_url="http://testserver/api/v1/",
+            headers={"Origin": ORIGIN},
+        ) as opened:
+            login = await opened.post(
+                "auth/login", json={"identifier": EMAIL, "password": PASSWORD}
+            )
+            assert login.status_code == 200, login.text
+            token = login.json()["access_token"]
+            opened.headers["Authorization"] = f"Bearer {token}"
+            yield opened
+    finally:
+        limiter.reset()
+
+
+async def test_every_module_serves_signed_in_requests(
+    client: httpx2.AsyncClient,
+) -> None:
+    async def call(
+        method: str, path: str, body: Any = None, expected: int = 200
+    ) -> Any:
+        response = await client.request(method, path, json=body)
+        assert response.status_code == expected, f"{method} {path}: {response.text}"
+        return response.json() if response.content else None
+
+    # Identity
+    assert await call("GET", "auth/account") == {"email": EMAIL}
+
+    # User Profiles. Every change is read again by another request, which sees
+    # only what was committed.
+    await call("PATCH", "users/me", {"display_name": "Speedy"})
+    assert (await call("GET", "users/me"))["display_name"] == "Speedy"
+    await call("PATCH", "users/me/settings", {"inspection": "15S"})
+    assert (await call("GET", "users/me/settings"))["inspection"] == "15S"
+
+    # Learning
+    await call("PUT", f"lessons/{LESSON.id}/progress")
+    assert (await call("GET", f"lessons/{LESSON.id}/progress"))[
+        "status"
+    ] == "IN_PROGRESS"
+    await call("POST", f"lessons/{LESSON.id}/complete")
+    progress = await call("GET", f"courses/{COURSE.id}/progress")
+    assert progress["completed_lesson_count"] == 1
+    assert (await call("GET", "learning/streak?time_zone=UTC"))["day_count"] == 1
+
+    # Solving
+    solve = await call(
+        "POST",
+        "solves",
+        {"duration_ms": 12_000, "solved_at": datetime.now(UTC).isoformat()},
+        expected=201,
+    )
+    await call("PATCH", f"solves/{solve['id']}", {"penalty": "PLUS_TWO"})
+    assert (await call("GET", f"solves/{solve['id']}"))["penalty"] == "PLUS_TWO"
+    assert (await call("GET", "solves"))["pagination"]["total"] == 1
+    session = await call("POST", "solve-sessions", {"name": "Evening"}, expected=201)
+    await call("PATCH", f"solve-sessions/{session['id']}", {"name": "Morning"})
+    names = [item["name"] for item in (await call("GET", "solve-sessions"))["items"]]
+    assert "Morning" in names
+    await call("DELETE", f"solve-sessions/{session['id']}", expected=204)
+
+    # Statistics
+    assert (await call("GET", "statistics/overview"))["solve_count"] == 1
+    await call("GET", "statistics/times")
+    await call("GET", "statistics/times/SINGLE/best")
+    await call("GET", "statistics/trends")
+
+    await call("DELETE", f"solves/{solve['id']}", expected=204)
+    assert (await call("GET", "solves"))["pagination"]["total"] == 0
+
+
+async def test_logout_all_ends_the_session_of_the_request(
+    client: httpx2.AsyncClient,
+) -> None:
+    csrf = client.cookies.get(CSRF_COOKIE_NAME)
+    assert csrf is not None
+
+    response = await client.post("auth/logout-all", headers={CSRF_HEADER_NAME: csrf})
+
+    assert response.status_code == 204, response.text
+    assert (await client.get("auth/account")).status_code == 401
