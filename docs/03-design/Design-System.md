@@ -242,6 +242,9 @@ From holding to stopping, only the clock is on the screen.
 - **Cube pictures:** every cube shows a real state, worked out from the moves.
   Pieces that do not matter for a step are gray. Arrows show the direction of a
   turn or where pieces travel. PLL and OLL cases are drawn from above.
+- **Scrambles** are shown as a flat net with all six sides, so that they can be
+  checked against the cube in the hand. A cube in space hides three sides, so it is
+  used for lessons and as a picture only. Here the app differs from the frames.
 - **Stickers count:** Cubiland counts stickers instead of drawing rings and
   bars. One sticker is one lesson, one solve, one second or one question.
 - **User picture:** a cube face made from the user's name.

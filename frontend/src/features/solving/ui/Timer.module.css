@@ -70,20 +70,18 @@
   position: absolute;
   bottom: 44px;
   left: calc(var(--start) + 1px);
-  display: flex;
-  gap: 21px;
-  align-items: flex-end;
+  width: clamp(200px, 15vw, 264px);
   color: var(--text-quiet);
   font: var(--type-label-quiet);
 }
 
+/* Above the net, which so keeps its place when the text goes. */
 .check > p {
-  width: 190px;
-  padding-bottom: 4px;
+  margin-bottom: 14px;
 }
 
-.cube {
-  width: 145px;
+.net {
+  width: 100%;
 }
 
 .unknown {
@@ -119,11 +117,11 @@
   }
 }
 
-/* There is no room beside the text below the clock, so the cube stands above it. */
+/* There is no room beside the text below the clock, so the net stands above it. */
 @media (max-width: 1239px) {
   .mat {
     grid-template:
-      'moves moves' auto 'cube next' auto 'stage stage' minmax(0, 1fr) / minmax(0, 1fr)
+      'moves moves' auto 'net next' auto 'stage stage' minmax(0, 1fr) / minmax(0, 1fr)
       auto;
   }
 
@@ -134,22 +132,13 @@
 
   .check {
     position: static;
-    grid-area: cube;
+    grid-area: net;
+    width: 156px;
     margin-top: 16px;
   }
 
-  .check > p,
-  .solved .check {
+  .check > p {
     display: none;
-  }
-
-  .cube {
-    width: 98px;
-  }
-
-  .solved > button {
-    grid-column: 1;
-    justify-self: start;
   }
 }
 
@@ -183,10 +172,6 @@
   .record {
     margin-top: 22px;
     padding-inline: var(--page-margin);
-  }
-
-  .cube {
-    width: min(98px, 26vw);
   }
 
   .sheet {

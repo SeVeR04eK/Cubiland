@@ -20,7 +20,7 @@ import { formatClock, formatLongDay, formatRecentDay, isToday } from '@/shared/l
 import { loadFailure } from '@/shared/lib/loadFailure';
 import { numberWord } from '@/shared/lib/numberWords';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
-import { Button, ButtonLink, Cube, MatPage, Skeleton } from '@/shared/ui';
+import { Button, ButtonLink, CubeNet, MatPage, Skeleton } from '@/shared/ui';
 
 import { bestSolvesQuery, type SolveOfAverage } from '../api/bestSolves';
 import { type LeftOut, leftOutOf } from '../lib/leftOut';
@@ -30,7 +30,7 @@ import styles from './BestAveragePage.module.css';
 type Average = (typeof METRICS)[number];
 
 /** A cube for each solve, as long as they stand beside each other. */
-const MOST_CUBES = 5;
+const MOST_NETS = 5;
 
 /** The solves of a best average, such as /statistics/ao5. */
 export function BestAveragePage() {
@@ -117,10 +117,10 @@ function SolvesOfAverage({ average }: { average: Average }) {
           <BigTime text={formatAverage(toAverage(result), decimals)} className={styles.time} />
           <p className={styles.rule}>{ruleOf(average)}</p>
         </div>
-        {solves.length <= MOST_CUBES && (
-          <ol className={cx(styles.cubes, isLong && styles.long)}>
+        {solves.length <= MOST_NETS && (
+          <ol className={cx(styles.nets, isLong && styles.long)}>
             {solves.map((solve) => (
-              <CubeOf
+              <NetOf
                 key={solve.id}
                 solve={solve}
                 leftOut={leftOut.get(solve.id)}
@@ -177,18 +177,18 @@ interface SolveProps {
   isPersonalBest: boolean;
 }
 
-function CubeOf({ solve, leftOut, isPersonalBest }: SolveProps & { leftOut: LeftOut | undefined }) {
+function NetOf({ solve, leftOut, isPersonalBest }: SolveProps & { leftOut: LeftOut | undefined }) {
   const decimals = useTimeDecimals();
   const result = formatResult(solve, decimals);
   const role = leftOut ? `${leftOut === 'fastest' ? 'Fastest' : 'Slowest'}, left out` : 'Counts';
   return (
     <li className={cx(leftOut && styles.leftOut)}>
       {solve.scramble ? (
-        <Cube state={cubeStateFromMoves(solve.scramble)} className={styles.cube} />
+        <CubeNet state={cubeStateFromMoves(solve.scramble)} className={styles.net} />
       ) : (
-        <span className={styles.cube} />
+        <span className={styles.net} />
       )}
-      <p className={styles.cubeTime}>{leftOut ? `(${result})` : result}</p>
+      <p className={styles.netTime}>{leftOut ? `(${result})` : result}</p>
       <p className={styles.role}>
         {role}
         {isPersonalBest && ', personal best'}
@@ -246,10 +246,10 @@ function AverageLoading({ average, search }: { average: Average; search: string 
           <Skeleton className={styles.timeShape} />
           <p className={styles.rule}>{ruleOf(average)}</p>
         </div>
-        {average.solves <= MOST_CUBES && (
-          <div className={styles.cubes}>
+        {average.solves <= MOST_NETS && (
+          <div className={styles.nets}>
             {Array.from({ length: average.solves }, (_, index) => (
-              <Skeleton key={index} className={styles.cubeShape} />
+              <Skeleton key={index} className={styles.netShape} />
             ))}
           </div>
         )}

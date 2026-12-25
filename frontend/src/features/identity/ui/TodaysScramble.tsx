@@ -1,10 +1,16 @@
-import { splitMoves } from '@/shared/lib/cubeState';
-import { ButtonLink } from '@/shared/ui';
+import { type CubeState, splitMoves } from '@/shared/lib/cubeState';
+import { ButtonLink, CubeNet } from '@/shared/ui';
 
 import styles from './TodaysScramble.module.css';
 
-/** The moves of the cube on the mat, and the way to the timer with them. */
-export function TodaysScramble({ moves }: { moves: string }) {
+interface TodaysScrambleProps {
+  moves: string;
+  /** The cube after these moves. */
+  state: CubeState;
+}
+
+/** The moves of the cube on the mat with all of its sides, and the way to the timer with them. */
+export function TodaysScramble({ moves, state }: TodaysScrambleProps) {
   return (
     <section aria-labelledby="todays-scramble" className={styles.scramble}>
       <div className={styles.text}>
@@ -18,9 +24,12 @@ export function TodaysScramble({ moves }: { moves: string }) {
           ))}
         </p>
       </div>
-      <ButtonLink to="/timer" state={{ scramble: moves }} kind="secondary">
-        Time it now
-      </ButtonLink>
+      <div className={styles.action}>
+        <CubeNet state={state} className={styles.net} />
+        <ButtonLink to="/timer" state={{ scramble: moves }} kind="secondary">
+          Time it now
+        </ButtonLink>
+      </div>
     </section>
   );
 }

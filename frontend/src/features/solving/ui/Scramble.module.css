@@ -84,3 +84,14 @@
     color: var(--mat-line);
   }
 }
+
+/* The net of the cube needs the room beside the button. */
+@media (max-width: 479px) {
+  .long {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

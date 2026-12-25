@@ -9,6 +9,7 @@ import {
   Button,
   Choice,
   Cube,
+  CubeNet,
   Dialog,
   Filter,
   IconButton,
@@ -362,6 +363,7 @@ export function DesignSystemPage() {
           </div>
           <Cube state={SCRAMBLED} width={147} />
           <Cube state={SOLVED_CUBE} move="R" progress={0.33} arrow width={147} />
+          <CubeNet state={SCRAMBLED} className={styles.net} />
           <StickerFace
             size={104}
             colors={Array.from({ length: 9 }, (_, index) =>
