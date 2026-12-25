@@ -36,14 +36,13 @@
 
 /*
  * The cube grows with the window and is drawn a little left of and above the
- * middle, because the design centres it together with its shadow.
+ * middle, because of its shadow. Its size and its place are the same on every
+ * page, whatever it shows and whatever stands below it, so that it does not jump
+ * when one page leads to another.
  */
 .cube {
-  --share: 1;
-  --rise: -4.65%;
-  --above: 40px;
-  --below: 40px;
-  --fill: 0.6655;
+  --above: 96px;
+  --below: 164px;
 
   position: absolute;
   inset: var(--above) 0 var(--below);
@@ -52,27 +51,9 @@
 }
 
 .cube > svg {
-  width: calc(var(--share) * min(64.96cqw, var(--fill) * (100cqh - var(--above) - var(--below))));
+  width: min(64.96cqw, 0.8527 * (100cqh - var(--above) - var(--below)));
   height: auto;
-  translate: -10.36% var(--rise);
-}
-
-.aboveFoot {
-  --above: 96px;
-  --below: 164px;
-  --fill: 0.8527;
-}
-
-.scramble {
-  --share: 0.9373;
-}
-
-.notation {
-  --share: 0.969;
-}
-
-.oneTurn {
-  --rise: -6.51%;
+  translate: -10.36% -4.65%;
 }
 
 .foot {
@@ -82,13 +63,13 @@
 
 /* Room for the lines that today's scramble needs on a narrower mat. */
 @container (max-width: 839px) {
-  .scramble {
+  .cube {
     --below: 200px;
   }
 }
 
 @container (max-width: 639px) {
-  .scramble {
+  .cube {
     --below: 238px;
   }
 }
@@ -170,12 +151,6 @@
     left: calc(50% - 137px);
     width: 332.6px;
     translate: none;
-  }
-
-  .notation > svg {
-    top: 67.8px;
-    left: calc(50% - 127.1px);
-    width: 324.1px;
   }
 
   .foot,
