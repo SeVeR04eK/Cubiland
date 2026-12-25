@@ -307,7 +307,13 @@ MVP monitoring uses built-in service health checks and logs rather than a dedica
 ### 12.1 Health Checks
 
 - Define Docker health checks for services where meaningful.
-- Check application readiness through a backend health endpoint.
+- Check with `GET /health/live` that the API process responds. It checks no
+  dependency, so use it to decide whether to restart a container.
+- Check with `GET /health/ready` that the API can reach PostgreSQL, Redis, and
+  RabbitMQ. It answers 200 or 503, with the status of each, within about three
+  seconds. Use it to decide whether to send requests to a container.
+- Send both to the API container itself. Nginx does not pass them on, so they
+  are not public. They are exempt from the rate limit.
 - Ensure PostgreSQL health checks verify database readiness.
 - Ensure Redis health checks verify that Redis responds.
 - Ensure RabbitMQ health checks verify that the broker is accepting connections.

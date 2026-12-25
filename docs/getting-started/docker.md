@@ -7,7 +7,7 @@ The repository-root `docker-compose.yml` currently defines seven services:
 | `db` | `postgres:16-alpine` | `127.0.0.1:5433` → 5432 | PostgreSQL application/test databases. `pg_isready` health check. |
 | `redis` | `redis:7-alpine` | `127.0.0.1:6379` → 6379 | Redis used for rate limiting and account login throttling. `redis-cli ping` health check. |
 | `rabbitmq` | `rabbitmq:3-management-alpine` | `127.0.0.1:5672` → 5672; management port defaults to 15672 | Message broker foundation. `rabbitmq-diagnostics ping` health check. |
-| `api` | `backend/Dockerfile` | `127.0.0.1:8000` → 8000 | FastAPI development server with reload; waits for database, Redis, and RabbitMQ health. |
+| `api` | `backend/Dockerfile` | `127.0.0.1:8000` → 8000 | FastAPI development server with reload; waits for database, Redis, and RabbitMQ health. `/health/live` health check. |
 | `celery_worker` | `backend/Dockerfile` | None | Processes email Outbox delivery tasks; waits for database, RabbitMQ, and Redis health. |
 | `celery_beat` | `backend/Dockerfile` | None | Publishes the pending-Outbox recovery scan every 30 seconds; has a persistent schedule volume and waits for RabbitMQ health. |
 | `frontend` | `node:24-alpine` | `127.0.0.1:3000` → 3000 | Vite dev server with hot reload; runs `npm ci` on start and proxies `/api` to `api`. |

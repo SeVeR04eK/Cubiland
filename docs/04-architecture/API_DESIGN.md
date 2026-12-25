@@ -60,7 +60,7 @@ The production domain is deployment-specific and is not part of the API contract
 | 409 Conflict | Request conflicts with the current resource state |
 | 422 Unprocessable Entity | Request schema or field validation failed |
 | 429 Too Many Requests | Rate limit exceeded |
-| 503 Service Unavailable | A required security check or initial email delivery attempt is unavailable |
+| 503 Service Unavailable | A required security check or initial email delivery attempt is unavailable, or the readiness check failed |
 | 500 Internal Server Error | Unexpected server error |
 
 ### 2.3 Naming Conventions

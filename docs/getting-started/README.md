@@ -133,13 +133,14 @@ command and source bind mount. Check it:
 
 ```powershell
 docker compose ps
-Invoke-RestMethod http://127.0.0.1:8000/health
+Invoke-RestMethod http://127.0.0.1:8000/health/ready
 ```
 
-The process health endpoint returns `{"status":"ok"}`. Open
+The `status` is `healthy` if the API can reach PostgreSQL, Redis, and RabbitMQ.
+Otherwise the answer is 503, and `dependencies` names the unavailable service.
+`/health/live` only confirms that the API process is responding. Open
 <http://127.0.0.1:8000/docs> for Swagger UI or
-<http://127.0.0.1:8000/redoc> for ReDoc. `/health` confirms the API process is
-responding; it does not probe PostgreSQL, Redis, or RabbitMQ.
+<http://127.0.0.1:8000/redoc> for ReDoc.
 
 ### Optional: run the API directly with Poetry
 
@@ -241,6 +242,7 @@ are resolvable inside containers, not from host processes:
 ```powershell
 $env:TEST_DATABASE_URL = "postgresql+asyncpg://cubiland:<local-password>@127.0.0.1:5433/cubiland_test"
 $env:REDIS_URL = "redis://127.0.0.1:6379/0"
+$env:TEST_RABBITMQ_URL = "amqp://cubiland:<local-password>@127.0.0.1:5672//"
 poetry run pytest
 poetry run pytest tests/unit/infrastructure/test_email_provider.py tests/unit/core/test_config.py
 poetry run ruff check src tests alembic scripts
@@ -248,6 +250,7 @@ poetry run ruff format --check src tests alembic scripts
 poetry run mypy src alembic scripts
 Remove-Item Env:TEST_DATABASE_URL
 Remove-Item Env:REDIS_URL
+Remove-Item Env:TEST_RABBITMQ_URL
 ```
 
 The test fixtures protect `cubiland_test` by validating its name and local

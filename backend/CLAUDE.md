@@ -26,7 +26,10 @@ Infrastructure (from repo root): `docker compose up -d db redis rabbitmq`. Postg
 ```powershell
 $env:TEST_DATABASE_URL = "postgresql+asyncpg://cubiland:<pw>@127.0.0.1:5433/cubiland_test"
 $env:REDIS_URL = "redis://127.0.0.1:6379/0"
+$env:TEST_RABBITMQ_URL = "amqp://cubiland:<pw>@127.0.0.1:5672//"
 ```
+
+Without `TEST_RABBITMQ_URL` the integration tests of the readiness check are skipped.
 
 The test database must be created once with `poetry run python scripts/provision_database.py`. `TEST_DATABASE_URL` is validated (`src/core/database_url.py`) to be a local DB named `cubiland_test` distinct from `DATABASE_URL`; integration tests drop and recreate all tables in it under a Postgres advisory lock. Redis integration tests skip if Redis is unreachable.
 
@@ -52,7 +55,7 @@ Key patterns in the identity module (the template for new modules):
 - **Transactional email outbox**: registration, resend-verification and password-reset write the user/token rows and an encrypted outbox record in one transaction. After commit, registration and resend call `EmailOutboxDispatcher.deliver` directly (delivery failure → 503 on register, still 204 on resend; if a worker already holds the message's lease, `deliver` returns `False` without waiting, so the response can precede the worker's delivery outcome); `password/forgot` does not, so its email is sent only by the Celery worker after the next Beat scan (shows in `celery_worker` logs, not `api`). Celery (`src/infrastructure/celery_app/`, RabbitMQ broker) handles retries, and Beat runs `identity.email_outbox.scan_pending` every 30s. The DB lease/attempt counters are the source of truth — Celery has no retry policy of its own. Delivery is at-least-once.
 - Tokens (refresh, email verification, password reset) are stored only as hashes. Refresh token goes in an HttpOnly cookie scoped to `/api/v1/auth`; cookie-authenticated endpoints require Origin + double-submit CSRF (`validate_cookie_request`).
 
-**App entry** (`src/main.py`): `app` is `CORSMiddleware` wrapping `api_app` (the actual `FastAPI` instance — use `api_app` in tests). Routers mount under `/api/v1`. A global slowapi default rate limit applies; per-route limits come from settings. `/health` is process-only.
+**App entry** (`src/main.py`): `app` is `CORSMiddleware` wrapping `api_app` (the actual `FastAPI` instance — use `api_app` in tests). Routers mount under `/api/v1`. A global slowapi default rate limit applies; per-route limits come from settings. `/health/live` is process-only; `/health/ready` checks PostgreSQL, Redis and RabbitMQ (`src/composition/health.py`, `src/infrastructure/health.py`). Both are exempt from the rate limit, because its storage is Redis in production.
 
 **Config** (`src/core/config.py`): a single `Settings` instance with heavy validation; `environment="production"` enforces secrets, HTTPS URLs, Redis, etc., and `EMAIL_PROVIDER=console` is rejected outside development. Importing `src.core.config` requires `DATABASE_URL` to be set.
 
