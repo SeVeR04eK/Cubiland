@@ -1,5 +1,6 @@
 import { type LoaderFunctionArgs, redirect, type RouteObject } from 'react-router';
 
+import { AlgorithmsPage } from '@/features/algorithms';
 import {
   CheckEmailPage,
   ForgotPasswordPage,
@@ -135,6 +136,16 @@ export const routes: RouteObject[] = [
                       },
                     ],
                   },
+                ],
+              },
+              // Everyone can look up an algorithm.
+              {
+                path: 'algorithms',
+                element: <AlgorithmsPage />,
+                children: [
+                  { index: true, element: null },
+                  // The search goes on when the other list opens.
+                  { path: 'oll', element: null },
                 ],
               },
               // The timer is open to everyone; saving solves needs an account.

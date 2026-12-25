@@ -1,6 +1,10 @@
 import { memo } from 'react';
 
-import { type Algorithm, type Arrow, lastLayerOf } from '../lib/lastLayer';
+import { cx } from '@/shared/lib/cx';
+
+import type { Algorithm } from '../lib/algorithms';
+import { type Arrow, type LastLayer, lastLayerOf } from '../lib/lastLayer';
+import styles from './CasePicture.module.css';
 
 /** The proportions of the design, where the picture is 82 wide. */
 const STICKER = { first: 9, step: 22, size: 20, radius: 3.4 };
@@ -52,11 +56,15 @@ function arrowPath({ from, to, isSwap }: Arrow): string {
   return `M${points.join('L')}z`;
 }
 
-/** The last layer from above, as the case looks before its algorithm. */
-export const CasePicture = memo(function CasePicture({ algorithm }: { algorithm: Algorithm }) {
-  const { top, back, front, left, right, arrows } = lastLayerOf(algorithm);
-  // Until the top is yellow, only yellow stickers matter.
-  const isYellow = arrows.length > 0;
+interface PictureProps {
+  layer: LastLayer;
+  /** Shows only the yellow stickers beside the top. */
+  onlyYellow?: boolean;
+  chosen?: boolean;
+}
+
+function Picture({ layer, onlyYellow = false, chosen = false }: PictureProps) {
+  const { top, back, front, left, right, arrows } = layer;
   const paths = new Map<string, string>();
   const add = (color: string, path: string) => paths.set(color, (paths.get(color) ?? '') + path);
 
@@ -67,11 +75,11 @@ export const CasePicture = memo(function CasePicture({ algorithm }: { algorithm:
   });
   const addSide = (stickers: string, isRow: boolean, far: number) =>
     [...stickers].forEach((color, place) => {
-      if (!isYellow && color !== 'Y') return;
+      if (onlyYellow && color !== 'Y') return;
       const { first, length, thickness, radius } = SIDE;
       const along = first + place * STICKER.step;
       add(
-        COLORS[color]!,
+        COLORS[color] ?? PLAIN,
         isRow
           ? roundedRect(along, far, length, thickness, radius)
           : roundedRect(far, along, thickness, length, radius),
@@ -84,11 +92,47 @@ export const CasePicture = memo(function CasePicture({ algorithm }: { algorithm:
 
   return (
     <svg viewBox="0 0 82 82" aria-hidden="true">
-      <rect x={6.5} y={6.5} width={69} height={69} rx={5} fill="#0b0c0e" />
+      <rect
+        x={6.5}
+        y={6.5}
+        width={69}
+        height={69}
+        rx={5}
+        className={cx(styles.body, chosen && styles.chosen)}
+      />
       {[...paths].map(([color, path]) => (
         <path key={color} d={path} fill={color} />
       ))}
-      {isYellow && <path d={arrows.map(arrowPath).join('')} fill="#15171b" />}
+      {arrows.length > 0 && <path d={arrows.map(arrowPath).join('')} fill="#15171b" />}
     </svg>
   );
+}
+
+export interface CasePictureProps {
+  algorithm: Algorithm;
+  /** Marks the case that is open beside the pictures. */
+  chosen?: boolean;
+}
+
+/** The last layer from above, as the case looks before its algorithm. */
+export const CasePicture = memo(function CasePicture({ algorithm, chosen }: CasePictureProps) {
+  // Until the top is yellow, only yellow stickers matter.
+  return (
+    <Picture layer={lastLayerOf(algorithm)} onlyYellow={algorithm.set === 'OLL'} chosen={chosen} />
+  );
 });
+
+const NO_SIDE = 'XXX';
+const NO_CASE: LastLayer = {
+  top: NO_SIDE.repeat(3),
+  back: NO_SIDE,
+  front: NO_SIDE,
+  left: NO_SIDE,
+  right: NO_SIDE,
+  arrows: [],
+};
+
+/** A last layer without colours, where there is no case to show. */
+export function EmptyCasePicture() {
+  return <Picture layer={NO_CASE} />;
+}
