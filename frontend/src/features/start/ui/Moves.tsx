@@ -4,24 +4,73 @@ import { useRef, useState } from 'react';
 import { cubeStateFromMoves, invertMoves, SOLVED_CUBE, splitMoves } from '@/shared/lib/cubeState';
 import { cx } from '@/shared/lib/cx';
 import { randomMoves } from '@/shared/lib/dailyScramble';
-import { Button, TurningCube, type TurningCubeHandle } from '@/shared/ui';
+import { Button, Choice, TurningCube, type TurningCubeHandle } from '@/shared/ui';
 
 import styles from './Moves.module.css';
 
-const FACES = [
-  { letter: 'R', name: 'Right' },
-  { letter: 'U', name: 'Up' },
-  { letter: 'F', name: 'Front' },
-  { letter: 'L', name: 'Left' },
-  { letter: 'D', name: 'Down' },
-  { letter: 'B', name: 'Back' },
-];
+/** Six moves of each kind, so that the page stays as it is when another one is chosen. */
+const KINDS = [
+  {
+    value: 'faces',
+    label: 'Faces',
+    text: 'Each letter turns one face a quarter turn clockwise. An apostrophe turns it back, a 2 turns it twice.',
+    moves: [
+      { sign: 'R', name: 'Right' },
+      { sign: 'U', name: 'Up' },
+      { sign: 'F', name: 'Front' },
+      { sign: 'L', name: 'Left' },
+      { sign: 'D', name: 'Down' },
+      { sign: 'B', name: 'Back' },
+    ],
+  },
+  {
+    value: 'wide',
+    label: 'Wide',
+    text: 'With a w, the layer behind the face turns with it, so two layers move at once.',
+    moves: [
+      { sign: 'Rw', name: 'Right, two' },
+      { sign: 'Uw', name: 'Up, two' },
+      { sign: 'Fw', name: 'Front, two' },
+      { sign: 'Lw', name: 'Left, two' },
+      { sign: 'Dw', name: 'Down, two' },
+      { sign: 'Bw', name: 'Back, two' },
+    ],
+  },
+  {
+    value: 'slices',
+    label: 'Slices',
+    text: 'A slice is a layer in the middle. M turns like L, E like D and S like F.',
+    moves: [
+      { sign: 'M', name: 'Middle' },
+      { sign: 'E', name: 'Equator' },
+      { sign: 'S', name: 'Standing' },
+      { sign: "M'", name: 'And back' },
+      { sign: "E'", name: 'And back' },
+      { sign: "S'", name: 'And back' },
+    ],
+  },
+  {
+    value: 'cube',
+    label: 'Cube',
+    text: 'Small letters turn the whole cube in your hands: x like R, y like U and z like F.',
+    moves: [
+      { sign: 'x', name: 'Like R' },
+      { sign: 'y', name: 'Like U' },
+      { sign: 'z', name: 'Like F' },
+      { sign: "x'", name: 'And back' },
+      { sign: "y'", name: 'And back' },
+      { sign: "z'", name: 'And back' },
+    ],
+  },
+] as const;
+
+type Kind = (typeof KINDS)[number];
 /** The cube waits in the middle of its first move, to show what a letter does. */
 const FIRST = { move: 'R', progress: 34 / 90 };
 /** Milliseconds for a quarter turn while the cube is mixed. */
 const QUICK = 130;
 
-/** Six buttons that turn a cube, one for each letter. */
+/** A cube that every kind of move can be tried on. */
 export function Moves() {
   const cubeRef = useRef<TurningCubeHandle>(null);
   /** The moves up to now. The first one is completed with the first press. */
@@ -29,6 +78,11 @@ export function Moves() {
   const [isWaiting, setIsWaiting] = useState(true);
   const [turning, setTurning] = useState<string | null>(FIRST.move);
   const [isMixing, setIsMixing] = useState(false);
+  const [value, setValue] = useState<Kind['value']>('faces');
+  const kind = KINDS.find((item) => item.value === value)!;
+  /** A turn back or a half turn belongs to its letter, unless it has a button of its own. */
+  const lit =
+    kind.moves.find(({ sign }) => sign === turning)?.sign ?? turning?.replace(/[2']$/, '');
 
   function turn(next: string[]) {
     setIsWaiting(false);
@@ -69,7 +123,7 @@ export function Moves() {
           shadow
           quarterTurn={isMixing ? QUICK : undefined}
           className={styles.cube}
-          onMove={(move) => setTurning(move.charAt(0))}
+          onMove={setTurning}
           onRest={() => {
             setTurning(null);
             setIsMixing(false);
@@ -77,25 +131,40 @@ export function Moves() {
         />
       </div>
       <div className={styles.text}>
-        <h2 className={styles.title}>Six letters, every move</h2>
-        <p className={styles.lead}>
-          Each letter turns one face a quarter turn clockwise. An apostrophe turns it back, a 2
-          turns it twice.<span className={styles.largeOnly}> Try them.</span>
-        </p>
+        <h2 className={styles.title}>Every move has a letter</h2>
+        <Choice
+          label="Kind of move"
+          options={KINDS}
+          value={value}
+          onChange={setValue}
+          className={styles.kinds}
+        />
+        {/* All of them are there, so that the longest one decides how much room they get. */}
+        <div aria-live="polite" className={styles.leads}>
+          {KINDS.map((item) => (
+            <p
+              key={item.value}
+              aria-hidden={item !== kind}
+              className={cx(styles.lead, item !== kind && styles.other)}
+            >
+              {item.text}
+            </p>
+          ))}
+        </div>
       </div>
       <div className={styles.controls}>
-        <div role="group" aria-label="Turn a face" className={styles.letters}>
-          {FACES.map(({ letter, name }) => (
+        <div role="group" aria-label="Turn the cube" className={styles.letters}>
+          {kind.moves.map(({ sign, name }) => (
             <button
-              key={letter}
+              key={sign}
               type="button"
-              className={cx(styles.letter, letter === turning && styles.turning)}
+              className={cx(styles.letter, sign === lit && styles.turning)}
               onClick={() => {
                 setIsMixing(false);
-                turn([letter]);
+                turn([sign]);
               }}
             >
-              <span className={styles.sign}>{letter}</span> {name}
+              <span className={styles.sign}>{sign}</span> {name}
             </button>
           ))}
         </div>

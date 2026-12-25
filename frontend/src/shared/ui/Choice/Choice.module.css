@@ -14,6 +14,17 @@
   color: var(--sheet-ink);
 }
 
+/* On the mat the row is dark and the selected value is light. */
+[data-ground='mat'] .choice {
+  background-color: var(--mat-control);
+  color: var(--mat-text);
+}
+
+[data-ground='mat'] .selected {
+  background-color: #fff;
+  color: var(--sheet-ink);
+}
+
 .choice:has(:disabled) {
   opacity: 0.5;
 }
