@@ -159,6 +159,9 @@ class ImageBlockResponse(_ContentResponse):
 class PracticeBlockResponse(_ContentResponse):
     type: Literal["practice"]
     text: str
+    needs_scramble: bool = Field(
+        description="False if the exercise begins with a solved cube."
+    )
 
 
 type ContentBlockResponse = Annotated[

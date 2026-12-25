@@ -24,7 +24,13 @@ BLOCKS: tuple[ContentBlock, ...] = (
     MovesBlock(notation="R U R' U'", description="One round."),
     ImageBlock(src="/lessons/beginner-3x3x3/daisy.svg", alt="Four white edges"),
     PracticeBlock("Build it three times."),
+    PracticeBlock("Repeat it six times.", needs_scramble=False),
 )
+
+
+def test_a_stored_exercise_without_the_field_needs_a_scramble() -> None:
+    stored = {"type": "practice", "text": "Build it three times."}
+    assert TypeAdapter(PracticeBlock).validate_python(stored).needs_scramble
 
 
 def test_every_block_type_can_be_stored_and_served() -> None:
