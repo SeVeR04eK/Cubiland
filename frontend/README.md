@@ -279,13 +279,17 @@ and `/algorithms/oll`. Both are open to everyone and need nothing from the serve
 
 - **Cases:** `lib/algorithms.ts` has the name, the group and the moves of all 78.
   Everything else is worked out from the moves on a simulated cube: the pictures,
-  the arrows and the text on how to hold a case. So change only the moves. The
-  order in this file is the order on the page.
+  the arrows and the texts on how to hold, spot and set up a case. So change only
+  the moves. A `|` between two moves begins a new part to learn. The order in this
+  file is the order on the page.
 - **Search:** `findAlgorithms` looks in both lists by name ("T", "T perm", "Sune",
   "27", "Fish") or by some of the moves ("R U R'"). The best kind of match decides.
   The search stands in the address as `?q=`, so it is there again on the way back.
 - **OLL:** on a large screen the chosen case lies beside the pictures, and stands in
   the address as `?case=oll-27`.
+- **One case:** `/algorithms/pll-t` shows a case from all sides, with its moves and
+  a cube that does them (`createMovePlayer`, shared with the lessons). It keeps the
+  `?q=` of the list for the way back.
 
 ## Timer
 
