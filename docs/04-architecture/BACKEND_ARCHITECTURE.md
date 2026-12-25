@@ -19,15 +19,16 @@ The architecture aims to provide:
 - Independent development of business capabilities.
 - Extensibility for future functionality.
 
-Identity, User Profiles, Learning, Content Management, Solving and Statistics are
-the currently implemented modules. User Profiles implements Identity's `AccountProfiles` port, which
+Identity, User Profiles, Learning, Content Management, Solving, Statistics and
+Practice are the currently implemented modules. User Profiles implements Identity's `AccountProfiles` port, which
 Identity uses to create the profile during registration and to resolve
 usernames at login, and it exposes the authenticated user's own profile through
 `GET` and `PATCH /users/me` and the user's settings through
 `GET` and `PATCH /users/me/settings`. Learning serves the published courses, sections and
 lessons and records each user's progress in them, and Content Management imports
 them from repository files. Solving stores solves in the user's solve sessions,
-and Statistics calculates the personal best, averages and trends from them.
+and Statistics calculates the personal best, averages and trends from them. Practice
+stores the results of finished drills.
 
 ## 2. Technology Stack
 
@@ -174,8 +175,8 @@ Background task infrastructure is organized separately to maintain clean boundar
 ## 5. Backend Business Modules
 
 The following describes the target module responsibilities. At present,
-Identity, User Profiles, Learning, Content Management, Solving and Statistics contain
-application implementations. The administrative operations of Content Management are
+Identity, User Profiles, Learning, Content Management, Solving, Statistics and
+Practice contain application implementations. The administrative operations of Content Management are
 not implemented yet.
 
 ### 5.1 Identity & Access
@@ -268,6 +269,18 @@ Main responsibilities:
 - Supporting statistics visualization in the frontend.
 
 Statistics must be based on persisted solve records and follow consistent calculation rules.
+
+### 5.7 Practice
+
+Responsible for the results of practice drills.
+
+Main responsibilities:
+
+- Recording what came out of a finished drill.
+- Providing the newest result of each drill.
+- Checking that a result has the values its drill measures.
+
+The drills themselves run on the frontend, like the timer. Practice uses no other module.
 
 ## 6. Module Boundaries and Dependencies
 

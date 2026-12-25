@@ -721,7 +721,53 @@ All times are whole milliseconds and include the penalty. Clients cut off the di
 - `mean_ms` and `best_ms` leave out DNFs. Both are null if every solve of the point is a DNF.
 - `mo3` to `ao100` are the averages that end with the last solve of the point, in the session of that solve. Each has the same form as `current` in Section 8.3, and is null while that session has too few solves.
 
-## 9. Admin API
+## 9. Practice API
+
+The drills run on the frontend, like the timer. The backend stores what came out of each finished drill, so that the list of drills can show the last result.
+
+### 9.1 Practice Endpoints
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| POST | `/practice/results` | Save the result of a finished drill | Authenticated |
+| GET | `/practice/results/latest` | Newest result of each drill the user has finished | Authenticated |
+
+### 9.2 Save a Drill Result
+
+Example:
+
+```json
+{
+  "id": "0b9c1a52-6a0e-4f0e-9a53-0f4b7c1d2e3f",
+  "drill": "ONE_ALGORITHM",
+  "case_id": "pll-t",
+  "attempt_count": 10,
+  "average_ms": 3340,
+  "finished_at": "2026-12-25T12:30:00Z"
+}
+```
+
+A result has exactly the values that its drill measures:
+
+| `drill` | One attempt is | `case_id` | `success_count` | `average_ms` |
+|---|---|---|---|---|
+| `NAME_THE_CASE` | A question | No | Right answers | Mean time of an answer |
+| `ONE_ALGORITHM` | A repetition | The practised case | No | Mean time of a repetition |
+| `WHITE_CROSS` | A cross | No | Crosses built in one go | No |
+| `SLOW_SOLVE` | A solve | No | Solves without stopping | Mean time of a solve |
+
+- `id` is a UUID v4 chosen by the client. `attempt_count` is 1 to 100, `success_count` is at most `attempt_count`, and `average_ms` is at most 24 hours. `finished_at` is the time when the drill ended.
+- `case_id` is the set and the name of a last-layer case in lower case, such as `pll-t` or `oll-27`. Only its form is checked, because the cases are content of the frontend.
+- A missing value, or one that the drill does not measure, is answered with 422 and a detail for `drill`.
+- The response is 201 with the stored result: the fields above plus `created_at`. As with solves, repeating a request with the same `id` is answered with 200 and the stored result, and an `id` that belongs to another user's result with 409.
+- Results cannot be changed or deleted. They are deleted with the account.
+- A drill that was stopped early has no result, so clients do not send it.
+
+### 9.3 Latest Results
+
+`GET /practice/results/latest` returns `items` with at most one result per drill, the one with the latest `finished_at`. A drill the user has not finished yet is missing from the list.
+
+## 10. Admin API
 
 **Decision confirmed 2026-12-22:** The admin panel is not part of the MVP, so the endpoints in this section are implemented after it. The contract is retained for that phase.
 
@@ -729,7 +775,7 @@ Administrative endpoints manage course content and media.
 
 Every administrative endpoint requires authentication and server-side authorization for the `ADMIN` role. Frontend route protection alone is insufficient.
 
-### 9.1 Course Management
+### 10.1 Course Management
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -740,7 +786,7 @@ Every administrative endpoint requires authentication and server-side authorizat
 | POST | `/admin/courses/{course_id}/unpublish` | Return a published course to draft |
 | POST | `/admin/courses/{course_id}/archive` | Archive a course |
 
-### 9.2 Section Management
+### 10.2 Section Management
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -751,7 +797,7 @@ Every administrative endpoint requires authentication and server-side authorizat
 
 Sections do not have an independent publication status. Their visibility follows the parent course's publication status.
 
-### 9.3 Lesson Management
+### 10.3 Lesson Management
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -765,7 +811,7 @@ Sections do not have an independent publication status. Their visibility follows
 
 A lesson may be published only when its parent course is published. Publishing a course does not implicitly publish its draft lessons.
 
-### 9.4 Publication and Deletion Rules
+### 10.4 Publication and Deletion Rules
 
 Content uses the statuses `DRAFT`, `PUBLISHED` and `ARCHIVED`.
 
@@ -776,11 +822,11 @@ Content uses the statuses `DRAFT`, `PUBLISHED` and `ARCHIVED`.
 - Deletion is rejected with `409 Conflict` when dependent records or references prevent safe deletion.
 - Admin endpoints must validate parent-child relationships and publication constraints.
 
-## 10. Media API
+## 11. Media API
 
 Media files are stored in S3-compatible Object Storage. PostgreSQL stores media metadata and references, not the binary file itself.
 
-### 10.1 Media Endpoints
+### 11.1 Media Endpoints
 
 These endpoints serve the admin panel and are implemented after the MVP.
 
@@ -790,7 +836,7 @@ These endpoints serve the admin panel and are implemented after the MVP.
 | POST | `/admin/media` | Register metadata after upload | Admin |
 | DELETE | `/admin/media/{media_id}` | Delete a media reference and eligible stored object | Admin |
 
-### 10.2 Upload Flow
+### 11.2 Upload Flow
 
 The admin panel uses direct-to-object-storage uploads with a backend-issued presigned URL:
 
@@ -804,7 +850,7 @@ The backend must not trust client-supplied object keys or metadata without valid
 
 Allowed file types and maximum sizes are configuration/business constraints and must be enforced server-side. A media object referenced by published content must not be deleted without first resolving those references.
 
-## 11. Authorization Rules
+## 12. Authorization Rules
 
 The API uses role-based access control with the MVP roles `USER` and `ADMIN`. The management rows below apply once the admin panel is added after the MVP.
 
@@ -816,6 +862,7 @@ The API uses role-based access control with the MVP roles `USER` and `ADMIN`. Th
 | Own learning progress | Read / Update | Read / Update |
 | Own solve records | Read / Create / Update / Delete | Read / Create / Update / Delete |
 | Own statistics | Read | Read |
+| Own drill results | Read / Create | Read / Create |
 | Course management | No access | Authorized management |
 | Section management | No access | Authorized management |
 | Lesson management | No access | Authorized management |
@@ -823,7 +870,7 @@ The API uses role-based access control with the MVP roles `USER` and `ADMIN`. Th
 
 All ownership and role checks are performed by the backend. Administrative permissions must never be inferred from frontend state or route visibility.
 
-## 12. Pagination, Filtering and Sorting
+## 13. Pagination, Filtering and Sorting
 
 Collection endpoints use offset pagination where the result set can grow.
 
@@ -840,7 +887,7 @@ Each endpoint documents which filters and sorting fields it supports. Unsupporte
 
 Cursor pagination is not required for the MVP and may be introduced later if scale or query performance requires it.
 
-## 13. API Versioning
+## 14. API Versioning
 
 The API uses URL-based versioning.
 
@@ -850,7 +897,7 @@ Initial version:
 
 Breaking changes that cannot be introduced compatibly require a new API version. Backward-compatible additions may be introduced within the current version.
 
-## 14. Validation and Error Handling
+## 15. Validation and Error Handling
 
 All incoming requests are validated by the backend.
 
@@ -867,7 +914,7 @@ Validation includes:
 
 The API distinguishes validation, authentication, authorization, not-found, conflict, rate-limit and unexpected internal errors. The response format is defined in Section 3.4.
 
-## 15. API Security Requirements
+## 16. API Security Requirements
 
 The API must:
 
@@ -884,7 +931,7 @@ The API must:
 
 Detailed token lifecycle, cookie/header transport, password policy and security controls are defined in `AUTHENTICATION_AND_SECURITY.md`.
 
-## 16. API Documentation
+## 17. API Documentation
 
 FastAPI generates the OpenAPI schema and interactive API documentation.
 
@@ -900,7 +947,7 @@ The OpenAPI contract must describe:
 
 The documented API contract must remain consistent with implemented backend behavior.
 
-## 17. Remaining Decisions
+## 18. Remaining Decisions
 
 The following items are intentionally outside the scope of this API contract or require product/security policy decisions:
 
@@ -916,7 +963,7 @@ The following items are intentionally outside the scope of this API contract or 
 
 The API conventions, endpoint groups, pagination contract, solve payload conventions, learning progress states, content publication behavior and media upload flow are defined for the MVP.
 
-## 18. Related Documents
+## 19. Related Documents
 
 - `SYSTEM_ARCHITECTURE.md`
 - `BACKEND_ARCHITECTURE.md`
