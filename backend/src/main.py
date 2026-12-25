@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi.errors import RateLimitExceeded
 
+from src.composition.health import router as health_router
 from src.composition.learning import build_learning_router
 from src.composition.solving import build_solving_router
 from src.composition.statistics import build_statistics_router
@@ -76,6 +77,7 @@ api_router.include_router(build_learning_router())
 api_router.include_router(build_solving_router())
 api_router.include_router(build_statistics_router())
 api_app.include_router(api_router)
+api_app.include_router(health_router)
 api_app.state.limiter = limiter
 api_app.add_exception_handler(
     RateLimitExceeded,
@@ -97,9 +99,3 @@ app = CORSMiddleware(
         CSRF_HEADER_NAME,
     ],
 )
-
-
-@api_app.get("/health", tags=["health"])
-async def health_check() -> dict[str, str]:
-    """Return the application process health."""
-    return {"status": "ok"}

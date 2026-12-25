@@ -181,19 +181,22 @@ The minimal API application can be started with:
 poetry run uvicorn src.main:app --reload
 ```
 
-The health-check endpoint is available at:
+Check that the process responds:
 
 ```text
-http://127.0.0.1:8000/health
+http://127.0.0.1:8000/health/live
 ```
 
 Expected response:
 
 ```json
 {
-  "status": "ok"
+  "status": "alive"
 }
 ```
+
+`http://127.0.0.1:8000/health/ready` also checks PostgreSQL, Redis and RabbitMQ,
+and answers 503 if one of them is unavailable.
 
 ### Frontend
 
