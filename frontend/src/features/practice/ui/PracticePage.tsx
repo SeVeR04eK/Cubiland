@@ -137,7 +137,7 @@ function DrillSetup({ drill, lastTime, isPhone = false }: DrillSetupProps) {
       <Cube {...drill.cube} ground="sheet" shadow={!isPhone} className={styles.cube} />
       {lastTime && <p className={styles.cardLast}>{lastTime}</p>}
       {drill.name === 'NAME_THE_CASE' ? (
-        <CaseChoice to={run} start={drill.start} isPhone={isPhone} />
+        <CaseChoice drill={drill} isPhone={isPhone} />
       ) : (
         <ButtonLink to={run} fullWidth={isPhone}>
           {drill.start}

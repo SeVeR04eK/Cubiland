@@ -1,95 +1,50 @@
-import { useState } from 'react';
-
 import { countOf } from '@/shared/lib/countOf';
-import { Button, ButtonLink, Dialog, Filter, LinkButton } from '@/shared/ui';
+import { Button, ButtonLink } from '@/shared/ui';
 
+import { type Drill, drillPath } from '../lib/drills';
 import { CASE_GROUPS, CASES } from '../lib/questions';
 import { toggleGroup, useChosenGroups } from '../model/chosenGroups';
-import styles from './CaseChoice.module.css';
+import { SetupChoice } from './SetupChoice';
+import { SheetFilter } from './SheetFilter';
 
 interface CaseChoiceProps {
-  /** Where the drill is, and what the button there says. */
-  to: string;
-  start: string;
-  /** Has the groups in a dialog, because they do not fit into the card. */
+  drill: Drill;
   isPhone: boolean;
 }
 
 /** The cases that "Name the case" asks for, and the way into the drill. */
-export function CaseChoice({ to, start, isPhone }: CaseChoiceProps) {
-  const { cases } = useChosenGroups();
-  const [isChoosing, setIsChoosing] = useState(false);
+export function CaseChoice({ drill, isPhone }: CaseChoiceProps) {
+  const { cases, isChosen } = useChosenGroups();
   const isEmpty = cases.length === 0;
-  const count = isEmpty
-    ? 'Choose at least one group'
-    : `${cases.length} of ${countOf(CASES.length, 'case')}`;
-
-  // A link cannot be switched off.
-  const startButton = isEmpty ? (
-    <Button aria-disabled fullWidth={isPhone} aria-describedby="case-count">
-      {start}
-    </Button>
-  ) : (
-    <ButtonLink to={to} fullWidth={isPhone}>
-      {start}
-    </ButtonLink>
-  );
-
-  if (!isPhone) {
-    return (
-      <>
-        <h3 id="cases" className={styles.title}>
-          Cases
-        </h3>
-        <Groups />
-        <div className={styles.start}>
-          {startButton}
-          <p id="case-count" role="status" className={styles.count}>
-            {count}
-          </p>
-        </div>
-      </>
-    );
-  }
 
   return (
-    <>
-      <div className={styles.summary}>
-        <p id="case-count" className={styles.count}>
-          {count}
-        </p>
-        <LinkButton onClick={() => setIsChoosing(true)}>Choose cases</LinkButton>
-      </div>
-      {startButton}
-      <Dialog
-        open={isChoosing}
-        onClose={() => setIsChoosing(false)}
-        sheet
-        closeLabel="Close"
-        title={<span id="cases">Cases</span>}
-        description={count}
-        actions={<Button onClick={() => setIsChoosing(false)}>Done</Button>}
-      >
-        <Groups />
-      </Dialog>
-    </>
-  );
-}
-
-function Groups() {
-  const { isChosen } = useChosenGroups();
-  return (
-    <div role="group" aria-labelledby="cases" className={styles.groups}>
+    <SetupChoice
+      title="Cases"
+      summary={
+        isEmpty
+          ? 'Choose at least one group'
+          : `${cases.length} of ${countOf(CASES.length, 'case')}`
+      }
+      choose="Choose cases"
+      start={
+        // A link cannot be switched off.
+        isEmpty ? (
+          <Button aria-disabled fullWidth={isPhone}>
+            {drill.start}
+          </Button>
+        ) : (
+          <ButtonLink to={drillPath(drill.slug, 'run')} fullWidth={isPhone}>
+            {drill.start}
+          </ButtonLink>
+        )
+      }
+      isPhone={isPhone}
+    >
       {CASE_GROUPS.map(({ name, label }) => (
-        <Filter
-          key={name}
-          selected={isChosen(name)}
-          onSelect={() => toggleGroup(name)}
-          className={styles.group}
-        >
+        <SheetFilter key={name} selected={isChosen(name)} onSelect={() => toggleGroup(name)}>
           {label}
-        </Filter>
+        </SheetFilter>
       ))}
-    </div>
+    </SetupChoice>
   );
 }

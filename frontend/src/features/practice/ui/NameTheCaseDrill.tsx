@@ -3,7 +3,6 @@ import { useLocation } from 'react-router';
 
 import { CasePicture } from '@/features/algorithms';
 import { ForKeyboard } from '@/features/solving';
-import { splitMoves } from '@/shared/lib/cubeState';
 import { cx } from '@/shared/lib/cx';
 import { Button, Cube } from '@/shared/ui';
 
@@ -15,6 +14,7 @@ import { type CaseAttempt, useFinishDrill } from '../model/finishedDrill';
 import { useKeys } from '../model/useKeys';
 import { Answers } from './Answers';
 import { DrillFrame } from './DrillFrame';
+import { Moves } from './Moves';
 import styles from './NameTheCaseDrill.module.css';
 
 /** Router state that asks only for certain cases, such as those that were missed. */
@@ -133,11 +133,9 @@ function AnsweredQuestion({ question, attempt, next, onNext }: AnsweredQuestionP
           <div className={styles.picture}>
             <CasePicture algorithm={right} />
           </div>
-          <p aria-label={`The moves of ${right.name}`} className={styles.moves}>
-            {splitMoves(right.moves).map((move, position) => (
-              <span key={position}>{move} </span>
-            ))}
-          </p>
+          <div className={styles.moves}>
+            <Moves algorithm={right} />
+          </div>
         </div>
       </div>
       <div className={styles.next}>
