@@ -30,27 +30,8 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 28px;
-  margin-top: 12px;
-}
-
-.action {
-  position: relative;
-  padding: 4px 0;
-  border: 0;
-  border-radius: 2px;
-  background: none;
-  color: var(--link);
-  font: var(--type-label);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-.action::before {
-  position: absolute;
-  inset: -6px -8px;
-  content: '';
+  gap: 16px 28px;
+  margin-top: 16px;
 }
 
 @media (max-width: 959px) {

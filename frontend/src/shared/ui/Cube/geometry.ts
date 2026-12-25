@@ -242,6 +242,14 @@ export function cubeShapes(state: CubeState, ground: CubeGround, turn?: TurnInPr
   return shapes;
 }
 
+/**
+ * A shape that lies on the top of a cube at rest. Its points are counted in
+ * pieces from the middle of the top: to the right, and towards the viewer.
+ */
+export function topPath(points: readonly (readonly [x: number, z: number])[]): string {
+  return polygonPath(points.map(([x, z]) => [x, 1.5, z]));
+}
+
 /** One piece of a solved cube, wherever it lies, with the stickers it has there. */
 export function pieceShapes(
   place: Point,

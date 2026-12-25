@@ -3,8 +3,12 @@ export {
   type AlgorithmGroup,
   ALGORITHMS,
   type AlgorithmSet,
+  algorithmWithId,
   groupsOf,
 } from './lib/algorithms';
 export { cubeOf, drawnCubeOf, lastLayerOf } from './lib/lastLayer';
+export { listOf, listPath } from './lib/paths';
+export { recognitionOf } from './lib/recognition';
+export { AlgorithmPage } from './ui/AlgorithmPage';
 export { AlgorithmsPage } from './ui/AlgorithmsPage';
 export { CasePicture } from './ui/CasePicture';

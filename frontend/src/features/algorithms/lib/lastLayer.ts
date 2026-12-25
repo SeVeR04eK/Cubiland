@@ -1,4 +1,10 @@
-import { type CubeState, cubeStateFromMoves, invertMoves } from '@/shared/lib/cubeState';
+import {
+  type CubeState,
+  cubeStateFromMoves,
+  invertMoves,
+  splitMoves,
+} from '@/shared/lib/cubeState';
+import type { PlayerMove } from '@/shared/ui';
 
 import type { Algorithm } from './algorithms';
 
@@ -35,22 +41,35 @@ export interface LastLayer {
 
 const reversed = (stickers: string) => [...stickers].reverse().join('');
 
-const allMoves = ({ moves, lastTurn = '' }: Algorithm) => `${moves} ${lastTurn}`;
+/** The moves with the last turn of the top. */
+export const allMoves = ({ moves, lastTurn = '' }: Algorithm) => `${moves} ${lastTurn}`;
 
 /** The cube before the moves of an algorithm. */
 export function cubeOf(algorithm: Algorithm): CubeState {
   return cubeStateFromMoves(invertMoves(allMoves(algorithm)), YELLOW_ON_TOP);
 }
 
-/** The same without the colours that do not matter: until the top is yellow, only yellow does. */
-export function drawnCubeOf(algorithm: Algorithm): CubeState {
-  const cube = cubeOf(algorithm);
-  if (algorithm.set === 'PLL') return cube;
+/** A cube as it is drawn for a case: until its top is yellow, only yellow matters. */
+export function drawnCube({ set }: Algorithm, cube: CubeState): CubeState {
+  if (set === 'PLL') return cube;
   const faces = Object.entries(cube).map(([face, stickers]) => [
     face,
     stickers.replace(/[^Y]/g, 'X'),
   ]);
   return Object.fromEntries(faces) as CubeState;
+}
+
+/** The cube before the moves, as it is drawn. */
+export const drawnCubeOf = (algorithm: Algorithm) => drawnCube(algorithm, cubeOf(algorithm));
+
+/** Every move with the cube before it. The last turn of the top is one of them. */
+export function movesOnCube(algorithm: Algorithm): PlayerMove[] {
+  let state = cubeOf(algorithm);
+  return splitMoves(allMoves(algorithm)).map((move) => {
+    const step = { state, move };
+    state = cubeStateFromMoves(move, state);
+    return step;
+  });
 }
 
 /** The case that an algorithm solves. */

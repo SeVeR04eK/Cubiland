@@ -166,6 +166,17 @@ describe('routes', () => {
     });
   });
 
+  it('leads back from a case to the list where it was chosen', () => {
+    setAuthState('anonymous');
+    renderAt('/algorithms/oll-33?q=T');
+
+    expect(within(screen.getByRole('banner')).getByRole('link', { name: 'OLL' })).toHaveAttribute(
+      'href',
+      '/algorithms/oll?q=T&case=oll-33',
+    );
+    expect(mainLink('Algorithms')).toHaveAttribute('aria-current', 'page');
+  });
+
   describe('timer', () => {
     beforeEach(() => {
       vi.stubGlobal(

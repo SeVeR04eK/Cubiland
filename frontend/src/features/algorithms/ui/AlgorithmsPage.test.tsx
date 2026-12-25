@@ -47,6 +47,7 @@ describe('AlgorithmsPage', () => {
     expect(within(cases[7]!).getByRole('heading', { name: 'T' })).toBeVisible();
     expect(cases[7]).toHaveTextContent("R U R' U' R' F R2 U' R' U' R U R' F'");
     expect(screen.getByText('6 cases')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'T' })).toHaveAttribute('href', '/algorithms/pll-t');
     expect(tab(/PLL 21/)).toHaveAttribute('aria-current', 'page');
     expect(document.title).toBe('PLL algorithms · Cubiland');
   });
@@ -70,6 +71,10 @@ describe('AlgorithmsPage', () => {
     expect(panel.queryByText(/Also called/)).not.toBeInTheDocument();
     expect(panel.getByText(/^F$/)).toBeVisible();
     expect(router.state.location.search).toBe('?case=oll-45');
+    expect(panel.getByRole('link', { name: 'Open the case' })).toHaveAttribute(
+      'href',
+      '/algorithms/oll-45',
+    );
   });
 
   it('opens the case that the address names, or else the usual one', () => {
@@ -189,13 +194,16 @@ describe('AlgorithmsPage', () => {
       expect(search()).toHaveValue('Ga');
     });
 
-    it('shows the pictures of OLL without a chosen one', () => {
+    it('leads from the pictures of OLL to the cases', () => {
       asPhone();
-      renderAt('/algorithms/oll');
+      renderAt('/algorithms/oll?q=corners');
 
       expect(screen.queryByRole('radio')).not.toBeInTheDocument();
       expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
-      expect(screen.getByText('OLL 57')).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'OLL 57' })).toHaveAttribute(
+        'href',
+        '/algorithms/oll-57?q=corners',
+      );
     });
   });
 });
