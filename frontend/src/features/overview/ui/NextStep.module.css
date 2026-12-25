@@ -1,7 +1,7 @@
-/* The cube leaves the mat at the foot. */
+/* The cube leaves the mat at the foot. The height has room for two rows of buttons. */
 .mat {
   position: relative;
-  min-height: clamp(420px, 35.8333vw, 516px);
+  min-height: clamp(498px, 35.8333vw, 516px);
   padding: 60px var(--page-gutter) 60px;
   overflow: hidden;
 }
@@ -52,9 +52,12 @@
   font: var(--type-lead);
 }
 
+/* Two buttons beside each other, and a third one under the first. */
 .actions {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, auto);
   gap: 16px;
+  justify-content: start;
   margin-top: 36px;
 }
 
@@ -88,9 +91,13 @@
 }
 
 .actionShape {
-  width: 180px;
+  width: 169px;
   height: 52px;
-  margin-top: 40px;
+}
+
+.timerShape {
+  width: 148px;
+  height: 52px;
 }
 
 @media (max-width: 959px) {
@@ -98,7 +105,7 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    min-height: 556px;
+    min-height: 618px;
     padding-block: 20px 0;
   }
 
@@ -172,7 +179,7 @@
     margin-top: 14px;
   }
 
-  .actionShape {
-    margin-top: 20px;
+  .timerShape {
+    width: 95px;
   }
 }
