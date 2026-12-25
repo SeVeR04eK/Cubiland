@@ -1,3 +1,4 @@
+import type { NewAttempt } from '@/features/algorithms';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import { createMemoryRouter, type InitialEntry, RouterProvider } from 'react-router';
@@ -29,13 +30,28 @@ export function storedResult(changes: Partial<DrillResult> = {}): DrillResult {
 
 /** The practice API with its results in memory. It fails for as long as "fails" is set. */
 export function stubPracticeApi(results: DrillResult[] = []) {
-  const api = { results, saved: [] as NewDrillResult[], fails: false };
+  const api = {
+    results,
+    saved: [] as NewDrillResult[],
+    /** The single times of "One algorithm", by the path they were sent to. */
+    attempts: [] as (NewAttempt & { path: string })[],
+    fails: false,
+    /** Holds back the answers to the single times until it is done. */
+    pause: Promise.resolve(),
+  };
   vi.stubGlobal(
     'fetch',
     vi.fn<typeof fetch>(async (input, init) => {
       const path = new URL(String(input), 'http://localhost').pathname.replace('/api/v1', '');
       if (path === '/users/me/settings') return jsonResponse(200, DEFAULT_TIMER_SETTINGS);
       if (api.fails) return jsonResponse(500);
+      if (path.endsWith('/attempts') && init?.method === 'POST') {
+        await api.pause;
+        const attempt = JSON.parse(String(init.body)) as NewAttempt;
+        if (!api.attempts.some(({ id }) => id === attempt.id))
+          api.attempts.push({ path, ...attempt });
+        return jsonResponse(201, attempt);
+      }
       if (path === '/practice/results/latest') return jsonResponse(200, { items: api.results });
       if (path === '/practice/results' && init?.method === 'POST') {
         const sent = JSON.parse(String(init.body)) as NewDrillResult;
