@@ -1,13 +1,23 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { ChevronRight } from 'lucide-react';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import {
+  type ReactNode,
+  type Ref,
+  type RefObject,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import { Link, useLocation, useNavigate, useNavigationType, useParams } from 'react-router';
 
 import { useTimeDecimals } from '@/features/settings';
 import {
   formatResult,
   formatTime,
+  HISTORY_PAGE,
   historyQuery,
+  newerSolvesQuery,
   overviewQuery,
   PersonalBestBadge,
   type Solve,
@@ -34,8 +44,9 @@ import styles from './SolveHistoryPage.module.css';
 
 /**
  * The user's saved solves, newest first. One of them is open beside the list:
- * the one in the address, /statistics/history/:solveId, or else the newest. On
- * a phone it has a page of its own.
+ * the one in the address, /statistics/history/:solveId, or else the newest. The
+ * list begins around the one that the user came for. On a phone a solve has a
+ * page of its own.
  */
 export function SolveHistoryPage() {
   usePageTitle('Solve history');
@@ -59,20 +70,44 @@ export function SolveHistoryPage() {
     };
   }, [solveId]);
 
-  const history = useInfiniteQuery({
-    ...historyQuery(sessionId),
-    // The solves of the session before stay until the next ones are there.
-    placeholderData: keepPreviousData,
+  /** What the address named when the user came. */
+  const [arrival, setArrival] = useState(() => solveId && { solveId, sessionId });
+  // Without a solve the newest one is open, and another session begins with its own.
+  if (arrival && (!solveId || (sessions && sessionId !== arrival.sessionId))) {
+    setArrival(undefined);
+  }
+  const around = isPhone || !arrival ? undefined : arrival.solveId;
+  const newerSolves = useQuery({
+    ...newerSolvesQuery(around ?? '', sessionId),
+    enabled: around !== undefined,
   });
+  /** Whether it is known where the list begins. One that is not found has no place in it. */
+  const hasStart = !around || newerSolves.data !== undefined;
+  const start = around ? Math.max(0, (newerSolves.data ?? 0) - HISTORY_PAGE / 2) : 0;
+
+  const history = useInfiniteQuery({
+    ...historyQuery(sessionId, start),
+    enabled: hasStart,
+    // The solves of the session before stay until the next ones are there.
+    placeholderData: start === 0 ? keepPreviousData : undefined,
+  });
+  const isLoading = !hasStart || history.isPending;
   // Of all sessions, whichever is shown.
   const overview = useQuery(overviewQuery(null));
   const personalBestId = overview.data?.personal_best?.solve_id;
 
-  const pages = history.data?.pages ?? [];
+  const pages = (hasStart && history.data?.pages) || [];
+  /** How many newer solves the list leaves out. */
+  const left = history.data?.pageParams[0]?.offset ?? start;
   // A solve saved meanwhile moves the others on, so that a page can repeat one.
   const solves = [
     ...new Map(pages.flatMap(({ items }) => items).map((solve) => [solve.id, solve])).values(),
   ].map(withChanges);
+  // Not after a failure, which says nothing about the solves.
+  const isEmpty =
+    hasStart && history.data !== undefined && !history.isPlaceholderData && solves.length === 0;
+  // All around it were deleted meanwhile, which says nothing about newer ones.
+  if (isEmpty && arrival) setArrival(undefined);
   const listed = solves.find(({ id }) => id === solveId);
 
   const leaving = !listed && deleted?.id === solveId ? deleted : undefined;
@@ -90,18 +125,27 @@ export function SolveHistoryPage() {
     if (openId && detailsRef.current) detailsRef.current.scrollTop = 0;
   }, [openId]);
 
-  // The list has every newer solve, so the place of a listed one is known.
   const index = open ? solves.indexOf(open) : -1;
-  const newer = open && index >= 0 ? solves.slice(0, index).filter(isOfSession(open)) : undefined;
+  /** How many newer solves its session has, if the list can tell. */
+  let newer: number | undefined;
+  if (open && index >= 0) {
+    if (left === 0) newer = solves.slice(0, index).filter(isOfSession(open)).length;
+    else if (sessionId || sessions?.length === 1) newer = left + index;
+  }
+  const isCounted = open !== undefined && (isAsked || (index >= 0 && newer === undefined));
   const inSession = sessions?.find(({ id }) => id === open?.session_id)?.solve_count;
-  const counted = useQuery({ ...solveNumberQuery(open), enabled: isAsked && open !== undefined });
-  const number = isAsked
+  const counted = useQuery({ ...solveNumberQuery(open), enabled: isCounted });
+  const number = isCounted
     ? counted.data
-    : newer && inSession !== undefined && inSession > newer.length
-      ? inSession - newer.length
+    : newer !== undefined && inSession !== undefined && inSession > newer
+      ? inSession - newer
       : undefined;
 
-  const failure = loadFailure([history]);
+  const sheetRef = useRef<HTMLElement>(null);
+  const openRowRef = useCentred(around !== undefined && listed?.id === around);
+  useSteadyList(sheetRef, `${sessionId} ${start}`, left);
+
+  const failure = loadFailure([newerSolves, history]);
   useFailureMessage(
     { title: 'Your solve history could not be updated' },
     history.isRefetchError,
@@ -135,7 +179,7 @@ export function SolveHistoryPage() {
       <SolveDetails
         solve={open}
         number={number}
-        isLoading={isPending || overview.isPending || (isAsked && counted.isPending)}
+        isLoading={isPending || overview.isPending || (isCounted && counted.isPending)}
         sessionName={names.get(open.session_id)}
         sessionId={sessionId}
         search={search}
@@ -160,7 +204,7 @@ export function SolveHistoryPage() {
         </Button>
       </Problem>
     );
-  } else if (solveId !== undefined || history.isPending) {
+  } else if (solveId !== undefined || isLoading) {
     details = <SolveDetailsLoading />;
   }
 
@@ -200,7 +244,7 @@ export function SolveHistoryPage() {
       />
     );
   }
-  if (history.data && !history.isPlaceholderData && solves.length === 0) {
+  if (isEmpty && !arrival) {
     return (
       <>
         <MatPage
@@ -217,30 +261,53 @@ export function SolveHistoryPage() {
   return (
     <main className={styles.page}>
       <section
+        ref={sheetRef}
         data-ground="sheet"
-        aria-busy={history.isPending || history.isPlaceholderData}
+        aria-busy={isLoading || history.isPlaceholderData}
         className={cx(styles.sheet, history.isPlaceholderData && styles.outdated)}
       >
         <h1 className={styles.title}>Solve history</h1>
-        {history.isPending ? (
+        {!isLoading && history.hasPreviousPage && (
+          <LinkButton
+            className={styles.more}
+            disabled={history.isFetchingPreviousPage || history.isFetchingNextPage}
+            onClick={() => void history.fetchPreviousPage()}
+          >
+            {history.isFetchingPreviousPage
+              ? 'Loading later days'
+              : history.isFetchPreviousPageError
+                ? 'Later days did not load. Try again'
+                : 'Show later days'}
+          </LinkButton>
+        )}
+        {isLoading ? (
           <HistoryLoading />
         ) : (
-          groupByDay(solves, history.hasNextPage).map((day) => (
+          groupByDay(solves, {
+            hasNewer: history.hasPreviousPage,
+            hasOlder: history.hasNextPage,
+            isWhole: around !== undefined,
+          }).map((day) => (
             <DayOfSolves
               key={formatLongDay(day.at)}
               day={day}
               names={names}
               openId={isPhone ? undefined : openId}
+              openRowRef={openRowRef}
               personalBestId={personalBestId}
               search={search}
               isPhone={isPhone}
             />
           ))
         )}
-        {history.hasNextPage && (
+        {!isLoading && history.hasNextPage && (
           <LinkButton
             className={styles.more}
-            disabled={history.isFetchingNextPage || history.isPlaceholderData}
+            disabled={
+              history.isFetchingNextPage ||
+              history.isFetchingPreviousPage ||
+              history.isPlaceholderData
+            }
             onClick={() => void history.fetchNextPage()}
           >
             {history.isFetchingNextPage
@@ -269,17 +336,64 @@ const isOfSession =
   (solve: Solve) =>
     solve.session_id === session_id;
 
+/**
+ * Brings the row with this ref to the middle of the window, once it is there. Who
+ * comes back to a list that already shows it finds that as it was.
+ */
+function useCentred(isThere: boolean): Ref<HTMLAnchorElement> {
+  const rowRef = useRef<HTMLAnchorElement>(null);
+  const isDone = useRef(false);
+  // An address that was opened directly counts as a step back, but has no key.
+  const isBack = useNavigationType() === 'POP';
+  const isBackRef = useRef(useLocation().key !== 'default' && isBack);
+  useLayoutEffect(() => {
+    if (!isThere || isDone.current) return;
+    // After the router has put the scroll position back, and before that is painted.
+    const frame = requestAnimationFrame(() => {
+      isDone.current = true;
+      const row = rowRef.current;
+      if (!row) return;
+      const { top, bottom } = row.getBoundingClientRect();
+      const isSeen = top >= 0 && bottom <= window.innerHeight;
+      if (!isBackRef.current || !isSeen)
+        row.scrollIntoView({ block: 'center', behavior: 'instant' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [isThere]);
+  return rowRef;
+}
+
+/** Keeps the rows where the user sees them when newer ones appear above them. */
+function useSteadyList(sheetRef: RefObject<HTMLElement | null>, list: string, left: number) {
+  const before = useRef({ list, left, height: 0 });
+  useLayoutEffect(() => {
+    const height = sheetRef.current?.offsetHeight ?? 0;
+    const { current } = before;
+    if (current.list === list && left < current.left) window.scrollBy(0, height - current.height);
+    before.current = { list, left, height };
+  });
+}
+
 interface DayOfSolvesProps {
   day: Day;
   names: ReadonlyMap<string, string>;
   openId: string | undefined;
+  openRowRef: Ref<HTMLAnchorElement>;
   personalBestId: string | undefined;
   /** Keeps the chosen session in the address. */
   search: string;
   isPhone: boolean;
 }
 
-function DayOfSolves({ day, names, openId, personalBestId, search, isPhone }: DayOfSolvesProps) {
+function DayOfSolves({
+  day,
+  names,
+  openId,
+  openRowRef,
+  personalBestId,
+  search,
+  isPhone,
+}: DayOfSolvesProps) {
   const decimals = useTimeDecimals();
   const { at, solves, isPartial } = day;
   const mean = isPartial ? null : meanOf(solves);
@@ -305,6 +419,7 @@ function DayOfSolves({ day, names, openId, personalBestId, search, isPhone }: Da
           return (
             <li key={solve.id} className={styles.item}>
               <Link
+                ref={isOpen ? openRowRef : undefined}
                 to={{ pathname: `/statistics/history/${solve.id}`, search }}
                 state={isPhone ? FROM_PAGE : undefined}
                 // Going through the solves is one step for the way back.

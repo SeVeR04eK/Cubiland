@@ -1,7 +1,9 @@
 export {
+  HISTORY_PAGE,
   historyQuery,
   LATEST_SOLVES,
   latestSolvesQuery,
+  newerSolvesQuery,
   overviewQuery,
   sessionsQuery,
   solveNumberQuery,

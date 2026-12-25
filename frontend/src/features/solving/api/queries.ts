@@ -1,4 +1,5 @@
 import {
+  type InfiniteData,
   infiniteQueryOptions,
   type QueryClient,
   queryOptions,
@@ -27,18 +28,47 @@ export const recentSolvesQuery = (sessionId: string) =>
 
 const HISTORY_KEY = ['solves', 'history'];
 
-/** The solves of one session, or of all with null, loaded part by part. */
-export const historyQuery = (sessionId: string | null) =>
+/**
+ * The solves of one session, or of all with null, loaded part by part in both
+ * directions. It begins after as many of the newest as start says.
+ */
+export const historyQuery = (sessionId: string | null, start = 0) =>
   infiniteQueryOptions({
-    queryKey: [...HISTORY_KEY, sessionId],
-    queryFn: ({ pageParam, signal }) =>
-      fetchSolves({ sessionId, limit: HISTORY_PAGE, offset: pageParam }, signal),
-    initialPageParam: 0,
-    getNextPageParam: ({ items, pagination }, pages) => {
+    queryKey: [...HISTORY_KEY, sessionId, start],
+    queryFn: ({ pageParam, signal }) => fetchSolves({ sessionId, ...pageParam }, signal),
+    initialPageParam: { offset: start, limit: HISTORY_PAGE },
+    getNextPageParam: ({ items, pagination }, pages, _, [first]) => {
       // Counted, because the solves after a deleted one move up.
-      const loaded = pages.reduce((count, page) => count + page.items.length, 0);
-      return items.length > 0 && loaded < pagination.total ? loaded : undefined;
+      const end = pages.reduce((count, page) => count + page.items.length, first?.offset ?? 0);
+      return items.length > 0 && end < pagination.total
+        ? { offset: end, limit: HISTORY_PAGE }
+        : undefined;
     },
+    getPreviousPageParam: (_, __, { offset }) => {
+      if (offset === 0) return undefined;
+      const before = Math.max(0, offset - HISTORY_PAGE);
+      return { offset: before, limit: offset - before };
+    },
+  });
+
+/**
+ * How many newer solves there are in one session, or in all with null. The answer is
+ * null for a solve that cannot be loaded, which has no place among the others.
+ */
+export const newerSolvesQuery = (solveId: string, sessionId: string | null) =>
+  queryOptions({
+    // Not among the solves, and asked for only once: the history begins at it,
+    // and must not begin elsewhere while the user looks at it.
+    queryKey: ['newer-solves', solveId, sessionId],
+    queryFn: async ({ client, signal }) => {
+      const solve = await client.ensureQueryData(solveQuery(solveId)).catch(() => null);
+      if (!solve) return null;
+      const period = { from: solve.solved_at };
+      const page = await fetchSolves({ sessionId, limit: 1, period }, signal);
+      return Math.max(0, page.pagination.total - 1);
+    },
+    staleTime: Infinity,
+    gcTime: 0,
   });
 
 /** What the overview shows, which is one average of 12. */
@@ -177,8 +207,8 @@ function changeLists(
   }
   resetStatistics(queryClient);
   for (const list of [session_id, null]) {
-    queryClient.setQueryData(
-      historyQuery(list).queryKey,
+    queryClient.setQueriesData<InfiniteData<Page<Solve>>>(
+      { queryKey: [...HISTORY_KEY, list] },
       (data) => data && { ...data, pages: data.pages.map(changePage) },
     );
   }

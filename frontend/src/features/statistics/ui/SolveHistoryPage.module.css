@@ -11,6 +11,8 @@
 .sheet {
   min-width: 0;
   padding: 44px 56px 64px max(var(--page-margin), 100% - 740px);
+  /* useSteadyList does it, also at the top of the page, where browsers do not. */
+  overflow-anchor: none;
 }
 
 .outdated > .day {
