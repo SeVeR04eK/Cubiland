@@ -21,6 +21,7 @@ from src.modules.learning.infrastructure.models import (
     LessonModel,
     UserLessonProgressModel,
 )
+from src.modules.practice.infrastructure.models import DrillResultModel
 from src.modules.solving.infrastructure.models import SolveModel, SolveSessionModel
 from src.modules.user_profiles.infrastructure.models import (
     UserProfileModel,
@@ -31,6 +32,7 @@ __all__ = [
     "Base",
     "CourseModel",
     "CourseSectionModel",
+    "DrillResultModel",
     "EmailOutboxModel",
     "EmailVerificationTokenModel",
     "LessonModel",
