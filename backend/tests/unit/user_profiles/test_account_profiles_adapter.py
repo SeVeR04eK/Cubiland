@@ -104,7 +104,7 @@ def test_create_profile_keeps_explicit_display_name() -> None:
     assert created == AccountProfile(username="player_one", display_name="Player One")
 
 
-@pytest.mark.parametrize("display_name", ["x" * 129, "invalid\x00name"])
+@pytest.mark.parametrize("display_name", ["x" * 31, "invalid\x00name"])
 def test_invalid_display_name_is_rejected_before_persistence(
     display_name: str,
 ) -> None:

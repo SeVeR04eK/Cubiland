@@ -7,8 +7,9 @@ from src.modules.user_profiles.domain.value_objects.user_profile_id import UserP
 from src.modules.user_profiles.domain.value_objects.username import Username
 from src.shared.domain import UserId
 
-# Matches the String(128) column of UserProfileModel.display_name.
-MAX_DISPLAY_NAME_LENGTH = 128
+# Matches the String(30) column of UserProfileModel.display_name, and the limit
+# of the registration request in Identity.
+MAX_DISPLAY_NAME_LENGTH = 30
 # The bio column is unbounded text; this rule is the only limit on it.
 MAX_BIO_LENGTH = 500
 

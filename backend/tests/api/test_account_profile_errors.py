@@ -38,14 +38,14 @@ class ProfilePortAuthStub:
         raise InvalidAccountProfileError("Invalid username.")
 
 
-def _register(client: TestClient, username: str):
+def _register(client: TestClient, username: str, display_name: str = "Player One"):
     return client.post(
         "/api/v1/auth/register",
         json={
             "email": "player@example.test",
             "password": "valid but long passphrase",
             "username": username,
-            "display_name": "Player One",
+            "display_name": display_name,
         },
     )
 
@@ -75,3 +75,22 @@ def test_profile_port_errors_keep_their_http_statuses() -> None:
     assert taken.status_code == 409
     assert invalid.status_code == 422
     assert invalid_login.status_code == 422
+
+
+def test_registration_limits_the_display_name_to_30_characters() -> None:
+    api_app.dependency_overrides[get_auth_service] = lambda: ProfilePortAuthStub()
+    client = TestClient(api_app)
+    limiter.reset()
+    try:
+        longest = _register(client, "player_one", "x" * 30)
+        too_long = _register(client, "player_one", "x" * 31)
+    finally:
+        limiter.reset()
+        client.close()
+        api_app.dependency_overrides.pop(get_auth_service, None)
+
+    assert longest.status_code == 201
+    assert longest.json()["display_name"] == "x" * 30
+    assert too_long.status_code == 422
+    details = too_long.json()["error"]["details"]
+    assert [detail["field"] for detail in details] == ["display_name"]

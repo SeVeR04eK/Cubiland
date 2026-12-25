@@ -161,7 +161,7 @@ The profile is private by default. Public profile visibility and additional prof
 The User Profiles module owns `Username` and its domain validation. Usernames
 are trimmed, normalized to lowercase, and limited to 3–30 ASCII letters, digits,
 or underscores. Username comparisons are case-insensitive, and usernames must
-be unique after normalization. Display names are at most 128 characters and
+be unique after normalization. Display names are at most 30 characters and
 bios at most 500 characters; neither may contain NUL characters, which
 PostgreSQL text columns cannot store. The owner can change their username,
 display name and bio. `avatar_media_id` is not client-editable until media

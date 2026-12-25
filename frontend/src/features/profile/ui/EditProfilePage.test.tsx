@@ -77,6 +77,26 @@ describe('EditProfilePage', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('accepts a name of 30 characters, but not a longer one', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(200, testUser));
+    renderRoutes(routes, '/account/edit');
+    expect(
+      screen.getByText('Shown next to your picture. Up to 30 characters.'),
+    ).toBeInTheDocument();
+
+    await replace('Name', 'x'.repeat(31));
+    await save();
+    expect(screen.getByText('Use at most 30 characters.')).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    // An emoji counts as one character, as in the API.
+    const longest = 'x'.repeat(29) + '🧊';
+    await replace('Name', longest);
+    await save();
+    expect(await screen.findByText('Account')).toBeInTheDocument();
+    expect(fetchMock.mock.calls[0]?.[1]?.body).toBe(JSON.stringify({ display_name: longest }));
+  });
+
   it('names a taken username at its field and keeps the form', async () => {
     fetchMock.mockResolvedValue(jsonResponse(409));
     renderRoutes(routes, '/account/edit');

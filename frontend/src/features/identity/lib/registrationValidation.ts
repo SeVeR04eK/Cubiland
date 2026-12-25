@@ -16,7 +16,7 @@ const USERNAME_PATTERN = /^[A-Za-z0-9_]{3,30}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 128;
-export const DISPLAY_NAME_MAX_LENGTH = 128;
+export const DISPLAY_NAME_MAX_LENGTH = 30;
 
 export function validateUsername(value: string): string | undefined {
   const username = value.trim();
