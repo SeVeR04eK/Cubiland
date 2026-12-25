@@ -25,6 +25,11 @@ export interface CaseAttempt extends Attempt {
   timeMs: number;
 }
 
+/** One time of an algorithm. */
+export interface TimedAttempt extends Attempt {
+  timeMs: number;
+}
+
 /**
  * A finished drill as its result page gets it, with the address. It stays in
  * the history of the tab, so the page can also be loaded again.
@@ -40,13 +45,16 @@ export interface FinishedDrill<Kind extends Attempt = Attempt> {
 export function useFinishDrill(drill: Drill) {
   const navigate = useNavigate();
 
-  return <Kind extends Attempt>(attempts: Kind[], averageMs?: number) => {
+  return <Kind extends Attempt>(attempts: Kind[], averageMs?: number, caseId?: string) => {
     const userId = useAuthStore.getState().user?.id ?? null;
     const result: NewDrillResult = {
       id: newId(),
       drill: drill.name,
+      case_id: caseId,
       attempt_count: attempts.length,
-      success_count: attempts.filter(({ succeeded }) => succeeded).length,
+      // Repeating one algorithm only has times.
+      success_count:
+        caseId === undefined ? attempts.filter(({ succeeded }) => succeeded).length : undefined,
       average_ms: averageMs,
       finished_at: new Date().toISOString(),
     };
