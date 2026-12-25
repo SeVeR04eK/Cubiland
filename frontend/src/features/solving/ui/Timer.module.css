@@ -125,11 +125,6 @@
       auto;
   }
 
-  .mat > button {
-    align-self: center;
-    margin-top: 16px;
-  }
-
   .check {
     position: static;
     grid-area: net;

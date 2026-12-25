@@ -1,4 +1,5 @@
-import { SkipForward } from 'lucide-react';
+import { Settings, SkipForward } from 'lucide-react';
+import { Link } from 'react-router';
 
 import { cx } from '@/shared/lib/cx';
 import { Button, Skeleton, StatusMessage } from '@/shared/ui';
@@ -13,10 +14,18 @@ interface ScrambleProps {
   onNext: () => void;
   /** Steps back while something else is asked. */
   dimmed?: boolean;
+  /** Leads to the timer settings. */
+  hasSettings?: boolean;
 }
 
-/** The moves that scramble the cube, in columns, and a way to skip them. */
-export function Scramble({ scramble, needsReload, onNext, dimmed = false }: ScrambleProps) {
+/** The moves that scramble the cube, in columns, a way to skip them, and one to the settings. */
+export function Scramble({
+  scramble,
+  needsReload,
+  onNext,
+  dimmed = false,
+  hasSettings = false,
+}: ScrambleProps) {
   const hasFailed = scramble.status === 'error';
   return (
     <>
@@ -47,29 +56,35 @@ export function Scramble({ scramble, needsReload, onNext, dimmed = false }: Scra
           </StatusMessage>
         )}
       </div>
-      {hasFailed ? (
-        <Button
-          kind="secondary"
-          size="small"
-          className={styles.next}
-          onClick={needsReload ? () => window.location.reload() : onNext}
-        >
-          {needsReload ? 'Load the page again' : 'Try again'}
-        </Button>
-      ) : (
-        <Button
-          kind="secondary"
-          size="small"
-          icon={<SkipForward size={18} />}
-          aria-disabled={scramble.status === 'loading'}
-          className={styles.next}
-          onClick={() => scramble.status === 'ready' && onNext()}
-        >
-          <span>
-            Next <span className={styles.long}>scramble</span>
-          </span>
-        </Button>
-      )}
+      <div className={styles.tools}>
+        {hasFailed ? (
+          <Button
+            kind="secondary"
+            size="small"
+            onClick={needsReload ? () => window.location.reload() : onNext}
+          >
+            {needsReload ? 'Load the page again' : 'Try again'}
+          </Button>
+        ) : (
+          <Button
+            kind="secondary"
+            size="small"
+            icon={<SkipForward size={18} />}
+            aria-disabled={scramble.status === 'loading'}
+            onClick={() => scramble.status === 'ready' && onNext()}
+          >
+            <span>
+              Next <span className={styles.long}>scramble</span>
+            </span>
+          </Button>
+        )}
+        {hasSettings && (
+          <Link to="/settings" aria-label="Timer settings" className={styles.settings}>
+            <Settings aria-hidden="true" size={18} />
+            Settings
+          </Link>
+        )}
+      </div>
     </>
   );
 }

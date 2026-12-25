@@ -588,6 +588,24 @@ describe('TimerPage', () => {
     });
   });
 
+  it('leads members to the timer settings', async () => {
+    setAuthState('authenticated');
+    stubSolvingApi();
+    renderTimer();
+
+    expect(await screen.findByRole('link', { name: 'Timer settings' })).toHaveAttribute(
+      'href',
+      '/settings',
+    );
+  });
+
+  it('has no link to the settings for visitors, who have none', async () => {
+    renderTimer();
+    await untilScramble();
+
+    expect(screen.queryByRole('link', { name: 'Timer settings' })).not.toBeInTheDocument();
+  });
+
   describe('for a signed-in user', () => {
     beforeEach(() => setAuthState('authenticated'));
 

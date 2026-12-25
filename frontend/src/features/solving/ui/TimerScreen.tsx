@@ -41,6 +41,8 @@ interface TimerScreenProps {
   paused?: boolean;
   /** Whether the user is choosing a session, which on a phone covers the clock. */
   isChoosing?: boolean;
+  /** Leads to the timer settings, which need an account. */
+  hasSettings?: boolean;
 }
 
 /** The timer itself: scramble, clock and the scrambled cube. What happens to a solve is up to the caller. */
@@ -52,6 +54,7 @@ export function TimerScreen({
   sheet,
   paused = false,
   isChoosing = false,
+  hasSettings = false,
 }: TimerScreenProps) {
   const { scramble, needsReload, next } = useScrambles(useGivenScramble());
   const moves = scramble.status === 'ready' ? scramble.moves : null;
@@ -101,7 +104,13 @@ export function TimerScreen({
     <main className={styles.page}>
       <h1 className="visually-hidden">Timer</h1>
       <section aria-label="Solve timer" data-ground="mat" className={styles.mat} {...surfaceProps}>
-        <Scramble scramble={scramble} needsReload={needsReload} dimmed={isChoosing} onNext={next} />
+        <Scramble
+          scramble={scramble}
+          needsReload={needsReload}
+          dimmed={isChoosing}
+          hasSettings={hasSettings}
+          onNext={next}
+        />
         <div className={styles.stage}>
           <Clock
             phase={phase}
