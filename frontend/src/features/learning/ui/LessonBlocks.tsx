@@ -55,7 +55,7 @@ function Block({ block }: { block: LessonBlock }) {
           <p>
             <strong>Practice.</strong> {block.text}
           </p>
-          <TextLink to="/timer">Get a scramble</TextLink>
+          {block.needs_scramble && <TextLink to="/timer">Get a scramble</TextLink>}
         </aside>
       );
     default:

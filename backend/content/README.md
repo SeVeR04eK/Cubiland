@@ -41,6 +41,6 @@ With Docker Compose, from the repository root: `docker compose exec api python s
 | `list` | `style` (`ordered` or `unordered`), `items` | Steps or cases |
 | `moves` | `notation`, `description` | A move or algorithm, for example `R U R' U'` |
 | `image` | `src` (`/lessons/<course>/<file>`), `alt`, optional `caption` | SVG, PNG, WebP or JPG image |
-| `practice` | `text` | Exercise on the learner's own cube |
+| `practice` | `text`, optional `needs_scramble` | Exercise on the learner's own cube. It links to a scramble in the timer, unless `needs_scramble` is `false` |
 
 The schema is defined in `src/modules/learning/domain/lesson_content.py`. Try algorithms on a cube before publishing them: the import checks their notation, not what they do.
