@@ -1,17 +1,16 @@
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import Annotated, Self
 from uuid import UUID
 
 from pydantic import (
     UUID4,
-    AfterValidator,
-    AwareDatetime,
     BaseModel,
     ConfigDict,
     Field,
     StringConstraints,
 )
 
+from src.core.schema_types import UtcDatetime
 from src.modules.solving.application.session_service import SessionOverview
 from src.modules.solving.domain import (
     MAX_DURATION_MS,
@@ -21,16 +20,6 @@ from src.modules.solving.domain import (
     Solve,
 )
 
-
-def _to_utc(value: datetime) -> datetime:
-    try:
-        return value.astimezone(UTC)
-    except OverflowError:
-        # For example year 1 with a positive offset.
-        raise ValueError("The date is out of range.") from None
-
-
-type UtcDatetime = Annotated[AwareDatetime, AfterValidator(_to_utc)]
 type SessionName = Annotated[
     str,
     StringConstraints(

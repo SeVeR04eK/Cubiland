@@ -1,0 +1,19 @@
+"""The cases of the last layer.
+
+Their moves, groups and pictures are content of the frontend. The ids are known
+here too, because a time for a case that does not exist would never be shown.
+"""
+
+_PLL_NAMES = (
+    *("ua", "ub", "h", "z"),
+    *("aa", "ab", "e"),
+    *("t", "f", "ja", "jb", "ra", "rb"),
+    *("ga", "gb", "gc", "gd"),
+    *("y", "v", "na", "nb"),
+)
+_OLL_COUNT = 57
+
+CASE_IDS = frozenset(
+    [f"pll-{name}" for name in _PLL_NAMES]
+    + [f"oll-{number}" for number in range(1, _OLL_COUNT + 1)]
+)

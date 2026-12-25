@@ -63,6 +63,7 @@ The core domain is divided into the following areas:
 | Solving | Solve, SolveSession |
 | Statistics | Derived statistics based on Solve records |
 | Practice | DrillResult |
+| Algorithms | AlgorithmAttempt |
 
 ## 4. Core Entities
 
@@ -426,6 +427,23 @@ Attributes:
 
 `case_id` names a last-layer case, such as `pll-t`. It has no foreign key, because the cases are content of the frontend. As with solves, clients choose the `id`, so that a repeated save does not store a result twice. Results never change and are deleted with the account.
 
+### 4.16 AlgorithmAttempt
+
+Represents one time a user did the moves of a last-layer case.
+
+Attributes:
+
+- `id`
+- `user_id`
+- `case_id`
+- `duration_ms`
+- `performed_at`
+- `created_at`
+
+`case_id` names one of the 21 cases of PLL or the 57 of OLL, such as `pll-t`. The domain knows these ids; there is no table of cases, because their moves and pictures are content of the frontend. As with solves, clients choose the `id`, so that a repeated save does not store an attempt twice.
+
+The best time of a case is calculated from its attempts and not stored. Attempts never change and are deleted with the account.
+
 ## 5. Entity Relationships
 
 The main relationships are:
@@ -634,7 +652,6 @@ The database design should allow future expansion without introducing unnecessar
 
 Potential future entities include:
 
-- Algorithm.
 - Exercise.
 - TrainingSession.
 - Challenge.
