@@ -161,6 +161,16 @@ async def test_every_module_serves_signed_in_requests(
     await call("GET", "statistics/times/SINGLE/best")
     await call("GET", "statistics/trends")
 
+    # Algorithms
+    attempt = {
+        "id": str(uuid4()),
+        "duration_ms": 3_340,
+        "performed_at": datetime.now(UTC).isoformat(),
+    }
+    await call("POST", "algorithms/pll-t/attempts", attempt, expected=201)
+    assert (await call("GET", "algorithms/pll-t/attempts"))["best_ms"] == 3_340
+    assert len((await call("GET", "algorithms/best-times"))["items"]) == 1
+
     await call("DELETE", f"solves/{solve['id']}", expected=204)
     assert (await call("GET", "solves"))["pagination"]["total"] == 0
 
