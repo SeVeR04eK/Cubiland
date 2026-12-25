@@ -4,7 +4,7 @@ import { parseMove } from '@/shared/lib/cubeState';
 
 import { CubeFrame, type CubeFrameProps } from './CubeFrame';
 import { createCubeTurner, type CubePose, type CubeTurner } from './cubeTurner';
-import { arrowPath, BODY_STROKE, type CubeGround, cubeShapes } from './geometry';
+import { ARROW_COLORS, arrowPath, BODY_STROKE, type CubeGround, cubeShapes } from './geometry';
 
 /** What a component can tell its cube to do. */
 export type TurningCubeHandle = Pick<CubeTurner, 'turn' | 'show'>;
@@ -15,7 +15,7 @@ export interface TurningCubeProps extends CubeFrameProps {
   /** What it shows first. Later changes of this prop have no effect. */
   initial: CubePose;
   ground?: CubeGround;
-  /** Draws an arrow in the direction of the move, on the faces that can be seen. */
+  /** Draws an arrow in the direction of the move. */
   arrow?: boolean;
   onMove?: (move: string) => void;
   onRest?: () => void;
@@ -37,8 +37,7 @@ function drawPose(group: SVGGElement, pose: CubePose, ground: CubeGround, arrow:
     ground,
     turn && { ...turn, progress: pose.progress ?? 0 },
   ).map(({ d, fill, outlined }) => ({ d, fill, stroke: outlined ? fill : 'none' }));
-  const arrowShape = arrow && turn ? arrowPath(turn) : undefined;
-  if (arrowShape) shapes.push({ d: arrowShape, fill: '#fff', stroke: 'none' });
+  if (arrow && turn) shapes.push({ d: arrowPath(turn), ...ARROW_COLORS });
 
   while (group.childElementCount > shapes.length) group.lastElementChild?.remove();
   shapes.forEach(({ d, fill, stroke }, index) => {
@@ -101,7 +100,7 @@ export function TurningCube({
 
   return (
     <CubeFrame {...frame}>
-      <g ref={groupRef} strokeWidth={BODY_STROKE} strokeLinejoin="round" />
+      <g ref={groupRef} strokeWidth={BODY_STROKE} strokeLinejoin="round" paintOrder="stroke" />
     </CubeFrame>
   );
 }
