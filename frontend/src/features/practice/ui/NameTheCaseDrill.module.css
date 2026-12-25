@@ -62,8 +62,13 @@
   width: 148px;
 }
 
-.moves {
+.recognition {
   margin-top: 16px;
+  color: var(--text-light);
+}
+
+.moves {
+  margin-top: 24px;
 }
 
 .next {
@@ -117,21 +122,27 @@
     translate: -10.5%;
   }
 
+  /* The sentence is about the picture, so it stands under both. */
   .about {
-    display: flex;
-    gap: 20px;
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 16px 20px;
     align-items: center;
     width: 100%;
     max-width: 560px;
   }
 
   .picture {
-    flex: none;
     width: 112px;
   }
 
+  .recognition {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
+
   .moves {
-    flex: 1;
     margin-top: 0;
   }
 

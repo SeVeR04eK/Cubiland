@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { recognitionOf } from '@/features/algorithms';
 import { setAuthState } from '@/features/identity/test/fixtures';
 import { stubPhone } from '@/features/solving/test/fixtures';
 
@@ -95,6 +96,7 @@ describe('Name the case', () => {
       await heading(new RegExp(`^Right, that is ${first.right.name}\\. \\d+\\.\\d seconds\\.$`)),
     ).toBeInTheDocument();
     expect(screen.getByText('Question 1 of 10')).toBeInTheDocument();
+    expect(screen.getByText(recognitionOf(first.right))).toBeInTheDocument();
     expect(screen.getByLabelText(`The moves of ${first.right.name}`)).toHaveTextContent(
       first.right.moves,
     );
@@ -140,9 +142,12 @@ describe('Name the case', () => {
     const [third, seventh] = [answers[2]!, answers[6]!];
     const names = `${third.right.name} and ${seventh.right.name}`;
     expect(screen.getByText(new RegExp(`${names} are the two to look at`))).toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', { name: `${third.right.name} or ${third.given.name}?` }),
-    ).toBeInTheDocument();
+    const comparison = within(
+      screen.getByRole('heading', { name: `${third.right.name} or ${third.given.name}?` })
+        .parentElement!,
+    );
+    expect(comparison.getByText(recognitionOf(third.right))).toBeInTheDocument();
+    expect(comparison.getByText(recognitionOf(third.given))).toBeInTheDocument();
 
     await waitFor(() => expect(api.saved).toHaveLength(1));
     expect(api.saved[0]).toMatchObject({

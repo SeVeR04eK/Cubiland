@@ -37,20 +37,27 @@
 }
 
 .pair {
-  display: flex;
-  gap: 24px;
-  margin-top: 16px;
+  display: grid;
+  gap: 28px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
 .case {
-  width: 132px;
-  margin: 0;
-  font: var(--type-label);
-  text-align: center;
+  display: flex;
+  gap: 24px;
+  align-items: center;
 }
 
-.case figcaption {
-  margin-top: 8px;
+.picture {
+  flex: none;
+  width: 116px;
+}
+
+.caseName {
+  margin-bottom: 4px;
+  font: var(--type-label);
 }
 
 @media (max-width: 1099px) {
