@@ -86,6 +86,12 @@
   font: var(--type-algorithm);
 }
 
+.best {
+  margin-top: 4px;
+  color: var(--text-quiet);
+  font: var(--type-small);
+}
+
 @media (max-width: 959px) {
   .sheet {
     gap: 32px;
@@ -117,5 +123,18 @@
 
   .moves {
     margin-top: 0;
+  }
+
+  .about {
+    position: relative;
+    flex: 1;
+  }
+
+  /* In the line of the name, at its end. */
+  .best {
+    position: absolute;
+    top: 3px;
+    right: 0;
+    margin: 0;
   }
 }
