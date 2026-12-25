@@ -1,4 +1,4 @@
-// Names set by the backend (settings.csrf_cookie_name / csrf_header_name).
+// The same names are in the backend, in identity/presentation/cookies.py.
 export const CSRF_COOKIE_NAME = 'cubiland_csrf';
 export const CSRF_HEADER_NAME = 'X-CSRF-Token';
 

@@ -40,6 +40,10 @@ from src.modules.identity.domain.exceptions import (
     UnverifiedUserError,
     UserNotFoundError,
 )
+from src.modules.identity.presentation.cookies import (
+    CSRF_COOKIE_NAME,
+    REFRESH_COOKIE_PATH,
+)
 from src.modules.identity.presentation.dependencies import (
     AuthenticatedUser,
     get_auth_service,
@@ -79,10 +83,10 @@ def _set_auth_cookies(response: Response, refresh_token: str) -> str:
         samesite="lax",
         max_age=settings.refresh_token_days * 24 * 60 * 60,
         expires=settings.refresh_token_days * 24 * 60 * 60,
-        path=settings.refresh_cookie_path,
+        path=REFRESH_COOKIE_PATH,
     )
     response.set_cookie(
-        settings.csrf_cookie_name,
+        CSRF_COOKIE_NAME,
         csrf_token,
         httponly=False,
         secure=settings.environment == "production",
@@ -97,12 +101,12 @@ def _set_auth_cookies(response: Response, refresh_token: str) -> str:
 def _clear_auth_cookies(response: Response) -> None:
     response.delete_cookie(
         settings.refresh_cookie_name,
-        path=settings.refresh_cookie_path,
+        path=REFRESH_COOKIE_PATH,
         secure=settings.environment == "production",
         samesite="lax",
     )
     response.delete_cookie(
-        settings.csrf_cookie_name,
+        CSRF_COOKIE_NAME,
         path="/",
         secure=settings.environment == "production",
         samesite="lax",
