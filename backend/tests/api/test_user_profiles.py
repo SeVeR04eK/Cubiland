@@ -245,7 +245,7 @@ def test_patch_me_with_no_fields_changes_nothing(client: TestClient) -> None:
         ({"username": None}, "username"),
         ({"display_name": None}, "display_name"),
         ({"display_name": ""}, "display_name"),
-        ({"display_name": "x" * 129}, "display_name"),
+        ({"display_name": "x" * 31}, "display_name"),
         ({"bio": "x" * 501}, "bio"),
         ({"username": "ab"}, "username"),
         ({"username": "x" * 31}, "username"),
@@ -274,6 +274,18 @@ def test_patch_me_rejects_invalid_input_with_field_details(
     assert error["code"] == "VALIDATION_ERROR"
     assert [detail["field"] for detail in error["details"]] == [field]
     assert _snapshot(profiles.by_user_id[OWNER]) == before
+
+
+def test_patch_me_accepts_a_display_name_of_30_characters(
+    client: TestClient,
+) -> None:
+    # Characters, not bytes.
+    name = "ñ" * 30
+
+    response = client.patch(ME, json={"display_name": name})
+
+    assert response.status_code == 200
+    assert response.json()["display_name"] == name
 
 
 def test_patch_me_reports_the_domain_username_rule_as_a_field_error(

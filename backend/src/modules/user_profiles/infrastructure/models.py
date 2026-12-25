@@ -20,7 +20,7 @@ class UserProfileModel(Base):
         nullable=False,
     )
     username: Mapped[str] = mapped_column(String(30), nullable=False)
-    display_name: Mapped[str] = mapped_column(String(128), nullable=False)
+    display_name: Mapped[str] = mapped_column(String(30), nullable=False)
     avatar_media_id: Mapped[UUID | None] = mapped_column(
         PGUUID(as_uuid=True),
         nullable=True,
