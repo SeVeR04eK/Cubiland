@@ -17,7 +17,7 @@ import {
   deleteVisitorSolve,
   useVisitorSolves,
 } from '../model/visitorSolves';
-import { SessionSheet } from './SessionSheet';
+import { SessionSheet, SHOWN_SOLVES } from './SessionSheet';
 import sheetStyles from './SessionSheet.module.css';
 import { SolveResult } from './SolveResult';
 import { TimerScreen } from './TimerScreen';
@@ -25,8 +25,6 @@ import styles from './VisitorTimer.module.css';
 
 const FROM_TIMER: LoginLocationState = { from: '/timer' };
 
-/** What fits beside the note about the account. */
-const SHOWN_SOLVES = 5;
 /** The averages that a short visit reaches; longer ones appear with their first value. */
 const FIRST_METRICS = ['SINGLE', 'MO3', 'AO5'];
 
@@ -81,13 +79,12 @@ export function VisitorTimer() {
         <SessionSheet
           name={<h2 className={sheetStyles.title}>This visit</h2>}
           solves={newestFirst}
-          rows={showsAll ? total : SHOWN_SOLVES}
           total={total}
           metrics={metrics.filter(
             ({ metric, current }) => isPhone || current !== null || FIRST_METRICS.includes(metric),
           )}
           lastId={lastSolve?.id}
-          isExpanded={showsAll || !isPhone}
+          isExpanded={showsAll}
           link={
             !isPhone && total > SHOWN_SOLVES ? (
               <LinkButton aria-expanded={showsAll} onClick={() => setShowsAll(!showsAll)}>

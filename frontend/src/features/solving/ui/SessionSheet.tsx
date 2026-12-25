@@ -27,8 +27,6 @@ export interface SessionSheetProps {
   name: ReactNode;
   /** Newest first; of a long session only the last ones. */
   solves: readonly TimedSolve[];
-  /** How many of them to list. The others still count towards the averages. */
-  rows?: number;
   /** How many there are. Unknown while they load. */
   total: number | undefined;
   metrics: readonly SessionMetric[] | undefined;
@@ -41,7 +39,7 @@ export interface SessionSheetProps {
   link?: ReactNode;
   /** Whether each solve that is saved leads to its details. */
   hasDetails?: boolean;
-  /** All of these rows, instead of as many as fit on the screen. */
+  /** Whether to list all of these solves instead of the last few. */
   isExpanded?: boolean;
   /** Stands in place of the solves, for example when they could not be loaded. */
   failure?: ReactNode;
@@ -53,14 +51,13 @@ export function SessionSheet(props: SessionSheetProps) {
   return usePhoneLayout() ? <Summary {...props} /> : <Details {...props} />;
 }
 
-/** More than fit on any screen; the styles show as many as this one has room for. */
-const MOST_ROWS = 20;
+/** As many as an average of 5 is made of. The others still count towards the averages. */
+export const SHOWN_SOLVES = 5;
 const AO5 = METRICS.find(({ metric }) => metric === 'AO5')!;
 
 function Details({
   name,
   solves,
-  rows = MOST_ROWS,
   total,
   metrics,
   personalBestId,
@@ -73,7 +70,7 @@ function Details({
   note,
 }: SessionSheetProps) {
   const decimals = useTimeDecimals();
-  const shown = solves.slice(0, rows);
+  const shown = isExpanded ? solves : solves.slice(0, SHOWN_SOLVES);
   const averages = useMemo(() => {
     const results = solves.map(resultOf);
     return results.map(
@@ -105,7 +102,7 @@ function Details({
                   <th role="columnheader">Ao5</th>
                 </tr>
               </thead>
-              <tbody role="rowgroup" className={cx(styles.solves, isExpanded && styles.expanded)}>
+              <tbody role="rowgroup">
                 {shown.map((solve, index) => (
                   <tr
                     role="row"
@@ -220,7 +217,7 @@ function LoadingSolves() {
       <p role="status" className="visually-hidden">
         Loading your solves
       </p>
-      {Array.from({ length: 6 }, (_, index) => (
+      {Array.from({ length: SHOWN_SOLVES }, (_, index) => (
         <div key={index}>
           <Skeleton width={28} />
           <Skeleton width={170} />
