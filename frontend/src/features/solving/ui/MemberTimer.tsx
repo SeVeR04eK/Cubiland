@@ -213,6 +213,7 @@ export function MemberTimer({ userId }: { userId: string }) {
   return (
     <>
       <TimerScreen
+        hasSettings
         lastSolve={lastSolve}
         isRecord={remark?.kind === 'record'}
         paused={sessionsIntent !== null && isPhone}

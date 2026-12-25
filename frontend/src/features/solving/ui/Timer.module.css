@@ -52,7 +52,7 @@
 
 /* Whoever uses it sees it also while only the clock is on the screen. */
 .start:focus-visible {
-  z-index: 1101;
+  z-index: 1102;
 }
 
 .start:active:not(:disabled) {
@@ -125,11 +125,6 @@
       auto;
   }
 
-  .mat > button {
-    align-self: center;
-    margin-top: 16px;
-  }
-
   .check {
     position: static;
     grid-area: net;
@@ -155,21 +150,21 @@
     padding: 6px var(--page-gutter) 0;
   }
 
+  /* From the top, so that the clock stays in its place when the sheet grows. */
   .stage {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
     margin: 0 calc(-1 * var(--page-margin));
-    padding-block: 20px;
+    padding-block: clamp(20px, 4vh, 40px) 20px;
   }
 
   .hint {
-    margin-top: 18px;
     font: var(--type-reading);
   }
 
+  /* As high before a solve as after it, so that the clock stays in its place. */
+  .hint,
   .result,
   .record {
+    min-height: 116px;
     margin-top: 22px;
     padding-inline: var(--page-margin);
   }

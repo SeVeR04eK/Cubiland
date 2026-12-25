@@ -197,6 +197,20 @@ describe('TimerPage', () => {
       expect(solves()).toHaveLength(1);
     });
 
+    it('begins the next solve at zero as soon as it is held', async () => {
+      renderTimer();
+      await untilScramble();
+      await timeSolve(12_450);
+      expect(time()).toBe('12.45');
+
+      holdSpace();
+      expect(time()).toBe('0.00');
+
+      // Let go too early, the last solve is back.
+      releaseSpace();
+      expect(time()).toBe('12.45');
+    });
+
     it('stops on a click anywhere, which does nothing else', async () => {
       const { router } = renderTimer();
       await untilScramble();
@@ -572,6 +586,24 @@ describe('TimerPage', () => {
       expect(solves()).toEqual([]);
       expect(api.solves).toEqual([]);
     });
+  });
+
+  it('leads members to the timer settings', async () => {
+    setAuthState('authenticated');
+    stubSolvingApi();
+    renderTimer();
+
+    expect(await screen.findByRole('link', { name: 'Timer settings' })).toHaveAttribute(
+      'href',
+      '/settings',
+    );
+  });
+
+  it('has no link to the settings for visitors, who have none', async () => {
+    renderTimer();
+    await untilScramble();
+
+    expect(screen.queryByRole('link', { name: 'Timer settings' })).not.toBeInTheDocument();
   });
 
   describe('for a signed-in user', () => {
