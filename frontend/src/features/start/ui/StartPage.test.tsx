@@ -144,8 +144,28 @@ describe('StartPage', () => {
       }));
       renderPage();
 
-      expect(screen.queryByRole('radio')).not.toBeInTheDocument();
-      expect(screen.getByRole('img', { name: 'Pictures of the 78 cases' })).toBeInTheDocument();
+      const algorithms = screen.getByRole('img', { name: 'Pictures of the 78 cases' });
+      expect(within(algorithms.closest('section')!).queryByRole('radio')).not.toBeInTheDocument();
     });
+  });
+
+  it('has a button for every kind of move', async () => {
+    renderPage();
+    const letters = () =>
+      within(screen.getByRole('group', { name: 'Turn the cube' }))
+        .getAllByRole('button')
+        .map((button) => button.firstElementChild?.textContent);
+    expect(letters()).toEqual(['R', 'U', 'F', 'L', 'D', 'B']);
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Slices' }));
+    expect(letters()).toEqual(['M', 'E', 'S', "M'", "E'", "S'"]);
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Cube' }));
+    await userEvent.click(screen.getByRole('button', { name: 'x Like R' }));
+    // The half turned R is completed first.
+    expect(screen.getByText(/Small letters turn the whole cube/)).toHaveAttribute(
+      'aria-hidden',
+      'false',
+    );
   });
 });

@@ -243,7 +243,9 @@ countdown stands 21 px higher; the app differs, so that the digits do not jump.
   label; decorative icons are hidden from assistive technology.
 - **Cube pictures:** every cube shows a real state, worked out from the moves.
   Pieces that do not matter for a step are gray. Arrows show the direction of a
-  turn or where pieces travel. PLL and OLL cases are drawn from above.
+  turn or where pieces travel. An arrow is white with a dark outline, so that it is
+  seen on white stickers too, and goes around a layer whose face cannot be seen.
+  PLL and OLL cases are drawn from above.
 - **Scrambles** are shown as a flat net with all six sides, so that they can be
   checked against the cube in the hand. A cube in space hides three sides, so it is
   used for lessons and as a picture only. Here the app differs from the frames.

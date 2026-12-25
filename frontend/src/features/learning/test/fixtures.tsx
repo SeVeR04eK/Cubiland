@@ -65,7 +65,7 @@ export const lesson: Lesson = {
       { type: 'list', style: 'ordered', items: ['Middle layer', 'Bottom layer'] },
       { type: 'moves', notation: 'F2', description: 'Front face, half turn.' },
       { type: 'image', src: '/lessons/beginner/daisy.svg', alt: 'A daisy', caption: 'The daisy' },
-      { type: 'practice', text: 'Three fresh scrambles.' },
+      { type: 'practice', text: 'Three fresh scrambles.', needs_scramble: true },
     ],
   },
 };

@@ -376,7 +376,8 @@ A lesson is available only when both the lesson and its parent course are publis
 
 | Block `type` | Fields |
 |---|---|
-| `heading`, `paragraph`, `practice` | `text` |
+| `heading`, `paragraph` | `text` |
+| `practice` | `text`, `needs_scramble` (`false` if the exercise begins with a solved cube) |
 | `list` | `style` (`ordered` or `unordered`), `items` |
 | `moves` | `notation`, `description` |
 | `image` | `src` (static path below `/lessons/`), `alt`, `caption` (nullable) |

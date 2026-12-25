@@ -33,10 +33,10 @@ describe('LessonPlayer', () => {
   it('can be paused while it plays', async () => {
     render(<LessonPlayer moves={moves("R U R' U'")} />);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Play all four' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Play all' }));
     await userEvent.click(screen.getByRole('button', { name: 'Pause' }));
 
-    expect(screen.getByRole('button', { name: 'Play all four' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Play all' })).toBeInTheDocument();
   });
 
   it('has no strip for a single move, and uses the words of the lesson', () => {
