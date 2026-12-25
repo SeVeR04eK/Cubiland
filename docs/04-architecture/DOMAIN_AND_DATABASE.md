@@ -62,6 +62,7 @@ The core domain is divided into the following areas:
 | Content Management | Course, CourseSection, Lesson, MediaAsset |
 | Solving | Solve, SolveSession |
 | Statistics | Derived statistics based on Solve records |
+| Practice | DrillResult |
 
 ## 4. Core Entities
 
@@ -405,6 +406,26 @@ The Identity module also persists:
 
 All three reference `identity_users` with `ON DELETE CASCADE`. Raw verification and reset tokens are never stored in plaintext columns.
 
+### 4.15 DrillResult
+
+Represents what came out of a practice drill that a user finished.
+
+Attributes:
+
+- `id`
+- `user_id`
+- `drill`
+- `case_id`
+- `attempt_count`
+- `success_count`
+- `average_ms`
+- `finished_at`
+- `created_at`
+
+`drill` is one of `NAME_THE_CASE`, `ONE_ALGORITHM`, `WHITE_CROSS` and `SLOW_SOLVE`. It decides which of `case_id`, `success_count` and `average_ms` a result has; `API_DESIGN.md`, section 9.2, lists them. The domain checks this rule, so that a new drill needs no migration. The single answers and times of a drill are not part of its result.
+
+`case_id` names a last-layer case, such as `pll-t`. It has no foreign key, because the cases are content of the frontend. As with solves, clients choose the `id`, so that a repeated save does not store a result twice. Results never change and are deleted with the account.
+
 ## 5. Entity Relationships
 
 The main relationships are:
@@ -420,6 +441,7 @@ The main relationships are:
 | User → Solve | One-to-Many |
 | User → SolveSession | One-to-Many |
 | SolveSession → Solve | One-to-Many |
+| User → DrillResult | One-to-Many |
 | User → UserLessonProgress | One-to-Many |
 | Course → CourseSection | One-to-Many |
 | CourseSection → Lesson | One-to-Many |

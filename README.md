@@ -83,6 +83,7 @@ cubiland/
 │   │   │   ├── content_management/
 │   │   │   ├── identity/
 │   │   │   ├── learning/
+│   │   │   ├── practice/
 │   │   │   ├── solving/
 │   │   │   ├── statistics/
 │   │   │   └── user_profiles/

@@ -93,7 +93,7 @@ Criteria use a Given/When/Then style where practical. These criteria are initial
 - **When** the user completes the exercise,
 - **Then** the system records the result according to that exercise's approved scoring rules.
 
-Practice scoring and mastery criteria remain TBD until approved.
+Section 6.2 of `BUSINESS_RULES.md` defines the results of the drills. Mastery criteria remain TBD until approved.
 
 ## 6. Timer and Solve Records
 
