@@ -1,12 +1,14 @@
 import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from struct import pack, unpack
 from time import monotonic
 
 import pytest
 from pydantic import SecretStr
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.pool import NullPool
+from structlog.testing import capture_logs
 
 from src.core.config import settings
 from src.infrastructure import health
@@ -15,11 +17,16 @@ PASSWORD = "secret-password"
 
 
 @asynccontextmanager
-async def _silent_server() -> AsyncIterator[int]:
-    """Accept connections, but never answer, as a service that hangs."""
+async def _silent_server(*, opens_amqp: bool = False) -> AsyncIterator[int]:
+    """Accept connections, but never answer, as a service that hangs.
+
+    With ``opens_amqp`` it hangs only after it has opened an AMQP connection.
+    """
     release = asyncio.Event()
 
-    async def hang(_reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+    async def hang(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        if opens_amqp:
+            await _open_amqp_connection(reader, writer)
         await release.wait()
         writer.close()
 
@@ -29,6 +36,28 @@ async def _silent_server() -> AsyncIterator[int]:
     finally:
         release.set()
         server.close()
+
+
+async def _open_amqp_connection(
+    reader: asyncio.StreamReader, writer: asyncio.StreamWriter
+) -> None:
+    def send(method_id: int, arguments: bytes) -> None:
+        # All methods here belong to class 10, "connection", on channel 0.
+        payload = pack(">HH", 10, method_id) + arguments
+        writer.write(pack(">BHI", 1, 0, len(payload)) + payload + b"\xce")
+
+    async def receive() -> None:
+        _type, _channel, size = unpack(">BHI", await reader.readexactly(7))
+        await reader.readexactly(size + 1)
+
+    await reader.readexactly(len(b"AMQP\x00\x00\x09\x01"))
+    # Start: version 0-9, no properties, the mechanisms and the locales.
+    send(10, pack(">BBI", 0, 9, 0) + pack(">I5sI5s", 5, b"PLAIN", 5, b"en_US"))
+    await receive()  # StartOk
+    send(30, pack(">HIH", 0, 131_072, 0))  # Tune
+    await receive()  # TuneOk
+    await receive()  # Open
+    send(41, b"\x00")  # OpenOk
 
 
 def _use_port(monkeypatch: pytest.MonkeyPatch, port: int) -> None:
@@ -45,7 +74,7 @@ def _use_port(monkeypatch: pytest.MonkeyPatch, port: int) -> None:
 
 
 def test_services_that_do_not_answer_are_unhealthy_after_the_timeout(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(health, "CHECK_TIMEOUT_SECONDS", 0.5)
     # Longer, so that the timeout of the whole check is the one that ends it.
@@ -57,7 +86,8 @@ def test_services_that_do_not_answer_are_unhealthy_after_the_timeout(
             started = monotonic()
             return await health.check_dependencies(), monotonic() - started
 
-    result, seconds = asyncio.run(check())
+    with capture_logs() as events:
+        result, seconds = asyncio.run(check())
 
     assert result == health.DependencyHealth(
         database=False, redis=False, rabbitmq=False
@@ -65,8 +95,26 @@ def test_services_that_do_not_answer_are_unhealthy_after_the_timeout(
     assert not result.is_ready
     # The checks run at the same time, not one after another.
     assert seconds < 1.0
-    output = capsys.readouterr()
-    assert PASSWORD not in output.out + output.err
+    assert {event["dependency"] for event in events} == {
+        "database",
+        "redis",
+        "rabbitmq",
+    }
+    assert PASSWORD not in repr(events)
+
+
+def test_broker_that_hangs_while_closing_does_not_keep_the_thread(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(health, "CONNECT_TIMEOUT_SECONDS", 0.5)
+
+    async def check() -> None:
+        async with _silent_server(opens_amqp=True) as port:
+            _use_port(monkeypatch, port)
+            async with asyncio.timeout(3):
+                await asyncio.to_thread(health._connect_to_rabbitmq)
+
+    asyncio.run(check())
 
 
 def test_dependencies_without_a_url_are_unhealthy(

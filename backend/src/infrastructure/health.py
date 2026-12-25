@@ -88,6 +88,9 @@ def _connect_to_rabbitmq() -> None:
     ) as connection:
         # Unlike connect(), do not sleep and try again: the next probe does that.
         connection.ensure_connection(max_retries=0)
+        # Closing waits for the answer of the broker, by default without a limit.
+        # A broker that hangs would keep the thread of every probe.
+        connection.connection.transport.sock.settimeout(CONNECT_TIMEOUT_SECONDS)
 
 
 def _configured(url: SecretStr | None) -> str:
