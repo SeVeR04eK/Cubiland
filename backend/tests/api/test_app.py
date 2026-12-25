@@ -21,6 +21,7 @@ from src.main import (
     app,
     health_check,
 )
+from src.modules.identity.presentation.cookies import REFRESH_COOKIE_PATH
 
 
 def test_application_metadata_and_routes_are_initialized() -> None:
@@ -33,6 +34,11 @@ def test_application_metadata_and_routes_are_initialized() -> None:
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
     assert response.headers["access-control-allow-origin"] == "http://localhost:3000"
+
+
+def test_refresh_cookie_is_sent_to_the_routes_that_need_it() -> None:
+    for name in ("refresh", "logout"):
+        assert api_app.url_path_for(name).startswith(f"{REFRESH_COOKIE_PATH}/")
 
 
 def test_openapi_contains_all_identity_authentication_routes() -> None:

@@ -54,7 +54,7 @@ recovery and retries, not for that initial attempt.
 Copy `.env.example` to `.env`; do not commit secrets. The process environment
 overrides `.env`. Production requires a secure `JWT_SECRET_KEY`, `REDIS_URL`,
 `LOGIN_ABUSE_HMAC_KEY`, explicit `TRUSTED_PROXY_IPS`, `EMAIL_PROVIDER=resend`,
-Resend credentials, an HTTPS `API_BASE_URL` and `FRONTEND_URL`, and
+Resend credentials, an HTTPS `FRONTEND_URL`, and
 `CORS_ORIGINS` with the origin of `FRONTEND_URL`. `EMAIL_PROVIDER=console` is
 development-only and fails production configuration validation.
 

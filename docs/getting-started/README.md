@@ -149,7 +149,6 @@ addresses rather than the Compose-only `db` and `redis` DNS names:
 ```powershell
 $env:DATABASE_URL = "postgresql+asyncpg://cubiland:<local-password>@127.0.0.1:5433/cubiland"
 $env:REDIS_URL = "redis://127.0.0.1:6379/0"
-$env:API_BASE_URL = "http://127.0.0.1:8000"
 poetry run uvicorn src.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
@@ -219,7 +218,7 @@ and the response contains the access token.
 
 **Never select `EMAIL_PROVIDER=console` outside development.** Production
 configuration rejects it. For production, select `resend`, configure
-`RESEND_API_KEY`, `EMAIL_FROM`, and an HTTPS `API_BASE_URL`, and protect those
+`RESEND_API_KEY`, `EMAIL_FROM`, and an HTTPS `FRONTEND_URL`, and protect those
 secrets in the deployment environment.
 
 ## 10. Celery and background tasks

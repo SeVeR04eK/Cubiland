@@ -23,7 +23,7 @@ never paste real credentials into docs, source control, or logs.
 | `RESEND_API_KEY` | Not needed for the console provider. | Required for `resend`; store as a secret. |
 | `EMAIL_FROM` | Not needed for the console provider. | Required for `resend`; configure a verified sender. |
 | `EMAIL_OUTBOX_ENCRYPTION_KEY` | Optional; if unset, outbox encryption derives from `JWT_SECRET_KEY`. | Required, unique, stable, and at least 32 characters. |
-| `API_BASE_URL` | Defaults to `http://localhost:8000`; set to the host-visible API origin if changed. | Must be explicitly set to an HTTPS origin. |
+| `FRONTEND_URL` | Defaults to `http://localhost:3000`; set to the origin of the frontend if changed. | Must be explicitly set to an HTTPS origin. |
 
 Console email output contains a raw, single-use account-verification token
 embedded in the `{FRONTEND_URL}/verify-email?token=...` link. It is
@@ -40,11 +40,12 @@ must use a dedicated secret and retain it across restarts and deployments.
 Drain queued messages before rotating the outbox key.
 
 The `resend` provider sends the verification message through Resend's HTTP API.
-The API base URL included in the message must be the externally reachable
-origin for the backend. A production launch using `console`, missing Resend
-credentials, or an insecure/missing production API origin fails configuration
-validation. API base URLs accept an optional trailing slash and normalize it;
-paths, query strings, fragments, and embedded credentials are rejected.
+`FRONTEND_URL`, which the links in the message start with, must be the
+externally reachable origin of the frontend. A production launch using
+`console`, missing Resend credentials, or an insecure/missing `FRONTEND_URL`
+fails configuration validation. The URL accepts an optional trailing slash and
+normalizes it; paths, query strings, fragments, and embedded credentials are
+rejected.
 
 If the initial delivery attempt fails, registration may return 503, but the
 account, token hash, and encrypted delivery message remain committed atomically.

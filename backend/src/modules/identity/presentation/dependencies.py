@@ -37,6 +37,10 @@ from src.modules.identity.infrastructure.repositories import (
     SqlAlchemyUserRepository,
 )
 from src.modules.identity.infrastructure.runtime import SystemClock
+from src.modules.identity.presentation.cookies import (
+    CSRF_COOKIE_NAME,
+    CSRF_HEADER_NAME,
+)
 from src.shared.domain import InvalidUserIdError, UserId
 
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -81,7 +85,6 @@ async def get_auth_service(
             else None
         ),
         email_provider=build_email_provider(),
-        api_base_url=settings.api_base_url,
         frontend_url=settings.frontend_url,
     )
 
@@ -98,8 +101,8 @@ async def validate_cookie_request(request: Request) -> None:
         security_logger.warning("security_event_authorization_failure", reason="origin")
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
-    csrf_header = request.headers.get(settings.csrf_header_name.lower())
-    csrf_cookie = request.cookies.get(settings.csrf_cookie_name)
+    csrf_header = request.headers.get(CSRF_HEADER_NAME)
+    csrf_cookie = request.cookies.get(CSRF_COOKIE_NAME)
     if (
         not csrf_header
         or not csrf_cookie

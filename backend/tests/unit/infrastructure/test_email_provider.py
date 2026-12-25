@@ -84,7 +84,6 @@ def test_provider_factory_selects_resend_for_production() -> None:
         resend_api_key="configured-secret",
         email_from="Cubiland <noreply@example.test>",
         email_outbox_encryption_key="test-outbox-encryption-key-" * 2,
-        api_base_url="https://api.example.test",
         frontend_url="https://frontend.example.test",
         cors_origins="https://frontend.example.test",
         jwt_secret_key="s" * 32,
