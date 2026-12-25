@@ -89,6 +89,16 @@ The formulas follow the [WCA Regulations](https://www.worldcubeassociation.org/r
 - **Limit:** the current and best Single and averages, and the mean shown with them, cover at most the newest 50,000 solves. The personal best, the mean and the number of solves in the overview, and the solve times over time, always cover all of them. In a longer history, the personal best can therefore be faster than the best Single.
 - **Rounding:** everything is calculated from whole milliseconds. Means and averages are rounded to whole milliseconds, half a millisecond up. The best average is chosen before rounding. The WCA instead cuts every time to hundredths and rounds the average to hundredths, so an average can differ from the official one by a hundredth.
 
+### 6.2 Practice Rules
+
+| ID | Rule |
+|---|---|
+| BR-PRC-001 | A drill has a result only when it was finished. A drill that was stopped early leaves nothing behind. |
+| BR-PRC-002 | "Name the case" and "One algorithm, ten times" have ten questions or repetitions. "White cross" has three scrambles, as in its lesson, and "Slow solve" has one solve. |
+| BR-PRC-003 | The time of a drill is the mean time of its attempts, rounded to whole milliseconds. "White cross" has no time, because planning is not a race. |
+| BR-PRC-004 | A slow solve is not a solve of the timer: it does not appear in the solve history or the statistics. |
+| BR-PRC-005 | A drill result must belong to exactly one user account. The list of drills shows the newest result of each drill. |
+
 ## 7. Stars
 
 | ID | Rule |
