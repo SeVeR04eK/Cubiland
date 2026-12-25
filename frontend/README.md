@@ -275,7 +275,8 @@ missing course says so at once.
 ## Algorithms
 
 `src/features/algorithms` shows the cases of the last layer at `/algorithms` (PLL)
-and `/algorithms/oll`. Both are open to everyone and need nothing from the server.
+and `/algorithms/oll`. Both are open to everyone. Only the user's own times come from
+the server.
 
 - **Cases:** `lib/algorithms.ts` has the name, the group and the moves of all 78.
   Everything else is worked out from the moves on a simulated cube: the pictures,
@@ -290,6 +291,9 @@ and `/algorithms/oll`. Both are open to everyone and need nothing from the serve
 - **One case:** `/algorithms/pll-t` shows a case from all sides, with its moves and
   a cube that does them (`createMovePlayer`, shared with the lessons). It keeps the
   `?q=` of the list for the way back.
+- **Times:** a signed-in user sees the best time of each case of PLL in the list, and
+  the last twelve attempts on the page of a case. The keys of both queries begin with
+  `['algorithms', 'attempts']`, so whatever saves an attempt refreshes them together.
 
 ## Timer
 
