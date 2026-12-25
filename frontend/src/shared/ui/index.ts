@@ -23,6 +23,7 @@ export { Skeleton, type SkeletonProps } from './Skeleton/Skeleton';
 export { LinkButton, TextLink } from './TextLink/TextLink';
 export { Cube, type CubeProps } from './Cube/Cube';
 export { TurningCube, type TurningCubeHandle, type TurningCubeProps } from './Cube/TurningCube';
+export { CubeNet, type CubeNetProps } from './CubeNet/CubeNet';
 export type { CubePose } from './Cube/cubeTurner';
 export { StickerFace, type StickerFaceProps } from './StickerFace/StickerFace';
 export { Avatar, type AvatarProps } from './Avatar/Avatar';
