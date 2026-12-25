@@ -2,7 +2,7 @@ import ipaddress
 from typing import Literal
 from urllib.parse import urlsplit
 
-from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic import AnyHttpUrl, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from src.core.database_url import validate_test_database_url
@@ -310,13 +310,13 @@ class Settings(BaseSettings):
             raise ValueError(
                 "CORS_ORIGINS must contain only HTTPS origins in production."
             )
-        # As browsers send it: in lowercase and without the default port.
-        frontend = urlsplit(self.frontend_url)
-        host = frontend.netloc.lower().removesuffix(":443")
-        if f"{frontend.scheme}://{host}" not in origins:
+        # As browsers send it: in lowercase, with Punycode for other alphabets, and
+        # without the default port. AnyHttpUrl follows the same standard.
+        if str(AnyHttpUrl(self.frontend_url)).rstrip("/") not in origins:
             raise ValueError(
                 "CORS_ORIGINS must contain the origin of FRONTEND_URL in production, "
-                "in lowercase and without the default port."
+                "in the form that browsers send: in lowercase, with Punycode, and "
+                "without the default port."
             )
 
     @property

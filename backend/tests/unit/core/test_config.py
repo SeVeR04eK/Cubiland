@@ -375,7 +375,9 @@ def test_production_rejects_cors_origins_that_cannot_work(
     [
         ("https://cubiland.example/", "https://cubiland.example"),
         ("https://Cubiland.example:443", "https://cubiland.example"),
+        ("https://cubiland.example:0443", "https://cubiland.example"),
         ("https://cubiland.example:8443", "https://cubiland.example:8443"),
+        ("https://bücher.example", "https://xn--bcher-kva.example"),
         (
             "https://cubiland.example",
             "https://www.cubiland.example, https://cubiland.example",

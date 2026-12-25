@@ -157,7 +157,7 @@ The following environment variables must be explicitly configured in production:
 | `DATABASE_URL` | PostgreSQL connection string with `postgresql+asyncpg` scheme |
 | `API_BASE_URL` | Must be explicitly configured with HTTPS |
 | `FRONTEND_URL` | Must be explicitly configured with HTTPS to the deployed frontend origin |
-| `CORS_ORIGINS` | Must be explicitly configured with HTTPS origins only, and contain the origin of `FRONTEND_URL`, in lowercase and without the default port. Needed even when the frontend and the API share one origin: session refresh and logout accept only these origins |
+| `CORS_ORIGINS` | Must be explicitly configured with HTTPS origins only, and contain the origin of `FRONTEND_URL` in the form that browsers send: in lowercase, with Punycode, and without the default port. Needed even when the frontend and the API share one origin: session refresh and logout accept only these origins |
 | `EMAIL_OUTBOX_ENCRYPTION_KEY` | Must be at least 32 characters and not a placeholder |
 | `JWT_SECRET_KEY` | Must be at least 32 characters and not a placeholder |
 | `TRUSTED_PROXY_IPS` | Must be explicitly configured |
