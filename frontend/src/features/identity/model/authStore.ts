@@ -28,8 +28,13 @@ export type AuthStatus = 'unknown' | 'authenticated' | 'anonymous' | 'error';
  */
 export type SignOutReason = 'logout' | 'logout-all' | 'logout-pending' | 'expired' | 'other-tab';
 
+/** Why the session could not be checked: no answer, too many requests, or an error. */
+export type SessionProblem = 'unreachable' | 'busy' | 'failed';
+
 interface AuthState {
   status: AuthStatus;
+  /** Set together with the status `error`. */
+  problem: SessionProblem | null;
   user: CurrentUser | null;
   signOutReason: SignOutReason | null;
   /** Restores the session from the refresh cookie. Safe to call repeatedly. */
@@ -101,6 +106,12 @@ function isAuthRejection(error: unknown): boolean {
   return error instanceof ApiError && (error.status === 401 || error.status === 403);
 }
 
+function sessionProblem(error: unknown): SessionProblem {
+  if (!(error instanceof ApiError)) return 'failed';
+  if (error.isNetworkError) return 'unreachable';
+  return error.status === 429 ? 'busy' : 'failed';
+}
+
 const anonymous = { status: 'anonymous', user: null } as const;
 
 let initializing: Promise<void> | null = null;
@@ -113,6 +124,7 @@ let generation = 0;
 
 export const useAuthStore = create<AuthState>()((set, get) => ({
   status: 'unknown',
+  problem: null,
   user: null,
   signOutReason: null,
 
@@ -145,11 +157,11 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
         }
         const user = await authApi.fetchCurrentUser();
         if (isCurrent()) set({ status: 'authenticated', user, signOutReason: null });
-      } catch {
+      } catch (error) {
         if (!isCurrent()) return;
         // The session was not refused, so its token is kept: clearing it would
         // also drop the answer of a refresh that is still under way.
-        set({ status: 'error', user: null });
+        set({ status: 'error', problem: sessionProblem(error), user: null });
       }
     })();
     initializing = run;
@@ -201,7 +213,7 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
         // Signed in, but the profile could not be loaded. Keep the session
         // and let the session screen offer a retry instead of asking for
         // the password again.
-        set({ status: 'error', user: null });
+        set({ status: 'error', problem: sessionProblem(error), user: null });
       }
       throw error;
     }

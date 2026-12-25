@@ -24,5 +24,5 @@ export function setAuthState(
   status: 'unknown' | 'authenticated' | 'anonymous' | 'error',
   user: CurrentUser | null = status === 'authenticated' ? testUser : null,
 ): void {
-  useAuthStore.setState({ status, user, signOutReason: null });
+  useAuthStore.setState({ status, problem: null, user, signOutReason: null });
 }

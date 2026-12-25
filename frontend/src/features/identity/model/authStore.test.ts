@@ -116,7 +116,19 @@ describe('useAuthStore', () => {
 
       await useAuthStore.getState().initialize();
 
-      expect(useAuthStore.getState().status).toBe('error');
+      expect(useAuthStore.getState()).toMatchObject({ status: 'error', problem: 'unreachable' });
+    });
+
+    it.each([
+      [429, 'busy'],
+      [503, 'failed'],
+    ])('tells an answer with status %i from no answer', async (status, problem) => {
+      setCsrfCookie('csrf-1');
+      fetchMock.mockImplementation(() => Promise.resolve(jsonResponse(status)));
+
+      await useAuthStore.getState().initialize();
+
+      expect(useAuthStore.getState()).toMatchObject({ status: 'error', problem });
     });
 
     it.each(['before', 'after'])(

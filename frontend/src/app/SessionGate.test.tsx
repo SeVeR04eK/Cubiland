@@ -57,6 +57,17 @@ describe('SessionGate', () => {
     expect(initialize).toHaveBeenCalledTimes(2);
   });
 
+  it('does not blame the connection when the server refused to answer', () => {
+    renderGate();
+    act(() => {
+      setAuthState('error');
+      useAuthStore.setState({ problem: 'busy' });
+    });
+
+    expect(screen.getByText(/too many requests/)).toBeInTheDocument();
+    expect(screen.queryByText(/connection/)).not.toBeInTheDocument();
+  });
+
   it('clears cached server data when the user is signed out', () => {
     queryClient.setQueryData(['private'], { secret: true });
     renderGate();
