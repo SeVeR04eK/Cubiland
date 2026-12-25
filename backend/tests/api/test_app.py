@@ -19,7 +19,6 @@ from src.main import (
     api_app,
     api_router,
     app,
-    health_check,
 )
 from src.modules.identity.presentation.cookies import REFRESH_COOKIE_PATH
 
@@ -29,10 +28,10 @@ def test_application_metadata_and_routes_are_initialized() -> None:
     assert api_router.prefix == "/api/v1"
 
     client = TestClient(app)
-    response = client.get("/health", headers={"Origin": "http://localhost:3000"})
+    response = client.get("/health/live", headers={"Origin": "http://localhost:3000"})
 
     assert response.status_code == 200
-    assert response.json() == {"status": "ok"}
+    assert response.json() == {"status": "alive"}
     assert response.headers["access-control-allow-origin"] == "http://localhost:3000"
 
 
@@ -77,10 +76,6 @@ def test_exception_handlers_can_be_registered_on_another_app() -> None:
         request_validation_exception_handler
     )
     assert test_app.exception_handlers[Exception] is unexpected_exception_handler
-
-
-def test_health_endpoint_returns_ok() -> None:
-    assert asyncio.run(health_check()) == {"status": "ok"}
 
 
 def test_http_exceptions_use_the_documented_error_envelope() -> None:

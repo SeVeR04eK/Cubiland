@@ -69,6 +69,14 @@ services:
       - "127.0.0.1:8000:8000"
     volumes:
       - ./backend:/app
+    # Only that the process responds: an outage of a dependency is not a fault of
+    # this container. /health/ready reports the dependencies. The image has no curl.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     depends_on:
       db:
         condition: service_healthy
