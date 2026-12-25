@@ -43,7 +43,10 @@ export function formatResult(
 }
 
 /** The measured time within a sentence: "48.61 s" or "1:02.45". */
-export function formatMeasured({ duration_ms }: TimedSolve, decimals: Decimals = 2): string {
+export function formatMeasured(
+  { duration_ms }: Pick<TimedSolve, 'duration_ms'>,
+  decimals: Decimals = 2,
+): string {
   const time = formatTime(duration_ms, decimals);
   return duration_ms < 60_000 ? `${time} s` : time;
 }

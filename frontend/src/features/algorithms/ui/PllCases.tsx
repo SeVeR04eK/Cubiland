@@ -1,10 +1,14 @@
 import { Link } from 'react-router';
 
+import { useTimeDecimals } from '@/features/settings';
+import { formatMeasured, formatTime } from '@/features/solving';
 import { countOf } from '@/shared/lib/countOf';
 import { spacedMoves } from '@/shared/lib/cubeState';
+import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
 
 import { type Algorithm, groupsOf } from '../lib/algorithms';
 import { casePath } from '../lib/paths';
+import { useBestTimes } from '../model/useBestTimes';
 import { CasePicture } from './CasePicture';
 import styles from './PllCases.module.css';
 
@@ -16,6 +20,8 @@ export interface CasesProps {
 
 /** The cases of PLL with their moves, by what the moves change. */
 export function PllCases({ algorithms, query }: CasesProps) {
+  const bestOf = useBestTimes();
+
   return (
     <div data-ground="sheet" className={styles.sheet}>
       {groupsOf(algorithms).map((group) => (
@@ -37,6 +43,7 @@ export function PllCases({ algorithms, query }: CasesProps) {
                     </Link>
                   </h3>
                   <p className={styles.moves}>{spacedMoves(algorithm.moves)}</p>
+                  <BestTime ms={bestOf(algorithm.id)} />
                 </div>
               </li>
             ))}
@@ -44,5 +51,19 @@ export function PllCases({ algorithms, query }: CasesProps) {
         </section>
       ))}
     </div>
+  );
+}
+
+function BestTime({ ms }: { ms: number | undefined }) {
+  const isPhone = usePhoneLayout();
+  const decimals = useTimeDecimals();
+  if (ms === undefined) return null;
+
+  return (
+    <p className={styles.best}>
+      {isPhone
+        ? `best ${formatTime(ms, decimals)}`
+        : `Your best: ${formatMeasured({ duration_ms: ms }, decimals)}`}
+    </p>
   );
 }
