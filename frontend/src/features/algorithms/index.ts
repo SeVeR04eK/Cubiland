@@ -1,3 +1,4 @@
+export { type NewAttempt, refreshAttempts, saveAttempts } from './api/attemptsApi';
 export {
   type Algorithm,
   type AlgorithmGroup,

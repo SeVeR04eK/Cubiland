@@ -2,9 +2,11 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { setAuthState } from '@/features/identity/test/fixtures';
+import { setAuthState, testUser } from '@/features/identity/test/fixtures';
+import { newId } from '@/features/solving';
 import { holdSpace, releaseSpace, stubPhone } from '@/features/solving/test/fixtures';
 
+import type { FinishedDrill, TimedAttempt } from '../model/finishedDrill';
 import { useVisitorResults } from '../model/visitorResults';
 import { renderPractice, storedResult, stubPracticeApi } from '../test/fixtures';
 
@@ -18,8 +20,8 @@ const lastRun = storedResult({
   average_ms: 3_340,
 });
 
-/** Does the moves once with the keyboard, in so many milliseconds. */
-async function doOnce(durationMs: number) {
+/** Does the moves once with the keyboard, which really has to be held for a moment. */
+async function doWithKeyboard(durationMs: number) {
   holdSpace();
   await screen.findByText('Release to start');
   releaseSpace(1_000);
@@ -28,6 +30,40 @@ async function doOnce(durationMs: number) {
     holdSpace(1_000 + durationMs);
     releaseSpace(1_050 + durationMs);
   });
+}
+
+function clickAt(name: RegExp, time: number) {
+  const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+  Object.defineProperty(event, 'timeStamp', { value: time });
+  fireEvent(screen.getByRole('button', { name }), event);
+}
+
+/** Does the moves once with the buttons. */
+function doWithButtons(durationMs: number) {
+  clickAt(/^(Start|Once more)$/, 1_000);
+  clickAt(/^Done$/, 1_000 + durationMs);
+}
+
+/** Opens the result of ten times of T, 3 seconds each. */
+function renderResult() {
+  const finished: FinishedDrill<TimedAttempt> = {
+    userId: testUser.id,
+    result: {
+      id: newId(),
+      drill: 'ONE_ALGORITHM',
+      case_id: 'pll-t',
+      attempt_count: 10,
+      average_ms: 3_000,
+      finished_at: '2026-12-25T18:00:00.000Z',
+    },
+    attempts: Array.from({ length: 10 }, () => ({
+      id: newId(),
+      timeMs: 3_000,
+      performedAt: '2026-12-25T17:59:00.000Z',
+      succeeded: true,
+    })),
+  };
+  renderPractice({ pathname: '/practice/one-algorithm/result', state: finished });
 }
 
 describe('One algorithm, ten times', () => {
@@ -96,7 +132,9 @@ describe('One algorithm, ten times', () => {
     renderPractice('/practice/one-algorithm/run?case=pll-t');
     await heading('T');
 
-    for (let index = 0; index < 10; index += 1) await doOnce(index < 5 ? 4_000 : 3_000);
+    await doWithKeyboard(4_000);
+    for (let index = 1; index < 9; index += 1) doWithButtons(index < 5 ? 4_000 : 3_000);
+    await doWithKeyboard(3_000);
     expect(screen.getByText('Time 10 of 10')).toBeInTheDocument();
     expect(button('See the result')).toHaveFocus();
     await userEvent.keyboard(' ');
@@ -119,6 +157,10 @@ describe('One algorithm, ten times', () => {
       average_ms: 3_500,
     });
     expect(api.saved[0]).not.toHaveProperty('success_count');
+    expect(api.attempts.map(({ path, duration_ms }) => [path, duration_ms])).toEqual([
+      ...Array(5).fill(['/algorithms/pll-t/attempts', 4_000]),
+      ...Array(5).fill(['/algorithms/pll-t/attempts', 3_000]),
+    ]);
 
     expect(screen.getByRole('link', { name: 'Ten more times' })).toHaveAttribute(
       'href',
@@ -126,6 +168,35 @@ describe('One algorithm, ten times', () => {
     );
     await userEvent.click(screen.getByRole('link', { name: 'Another case' }));
     expect(await screen.findByText('Last time: T in 3.50 s')).toBeInTheDocument();
+  });
+
+  it('saves the times and the result together when it is tried again', async () => {
+    const api = stubPracticeApi();
+    api.fails = true;
+    renderResult();
+    const again = await screen.findByRole('button', { name: 'Save it again' });
+    expect(api.saved).toHaveLength(0);
+
+    api.fails = false;
+    await userEvent.click(again);
+    await waitFor(() => expect(api.saved).toHaveLength(1));
+    expect(api.attempts).toHaveLength(10);
+    expect(new Set(api.attempts.map(({ id }) => id)).size).toBe(10);
+  });
+
+  it('keeps the result out of the account of someone who signs in meanwhile', async () => {
+    const api = stubPracticeApi();
+    let goOn = () => {};
+    api.pause = new Promise((resolve) => (goOn = resolve));
+    renderResult();
+    await heading('T in 3.00 s');
+
+    act(() => setAuthState('authenticated', { ...testUser, id: 'someone-else' }));
+    await act(async () => goOn());
+    await waitFor(() => expect(api.attempts).toHaveLength(10));
+    await act(async () => {});
+    expect(api.saved).toHaveLength(0);
+    expect(screen.queryByText('This result is not saved yet.')).not.toBeInTheDocument();
   });
 
   it('can be done with the buttons, and leaves out a time that went wrong', async () => {

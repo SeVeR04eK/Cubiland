@@ -410,7 +410,8 @@ of the case, so the two always stand together.
 in the address, `?case=pll-t`, for the list as well as for the drill, and any case of
 the algorithms can be given there: "Practise T" on the page of a case does so. Without
 one it is the case of the last time. A time can be left out if a move went wrong. The
-times are not solves either; only their average is saved.
+times are not solves either. When the drill is finished, each of them is saved as an
+attempt at the case (`saveAttempts` of the algorithms), and their average as the result.
 
 **White cross** has three scrambles without a clock, and the user says how each one
 went. **Slow solve** uses `useHoldTimer` of the timer, but shows the time only at the
