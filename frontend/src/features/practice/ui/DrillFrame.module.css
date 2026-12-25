@@ -1,0 +1,76 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background-color: var(--ground);
+  color: var(--ink);
+}
+
+.head {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28px var(--page-gutter) 0;
+}
+
+.hidden {
+  visibility: hidden;
+}
+
+.progress {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.stickers {
+  display: flex;
+  gap: 4px;
+}
+
+.sticker {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  background-color: var(--mat-control);
+}
+
+.right {
+  background-color: var(--brand-azure);
+}
+
+.wrong {
+  background-color: var(--signal-stop-light);
+}
+
+.current {
+  background-color: #fff;
+}
+
+.count {
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+@media (max-width: 959px) {
+  .head {
+    padding-top: 20px;
+  }
+
+  .sticker {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* Ten stickers leave no room for the text, which then is only read out. */
+@media (max-width: 479px) {
+  .besideStickers {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
