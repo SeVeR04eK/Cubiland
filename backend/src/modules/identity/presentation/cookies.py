@@ -9,5 +9,5 @@ CSRF_COOKIE_NAME = "cubiland_csrf"
 CSRF_HEADER_NAME = "X-CSRF-Token"
 
 # Has to match the prefix of the authentication routes: the browser sends the
-# refresh cookie only to paths below it.
+# refresh cookie only to paths below it. So a proxy must not change that path.
 REFRESH_COOKIE_PATH = "/api/v1/auth"
