@@ -65,6 +65,9 @@ export function NextStep({ isLoading, entries, entry, next, objective }: Overvie
             : 'Continue lesson'}
         </ButtonLink>
         {TIMER}
+        <ButtonLink to={coursePath(entry.course.id)} kind="secondary">
+          Browse course
+        </ButtonLink>
       </>
     );
   }
@@ -111,7 +114,11 @@ export function NextStepLoading({ label }: { label: string }) {
         </div>
         <Skeleton className={styles.titleShape} />
         <Skeleton className={styles.leadShape} />
-        <Skeleton className={styles.actionShape} />
+        <div className={styles.actions}>
+          <Skeleton className={styles.actionShape} />
+          <Skeleton className={styles.timerShape} />
+          <Skeleton className={styles.actionShape} />
+        </div>
       </div>
     </div>
   );

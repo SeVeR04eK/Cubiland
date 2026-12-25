@@ -110,6 +110,7 @@ describe('OverviewPage', () => {
     expect(screen.getByText('Build a white cross.')).toBeInTheDocument();
     expect(link('Continue lesson')).toHaveAttribute('href', '/courses/course-1/lessons/cross');
     expect(screen.getByRole('link', { name: /Time a solve/ })).toHaveAttribute('href', '/timer');
+    expect(link('Browse course')).toHaveAttribute('href', '/courses/course-1');
 
     expect(number('Best single')).toBe('New today42.81');
     expect(number('Best average of 5')).toBe('46.14');
@@ -257,6 +258,61 @@ describe('OverviewPage', () => {
     expect(number('Best single')).toBe('42.81');
   });
 
+  it('opens the course of the lesson that it shows', async () => {
+    const second = { ...course, id: 'course-2', title: 'CFOP', position: 2, lesson_count: 1 };
+    const lesson = { id: 'f2l', title: 'First pair', position: 1 };
+    stubApis({
+      '/courses': { status: 200, body: { items: [course, second], pagination: { total: 2 } } },
+      '/courses/course-2/sections': {
+        status: 200,
+        body: {
+          items: [
+            {
+              id: 'section-3',
+              course_id: 'course-2',
+              title: 'F2L',
+              description: null,
+              position: 1,
+              lessons: [lesson],
+            },
+          ],
+        },
+      },
+      '/courses/course-2/progress': {
+        status: 200,
+        body: {
+          course_id: 'course-2',
+          lesson_count: 1,
+          completed_lesson_count: 0,
+          next_lesson_id: 'f2l',
+          lessons: [
+            {
+              lesson_id: 'f2l',
+              status: 'IN_PROGRESS',
+              started_at: '2026-11-10T10:00:00',
+              completed_at: null,
+              is_locked: false,
+            },
+          ],
+        },
+      },
+    });
+    renderPage();
+
+    await title('First pair');
+    expect(link('Continue lesson')).toHaveAttribute('href', '/courses/course-2/lessons/f2l');
+    expect(link('Browse course')).toHaveAttribute('href', '/courses/course-2');
+  });
+
+  it('has one link to the course when the progress cannot be loaded', async () => {
+    stubApis({ '/courses/course-1/progress': { status: 404 } });
+    renderPage();
+
+    await title('Beginner 3×3×3');
+    expect(link('Open the course')).toHaveAttribute('href', '/courses/course-1');
+    expect(screen.queryByRole('link', { name: 'Browse course' })).not.toBeInTheDocument();
+  });
+
   it('leads to the timer when every lesson is completed', async () => {
     stubApis(streak(3, true), { completed: ['notation', 'cross', 'corners'] });
     renderPage();
@@ -268,6 +324,8 @@ describe('OverviewPage', () => {
       'href',
       '/courses/course-1',
     );
+    // "See the course" leads there already.
+    expect(screen.queryByRole('link', { name: 'Browse course' })).not.toBeInTheDocument();
     expect(number('Days in a row')).toBe('3');
   });
 
@@ -277,6 +335,7 @@ describe('OverviewPage', () => {
 
     await title('Notation');
     expect(link('Start lesson 1')).toHaveAttribute('href', '/courses/course-1/lessons/notation');
+    expect(link('Browse course')).toHaveAttribute('href', '/courses/course-1');
     expect(screen.getByRole('heading', { name: 'No solves yet' })).toBeInTheDocument();
     expect(link('Open the timer')).toHaveAttribute('href', '/timer');
     expect(number('Best single')).toBe('–');
