@@ -1,0 +1,30 @@
+.title {
+  font: var(--type-label);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.start {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  margin-top: 36px;
+}
+
+.summary {
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.line {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}

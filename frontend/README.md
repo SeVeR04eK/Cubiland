@@ -400,12 +400,18 @@ waits until the user goes on. The chosen groups stay in this browser
 (`model/chosenGroups.ts`). The result compares the cases that were mixed up, and its
 button starts the drill with only those that were missed, given as router state.
 
+**One algorithm** measures the same moves ten times with `useHoldTimer`. The case is
+in the address, `?case=pll-t`, for the list as well as for the drill, and any case of
+the algorithms can be given there. Without one it is the case of the last time. A time
+can be left out if a move went wrong. The times are not solves either; only their
+average is saved.
+
 **White cross** has three scrambles without a clock, and the user says how each one
 went. **Slow solve** uses `useHoldTimer` of the timer, but shows the time only at the
 end. It is not a solve: it does not appear in the history or the statistics.
 
-**Results.** `ResultFrame` is the same for every drill, and `CasesResult` or
-`ScramblesResult` fills it. It saves the result of a signed-in user when it opens. The
+**Results.** `ResultFrame` is the same for every drill, and `CasesResult`,
+`TimesResult` or `ScramblesResult` fills it. It saves the result of a signed-in user when it opens. The
 id is chosen when the drill ends, so sending it again after a reload does not store it
 twice. If it cannot be saved, the page says so and offers to try again. Visitors keep
 the last result of each drill until they reload or sign in.

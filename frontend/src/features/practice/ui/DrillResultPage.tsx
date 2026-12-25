@@ -7,10 +7,12 @@ import {
   type CaseAttempt,
   type FinishedDrill,
   type ScrambleAttempt,
+  type TimedAttempt,
   useFinishedDrill,
 } from '../model/finishedDrill';
 import { CasesResult } from './CasesResult';
 import { ScramblesResult } from './ScramblesResult';
+import { TimesResult } from './TimesResult';
 
 /** How a drill went. It opens at the end of the drill. */
 export function DrillResultPage() {
@@ -22,9 +24,14 @@ export function DrillResultPage() {
     return <Navigate to={drill ? drillPath(drill.slug) : '/practice'} replace />;
   }
   // The drill decides what its attempts are.
-  return drill.name === 'NAME_THE_CASE' ? (
-    <CasesResult drill={drill} finished={finished as FinishedDrill<CaseAttempt>} />
-  ) : (
-    <ScramblesResult drill={drill} finished={finished as FinishedDrill<ScrambleAttempt>} />
-  );
+  switch (drill.name) {
+    case 'NAME_THE_CASE':
+      return <CasesResult drill={drill} finished={finished as FinishedDrill<CaseAttempt>} />;
+    case 'ONE_ALGORITHM':
+      return <TimesResult drill={drill} finished={finished as FinishedDrill<TimedAttempt>} />;
+    default:
+      return (
+        <ScramblesResult drill={drill} finished={finished as FinishedDrill<ScrambleAttempt>} />
+      );
+  }
 }

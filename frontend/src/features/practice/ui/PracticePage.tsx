@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useRef } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 
+import { cubeOf } from '@/features/algorithms';
 import { useTimeDecimals } from '@/features/settings';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
@@ -8,6 +9,8 @@ import { ButtonLink, Cube, Skeleton } from '@/shared/ui';
 
 import { type Drill, drillOf, drillPath, DRILLS } from '../lib/drills';
 import { useLastResults } from '../model/useLastResults';
+import { usePractisedCase } from '../model/usePractisedCase';
+import { AlgorithmChoice } from './AlgorithmChoice';
 import { CaseChoice } from './CaseChoice';
 import styles from './PracticePage.module.css';
 
@@ -21,6 +24,8 @@ export function PracticePage() {
   const chosen = slug === undefined ? DRILLS[0] : drillOf(slug);
   if (!chosen) return <Navigate to="/practice" replace />;
 
+  const lastCaseId = lastResult('ONE_ALGORITHM')?.case_id;
+
   /** Null for a drill that was not done yet, and undefined while that is not known. */
   function lastTime(drill: Drill) {
     const last = lastResult(drill.name);
@@ -33,13 +38,18 @@ export function PracticePage() {
         <h1 className={styles.title}>Practice</h1>
         <DrillList chosen={chosen} lastTime={lastTime}>
           {isPhone && (
-            <ChosenCard drill={chosen} lastTime={lastTime(chosen)} isAnswer={slug !== undefined} />
+            <ChosenCard
+              drill={chosen}
+              lastTime={lastTime(chosen)}
+              lastCaseId={lastCaseId}
+              isAnswer={slug !== undefined}
+            />
           )}
         </DrillList>
       </div>
       {!isPhone && (
         <section data-ground="sheet" aria-labelledby="chosen-drill" className={styles.sheet}>
-          <DrillSetup drill={chosen} />
+          <DrillSetup drill={chosen} lastCaseId={lastCaseId} />
         </section>
       )}
     </main>
@@ -91,11 +101,12 @@ function DrillList({ chosen, lastTime, children: card }: DrillListProps) {
 interface ChosenCardProps {
   drill: Drill;
   lastTime: string | null | undefined;
+  lastCaseId: string | null | undefined;
   /** Whether the user asked for this drill, and it is not just the first one. */
   isAnswer: boolean;
 }
 
-function ChosenCard({ drill, lastTime, isAnswer }: ChosenCardProps) {
+function ChosenCard({ drill, lastTime, lastCaseId, isAnswer }: ChosenCardProps) {
   const card = useRef<HTMLElement>(null);
 
   // The link that was tapped has become this card, which may reach out of the screen.
@@ -113,7 +124,7 @@ function ChosenCard({ drill, lastTime, isAnswer }: ChosenCardProps) {
       aria-labelledby="chosen-drill"
       className={styles.card}
     >
-      <DrillSetup drill={drill} lastTime={lastTime} isPhone />
+      <DrillSetup drill={drill} lastTime={lastTime} lastCaseId={lastCaseId} isPhone />
     </section>
   );
 }
@@ -122,24 +133,29 @@ interface DrillSetupProps {
   drill: Drill;
   /** Left out where the list beside it says so. */
   lastTime?: string | null;
+  /** The case of the last "One algorithm". */
+  lastCaseId: string | null | undefined;
   isPhone?: boolean;
 }
 
 /** What will happen in a drill, and the way in. */
-function DrillSetup({ drill, lastTime, isPhone = false }: DrillSetupProps) {
-  const run = drillPath(drill.slug, 'run');
+function DrillSetup({ drill, lastTime, lastCaseId, isPhone = false }: DrillSetupProps) {
+  const algorithm = usePractisedCase(lastCaseId);
+  const cube = drill.name === 'ONE_ALGORITHM' ? { state: cubeOf(algorithm) } : drill.cube;
   return (
     <>
       <h2 id="chosen-drill" className={styles.heading}>
         {drill.title}
       </h2>
       <p className={styles.details}>{isPhone ? drill.shortText : drill.details}</p>
-      <Cube {...drill.cube} ground="sheet" shadow={!isPhone} className={styles.cube} />
+      <Cube {...cube} ground="sheet" shadow={!isPhone} className={styles.cube} />
       {lastTime && <p className={styles.cardLast}>{lastTime}</p>}
       {drill.name === 'NAME_THE_CASE' ? (
-        <CaseChoice to={run} start={drill.start} isPhone={isPhone} />
+        <CaseChoice drill={drill} isPhone={isPhone} />
+      ) : drill.name === 'ONE_ALGORITHM' ? (
+        <AlgorithmChoice drill={drill} algorithm={algorithm} isPhone={isPhone} />
       ) : (
-        <ButtonLink to={run} fullWidth={isPhone}>
+        <ButtonLink to={drillPath(drill.slug, 'run')} fullWidth={isPhone}>
           {drill.start}
         </ButtonLink>
       )}

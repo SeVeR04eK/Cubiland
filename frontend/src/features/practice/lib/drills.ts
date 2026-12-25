@@ -1,13 +1,16 @@
+import { ALGORITHMS, cubeOf } from '@/features/algorithms';
 import { BEGINNER_LESSONS, LESSON_IDS, lessonGuide } from '@/features/learning';
-import { type Decimals, formatTime } from '@/features/solving';
+import type { Decimals } from '@/features/solving';
 import { cubeStateFromMoves } from '@/shared/lib/cubeState';
 import type { CubePose } from '@/shared/ui';
 
 import type { DrillName, NewDrillResult } from '../api/types';
 import { caseOf, caseOnCube } from './questions';
+import { inWords } from './timesTexts';
 
 /** The values of a result that say how it went. */
 export type Outcome = Pick<NewDrillResult, 'attempt_count'> & {
+  case_id?: string | null;
   success_count?: number | null;
   average_ms?: number | null;
 };
@@ -37,10 +40,6 @@ const DURING_A_SOLVE: CubePose = {
   progress: 0.4,
 };
 
-/** A time in a sentence. Only below a minute it needs a unit to be read as one. */
-const inWords = (ms: number, decimals: Decimals) =>
-  `${formatTime(ms, decimals)}${ms < 60_000 ? ' s' : ''}`;
-
 const WHITE_CROSS_LESSON = BEGINNER_LESSONS.findIndex(({ title }) => title === 'White cross') + 1;
 
 /** The drills that can be done, in the order of the list. */
@@ -56,6 +55,21 @@ export const DRILLS: readonly [Drill, ...Drill[]] = [
     cube: { state: caseOnCube(caseOf('pll-t')!, 0, 1) },
     untried: 'Not tried yet',
     outcome: ({ success_count, attempt_count }) => `${success_count} of ${attempt_count} right`,
+  },
+  {
+    name: 'ONE_ALGORITHM',
+    slug: 'one-algorithm',
+    title: 'One algorithm, ten times',
+    text: 'Repeat a single sequence against the clock until your hands know it.',
+    shortText: 'Repeat one sequence until your hands know it.',
+    details: 'You need no scramble. Start with a solved cube and do the same moves ten times.',
+    start: 'Start ten times',
+    cube: { state: cubeOf(caseOf('pll-t')!) },
+    untried: 'Not tried yet',
+    outcome: ({ case_id, average_ms }, decimals) => {
+      const name = ALGORITHMS.find(({ id }) => id === case_id)?.name ?? 'One algorithm';
+      return `${name} in ${inWords(average_ms ?? 0, decimals)}`;
+    },
   },
   {
     name: 'WHITE_CROSS',

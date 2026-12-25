@@ -129,6 +129,6 @@ describe('PracticePage', () => {
     await userEvent.click(screen.getByRole('link', { name: 'Slow solve' }));
     expect(await chosen('Slow solve')).toHaveFocus();
     expect(screen.getByRole('link', { name: 'Name the case' })).toBeInTheDocument();
-    expect(screen.getAllByRole('listitem')).toHaveLength(3);
+    expect(screen.getAllByRole('listitem')).toHaveLength(4);
   });
 });
