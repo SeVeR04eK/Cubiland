@@ -6,6 +6,7 @@ until those modules are implemented.
 """
 
 from src.infrastructure.database.base import Base
+from src.modules.algorithms.infrastructure.models import AlgorithmAttemptModel
 from src.modules.identity.infrastructure.models import (
     EmailOutboxModel,
     EmailVerificationTokenModel,
@@ -29,6 +30,7 @@ from src.modules.user_profiles.infrastructure.models import (
 )
 
 __all__ = [
+    "AlgorithmAttemptModel",
     "Base",
     "CourseModel",
     "CourseSectionModel",
