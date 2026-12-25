@@ -19,8 +19,8 @@ The architecture aims to provide:
 - Independent development of business capabilities.
 - Extensibility for future functionality.
 
-Identity, User Profiles, Learning, Content Management, Solving, Statistics and
-Practice are the currently implemented modules. User Profiles implements Identity's `AccountProfiles` port, which
+Identity, User Profiles, Learning, Content Management, Solving, Statistics,
+Practice and Algorithms are the currently implemented modules. User Profiles implements Identity's `AccountProfiles` port, which
 Identity uses to create the profile during registration and to resolve
 usernames at login, and it exposes the authenticated user's own profile through
 `GET` and `PATCH /users/me` and the user's settings through
@@ -28,7 +28,8 @@ usernames at login, and it exposes the authenticated user's own profile through
 lessons and records each user's progress in them, and Content Management imports
 them from repository files. Solving stores solves in the user's solve sessions,
 and Statistics calculates the personal best, averages and trends from them. Practice
-stores the results of finished drills.
+stores the results of finished drills, and Algorithms the times of attempts at an
+algorithm.
 
 ## 2. Technology Stack
 
@@ -175,8 +176,8 @@ Background task infrastructure is organized separately to maintain clean boundar
 ## 5. Backend Business Modules
 
 The following describes the target module responsibilities. At present,
-Identity, User Profiles, Learning, Content Management, Solving, Statistics and
-Practice contain application implementations. The administrative operations of Content Management are
+Identity, User Profiles, Learning, Content Management, Solving, Statistics,
+Practice and Algorithms contain application implementations. The administrative operations of Content Management are
 not implemented yet.
 
 ### 5.1 Identity & Access
@@ -281,6 +282,18 @@ Main responsibilities:
 - Checking that a result has the values its drill measures.
 
 The drills themselves run on the frontend, like the timer. Practice uses no other module.
+
+### 5.8 Algorithms
+
+Responsible for the times a user takes to do the algorithms of the last layer.
+
+Main responsibilities:
+
+- Recording attempts at a case.
+- Providing the newest attempts at a case.
+- Providing the best time and the number of attempts of every case.
+
+The cases, their moves and their pictures are content of the frontend. The module knows only their ids. Algorithms uses no other module.
 
 ## 6. Module Boundaries and Dependencies
 

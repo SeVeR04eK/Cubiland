@@ -99,6 +99,15 @@ The formulas follow the [WCA Regulations](https://www.worldcubeassociation.org/r
 | BR-PRC-004 | A slow solve is not a solve of the timer: it does not appear in the solve history or the statistics. |
 | BR-PRC-005 | A drill result must belong to exactly one user account. The list of drills shows the newest result of each drill. |
 
+### 6.3 Algorithm Rules
+
+| ID | Rule |
+|---|---|
+| BR-ALG-001 | An attempt is the time a signed-in user took to do the moves of one case of the last layer. It must belong to exactly one user account. |
+| BR-ALG-002 | The best time of a case is the shortest of all attempts at it. |
+| BR-ALG-003 | An attempt is not a solve: it does not appear in the solve history or the statistics. |
+| BR-ALG-004 | Attempts are kept until the account is deleted. They cannot be changed or deleted one by one. |
+
 ## 7. Stars
 
 | ID | Rule |
