@@ -16,6 +16,8 @@ interface ScrambleProps {
   dimmed?: boolean;
   /** Leads to the timer settings. */
   hasSettings?: boolean;
+  /** Whether there can be another scramble instead of this one. */
+  canSkip?: boolean;
 }
 
 /** The moves that scramble the cube, in columns, a way to skip them, and one to the settings. */
@@ -25,6 +27,7 @@ export function Scramble({
   onNext,
   dimmed = false,
   hasSettings = false,
+  canSkip = true,
 }: ScrambleProps) {
   const hasFailed = scramble.status === 'error';
   return (
@@ -66,17 +69,19 @@ export function Scramble({
             {needsReload ? 'Load the page again' : 'Try again'}
           </Button>
         ) : (
-          <Button
-            kind="secondary"
-            size="small"
-            icon={<SkipForward size={18} />}
-            aria-disabled={scramble.status === 'loading'}
-            onClick={() => scramble.status === 'ready' && onNext()}
-          >
-            <span>
-              Next <span className={styles.long}>scramble</span>
-            </span>
-          </Button>
+          canSkip && (
+            <Button
+              kind="secondary"
+              size="small"
+              icon={<SkipForward size={18} />}
+              aria-disabled={scramble.status === 'loading'}
+              onClick={() => scramble.status === 'ready' && onNext()}
+            >
+              <span>
+                Next <span className={styles.long}>scramble</span>
+              </span>
+            </Button>
+          )
         )}
         {hasSettings && (
           <Link to="/settings" aria-label="Timer settings" className={styles.settings}>

@@ -17,6 +17,7 @@ import {
   LessonCompletionPage,
   LessonPage,
 } from '@/features/learning';
+import { DrillPage, DrillResultPage, PracticePage } from '@/features/practice';
 import { AccountPage, EditProfilePage, SettingsPage } from '@/features/profile';
 import { TimerPage } from '@/features/solving';
 import {
@@ -138,6 +139,9 @@ export const routes: RouteObject[] = [
               },
               // The timer is open to everyone; saving solves needs an account.
               { path: 'timer', element: <TimerPage /> },
+              // Practice is open to everyone, too; keeping the results needs an account.
+              { path: 'practice/:drill?', element: <PracticePage /> },
+              { path: 'practice/:drill/result', element: <DrillResultPage /> },
               // Where the solve history was before.
               { path: 'timer/history/:solveId?', loader: toStatistics },
               { path: '*', element: <NotFoundPage /> },
@@ -145,6 +149,8 @@ export const routes: RouteObject[] = [
           },
         ],
       },
+      // A drill has the screen to itself, without the navigation.
+      { path: 'practice/:drill/run', element: <DrillPage /> },
       // Sign-in and registration, for signed-out visitors only.
       {
         element: <RequireGuest />,

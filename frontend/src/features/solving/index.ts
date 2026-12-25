@@ -28,13 +28,18 @@ export {
   resultOf,
 } from './lib/averages';
 export { type Decimals, formatMeasured, formatResult, formatTime } from './lib/formatTime';
+export { newId } from './lib/newId';
 export { saveUnsavedSolves, useUnsavedSolves } from './model/unsavedSolves';
 export { toAverage } from './model/useSessionStatistics';
 export type { TimerLocationState } from './model/useGivenScramble';
+export { useHoldTimer } from './model/useHoldTimer';
+export { type ScrambleState, useScrambles } from './model/useScrambles';
 export { useSolveChanges } from './model/useSolveChanges';
 export { BigTime } from './ui/BigTime';
+export { ForKeyboard, ForTouch } from './ui/Hints';
 export { PenaltyButtons } from './ui/PenaltyButtons';
 export { PersonalBestBadge } from './ui/PersonalBestBadge';
+export { Scramble } from './ui/Scramble';
 export { SessionChoices } from './ui/SessionChoices';
 export { SolveLink } from './ui/SolveLink';
 export { TimerPage } from './ui/TimerPage';

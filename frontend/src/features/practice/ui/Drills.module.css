@@ -1,0 +1,51 @@
+.actions {
+  margin-top: 32px;
+}
+
+.begin {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: center;
+}
+
+.hint {
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.armed {
+  color: var(--success);
+}
+
+.solving {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--page-margin) 120px;
+  text-align: center;
+  user-select: none;
+  touch-action: none;
+}
+
+.reminder {
+  font: var(--type-lesson-title);
+  letter-spacing: var(--tracking-lesson-title);
+}
+
+.solving .hint {
+  margin: 16px 0 48px;
+  font: var(--type-lead);
+}
+
+@media (max-width: 959px) {
+  .actions {
+    padding-top: 20px;
+  }
+
+  .begin > button {
+    width: 100%;
+  }
+}
