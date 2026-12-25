@@ -650,12 +650,37 @@ describe('TimerPage', () => {
       api.solves = older([10_000, 11_000, 12_000, 13_000, 14_000, 15_000]);
       renderTimer();
 
-      await waitFor(() => expect(solves()).toHaveLength(6));
+      await waitFor(() => expect(solves()).toHaveLength(5));
+      // The sixth one is not listed, but counts.
       expect(rowsOf('Last solves').map((cells) => cells[2])).toEqual([
         '12.00',
         '13.00',
-        ...Array<string>(4).fill('–Too few solves'),
+        ...Array<string>(3).fill('–Too few solves'),
       ]);
+    });
+
+    it.each([
+      [3, ['3 10.00', '2 11.00', '1 12.00']],
+      [5, ['5 10.00', '4 11.00', '3 12.00', '2 13.00', '1 14.00']],
+      [7, ['7 10.00', '6 11.00', '5 12.00', '4 13.00', '3 14.00']],
+    ])('lists the last five of %i solves, or all if there are fewer', async (count, listed) => {
+      const api = stubSolvingApi();
+      api.solves = older(Array.from({ length: count }, (_, index) => 10_000 + index * 1_000));
+      renderTimer();
+
+      await waitFor(() => expect(solves().map((solve) => solve.replace('PB', ''))).toEqual(listed));
+      expect(screen.getByRole('link', { name: `All ${count} solves` })).toBeInTheDocument();
+    });
+
+    it('puts a new solve at the top in place of the oldest of the five', async () => {
+      const api = stubSolvingApi();
+      api.solves = older([10_000, 11_000, 12_000, 13_000, 14_000]);
+      renderTimer();
+      await waitFor(() => expect(solves()).toHaveLength(5));
+
+      await timeSolve(16_000);
+
+      expect(solves()).toEqual(['6 16.00', '5 PB10.00', '4 11.00', '3 12.00', '2 13.00']);
     });
 
     it('shows the averages in the precision the user wants', async () => {
