@@ -207,9 +207,8 @@ server: nothing on it is loaded, so nothing on it can fail or move.
 - **Sample account:** `lib/sampleAccount.ts` has its times in seconds and the days
   before today, so the chart always ends today. `SolveTimesChart` draws it, the same
   one as in the statistics.
-- **Algorithms:** `lib/lastLayer.ts` has the name and the moves of all 78 cases. The
-  pictures are worked out from the moves, so change only the moves. On a phone the
-  cases are plain pictures.
+- **Algorithms:** all 78 cases of the algorithms feature. On a phone they are plain
+  pictures.
 - **Today's scramble** is `dailyScramble()`, the same for everyone on a day. "Time it
   now" hands it to the timer as router state.
 
@@ -272,6 +271,21 @@ load them first with the [import command](../backend/content/README.md).
 
 Queries are not retried after a 4xx answer (`src/app/queryClient.ts`), so a
 missing course says so at once.
+
+## Algorithms
+
+`src/features/algorithms` shows the cases of the last layer at `/algorithms` (PLL)
+and `/algorithms/oll`. Both are open to everyone and need nothing from the server.
+
+- **Cases:** `lib/algorithms.ts` has the name, the group and the moves of all 78.
+  Everything else is worked out from the moves on a simulated cube: the pictures,
+  the arrows and the text on how to hold a case. So change only the moves. The
+  order in this file is the order on the page.
+- **Search:** `findAlgorithms` looks in both lists by name ("T", "T perm", "Sune",
+  "27", "Fish") or by some of the moves ("R U R'"). The best kind of match decides.
+  The search stands in the address as `?q=`, so it is there again on the way back.
+- **OLL:** on a large screen the chosen case lies beside the pictures, and stands in
+  the address as `?case=oll-27`.
 
 ## Timer
 
@@ -435,7 +449,7 @@ imports from solving, never the other way round.
 ```text
 src/
 ├── app/         # App root, providers, routes and app-level pages
-├── features/    # Feature modules (identity, learning, overview, practice, profile, settings, solving, start, statistics)
+├── features/    # Feature modules (algorithms, identity, learning, overview, practice, profile, settings, solving, start, statistics)
 ├── services/    # API client (tokens, refresh, CSRF) and other integrations
 ├── shared/
 │   ├── config/  # Environment configuration
