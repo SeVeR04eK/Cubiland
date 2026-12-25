@@ -98,6 +98,8 @@ class PracticeBlock:
     """An exercise the learner does on their own cube."""
 
     text: str
+    # Otherwise it begins with a solved cube.
+    needs_scramble: bool = True
     type: Literal["practice"] = "practice"
 
     def __post_init__(self) -> None:

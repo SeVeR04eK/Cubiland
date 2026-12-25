@@ -29,10 +29,12 @@ export interface CourseSection {
 }
 
 export type LessonBlock =
-  | { type: 'heading' | 'paragraph' | 'practice'; text: string }
+  | { type: 'heading' | 'paragraph'; text: string }
   | { type: 'list'; style: 'ordered' | 'unordered'; items: string[] }
   | { type: 'moves'; notation: string; description: string }
-  | { type: 'image'; src: string; alt: string; caption: string | null };
+  | { type: 'image'; src: string; alt: string; caption: string | null }
+  /** An exercise that begins with a scramble or with a solved cube. */
+  | { type: 'practice'; text: string; needs_scramble: boolean };
 
 export interface LessonContent {
   version: number;
