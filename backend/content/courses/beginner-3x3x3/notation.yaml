@@ -49,7 +49,38 @@ content:
     - type: moves
       notation: R2
       description: A 2 means a half turn. The direction makes no difference.
+    - type: heading
+      text: More moves
+    - type: paragraph
+      text: >-
+        The six faces are all you need for this course. Other guides also turn two
+        layers, a middle layer or the whole cube. An apostrophe and a 2 mean the
+        same there.
+    - type: moves
+      notation: Rw
+      description: >-
+        Wide: the right face and the layer beside it turn together. Some guides
+        write r.
+    - type: moves
+      notation: M
+      description: The middle layer between left and right. It turns like L.
+    - type: moves
+      notation: E
+      description: The layer between up and down. It turns like D.
+    - type: moves
+      notation: S
+      description: The layer between front and back. It turns like F.
+    - type: moves
+      notation: x
+      description: The whole cube turns like R. No piece changes its place on it.
+    - type: moves
+      notation: y
+      description: The whole cube turns like U, so that another side is in front.
+    - type: moves
+      notation: z
+      description: The whole cube turns like F.
     - type: practice
+      needs_scramble: false
       text: >-
         Start with a solved cube and repeat R U R' U' six times. If every turn was
         correct, the cube is solved again.
