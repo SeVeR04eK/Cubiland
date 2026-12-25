@@ -1,10 +1,11 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useAuthStore } from '@/features/identity';
 import { setAuthState } from '@/features/identity/test/fixtures';
+import { stubPhone } from '@/features/solving/test/fixtures';
 
 import { TopBarEnd } from '@/shared/ui';
 
@@ -19,6 +20,8 @@ describe('AppLayout', () => {
     logout = vi.fn<() => Promise<void>>(async () => setAuthState('anonymous'));
     useAuthStore.setState({ logout });
   });
+
+  afterEach(() => vi.unstubAllGlobals());
 
   function renderLayout(path = '/') {
     const router = createMemoryRouter(
@@ -51,6 +54,11 @@ describe('AppLayout', () => {
     render(<RouterProvider router={router} />);
   }
 
+  const destinations = () =>
+    within(screen.getByRole('navigation', { name: 'Main' }))
+      .getAllByRole('link')
+      .map((link) => [link.textContent, link.getAttribute('href')]);
+
   async function openMenu() {
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: 'Account menu' }));
@@ -61,18 +69,26 @@ describe('AppLayout', () => {
     renderLayout('/account');
 
     expect(screen.getByRole('link', { name: 'Cubiland' })).toHaveAttribute('href', '/');
-    const navigation = screen.getByRole('navigation', { name: 'Main' });
-    expect(
-      within(navigation)
-        .getAllByRole('link')
-        .map((link) => [link.textContent, link.getAttribute('href')]),
-    ).toEqual([
+    expect(destinations()).toEqual([
       ['Learn', '/courses'],
+      ['Practice', '/practice'],
       ['Timer', '/timer'],
       ['Statistics', '/statistics'],
     ]);
     expect(screen.getByRole('button', { name: 'Account menu' })).toHaveTextContent('Speedy Cuber');
     expect(screen.getByText('Account page')).toBeInTheDocument();
+  });
+
+  it('has the timer before the practice in the tab bar of a phone', () => {
+    stubPhone();
+    renderLayout('/account');
+
+    expect(destinations().map(([label]) => label)).toEqual([
+      'Learn',
+      'Timer',
+      'Practice',
+      'Statistics',
+    ]);
   });
 
   it('offers visitors to sign in and to create an account, and to come back', async () => {

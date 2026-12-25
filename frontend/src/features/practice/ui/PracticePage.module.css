@@ -1,0 +1,200 @@
+.page {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 760fr) minmax(0, 680fr);
+}
+
+/* Begins below the logo on every screen. */
+.mat {
+  padding: 52px 56px 72px max(var(--page-margin), (100vw - var(--page-width)) / 2);
+}
+
+.title {
+  font: var(--type-page-title);
+  letter-spacing: var(--tracking-page-title);
+}
+
+.drills {
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The ground of the chosen drill reaches out of the column, so that the text does not move. */
+.drill {
+  position: relative;
+  display: grid;
+  grid-template: 'name last' auto 'text text' auto / minmax(0, 1fr) auto;
+  gap: 4px 24px;
+  align-items: baseline;
+  margin-inline: -24px;
+  padding: 22px 24px;
+  border-radius: var(--radius-control);
+}
+
+.drill:has([aria-current]) {
+  background-color: var(--mat-control);
+}
+
+.name {
+  grid-area: name;
+  color: var(--text-light);
+  font: var(--type-section-title);
+  letter-spacing: var(--tracking-section-title);
+}
+
+.drill:has([aria-current]) .name {
+  color: var(--ink);
+}
+
+/* The whole row can be chosen. */
+.link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.link::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-control);
+  content: '';
+}
+
+.link:focus-visible {
+  outline: none;
+}
+
+.link:focus-visible::after {
+  outline: 3px solid var(--link);
+  outline-offset: -3px;
+}
+
+.text {
+  grid-area: text;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.drill:has([aria-current]) .text {
+  color: var(--text-light);
+}
+
+.last {
+  grid-area: last;
+  color: var(--text-quiet);
+  font: var(--type-small);
+}
+
+.lastLoading {
+  width: 120px;
+  height: 14px;
+}
+
+.sheet {
+  padding: 52px var(--page-margin) 72px 72px;
+  background-color: var(--ground);
+}
+
+.sheet > * {
+  max-width: 528px;
+}
+
+.heading {
+  font: var(--type-section-title);
+  letter-spacing: var(--tracking-section-title);
+}
+
+.details {
+  margin-top: 8px;
+  color: var(--text-quiet);
+  font: var(--type-reading);
+}
+
+.cube {
+  display: block;
+  width: 244px;
+  margin: 28px auto 64px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .drill:hover .name {
+    color: var(--ink);
+  }
+}
+
+@media (max-width: 959px) {
+  .page {
+    display: block;
+    background-color: var(--mat-ground);
+  }
+
+  .mat {
+    padding: 16px var(--page-gutter) 0;
+  }
+
+  .drills {
+    margin-top: 16px;
+  }
+
+  .drill {
+    display: block;
+    margin-inline: 0;
+    padding: 18px 0;
+    border-radius: 0;
+  }
+
+  .drill + .drill {
+    border-top: 1px solid var(--line);
+  }
+
+  li:has(.card) + .drill {
+    padding-top: 26px;
+  }
+
+  .drill + li:has(.card) {
+    margin-top: 8px;
+  }
+
+  .name {
+    color: var(--ink);
+    font: var(--type-row-title);
+    letter-spacing: normal;
+  }
+
+  .text {
+    margin-top: 2px;
+    color: var(--text-light);
+  }
+
+  .last {
+    margin-top: 6px;
+  }
+
+  .card {
+    padding: 20px 20px 22px;
+    border-radius: var(--radius-panel);
+    background-color: var(--ground);
+    outline: none;
+    scroll-margin-block: 12px;
+  }
+
+  .details {
+    margin-top: 4px;
+    font: var(--type-label-quiet);
+  }
+
+  .cube {
+    width: 172px;
+    margin: 16px auto 24px;
+  }
+
+  .cardLast {
+    margin-bottom: 16px;
+    color: var(--text-quiet);
+    font: var(--type-label-quiet);
+  }
+
+  .start {
+    width: 100%;
+  }
+}

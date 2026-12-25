@@ -1,0 +1,74 @@
+.stage {
+  display: grid;
+  grid-template:
+    'moves next' auto
+    'net task' auto / minmax(0, 1fr) minmax(0, 500px);
+  gap: clamp(32px, 8vh, 72px) clamp(40px, 6vw, 96px);
+  align-content: center;
+  align-items: center;
+  flex: 1;
+  padding: 40px var(--page-gutter) 72px;
+}
+
+/* All of the row, unless there is a button beside the moves. */
+.stage > :first-child:has(+ :empty) {
+  grid-column: 1 / -1;
+}
+
+/* Smaller on a low screen, so that the drill fits without scrolling. */
+.net {
+  grid-area: net;
+  width: 100%;
+  max-width: clamp(320px, (100dvh - 350px) * 1.34, 600px);
+}
+
+.unknown {
+  visibility: hidden;
+}
+
+.task {
+  grid-area: task;
+}
+
+.title {
+  font: var(--type-section-title);
+  letter-spacing: var(--tracking-section-title);
+  outline: none;
+}
+
+.task > p {
+  margin-top: 12px;
+  color: var(--text-light);
+  font: var(--type-reading);
+}
+
+@media (max-width: 959px) {
+  .stage {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    align-items: stretch;
+    padding: 24px var(--page-gutter) calc(24px + env(safe-area-inset-bottom));
+  }
+
+  .net {
+    align-self: center;
+    max-width: min(300px, 40vh);
+    margin-block: 20px 24px;
+  }
+
+  .task {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .task > p {
+    margin-top: 6px;
+  }
+
+  /* What the thumbs reach is at the foot of the screen. */
+  .task > :last-child {
+    margin-top: auto;
+  }
+}
