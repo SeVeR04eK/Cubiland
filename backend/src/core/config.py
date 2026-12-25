@@ -50,16 +50,12 @@ class Settings(BaseSettings):
     argon2_memory_cost: int = Field(default=65536, ge=1024)
     argon2_parallelism: int = Field(default=4, ge=1)
     refresh_cookie_name: str = "cubiland_refresh"
-    csrf_cookie_name: str = "cubiland_csrf"
-    csrf_header_name: str = "X-CSRF-Token"
-    refresh_cookie_path: str = "/api/v1/auth"
 
     resend_api_key: SecretStr | None = None
     email_from: str | None = None
     email_provider: Literal["console", "resend"] = "console"
     email_outbox_encryption_key: SecretStr | None = None
     frontend_url: str = "http://localhost:3000"
-    api_base_url: str = "http://localhost:8000"
 
     compromised_password_check_enabled: bool = True
     compromised_password_api_url: str = "https://api.pwnedpasswords.com/range/"
@@ -156,29 +152,6 @@ class Settings(BaseSettings):
             raise ValueError("COMPROMISED_PASSWORD_API_URL must end with '/'.")
         return value
 
-    @field_validator("api_base_url")
-    @classmethod
-    def validate_api_base_url(cls, value: str) -> str:
-        try:
-            parsed = urlsplit(value)
-            _ = parsed.port
-        except ValueError:
-            raise ValueError("API_BASE_URL must be a valid HTTP(S) origin.") from None
-        if (
-            parsed.scheme not in {"http", "https"}
-            or not parsed.netloc
-            or not parsed.hostname
-            or parsed.username is not None
-            or parsed.password is not None
-            or parsed.path not in {"", "/"}
-            or parsed.query
-            or parsed.fragment
-            or "?" in value
-            or "#" in value
-        ):
-            raise ValueError("API_BASE_URL must be a valid HTTP(S) origin.")
-        return value.rstrip("/")
-
     @field_validator("frontend_url")
     @classmethod
     def validate_frontend_url(cls, value: str) -> str:
@@ -248,13 +221,6 @@ class Settings(BaseSettings):
             if not self.email_from:
                 raise ValueError("EMAIL_FROM is required for EMAIL_PROVIDER=resend.")
         if self.environment == "production":
-            if (
-                "api_base_url" not in self.model_fields_set
-                or urlsplit(self.api_base_url).scheme != "https"
-            ):
-                raise ValueError(
-                    "API_BASE_URL must be explicitly configured with HTTPS in production."
-                )
             if (
                 "frontend_url" not in self.model_fields_set
                 or urlsplit(self.frontend_url).scheme != "https"

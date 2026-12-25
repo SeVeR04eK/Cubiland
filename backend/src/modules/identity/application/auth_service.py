@@ -106,7 +106,6 @@ class IdentityAuthService:
         compromised_password_checker: CompromisedPasswordChecker | None = None,
         account_login_throttle: AccountLoginThrottle | None = None,
         email_provider: EmailProvider | None = None,
-        api_base_url: str = "http://localhost:8000",
         frontend_url: str = "http://localhost:3000",
     ) -> None:
         self._unit_of_work = unit_of_work
@@ -118,7 +117,6 @@ class IdentityAuthService:
         self._compromised_password_checker = compromised_password_checker
         self._account_login_throttle = account_login_throttle
         self._email_provider = email_provider
-        self._api_base_url = api_base_url.rstrip("/")
         self._frontend_url = frontend_url.rstrip("/")
         self._email_dispatcher = (
             EmailOutboxDispatcher(unit_of_work, email_provider, clock)

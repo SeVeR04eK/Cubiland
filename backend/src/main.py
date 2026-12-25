@@ -20,6 +20,7 @@ from src.core.rate_limiting import (
 )
 from src.infrastructure.database.engine import engine
 from src.infrastructure.redis import close_redis_client, initialize_redis_client
+from src.modules.identity.presentation.cookies import CSRF_HEADER_NAME
 from src.modules.identity.presentation.router import router as identity_router
 
 configure_logging()
@@ -93,7 +94,7 @@ app = CORSMiddleware(
     allow_headers=[
         "Authorization",
         "Content-Type",
-        settings.csrf_header_name,
+        CSRF_HEADER_NAME,
     ],
 )
 

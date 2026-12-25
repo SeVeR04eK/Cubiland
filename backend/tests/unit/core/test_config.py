@@ -21,7 +21,6 @@ def test_environment_variables_override_defaults() -> None:
         "RESEND_API_KEY": "test-resend-key",
         "EMAIL_FROM": "noreply@cubiland.example",
         "EMAIL_OUTBOX_ENCRYPTION_KEY": "test-outbox-encryption-key-" * 2,
-        "API_BASE_URL": "https://api.cubiland.example",
         "JWT_SECRET_KEY": "s" * 32,
         "REDIS_URL": "redis://redis:6379/0",
         "TRUSTED_PROXY_IPS": "127.0.0.1",
@@ -102,7 +101,6 @@ def test_resend_provider_requires_explicit_credentials() -> None:
         "EMAIL_PROVIDER": "resend",
         "EMAIL_FROM": "noreply@cubiland.example",
         "EMAIL_OUTBOX_ENCRYPTION_KEY": "test-outbox-encryption-key-" * 2,
-        "API_BASE_URL": "https://api.cubiland.example",
         "FRONTEND_URL": "https://cubiland.example",
         "JWT_SECRET_KEY": "s" * 32,
         "REDIS_URL": "redis://localhost:6379/0",
@@ -121,7 +119,6 @@ _VALID_PRODUCTION_SETTINGS = {
     "resend_api_key": "re_configured_key",
     "email_from": "noreply@cubiland.example",
     "email_outbox_encryption_key": "test-outbox-encryption-key-" * 2,
-    "api_base_url": "https://api.cubiland.example",
     "frontend_url": "https://cubiland.example",
     "cors_origins": "https://cubiland.example",
     "jwt_secret_key": "s" * 32,
@@ -209,7 +206,6 @@ def test_production_requires_explicit_trusted_proxy_ips() -> None:
         "RESEND_API_KEY": "test-resend-key",
         "EMAIL_FROM": "noreply@cubiland.example",
         "EMAIL_OUTBOX_ENCRYPTION_KEY": "test-outbox-encryption-key-" * 2,
-        "API_BASE_URL": "https://api.cubiland.example",
         "FRONTEND_URL": "https://cubiland.example",
         "CORS_ORIGINS": "https://cubiland.example",
     }
@@ -219,70 +215,6 @@ def test_production_requires_explicit_trusted_proxy_ips() -> None:
             match="TRUSTED_PROXY_IPS must be explicitly configured",
         ):
             _settings_from_env_file(None)
-
-
-def test_api_base_url_accepts_and_normalizes_development_http_origin() -> None:
-    config = Settings(
-        _env_file=None,
-        database_url="postgresql+asyncpg://localhost:5432/cubiland",
-        api_base_url="http://api.cubiland.test/",
-    )
-
-    assert config.api_base_url == "http://api.cubiland.test"
-
-
-@pytest.mark.parametrize(
-    ("api_base_url", "expected"),
-    [
-        ("https://api.cubiland.example", "https://api.cubiland.example"),
-        ("https://api.cubiland.example/", "https://api.cubiland.example"),
-    ],
-)
-def test_api_base_url_accepts_production_https_origin(
-    api_base_url: str,
-    expected: str,
-) -> None:
-    config = Settings(
-        _env_file=None,
-        database_url="postgresql+asyncpg://localhost:5432/cubiland",
-        environment="production",
-        celery_broker_url="amqp://cubiland:secret@localhost:5672//",
-        email_provider="resend",
-        resend_api_key="test-resend-key",
-        email_from="noreply@cubiland.example",
-        email_outbox_encryption_key="test-outbox-encryption-key-" * 2,
-        api_base_url=api_base_url,
-        frontend_url="https://cubiland.example",
-        cors_origins="https://cubiland.example",
-        jwt_secret_key="s" * 32,
-        redis_url="redis://localhost:6379/0",
-        trusted_proxy_ips="127.0.0.1",
-        login_abuse_hmac_key="test-login-abuse-hmac-key",
-    )
-
-    assert config.api_base_url == expected
-
-
-@pytest.mark.parametrize(
-    "api_base_url",
-    [
-        "ftp://api.cubiland.example",
-        "https://api.cubiland.example/v1",
-        "https://api.cubiland.example?query=1",
-        "https://api.cubiland.example?",
-        "https://api.cubiland.example#fragment",
-        "https://api.cubiland.example#",
-        "https://user:password@api.cubiland.example",
-        "https://api.cubiland.example:99999",
-    ],
-)
-def test_api_base_url_rejects_non_origin_values(api_base_url: str) -> None:
-    with pytest.raises(ValidationError, match="API_BASE_URL"):
-        Settings(
-            _env_file=None,
-            database_url="postgresql+asyncpg://localhost:5432/cubiland",
-            api_base_url=api_base_url,
-        )
 
 
 def test_frontend_url_accepts_and_normalizes_http_origin() -> None:
@@ -322,7 +254,6 @@ def test_production_requires_an_explicit_https_frontend_url() -> None:
         "RESEND_API_KEY": "test-resend-key",
         "EMAIL_FROM": "noreply@cubiland.example",
         "EMAIL_OUTBOX_ENCRYPTION_KEY": "test-outbox-encryption-key-" * 2,
-        "API_BASE_URL": "https://api.cubiland.example",
         "JWT_SECRET_KEY": "s" * 32,
         "REDIS_URL": "redis://redis:6379/0",
         "TRUSTED_PROXY_IPS": "127.0.0.1",

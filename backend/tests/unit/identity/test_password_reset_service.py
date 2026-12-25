@@ -174,7 +174,6 @@ def create_service(
             password_reset_token_lifetime=reset_lifetime,
         ),
         clock=FakeClock(),
-        api_base_url="https://api.example.test",
         frontend_url="https://frontend.example.test/",
         compromised_password_checker=compromised_password_checker,
     )

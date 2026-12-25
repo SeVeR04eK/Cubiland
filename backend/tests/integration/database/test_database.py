@@ -1454,7 +1454,6 @@ async def test_registration_verification_login_and_protected_access(
             config,
             SimpleNamespace(now=lambda: datetime.now(UTC)),
             email_provider=email_provider,
-            api_base_url="http://testserver",
         )
         user, _profile = await service.register(
             "verification-flow@example.test",
@@ -1594,7 +1593,6 @@ async def test_registration_username_race_rolls_back_the_losing_account(
             ),
             SimpleNamespace(now=lambda: datetime.now(UTC)),
             email_provider=CapturingEmailProvider(),
-            api_base_url="http://testserver",
         )
 
     async with isolated_session_factory() as session:
@@ -1683,7 +1681,6 @@ async def test_registration_rolls_back_after_user_flush_failure(
             ),
             SimpleNamespace(now=lambda: datetime.now(UTC)),
             email_provider=CapturingEmailProvider(),
-            api_base_url="http://testserver",
         )
 
         with pytest.raises(RuntimeError, match="Simulated failure"):
