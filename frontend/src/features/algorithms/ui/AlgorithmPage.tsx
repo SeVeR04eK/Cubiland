@@ -1,0 +1,248 @@
+import { ArrowLeft, Pause, Play } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router';
+
+import { cubeStateFromMoves, spacedMoves, splitMoves } from '@/shared/lib/cubeState';
+import { cx } from '@/shared/lib/cx';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
+import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
+import {
+  Button,
+  ButtonLink,
+  createMovePlayer,
+  Cube,
+  MatPage,
+  type MovePlayer,
+  TextLink,
+  topPath,
+  TurningCube,
+  type TurningCubeHandle,
+} from '@/shared/ui';
+
+import { type Algorithm, ALGORITHMS, algorithmWithId } from '../lib/algorithms';
+import { arrowOutline } from '../lib/arrows';
+import { learningTextOf, othersTitleOf, setUpOf, summaryOf } from '../lib/describe';
+import { drawnCube, drawnCubeOf, lastLayerOf, movesOnCube } from '../lib/lastLayer';
+import { casePath, listPath } from '../lib/paths';
+import { recognitionOf } from '../lib/recognition';
+import styles from './AlgorithmPage.module.css';
+import { CasePicture } from './CasePicture';
+
+/** One case of the last layer: how it looks, how to spot it, and its moves. */
+export function AlgorithmPage() {
+  const { caseId } = useParams();
+  const algorithm = algorithmWithId(caseId);
+  usePageTitle(algorithm && (algorithm.set === 'PLL' ? `${algorithm.name} (PLL)` : algorithm.name));
+
+  if (!algorithm) {
+    return (
+      <MatPage
+        cube="lostCorner"
+        title="There is no such case"
+        text="The address may have a typing error. The lists have all 78 cases of the last layer."
+        actions={<ButtonLink to="/algorithms">See all algorithms</ButtonLink>}
+      />
+    );
+  }
+  // Another case begins with a cube and a player of its own.
+  return <Case key={algorithm.id} algorithm={algorithm} />;
+}
+
+function Case({ algorithm }: { algorithm: Algorithm }) {
+  const isPhone = usePhoneLayout();
+  const [params] = useSearchParams();
+  const query = params.get('q') ?? '';
+  const { cube, watched, isPlaying, watch } = useWatchedMoves(algorithm);
+  const { id, name, set, group } = algorithm;
+  const others = ALGORITHMS.filter((other) => other.group === group && other !== algorithm);
+  const summary = summaryOf(algorithm);
+
+  return (
+    <main className={styles.page}>
+      <div data-ground="mat" className={styles.mat}>
+        {!isPhone && (
+          <Link to={listPath(id, params.toString())} className={styles.back}>
+            <ArrowLeft aria-hidden="true" size={18} />
+            {set}
+          </Link>
+        )}
+        <div className={styles.head}>
+          <h1 className={styles.name}>{name}</h1>
+          <p className={styles.summary}>{summary}</p>
+        </div>
+        <TurningCube
+          ref={cube}
+          initial={{ state: drawnCubeOf(algorithm) }}
+          shadow
+          label={watched ? `${name} while its moves are done` : `${name} before its moves`}
+          className={styles.cube}
+        >
+          {!watched && <Arrows algorithm={algorithm} />}
+        </TurningCube>
+        <div className={styles.actions}>
+          <Button
+            kind="secondary"
+            icon={isPlaying ? <Pause size={20} /> : <Play size={20} />}
+            className={styles.watch}
+            onClick={watch}
+          >
+            {isPlaying ? 'Pause' : isPhone ? 'Watch' : 'Watch the moves'}
+          </Button>
+          {isPhone && watched && (
+            <p aria-hidden="true" className={styles.now}>
+              {watched.move}
+            </p>
+          )}
+        </div>
+        {!isPhone && (
+          <section className={styles.others}>
+            <h2 className={styles.othersTitle}>{othersTitleOf(algorithm)}</h2>
+            <ul className={styles.otherCases}>
+              {others.map((other) => (
+                <li key={other.id}>
+                  <Link to={casePath(other, query)} className={styles.other}>
+                    <CasePicture algorithm={other} />
+                    {other.name.replace('OLL ', '')}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+      <div data-ground="sheet" className={styles.sheet}>
+        <section>
+          <h2 className={styles.title}>The moves</h2>
+          <Moves algorithm={algorithm} current={watched?.index} />
+          <p className={styles.note}>{learningTextOf(algorithm)}</p>
+        </section>
+        <section>
+          <h2 className={styles.title}>How to spot it</h2>
+          <Sides algorithm={algorithm} isPhone={isPhone} />
+          <p className={styles.note}>{recognitionOf(algorithm)}</p>
+        </section>
+        <SetUp algorithm={algorithm} />
+        <Neighbours algorithm={algorithm} query={query} />
+      </div>
+    </main>
+  );
+}
+
+/** The cube that does the moves, and the move it has come to. */
+function useWatchedMoves(algorithm: Algorithm) {
+  const cube = useRef<TurningCubeHandle>(null);
+  const player = useRef<MovePlayer>(null);
+  const moves = useMemo(() => movesOnCube(algorithm), [algorithm]);
+  const [index, setIndex] = useState<number>();
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  useEffect(() => {
+    const created = createMovePlayer(moves, {
+      begin: 0,
+      show: (pose) => cube.current?.show({ ...pose, state: drawnCube(algorithm, pose.state) }),
+      onSelect: setIndex,
+      onPlaying: setIsPlaying,
+    });
+    player.current = created;
+    return () => created.stop();
+  }, [algorithm, moves]);
+
+  return {
+    cube,
+    isPlaying,
+    watched: index === undefined ? undefined : { index, move: moves[index]!.move },
+    watch() {
+      if (isPlaying) {
+        player.current?.pause();
+        return;
+      }
+      setIndex((current) => current ?? 0);
+      player.current?.play();
+    },
+  };
+}
+
+/** Where the pieces go. They lie on the top until the first move. */
+function Arrows({ algorithm }: { algorithm: Algorithm }) {
+  const { arrows } = lastLayerOf(algorithm);
+  if (arrows.length === 0) return null;
+  return <path d={arrows.map((arrow) => topPath(arrowOutline(arrow))).join('')} fill="#0b0c0e" />;
+}
+
+/** The moves in the parts to learn them in. The one that the cube does is marked. */
+function Moves({ algorithm, current }: { algorithm: Algorithm; current?: number }) {
+  const parts = algorithm.parts.map(splitMoves);
+
+  return (
+    <p className={styles.parts}>
+      {parts.map((part, index) => {
+        const before = parts.slice(0, index).flat().length;
+        return (
+          <span key={index} className={styles.part}>
+            {part.map((move, place) => (
+              <span
+                key={place}
+                className={cx(styles.move, before + place === current && styles.current)}
+              >
+                {move}{' '}
+              </span>
+            ))}
+          </span>
+        );
+      })}
+    </p>
+  );
+}
+
+const VIEWS = [
+  { side: 'front', turn: '' },
+  { side: 'right', turn: 'y' },
+  { side: 'back', turn: 'y2' },
+  { side: 'left', turn: "y'" },
+];
+
+/** The case from all sides. A phone has room for three, and the back is the hardest to see. */
+function Sides({ algorithm, isPhone }: { algorithm: Algorithm; isPhone: boolean }) {
+  const state = drawnCubeOf(algorithm);
+
+  return (
+    <ul className={styles.sides}>
+      {VIEWS.filter(({ side }) => !(isPhone && side === 'back')).map(({ side, turn }) => (
+        <li key={side}>
+          <Cube state={cubeStateFromMoves(turn, state)} ground="sheet" className={styles.side} />
+          From the {side}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function SetUp({ algorithm }: { algorithm: Algorithm }) {
+  const { text, moves } = setUpOf(algorithm);
+
+  return (
+    <section>
+      <h2 className={styles.title}>Set it up</h2>
+      <p className={styles.setUp}>{text}</p>
+      {moves && <p className={styles.setUpMoves}>{spacedMoves(moves)}</p>}
+    </section>
+  );
+}
+
+/** The cases before and after this one in its list. */
+function Neighbours({ algorithm, query }: { algorithm: Algorithm; query: string }) {
+  const list = ALGORITHMS.filter(({ set }) => set === algorithm.set);
+  const place = list.indexOf(algorithm);
+  const [previous, next] = [list[place - 1], list[place + 1]];
+
+  return (
+    <nav aria-label="Other cases" className={styles.neighbours}>
+      {previous && <TextLink to={casePath(previous, query)}>Previous: {previous.name}</TextLink>}
+      {next && (
+        <TextLink to={casePath(next, query)} className={styles.next}>
+          Next: {next.name}
+        </TextLink>
+      )}
+    </nav>
+  );
+}

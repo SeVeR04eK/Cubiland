@@ -3,9 +3,17 @@ import { useEffect, useRef, useState } from 'react';
 
 import type { CubeState } from '@/shared/lib/cubeState';
 import { cx } from '@/shared/lib/cx';
-import { Button, Cube, Skeleton, TurningCube, type TurningCubeHandle } from '@/shared/ui';
+import {
+  Button,
+  createMovePlayer,
+  Cube,
+  type MovePlayer,
+  restProgress,
+  Skeleton,
+  TurningCube,
+  type TurningCubeHandle,
+} from '@/shared/ui';
 
-import { createMovePlayer, type MovePlayer, restProgress } from '../lib/movePlayer';
 import type { LessonMove } from '../lib/moves';
 import styles from './LessonPlayer.module.css';
 

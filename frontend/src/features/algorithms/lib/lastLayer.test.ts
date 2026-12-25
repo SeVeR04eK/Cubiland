@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
+import { cubeStateFromMoves } from '@/shared/lib/cubeState';
+
 import { ALGORITHMS } from './algorithms';
-import { lastLayerOf } from './lastLayer';
+import { drawnCubeOf, lastLayerOf, movesOnCube } from './lastLayer';
 
 const named = (name: string) => ALGORITHMS.find((algorithm) => algorithm.name === name)!;
 
@@ -35,5 +37,24 @@ describe('lastLayerOf', () => {
         { from: 3, to: 5, isSwap: true },
       ]),
     );
+  });
+});
+
+describe('movesOnCube', () => {
+  it.each(ALGORITHMS)('solves the cube with the moves of $name', (algorithm) => {
+    const { state, move } = movesOnCube(algorithm).at(-1)!;
+
+    for (const face of Object.values(cubeStateFromMoves(move, state))) {
+      expect(new Set(face).size).toBe(1);
+    }
+  });
+});
+
+describe('drawnCubeOf', () => {
+  it('shows only yellow until the top is yellow', () => {
+    expect(new Set(Object.values(drawnCubeOf(named('OLL 27'))).join(''))).toEqual(
+      new Set(['Y', 'X']),
+    );
+    expect(drawnCubeOf(named('T')).F).toBe('GGOGGGGGG');
   });
 });

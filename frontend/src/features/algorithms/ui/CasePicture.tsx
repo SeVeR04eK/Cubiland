@@ -3,6 +3,7 @@ import { memo } from 'react';
 import { cx } from '@/shared/lib/cx';
 
 import type { Algorithm } from '../lib/algorithms';
+import { arrowOutline } from '../lib/arrows';
 import { type Arrow, type LastLayer, lastLayerOf } from '../lib/lastLayer';
 import styles from './CasePicture.module.css';
 
@@ -28,32 +29,14 @@ function roundedRect(x: number, y: number, width: number, height: number, radius
   );
 }
 
-/** From the middle of one sticker to that of another, with a head where a piece arrives. */
-function arrowPath({ from, to, isSwap }: Arrow): string {
-  const middle = (place: number) => STICKER.first + place * STICKER.step + STICKER.size / 2;
-  const [startX, startY] = [middle(from % 3), middle(Math.floor(from / 3))];
-  const [endX, endY] = [middle(to % 3), middle(Math.floor(to / 3))];
-  const length = Math.hypot(endX - startX, endY - startY);
-  // Along the arrow and to its side.
-  const [alongX, alongY] = [(endX - startX) / length, (endY - startY) / length];
-  const at = (along: number, side: number) =>
-    `${(startX + alongX * along - alongY * side).toFixed(2)} ${(startY + alongY * along + alongX * side).toFixed(2)}`;
+/** The middle of the picture, from which the outline of an arrow is counted. */
+const MIDDLE = STICKER.first + STICKER.step + STICKER.size / 2;
 
-  const [tail, tip] = [1.5, length - 1.5];
-  const shaft = 1.15;
-  const head = { length: 6.4, half: 4.1 };
-  const headAt = (point: number, back: number) => [
-    at(back, shaft),
-    at(back, head.half),
-    at(point, 0),
-    at(back, -head.half),
-    at(back, -shaft),
-  ];
-  const points = [
-    ...headAt(tip, tip - head.length),
-    ...(isSwap ? headAt(tail, tail + head.length).reverse() : [at(tail, -shaft), at(tail, shaft)]),
-  ];
-  return `M${points.join('L')}z`;
+function arrowPath(arrow: Arrow): string {
+  const place = (stickers: number) => (MIDDLE + stickers * STICKER.step).toFixed(2);
+  return `M${arrowOutline(arrow)
+    .map(([x, y]) => `${place(x)} ${place(y)}`)
+    .join('L')}z`;
 }
 
 interface PictureProps {

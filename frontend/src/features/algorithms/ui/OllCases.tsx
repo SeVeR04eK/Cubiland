@@ -1,16 +1,19 @@
 import { useId } from 'react';
+import { Link } from 'react-router';
 
 import { splitMoves } from '@/shared/lib/cubeState';
 import { cx } from '@/shared/lib/cx';
 import { useAddressState } from '@/shared/lib/useAddressState';
 import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
-import { Cube } from '@/shared/ui';
+import { ButtonLink, Cube } from '@/shared/ui';
 
 import { type Algorithm, type AlgorithmGroup, groupsOf } from '../lib/algorithms';
 import { drawnCubeOf } from '../lib/lastLayer';
+import { casePath } from '../lib/paths';
 import { holdingOf } from '../lib/recognition';
 import { CasePicture } from './CasePicture';
 import styles from './OllCases.module.css';
+import type { CasesProps } from './PllCases';
 
 /** The case that is open at first: the one that most people learn first. */
 const FIRST = 'oll-27';
@@ -31,7 +34,7 @@ function inBlocks(groups: AlgorithmGroup[]): AlgorithmGroup[][] {
  * The cases of OLL by the shape that is already yellow. On a large screen the
  * chosen one lies on the mat beside them, with its moves.
  */
-export function OllCases({ algorithms }: { algorithms: readonly Algorithm[] }) {
+export function OllCases({ algorithms, query }: CasesProps) {
   const isPhone = usePhoneLayout();
   const id = useId();
   const [chosenId, choose] = useAddressState('case');
@@ -57,10 +60,14 @@ export function OllCases({ algorithms }: { algorithms: readonly Algorithm[] }) {
                 <div className={styles.cases}>
                   {algorithms.map((algorithm) =>
                     isPhone ? (
-                      <div key={algorithm.id} className={styles.case}>
+                      <Link
+                        key={algorithm.id}
+                        to={casePath(algorithm, query)}
+                        className={styles.case}
+                      >
                         <CasePicture algorithm={algorithm} />
                         <CaseNumber algorithm={algorithm} />
-                      </div>
+                      </Link>
                     ) : (
                       <label
                         key={algorithm.id}
@@ -84,7 +91,7 @@ export function OllCases({ algorithms }: { algorithms: readonly Algorithm[] }) {
           </div>
         ))}
       </div>
-      {!isPhone && <ChosenCase algorithm={chosen} />}
+      {!isPhone && <ChosenCase algorithm={chosen} path={casePath(chosen, query)} />}
     </div>
   );
 }
@@ -99,21 +106,26 @@ function CaseNumber({ algorithm }: { algorithm: Algorithm }) {
   );
 }
 
-function ChosenCase({ algorithm }: { algorithm: Algorithm }) {
+function ChosenCase({ algorithm, path }: { algorithm: Algorithm; path: string }) {
   const { name, nickname, moves } = algorithm;
 
   return (
     <aside data-ground="mat" aria-label="Chosen case" className={styles.panel}>
-      <div aria-live="polite" className={styles.panelContent}>
-        <h2 className={styles.name}>{name}</h2>
-        {nickname && <p className={styles.nickname}>Also called {nickname}</p>}
-        <Cube state={drawnCubeOf(algorithm)} className={styles.cube} />
-        <p className={styles.moves}>
-          {splitMoves(moves).map((move, index) => (
-            <span key={index}>{move} </span>
-          ))}
-        </p>
-        <p className={styles.holding}>{holdingOf(algorithm)}</p>
+      <div className={styles.panelContent}>
+        <div aria-live="polite">
+          <h2 className={styles.name}>{name}</h2>
+          {nickname && <p className={styles.nickname}>Also called {nickname}</p>}
+          <Cube state={drawnCubeOf(algorithm)} className={styles.cube} />
+          <p className={styles.moves}>
+            {splitMoves(moves).map((move, index) => (
+              <span key={index}>{move} </span>
+            ))}
+          </p>
+          <p className={styles.holding}>{holdingOf(algorithm)}</p>
+        </div>
+        <ButtonLink to={path} kind="secondary" className={styles.open}>
+          Open the case
+        </ButtonLink>
       </div>
     </aside>
   );
