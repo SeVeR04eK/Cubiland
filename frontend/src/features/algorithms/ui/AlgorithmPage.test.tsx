@@ -64,6 +64,11 @@ describe('AlgorithmPage', () => {
     ).toEqual(['F', 'Ja', 'Jb', 'Ra', 'Rb']);
   });
 
+  it('leads to the drill with the case', () => {
+    renderAt('/algorithms/oll-27');
+    expect(link('Practise OLL 27')).toHaveAttribute('href', '/practice/one-algorithm?case=oll-27');
+  });
+
   it('keeps the search of the list on the way through the cases', async () => {
     renderAt('/algorithms/oll-33?q=T');
     expect(link('OLL')).toHaveAttribute('href', '/algorithms/oll?q=T&case=oll-33');

@@ -23,7 +23,7 @@ import { type Algorithm, ALGORITHMS, algorithmWithId } from '../lib/algorithms';
 import { arrowOutline } from '../lib/arrows';
 import { learningTextOf, othersTitleOf, setUpOf, summaryOf } from '../lib/describe';
 import { drawnCube, drawnCubeOf, lastLayerOf, movesOnCube } from '../lib/lastLayer';
-import { casePath, listPath } from '../lib/paths';
+import { casePath, drillPath, listPath } from '../lib/paths';
 import { recognitionOf } from '../lib/recognition';
 import styles from './AlgorithmPage.module.css';
 import { CasePicture } from './CasePicture';
@@ -80,6 +80,10 @@ function Case({ algorithm }: { algorithm: Algorithm }) {
           {!watched && <Arrows algorithm={algorithm} />}
         </TurningCube>
         <div className={styles.actions}>
+          <ButtonLink to={drillPath(algorithm)}>
+            {/* "OLL 27" leaves no room for the button beside it. */}
+            {isPhone && set === 'OLL' ? 'Practise it' : `Practise ${name}`}
+          </ButtonLink>
           <Button
             kind="secondary"
             icon={isPlaying ? <Pause size={20} /> : <Play size={20} />}
