@@ -392,11 +392,20 @@ timer. `lib/drills.ts` lists the ones that can be done, with their texts.
 - **`/practice/:drill/result`** gets the finished drill as router state, so it also
   survives a reload.
 
+**Name the case** asks ten questions about the 21 cases of PLL. `lib/questions.ts`
+draws them: every chosen case comes once before one comes again, each with the top
+turned and other colours in front. Two of the wrong names are from the same group as
+the right one. The time runs from the picture to the answer, and the next question
+waits until the user goes on. The chosen groups stay in this browser
+(`model/chosenGroups.ts`). The result compares the cases that were mixed up, and its
+button starts the drill with only those that were missed, given as router state.
+
 **White cross** has three scrambles without a clock, and the user says how each one
 went. **Slow solve** uses `useHoldTimer` of the timer, but shows the time only at the
 end. It is not a solve: it does not appear in the history or the statistics.
 
-**Results.** The result page saves the result of a signed-in user when it opens. The
+**Results.** `ResultFrame` is the same for every drill, and `CasesResult` or
+`ScramblesResult` fills it. It saves the result of a signed-in user when it opens. The
 id is chosen when the drill ends, so sending it again after a reload does not store it
 twice. If it cannot be saved, the page says so and offers to try again. Visitors keep
 the last result of each drill until they reload or sign in.
