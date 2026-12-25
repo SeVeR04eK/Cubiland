@@ -7,28 +7,32 @@ import type { NewDrillResult } from '../api/types';
 import { type Drill, drillPath } from '../lib/drills';
 import { addVisitorResult } from './visitorResults';
 
-/** One scramble of a drill, and whether it went as it should. */
-export interface ScrambleAttempt {
-  moves: string;
+interface Attempt {
+  /** Whether it went as it should. */
   succeeded: boolean;
+}
+
+/** One scramble of a drill. */
+export interface ScrambleAttempt extends Attempt {
+  moves: string;
 }
 
 /**
  * A finished drill as its result page gets it, with the address. It stays in
  * the history of the tab, so the page can also be loaded again.
  */
-export interface FinishedDrill {
+export interface FinishedDrill<Kind extends Attempt = Attempt> {
   /** Whose result it is; null for a visitor. */
   userId: string | null;
   result: NewDrillResult;
-  attempts: ScrambleAttempt[];
+  attempts: Kind[];
 }
 
 /** Leads from the last step of a drill to its result. */
 export function useFinishDrill(drill: Drill) {
   const navigate = useNavigate();
 
-  return (attempts: ScrambleAttempt[], averageMs?: number) => {
+  return <Kind extends Attempt>(attempts: Kind[], averageMs?: number) => {
     const userId = useAuthStore.getState().user?.id ?? null;
     const result: NewDrillResult = {
       id: newId(),
@@ -39,7 +43,7 @@ export function useFinishDrill(drill: Drill) {
       finished_at: new Date().toISOString(),
     };
     if (userId === null) addVisitorResult(result);
-    const state: FinishedDrill = { userId, result, attempts };
+    const state: FinishedDrill<Kind> = { userId, result, attempts };
     // Back leads to the list of drills, not into the one that is over.
     void navigate(drillPath(drill.slug, 'result'), { replace: true, state });
   };
