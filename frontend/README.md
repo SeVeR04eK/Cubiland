@@ -402,13 +402,15 @@ turned and other colours in front. Two of the wrong names are from the same grou
 the right one. The time runs from the picture to the answer, and the next question
 waits until the user goes on. The chosen groups stay in this browser
 (`model/chosenGroups.ts`). The result compares the cases that were mixed up, and its
-button starts the drill with only those that were missed, given as router state.
+button starts the drill with only those that were missed, given as router state. How to
+recognise a case is said by `recognitionOf` of the algorithms. It describes the picture
+of the case, so the two always stand together.
 
 **One algorithm** measures the same moves ten times with `useHoldTimer`. The case is
 in the address, `?case=pll-t`, for the list as well as for the drill, and any case of
-the algorithms can be given there. Without one it is the case of the last time. A time
-can be left out if a move went wrong. The times are not solves either; only their
-average is saved.
+the algorithms can be given there: "Practise T" on the page of a case does so. Without
+one it is the case of the last time. A time can be left out if a move went wrong. The
+times are not solves either; only their average is saved.
 
 **White cross** has three scrambles without a clock, and the user says how each one
 went. **Slow solve** uses `useHoldTimer` of the timer, but shows the time only at the
