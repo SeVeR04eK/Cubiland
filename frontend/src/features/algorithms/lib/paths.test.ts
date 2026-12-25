@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { algorithmWithId } from './algorithms';
-import { casePath, listOf, listPath } from './paths';
+import { casePath, drillPath, listOf, listPath } from './paths';
 
 const T = algorithmWithId('pll-t')!;
 
@@ -9,6 +9,10 @@ describe('paths', () => {
   it('leads to a case and keeps the search', () => {
     expect(casePath(T)).toBe('/algorithms/pll-t');
     expect(casePath(T, "R U R'")).toBe('/algorithms/pll-t?q=R+U+R%27');
+  });
+
+  it('leads to the drill with the case', () => {
+    expect(drillPath(T)).toBe('/practice/one-algorithm?case=pll-t');
   });
 
   it('leads back to the list with the search', () => {

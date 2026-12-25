@@ -1,4 +1,4 @@
-import { type Algorithm, CasePicture } from '@/features/algorithms';
+import { type Algorithm, CasePicture, recognitionOf } from '@/features/algorithms';
 import { cx } from '@/shared/lib/cx';
 import { ButtonLink } from '@/shared/ui';
 
@@ -88,14 +88,19 @@ function Comparisons({ pairs }: { pairs: readonly Pair[] }) {
             <h2 className={styles.question}>
               {right.name} or {given.name}?
             </h2>
-            <div className={styles.pair}>
+            <ul className={styles.pair}>
               {pair.map((item) => (
-                <figure key={item.id} className={styles.case}>
-                  <CasePicture algorithm={item} />
-                  <figcaption>{item.name}</figcaption>
-                </figure>
+                <li key={item.id} className={styles.case}>
+                  <div className={styles.picture}>
+                    <CasePicture algorithm={item} />
+                  </div>
+                  <div>
+                    <h3 className={styles.caseName}>{item.name}</h3>
+                    <p>{recognitionOf(item)}</p>
+                  </div>
+                </li>
               ))}
-            </div>
+            </ul>
           </section>
         );
       })}

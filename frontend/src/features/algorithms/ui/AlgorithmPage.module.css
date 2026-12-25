@@ -268,3 +268,14 @@
     border-top: 0;
   }
 }
+
+/* Both buttons leave no room for the move, which is also marked in the list. */
+@media (max-width: 359px) {
+  .actions {
+    gap: 12px;
+  }
+
+  .now {
+    display: none;
+  }
+}
