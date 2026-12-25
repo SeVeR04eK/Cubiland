@@ -49,9 +49,8 @@
 }
 
 .average {
-  stroke: var(--control-border);
-  stroke-width: 2;
-  stroke-dasharray: 2 6;
+  stroke: var(--average-ao12);
+  stroke-width: 2.5;
   stroke-linecap: round;
 }
 
