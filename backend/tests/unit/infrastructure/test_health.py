@@ -5,6 +5,7 @@ from struct import pack, unpack
 from time import monotonic
 
 import pytest
+import structlog
 from pydantic import SecretStr
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.pool import NullPool
@@ -79,6 +80,9 @@ def test_services_that_do_not_answer_are_unhealthy_after_the_timeout(
     monkeypatch.setattr(health, "CHECK_TIMEOUT_SECONDS", 0.5)
     # Longer, so that the timeout of the whole check is the one that ends it.
     monkeypatch.setattr(health, "CONNECT_TIMEOUT_SECONDS", 1.0)
+    # capture_logs() misses a logger that was used before another test configured
+    # the logging again, because the logger keeps its first configuration.
+    monkeypatch.setattr(health, "logger", structlog.get_logger())
 
     async def check() -> tuple[health.DependencyHealth, float]:
         async with _silent_server() as port:
