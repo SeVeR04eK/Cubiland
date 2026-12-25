@@ -41,6 +41,7 @@
 
 .case {
   position: relative;
+  text-decoration: none;
   border-radius: var(--radius-tag);
 }
 
@@ -102,7 +103,7 @@ label.case {
 
 /* A low window has a smaller cube, so that the moves below it can be seen. */
 .cube {
-  width: min(97%, max(140px, (100vh - 440px) * 0.87));
+  width: min(97%, max(140px, (100vh - 520px) * 0.87));
   height: auto;
   margin-top: 32px;
 }
@@ -112,6 +113,11 @@ label.case {
   grid-template-columns: repeat(4, 74px);
   margin-top: 28px;
   font: 500 30px / 46px var(--font);
+}
+
+.open {
+  width: 100%;
+  margin-top: 28px;
 }
 
 .holding {

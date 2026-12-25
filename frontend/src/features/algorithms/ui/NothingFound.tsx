@@ -1,6 +1,5 @@
-import { Link } from 'react-router';
-
 import { numberWordCapital } from '@/shared/lib/numberWords';
+import { LinkButton, TextLink } from '@/shared/ui';
 
 import type { AlgorithmSet } from '../lib/algorithms';
 import { EmptyCasePicture } from './CasePicture';
@@ -35,13 +34,11 @@ export function NothingFound({ query, set, elsewhere, onShowAll }: NothingFoundP
         </p>
         <div className={styles.actions}>
           {isElsewhere && (
-            <Link to={path} className={styles.action}>
+            <TextLink to={path}>
               Show {count === 1 ? 'it' : 'them'} in {elsewhere.set}
-            </Link>
+            </TextLink>
           )}
-          <button type="button" className={styles.action} onClick={onShowAll}>
-            Show all cases
-          </button>
+          <LinkButton onClick={onShowAll}>Show all cases</LinkButton>
         </div>
       </div>
     </section>
