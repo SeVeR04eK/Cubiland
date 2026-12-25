@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+from src.modules.algorithms.domain.entities.algorithm_attempt import AlgorithmAttempt
+
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class CaseRecord:
@@ -8,3 +10,12 @@ class CaseRecord:
     case_id: str
     best_ms: int
     attempt_count: int
+
+
+@dataclass(frozen=True, slots=True)
+class CaseAttempts:
+    """The newest attempts at a case, and the record of all of them."""
+
+    latest: list[AlgorithmAttempt]
+    # None if the user never tried the case.
+    record: CaseRecord | None

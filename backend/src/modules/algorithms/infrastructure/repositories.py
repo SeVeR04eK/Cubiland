@@ -1,10 +1,14 @@
 from uuid import UUID
 
-from sqlalchemy import Select, func, select
+from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.modules.algorithms.domain import AlgorithmAttempt, CaseRecord
+from src.modules.algorithms.domain import (
+    AlgorithmAttempt,
+    CaseAttempts,
+    CaseRecord,
+)
 from src.modules.algorithms.infrastructure.models import AlgorithmAttemptModel
 from src.shared.domain import UserId
 
@@ -24,9 +28,15 @@ class SqlAlchemyAlgorithmAttemptRepository:
 
     async def list_latest(
         self, user_id: UserId, case_id: str, *, limit: int
-    ) -> list[AlgorithmAttempt]:
-        models = await self._session.scalars(
-            select(AlgorithmAttemptModel)
+    ) -> CaseAttempts:
+        # One statement, so that a save cannot come between the attempts and
+        # their record. The windows cover all attempts, whatever the limit.
+        rows = await self._session.execute(
+            select(
+                AlgorithmAttemptModel,
+                func.min(AlgorithmAttemptModel.duration_ms).over(),
+                func.count().over(),
+            )
             .where(
                 AlgorithmAttemptModel.user_id == user_id.value,
                 AlgorithmAttemptModel.case_id == case_id,
@@ -38,20 +48,30 @@ class SqlAlchemyAlgorithmAttemptRepository:
             )
             .limit(limit)
         )
-        return [_attempt_from_model(model) for model in models]
-
-    async def get_record(self, user_id: UserId, case_id: str) -> CaseRecord | None:
-        rows = await self._session.execute(
-            _records_of(user_id).where(AlgorithmAttemptModel.case_id == case_id)
-        )
-        row = rows.one_or_none()
-        return _record_from_row(*row) if row is not None else None
+        latest: list[AlgorithmAttempt] = []
+        record: CaseRecord | None = None
+        for model, best_ms, attempt_count in rows:
+            latest.append(_attempt_from_model(model))
+            record = CaseRecord(
+                case_id=case_id, best_ms=best_ms, attempt_count=attempt_count
+            )
+        return CaseAttempts(latest, record)
 
     async def list_records(self, user_id: UserId) -> list[CaseRecord]:
         rows = await self._session.execute(
-            _records_of(user_id).order_by(AlgorithmAttemptModel.case_id)
+            select(
+                AlgorithmAttemptModel.case_id,
+                func.min(AlgorithmAttemptModel.duration_ms),
+                func.count(),
+            )
+            .where(AlgorithmAttemptModel.user_id == user_id.value)
+            .group_by(AlgorithmAttemptModel.case_id)
+            .order_by(AlgorithmAttemptModel.case_id)
         )
-        return [_record_from_row(*row) for row in rows]
+        return [
+            CaseRecord(case_id=case_id, best_ms=best_ms, attempt_count=attempt_count)
+            for case_id, best_ms, attempt_count in rows
+        ]
 
     async def add(self, attempt: AlgorithmAttempt) -> bool:
         # ON CONFLICT tells a taken id apart from every other integrity error.
@@ -70,22 +90,6 @@ class SqlAlchemyAlgorithmAttemptRepository:
             .returning(AlgorithmAttemptModel.id)
         )
         return inserted is not None
-
-
-def _records_of(user_id: UserId) -> Select[str, int, int]:
-    return (
-        select(
-            AlgorithmAttemptModel.case_id,
-            func.min(AlgorithmAttemptModel.duration_ms),
-            func.count(),
-        )
-        .where(AlgorithmAttemptModel.user_id == user_id.value)
-        .group_by(AlgorithmAttemptModel.case_id)
-    )
-
-
-def _record_from_row(case_id: str, best_ms: int, attempt_count: int) -> CaseRecord:
-    return CaseRecord(case_id=case_id, best_ms=best_ms, attempt_count=attempt_count)
 
 
 def _attempt_from_model(model: AlgorithmAttemptModel) -> AlgorithmAttempt:

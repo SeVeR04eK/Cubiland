@@ -5,10 +5,10 @@ from uuid import UUID
 from pydantic import UUID4, BaseModel, ConfigDict, Field
 
 from src.core.schema_types import UtcDatetime
-from src.modules.algorithms.application.attempt_service import CaseAttempts
 from src.modules.algorithms.domain import (
     MAX_DURATION_MS,
     AlgorithmAttempt,
+    CaseAttempts,
     CaseRecord,
 )
 
