@@ -33,7 +33,9 @@ export function timeTicks(values: readonly number[], mostSteps = MOST_STEPS): nu
     const steps = Math.round((high - low) / step);
     if (steps <= mostSteps) return Array.from({ length: steps + 1 }, (_, i) => low + i * step);
   }
-  return [0, NICE_STEPS.at(-1)! * mostSteps];
+  // Longer than the largest step allows: whole hours that still reach the slowest time.
+  const step = Math.ceil(max / mostSteps / HOUR) * HOUR;
+  return Array.from({ length: mostSteps + 1 }, (_, i) => i * step);
 }
 
 /**
