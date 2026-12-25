@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 
-import { CasePicture } from '@/features/algorithms';
+import { CasePicture, recognitionOf } from '@/features/algorithms';
 import { ForKeyboard } from '@/features/solving';
 import { cx } from '@/shared/lib/cx';
 import { Button, Cube } from '@/shared/ui';
@@ -133,6 +133,7 @@ function AnsweredQuestion({ question, attempt, next, onNext }: AnsweredQuestionP
           <div className={styles.picture}>
             <CasePicture algorithm={right} />
           </div>
+          <p className={styles.recognition}>{recognitionOf(right)}</p>
           <div className={styles.moves}>
             <Moves algorithm={right} />
           </div>

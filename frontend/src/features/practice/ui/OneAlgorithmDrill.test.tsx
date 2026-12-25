@@ -67,9 +67,12 @@ describe('One algorithm, ten times', () => {
     });
 
     it('takes a case of OLL from the address, and T for one that does not exist', async () => {
-      stubPracticeApi([]);
+      stubPracticeApi([lastRun]);
       renderPractice('/practice/one-algorithm?case=oll-1');
-      expect(await screen.findByText(/^OLL 1, /)).toBeInTheDocument();
+      expect(await screen.findByText('Last time: Ua in 3.34 s')).toBeInTheDocument();
+      expect(screen.getByText(/^OLL 1, /)).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('link', { name: 'Start ten times' }));
+      expect(await heading('OLL 1')).toBeInTheDocument();
 
       renderPractice('/practice/one-algorithm/run?case=pll-x');
       expect(await heading('T')).toBeInTheDocument();
