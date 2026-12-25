@@ -1,6 +1,6 @@
 import { type LoaderFunctionArgs, redirect, type RouteObject } from 'react-router';
 
-import { AlgorithmsPage } from '@/features/algorithms';
+import { AlgorithmPage, AlgorithmsPage, listOf, listPath } from '@/features/algorithms';
 import {
   CheckEmailPage,
   ForgotPasswordPage,
@@ -147,6 +147,17 @@ export const routes: RouteObject[] = [
                   // The search goes on when the other list opens.
                   { path: 'oll', element: null },
                 ],
+              },
+              {
+                path: 'algorithms/:caseId',
+                element: <AlgorithmPage />,
+                handle: {
+                  back: {
+                    label: ({ caseId }) => listOf(caseId),
+                    to: ({ caseId }, search) => listPath(caseId, search),
+                  },
+                  account: false,
+                } satisfies PageFrame,
               },
               // The timer is open to everyone; saving solves needs an account.
               { path: 'timer', element: <TimerPage /> },
