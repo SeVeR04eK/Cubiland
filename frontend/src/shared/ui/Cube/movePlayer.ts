@@ -1,6 +1,7 @@
 import { type CubeState, cubeStateFromMoves, parseMove } from '@/shared/lib/cubeState';
 import { prefersReducedMotion } from '@/shared/lib/prefersReducedMotion';
-import type { CubePose } from '@/shared/ui';
+
+import type { CubePose } from './cubeTurner';
 
 /** A selected move stands this many degrees into its turn, so that it can be seen. */
 const REST_ANGLE = 34;
@@ -25,6 +26,11 @@ export interface MovePlayerOptions {
   /** Called when another move is selected. */
   onSelect: (index: number) => void;
   onPlaying: (playing: boolean) => void;
+  /**
+   * How far the first move has come when the cube is first shown, 0 to 1. By
+   * default that move is selected; 0 is for a cube that nothing has turned yet.
+   */
+  begin?: number;
 }
 
 export interface MovePlayer {
@@ -77,18 +83,18 @@ function along(spans: Span[], share: number): { index: number; progress: number 
 }
 
 /**
- * Plays the moves of a lesson on a cube. Everything it does begins where the
+ * Plays a list of moves on a cube. Everything it does begins where the
  * cube stands at that moment, so the reader can change their mind in the
  * middle of a turn. With Reduced Motion it shows one move after the other
  * without turning.
  */
 export function createMovePlayer(moves: PlayerMove[], options: MovePlayerOptions): MovePlayer {
-  const { show, onSelect, onPlaying } = options;
+  const { show, onSelect, onPlaying, begin } = options;
   const last = moves.length - 1;
   const at = (index: number) => moves[index]!;
   const rest = (index: number) => restProgress(at(index).move);
 
-  let position = { index: 0, progress: rest(0) };
+  let position = { index: 0, progress: begin ?? rest(0) };
   let selected = 0;
   let paused = false;
   /** The glide that is under way, or in which it was paused. */

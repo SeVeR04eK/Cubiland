@@ -13,11 +13,16 @@ const SEQUENCE: PlayerMove[] = ['R', 'U', "R'", "U'"].map((move, index, all) => 
 /** Moves that are explained one by one, on the same cube. */
 const SINGLE: PlayerMove[] = ['R', 'L', 'U2'].map((move) => ({ state: SOLVED_CUBE, move }));
 
-function setup(moves: PlayerMove[]) {
+function setup(moves: PlayerMove[], begin?: number) {
   const poses: CubePose[] = [];
   const onSelect = vi.fn<(index: number) => void>();
   const onPlaying = vi.fn<(playing: boolean) => void>();
-  const player = createMovePlayer(moves, { show: (pose) => poses.push(pose), onSelect, onPlaying });
+  const player = createMovePlayer(moves, {
+    show: (pose) => poses.push(pose),
+    onSelect,
+    onPlaying,
+    begin,
+  });
   /** Where the cube stands in the sequence: 1.5 is the middle of the second move. */
   const places = () =>
     poses.map(({ move, state, progress = 0 }) => {
@@ -50,6 +55,17 @@ describe('createMovePlayer', () => {
     expect(onSelect.mock.calls).toEqual([[1], [2], [3]]);
     expect(onPlaying.mock.calls).toEqual([[true], [false]]);
     expect(poses.at(-1)).toEqual({ state: cubeStateFromMoves("R U R' U'") });
+  });
+
+  it('begins with a cube that nothing has turned, if it is asked to', () => {
+    const { player, places, largestStep } = setup(SEQUENCE, 0);
+
+    player.play();
+    vi.advanceTimersByTime(6000);
+
+    expect(places()[0]).toBeLessThan(0.1);
+    expect(places().at(-1)).toBe(4);
+    expect(largestStep()).toBeLessThan(0.2);
   });
 
   it('goes on where it was paused', () => {
