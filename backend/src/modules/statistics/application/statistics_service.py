@@ -1,4 +1,5 @@
 from collections import defaultdict
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime
 from uuid import UUID
@@ -33,8 +34,8 @@ MAX_SOLVES_FOR_TIMES = 50_000
 MAX_BEST_READS = 3
 # As many as a chart can show apart from each other.
 MAX_TREND_POINTS = 100
-# The average that shows the progress in a trend.
-TREND_METRIC = Metric.AO12
+# The averages that a trend shows at each of its points.
+TREND_METRICS = tuple(metric for metric in Metric if metric is not Metric.SINGLE)
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -98,8 +99,8 @@ class TrendPoint:
     dnf_count: int
     mean_ms: int | None
     best_ms: int | None
-    # The average that ends with the last solve; None with too few solves.
-    average: Result | None
+    # Those that end with the last solve; None with too few solves.
+    averages: Mapping[Metric, Result | None]
 
 
 class StatisticsService:
@@ -219,7 +220,7 @@ class StatisticsService:
             user_id,
             session_id,
             max_groups=MAX_TREND_POINTS,
-            last_times=METRIC_RULES[TREND_METRIC].solves,
+            last_times=max(METRIC_RULES[metric].solves for metric in TREND_METRICS),
         )
         return [
             TrendPoint(
@@ -229,7 +230,12 @@ class StatisticsService:
                 dnf_count=group.dnf_count,
                 mean_ms=mean_ms(group.total_ms, group.solve_count - group.dnf_count),
                 best_ms=group.fastest_ms,
-                average=result_of(TREND_METRIC, group.last_times_ms),
+                averages={
+                    metric: result_of(
+                        metric, group.last_times_ms[-METRIC_RULES[metric].solves :]
+                    )
+                    for metric in TREND_METRICS
+                },
             )
             for group in groups
         ]

@@ -125,21 +125,24 @@ function Progress() {
   const isPhone = usePhoneLayout();
   const today = useToday();
   const solves = useMemo(() => sampleSolves(new Date(today)), [today]);
-  const best = Math.min(...solves.map(({ best_ms }) => best_ms ?? Infinity));
+  const times = solves.flatMap(({ mean_ms }) => mean_ms ?? []);
+  const best = Math.min(...times);
+  const mean = Math.round(times.reduce((sum, time) => sum + time, 0) / times.length);
 
   return (
     <section data-ground="sheet" className={cx(styles.sheet, styles.progress)}>
       <div>
         <h2 className={styles.title}>Watch your times fall</h2>
         <p className={styles.text}>
-          Every dot is one solve, and the line is the average of the last twelve. This learner
-          became 17 seconds faster in two weeks.
+          Every dot is one solve, and each line is an average of the last 3 to 50. Untick a line to
+          hide it. This learner became 17 seconds faster in two weeks.
         </p>
       </div>
       <p className={styles.sample}>Sample account, {solves.length} solves</p>
       <SolveTimesChart
         points={solves}
         best={best}
+        mean={mean}
         decimals={2}
         height={isPhone ? 260 : 380}
         label="The solves of a sample account. Its average of 12 falls from 1:24 to 1:07."

@@ -1,4 +1,5 @@
 export type { TrendPoint } from './api/trends';
+export { averagesOf } from './lib/averages';
 export { BestAveragePage } from './ui/BestAveragePage';
 export { PerformancePage } from './ui/PerformancePage';
 export { SolveHistoryPage } from './ui/SolveHistoryPage';

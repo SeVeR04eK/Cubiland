@@ -4,6 +4,7 @@ export { IconButton, type IconButtonProps } from './IconButton/IconButton';
 export { TextField, type TextFieldProps } from './TextField/TextField';
 export { PasswordField, type PasswordFieldProps } from './PasswordField/PasswordField';
 export { TextArea, type TextAreaProps } from './TextArea/TextArea';
+export { Checkbox, type CheckboxProps } from './Checkbox/Checkbox';
 export { Switch, type SwitchProps } from './Switch/Switch';
 export { Dialog, type DialogProps } from './Dialog/Dialog';
 export {

@@ -137,7 +137,7 @@ function Note({
   }
   return (
     <p className={styles.note}>
-      Dashed line: your average of <span className={styles.largeOnly}>the last </span>12,{' '}
+      Blue line: your average of <span className={styles.largeOnly}>the last </span>12,{' '}
       {formatAverage(average, decimals)}.
       <span className={styles.largeOnly}> The best and the slowest solve are left out of it.</span>
     </p>

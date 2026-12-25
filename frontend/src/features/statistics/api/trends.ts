@@ -1,10 +1,16 @@
 import { queryOptions } from '@tanstack/react-query';
 
-import type { StatisticsResult } from '@/features/solving';
+import type { Metric, StatisticsResult } from '@/features/solving';
 import { apiRequest } from '@/services/api';
 
-/** Solves in a row, or a single one while there are few. */
-export interface TrendPoint {
+/** The names of the averages in a trend: "mo3", "ao5" and so on. */
+export type AverageName = Lowercase<Exclude<Metric, 'SINGLE'>>;
+
+/**
+ * Solves in a row, or a single one while there are few. Each average ends with the
+ * last solve; it is null with too few of them.
+ */
+export interface TrendPoint extends Record<AverageName, StatisticsResult | null> {
   first_solved_at: string;
   last_solved_at: string;
   solve_count: number;
@@ -12,8 +18,6 @@ export interface TrendPoint {
   /** null when every solve is a DNF. */
   mean_ms: number | null;
   best_ms: number | null;
-  /** The average of 12 that ends with the last solve; null with too few of them. */
-  ao12: StatisticsResult | null;
 }
 
 /**

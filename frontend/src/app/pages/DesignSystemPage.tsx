@@ -7,6 +7,7 @@ import { useSearchParams } from 'react-router';
 import {
   Avatar,
   Button,
+  Checkbox,
   Choice,
   Cube,
   CubeNet,
@@ -127,6 +128,7 @@ export function DesignSystemPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [inspection, setInspection] = useState(1);
   const [alerts, setAlerts] = useState(true);
+  const [isShown, setIsShown] = useState(true);
   const [session, setSession] = useState(1);
   const [saving, setSaving] = useState(false);
   const cubeRef = useRef<TurningCubeHandle>(null);
@@ -242,6 +244,11 @@ export function DesignSystemPage() {
           </Sample>
           <Sample name="On and off">
             <Switch label="On and off" checked={alerts} onChange={setAlerts} />
+          </Sample>
+          <Sample name="Included or not">
+            <Checkbox checked={isShown} onChange={setIsShown}>
+              Ao12
+            </Checkbox>
           </Sample>
           <Sample name="Record">
             <span className={styles.inline}>
