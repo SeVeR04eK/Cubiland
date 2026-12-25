@@ -317,7 +317,11 @@ variables:
 -   `CELERY_BROKER_URL`: RabbitMQ connection string for Celery
 -   `JWT_SECRET_KEY`: Secret for JWT signing
 -   `RESEND_API_KEY`: Resend email API key (placeholder for development)
--   `FRONTEND_URL`: Frontend URL for CORS
+-   `FRONTEND_URL`: origin of the frontend, used for the links in emails
+-   `CORS_ORIGINS`: comma-separated origins that may call the API, and the
+    only ones from which a session can be refreshed or ended. Production must
+    set it explicitly, with HTTPS origins only and the one of `FRONTEND_URL`
+    among them.
 
 ## Troubleshooting
 

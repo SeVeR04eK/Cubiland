@@ -9,7 +9,9 @@ tracked development template. Copy it to `.env` and do not commit the latter.
 
 `ENVIRONMENT` accepts `development` or `production` and defaults to
 `development`. Production also requires explicitly configured trusted proxy
-addresses, a secure JWT key, Redis, and the login abuse HMAC key. Use a
+addresses, a secure JWT key, Redis, the login abuse HMAC key, and
+`CORS_ORIGINS` with HTTPS origins only, among them the one of `FRONTEND_URL`.
+Without it, users could sign in but not refresh their session. Use a
 deployment secret store or protected environment variables for these values;
 never paste real credentials into docs, source control, or logs.
 
