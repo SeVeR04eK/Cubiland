@@ -179,7 +179,7 @@ The registration request contains:
 - `email`
 - `password`
 - `username`
-- `display_name` (optional; may default to the username)
+- `display_name` (optional, at most 30 characters; may default to the username)
 
 The login request contains:
 
@@ -275,7 +275,7 @@ changes nothing. Example:
 | Field | Rules |
 |---|---|
 | `username` | 3–30 ASCII letters, digits or underscores after trimming; stored lowercase; unique; `null` is rejected |
-| `display_name` | 1–128 characters; `null` is rejected |
+| `display_name` | 1–30 characters; `null` is rejected |
 | `bio` | Up to 500 characters; `null` clears the bio |
 
 Text fields must not contain NUL characters. Any other field, including
