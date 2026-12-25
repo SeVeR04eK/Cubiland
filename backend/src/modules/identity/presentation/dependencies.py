@@ -179,6 +179,10 @@ async def get_current_user(
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
 
     roles = await user_repository.get_roles(user_id)
+    # The reads above began a transaction on the session that the whole request
+    # shares. End it here, because the units of work open their own with
+    # session.begin(), which fails while another one is open.
+    await session.rollback()
     return AuthenticatedUser(id=user_id, roles=roles)
 
 

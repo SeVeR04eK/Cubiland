@@ -28,6 +28,6 @@ async def get_course_service(
 async def get_learning_progress_service(
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> LearningProgressService:
-    # No snapshot as above: authentication has already used this session. The
+    # No snapshot as above: the unit of work begins its own transaction. The
     # service therefore reads all lessons of a course with a single query.
     return LearningProgressService(SqlAlchemyLearningUnitOfWork(session))

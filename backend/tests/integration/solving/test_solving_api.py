@@ -69,8 +69,9 @@ async def api(isolated_session_factory: Sessions) -> AsyncIterator[Api]:
     async def session() -> AsyncIterator[AsyncSession]:
         async with isolated_session_factory() as opened:
             # As in production, authentication has already read through the
-            # session, so a transaction is open when the service starts.
+            # session, and ended the transaction of its reads.
             await opened.execute(select(1))
+            await opened.rollback()
             yield opened
 
     transport = httpx2.ASGITransport(app=api_app)

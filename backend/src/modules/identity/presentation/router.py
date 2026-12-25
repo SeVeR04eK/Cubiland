@@ -11,12 +11,10 @@ from fastapi import (
     Response,
     status,
 )
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.config import settings
 from src.core.rate_limiting import client_ip as resolve_client_ip
 from src.core.rate_limiting import limiter
-from src.infrastructure.database.session import get_session
 from src.modules.identity.application.auth_service import (
     IdentityAuthService,
 )
@@ -309,13 +307,10 @@ async def refresh(
 
 @router.get("/account")
 async def get_account(
-    session: Annotated[AsyncSession, Depends(get_session)],
     user: Annotated[AuthenticatedUser, Depends(get_current_user)],
     auth: Annotated[IdentityAuthService, Depends(get_auth_service)],
 ) -> AccountResponse:
     """What only the owner of the account sees; the profile leaves it out."""
-    # As in logout_all: the unit of work opens its own transaction.
-    await session.commit()
     try:
         email = await auth.get_email(user.id)
     except UserNotFoundError:
@@ -348,15 +343,10 @@ async def logout(
 @router.post("/logout-all", status_code=status.HTTP_204_NO_CONTENT)
 async def logout_all(
     response: Response,
-    session: Annotated[AsyncSession, Depends(get_session)],
     user: Annotated[AuthenticatedUser, Depends(get_current_user)],
     auth: Annotated[IdentityAuthService, Depends(get_auth_service)],
     _csrf: Annotated[None, Depends(validate_cookie_request)],
 ) -> Response:
-    # get_current_user's reads auto-began a transaction on this request's
-    # shared session. End it so the unit of work can open its own with
-    # session.begin(), which fails if a transaction is already in progress.
-    await session.commit()
     revoked_count = await auth.logout_all(user.id)
     if revoked_count:
         security_logger.info(

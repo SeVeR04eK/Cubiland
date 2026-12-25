@@ -1553,6 +1553,8 @@ async def test_registration_verification_login_and_protected_access(
             session,
         )
         assert authenticated.id.value == user_id
+        # The units of work of the request begin their own transactions.
+        assert not session.in_transaction()
 
         expired_raw_token = "expired-verification-token"
         session.add(
@@ -3336,7 +3338,7 @@ async def _stored_profile(
 
 
 @pytest.mark.anyio
-async def test_profile_update_commits_on_a_session_authentication_already_used(
+async def test_profile_update_commits_its_own_transaction(
     isolated_session_factory: async_sessionmaker[AsyncSession],
 ) -> None:
     from src.shared.domain import UserId
@@ -3348,12 +3350,6 @@ async def test_profile_update_commits_on_a_session_authentication_already_used(
     )
 
     async with isolated_session_factory() as session:
-        # Stand-in for get_current_user, which reads through the same
-        # request-scoped session and so autobegins a transaction before the
-        # profile service runs.
-        await session.scalar(select(UserModel.id).where(UserModel.id == user_id))
-        assert session.in_transaction()
-
         updated = await UserProfileService(
             SqlAlchemyUserProfilesUnitOfWork(session)
         ).update_profile(

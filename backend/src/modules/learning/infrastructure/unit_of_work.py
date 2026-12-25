@@ -15,12 +15,7 @@ from src.modules.learning.infrastructure.repositories import (
 
 
 class SqlAlchemyLearningUnitOfWork:
-    """Learning repositories sharing one AsyncSession and its transaction.
-
-    Like User Profiles' unit of work, ``transaction()`` joins the transaction
-    that the authentication reads began on the request's session, instead of
-    calling ``session.begin()``, which would refuse to start a second one.
-    """
+    """Learning repositories sharing one AsyncSession and its transaction."""
 
     courses: PublishedCourseRepository
     progress: UserLessonProgressRepository
@@ -32,10 +27,5 @@ class SqlAlchemyLearningUnitOfWork:
 
     @asynccontextmanager
     async def transaction(self) -> AsyncIterator[LearningUnitOfWork]:
-        # BaseException also covers a cancelled request and a failed commit.
-        try:
+        async with self._session.begin():
             yield self
-            await self._session.commit()
-        except BaseException:
-            await self._session.rollback()
-            raise
