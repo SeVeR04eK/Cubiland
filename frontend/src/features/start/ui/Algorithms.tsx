@@ -1,11 +1,10 @@
 import { useState } from 'react';
 
+import { ALGORITHMS, CasePicture } from '@/features/algorithms';
 import { spacedMoves } from '@/shared/lib/cubeState';
 import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
 
-import { ALGORITHMS } from '../lib/lastLayer';
 import styles from './Algorithms.module.css';
-import { CasePicture } from './CasePicture';
 
 /** Every case of the last layer. On a large screen the one pointed at tells its moves. */
 export function Algorithms() {
