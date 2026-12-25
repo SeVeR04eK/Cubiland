@@ -84,10 +84,10 @@ export function TimerScreen({
   const inspects = settings.inspection !== 'OFF';
   const call = useInspectionAlerts(attempt.settings.inspection_alerts ? inspectedFrom : null);
 
+  // More than two digits cannot be read while they run.
+  const shown = attempt.settings.time_precision === 'SECONDS' ? 0 : 2;
   let live;
   if (running) {
-    // More than two digits cannot be read while they run.
-    const shown = attempt.settings.time_precision === 'SECONDS' ? 0 : 2;
     live = { from: startedAt, format: (ms: number) => formatTime(ms, shown) };
   } else if (inspecting) {
     live = {
@@ -107,6 +107,7 @@ export function TimerScreen({
             phase={phase}
             atRest={lastSolve ? formatResult(lastSolve, decimals) : formatTime(0, decimals)}
             measured={lastSolve ? formatTime(lastSolve.duration_ms, decimals) : undefined}
+            zero={formatTime(0, shown)}
             isRecord={isRecord}
             live={live}
             above={

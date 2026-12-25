@@ -1,4 +1,6 @@
 .stickers {
+  grid-row: 1;
+  align-self: end;
   display: grid;
   grid-template-columns: repeat(var(--count), minmax(0, 44px));
   gap: 8px;
@@ -24,6 +26,7 @@
 }
 
 .notes {
+  grid-row: 3;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -49,7 +52,20 @@
   margin-top: 36px;
 }
 
+/* They come and go around the time, which moves on its own. */
+.stickers,
+.notes {
+  transition:
+    opacity var(--duration-feedback) var(--easing-out),
+    visibility var(--duration-feedback);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
 .hidden {
+  opacity: 0;
   visibility: hidden;
 }
 
@@ -73,5 +89,24 @@
 
   .cancel {
     margin-top: 28px;
+  }
+}
+
+/* A phone on its side has little room below the time. */
+@media (max-height: 479px) {
+  .stickers {
+    margin-bottom: 20px;
+  }
+
+  .notes {
+    margin-top: 8px;
+  }
+
+  .hint {
+    margin-top: 0;
+  }
+
+  .cancel {
+    margin-top: 8px;
   }
 }

@@ -232,7 +232,9 @@ State is never conveyed by color alone.
 | Ready to start | Signal/Ready, the whole screen | White, larger |
 | Running | Dark | White, larger |
 
-From holding to stopping, only the clock is on the screen.
+From holding to stopping, only the clock is on the screen. Its middle is at the
+same point during the inspection, the hold and the solve. In the frames the
+countdown stands 21 px higher; the app differs, so that the digits do not jump.
 
 ## 9. Icons & Pictures
 
@@ -272,9 +274,10 @@ The development-only `/design-system` page shows them all. See the
 
 The design does not define motion. The app uses 150 ms for feedback, 200 ms for
 transitions and 280 ms for what rises from the foot of a phone. Only position,
-opacity and clipping are animated, and nothing that people use all the time,
-such as the clock and the navigation. With Reduced Motion, state changes apply
-immediately.
+opacity and clipping are animated, and nothing that people use all the time, such
+as the navigation. The one exception is the clock: it glides between its place in
+the page and the middle of the screen, because it would jump otherwise. With
+Reduced Motion, state changes apply immediately.
 
 ## 12. Design References
 
