@@ -154,6 +154,14 @@
   --link: var(--brand-sky);
   --success: var(--signal-ready-light);
   --error: var(--signal-stop-light);
+  /* Each average has its colour in every chart, and Ao12 the one of the brand. All
+     of them differ for the colour blind too; yellow and red mean something else. */
+  --average-mo3: #cb5910;
+  --average-ao5: #08b6a6;
+  --average-ao12: var(--brand-azure);
+  --average-ao25: #df277d;
+  --average-ao50: #3bbc09;
+  --average-ao100: #b484e3;
 }
 
 [data-ground='sheet'] {
@@ -168,4 +176,10 @@
   --link: var(--brand-cobalt);
   --success: var(--signal-ready);
   --error: var(--signal-stop);
+  --average-mo3: #f96008;
+  --average-ao5: #1f9ea9;
+  --average-ao12: var(--action-ground);
+  --average-ao25: #fc4895;
+  --average-ao50: #196400;
+  --average-ao100: #7700ab;
 }

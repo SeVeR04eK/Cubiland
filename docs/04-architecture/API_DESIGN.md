@@ -705,7 +705,12 @@ All times are whole milliseconds and include the penalty. Clients cut off the di
       "dnf_count": 1,
       "mean_ms": 11001,
       "best_ms": 10000,
-      "ao12": null
+      "mo3": { "is_dnf": true, "time_ms": null },
+      "ao5": null,
+      "ao12": null,
+      "ao25": null,
+      "ao50": null,
+      "ao100": null
     }
   ]
 }
@@ -714,7 +719,7 @@ All times are whole milliseconds and include the penalty. Clients cut off the di
 - `points` covers the whole history, oldest first, with at most 100 points.
 - Up to 100 solves have a point each. In a longer history, a point stands for several consecutive solves: always the same number, except that the last point can have fewer.
 - `mean_ms` and `best_ms` leave out DNFs. Both are null if every solve of the point is a DNF.
-- `ao12` is the Ao12 that ends with the last solve of the point, in the session of that solve. It has the same form as `current` in Section 8.3, and is null while that session has too few solves.
+- `mo3` to `ao100` are the averages that end with the last solve of the point, in the session of that solve. Each has the same form as `current` in Section 8.3, and is null while that session has too few solves.
 
 ## 9. Admin API
 

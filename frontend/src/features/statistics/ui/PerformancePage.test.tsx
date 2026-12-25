@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -11,6 +11,7 @@ import {
   stubSolvingApi,
 } from '@/features/solving/test/fixtures';
 
+import { useHiddenLines } from '../model/hiddenLines';
 import { renderStatistics, solvesOf } from '../test/fixtures';
 
 const title = (name: string | RegExp) => screen.findByRole('heading', { level: 1, name });
@@ -27,6 +28,7 @@ describe('PerformancePage', () => {
     // Dates of the same year are written without it.
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-24T09:00:00') });
     resetSolvingStores();
+    useHiddenLines.setState({ hidden: [] });
     setAuthState('authenticated');
   });
 
@@ -150,6 +152,46 @@ describe('PerformancePage', () => {
 
       expect(await screen.findByText(/A sticker is the mean of up to 5 solves\./)).toBeVisible();
       expect(screen.getByText('One sticker is up to 50 solves, in steps of five seconds.'));
+    });
+
+    it('shows a line for every average with a time and for the mean', async () => {
+      const api = stubSolvingApi([session('main', 'Session 1')]);
+      api.solves = solvesOf([...twelve, 20_000, 19_000]);
+      renderStatistics();
+      await title(/since 11\sNovember/);
+
+      const lines = within(screen.getByRole('group', { name: 'Lines in the chart' }));
+      const boxes = lines.getAllByRole('checkbox');
+      // There are too few solves for an average of 25.
+      expect(boxes.map((box) => box.closest('label')?.textContent)).toEqual([
+        expect.stringMatching(/^Mo3\d/),
+        expect.stringMatching(/^Ao5\d/),
+        expect.stringMatching(/^Ao12\d/),
+        expect.stringMatching(/^Mean\d/),
+      ]);
+      for (const box of boxes) expect(box).toBeChecked();
+    });
+
+    it('hides a line and remembers that', async () => {
+      const api = stubSolvingApi([session('main', 'Session 1')]);
+      api.solves = solvesOf([...twelve, 20_000]);
+      renderStatistics();
+      const line = () =>
+        document.querySelector('path[stroke="var(--average-ao5)"]')!.getAttribute('class');
+      const box = () => screen.findByRole('checkbox', { name: /^Ao5/ });
+
+      expect(await box()).toBeChecked();
+      expect(line()).not.toMatch(/hidden/);
+      await userEvent.click(await box());
+      expect(line()).toMatch(/hidden/);
+      expect(localStorage.getItem('cubiland-hidden-lines')).toContain('ao5');
+      cleanup();
+      renderStatistics();
+
+      expect(await box()).not.toBeChecked();
+      expect(line()).toMatch(/hidden/);
+      await userEvent.click(await box());
+      expect(line()).not.toMatch(/hidden/);
     });
 
     it('leaves a gap in the line and a cross where a DNF is', async () => {

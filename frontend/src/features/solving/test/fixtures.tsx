@@ -170,18 +170,25 @@ function statisticsOf(kind: string | undefined, solves: Solve[]): unknown {
       dnf_count,
       mean_ms,
       best_ms: best ? resultOf(best) : null,
-      ao12: ao12At(group.at(-1)!, oldestFirst),
+      ...averagesAt(group.at(-1)!, oldestFirst),
     });
   }
   return { points };
 }
 
-/** The average of 12 of a session that ends with a solve. */
-function ao12At(last: Solve, oldestFirst: Solve[]) {
+/** Each average of a session that ends with a solve, such as `ao12`. */
+function averagesAt(last: Solve, oldestFirst: Solve[]) {
   const own = oldestFirst.slice(0, oldestFirst.indexOf(last) + 1);
-  const results = own.filter((solve) => solve.session_id === last.session_id).map(resultOf);
-  const rule = METRICS.find(({ metric }) => metric === 'AO12')!;
-  return toResult(calculateMetric(results.reverse(), rule).current);
+  const results = own
+    .filter((solve) => solve.session_id === last.session_id)
+    .map(resultOf)
+    .reverse();
+  return Object.fromEntries(
+    METRICS.map((rule) => [
+      rule.metric.toLowerCase(),
+      toResult(calculateMetric(results, rule).current),
+    ]),
+  );
 }
 
 /** The solves of the best average, as the API finds them. */

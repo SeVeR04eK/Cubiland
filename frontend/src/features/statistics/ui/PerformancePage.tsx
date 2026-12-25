@@ -156,6 +156,7 @@ export function PerformancePage() {
         <SolveTimesChart
           points={points}
           best={best.time_ms}
+          mean={mean_ms}
           decimals={decimals}
           className={styles.chart}
         />
