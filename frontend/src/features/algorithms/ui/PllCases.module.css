@@ -121,20 +121,23 @@
     font: var(--type-row-title);
   }
 
-  .moves {
-    margin-top: 0;
+  /* Without a position of its own, so that the link still covers the whole case. */
+  .about {
+    display: grid;
+    flex: 1;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
   }
 
-  .about {
-    position: relative;
-    flex: 1;
+  .moves {
+    grid-column: 1 / -1;
+    margin-top: 0;
   }
 
   /* In the line of the name, at its end. */
   .best {
-    position: absolute;
-    top: 3px;
-    right: 0;
+    grid-row: 1;
+    grid-column: 2;
     margin: 0;
   }
 }

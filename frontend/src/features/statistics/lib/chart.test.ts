@@ -20,6 +20,12 @@ describe('timeTicks', () => {
     expect(timeTicks([58_410, 95_000])).toEqual([60_000, 70_000, 80_000, 90_000, 100_000]);
   });
 
+  it('has fewer lines where they are asked for, and still reaches the slowest time', () => {
+    const hour = 3_600_000;
+    expect(timeTicks([3_340, 5_210], 3)).toEqual([3_000, 4_000, 5_000, 6_000]);
+    expect(timeTicks([hour, 20 * hour, 21 * hour], 3)).toEqual([0, 7 * hour, 14 * hour, 21 * hour]);
+  });
+
   it.each([[[42_810]], [[0]], [[9_000, 9_001]], [[8_000, 3_600_000]], [[1_000, 86_400_000]]])(
     'gives %j a scale with a few lines',
     (values) => {
