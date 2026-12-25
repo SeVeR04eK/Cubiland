@@ -67,7 +67,7 @@
 }
 
 .tileCube {
-  width: calc(var(--cube-share) * min(89.5px, 70%));
+  width: min(89.5px, 70%);
   height: auto;
 }
 
@@ -141,7 +141,7 @@
   }
 
   .tileCube {
-    width: calc(var(--cube-share) * 58.2px);
+    width: 58.2px;
   }
 
   .controls {

@@ -28,9 +28,9 @@ export function MatPage({ title, text, actions, cube }: MatPageProps) {
       </div>
       <div className={styles.picture}>
         {cube === 'lostCorner' ? (
-          <LostCornerCube className={styles.lostCorner} />
+          <LostCornerCube className={styles.cube} />
         ) : (
-          <Cube state={SOLVED_CUBE} move="U" progress={0.5} shadow className={styles.stuck} />
+          <Cube state={SOLVED_CUBE} move="U" progress={0.5} shadow className={styles.cube} />
         )}
       </div>
     </main>

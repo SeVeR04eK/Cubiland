@@ -1,5 +1,4 @@
 import { lessonGuide } from '@/features/learning';
-import { cx } from '@/shared/lib/cx';
 import { Cube, TextLink } from '@/shared/ui';
 
 import { exercisesFrom } from '../lib/exercises';
@@ -21,12 +20,7 @@ export function Exercises({ entries }: { entries: NonNullable<Overview['learning
           const { cube } = lessonGuide(lessonId);
           return (
             <li key={lessonId} className={styles.exercise}>
-              <Cube
-                {...cube}
-                fit
-                ground="sheet"
-                className={cx(styles.cube, cube.move && styles.turned)}
-              />
+              <Cube {...cube} ground="sheet" className={styles.cube} />
               <div className={styles.about}>
                 <h3 className={styles.title}>{title}</h3>
                 <p className={styles.text}>{text}</p>

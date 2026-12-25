@@ -15,7 +15,7 @@ export function LessonCube({ lessonId, ground, className }: LessonCubeProps) {
   const { cube } = lessonGuide(lessonId);
   return (
     <span className={cx(styles.box, className)}>
-      <Cube {...cube} fit ground={ground} />
+      <Cube {...cube} ground={ground} />
     </span>
   );
 }
