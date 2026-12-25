@@ -201,7 +201,8 @@ server: nothing on it is loaded, so nothing on it can fail or move.
   Mark a lesson with `isOpen` when it is published; the others say "Later".
   "Start lesson 1" uses the id from `backend/content/courses`, and a visitor signs
   in or creates an account first.
-- **Six letters:** the buttons turn a `TurningCube`. It waits in the middle of its
+- **Every move has a letter:** six buttons for each kind of move turn a
+  `TurningCube`. It waits in the middle of its
   first move; the next press goes on from there.
 - **Sample account:** `lib/sampleAccount.ts` has its times in seconds and the days
   before today, so the chart always ends today. `SolveTimesChart` draws it, the same
@@ -256,6 +257,12 @@ lesson to complete first. Opening a lesson for the first time records it as in
 progress. After every save `useSaveProgress` loads the course progress again,
 because only the API knows what that unlocked. Opening the address of the
 completion page completes nothing.
+
+**Moves.** `LessonPlayer` shows the moves of a lesson on a cube. The cube, its
+text and the buttons fit into the window together: `--cube` in
+`LessonPage.module.css` makes the cube as large as there is room for, and
+lessons without moves use the same size. Only high windows show a picture with
+each move.
 
 **Content.** `LessonBlocks` renders each block type of the lesson content
 described in [API_DESIGN.md](../docs/04-architecture/API_DESIGN.md) and leaves
