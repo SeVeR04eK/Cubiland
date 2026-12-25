@@ -7,7 +7,7 @@ import styles from './Tabs.module.css';
 export interface TabsProps {
   /** Names the group of pages for assistive technology. */
   label: string;
-  tabs: readonly { to: string; label: string; end?: boolean }[];
+  tabs: readonly { to: string; label: string; end?: boolean; count?: number }[];
   className?: string;
 }
 
@@ -18,6 +18,12 @@ export function Tabs({ label, tabs, className }: TabsProps) {
       {tabs.map((tab) => (
         <NavLink key={tab.to} to={tab.to} end={tab.end} className={styles.tab}>
           {tab.label}
+          {tab.count !== undefined && (
+            <>
+              {' '}
+              <span className={styles.count}>{tab.count}</span>
+            </>
+          )}
         </NavLink>
       ))}
     </nav>

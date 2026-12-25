@@ -71,6 +71,7 @@ describe('AppLayout', () => {
     expect(screen.getByRole('link', { name: 'Cubiland' })).toHaveAttribute('href', '/');
     expect(destinations()).toEqual([
       ['Learn', '/courses'],
+      ['Algorithms', '/algorithms'],
       ['Practice', '/practice'],
       ['Timer', '/timer'],
       ['Statistics', '/statistics'],
@@ -85,6 +86,7 @@ describe('AppLayout', () => {
 
     expect(destinations().map(([label]) => label)).toEqual([
       'Learn',
+      'Algorithms',
       'Timer',
       'Practice',
       'Statistics',
