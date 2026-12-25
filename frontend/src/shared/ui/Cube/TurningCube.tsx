@@ -1,4 +1,4 @@
-import { type Ref, useImperativeHandle, useLayoutEffect, useRef } from 'react';
+import { type ReactNode, type Ref, useImperativeHandle, useLayoutEffect, useRef } from 'react';
 
 import { parseMove } from '@/shared/lib/cubeState';
 
@@ -21,6 +21,8 @@ export interface TurningCubeProps extends CubeFrameProps {
   onRest?: () => void;
   /** Milliseconds for a quarter turn. */
   quarterTurn?: number;
+  /** What lies on the cube, such as arrows from `topPath`. It does not turn with a layer. */
+  children?: ReactNode;
 }
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -61,6 +63,7 @@ export function TurningCube({
   onMove,
   onRest,
   quarterTurn,
+  children,
   ...frame
 }: TurningCubeProps) {
   const groupRef = useRef<SVGGElement>(null);
@@ -101,6 +104,7 @@ export function TurningCube({
   return (
     <CubeFrame {...frame}>
       <g ref={groupRef} strokeWidth={BODY_STROKE} strokeLinejoin="round" paintOrder="stroke" />
+      {children}
     </CubeFrame>
   );
 }

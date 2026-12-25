@@ -32,6 +32,7 @@ export {
   type PlayerMove,
   restProgress,
 } from './Cube/movePlayer';
+export { topPath } from './Cube/geometry';
 export { StickerFace, type StickerFaceProps } from './StickerFace/StickerFace';
 export { Avatar, type AvatarProps } from './Avatar/Avatar';
 export { STICKER_COLORS } from './stickerColors';
