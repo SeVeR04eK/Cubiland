@@ -1,4 +1,5 @@
-export { learningStreakQuery, lessonQuery } from './api/queries';
+export { coursesQuery, learningStreakQuery, lessonQuery } from './api/queries';
+export type { LessonBlock, LessonContent, SkillLevel } from './api/types';
 export { coursePath, courseToContinue, lessonPath, nextLesson, startLabel } from './lib/course';
 export { lessonGuide } from './lib/lessonGuides';
 export {
@@ -15,4 +16,5 @@ export { CoursePage } from './ui/CoursePage';
 export { LessonActivity } from './ui/LessonActivity';
 export { LessonCompletionPage } from './ui/LessonCompletionPage';
 export { LessonPage } from './ui/LessonPage';
+export { LessonReading } from './ui/LessonReading';
 export { LessonStickers } from './ui/LessonStickers';

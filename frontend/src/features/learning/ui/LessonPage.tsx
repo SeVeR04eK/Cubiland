@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
 import { usePageTitle } from '@/shared/lib/usePageTitle';
@@ -18,15 +18,11 @@ import {
   nextLesson,
   whatOpens,
 } from '../lib/course';
-import { lessonGuide } from '../lib/lessonGuides';
-import { areCases, passagesOf } from '../lib/moves';
 import { loadFailure } from '@/shared/lib/loadFailure';
 import { useSaveProgress } from '../model/useSaveProgress';
-import { LessonBlocks } from './LessonBlocks';
-import { LessonCase } from './LessonCase';
-import { LessonCube } from './LessonCube';
 import styles from './LessonPage.module.css';
-import { LessonPlayer, LessonPlayerLoading } from './LessonPlayer';
+import { LessonPlayerLoading } from './LessonPlayer';
+import { LessonReading } from './LessonReading';
 import { LessonStickers } from './LessonStickers';
 
 /** One lesson to read and complete, beside a cube that shows its moves. */
@@ -127,65 +123,30 @@ interface LessonViewProps {
 }
 
 function LessonView({ course, lessons, index, lesson, progress }: LessonViewProps) {
-  const { content, title } = lesson;
-  const guide = lessonGuide(lesson.id);
-  const passages = useMemo(() => passagesOf(content.blocks, guide), [content.blocks, guide]);
-  const allMoves = useMemo(() => passages.flat(), [passages]);
-  const hasCases = areCases(passages);
-  /** The case on the cube, and how often the reader has asked for one. */
-  const [shown, setShown] = useState({ passage: 0, requests: 0 });
   const stickers = <LessonStickers lessonCount={lessons.length} progress={progress} />;
   const state = lessonState(progress, lesson.id);
   useRecordOpened(lesson.id, state === 'NOT_STARTED');
 
   return (
-    <main className={styles.page}>
+    <>
       <TopBarEnd>
         <span className={styles.phonePlace}>
           {stickers}
           {index + 1} of {lessons.length}
         </span>
       </TopBarEnd>
-      <div data-ground="mat" className={styles.mat}>
-        <div className={styles.tools}>
-          <p className={styles.place}>
+      <LessonReading
+        lesson={lesson}
+        place={
+          <>
             {stickers}
             <strong>{course.title}</strong>
             <span>
               Lesson {index + 1} of {lessons.length}
             </span>
-          </p>
-          {allMoves.length > 0 ? (
-            <LessonPlayer
-              key={shown.requests}
-              moves={hasCases ? passages[shown.passage]! : allMoves}
-              playsAtOnce={shown.requests > 0}
-            />
-          ) : (
-            <LessonCube lessonId={lesson.id} ground="mat" className={styles.picture} />
-          )}
-        </div>
-      </div>
-      <article data-ground="sheet" className={styles.sheet}>
-        <h1 className={styles.title}>{title}</h1>
-        <p className={styles.lead}>{content.objective}</p>
-        <LessonBlocks
-          blocks={content.blocks}
-          renderCase={
-            hasCases
-              ? (passage, text) => (
-                  <LessonCase
-                    moves={passages[passage]!}
-                    text={text}
-                    hasPicture={Boolean(guide.end)}
-                    fromAbove={guide.fromAbove}
-                    isShown={passage === shown.passage}
-                    onShow={() => setShown(({ requests }) => ({ passage, requests: requests + 1 }))}
-                  />
-                )
-              : undefined
-          }
-        />
+          </>
+        }
+      >
         <LessonEnd
           courseId={course.id}
           lessonId={lesson.id}
@@ -193,8 +154,8 @@ function LessonView({ course, lessons, index, lesson, progress }: LessonViewProp
           number={index + 1}
           following={lessons[index + 1]}
         />
-      </article>
-    </main>
+      </LessonReading>
+    </>
   );
 }
 
