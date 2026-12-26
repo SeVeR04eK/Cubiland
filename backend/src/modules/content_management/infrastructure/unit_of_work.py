@@ -4,12 +4,12 @@ from contextlib import asynccontextmanager
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.modules.content_management.application.unit_of_work import (
-    CourseImportUnitOfWork,
+    CourseContentUnitOfWork,
 )
 from src.modules.learning.domain import CourseContentRepository
 
 
-class SqlAlchemyCourseImportUnitOfWork:
+class SqlAlchemyCourseContentUnitOfWork:
     """One transaction around the content repository.
 
     ``content`` must be bound to the same session; the composition root builds
@@ -23,6 +23,6 @@ class SqlAlchemyCourseImportUnitOfWork:
         self._session = session
 
     @asynccontextmanager
-    async def transaction(self) -> AsyncIterator[CourseImportUnitOfWork]:
+    async def transaction(self) -> AsyncIterator[CourseContentUnitOfWork]:
         async with self._session.begin():
             yield self
