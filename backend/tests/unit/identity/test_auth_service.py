@@ -19,22 +19,22 @@ from structlog.testing import capture_logs
 
 from src.core.paths import BACKEND_ROOT
 from src.modules.identity.application import email_delivery as email_delivery_module
+from src.modules.identity.application.account_emails import render_verify_email
 from src.modules.identity.application.account_profiles import AccountProfile
 from src.modules.identity.application.auth_service import (
     AuthenticationResult,
-    IdentityAuthService,
+    AuthService,
 )
 from src.modules.identity.application.email_delivery import EmailOutboxDispatcher
 from src.modules.identity.application.email_outbox import EmailDeliveryMessage
-from src.modules.identity.application.email_verification_email import (
-    build_email_verification_url,
-    render_email_verification_email,
-)
 from src.modules.identity.application.exceptions import (
     EmailDeliveryError,
     EmailOutboxPayloadDecryptionError,
     InvalidAccountProfileError,
     PermanentEmailDeliveryError,
+)
+from src.modules.identity.application.registration_service import (
+    RegistrationService,
 )
 from src.modules.identity.domain.entities.email_verification_token import (
     EmailVerificationToken,
@@ -78,7 +78,6 @@ from src.modules.identity.infrastructure.unit_of_work import (
 from src.modules.identity.presentation.dependencies import (
     AuthenticatedUser,
     require_role,
-    session_is_valid,
 )
 from src.modules.identity.presentation.router import logout_all
 from src.shared.domain import UserId
@@ -445,7 +444,7 @@ def _service(sessions: list[RefreshSession]):
         FakeSessions(sessions),
         FakeProfiles({"player_one": USER_ID}),
     )
-    service = IdentityAuthService(
+    service = AuthService(
         unit_of_work=work,
         password_hasher=FakePasswordHasher(),
         token_service=FakeAccessTokens(),
@@ -659,15 +658,9 @@ def test_registration_creates_account_and_profile_in_one_transaction() -> None:
             await super().send(recipient, subject, body)
 
     provider = RecordingProvider()
-    service = IdentityAuthService(
+    service = RegistrationService(
         unit_of_work=work,
         password_hasher=FakePasswordHasher(),
-        token_service=FakeAccessTokens(),
-        refresh_token_service=FakeRefreshTokens(),
-        config=SimpleNamespace(
-            access_token_lifetime=timedelta(minutes=15),
-            refresh_token_lifetime=timedelta(days=30),
-        ),
         clock=FakeClock(),
         email_provider=provider,
     )
@@ -738,7 +731,7 @@ def test_registration_creates_account_and_profile_in_one_transaction() -> None:
 async def test_resending_verification_delivers_synchronously_without_celery(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from src.infrastructure.celery_app import email_scheduler
+    from src.infrastructure.celery_app.celery import app
 
     existing_user = User.create(
         Email("player@example.com"),
@@ -776,16 +769,10 @@ async def test_resending_verification_delivers_synchronously_without_celery(
     def fail_if_scheduled(*_args, **_kwargs) -> None:
         raise AssertionError("Resend must deliver directly, not schedule a task.")
 
-    monkeypatch.setattr(email_scheduler.app, "send_task", fail_if_scheduled)
-    service = IdentityAuthService(
+    monkeypatch.setattr(app, "send_task", fail_if_scheduled)
+    service = RegistrationService(
         unit_of_work=work,
         password_hasher=FakePasswordHasher(),
-        token_service=FakeAccessTokens(),
-        refresh_token_service=FakeRefreshTokens(),
-        config=SimpleNamespace(
-            access_token_lifetime=timedelta(minutes=15),
-            refresh_token_lifetime=timedelta(days=30),
-        ),
         clock=FakeClock(),
         email_provider=provider,
     )
@@ -817,8 +804,8 @@ async def test_resending_verification_delivers_synchronously_without_celery(
     resend_body = provider.emails[0][2]
     resend_match = re.search(r"/verify-email\?token=([^\s&]+)", resend_body)
     assert resend_match is not None
-    assert resend_body == render_email_verification_email(
-        build_email_verification_url("http://localhost:3000", resend_match.group(1))
+    assert resend_body == render_verify_email(
+        "http://localhost:3000", resend_match.group(1)
     )
     assert (
         fresh_token.token_hash
@@ -846,15 +833,9 @@ async def test_resend_provider_failure_persists_retryable_outbox_state() -> None
         async def send(self, recipient: str, subject: str, body: str) -> None:
             raise EmailDeliveryError(error_code="provider_unavailable")
 
-    service = IdentityAuthService(
+    service = RegistrationService(
         unit_of_work=work,
         password_hasher=FakePasswordHasher(),
-        token_service=FakeAccessTokens(),
-        refresh_token_service=FakeRefreshTokens(),
-        config=SimpleNamespace(
-            access_token_lifetime=timedelta(minutes=15),
-            refresh_token_lifetime=timedelta(days=30),
-        ),
         clock=FakeClock(),
         email_provider=FailingProvider(),
     )
@@ -986,15 +967,9 @@ def test_failed_email_delivery_preserves_outbox_for_retry() -> None:
     users = RegistrationUsers()
     emails = FlakyProvider()
     work = FakeUnitOfWork(users, FakeSessions([]), FakeProfiles())
-    service = IdentityAuthService(
+    service = RegistrationService(
         unit_of_work=work,
         password_hasher=FakePasswordHasher(),
-        token_service=FakeAccessTokens(),
-        refresh_token_service=FakeRefreshTokens(),
-        config=SimpleNamespace(
-            access_token_lifetime=timedelta(minutes=15),
-            refresh_token_lifetime=timedelta(days=30),
-        ),
         clock=FakeClock(),
         email_provider=emails,
     )
@@ -1021,7 +996,8 @@ def test_failed_email_delivery_preserves_outbox_for_retry() -> None:
     outbox_record["last_attempt_at"] = None
     outbox_record["available_at"] = NOW
     emails.fail = False
-    delivered = asyncio.run(service._email_dispatcher.deliver(outbox_id))
+    dispatcher = EmailOutboxDispatcher(work, emails, FakeClock())
+    delivered = asyncio.run(dispatcher.deliver(outbox_id))
 
     assert delivered is True
     assert emails.emails == [
@@ -1139,7 +1115,7 @@ def test_registration_token_verifies_account_and_cannot_be_reused() -> None:
     users = RegistrationUsers()
     emails = CapturingEmailProvider()
     work = FakeUnitOfWork(users, FakeSessions([]), FakeProfiles())
-    service = IdentityAuthService(
+    service = AuthService(
         unit_of_work=work,
         password_hasher=FakePasswordHasher(),
         token_service=FakeAccessTokens(),
@@ -1149,11 +1125,16 @@ def test_registration_token_verifies_account_and_cannot_be_reused() -> None:
             refresh_token_lifetime=timedelta(days=30),
         ),
         clock=SimpleNamespace(now=lambda: datetime.now(UTC)),
+    )
+    registration = RegistrationService(
+        unit_of_work=work,
+        password_hasher=FakePasswordHasher(),
+        clock=SimpleNamespace(now=lambda: datetime.now(UTC)),
         email_provider=emails,
     )
 
     user, _profile = asyncio.run(
-        service.register(
+        registration.register(
             "player@example.com",
             "long passphrase",
             "player_one",
@@ -1172,26 +1153,20 @@ def test_registration_token_verifies_account_and_cannot_be_reused() -> None:
     token_match = re.search(r"/verify-email\?token=([^\s&]+)", body)
     assert token_match is not None
     token = token_match.group(1)
-    asyncio.run(service.verify_email(token))
+    asyncio.run(registration.verify_email(token))
     assert user.is_verified
     asyncio.run(service.login("player@example.com", "long passphrase", "127.0.0.1"))
 
     with pytest.raises(InvalidEmailVerificationTokenError):
-        asyncio.run(service.verify_email(token))
+        asyncio.run(registration.verify_email(token))
 
 
 def test_expired_email_verification_token_is_rejected() -> None:
     users = RegistrationUsers()
     work = FakeUnitOfWork(users, FakeSessions([]), FakeProfiles())
-    service = IdentityAuthService(
+    service = RegistrationService(
         unit_of_work=work,
         password_hasher=FakePasswordHasher(),
-        token_service=FakeAccessTokens(),
-        refresh_token_service=FakeRefreshTokens(),
-        config=SimpleNamespace(
-            access_token_lifetime=timedelta(minutes=15),
-            refresh_token_lifetime=timedelta(days=30),
-        ),
         clock=SimpleNamespace(now=lambda: datetime.now(UTC)),
         email_provider=CapturingEmailProvider(),
     )
@@ -1226,18 +1201,12 @@ class CompromisedChecker:
 def test_registration_rejects_known_compromised_password_before_create() -> None:
     users = RegistrationUsers()
     work = FakeUnitOfWork(users, FakeSessions([]), FakeProfiles())
-    service = IdentityAuthService(
+    service = RegistrationService(
         unit_of_work=work,
         password_hasher=FakePasswordHasher(),
-        token_service=FakeAccessTokens(),
-        refresh_token_service=FakeRefreshTokens(),
-        config=SimpleNamespace(
-            access_token_lifetime=timedelta(minutes=15),
-            refresh_token_lifetime=timedelta(days=30),
-        ),
         clock=FakeClock(),
-        compromised_password_checker=CompromisedChecker(compromised=True),
         email_provider=CapturingEmailProvider(),
+        compromised_password_checker=CompromisedChecker(compromised=True),
     )
 
     with pytest.raises(InvalidPasswordError):
@@ -1392,18 +1361,12 @@ class UnavailableCompromisedChecker:
 def test_registration_fails_closed_when_compromise_provider_is_unavailable() -> None:
     users = RegistrationUsers()
     work = FakeUnitOfWork(users, FakeSessions([]), FakeProfiles())
-    service = IdentityAuthService(
+    service = RegistrationService(
         unit_of_work=work,
         password_hasher=FakePasswordHasher(),
-        token_service=FakeAccessTokens(),
-        refresh_token_service=FakeRefreshTokens(),
-        config=SimpleNamespace(
-            access_token_lifetime=timedelta(minutes=15),
-            refresh_token_lifetime=timedelta(days=30),
-        ),
         clock=FakeClock(),
-        compromised_password_checker=UnavailableCompromisedChecker(),
         email_provider=CapturingEmailProvider(),
+        compromised_password_checker=UnavailableCompromisedChecker(),
     )
 
     with pytest.raises(CompromisedPasswordCheckUnavailableError):
@@ -1535,11 +1498,7 @@ def test_access_session_must_match_owner_and_be_active(
         revoked_at=revoked,
     )
 
-    assert session_is_valid(session, USER_ID, NOW) is expected
-
-
-def test_missing_access_session_is_invalid() -> None:
-    assert session_is_valid(None, USER_ID, NOW) is False
+    assert session.is_valid_for(USER_ID, at=NOW) is expected
 
 
 def test_require_role_accepts_matching_postgres_loaded_role() -> None:

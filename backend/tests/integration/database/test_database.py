@@ -12,7 +12,7 @@ from uuid import UUID, uuid4
 
 import pytest
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy import Integer, PrimaryKeyConstraint, select, text
 from sqlalchemy.engine import URL
@@ -37,10 +37,14 @@ from src.infrastructure.database.engine import SessionFactory, engine
 from src.main import lifespan
 from src.modules.identity.application.auth_service import (
     AuthenticationResult,
-    IdentityAuthService,
+    AuthService,
 )
 from src.modules.identity.application.email_delivery import EmailOutboxDispatcher
 from src.modules.identity.application.exceptions import EmailDeliveryError
+from src.modules.identity.application.password_reset_service import (
+    PasswordResetService,
+)
+from src.modules.identity.application.registration_service import RegistrationService
 from src.modules.identity.domain.exceptions import (
     AccountThrottleUnavailableError,
     InvalidCredentialsError,
@@ -403,21 +407,21 @@ async def test_login_rehashes_outdated_argon2_hash_in_database(
 
     async with isolated_session_factory() as session:
         current_hasher = Argon2IdPasswordHasher()
-        service = IdentityAuthService(
-            build_identity_unit_of_work(session),
-            current_hasher,
-            JwtAccessTokenService(
+        service = AuthService(
+            unit_of_work=build_identity_unit_of_work(session),
+            password_hasher=current_hasher,
+            token_service=JwtAccessTokenService(
                 secret="test-secret-that-is-not-used-outside-this-test",
                 issuer="cubiland-test",
                 audience="cubiland-test",
                 lifetime=timedelta(minutes=15),
             ),
-            SecureRefreshTokenService(),
-            IdentityRuntimeConfig(
+            refresh_token_service=SecureRefreshTokenService(),
+            config=IdentityRuntimeConfig(
                 access_token_lifetime=timedelta(minutes=15),
                 refresh_token_lifetime=timedelta(days=30),
             ),
-            SimpleNamespace(now=lambda: datetime.now(UTC)),
+            clock=SimpleNamespace(now=lambda: datetime.now(UTC)),
         )
 
         result = await service.login(
@@ -542,19 +546,19 @@ async def test_username_login_rehash_cannot_overwrite_concurrent_password_reset(
     )
     refresh_tokens = SecureRefreshTokenService()
 
-    def create_service(session: AsyncSession, *, gated: bool) -> IdentityAuthService:
-        return IdentityAuthService(
-            GatedUnitOfWork(session) if gated else build_identity_unit_of_work(session),
-            hasher,
-            access_tokens,
-            refresh_tokens,
-            identity_config,
-            SimpleNamespace(now=lambda: datetime.now(UTC)),
-        )
+    clock = SimpleNamespace(now=lambda: datetime.now(UTC))
 
     async def login() -> AuthenticationResult:
         async with isolated_session_factory() as session:
-            return await create_service(session, gated=True).login(
+            service = AuthService(
+                GatedUnitOfWork(session),
+                hasher,
+                access_tokens,
+                refresh_tokens,
+                identity_config,
+                clock,
+            )
+            return await service.login(
                 "username_rehash_race",
                 login_password,
                 client_ip="127.0.0.1",
@@ -562,10 +566,10 @@ async def test_username_login_rehash_cannot_overwrite_concurrent_password_reset(
 
     async def reset() -> bool:
         async with isolated_session_factory() as session:
-            return await create_service(session, gated=False).reset_password(
-                raw_reset_token,
-                "new reset password phrase",
+            service = PasswordResetService(
+                build_identity_unit_of_work(session), hasher, identity_config, clock
             )
+            return await service.reset(raw_reset_token, "new reset password phrase")
 
     async def wait_for_user_lock_waiter(task: asyncio.Task[bool]) -> None:
         deadline = asyncio.get_running_loop().time() + 10
@@ -671,21 +675,21 @@ async def test_failed_login_with_outdated_hash_does_not_rehash_or_create_session
 
     async with isolated_session_factory() as session:
         hasher = Argon2IdPasswordHasher()
-        service = IdentityAuthService(
-            build_identity_unit_of_work(session),
-            hasher,
-            JwtAccessTokenService(
+        service = AuthService(
+            unit_of_work=build_identity_unit_of_work(session),
+            password_hasher=hasher,
+            token_service=JwtAccessTokenService(
                 secret="test-secret-that-is-not-used-outside-this-test",
                 issuer="cubiland-test",
                 audience="cubiland-test",
                 lifetime=timedelta(minutes=15),
             ),
-            SecureRefreshTokenService(),
-            IdentityRuntimeConfig(
+            refresh_token_service=SecureRefreshTokenService(),
+            config=IdentityRuntimeConfig(
                 access_token_lifetime=timedelta(minutes=15),
                 refresh_token_lifetime=timedelta(days=30),
             ),
-            SimpleNamespace(now=lambda: datetime.now(UTC)),
+            clock=SimpleNamespace(now=lambda: datetime.now(UTC)),
         )
 
         with pytest.raises(InvalidCredentialsError):
@@ -765,13 +769,13 @@ async def test_concurrent_refresh_requests_serialize_and_revoke_token_family(
 
     async def refresh() -> AuthenticationResult:
         async with isolated_session_factory() as session:
-            service = IdentityAuthService(
-                build_identity_unit_of_work(session),
-                Mock(),
-                access_tokens,
-                refresh_tokens,
-                identity_config,
-                SimpleNamespace(now=lambda: datetime.now(UTC)),
+            service = AuthService(
+                unit_of_work=build_identity_unit_of_work(session),
+                password_hasher=Mock(),
+                token_service=access_tokens,
+                refresh_token_service=refresh_tokens,
+                config=identity_config,
+                clock=SimpleNamespace(now=lambda: datetime.now(UTC)),
             )
             return await service.refresh(original_refresh_token)
 
@@ -877,7 +881,6 @@ async def test_refresh_and_password_reset_follow_user_then_session_lock_order(
 ) -> None:
     import hashlib
 
-    from src.modules.identity.application.auth_service import IdentityAuthService
     from src.modules.identity.domain import PasswordResetToken
     from src.modules.identity.infrastructure.models import PasswordResetTokenModel
     from src.modules.identity.infrastructure.repositories import (
@@ -959,39 +962,39 @@ async def test_refresh_and_password_reset_follow_user_then_session_lock_order(
         def needs_rehash(self, _password_hash: PasswordHash) -> bool:
             return False
 
-    def create_service(
-        session: AsyncSession, *, reset_flow: bool
-    ) -> IdentityAuthService:
-        return IdentityAuthService(
-            GatedUnitOfWork(session, reset_flow=reset_flow),
-            TestPasswordHasher(),
-            JwtAccessTokenService(
-                secret="test-secret-that-is-not-used-outside-this-test",
-                issuer="cubiland-test",
-                audience="cubiland-test",
-                lifetime=timedelta(minutes=15),
-            ),
-            refresh_tokens,
-            SimpleNamespace(
-                access_token_lifetime=timedelta(minutes=15),
-                refresh_token_lifetime=timedelta(days=30),
-                password_reset_token_lifetime=timedelta(minutes=15),
-            ),
-            SimpleNamespace(now=lambda: datetime.now(UTC)),
-        )
+    clock = SimpleNamespace(now=lambda: datetime.now(UTC))
+    config = SimpleNamespace(
+        access_token_lifetime=timedelta(minutes=15),
+        refresh_token_lifetime=timedelta(days=30),
+        password_reset_token_lifetime=timedelta(minutes=15),
+    )
 
     async def reset_password() -> bool:
         async with isolated_session_factory() as session:
-            return await create_service(session, reset_flow=True).reset_password(
-                raw_reset_token,
-                "new reset password phrase",
+            service = PasswordResetService(
+                GatedUnitOfWork(session, reset_flow=True),
+                TestPasswordHasher(),
+                config,
+                clock,
             )
+            return await service.reset(raw_reset_token, "new reset password phrase")
 
     async def refresh_session():
         async with isolated_session_factory() as session:
-            return await create_service(session, reset_flow=False).refresh(
-                raw_refresh_token
+            service = AuthService(
+                GatedUnitOfWork(session, reset_flow=False),
+                TestPasswordHasher(),
+                JwtAccessTokenService(
+                    secret="test-secret-that-is-not-used-outside-this-test",
+                    issuer="cubiland-test",
+                    audience="cubiland-test",
+                    lifetime=timedelta(minutes=15),
+                ),
+                refresh_tokens,
+                config,
+                clock,
             )
+            return await service.refresh(raw_refresh_token)
 
     async def wait_for_user_lock_waiter(task: asyncio.Task) -> None:
         deadline = asyncio.get_running_loop().time() + 10
@@ -1374,21 +1377,21 @@ async def test_login_cleanup_failure_revokes_new_database_session(
             session.add(UserRoleModel(user_id=user_id, role_id=role.id))
 
     async with isolated_session_factory() as session:
-        service = IdentityAuthService(
-            build_identity_unit_of_work(session),
-            hasher,
-            JwtAccessTokenService(
+        service = AuthService(
+            unit_of_work=build_identity_unit_of_work(session),
+            password_hasher=hasher,
+            token_service=JwtAccessTokenService(
                 secret="test-secret-that-is-not-used-outside-this-test",
                 issuer="cubiland-test",
                 audience="cubiland-test",
                 lifetime=timedelta(minutes=15),
             ),
-            SecureRefreshTokenService(),
-            IdentityRuntimeConfig(
+            refresh_token_service=SecureRefreshTokenService(),
+            config=IdentityRuntimeConfig(
                 access_token_lifetime=timedelta(minutes=15),
                 refresh_token_lifetime=timedelta(days=30),
             ),
-            SimpleNamespace(now=lambda: datetime.now(UTC)),
+            clock=SimpleNamespace(now=lambda: datetime.now(UTC)),
             account_login_throttle=FailingCleanupThrottle(),
         )
 
@@ -1446,16 +1449,21 @@ async def test_registration_verification_login_and_protected_access(
             session.add(RoleModel(name=Role.USER.value))
 
     async with isolated_session_factory() as session:
-        service = IdentityAuthService(
-            build_identity_unit_of_work(session),
-            hasher,
-            token_service,
-            SecureRefreshTokenService(),
-            config,
-            SimpleNamespace(now=lambda: datetime.now(UTC)),
+        service = AuthService(
+            unit_of_work=build_identity_unit_of_work(session),
+            password_hasher=hasher,
+            token_service=token_service,
+            refresh_token_service=SecureRefreshTokenService(),
+            config=config,
+            clock=SimpleNamespace(now=lambda: datetime.now(UTC)),
+        )
+        registration = RegistrationService(
+            unit_of_work=build_identity_unit_of_work(session),
+            password_hasher=hasher,
+            clock=SimpleNamespace(now=lambda: datetime.now(UTC)),
             email_provider=email_provider,
         )
-        user, _profile = await service.register(
+        user, _profile = await registration.register(
             "verification-flow@example.test",
             "a sufficiently long passphrase",
             "verification_player",
@@ -1476,7 +1484,7 @@ async def test_registration_verification_login_and_protected_access(
                 client_ip="127.0.0.1",
             )
         with pytest.raises(InvalidEmailVerificationTokenError):
-            await service.verify_email("not-a-valid-token")
+            await registration.verify_email("not-a-valid-token")
 
         assert len(email_provider.emails) == 1
         assert (
@@ -1512,10 +1520,10 @@ async def test_registration_verification_login_and_protected_access(
         assert role_record is not None
         assert verification_token_record is not None
         await session.commit()
-        await service.verify_email(raw_token.group(1))
+        await registration.verify_email(raw_token.group(1))
 
         with pytest.raises(InvalidEmailVerificationTokenError):
-            await service.verify_email(raw_token.group(1))
+            await registration.verify_email(raw_token.group(1))
 
         verified = await service.login(
             "verification-flow@example.test",
@@ -1556,6 +1564,19 @@ async def test_registration_verification_login_and_protected_access(
         # The units of work of the request begin their own transactions.
         assert not session.in_transaction()
 
+        with pytest.raises(HTTPException) as unknown_session:
+            await get_current_user(
+                HTTPAuthorizationCredentials(
+                    scheme="Bearer",
+                    credentials=token_service.create_access_token(
+                        user.id, str(uuid4())
+                    ),
+                ),
+                session,
+            )
+        assert unknown_session.value.status_code == 401
+        await session.rollback()
+
         expired_raw_token = "expired-verification-token"
         session.add(
             EmailVerificationTokenModel(
@@ -1568,7 +1589,7 @@ async def test_registration_verification_login_and_protected_access(
         )
         await session.commit()
         with pytest.raises(InvalidEmailVerificationTokenError):
-            await service.verify_email(expired_raw_token)
+            await registration.verify_email(expired_raw_token)
 
 
 @pytest.mark.anyio
@@ -1583,17 +1604,11 @@ async def test_registration_username_race_rolls_back_the_losing_account(
         async with session.begin():
             session.add(RoleModel(name=Role.USER.value))
 
-    def create_service(session: AsyncSession) -> IdentityAuthService:
-        return IdentityAuthService(
-            build_identity_unit_of_work(session),
-            Argon2IdPasswordHasher(),
-            build_access_token_service(),
-            SecureRefreshTokenService(),
-            IdentityRuntimeConfig(
-                access_token_lifetime=timedelta(minutes=15),
-                refresh_token_lifetime=timedelta(days=30),
-            ),
-            SimpleNamespace(now=lambda: datetime.now(UTC)),
+    def create_service(session: AsyncSession) -> RegistrationService:
+        return RegistrationService(
+            unit_of_work=build_identity_unit_of_work(session),
+            password_hasher=Argon2IdPasswordHasher(),
+            clock=SimpleNamespace(now=lambda: datetime.now(UTC)),
             email_provider=CapturingEmailProvider(),
         )
 
@@ -1672,16 +1687,10 @@ async def test_registration_rolls_back_after_user_flush_failure(
             raise RuntimeError("Simulated failure before transaction commit.")
 
         unit_of_work.email_outbox.add = fail_outbox_add
-        service = IdentityAuthService(
-            unit_of_work,
-            Argon2IdPasswordHasher(),
-            build_access_token_service(),
-            SecureRefreshTokenService(),
-            IdentityRuntimeConfig(
-                access_token_lifetime=timedelta(minutes=15),
-                refresh_token_lifetime=timedelta(days=30),
-            ),
-            SimpleNamespace(now=lambda: datetime.now(UTC)),
+        service = RegistrationService(
+            unit_of_work=unit_of_work,
+            password_hasher=Argon2IdPasswordHasher(),
+            clock=SimpleNamespace(now=lambda: datetime.now(UTC)),
             email_provider=CapturingEmailProvider(),
         )
 
@@ -1766,24 +1775,16 @@ async def test_failed_email_delivery_is_recoverable_and_verification_is_single_u
     provider = FlakyProvider()
     clock = MutableClock()
     hasher = Argon2IdPasswordHasher()
-    token_service = build_access_token_service()
-    config = IdentityRuntimeConfig(
-        access_token_lifetime=timedelta(minutes=15),
-        refresh_token_lifetime=timedelta(days=30),
-    )
 
     async with isolated_session_factory() as session:
         async with session.begin():
             session.add(RoleModel(name=Role.USER.value))
 
     async with isolated_session_factory() as session:
-        service = IdentityAuthService(
-            build_identity_unit_of_work(session),
-            hasher,
-            token_service,
-            SecureRefreshTokenService(),
-            config,
-            clock,
+        service = RegistrationService(
+            unit_of_work=build_identity_unit_of_work(session),
+            password_hasher=hasher,
+            clock=clock,
             email_provider=provider,
         )
         with pytest.raises(EmailDeliveryError):
@@ -1838,13 +1839,10 @@ async def test_failed_email_delivery_is_recoverable_and_verification_is_single_u
 
     async def verify_with_separate_session():
         async with isolated_session_factory() as session:
-            service = IdentityAuthService(
-                build_identity_unit_of_work(session),
-                hasher,
-                token_service,
-                SecureRefreshTokenService(),
-                config,
-                clock,
+            service = RegistrationService(
+                unit_of_work=build_identity_unit_of_work(session),
+                password_hasher=hasher,
+                clock=clock,
                 email_provider=provider,
             )
             await service.verify_email(raw_token)
@@ -1874,17 +1872,11 @@ class CapturingVerificationEmailProvider:
 def _verification_service(
     session: AsyncSession,
     provider: CapturingVerificationEmailProvider,
-) -> IdentityAuthService:
-    return IdentityAuthService(
-        build_identity_unit_of_work(session),
-        Argon2IdPasswordHasher(),
-        build_access_token_service(),
-        SecureRefreshTokenService(),
-        IdentityRuntimeConfig(
-            access_token_lifetime=timedelta(minutes=15),
-            refresh_token_lifetime=timedelta(days=30),
-        ),
-        SimpleNamespace(now=lambda: datetime.now(UTC)),
+) -> RegistrationService:
+    return RegistrationService(
+        unit_of_work=build_identity_unit_of_work(session),
+        password_hasher=Argon2IdPasswordHasher(),
+        clock=SimpleNamespace(now=lambda: datetime.now(UTC)),
         email_provider=provider,
     )
 
@@ -2804,7 +2796,6 @@ async def test_concurrent_password_reset_requests_leave_one_active_token(
     from pydantic import SecretStr
     from sqlalchemy import select
 
-    from src.modules.identity.application.auth_service import IdentityAuthService
     from src.modules.identity.domain.value_objects.password_hash import PasswordHash
     from src.modules.identity.infrastructure.email_outbox_repository import (
         SqlAlchemyEmailOutboxRepository,
@@ -2837,18 +2828,15 @@ async def test_concurrent_password_reset_requests_leave_one_active_token(
 
     async def request_reset() -> None:
         async with isolated_session_factory() as session:
-            service = IdentityAuthService(
-                build_identity_unit_of_work(session),
-                TestPasswordHasher(),
-                SimpleNamespace(),
-                SimpleNamespace(),
-                SimpleNamespace(password_reset_token_lifetime=timedelta(minutes=15)),
-                SimpleNamespace(now=lambda: datetime.now(UTC)),
-                email_provider=CapturingEmailProvider(),
+            service = PasswordResetService(
+                unit_of_work=build_identity_unit_of_work(session),
+                password_hasher=TestPasswordHasher(),
+                config=SimpleNamespace(
+                    password_reset_token_lifetime=timedelta(minutes=15)
+                ),
+                clock=SimpleNamespace(now=lambda: datetime.now(UTC)),
             )
-            await service.request_password_reset(
-                "concurrent-reset-request@example.test"
-            )
+            await service.request("concurrent-reset-request@example.test")
 
     await asyncio.gather(request_reset(), request_reset())
 
@@ -2919,16 +2907,14 @@ async def test_password_reset_outbox_persistence_failure_rolls_back_token(
             return False
 
     async with isolated_session_factory() as session:
-        service = IdentityAuthService(
-            FailingOutboxUnitOfWork(session),
-            TestPasswordHasher(),
-            SimpleNamespace(),
-            SimpleNamespace(),
-            SimpleNamespace(password_reset_token_lifetime=timedelta(minutes=15)),
-            SimpleNamespace(now=lambda: datetime.now(UTC)),
+        service = PasswordResetService(
+            unit_of_work=FailingOutboxUnitOfWork(session),
+            password_hasher=TestPasswordHasher(),
+            config=SimpleNamespace(password_reset_token_lifetime=timedelta(minutes=15)),
+            clock=SimpleNamespace(now=lambda: datetime.now(UTC)),
         )
         with pytest.raises(PasswordResetOutboxPersistenceError) as error:
-            await service.request_password_reset(email)
+            await service.request(email)
         assert str(error.value) == ""
 
     async with isolated_session_factory() as session:
@@ -2977,16 +2963,14 @@ async def test_password_reset_email_uses_shared_outbox_scan_and_dispatch(
             return False
 
     async with isolated_session_factory() as session:
-        service = IdentityAuthService(
-            build_identity_unit_of_work(session),
-            TestPasswordHasher(),
-            SimpleNamespace(),
-            SimpleNamespace(),
-            SimpleNamespace(password_reset_token_lifetime=timedelta(minutes=37)),
-            SimpleNamespace(now=lambda: datetime.now(UTC)),
+        service = PasswordResetService(
+            unit_of_work=build_identity_unit_of_work(session),
+            password_hasher=TestPasswordHasher(),
+            config=SimpleNamespace(password_reset_token_lifetime=timedelta(minutes=37)),
+            clock=SimpleNamespace(now=lambda: datetime.now(UTC)),
             frontend_url=frontend_url,
         )
-        await service.request_password_reset(email)
+        await service.request(email)
 
     async with isolated_session_factory() as session:
         message = await session.scalar(
@@ -3051,7 +3035,6 @@ async def test_concurrent_password_reset_requests_maintain_one_active_token(
     from pydantic import SecretStr
     from sqlalchemy import select
 
-    from src.modules.identity.application.auth_service import IdentityAuthService
     from src.modules.identity.domain.value_objects.password_hash import PasswordHash
     from src.modules.identity.infrastructure.email_outbox_repository import (
         SqlAlchemyEmailOutboxRepository,
@@ -3174,21 +3157,17 @@ async def test_concurrent_password_reset_requests_maintain_one_active_token(
     async def request_reset(request_name: str) -> None:
         async with isolated_session_factory() as session:
             session_ids.add(id(session))
-            service = IdentityAuthService(
-                SynchronizedUnitOfWork(session, request_name),
-                TestPasswordHasher(),
-                SimpleNamespace(),
-                SimpleNamespace(),
-                SimpleNamespace(password_reset_token_lifetime=timedelta(minutes=15)),
-                SimpleNamespace(now=lambda: clock.now(request_name)),
-                email_provider=CapturingEmailProvider(),
+            service = PasswordResetService(
+                unit_of_work=SynchronizedUnitOfWork(session, request_name),
+                password_hasher=TestPasswordHasher(),
+                config=SimpleNamespace(
+                    password_reset_token_lifetime=timedelta(minutes=15)
+                ),
+                clock=SimpleNamespace(now=lambda: clock.now(request_name)),
             )
-            assert (
-                service.request_password_reset.__func__
-                is IdentityAuthService.request_password_reset
-            )
+            assert service.request.__func__ is PasswordResetService.request
             production_calls.append(request_name)
-            await service.request_password_reset(email)
+            await service.request(email)
 
     task_second = asyncio.create_task(request_reset("second"))
     tasks.append(task_second)
@@ -3543,17 +3522,17 @@ async def test_current_user_profile_endpoints_end_to_end(
             await session.flush()
             session.add(UserRoleModel(user_id=user_id, role_id=role.id))
 
-    def create_auth_service(session: AsyncSession) -> IdentityAuthService:
-        return IdentityAuthService(
-            build_identity_unit_of_work(session),
-            hasher,
-            build_access_token_service(),
-            SecureRefreshTokenService(),
-            IdentityRuntimeConfig(
+    def create_auth_service(session: AsyncSession) -> AuthService:
+        return AuthService(
+            unit_of_work=build_identity_unit_of_work(session),
+            password_hasher=hasher,
+            token_service=build_access_token_service(),
+            refresh_token_service=SecureRefreshTokenService(),
+            config=IdentityRuntimeConfig(
                 access_token_lifetime=timedelta(minutes=15),
                 refresh_token_lifetime=timedelta(days=30),
             ),
-            SimpleNamespace(now=lambda: datetime.now(UTC)),
+            clock=SimpleNamespace(now=lambda: datetime.now(UTC)),
         )
 
     async with isolated_session_factory() as session:

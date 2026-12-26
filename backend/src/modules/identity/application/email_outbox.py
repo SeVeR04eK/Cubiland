@@ -1,7 +1,10 @@
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from typing import Protocol
-from uuid import UUID
+from typing import Protocol, Self
+from uuid import UUID, uuid4
+
+from src.modules.identity.domain.value_objects.email import Email
+from src.shared.domain import UserId
 
 MAX_EMAIL_DELIVERY_ATTEMPTS = 5
 
@@ -15,9 +18,15 @@ class EmailDeliveryMessage:
     body: str = field(repr=False)
     attempt_count: int = 0
 
-
-class EmailDeliveryScheduler(Protocol):
-    def schedule(self, message_id: UUID) -> None: ...
+    @classmethod
+    def create(cls, user_id: UserId, recipient: Email, subject: str, body: str) -> Self:
+        return cls(
+            id=uuid4(),
+            user_id=user_id.value,
+            recipient=recipient.value,
+            subject=subject,
+            body=body,
+        )
 
 
 class EmailOutboxRepository(Protocol):

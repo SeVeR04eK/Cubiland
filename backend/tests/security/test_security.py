@@ -33,7 +33,7 @@ from src.modules.identity.infrastructure.compromised_password import (
     PwnedPasswordsChecker,
 )
 from src.modules.identity.presentation.dependencies import (
-    get_auth_service,
+    get_registration_service,
     validate_cookie_request,
 )
 from src.modules.identity.presentation.router import login
@@ -187,7 +187,7 @@ def test_endpoint_returns_documented_429_error() -> None:
 def test_default_rate_limit_covers_nested_router_and_survives_window_lookup_failure(
     monkeypatch,
 ) -> None:
-    class FakeAuthService:
+    class FakeRegistrationService:
         async def verify_email(self, _token: str) -> None:
             return None
 
@@ -200,7 +200,7 @@ def test_default_rate_limit_covers_nested_router_and_survives_window_lookup_fail
     app.state.limiter = request_limiter
     app.include_router(api_router)
     app.add_exception_handler(RateLimitExceeded, rate_limit_exceeded_handler)
-    app.dependency_overrides[get_auth_service] = FakeAuthService
+    app.dependency_overrides[get_registration_service] = FakeRegistrationService
     client = TestClient(app)
 
     response = client.post(

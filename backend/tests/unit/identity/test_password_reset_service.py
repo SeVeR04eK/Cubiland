@@ -9,10 +9,12 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from src.modules.identity.application.auth_service import IdentityAuthService
 from src.modules.identity.application.email_outbox import EmailDeliveryMessage
 from src.modules.identity.application.exceptions import (
     PasswordResetOutboxPersistenceError,
+)
+from src.modules.identity.application.password_reset_service import (
+    PasswordResetService,
 )
 from src.modules.identity.domain.entities.password_reset_token import (
     PasswordResetToken,
@@ -159,25 +161,23 @@ def create_service(
     user: User | None = None,
     reset_lifetime: timedelta = timedelta(minutes=15),
     compromised_password_checker: FakeCompromisedPasswordChecker | None = None,
-) -> tuple[IdentityAuthService, FakeUnitOfWork]:
+) -> tuple[PasswordResetService, FakeUnitOfWork]:
     unit_of_work = FakeUnitOfWork(user)
     password_hasher = FakePasswordHasher()
     password_hasher.transaction_probe = lambda: unit_of_work.transaction_active
     if compromised_password_checker is not None:
         compromised_password_checker.work = unit_of_work
-    service = IdentityAuthService(
+    service = PasswordResetService(
         unit_of_work=unit_of_work,
         password_hasher=password_hasher,
-        token_service=SimpleNamespace(),
-        refresh_token_service=SimpleNamespace(),
         config=SimpleNamespace(
             access_token_lifetime=timedelta(minutes=15),
             refresh_token_lifetime=timedelta(days=30),
             password_reset_token_lifetime=reset_lifetime,
         ),
         clock=FakeClock(),
-        frontend_url="https://frontend.example.test/",
         compromised_password_checker=compromised_password_checker,
+        frontend_url="https://frontend.example.test/",
     )
     return service, unit_of_work
 
@@ -202,7 +202,7 @@ async def test_password_reset_request_stores_digest_and_enqueues_email() -> None
     user = create_user()
     service, work = create_service(user, reset_lifetime=timedelta(minutes=23))
 
-    await service.request_password_reset(user.email.value)
+    await service.request(user.email.value)
 
     assert len(work.password_reset_tokens.records) == 1
     token = next(iter(work.password_reset_tokens.records.values()))
@@ -229,7 +229,7 @@ async def test_password_reset_request_stores_digest_and_enqueues_email() -> None
 async def test_unknown_email_creates_no_reset_token_or_outbox_message() -> None:
     service, work = create_service()
 
-    await service.request_password_reset("unknown@example.test")
+    await service.request("unknown@example.test")
 
     assert work.password_reset_tokens.records == {}
     assert work.email_outbox.messages == []
@@ -242,7 +242,7 @@ async def test_outbox_persistence_failure_raises_generic_application_error() -> 
     work.flush_failure = RuntimeError("database detail")
 
     with pytest.raises(PasswordResetOutboxPersistenceError) as error:
-        await service.request_password_reset(user.email.value)
+        await service.request(user.email.value)
 
     assert str(error.value) == ""
     assert isinstance(error.value.__cause__, RuntimeError)
@@ -253,9 +253,9 @@ async def test_repeated_reset_request_invalidates_previous_active_token() -> Non
     user = create_user()
     service, work = create_service(user)
 
-    await service.request_password_reset(user.email.value)
+    await service.request(user.email.value)
     previous = next(iter(work.password_reset_tokens.records.values()))
-    await service.request_password_reset(user.email.value)
+    await service.request(user.email.value)
 
     assert previous.consumed_at == NOW
     assert len(work.password_reset_tokens.records) == 2
@@ -284,7 +284,7 @@ async def test_password_reset_updates_password_consumes_token_and_revokes_sessio
     )
     await work.password_reset_tokens.add(token)
 
-    reset = await service.reset_password(raw_token, "a better passphrase")
+    reset = await service.reset(raw_token, "a better passphrase")
 
     assert reset is True
     assert token.consumed_at == NOW
@@ -317,11 +317,9 @@ async def test_expired_consumed_and_invalid_tokens_are_rejected() -> None:
     await work.password_reset_tokens.add(expired)
     await work.password_reset_tokens.add(consumed)
 
-    assert await service.reset_password("expired-token", "a better passphrase") is False
-    assert (
-        await service.reset_password("consumed-token", "a better passphrase") is False
-    )
-    assert await service.reset_password("unknown-token", "a better passphrase") is False
+    assert await service.reset("expired-token", "a better passphrase") is False
+    assert await service.reset("consumed-token", "a better passphrase") is False
+    assert await service.reset("unknown-token", "a better passphrase") is False
     assert work.sessions.revoked_users == []
     assert checker.calls == []
     assert service._password_hasher.hash_calls == []
@@ -341,7 +339,7 @@ async def test_invalid_new_password_does_not_consume_token_or_revoke_sessions() 
     await work.password_reset_tokens.add(token)
 
     with pytest.raises(InvalidPasswordError):
-        await service.reset_password(raw_token, "password")
+        await service.reset(raw_token, "password")
 
     assert token.consumed_at is None
     assert work.sessions.revoked_users == []
@@ -361,7 +359,7 @@ async def test_valid_reset_checks_and_hashes_password_outside_transactions() -> 
     )
     await work.password_reset_tokens.add(token)
 
-    assert await service.reset_password(raw_token, "a better passphrase")
+    assert await service.reset(raw_token, "a better passphrase")
 
     assert checker.calls == ["a better passphrase"]
     assert checker.transaction_states == [False]

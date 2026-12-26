@@ -14,9 +14,12 @@ from src.core.config import settings
 from src.infrastructure.database.session import get_session
 from src.infrastructure.redis import get_redis_client
 from src.modules.identity.application.account_service import AccountService
-from src.modules.identity.application.auth_service import IdentityAuthService
+from src.modules.identity.application.auth_service import AuthService
+from src.modules.identity.application.password_reset_service import (
+    PasswordResetService,
+)
+from src.modules.identity.application.registration_service import RegistrationService
 from src.modules.identity.application.session_service import SessionService
-from src.modules.identity.domain.entities.refresh_session import RefreshSession
 from src.modules.identity.domain.exceptions import InvalidAccessTokenError
 from src.modules.identity.domain.value_objects.role import Role
 from src.modules.identity.infrastructure.account_login_throttle import (
@@ -56,61 +59,64 @@ class AuthenticatedUser:
     session_id: UUID
 
 
+# Wire concrete adapters into the services per request (HTTP bootstrap).
+#
+# Identity's own adapters are wired here. The unit of work comes from the
+# composition root because it includes another module's adapter; importing
+# ``src.composition`` is an intentional bootstrap dependency, so this file is the
+# one place in Identity that reaches User Profiles, and only indirectly. Don't
+# inline that wiring here.
+
+
+async def get_registration_service(
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> RegistrationService:
+    return RegistrationService(
+        unit_of_work=build_identity_unit_of_work(session),
+        password_hasher=Argon2IdPasswordHasher(),
+        clock=SystemClock(),
+        email_provider=build_email_provider(),
+        compromised_password_checker=_compromised_password_checker(),
+        frontend_url=settings.frontend_url,
+    )
+
+
+async def get_password_reset_service(
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> PasswordResetService:
+    return PasswordResetService(
+        unit_of_work=build_identity_unit_of_work(session),
+        password_hasher=Argon2IdPasswordHasher(),
+        config=load_identity_config(),
+        clock=SystemClock(),
+        compromised_password_checker=_compromised_password_checker(),
+        frontend_url=settings.frontend_url,
+    )
+
+
 async def get_auth_service(
     session: Annotated[AsyncSession, Depends(get_session)],
-) -> IdentityAuthService:
-    """Wire concrete adapters into the service per request (HTTP bootstrap).
-
-    Identity's own adapters are wired here. The unit of work comes from the
-    composition root because it includes another module's adapter; importing
-    ``src.composition`` is an intentional bootstrap dependency, so this file
-    is the one place in Identity that reaches User Profiles, and only
-    indirectly. Don't inline that wiring here.
-    """
-    # None when Redis/LOGIN_ABUSE_HMAC_KEY are not configured (allowed outside
-    # production), which turns account-aware login throttling off.
-    redis_client = get_redis_client()
-    return IdentityAuthService(
+) -> AuthService:
+    return AuthService(
         unit_of_work=build_identity_unit_of_work(session),
         password_hasher=Argon2IdPasswordHasher(),
         token_service=build_access_token_service(),
         refresh_token_service=SecureRefreshTokenService(),
         config=load_identity_config(),
         clock=SystemClock(),
-        compromised_password_checker=(
-            PwnedPasswordsChecker()
-            if settings.compromised_password_check_enabled
-            else None
-        ),
-        account_login_throttle=(
-            RedisAccountLoginThrottle(redis_client)
-            if redis_client is not None
-            else None
-        ),
-        email_provider=build_email_provider(),
-        frontend_url=settings.frontend_url,
+        account_login_throttle=_account_login_throttle(),
     )
 
 
 async def get_account_service(
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> AccountService:
-    """Wire the adapters for changes of an account, like ``get_auth_service``."""
-    redis_client = get_redis_client()
     return AccountService(
         unit_of_work=build_identity_unit_of_work(session),
         password_hasher=Argon2IdPasswordHasher(),
         clock=SystemClock(),
-        compromised_password_checker=(
-            PwnedPasswordsChecker()
-            if settings.compromised_password_check_enabled
-            else None
-        ),
-        account_login_throttle=(
-            RedisAccountLoginThrottle(redis_client)
-            if redis_client is not None
-            else None
-        ),
+        compromised_password_checker=_compromised_password_checker(),
+        account_login_throttle=_account_login_throttle(),
         frontend_url=settings.frontend_url,
     )
 
@@ -119,6 +125,19 @@ async def get_session_service(
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> SessionService:
     return SessionService(build_identity_unit_of_work(session), SystemClock())
+
+
+def _compromised_password_checker() -> PwnedPasswordsChecker | None:
+    return (
+        PwnedPasswordsChecker() if settings.compromised_password_check_enabled else None
+    )
+
+
+def _account_login_throttle() -> RedisAccountLoginThrottle | None:
+    # None when Redis/LOGIN_ABUSE_HMAC_KEY are not configured (allowed outside
+    # production), which turns account-aware login throttling off.
+    redis_client = get_redis_client()
+    return RedisAccountLoginThrottle(redis_client) if redis_client is not None else None
 
 
 async def validate_cookie_request(request: Request) -> None:
@@ -203,7 +222,9 @@ async def get_current_user(
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED) from None
 
     session_record = await session_repository.get_by_id(session_uuid)
-    if not session_is_valid(session_record, user_id, datetime.now(UTC)):
+    if session_record is None or not session_record.is_valid_for(
+        user_id, at=datetime.now(UTC)
+    ):
         security_logger.warning(
             "security_event_authorization_failure",
             reason="invalid_or_revoked_session",
@@ -231,17 +252,3 @@ def require_role(*allowed_roles: Role):
         return user
 
     return dependency
-
-
-def session_is_valid(
-    session_record: RefreshSession | None,
-    user_id: UserId,
-    now: datetime,
-) -> bool:
-    if session_record is None:
-        return False
-    return (
-        session_record.user_id == user_id
-        and session_record.revoked_at is None
-        and session_record.expires_at > now
-    )

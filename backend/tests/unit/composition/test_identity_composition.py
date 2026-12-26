@@ -1,13 +1,13 @@
 import asyncio
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from types import SimpleNamespace
 
 import pytest
 from sqlalchemy.exc import IntegrityError
 
 from src.composition.identity import build_identity_unit_of_work
-from src.modules.identity.application.auth_service import IdentityAuthService
 from src.modules.identity.application.exceptions import UsernameUnavailableError
+from src.modules.identity.application.registration_service import RegistrationService
 from src.modules.identity.domain.value_objects.password_hash import PasswordHash
 from src.modules.identity.infrastructure.models import UserModel
 from src.modules.identity.infrastructure.unit_of_work import (
@@ -93,15 +93,9 @@ def test_composition_binds_profiles_to_the_identity_session() -> None:
 def test_registration_username_race_rolls_back_account_and_profile_together() -> None:
     session = _UsernameRaceSession()
     emails = _EmailProvider()
-    service = IdentityAuthService(
+    service = RegistrationService(
         unit_of_work=build_identity_unit_of_work(session),
         password_hasher=_Hasher(),
-        token_service=SimpleNamespace(),
-        refresh_token_service=SimpleNamespace(),
-        config=SimpleNamespace(
-            access_token_lifetime=timedelta(minutes=15),
-            refresh_token_lifetime=timedelta(days=30),
-        ),
         clock=SimpleNamespace(now=lambda: datetime(2026, 12, 1, tzinfo=UTC)),
         email_provider=emails,
     )
