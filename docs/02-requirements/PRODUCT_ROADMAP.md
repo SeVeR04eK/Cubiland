@@ -179,7 +179,7 @@ Release order and scope depend on user demand, validation, and product capacity.
 | Cosmetic shop | C | Post-MVP; catalogue and pricing TBD |
 | Tasks and challenges | C or E | Post-MVP; scope TBD |
 | CFOP course | D | Post-MVP; scope in BR-LRN-008 |
-| Full CFOP | D or later | Post-MVP; definition TBD |
+| Full CFOP | D or later | Post-MVP; scope in BR-LRN-008 |
 | Algorithm practice | D | Post-MVP; scope TBD |
 | Video lessons | D | Post-MVP; content and access TBD |
 | Premium lessons | D | Post-MVP; entitlement rules TBD |
