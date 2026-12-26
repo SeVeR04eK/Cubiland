@@ -104,7 +104,7 @@ The overview (03-01) also suggests practice from the finished lessons.
 2. If inspection is on, the user starts it and plans the solve while the seconds count.
 3. They hold the spacebar, or the screen on a phone. The clock turns red.
 4. After the hold time the whole screen turns green. Letting go starts the clock.
-5. While the clock runs, nothing else is visible. Any key stops it, or only the spacebar, depending on the settings.
+5. While the clock runs, nothing else is visible. Any key stops it, or only the spacebar, depending on the settings. If the user times each step, the steps stand below the time, each press ends one, and the last one stops the clock (no frame).
 6. The result (06-04) shows the time and what is new, such as a personal best. The user can add +2 or DNF, delete the solve or start the next one.
 
 **Alternative paths**
@@ -113,7 +113,7 @@ The overview (03-01) also suggests practice from the finished lessons.
 - **Typing times:** a field takes the place of the clock, for users with a timer on the table. It has no frame; it uses the figures and the place of the clock.
 - **Without an account:** the timer works, but the times are gone when the page is reloaded or closed (06-03).
 - **Solve not saved:** the time stays on the page, and the user can save it again or throw it away (06-04). Leaving the page asks first (13-01).
-- **Settings:** inspection, alerts, hold time, what stops the clock, the smallest unit and saving every solve are set on the timer settings page (08-07).
+- **Settings:** inspection, alerts, hold time, what stops the clock, whether each step is timed, the smallest unit and saving every solve are set on the timer settings page (08-07).
 
 ### UF-06 — Solve History
 
@@ -133,6 +133,7 @@ The overview (03-01) also suggests practice from the finished lessons.
 1. The user opens Statistics (07-03) and chooses all sessions or one session.
 2. The page shows the change over time, the personal best, the mean, the best of every average and where the times land.
 3. "See solves" opens the solves of a best average (07-03) and shows which ones count.
+4. For users who time each step, the page ends with the mean and the best time of every step (no frame).
 
 **Few solves:** each average says how many solves are still missing (07-03).
 
