@@ -14,6 +14,7 @@ app = Celery(
     include=[
         "src.infrastructure.celery_app.cleanup_tasks",
         "src.infrastructure.celery_app.email_tasks",
+        "src.infrastructure.celery_app.monitoring_tasks",
     ],
 )
 app.conf.update(
@@ -49,6 +50,10 @@ app.conf.update(
             "task": "identity.cleanup.delete_expired",
             # In UTC: at night in Europe, where few people are online.
             "schedule": crontab(hour=2, minute=30),
+        },
+        "send-heartbeat": {
+            "task": "monitoring.heartbeat",
+            "schedule": 300.0,
         },
     },
 )

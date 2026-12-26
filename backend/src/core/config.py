@@ -58,8 +58,9 @@ class Settings(BaseSettings):
     email_provider: Literal["console", "resend"] = "console"
     email_outbox_encryption_key: SecretStr | None = None
     frontend_url: str = "http://localhost:3000"
-    # Optional. Without it, errors are only in the log.
+    # Both are optional. Without them, errors are only in the log.
     sentry_dsn: SecretStr | None = None
+    heartbeat_url: SecretStr | None = None
 
     compromised_password_check_enabled: bool = True
     compromised_password_api_url: str = "https://api.pwnedpasswords.com/range/"
