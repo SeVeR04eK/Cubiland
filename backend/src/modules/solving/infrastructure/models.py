@@ -28,6 +28,8 @@ class SolveSessionModel(Base):
         nullable=False,
     )
     name: Mapped[str] = mapped_column(String(50), nullable=False)
+    # Only a name: a folder begins with its first session and ends with its last.
+    folder: Mapped[str | None] = mapped_column(String(50), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False
     )

@@ -2,10 +2,14 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
-from src.modules.solving.application.exceptions import SolveSessionNotFoundError
+from src.modules.solving.application.exceptions import (
+    SessionFolderNotFoundError,
+    SolveSessionNotFoundError,
+)
 from src.modules.solving.application.unit_of_work import SolvingUnitOfWork
 from src.modules.solving.domain import (
     FIRST_SESSION_NAME,
+    SessionChanges,
     SessionSummary,
     SolveSession,
 )
@@ -60,17 +64,34 @@ class SolveSessionService:
             await work.sessions.add(session)
         return SessionOverview(session)
 
-    async def rename_session(
-        self, user_id: UserId, session_id: UUID, name: str
+    async def change_session(
+        self, user_id: UserId, session_id: UUID, changes: SessionChanges
     ) -> SessionOverview:
         async with self._unit_of_work.transaction() as work:
             session = await work.sessions.get_for_update(user_id, session_id)
             if session is None:
                 raise SolveSessionNotFoundError()
-            session = session.renamed(name, datetime.now(UTC))
+            session = session.changed(changes, datetime.now(UTC))
             await work.sessions.update(session)
             summaries = await work.sessions.summarize([session.id])
         return SessionOverview(session, summaries.get(session.id, _WITHOUT_SOLVES))
+
+    async def move_folder(
+        self, user_id: UserId, folder: str, to_folder: str | None
+    ) -> None:
+        """Put the sessions of a folder into another one, or with None into none.
+
+        A folder is only a name, so this renames it, or joins it with one that
+        has the new name already.
+        """
+        async with self._unit_of_work.transaction() as work:
+            sessions = await work.sessions.list_in_folder(user_id, folder)
+            if not sessions:
+                raise SessionFolderNotFoundError()
+            now = datetime.now(UTC)
+            for session in sessions:
+                moved = session.changed({"folder": to_folder}, now)
+                await work.sessions.update(moved)
 
     async def delete_session(self, user_id: UserId, session_id: UUID) -> None:
         """Delete the session and every solve in it."""

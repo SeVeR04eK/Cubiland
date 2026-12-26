@@ -60,6 +60,10 @@ class SolveSessionRepository(Protocol):
 
     async def update(self, session: SolveSession) -> None: ...
 
+    async def list_in_folder(self, user_id: UserId, folder: str) -> list[SolveSession]:
+        """Load the sessions of a folder and lock them until the transaction ends."""
+        ...
+
     async def delete(self, user_id: UserId, session_id: UUID) -> bool:
         """Delete the session with its solves; return whether there was one."""
         ...

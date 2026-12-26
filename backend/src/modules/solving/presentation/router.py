@@ -7,6 +7,7 @@ from fastapi.exceptions import RequestValidationError
 
 from src.core.schema_types import UtcDatetime
 from src.modules.solving.application.exceptions import (
+    SessionFolderNotFoundError,
     SolveIdUnavailableError,
     SolveNotFoundError,
     SolveSessionNotFoundError,
@@ -33,15 +34,17 @@ from src.modules.solving.presentation.dependencies import (
 )
 from src.modules.solving.presentation.schemas import (
     CreateSolveRequest,
+    CreateSolveSessionRequest,
     ImportSolvesRequest,
     ImportSolvesResponse,
+    MoveFolderRequest,
     SolveListResponse,
     SolvePaginationResponse,
     SolveResponse,
     SolveSessionListResponse,
-    SolveSessionRequest,
     SolveSessionResponse,
     UpdateSolveRequest,
+    UpdateSolveSessionRequest,
 )
 from src.shared.domain import UserId
 
@@ -195,7 +198,7 @@ def build_router(current_user_id: CurrentUserIdDependency) -> APIRouter:
 
     @router.post("/solve-sessions", status_code=status.HTTP_201_CREATED)
     async def create_solve_session(
-        body: SolveSessionRequest,
+        body: CreateSolveSessionRequest,
         user_id: Annotated[UserId, Depends(current_user_id)],
         service: Sessions,
     ) -> SolveSessionResponse:
@@ -205,15 +208,34 @@ def build_router(current_user_id: CurrentUserIdDependency) -> APIRouter:
             raise _invalid_data() from None
         return SolveSessionResponse.from_overview(session)
 
+    @router.patch(
+        "/solve-session-folders",
+        status_code=status.HTTP_204_NO_CONTENT,
+        description="Renames a folder, or takes all sessions out of it.",
+    )
+    async def move_session_folder(
+        body: MoveFolderRequest,
+        user_id: Annotated[UserId, Depends(current_user_id)],
+        service: Sessions,
+    ) -> None:
+        try:
+            await service.move_folder(user_id, body.folder, body.to_folder)
+        except SessionFolderNotFoundError:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND) from None
+        except SolvingDomainError:
+            raise _invalid_data() from None
+
     @router.patch("/solve-sessions/{session_id}")
-    async def rename_solve_session(
+    async def update_solve_session(
         session_id: UUID,
-        body: SolveSessionRequest,
+        body: UpdateSolveSessionRequest,
         user_id: Annotated[UserId, Depends(current_user_id)],
         service: Sessions,
     ) -> SolveSessionResponse:
         try:
-            session = await service.rename_session(user_id, session_id, body.name)
+            session = await service.change_session(
+                user_id, session_id, body.to_changes()
+            )
         except SolveSessionNotFoundError:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND) from None
         except SolvingDomainError:

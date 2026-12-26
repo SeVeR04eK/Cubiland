@@ -461,6 +461,7 @@ class SqlAlchemySolveSessionRepository:
                 id=session.id,
                 user_id=session.user_id.value,
                 name=session.name,
+                folder=session.folder,
                 created_at=session.created_at,
                 updated_at=session.updated_at,
             )
@@ -473,8 +474,24 @@ class SqlAlchemySolveSessionRepository:
         if model is None:
             return
         model.name = session.name
+        model.folder = session.folder
         model.updated_at = session.updated_at
         await self._session.flush()
+
+    async def list_in_folder(self, user_id: UserId, folder: str) -> list[SolveSession]:
+        models = await self._session.scalars(
+            select(SolveSessionModel)
+            .where(
+                SolveSessionModel.user_id == user_id.value,
+                SolveSessionModel.folder == folder,
+            )
+            # Always in the same order, so that two requests cannot wait for
+            # each other.
+            .order_by(SolveSessionModel.id)
+            .with_for_update(key_share=True)
+            .execution_options(populate_existing=True)
+        )
+        return [_session_from_model(model) for model in models]
 
     async def delete(self, user_id: UserId, session_id: UUID) -> bool:
         # The foreign key deletes the solves.
@@ -556,6 +573,7 @@ def _session_from_model(model: SolveSessionModel) -> SolveSession:
         id=model.id,
         user_id=UserId(model.user_id),
         name=model.name,
+        folder=model.folder,
         created_at=model.created_at,
         updated_at=model.updated_at,
     )

@@ -74,6 +74,7 @@ def client(anonymous_client: TestClient) -> TestClient:
         ("POST", SESSIONS),
         ("PATCH", f"{SESSIONS}/{uuid4()}"),
         ("DELETE", f"{SESSIONS}/{uuid4()}"),
+        ("PATCH", "/api/v1/solve-session-folders"),
     ],
 )
 def test_every_endpoint_needs_a_signed_in_user(
@@ -168,11 +169,44 @@ def test_history_reports_the_invalid_filter(
     assert response.json()["error"]["details"][0]["field"] == field
 
 
-@pytest.mark.parametrize("body", [{}, {"name": " "}, {"name": "x" * 51}])
-def test_session_needs_a_valid_name(client: TestClient, body: dict[str, Any]) -> None:
-    for response in (
-        client.post(SESSIONS, json=body),
-        client.patch(f"{SESSIONS}/{uuid4()}", json=body),
+def test_new_session_needs_a_name(client: TestClient) -> None:
+    response = client.post(SESSIONS, json={})
+
+    assert response.status_code == 422
+    assert response.json()["error"]["details"][0]["field"] == "name"
+
+
+@pytest.mark.parametrize("name", ["", " ", "x" * 51])
+def test_session_and_folder_need_valid_names(client: TestClient, name: str) -> None:
+    path = f"{SESSIONS}/{uuid4()}"
+    for response, field in (
+        (client.post(SESSIONS, json={"name": name}), "name"),
+        (client.patch(path, json={"name": name}), "name"),
+        (client.patch(path, json={"folder": name}), "folder"),
     ):
         assert response.status_code == 422
-        assert response.json()["error"]["details"][0]["field"] == "name"
+        assert response.json()["error"]["details"][0]["field"] == field
+
+
+def test_session_cannot_lose_its_name(client: TestClient) -> None:
+    response = client.patch(f"{SESSIONS}/{uuid4()}", json={"name": None})
+
+    assert response.status_code == 422
+    assert response.json()["error"]["details"][0]["field"] == "name"
+
+
+@pytest.mark.parametrize(
+    ("body", "field"),
+    [
+        ({"folder": "Old"}, "to_folder"),
+        ({"folder": "Old", "to_folder": " "}, "to_folder"),
+        ({"to_folder": None}, "folder"),
+    ],
+)
+def test_moving_a_folder_needs_both_names(
+    client: TestClient, body: dict[str, Any], field: str
+) -> None:
+    response = client.patch("/api/v1/solve-session-folders", json=body)
+
+    assert response.status_code == 422
+    assert response.json()["error"]["details"][0]["field"] == field

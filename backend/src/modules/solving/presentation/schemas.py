@@ -8,15 +8,18 @@ from pydantic import (
     ConfigDict,
     Field,
     StringConstraints,
+    field_validator,
 )
 
-from src.core.schema_types import UtcDatetime
+from src.core.schema_types import UtcDatetime, omit_null_from_schema, reject_null
 from src.modules.solving.application.session_service import SessionOverview
 from src.modules.solving.domain import (
     MAX_DURATION_MS,
+    MAX_FOLDER_NAME_LENGTH,
     MAX_SCRAMBLE_LENGTH,
     MAX_SESSION_NAME_LENGTH,
     Penalty,
+    SessionChanges,
     Solve,
 )
 
@@ -24,6 +27,12 @@ type SessionName = Annotated[
     str,
     StringConstraints(
         strip_whitespace=True, min_length=1, max_length=MAX_SESSION_NAME_LENGTH
+    ),
+]
+type FolderName = Annotated[
+    str,
+    StringConstraints(
+        strip_whitespace=True, min_length=1, max_length=MAX_FOLDER_NAME_LENGTH
     ),
 ]
 type Scramble = Annotated[
@@ -133,17 +142,53 @@ class SolveListResponse(BaseModel):
     pagination: SolvePaginationResponse
 
 
-class SolveSessionRequest(BaseModel):
-    """Creates or renames a session."""
-
+class CreateSolveSessionRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: SessionName
 
 
+class UpdateSolveSessionRequest(BaseModel):
+    """Changes only the fields that are sent."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: SessionName | None = Field(
+        default=None, json_schema_extra=omit_null_from_schema
+    )
+    folder: FolderName | None = Field(
+        default=None, description="With null the session is in no folder."
+    )
+
+    @field_validator("name")
+    @classmethod
+    def _reject_null(cls, value: str | None) -> str:
+        return reject_null(value)
+
+    def to_changes(self) -> SessionChanges:
+        changes = SessionChanges()
+        if self.name is not None:
+            changes["name"] = self.name
+        if "folder" in self.model_fields_set:
+            changes["folder"] = self.folder
+        return changes
+
+
+class MoveFolderRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    folder: FolderName
+    to_folder: FolderName | None = Field(
+        description=(
+            "The new name of the folder. With null its sessions are in no folder."
+        )
+    )
+
+
 class SolveSessionResponse(BaseModel):
     id: UUID
     name: str
+    folder: str | None
     solve_count: int
     best_ms: int | None = Field(
         description="With the penalty; null without a solve that is not a DNF."
@@ -158,6 +203,7 @@ class SolveSessionResponse(BaseModel):
         return cls(
             id=session.id,
             name=session.name,
+            folder=session.folder,
             solve_count=summary.solve_count,
             best_ms=summary.best_ms,
             last_solved_at=summary.last_solved_at,
