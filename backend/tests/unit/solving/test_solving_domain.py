@@ -85,7 +85,8 @@ def test_changes_do_not_move_updated_at_backwards() -> None:
     solve = _solve().corrected(Penalty.PLUS_TWO, earlier)
 
     assert solve.updated_at == NOW
-    assert _session("Morning").renamed("Evening", earlier).updated_at == NOW
+    assert _session("Morning").changed({"name": "Evening"}, earlier).updated_at == NOW
+    assert _session("Morning").changed({"folder": "Warm-up"}, earlier).updated_at == NOW
 
 
 @pytest.mark.parametrize(
@@ -95,7 +96,20 @@ def test_session_rejects_invalid_names(name: str) -> None:
     with pytest.raises(InvalidSolveSessionError):
         _session(name)
     with pytest.raises(InvalidSolveSessionError):
-        _session("Morning").renamed(name, LATER)
+        _session("Morning").changed({"name": name}, LATER)
+    with pytest.raises(InvalidSolveSessionError):
+        _session("Morning").changed({"folder": name}, LATER)
+
+
+def test_moving_a_session_where_it_is_changes_nothing() -> None:
+    session = _session("Morning").changed({"folder": "Competitions"}, LATER)
+
+    assert (session.folder, session.updated_at) == ("Competitions", LATER)
+    assert (
+        session.changed({"folder": "Competitions"}, LATER + timedelta(days=1))
+        is session
+    )
+    assert session.changed({"folder": None}, LATER).folder is None
 
 
 @pytest.mark.parametrize(

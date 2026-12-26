@@ -3,10 +3,12 @@
 from src.modules.solving.domain.entities import (
     FIRST_SESSION_NAME,
     MAX_DURATION_MS,
+    MAX_FOLDER_NAME_LENGTH,
     MAX_SCRAMBLE_LENGTH,
     MAX_SESSION_NAME_LENGTH,
     PLUS_TWO_MS,
     Penalty,
+    SessionChanges,
     Solve,
     SolveSession,
 )
@@ -33,6 +35,7 @@ from src.modules.solving.domain.repositories import (
 __all__ = [
     "FIRST_SESSION_NAME",
     "MAX_DURATION_MS",
+    "MAX_FOLDER_NAME_LENGTH",
     "MAX_SCRAMBLE_LENGTH",
     "MAX_SESSION_NAME_LENGTH",
     "PLUS_TWO_MS",
@@ -41,6 +44,7 @@ __all__ = [
     "InvalidSolveSessionError",
     "Penalty",
     "SessionSummary",
+    "SessionChanges",
     "Solve",
     "SolveFilter",
     "SessionTimes",

@@ -135,10 +135,22 @@ export function createSession(name: string): Promise<SolveSession> {
   return apiRequest<SolveSession>('/solve-sessions', { method: 'POST', body: { name } });
 }
 
-export function renameSession(sessionId: string, name: string): Promise<SolveSession> {
+/** Renames the session, or puts it into a folder. A folder of null means none. */
+export function changeSession(
+  sessionId: string,
+  changes: Partial<Pick<SolveSession, 'name' | 'folder'>>,
+): Promise<SolveSession> {
   return apiRequest<SolveSession>(`/solve-sessions/${encodeURIComponent(sessionId)}`, {
     method: 'PATCH',
-    body: { name },
+    body: changes,
+  });
+}
+
+/** Renames a folder, or with null takes its sessions out of it. */
+export function moveFolder(folder: string, toFolder: string | null): Promise<void> {
+  return apiRequest<void>('/solve-session-folders', {
+    method: 'PATCH',
+    body: { folder, to_folder: toFolder },
   });
 }
 

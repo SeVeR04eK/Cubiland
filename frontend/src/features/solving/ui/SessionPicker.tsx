@@ -93,7 +93,7 @@ export function SessionPicker({
           </button>
           <button type="button" className={styles.action} onClick={() => manage('change')}>
             <Pencil aria-hidden="true" size={18} />
-            Rename or delete
+            Rename, move or delete
           </button>
         </div>
       )}

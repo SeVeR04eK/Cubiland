@@ -371,8 +371,11 @@ Candidate attributes:
 - `id`
 - `user_id`
 - `name`
+- `folder`
 - `created_at`
 - `updated_at`
+
+`folder` is the name of the folder that the user has put the session into, or empty. There is no table for folders, because a folder has nothing but its name and is never empty.
 
 A session belongs to exactly one user and may contain multiple solves. Every solve belongs to exactly one session of the same user, which a composite foreign key enforces. The first session is created automatically, and users can create, rename and delete further ones. Deleting a session deletes its solves.
 

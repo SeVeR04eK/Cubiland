@@ -32,7 +32,7 @@ function stubSessions() {
 }
 
 /** Opens the sessions beside the timer. The older one has two solves. */
-async function openSessions(entry = 'Rename or delete') {
+async function openSessions(entry = 'Rename, move or delete') {
   const api = stubSessions();
   const view = renderTimer();
   const user = userEvent.setup();
@@ -195,7 +195,7 @@ describe('the sessions', () => {
     const { api, user } = await openSessions();
     await user.click(sheet().getByRole('button', { name: 'Use this session, First' }));
     await user.click(await toggle('First'));
-    await user.click(screen.getByRole('button', { name: 'Rename or delete' }));
+    await user.click(screen.getByRole('button', { name: 'Rename, move or delete' }));
 
     await user.click(sheet().getByRole('button', { name: 'Delete First' }));
     expect(dialog().getByRole('heading', { name: 'Delete First?' })).toBeInTheDocument();
@@ -231,7 +231,7 @@ describe('the sessions', () => {
     renderTimer();
     const user = userEvent.setup();
     await user.click(await toggle('Session 1'));
-    await user.click(screen.getByRole('button', { name: 'Rename or delete' }));
+    await user.click(screen.getByRole('button', { name: 'Rename, move or delete' }));
     await user.click(sheet().getByRole('button', { name: 'Delete Session 1' }));
     expect(dialog().getByText(/^It has no solves/)).toBeInTheDocument();
     await user.click(dialog().getByRole('button', { name: 'Delete session' }));
@@ -276,5 +276,126 @@ describe('the sessions', () => {
     await user.click(dialog().getByRole('button', { name: 'Use this session, First' }));
     expect(await toggle('First')).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
+describe('the folders of the sessions', () => {
+  beforeEach(() => {
+    resetSolvingStores();
+    setAuthState('authenticated');
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  const names = () =>
+    sheet()
+      .getAllByRole('heading')
+      .map((heading) => heading.textContent);
+
+  /** "Evening" is the current session. "Final" and "Round 1" are in a folder. */
+  async function openFolders() {
+    const api = stubSolvingApi([
+      session('evening', 'Evening'),
+      { ...session('final', 'Final'), folder: 'Kyiv Open' },
+      { ...session('round', 'Round 1'), folder: 'Kyiv Open' },
+    ]);
+    renderTimer();
+    const user = userEvent.setup();
+    await user.click(await toggle('Evening'));
+    return { api, user };
+  }
+
+  async function openFolder() {
+    const view = await openFolders();
+    await view.user.click(screen.getByRole('button', { name: 'Rename, move or delete' }));
+    await view.user.click(sheet().getByRole('button', { name: 'Kyiv Open 2 sessions' }));
+    return view;
+  }
+
+  it('open in the menu, and a session in them can be chosen', async () => {
+    const { user } = await openFolders();
+    const folder = screen.getByRole('button', { name: 'Kyiv Open 2 sessions' });
+    expect(folder).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('button', { name: 'Final 0 solves' })).not.toBeInTheDocument();
+
+    await user.click(folder);
+    await user.click(screen.getByRole('button', { name: 'Final 0 solves' }));
+
+    // The folder with the current session is open from the start.
+    await user.click(await toggle('Final'));
+    expect(screen.getByRole('button', { name: 'Final 0 solves' })).toHaveAttribute('aria-current');
+  });
+
+  it('come after the sessions in no folder', async () => {
+    await openFolder();
+    expect(names()).toEqual(['Sessions', 'Evening', 'Kyiv Open 2 sessions', 'Final', 'Round 1']);
+  });
+
+  it('begin with the first session that moves there', async () => {
+    const { api, user } = await openFolder();
+    await user.click(sheet().getByRole('button', { name: 'Move Evening' }));
+    await user.click(dialog().getByRole('button', { name: 'Move to new folder' }));
+    expect(dialog().getByText('Enter a name for the folder.')).toBeInTheDocument();
+
+    await user.type(dialog().getByLabelText('New folder'), ' Practice {Enter}');
+
+    expect(await sheet().findByRole('button', { name: 'Practice 1 session' })).toBeInTheDocument();
+    expect(api.sessions.map(({ folder }) => folder)).toEqual([
+      'Practice',
+      'Kyiv Open',
+      'Kyiv Open',
+    ]);
+  });
+
+  it('take in and let out a session', async () => {
+    const { api, user } = await openFolder();
+    await user.click(sheet().getByRole('button', { name: 'Move Evening' }));
+    expect(dialog().getByRole('button', { name: 'No folder' })).toHaveAttribute('aria-current');
+    await user.click(dialog().getByRole('button', { name: 'Kyiv Open' }));
+    await waitFor(() => expect(api.sessions[0]?.folder).toBe('Kyiv Open'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+    await user.click(sheet().getByRole('button', { name: 'Move Final' }));
+    await user.click(dialog().getByRole('button', { name: 'No folder' }));
+
+    await waitFor(() => expect(api.sessions[1]?.folder).toBeNull());
+  });
+
+  it('can be renamed', async () => {
+    const { api, user } = await openFolder();
+    await user.click(sheet().getByRole('button', { name: 'Rename folder Kyiv Open' }));
+    const field = dialog().getByLabelText('Name');
+    expect(field).toHaveValue('Kyiv Open');
+
+    await user.clear(field);
+    await user.type(field, 'Lviv Open{Enter}');
+
+    expect(
+      await sheet().findByRole('button', { name: 'Lviv Open 2 sessions' }),
+    ).toBeInTheDocument();
+    expect(api.sessions[1]?.folder).toBe('Lviv Open');
+  });
+
+  it('can be removed, and their sessions stay', async () => {
+    const { api, user } = await openFolder();
+    await user.click(sheet().getByRole('button', { name: 'Remove folder Kyiv Open' }));
+    expect(dialog().getByText('Its 2 sessions stay, with all their solves.')).toBeInTheDocument();
+
+    await user.click(dialog().getByRole('button', { name: 'Remove folder' }));
+
+    await waitFor(() => expect(names()).toEqual(['Sessions', 'Evening', 'Final', 'Round 1']));
+    expect(api.sessions).toHaveLength(3);
+  });
+
+  it('say when a session could not be moved', async () => {
+    const { user } = await openFolder();
+    await user.click(sheet().getByRole('button', { name: 'Move Evening' }));
+    vi.stubGlobal('fetch', async () => new Response(null, { status: 500 }));
+
+    await user.click(dialog().getByRole('button', { name: 'Kyiv Open' }));
+
+    expect(
+      await dialog().findByText('The session could not be moved. Try again.'),
+    ).toBeInTheDocument();
   });
 });

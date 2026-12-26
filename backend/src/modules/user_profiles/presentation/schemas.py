@@ -3,9 +3,9 @@ from typing import Any, Literal, Self
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator
-from pydantic.json_schema import JsonDict
 from pydantic_core import PydanticCustomError
 
+from src.core.schema_types import omit_null_from_schema, reject_null
 from src.modules.user_profiles.domain import (
     MAX_BIO_LENGTH,
     MAX_DISPLAY_NAME_LENGTH,
@@ -19,20 +19,6 @@ from src.modules.user_profiles.domain import (
 
 # The domain's HOLD_DURATIONS_MS, spelled out for the OpenAPI contract.
 type HoldDurationMs = Literal[0, 300, 550]
-
-
-def _omit_null_from_schema(schema: JsonDict) -> None:
-    """Document an optional, non-nullable field without ``null``.
-
-    The field's None default would otherwise put ``null`` (and a null
-    default) into the OpenAPI contract, although the API rejects it.
-    """
-    branches = schema.pop("anyOf", [])
-    if isinstance(branches, list):
-        for branch in branches:
-            if isinstance(branch, dict) and branch.get("type") != "null":
-                schema.update(branch)
-    schema.pop("default", None)
 
 
 class UserProfileResponse(BaseModel):
@@ -78,13 +64,13 @@ class UpdateUserProfileRequest(BaseModel):
         default=None,
         min_length=3,
         max_length=30,
-        json_schema_extra=_omit_null_from_schema,
+        json_schema_extra=omit_null_from_schema,
     )
     display_name: str | None = Field(
         default=None,
         min_length=1,
         max_length=MAX_DISPLAY_NAME_LENGTH,
-        json_schema_extra=_omit_null_from_schema,
+        json_schema_extra=omit_null_from_schema,
     )
     bio: str | None = Field(
         default=None,
@@ -103,11 +89,8 @@ class UpdateUserProfileRequest(BaseModel):
     @field_validator("username", "display_name")
     @classmethod
     def _reject_null(cls, value: str | None) -> str:
-        # Defaults are not validated, so this sees only a null the client sent.
         # Both fields are required on the profile: null cannot mean "clear".
-        if value is None:
-            raise PydanticCustomError("null_not_allowed", "Field cannot be null.")
-        return value
+        return reject_null(value)
 
 
 class UserSettingsResponse(BaseModel):
@@ -131,7 +114,7 @@ class UserSettingsResponse(BaseModel):
 def _setting(description: str) -> Any:
     # None only marks an omitted setting; null itself is rejected below.
     return Field(
-        default=None, description=description, json_schema_extra=_omit_null_from_schema
+        default=None, description=description, json_schema_extra=omit_null_from_schema
     )
 
 
@@ -183,7 +166,4 @@ class UpdateUserSettingsRequest(BaseModel):
     @field_validator("*")
     @classmethod
     def _reject_null(cls, value: object) -> object:
-        # Defaults are not validated, so this sees only a null the client sent.
-        if value is None:
-            raise PydanticCustomError("null_not_allowed", "Field cannot be null.")
-        return value
+        return reject_null(value)

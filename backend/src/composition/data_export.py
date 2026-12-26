@@ -117,7 +117,10 @@ def _lessons(user_id: UUID) -> Select[*tuple[object, ...]]:
 def _solve_sessions(user_id: UUID) -> Select[*tuple[object, ...]]:
     return (
         select(
-            SolveSessionModel.id, SolveSessionModel.name, SolveSessionModel.created_at
+            SolveSessionModel.id,
+            SolveSessionModel.name,
+            SolveSessionModel.folder,
+            SolveSessionModel.created_at,
         )
         .where(SolveSessionModel.user_id == user_id)
         .order_by(SolveSessionModel.created_at, SolveSessionModel.id)

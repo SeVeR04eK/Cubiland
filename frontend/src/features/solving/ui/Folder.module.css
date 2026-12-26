@@ -1,0 +1,67 @@
+.heading {
+  font: inherit;
+}
+
+.toggle {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--ink);
+  font: var(--type-reading-strong);
+  text-align: left;
+  cursor: pointer;
+}
+
+.toggle:focus-visible {
+  outline-offset: -3px;
+}
+
+.icon,
+.chevron {
+  flex: none;
+}
+
+.chevron {
+  transition: transform var(--duration-transition) var(--easing-out);
+}
+
+.open .chevron {
+  transform: rotate(180deg);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Between the sessions there is room for a long name, in a menu there is not. */
+h3 .name {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.count {
+  flex: none;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+/* What is in it stands under its name, not under its icon. */
+.inside {
+  padding-left: 18px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .toggle:hover {
+    background-color: var(--soft);
+  }
+}

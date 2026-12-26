@@ -30,6 +30,7 @@ pytestmark = pytest.mark.anyio
 
 SOLVES = "/api/v1/solves"
 SESSIONS = "/api/v1/solve-sessions"
+FOLDERS = "/api/v1/solve-session-folders"
 NOW = datetime(2026, 12, 22, 12, tzinfo=UTC)
 
 
@@ -320,6 +321,44 @@ async def test_session_can_be_renamed(api: Api) -> None:
     assert await api.sessions() == [response.json()]
 
 
+async def _folders(api: Api) -> dict[str, str | None]:
+    return {item["name"]: item["folder"] for item in await api.sessions()}
+
+
+async def test_session_can_be_put_into_a_folder(api: Api) -> None:
+    session = await api.create_session("Round 1")
+    assert session["folder"] is None
+    path = f"{SESSIONS}/{session['id']}"
+
+    moved = await api.patch(path, json={"folder": " Kyiv Open "})
+
+    assert moved.status_code == 200
+    assert (moved.json()["name"], moved.json()["folder"]) == ("Round 1", "Kyiv Open")
+    renamed = await api.patch(path, json={"name": "Final"})
+    assert (renamed.json()["name"], renamed.json()["folder"]) == ("Final", "Kyiv Open")
+    taken_out = await api.patch(path, json={"folder": None})
+    assert (taken_out.json()["name"], taken_out.json()["folder"]) == ("Final", None)
+
+
+async def test_folder_is_renamed_joined_and_removed(api: Api) -> None:
+    for name, folder in (("A", "Old"), ("B", "Old"), ("C", "Other"), ("D", None)):
+        path = f"{SESSIONS}/{(await api.create_session(name))['id']}"
+        assert (await api.patch(path, json={"folder": folder})).status_code == 200
+
+    async def move(folder: str, to_folder: str | None) -> int:
+        body = {"folder": folder, "to_folder": to_folder}
+        return (await api.patch(FOLDERS, json=body)).status_code
+
+    assert await move("Old", "New") == 204
+    assert await _folders(api) == {"A": "New", "B": "New", "C": "Other", "D": None}
+    assert await move("New", "Other") == 204
+    assert await _folders(api) == {"A": "Other", "B": "Other", "C": "Other", "D": None}
+    assert await move("Other", None) == 204
+    assert set((await _folders(api)).values()) == {None}
+    # It is gone with its last session.
+    assert await move("Other", "Again") == 404
+
+
 async def test_sessions_show_their_best_and_last_solve(api: Api) -> None:
     await api.save(duration_ms=12_000)
     # Faster, but not with the penalty.
@@ -475,6 +514,7 @@ async def test_import_into_a_missing_session_names_the_field(api: Api) -> None:
 
 async def test_another_users_data_looks_missing(api: Api) -> None:
     solve = await api.save(scramble="R U")
+    await api.patch(f"{SESSIONS}/{solve['session_id']}", json={"folder": "Mine"})
     solve_path = f"{SOLVES}/{solve['id']}"
     session_path = f"{SESSIONS}/{solve['session_id']}"
     owner, api.user = api.user, api.other_user
@@ -485,6 +525,7 @@ async def test_another_users_data_looks_missing(api: Api) -> None:
         await api.delete(solve_path),
         await api.patch(session_path, json={"name": "Mine"}),
         await api.delete(session_path),
+        await api.patch(FOLDERS, json={"folder": "Mine", "to_folder": None}),
     ):
         assert response.status_code == 404
     assert await api.history() == []

@@ -4,6 +4,8 @@ from datetime import UTC, datetime
 from typing import Annotated
 
 from pydantic import AfterValidator, AwareDatetime
+from pydantic.json_schema import JsonDict
+from pydantic_core import PydanticCustomError
 
 
 def _to_utc(value: datetime) -> datetime:
@@ -15,3 +17,27 @@ def _to_utc(value: datetime) -> datetime:
 
 
 type UtcDatetime = Annotated[AwareDatetime, AfterValidator(_to_utc)]
+
+
+def omit_null_from_schema(schema: JsonDict) -> None:
+    """Document an optional, non-nullable field without ``null``.
+
+    The field's None default would otherwise put ``null`` (and a null
+    default) into the OpenAPI contract, although the API rejects it.
+    """
+    branches = schema.pop("anyOf", [])
+    if isinstance(branches, list):
+        for branch in branches:
+            if isinstance(branch, dict) and branch.get("type") != "null":
+                schema.update(branch)
+    schema.pop("default", None)
+
+
+def reject_null[Value](value: Value | None) -> Value:
+    """Reject a null in an optional field, whose None only marks it as omitted.
+
+    Defaults are not validated, so a validator sees only a null the client sent.
+    """
+    if value is None:
+        raise PydanticCustomError("null_not_allowed", "Field cannot be null.")
+    return value
