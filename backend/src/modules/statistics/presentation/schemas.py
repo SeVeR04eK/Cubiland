@@ -9,6 +9,7 @@ from src.modules.statistics.application.statistics_service import (
     BestResult,
     BestSolves,
     MetricTimes,
+    MonthStatistics,
     SolveOfAverage,
     StatisticsOverview,
     StepStatistics,
@@ -247,6 +248,30 @@ class TrendResponse(BaseModel):
     points: list[TrendPointResponse] = Field(
         description="At most 100, oldest first, each with the same number of solves; "
         "only the last can have fewer."
+    )
+
+
+class MonthResponse(BaseModel):
+    month: str = Field(description="Year and month, such as 2026-12.")
+    solve_count: int
+    dnf_count: int
+    mean_ms: int | None = Field(description=_MEAN)
+    best_ms: int | None = Field(description="Null if every solve is a DNF.")
+
+    @classmethod
+    def from_month(cls, month: MonthStatistics) -> Self:
+        return cls(
+            month=f"{month.first_day:%Y-%m}",
+            solve_count=month.solve_count,
+            dnf_count=month.dnf_count,
+            mean_ms=month.mean_ms,
+            best_ms=month.best_ms,
+        )
+
+
+class MonthsResponse(BaseModel):
+    months: list[MonthResponse] = Field(
+        description="The months of the last ten years that have solves, newest first."
     )
 
 

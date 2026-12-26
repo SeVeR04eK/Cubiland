@@ -1,7 +1,7 @@
 from collections import defaultdict
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, date, datetime, tzinfo
 from uuid import UUID
 
 from src.modules.solving.domain import (
@@ -23,6 +23,7 @@ from src.modules.statistics.domain import (
     distribute,
     left_out,
     mean_ms,
+    month_starts,
     result_of,
 )
 from src.shared.domain import UserId
@@ -36,6 +37,8 @@ MAX_BEST_READS = 3
 MAX_TREND_POINTS = 100
 # The times of the steps should say how the user solves now, not a year ago.
 MAX_SOLVES_WITH_STEPS = 100
+# Ten years. The limit keeps made-up dates of imported solves from costing more.
+MAX_MONTHS = 120
 # The averages that a trend shows at each of its points.
 TREND_METRICS = tuple(metric for metric in Metric if metric is not Metric.SINGLE)
 
@@ -103,6 +106,15 @@ class TrendPoint:
     best_ms: int | None
     # Those that end with the last solve; None with too few solves.
     averages: Mapping[Metric, Result | None]
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class MonthStatistics:
+    first_day: date
+    solve_count: int
+    dnf_count: int
+    mean_ms: int | None
+    best_ms: int | None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -253,6 +265,29 @@ class StatisticsService:
                 },
             )
             for group in groups
+        ]
+
+    async def get_months(
+        self, user_id: UserId, session_id: UUID | None, time_zone: tzinfo
+    ) -> list[MonthStatistics]:
+        """Compare the months that have solves, the newest first.
+
+        ``time_zone`` decides to which month a solve belongs.
+        """
+        periods = await self._results.summarize_periods(
+            user_id,
+            session_id,
+            starts=month_starts(datetime.now(UTC), time_zone, MAX_MONTHS),
+        )
+        return [
+            MonthStatistics(
+                first_day=period.starts_at.date(),
+                solve_count=period.solve_count,
+                dnf_count=period.dnf_count,
+                mean_ms=mean_ms(period.total_ms, period.solve_count - period.dnf_count),
+                best_ms=period.fastest_ms,
+            )
+            for period in periods
         ]
 
     async def get_steps(

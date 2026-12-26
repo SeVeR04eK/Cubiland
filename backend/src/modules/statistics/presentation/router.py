@@ -1,13 +1,17 @@
 from collections.abc import Awaitable, Callable
 from typing import Annotated
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, Query
 
+from src.core.schema_types import TimeZoneName
 from src.modules.statistics.application.statistics_service import StatisticsService
 from src.modules.statistics.domain import Metric
 from src.modules.statistics.presentation.schemas import (
     BestSolvesResponse,
+    MonthResponse,
+    MonthsResponse,
     StatisticsOverviewResponse,
     StepStatisticsResponse,
     TimeStatisticsResponse,
@@ -78,6 +82,26 @@ def build_router(
         points = await service.get_trend(user_id, session_id)
         return TrendResponse(
             points=[TrendPointResponse.from_point(point) for point in points]
+        )
+
+    @router.get("/months")
+    async def get_months(
+        time_zone: Annotated[
+            TimeZoneName,
+            Query(
+                description=(
+                    "IANA name of the user's time zone, such as Europe/London. "
+                    "It decides when a month begins."
+                )
+            ),
+        ],
+        user_id: Annotated[UserId, Depends(current_user_id)],
+        service: Annotated[StatisticsService, Depends(statistics_service)],
+        session_id: SessionId = None,
+    ) -> MonthsResponse:
+        months = await service.get_months(user_id, session_id, ZoneInfo(time_zone))
+        return MonthsResponse(
+            months=[MonthResponse.from_month(month) for month in months]
         )
 
     @router.get("/steps")
