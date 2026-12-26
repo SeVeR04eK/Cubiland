@@ -65,6 +65,7 @@ A rule marked **TBD** is intentionally unresolved. It must not be implemented ba
 | BR-SLV-007 | **Decision confirmed 2026-12-23:** Statistics are calculated as described in section 6.1, for all of a user's solves or for one session. |
 | BR-SLV-008 | A visitor's solves are never saved: they stay in the open page until it is reloaded (DEC-021). |
 | BR-SLV-009 | The solves of today are all solves from midnight to the next midnight in the user's current time zone, including DNFs. |
+| BR-SLV-010 | A typed time is a solve like any other: it gets the scramble that was shown, counts in every statistic and can get a penalty. It is saved at once, also when the user saves only chosen solves. Without a point, the last two of three or more digits are the hundredths, so `10245` is `1:02.45`. |
 
 ### 6.1 Statistics Formulas
 

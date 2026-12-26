@@ -118,6 +118,7 @@ Algorithm notation conventions, practice modes, attempt scoring, and mastery rul
 - User cancels or abandons a solve: exact handling TBD.
 - User records a penalty: stored as `NONE`, `PLUS_TWO`, or `DNF` alongside the raw duration. Invalid-solve handling is TBD.
 - Save fails: system informs the user, keeps the result in the browser and saves it on request, with the next solve or on the next visit.
+- User measures with another timer: the user types the time in the place of the clock. The device remembers this choice.
 - User groups solves: every solve goes into the chosen session. The user can create, rename and delete sessions; deleting one deletes its solves.
 - User edits or deletes a solve: statistics must be recalculated or updated consistently.
 
