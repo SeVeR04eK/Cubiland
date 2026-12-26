@@ -1,4 +1,5 @@
-import { NavLink } from 'react-router';
+import { useLayoutEffect, useRef } from 'react';
+import { NavLink, useLocation } from 'react-router';
 
 import { cx } from '@/shared/lib/cx';
 
@@ -13,8 +14,28 @@ export interface TabsProps {
 
 /** Links between the pages of one area; a blue line marks the current one. */
 export function Tabs({ label, tabs, className }: TabsProps) {
+  const navRef = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+
+  // On a phone the current one can be outside the row, for example after a link.
+  useLayoutEffect(() => {
+    const nav = navRef.current!;
+    function showCurrent() {
+      const current = nav.querySelector('[aria-current]')?.getBoundingClientRect();
+      if (!current) return;
+      const row = nav.getBoundingClientRect();
+      if (current.left < row.left) nav.scrollLeft -= row.left - current.left;
+      else if (current.right > row.right) nav.scrollLeft += current.right - row.right;
+    }
+    showCurrent();
+    // The row gets shorter when a phone is turned.
+    const observer = window.ResizeObserver ? new ResizeObserver(showCurrent) : undefined;
+    observer?.observe(nav);
+    return () => observer?.disconnect();
+  }, [pathname]);
+
   return (
-    <nav aria-label={label} className={cx(styles.tabs, className)}>
+    <nav ref={navRef} aria-label={label} className={cx(styles.tabs, className)}>
       {tabs.map((tab) => (
         <NavLink key={tab.to} to={tab.to} end={tab.end} className={styles.tab}>
           {tab.label}
