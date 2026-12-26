@@ -7,7 +7,13 @@ const FILES = ['--file', 'docker-compose.prod.yml', '--file', 'docker-compose.e2
 // name in the file, and the cleanup would delete the volumes of that project.
 const PROJECT = ['--project-name', 'cubiland-e2e'];
 // Instead of the .env of a server. The stack is reachable only from this computer.
-const SETTINGS = { DOMAIN: 'localhost', POSTGRES_PASSWORD: 'e2e', RABBITMQ_PASSWORD: 'e2e' };
+const SETTINGS = {
+  DOMAIN: 'localhost',
+  OPERATOR_NAME: 'Browser tests',
+  CONTACT_EMAIL: 'e2e@example.test',
+  POSTGRES_PASSWORD: 'e2e',
+  RABBITMQ_PASSWORD: 'e2e',
+};
 
 /** Runs a Docker Compose command on the stack of the browser tests. */
 function compose(...args: string[]): string {

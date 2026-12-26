@@ -42,6 +42,8 @@ services:
       context: ./frontend
       args:
         SITE_URL: https://${DOMAIN:?}
+        VITE_OPERATOR_NAME: ${OPERATOR_NAME:?}
+        VITE_CONTACT_EMAIL: ${CONTACT_EMAIL:?}
     environment:
       DOMAIN: ${DOMAIN:?}
       # Leaves the variables of Nginx itself alone.

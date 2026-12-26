@@ -44,6 +44,7 @@ import type { PageFrame } from './layout/pageFrame';
 import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { PageLoading } from './pages/PageLoading';
+import { PrivacyPage } from './pages/PrivacyPage';
 import { RouteErrorPage } from './pages/RouteErrorPage';
 
 /** The solve history was part of the timer, and people may have kept its address. */
@@ -203,6 +204,7 @@ export const routes: RouteObject[] = [
               { path: 'practice/:drill/result', element: <DrillResultPage /> },
               // Where the solve history was before.
               { path: 'timer/history/:solveId?', loader: toStatistics },
+              { path: 'privacy', element: <PrivacyPage /> },
               { path: '*', element: <NotFoundPage /> },
             ],
           },

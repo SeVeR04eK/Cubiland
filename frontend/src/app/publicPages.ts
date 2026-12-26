@@ -64,6 +64,12 @@ const PAGES: PublicPage[] = [
     description:
       'A timer for the 3×3×3 cube with scrambles, inspection, averages and sessions. You can use it without an account.',
   },
+  {
+    path: '/privacy',
+    title: 'Privacy',
+    description:
+      'What Cubiland stores about the people who use it, who else gets data, how long it is kept, and how to delete it.',
+  },
 ];
 
 /**

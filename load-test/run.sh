@@ -5,7 +5,8 @@
 # many people use it at the same time, and removes everything again.
 set -eu
 cd "$(dirname "$0")/.."
-export DOMAIN=localhost POSTGRES_PASSWORD=load RABBITMQ_PASSWORD=load
+export DOMAIN=localhost OPERATOR_NAME="Load test" CONTACT_EMAIL=load@example.test
+export POSTGRES_PASSWORD=load RABBITMQ_PASSWORD=load
 
 compose() {
     # The project is named here too: a COMPOSE_PROJECT_NAME of the terminal has
