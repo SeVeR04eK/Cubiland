@@ -48,7 +48,7 @@ The product scope and interface are being developed alongside the technical impl
 
 - **Docker Compose** — local service orchestration
 - **Poetry** — Python dependency management
-- **Nginx** — planned reverse proxy for production deployment
+- **Nginx** and **Certbot** — reverse proxy with HTTPS in production
 
 ## Architecture
 
@@ -103,12 +103,12 @@ cubiland/
 │   │   ├── services/
 │   │   └── shared/
 │   ├── Dockerfile
-│   ├── nginx.conf
+│   ├── nginx/
 │   ├── package.json
 │   └── vite.config.ts
 ├── docs/
 ├── nginx/
-│   └── nginx.conf
+├── docker-compose.prod.yml
 └── docker-compose.yml
 ```
 

@@ -65,11 +65,12 @@ A separate staging environment is not required for the MVP. It may be introduced
 
 ## 4. Production Architecture
 
-The MVP production deployment contains the following containers:
+`docker-compose.prod.yml` describes the production deployment. How to install and update it is in [`DEPLOYMENT.md`](../06-deployment/DEPLOYMENT.md). It contains the following containers:
 
 | Container | Responsibility |
 |---|---|
 | `nginx` | Serves the frontend static build, terminates HTTPS and proxies `/api/` requests to FastAPI |
+| `certbot` | Renews the TLS certificate |
 | `api` | Runs the FastAPI application using Uvicorn |
 | `db` | Runs PostgreSQL and stores persistent application data |
 | `redis` | Provides caching and transient rate-limit state |
@@ -87,7 +88,7 @@ Media files are stored in an external S3-compatible Object Storage service and a
 - PostgreSQL, Redis, and RabbitMQ are reachable only by services on the appropriate internal Docker network.
 - Do not publish PostgreSQL, Redis, or RabbitMQ ports publicly.
 - RabbitMQ management interface port (15672) is exposed only in development, not in production.
-- Use separate internal networks where useful to limit unnecessary service-to-service access.
+- The network `data` holds PostgreSQL, Redis and RabbitMQ and has no access to the internet. The network `web` connects Nginx with the API. Nginx has a fixed address there, which is the only one that the API trusts as a proxy.
 
 ### 4.2 Backend Instances
 
@@ -130,7 +131,7 @@ Nginx is responsible for:
 
 HTTPS is mandatory in production.
 
-Use Let's Encrypt for TLS certificates, with Certbot or an equivalent ACME client for certificate issuance and renewal. Certificate renewal must be automated and monitored.
+Use Let's Encrypt for TLS certificates, with Certbot or an equivalent ACME client for certificate issuance and renewal. Certbot tries twice a day to renew the certificate, and Nginx reloads it twice a day. The renewal must be monitored.
 
 The preferred deployment serves the frontend and API from the same site/origin. This simplifies browser Cookie behavior and reduces cross-origin configuration.
 
@@ -149,7 +150,7 @@ Requirements:
 
 ### 7.1 Production Settings
 
-The following environment variables must be explicitly configured in production:
+The following environment variables must be explicitly configured in production. `docker-compose.prod.yml` sets `ENVIRONMENT`, `DATABASE_URL`, `FRONTEND_URL`, `CORS_ORIGINS`, `TRUSTED_PROXY_IPS`, `REDIS_URL`, `CELERY_BROKER_URL` and `EMAIL_PROVIDER` from the values in `.env.production.example`:
 
 | Variable | Requirement |
 |---|---|
@@ -198,7 +199,8 @@ The implemented backend workflow performs:
 6. Backend Docker image build validation.
 
 Frontend CI runs on the same triggers and performs ESLint, Prettier,
-TypeScript, Vitest, production build and Docker image build checks.
+TypeScript, Vitest, production build and Docker image build checks. It also
+checks the production Compose file and the Nginx configuration.
 
 The backend has six Alembic revisions, and
 the CI workflow validates their history and upgrades against disposable
