@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
@@ -51,6 +52,18 @@ class SolveRepository(Protocol):
 
     async def add(self, solve: Solve) -> bool:
         """Store the solve, or return False if its id is already in use."""
+        ...
+
+    async def add_all(self, solves: Sequence[Solve]) -> None:
+        """Store new solves whose ids the application has chosen."""
+        ...
+
+    async def list_like(self, user_id: UserId, solves: Sequence[Solve]) -> list[Solve]:
+        """Return stored solves that may be the same as these.
+
+        They have the duration of one of them and are from the same period, to
+        the second.
+        """
         ...
 
     async def update(self, solve: Solve) -> None: ...

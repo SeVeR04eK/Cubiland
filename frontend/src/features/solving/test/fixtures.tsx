@@ -8,7 +8,13 @@ import { DEFAULT_TIMER_SETTINGS, type UserSettings } from '@/features/settings';
 import { Toaster } from '@/shared/ui';
 import { useToastStore } from '@/shared/ui/Toast/toastStore';
 
-import type { Solve, SolveSession, TimeDistribution, TimedSolve } from '../api/types';
+import type {
+  ImportedSolve,
+  Solve,
+  SolveSession,
+  TimeDistribution,
+  TimedSolve,
+} from '../api/types';
 import {
   byNewest,
   calculateMetric,
@@ -288,6 +294,20 @@ export function stubSolvingApi(sessions = [session('session-1', 'Session 1')]) {
         items: all.slice(offset, offset + limit),
         pagination: { limit, offset, total: all.length },
       });
+    }
+    if (method === 'POST' && id === 'import') {
+      const { session_id, solves } = body as { session_id: string; solves: ImportedSolve[] };
+      const isKnown = (solve: ImportedSolve) =>
+        api.solves.some(
+          (item) =>
+            item.duration_ms === solve.duration_ms &&
+            Date.parse(item.solved_at) === Date.parse(solve.solved_at),
+        );
+      const added = solves
+        .filter((solve) => !isKnown(solve))
+        .map((solve) => storedSolve(crypto.randomUUID(), session_id, solve));
+      api.solves = [...api.solves, ...added].sort(byNewest);
+      return jsonResponse(200, { added: added.length });
     }
     if (id) {
       const solve = api.solves.find((item) => item.id === id);

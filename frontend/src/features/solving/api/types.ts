@@ -20,6 +20,9 @@ export interface Solve extends TimedSolve {
   updated_at: string;
 }
 
+/** A solve from the file of another timer. */
+export type ImportedSolve = Pick<TimedSolve, 'duration_ms' | 'penalty' | 'scramble' | 'solved_at'>;
+
 export interface SolveSession {
   id: string;
   name: string;

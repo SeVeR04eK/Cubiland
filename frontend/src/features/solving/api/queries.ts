@@ -237,6 +237,14 @@ export function forgetSolve(queryClient: QueryClient, solve: ListedSolve): void 
   void queryClient.invalidateQueries({ queryKey: ['solve-sessions'] });
 }
 
+/** Loads everything about the solves again, after many of them were added at once. */
+export function forgetSolves(queryClient: QueryClient): void {
+  void queryClient.resetQueries({ queryKey: HISTORY_KEY });
+  resetStatistics(queryClient);
+  void queryClient.invalidateQueries({ queryKey: ['solves'] });
+  void queryClient.invalidateQueries({ queryKey: ['solve-sessions'] });
+}
+
 /** Drops the loaded solves of a deleted session, which are deleted as well. */
 export function forgetSessionSolves(queryClient: QueryClient, sessionId: string): void {
   queryClient.removeQueries({ queryKey: recentSolvesQuery(sessionId).queryKey });

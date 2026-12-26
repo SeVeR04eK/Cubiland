@@ -379,6 +379,100 @@ async def test_saving_while_the_session_is_deleted_leaves_no_error(api: Api) -> 
     assert await api.history() == []
 
 
+async def _import(api: Api, session_id: str, *solves: dict[str, Any]) -> int:
+    response = await api.post(
+        f"{SOLVES}/import", json={"session_id": session_id, "solves": list(solves)}
+    )
+    assert response.status_code == 200, response.text
+    return response.json()["added"]
+
+
+async def test_import_adds_the_solves_to_the_session(api: Api) -> None:
+    session = await api.create_session("csTimer")
+
+    added = await _import(
+        api,
+        session["id"],
+        _body(solved_at="2020-05-01T10:00:00Z", scramble="R U R'"),
+        _body(solved_at="2020-05-01T10:01:00Z", penalty="DNF"),
+    )
+
+    assert added == 2
+    response = await api.get(SOLVES, params={"session_id": session["id"]})
+    assert [
+        (item["solved_at"], item["penalty"], item["scramble"])
+        for item in response.json()["items"]
+    ] == [
+        ("2020-05-01T10:01:00Z", "DNF", None),
+        ("2020-05-01T10:00:00Z", "NONE", "R U R'"),
+    ]
+
+
+async def test_import_leaves_out_what_the_user_already_has(api: Api) -> None:
+    # Saved here to the millisecond, but written into the file in whole seconds.
+    timed = await api.save(solved_at="2026-12-22T12:00:00.750Z", scramble="R U R'")
+    await api.patch(f"{SOLVES}/{timed['id']}", json={"penalty": "PLUS_TWO"})
+    session = await api.create_session("csTimer")
+    known = _body(solved_at="2026-12-22T12:00:00Z", scramble="R U R'")
+    others = [
+        known | {"duration_ms": 12_501},
+        known | {"solved_at": "2026-12-22T12:00:01Z"},
+        known | {"scramble": "F2"},
+    ]
+
+    assert await _import(api, session["id"], known, *others) == 3
+    assert await _import(api, session["id"], known, *others) == 0
+
+
+async def test_import_knows_a_solve_from_before_1970(api: Api) -> None:
+    session = await api.create_session("csTimer")
+    await _import(api, session["id"], _body(solved_at="1969-12-31T23:59:59.750Z"))
+
+    again = _body(solved_at="1969-12-31T23:59:59Z")
+
+    assert await _import(api, session["id"], again) == 0
+
+
+async def test_import_keeps_solves_that_look_the_same(api: Api) -> None:
+    session = await api.create_session("csTimer")
+
+    assert await _import(api, session["id"], _body(), _body()) == 2
+    assert await _import(api, session["id"], _body(), _body(), _body()) == 1
+    assert len(await api.history(session_id=session["id"])) == 3
+
+
+async def test_same_import_sent_twice_at_once_is_added_once(api: Api) -> None:
+    session = await api.create_session("csTimer")
+    solves = [_body(duration_ms=10_000 + number) for number in range(50)]
+
+    added = await asyncio.gather(
+        *(_import(api, session["id"], *solves) for _ in range(3))
+    )
+
+    assert sorted(added) == [0, 0, 50]
+
+
+async def test_import_takes_a_thousand_solves_and_any_date(api: Api) -> None:
+    session = await api.create_session("csTimer")
+    solves = [_body(duration_ms=number) for number in range(998)]
+    dates = ["0001-01-01T00:00:00Z", "9999-12-31T23:59:59.999Z"]
+
+    added = await _import(
+        api, session["id"], *solves, *(_body(solved_at=date) for date in dates)
+    )
+
+    assert added == 1_000
+
+
+async def test_import_into_a_missing_session_names_the_field(api: Api) -> None:
+    response = await api.post(
+        f"{SOLVES}/import", json={"session_id": str(uuid4()), "solves": [_body()]}
+    )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["details"][0]["field"] == "session_id"
+
+
 async def test_another_users_data_looks_missing(api: Api) -> None:
     solve = await api.save(scramble="R U")
     solve_path = f"{SOLVES}/{solve['id']}"
@@ -397,6 +491,11 @@ async def test_another_users_data_looks_missing(api: Api) -> None:
     assert await api.history(session_id=solve["session_id"]) == []
     foreign_session = await api.post(SOLVES, json=_body(session_id=solve["session_id"]))
     assert foreign_session.status_code == 422
+    foreign_import = await api.post(
+        f"{SOLVES}/import",
+        json={"session_id": solve["session_id"], "solves": [_body()]},
+    )
+    assert foreign_import.status_code == 422
     # The id is taken, but nothing of the other solve is shown.
     foreign_id = await api.post(SOLVES, json=_body(id=solve["id"]))
     assert foreign_id.status_code == 409

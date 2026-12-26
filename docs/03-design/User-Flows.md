@@ -122,7 +122,7 @@ The overview (03-01) also suggests practice from the finished lessons.
 2. Solves are grouped by day and can be filtered by session.
 3. A solve opens in the list on a desktop (07-01) and on its own page on a phone (07-02).
 4. Deleting a solve asks first (13-01) and works out the averages again.
-5. "Export" beside the title saves the solves of the chosen sessions as a file. It has no frame; the dialog looks like those of 13-01.
+5. "Export" beside the title saves the solves of the chosen sessions as a file, and "Import" adds those of a file from csTimer. Before the first solve the empty page leads to the import as well. Both have no frame; the dialogs look like those of 13-01.
 
 ### UF-07 — Statistics & Progress
 

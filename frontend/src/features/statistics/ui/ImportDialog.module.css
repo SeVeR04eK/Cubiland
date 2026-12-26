@@ -1,0 +1,46 @@
+/* A long list scrolls, and the buttons stay on the screen. */
+/* A fieldset is otherwise as wide as its longest name. */
+.sessions {
+  min-width: 0;
+  max-height: min(264px, 40vh);
+  margin: 20px 0 0;
+  padding: 0;
+  border: 0;
+  border-block: 1px solid var(--line);
+  overflow-y: auto;
+}
+
+.session {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+}
+
+.session + .session {
+  border-top: 1px solid var(--line);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count {
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+  white-space: nowrap;
+}
+
+.note {
+  margin-top: 12px;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.progress:not(:empty) {
+  margin-top: 12px;
+  font: var(--type-label);
+}

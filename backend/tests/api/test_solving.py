@@ -18,9 +18,11 @@ from src.modules.identity.presentation.dependencies import (
     AuthenticatedUser,
     get_current_user,
 )
+from src.modules.solving.application.import_service import SolveImportService
 from src.modules.solving.application.session_service import SolveSessionService
 from src.modules.solving.application.solve_service import SolveService
 from src.modules.solving.presentation.dependencies import (
+    get_solve_import_service,
     get_solve_service,
     get_solve_session_service,
 )
@@ -37,6 +39,9 @@ def anonymous_client() -> Iterator[TestClient]:
     api_app.dependency_overrides[get_solve_service] = lambda: AsyncMock(SolveService)
     api_app.dependency_overrides[get_solve_session_service] = lambda: AsyncMock(
         SolveSessionService
+    )
+    api_app.dependency_overrides[get_solve_import_service] = lambda: AsyncMock(
+        SolveImportService
     )
     limiter.reset()
     with_client = TestClient(api_app, raise_server_exceptions=False)
@@ -61,6 +66,7 @@ def client(anonymous_client: TestClient) -> TestClient:
     [
         ("GET", SOLVES),
         ("POST", SOLVES),
+        ("POST", f"{SOLVES}/import"),
         ("GET", f"{SOLVES}/{uuid4()}"),
         ("PATCH", f"{SOLVES}/{uuid4()}"),
         ("DELETE", f"{SOLVES}/{uuid4()}"),
@@ -115,6 +121,28 @@ def test_update_rejects_null_penalty_and_measured_values(
 
     assert response.status_code == 422
     assert response.json()["error"]["details"][0]["field"] == list(body)[-1]
+
+
+@pytest.mark.parametrize(
+    ("changes", "field"),
+    [
+        ({"session_id": None}, "session_id"),
+        ({"solves": []}, "solves"),
+        ({"solves": [VALID_SOLVE] * 1_001}, "solves"),
+        ({"solves": [VALID_SOLVE, VALID_SOLVE | {"duration_ms": -1}]}, "duration_ms"),
+        ({"solves": [VALID_SOLVE | {"scramble": ""}]}, "scramble"),
+        ({"solves": [VALID_SOLVE | {"id": str(uuid4())}]}, "id"),
+    ],
+)
+def test_import_reports_the_invalid_field(
+    client: TestClient, changes: dict[str, Any], field: str
+) -> None:
+    body = {"session_id": str(uuid4()), "solves": [VALID_SOLVE]} | changes
+
+    response = client.post(f"{SOLVES}/import", json=body)
+
+    assert response.status_code == 422
+    assert response.json()["error"]["details"][0]["field"].endswith(field)
 
 
 @pytest.mark.parametrize(
