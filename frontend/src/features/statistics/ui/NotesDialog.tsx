@@ -1,0 +1,139 @@
+import { type FormEvent, useId, useRef, useState } from 'react';
+
+import { type Solve, useSolveNotes } from '@/features/solving';
+import { Button, Dialog, TextArea } from '@/shared/ui';
+
+import { readSolution, solves } from '../lib/reconstruction';
+import { turnsOf } from '../lib/solutionTexts';
+import styles from './NotesDialog.module.css';
+
+/** What the API accepts. */
+const MAX_NOTE = 1_000;
+const MAX_SOLUTION = 2_000;
+
+interface NotesDialogProps {
+  solve: Solve;
+  open: boolean;
+  onClose: () => void;
+}
+
+/** Where the user writes a note and the moves of the solution. */
+export function NotesDialog({ solve, open, onClose }: NotesDialogProps) {
+  const formId = useId();
+  const solutionRef = useRef<HTMLTextAreaElement>(null);
+  const save = useSolveNotes();
+  // They stay when the dialog is closed by accident. Only "Cancel" drops them.
+  const [draft, setDraft] = useState<{ note: string; solution: string }>();
+  const [error, setError] = useState<string>();
+  const note = draft?.note ?? solve.note ?? '';
+  const solution = draft?.solution ?? solve.reconstruction ?? '';
+
+  function change(changes: Partial<{ note: string; solution: string }>) {
+    setDraft({ note, solution, ...changes });
+  }
+
+  function close() {
+    // A request cannot be taken back once it is sent.
+    if (save.isPending) return;
+    save.reset();
+    onClose();
+  }
+
+  function drop() {
+    setDraft(undefined);
+    setError(undefined);
+    close();
+  }
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    if (save.isPending) return;
+    const notes = { note: note.trim() || null, reconstruction: solution.trim() || null };
+    const isNewSolution = notes.reconstruction !== solve.reconstruction;
+    if (notes.note === solve.note && !isNewSolution) return drop();
+    const read = readSolution(solution);
+    // One that is already saved must not keep the note from being changed.
+    if (isNewSolution && 'wrongMove' in read) {
+      setError(`“${read.wrongMove}” in line ${read.line} is not a move.`);
+      solutionRef.current?.focus();
+      return;
+    }
+    save.mutate(
+      { solve, notes },
+      {
+        onSuccess: () => {
+          setDraft(undefined);
+          onClose();
+        },
+      },
+    );
+  }
+
+  return (
+    <Dialog
+      open={open}
+      onClose={close}
+      title="Notes on this solve"
+      status={
+        save.isError
+          ? { tone: 'error', message: 'The notes could not be saved. Try again.' }
+          : undefined
+      }
+      actions={
+        <>
+          <Button type="submit" form={formId} loading={save.isPending} loadingLabel="Saving">
+            Save notes
+          </Button>
+          <Button kind="secondary" disabled={save.isPending} onClick={drop}>
+            Cancel
+          </Button>
+        </>
+      }
+      className={styles.dialog}
+    >
+      <form id={formId} noValidate className={styles.form} onSubmit={submit}>
+        <TextArea
+          data-autofocus
+          label="Note"
+          name="note"
+          rows={3}
+          count={`${note.length.toLocaleString('en-GB')} of ${MAX_NOTE.toLocaleString('en-GB')}`}
+          maxLength={MAX_NOTE}
+          value={note}
+          readOnly={save.isPending}
+          onChange={(event) => change({ note: event.target.value })}
+        />
+        <TextArea
+          ref={solutionRef}
+          label="Solution"
+          name="solution"
+          rows={6}
+          placeholder={"x2 // inspection\nD' R2 F R // cross"}
+          hint={aboutSolution(solution, solve)}
+          error={error}
+          maxLength={MAX_SOLUTION}
+          autoCapitalize="off"
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
+          value={solution}
+          readOnly={save.isPending}
+          onChange={(event) => {
+            change({ solution: event.target.value });
+            setError(undefined);
+          }}
+        />
+      </form>
+    </Dialog>
+  );
+}
+
+/** While the user is writing, so that a slip shows where it happens. */
+function aboutSolution(text: string, { scramble, duration_ms }: Solve): string {
+  const solution = readSolution(text);
+  if ('wrongMove' in solution || solution.turnCount === 0)
+    return 'One step in each line. Its name can stand behind two slashes.';
+  const turns = turnsOf(solution.turnCount, duration_ms);
+  if (!scramble) return turns;
+  return `${turns} ${solves(solution, scramble) ? 'The cube is solved.' : 'The cube is not solved yet.'}`;
+}

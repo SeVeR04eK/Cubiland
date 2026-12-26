@@ -112,6 +112,11 @@
   color: var(--error);
 }
 
+.noted {
+  flex: none;
+  color: var(--text-quiet);
+}
+
 .scramble {
   overflow: hidden;
   color: var(--text-quiet);

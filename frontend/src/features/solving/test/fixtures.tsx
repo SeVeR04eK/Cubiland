@@ -52,6 +52,8 @@ export function storedSolve(id: string, sessionId: string, changes: Partial<Solv
     duration_ms: 12_340,
     penalty: 'NONE',
     scramble: "R U R'",
+    note: null,
+    reconstruction: null,
     solved_at: DATE,
     created_at: DATE,
     updated_at: DATE,

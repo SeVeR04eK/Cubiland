@@ -19,6 +19,7 @@ export interface CsTimerFile {
 
 const MAX_NAME = 50;
 const MAX_SCRAMBLE = 500;
+const MAX_NOTE = 1_000;
 const MAX_DURATION_MS = 86_400_000;
 const PLUS_TWO_MS = 2_000;
 /** csTimer began to keep dates later than this. */
@@ -83,7 +84,15 @@ export function readCsTimerFile(text: string): CsTimerFile | null {
 /** A session that nobody has named has only its number, which says nothing here. */
 function nameOf(name: unknown, number: string): string {
   const text = String(name ?? '').trim();
-  return text === '' || text === number ? `csTimer ${number}` : text.slice(0, MAX_NAME).trim();
+  return text === '' || text === number ? `csTimer ${number}` : cut(text, MAX_NAME);
+}
+
+/** Never through the middle of an emoji, which would leave a broken character. */
+function cut(text: string, length: number): string {
+  return text
+    .slice(0, length)
+    .replace(/[\uD800-\uDBFF]$/, '')
+    .trim();
 }
 
 /** The kind of scramble decides it. Without one, csTimer uses those for the 3×3×3. */
@@ -119,11 +128,14 @@ function readSolves(
       last += 1;
       withoutDate += 1;
     }
-    const scramble = typeof record[1] === 'string' ? record[1].trim() : '';
+    const [scramble, comment] = [record[1], record[2]].map((text) =>
+      typeof text === 'string' ? text.replaceAll('\0', '').trim() : '',
+    );
     solves.push({
       duration_ms: duration,
       penalty: penalty < 0 ? 'DNF' : penalty > 0 ? 'PLUS_TWO' : 'NONE',
       scramble: scramble && scramble.length <= MAX_SCRAMBLE ? scramble : null,
+      note: comment ? cut(comment, MAX_NOTE) : null,
       solved_at: new Date(last * 1000).toISOString(),
     });
   }

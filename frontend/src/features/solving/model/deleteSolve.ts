@@ -4,7 +4,7 @@ import { ApiError } from '@/services/api';
 
 import { forgetSolve, recentSolvesQuery, reloadSolves, showSavedSolve } from '../api/queries';
 import { createSolve, deleteSolve as requestDeletion } from '../api/solvingApi';
-import type { TimedSolve } from '../api/types';
+import type { SolveNotes, TimedSolve } from '../api/types';
 import {
   addUnsavedSolve,
   dropUnsavedSolve,
@@ -47,7 +47,10 @@ export async function deleteSolve(queryClient: QueryClient, solve: TimedSolve): 
 }
 
 /** Brings a deleted solve back as it was. */
-export async function restoreSolve(queryClient: QueryClient, solve: TimedSolve): Promise<void> {
+export async function restoreSolve(
+  queryClient: QueryClient,
+  solve: TimedSolve & Partial<SolveNotes>,
+): Promise<void> {
   const session_id = await sessionIdOf(queryClient, solve);
   showSavedSolve(queryClient, await createSolve({ ...solve, session_id }));
 }

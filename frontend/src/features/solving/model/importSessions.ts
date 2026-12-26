@@ -4,6 +4,27 @@ import { forgetSolves } from '../api/queries';
 import { createSession, fetchSessions, importSolves, MAX_SOLVES } from '../api/solvingApi';
 import type { ImportedSolve } from '../api/types';
 
+/** The web server takes up to a megabyte at once. A character has up to three bytes here. */
+const MAX_NOTES = 200_000;
+
+/** Splits the solves into as many as one request can have. */
+function partsOf(solves: readonly ImportedSolve[]): ImportedSolve[][] {
+  const parts: ImportedSolve[][] = [];
+  let left = 0;
+  for (const solve of solves) {
+    const length = solve.note?.length ?? 0;
+    const part = parts.at(-1);
+    if (part && part.length < MAX_SOLVES && length <= left) {
+      part.push(solve);
+      left -= length;
+    } else {
+      parts.push([solve]);
+      left = MAX_NOTES - length;
+    }
+  }
+  return parts;
+}
+
 interface SessionToImport {
   name: string;
   solves: ImportedSolve[];
@@ -29,8 +50,7 @@ export async function importSessions(
     for (const { name, solves } of sessions) {
       const id = existing.get(name) ?? (await createSession(name)).id;
       existing.set(name, id);
-      for (let start = 0; start < solves.length; start += MAX_SOLVES) {
-        const part = solves.slice(start, start + MAX_SOLVES);
+      for (const part of partsOf(solves)) {
         added += await importSolves(id, part);
         done += part.length;
         onProgress(done);

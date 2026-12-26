@@ -35,8 +35,8 @@ const SECTIONS: { question: string; answer: ReactNode }[] = [
           stored only as a hash, from which nobody can read it.
         </p>
         <p>
-          What you do here: finished lessons, solves with their scrambles, practice results,
-          achievements, coins, and your settings. This is what an account is for.
+          What you do here: finished lessons, solves with their scrambles and your notes, practice
+          results, achievements, coins, and your settings. This is what an account is for.
         </p>
         <p>
           For every device that is signed in, the name of its browser and system and when it was

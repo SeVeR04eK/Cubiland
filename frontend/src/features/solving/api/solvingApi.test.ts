@@ -8,6 +8,7 @@ const SOLVE = {
   duration_ms: 12_340,
   penalty: 'NONE' as const,
   scramble: null,
+  note: null,
   solved_at: '2026-12-26T19:21:05.000Z',
 };
 

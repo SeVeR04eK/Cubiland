@@ -6,7 +6,7 @@ import { ApiError } from '@/services/api';
 import { toast } from '@/shared/ui';
 
 import { sessionsQuery, showSavedSolve } from '../api/queries';
-import { createSolve, updatePenalty } from '../api/solvingApi';
+import { createSolve, updateSolve } from '../api/solvingApi';
 import type { Solve, SolveSession, TimedSolve } from '../api/types';
 
 /** A signed-in user's solve that the API has not confirmed yet. */
@@ -129,7 +129,7 @@ async function save(queryClient: QueryClient, solve: UnsavedSolve): Promise<Solv
   for (;;) {
     const latest = useUnsavedSolves.getState().solves.find(({ id }) => id === solve.id);
     if (!latest || latest.penalty === saved.penalty) return saved;
-    saved = await updatePenalty(saved.id, latest.penalty);
+    saved = await updateSolve(saved.id, { penalty: latest.penalty });
   }
 }
 

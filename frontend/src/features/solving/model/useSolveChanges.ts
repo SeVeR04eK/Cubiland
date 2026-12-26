@@ -5,8 +5,8 @@ import { ApiError } from '@/services/api';
 import { toast } from '@/shared/ui';
 
 import { forgetSolve, showChangedSolve } from '../api/queries';
-import { updatePenalty } from '../api/solvingApi';
-import type { Penalty, Solve } from '../api/types';
+import { updateSolve } from '../api/solvingApi';
+import type { Penalty, Solve, SolveNotes } from '../api/types';
 import { deleteSolve, restoreSolve } from './deleteSolve';
 import { changeUnsavedSolve } from './unsavedSolves';
 
@@ -14,6 +14,9 @@ interface PenaltyChange {
   solve: Solve;
   penalty: Penalty;
 }
+
+/** Several changes in a row arrive in their order, so that the last answer has all of them. */
+const IN_ORDER = { id: 'solve-changes' };
 
 /** Corrects and deletes saved solves. A new penalty is shown at once. */
 export function useSolveChanges() {
@@ -30,9 +33,8 @@ export function useSolveChanges() {
     );
 
   const change = useMutation({
-    // Several changes in a row arrive in their order.
-    scope: { id: 'solve-penalty' },
-    mutationFn: ({ solve, penalty }: PenaltyChange) => updatePenalty(solve.id, penalty),
+    scope: IN_ORDER,
+    mutationFn: ({ solve, penalty }: PenaltyChange) => updateSolve(solve.id, { penalty }),
     onSuccess: (changed, change) => {
       changeUnsavedSolve(changed.id, { penalty: changed.penalty });
       showChangedSolve(queryClient, changed);
@@ -75,4 +77,18 @@ export function useSolveChanges() {
       });
     },
   };
+}
+
+/** Saves what the user has written about a saved solve. */
+export function useSolveNotes() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    scope: IN_ORDER,
+    mutationFn: ({ solve, notes }: { solve: Solve; notes: SolveNotes }) =>
+      updateSolve(solve.id, notes),
+    onSuccess: (changed) => showChangedSolve(queryClient, changed),
+    onError: (error, { solve }) => {
+      if (error instanceof ApiError && error.status === 404) forgetSolve(queryClient, solve);
+    },
+  });
 }
