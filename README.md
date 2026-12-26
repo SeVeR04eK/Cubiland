@@ -110,6 +110,7 @@ cubiland/
 │   └── vite.config.ts
 ├── docs/
 ├── nginx/
+├── load-test/
 ├── docker-compose.prod.yml
 └── docker-compose.yml
 ```

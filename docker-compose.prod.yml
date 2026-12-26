@@ -88,6 +88,8 @@ services:
 
   api:
     <<: *backend
+    # Python uses one processor for each process, and each needs about 120 MB.
+    command: uvicorn src.main:app --host 0.0.0.0 --port 8000 --workers ${API_PROCESSES:-2}
     # Only that the process responds; /health/ready reports the dependencies.
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=4)"]
@@ -127,6 +129,8 @@ services:
   db:
     <<: *service
     image: postgres:16-alpine
+    # Compiling a query pays off for long reports. Here it took longer than the query.
+    command: postgres -c jit=off
     environment:
       POSTGRES_USER: cubiland
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}

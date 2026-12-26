@@ -24,13 +24,13 @@ Priorities:
 
 | ID | Requirement | Priority |
 |---|---|---|
-| NFR-PERF-001 | Common user interactions SHOULD complete within an agreed response-time budget under expected load. | TBD |
+| NFR-PERF-001 | Common user interactions SHOULD complete within an agreed response-time budget under expected load: 95 % of the answers of the API within 300 ms while 150 people use the site. `load-test/` checks it. | SHOULD |
 | NFR-PERF-002 | The timer MUST measure elapsed solve time independently of avoidable network round trips during an active solve. | MUST |
 | NFR-PERF-003 | Timer display precision and measurement accuracy MUST be defined and tested before release. | MUST |
 | NFR-PERF-004 | Statistics queries SHOULD remain responsive for the expected user history size. | TBD |
 | NFR-PERF-005 | The system SHOULD paginate or otherwise bound large histories and catalogues. | SHOULD |
 
-The timer measures whole milliseconds, from the moment the spacebar or the finger is released to start it until the key press, touch or click that stops it, and shows hundredths. Response-time percentiles, maximum history size, and expected load are TBD.
+The timer measures whole milliseconds, from the moment the spacebar or the finger is released to start it until the key press, touch or click that stops it, and shows hundredths. The load test uses accounts with 3,650 solves; a maximum history size is TBD.
 
 ## 4. Availability and Reliability
 
@@ -157,13 +157,13 @@ The following quality attributes and operational constraints are tracked as TBD.
 | # | Decision | Status | Note |
 |---|---|---|---|
 | 1 | What availability target is appropriate for the first public release? | Open | |
-| 2 | What response-time targets and load assumptions should be used? | Open | |
+| 2 | What response-time targets and load assumptions should be used? | Decided | NFR-PERF-001 |
 | 3 | What timer accuracy and display precision are required? | Open | Critical for speedcubing timing integrity. Milliseconds are stored and hundredths shown; the required accuracy remains open. |
 | 4 | Which browsers, devices, and viewport sizes are supported? | Open | |
 | 5 | Which accessibility standard will be targeted? | Open | |
 | 6 | What are the backup, retention, RPO, and RTO targets? | Partly decided | Daily backups, kept for 7 days, and weekly ones for 4 weeks; RPO 24 hours. RTO open |
 | 7 | What privacy, consent, age-related, and data-retention obligations apply in launch jurisdictions? | **Deferred 2026-11-11** | Age positioning revised from "0+" in discovery to reflect COPPA/GDPR-K compliance realities. |
-| 8 | What scale and load-test targets should be used? | Open | |
+| 8 | What scale and load-test targets should be used? | Decided | 150 people at the same time, see `load-test/README.md` |
 | 9 | What automated test coverage and quality gates are required? | Open | |
 | 10 | What monitoring, alerting, and support processes are required? | Partly decided | Uptime monitor, heartbeats and error tracking, see `DEPLOYMENT.md`. Support process open |
 

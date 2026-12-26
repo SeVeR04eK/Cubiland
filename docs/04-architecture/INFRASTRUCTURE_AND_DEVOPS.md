@@ -356,7 +356,14 @@ Cubiland counts its visitors itself, so no script of a third party and no banner
 
 People behind one address with the same browser count as one, and somebody with a phone and a computer counts as two. That is precise enough to see a trend.
 
-### 12.5 Additional Monitoring
+### 12.5 Load
+
+`load-test/run.sh` lets many people use the production setup at the same time; its [README](../../load-test/README.md) has the results. They decided two settings of `docker-compose.prod.yml`:
+
+- The API runs in two processes (`API_PROCESSES`), because Python uses one processor for each.
+- PostgreSQL does not compile queries (`jit=off`). For the trend of a user with 3,650 solves, compiling took longer than the query itself.
+
+### 12.6 Additional Monitoring
 
 Prometheus and Grafana are not required for the initial MVP. They may be introduced later when metrics justify the additional services.
 
