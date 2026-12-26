@@ -8,7 +8,6 @@ import { SolveTimesChart } from '@/features/statistics';
 import { cubeStateFromMoves, SOLVED_CUBE, spacedMoves } from '@/shared/lib/cubeState';
 import { cx } from '@/shared/lib/cx';
 import { dailyScramble } from '@/shared/lib/dailyScramble';
-import { numberWord, numberWordCapital } from '@/shared/lib/numberWords';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
 import { useToday } from '@/shared/lib/useToday';
@@ -38,9 +37,6 @@ export function StartPage() {
   );
 }
 
-const LATER = BEGINNER_LESSONS.filter(({ isOpen }) => !isOpen).length;
-const OPEN_LESSONS = numberWordCapital(BEGINNER_LESSONS.length - LATER);
-
 function Opening() {
   return (
     <section data-ground="mat" className={styles.opening}>
@@ -49,8 +45,8 @@ function Opening() {
         Then get fast.
       </h1>
       <p className={styles.promise}>
-        Learn it in free lessons, one step at a time. {OPEN_LESSONS} are open now, and the timer
-        shows how fast you get.
+        Nine free lessons take you from the first turn to a full solve. After that, the timer shows
+        how fast you get.
       </p>
       <div className={styles.actions}>
         <ButtonLink to={lessonPath(BEGINNER_COURSE_ID, LESSON_IDS.notation)}>
@@ -71,24 +67,23 @@ function Course() {
       <div className={styles.aside}>
         <h2 className={styles.title}>Nine lessons, one solved cube</h2>
         <p className={styles.text}>
-          Each lesson solves one more part of the cube. {OPEN_LESSONS} are open now
+          Each lesson solves one more part of the cube. Finish it and the next one opens.
           <span className={styles.largeOnly}>
-            , up to the first layer. We are still writing the other {numberWord(LATER)}
+            {' '}
+            At the end you go from a scramble to a solved cube without looking anything up.
           </span>
-          .
         </p>
       </div>
       <TextLink to={`/courses/${BEGINNER_COURSE_ID}`} className={styles.wholeCourse}>
-        See the course
+        See the whole course
       </TextLink>
       <ol className={styles.lessons}>
-        {BEGINNER_LESSONS.map(({ title, cube, isOpen }) => (
+        {BEGINNER_LESSONS.map(({ title, cube }) => (
           <li key={title} className={styles.lesson}>
             <span className={styles.lessonCube}>
               <Cube {...cube} ground="sheet" />
             </span>
             {title}
-            {!isOpen && <span className={styles.later}>Later</span>}
           </li>
         ))}
       </ol>
@@ -168,7 +163,8 @@ function Patterns() {
       <h2 className={styles.title}>Three moves make a checkerboard</h2>
       <p className={styles.text}>
         Take a solved cube and try <span className={styles.largeOnly}>the first one</span>
-        <span className={styles.phoneOnly}>it</span>. Do it once more, and the cube is solved again.
+        <span className={styles.phoneOnly}>it</span>. Each achievement{' '}
+        <span className={styles.largeOnly}>in Cubiland </span>teaches your cube another pattern.
       </p>
       <ul className={styles.patterns}>
         {PATTERNS.map(({ name, moves }) => (
@@ -203,8 +199,8 @@ const QUESTIONS = [
   {
     question: 'I can already solve it. What is here for me?',
     answer:
-      'A timer with inspection, every average from Mo3 to Ao100, and charts of your times. ' +
-      'The algorithms for all 57 OLL and 21 PLL cases are on this page.',
+      'A timer with inspection and averages, all 57 OLL and 21 PLL cases, and drills that ask ' +
+      'you to name them.',
   },
 ];
 

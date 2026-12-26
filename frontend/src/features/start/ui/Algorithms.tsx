@@ -17,7 +17,7 @@ export function Algorithms() {
         <div>
           <h2 className={styles.title}>All {ALGORITHMS.length} algorithms for the last layer</h2>
           <p className={styles.lead}>
-            57 cases turn the last face to one colour, and 21 put its pieces in place.
+            Find a case by its picture, then drill it until you know its name.
           </p>
         </div>
         {!isPhone && (
