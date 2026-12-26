@@ -53,6 +53,8 @@ server {
         # address of this container (TRUSTED_PROXY_IPS).
         proxy_set_header X-Forwarded-For $remote_addr;
         proxy_set_header X-Forwarded-Proto $scheme;
+        # Search engines load it to show the pages, but it is no page itself.
+        add_header X-Robots-Tag "noindex" always;
     }
 
     # For the service that watches the site from outside.
