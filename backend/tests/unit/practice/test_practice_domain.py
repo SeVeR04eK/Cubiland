@@ -94,12 +94,12 @@ def test_result_rejects_invalid_values(changes: dict[str, Any]) -> None:
         _result(**changes)
 
 
-@pytest.mark.parametrize("case_id", ["pll-ga", "oll-1", "oll-57"])
-def test_result_accepts_last_layer_cases(case_id: str) -> None:
+@pytest.mark.parametrize("case_id", ["pll-ga", "oll-57", "f2l-41"])
+def test_result_accepts_the_cases_of_all_sets(case_id: str) -> None:
     assert _result(Drill.ONE_ALGORITHM, case_id=case_id).case_id == case_id
 
 
-@pytest.mark.parametrize("case_id", ["", "t", "PLL-T", "f2l-1", "pll-", "pll-t\n"])
+@pytest.mark.parametrize("case_id", ["", "t", "PLL-T", "zbll-1", "pll-", "pll-t\n"])
 def test_result_rejects_other_case_ids(case_id: str) -> None:
     with pytest.raises(InvalidDrillResultError):
         _result(Drill.ONE_ALGORITHM, case_id=case_id)

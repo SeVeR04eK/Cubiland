@@ -11,9 +11,9 @@ from src.shared.domain import UserId
 MAX_ATTEMPT_COUNT = 100
 # As for a solve: far above any real attempt.
 MAX_AVERAGE_MS = timedelta(days=1) // timedelta(milliseconds=1)
-# The set and the name of a last-layer case, such as "pll-t" or "oll-27". The
-# cases themselves are content of the frontend.
-CASE_ID_PATTERN = r"^(pll|oll)-[a-z0-9]{1,2}$"
+# The set and the name of a case, such as "pll-t", "oll-27" or "f2l-4". The cases
+# themselves are content of the frontend.
+CASE_ID_PATTERN = r"^(pll|oll|f2l)-[a-z0-9]{1,2}$"
 
 
 class Drill(StrEnum):

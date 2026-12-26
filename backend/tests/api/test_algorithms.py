@@ -81,7 +81,7 @@ def test_every_endpoint_needs_a_signed_in_user(
     assert anonymous_client.request(method, path).status_code == 401
 
 
-@pytest.mark.parametrize("case_id", ["pll-q", "oll-58", "PLL-T", "f2l-1"])
+@pytest.mark.parametrize("case_id", ["pll-q", "oll-58", "PLL-T", "f2l-42"])
 @pytest.mark.parametrize("method", ["GET", "POST"])
 def test_unknown_case_is_not_found(
     client: TestClient, method: str, case_id: str
