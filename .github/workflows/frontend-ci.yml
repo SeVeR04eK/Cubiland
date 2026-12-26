@@ -54,3 +54,25 @@ jobs:
 
       - name: Build frontend Docker image
         run: docker build --tag cubiland-frontend:ci .
+
+      - name: Check production configuration
+        working-directory: .
+        run: |
+          # The example has to name every value that the Compose file needs.
+          sed 's/=$/=check/' .env.production.example > .env
+          docker compose config --quiet
+
+          # Otherwise Nginx skips it, and never loads a renewed certificate.
+          test -x nginx/40-reload-certificates.sh
+
+          # Nginx checks its files only when it can read a certificate.
+          mkdir -p certificates/live/check
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=check \
+            -keyout certificates/live/check/privkey.pem \
+            -out certificates/live/check/fullchain.pem
+          chmod -R a+rX certificates
+          docker run --rm --env DOMAIN=check \
+            --env NGINX_ENVSUBST_FILTER='^DOMAIN$' \
+            --volume "$PWD/nginx/templates:/etc/nginx/templates:ro" \
+            --volume "$PWD/certificates:/etc/letsencrypt:ro" \
+            cubiland-frontend:ci nginx -t
