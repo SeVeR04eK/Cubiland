@@ -1,0 +1,21 @@
+.sheet {
+  flex: 1;
+  padding: 56px var(--page-gutter) 72px;
+}
+
+.title {
+  font: var(--type-section-title);
+  letter-spacing: var(--tracking-section-title);
+}
+
+.text {
+  margin-top: 8px;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+@media (max-width: 959px) {
+  .sheet {
+    padding-block: 32px;
+  }
+}

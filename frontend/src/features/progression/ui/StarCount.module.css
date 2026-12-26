@@ -1,0 +1,12 @@
+.count {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  font: var(--type-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.star {
+  flex: none;
+  fill: var(--signal-record);
+}

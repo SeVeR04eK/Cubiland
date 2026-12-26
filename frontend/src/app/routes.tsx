@@ -20,6 +20,7 @@ import {
 } from '@/features/learning';
 import { DrillPage, DrillResultPage, PracticePage } from '@/features/practice';
 import { AccountPage, EditProfilePage, SettingsPage } from '@/features/profile';
+import { AchievementsPage, ProfileLayout, StarsPage } from '@/features/progression';
 import { TimerPage } from '@/features/solving';
 import {
   BestAveragePage,
@@ -74,6 +75,14 @@ export const routes: RouteObject[] = [
                   { path: 'account', element: <AccountPage /> },
                   { path: 'account/edit', element: <EditProfilePage /> },
                   { path: 'settings', element: <SettingsPage /> },
+                  {
+                    path: 'profile',
+                    element: <ProfileLayout />,
+                    children: [
+                      { index: true, element: <AchievementsPage /> },
+                      { path: 'stars', element: <StarsPage /> },
+                    ],
+                  },
                   {
                     path: 'statistics',
                     element: <StatisticsLayout />,

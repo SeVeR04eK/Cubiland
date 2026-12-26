@@ -1,0 +1,198 @@
+.sheet {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 64px;
+  padding: 56px var(--page-gutter) 80px;
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 15px;
+  align-items: baseline;
+}
+
+.title {
+  font: var(--type-section-title);
+  letter-spacing: var(--tracking-section-title);
+}
+
+.lead {
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.earned {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 56px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cube,
+.cubeShape {
+  display: block;
+  width: min(267px, 100%);
+  height: auto;
+  margin-bottom: 24px;
+}
+
+.cubeShape {
+  aspect-ratio: 267 / 307;
+}
+
+.line {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.name {
+  font: var(--type-row-title);
+}
+
+.task,
+.rowTask {
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.pattern {
+  margin-top: 14px;
+  font: var(--type-label);
+}
+
+.moves {
+  font: var(--type-label-quiet);
+  word-spacing: 5px;
+}
+
+.next {
+  margin: 14px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--sheet-line);
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr) 300px 120px;
+  gap: 0 32px;
+  align-items: center;
+  min-height: 128px;
+  padding-block: 4px;
+  border-bottom: 1px solid var(--sheet-line);
+}
+
+.rowCube {
+  width: 104px;
+  height: auto;
+}
+
+.progress {
+  font: var(--type-label-quiet);
+}
+
+.bar {
+  height: 8px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 3px;
+  background-color: var(--sheet-line);
+}
+
+.done {
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--action-ground);
+}
+
+.rowStars {
+  justify-self: end;
+}
+
+@media (max-width: 1199px) {
+  .earned {
+    gap: 48px 32px;
+  }
+
+  .row {
+    grid-template-columns: 100px minmax(0, 1fr) 220px 56px;
+    gap: 0 24px;
+  }
+}
+
+@media (max-width: 959px) {
+  .sheet {
+    gap: 44px;
+    padding-block: 32px 40px;
+  }
+
+  .heading .lead {
+    display: none;
+  }
+
+  .earned {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    margin-top: 28px;
+  }
+
+  .achievement {
+    display: grid;
+    grid-template-columns: 116px minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .cube,
+  .cubeShape {
+    width: 116px;
+    margin-bottom: 0;
+  }
+
+  .day {
+    display: none;
+  }
+
+  .pattern {
+    margin-top: 8px;
+  }
+
+  .row {
+    grid-template: 'cube about stars' auto 'cube progress progress' auto / 73px minmax(0, 1fr) auto;
+    gap: 4px 16px;
+    align-content: center;
+    min-height: 109px;
+    padding-block: 12px;
+  }
+
+  .rowCube {
+    grid-area: cube;
+    width: 73px;
+  }
+
+  .rowAbout {
+    grid-area: about;
+  }
+
+  .rowTask {
+    display: none;
+  }
+
+  .progress {
+    grid-area: progress;
+    color: var(--text-quiet);
+  }
+
+  .bar {
+    margin-top: 4px;
+  }
+
+  .rowStars {
+    grid-area: stars;
+  }
+}
