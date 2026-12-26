@@ -1,0 +1,84 @@
+@page {
+  margin: 12mm;
+}
+
+.sheet {
+  display: none;
+}
+
+/* So that all of OLL has room on two pages of A4 or US Letter. */
+@media print {
+  :global(body):has(> .sheet) > :not(.sheet) {
+    display: none;
+  }
+
+  .sheet {
+    display: block;
+    color: #000;
+    font: 400 9pt / 11pt var(--font);
+    /* Without it, browsers leave the yellow of the stickers out to save ink. */
+    print-color-adjust: exact;
+  }
+
+  .head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 2mm;
+    border-bottom: 0.5pt solid #000;
+  }
+
+  .title {
+    font: 600 16pt / 20pt var(--font);
+  }
+
+  .group {
+    margin: 3mm 0 1.5mm;
+    font: 600 10pt / 12pt var(--font);
+    break-after: avoid;
+  }
+
+  .cases {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2mm 4mm;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .case {
+    display: grid;
+    grid-template-columns: 12mm 1fr;
+    gap: 2.5mm;
+    break-inside: avoid;
+  }
+
+  .picture {
+    width: 12mm;
+  }
+
+  /* As high as the other pictures, so that all of F2L has room on one page. */
+  .cube {
+    width: 10.2mm;
+  }
+
+  .name {
+    font: 600 9pt / 11pt var(--font);
+  }
+
+  .nickname {
+    font-weight: 400;
+  }
+
+  .parts {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 2.5mm;
+  }
+
+  /* The parts to learn the moves in stay whole. */
+  .part {
+    white-space: nowrap;
+  }
+}

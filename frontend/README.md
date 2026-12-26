@@ -366,6 +366,9 @@ the server.
   them. `useOwnAlgorithms().of(case)` gives a case with the moves that the user has
   chosen, and every place that shows moves uses it. A visitor's choice stays in
   memory.
+- **On paper:** `PrintSheet` takes the place of the whole app while the browser prints
+  a list, and is drawn only for that time (`usePrinting`). It has the cases that the
+  list shows.
 - **Times:** a signed-in user sees the best time of each case of PLL in the list, and
   the last twelve attempts on the page of a case. The keys of both queries begin with
   `['algorithms', 'attempts']`, so whatever saves an attempt refreshes them together.
