@@ -45,7 +45,7 @@
   border-radius: var(--radius-tag);
 }
 
-.case svg {
+.case > svg {
   width: 100%;
   height: auto;
 }
@@ -60,11 +60,13 @@ label.case {
 }
 
 .number {
-  display: block;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
   margin-top: 4px;
   color: var(--text-quiet);
   font: var(--type-small);
-  text-align: center;
 }
 
 .chosen .number {
@@ -115,9 +117,17 @@ label.case {
   font: 500 30px / 46px var(--font);
 }
 
+.mark {
+  margin-top: 28px;
+}
+
 .open {
   width: 100%;
   margin-top: 28px;
+}
+
+.mark + .open {
+  margin-top: 16px;
 }
 
 .holding {

@@ -7,11 +7,16 @@ import { useAddressState } from '@/shared/lib/useAddressState';
 import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
 import { ButtonLink, Cube } from '@/shared/ui';
 
+import type { Mark } from '../api/types';
 import { type Algorithm, type AlgorithmGroup, groupsOf } from '../lib/algorithms';
 import { drawnCubeOf } from '../lib/lastLayer';
+import { labelOf, stateOf } from '../lib/marks';
 import { casePath } from '../lib/paths';
 import { holdingOf } from '../lib/recognition';
+import type { CaseMarks } from '../model/useMarks';
 import { CasePicture } from './CasePicture';
+import { MarkChoice } from './MarkChoice';
+import { MarkSign } from './MarkSign';
 import styles from './OllCases.module.css';
 import type { CasesProps } from './PllCases';
 
@@ -34,7 +39,7 @@ function inBlocks(groups: AlgorithmGroup[]): AlgorithmGroup[][] {
  * The cases of OLL by the shape that is already yellow. On a large screen the
  * chosen one lies on the mat beside them, with its moves.
  */
-export function OllCases({ algorithms, query }: CasesProps) {
+export function OllCases({ algorithms, shown, marks, filter }: CasesProps) {
   const isPhone = usePhoneLayout();
   const id = useId();
   const [chosenId, choose] = useAddressState('case');
@@ -50,6 +55,7 @@ export function OllCases({ algorithms, query }: CasesProps) {
         className={styles.sheet}
         {...(!isPhone && { role: 'radiogroup', 'aria-label': 'Case' })}
       >
+        {filter}
         {inBlocks(groupsOf(algorithms)).map((block) => (
           <div key={block[0]!.name} className={styles.block}>
             {block.map(({ name, algorithms }) => (
@@ -62,11 +68,11 @@ export function OllCases({ algorithms, query }: CasesProps) {
                     isPhone ? (
                       <Link
                         key={algorithm.id}
-                        to={casePath(algorithm, query)}
+                        to={casePath(algorithm, shown)}
                         className={styles.case}
                       >
                         <CasePicture algorithm={algorithm} />
-                        <CaseNumber algorithm={algorithm} />
+                        <CaseNumber algorithm={algorithm} mark={marks?.of(algorithm.id)} />
                       </Link>
                     ) : (
                       <label
@@ -81,7 +87,7 @@ export function OllCases({ algorithms, query }: CasesProps) {
                           onChange={() => choose(algorithm.id)}
                         />
                         <CasePicture algorithm={algorithm} chosen={algorithm === chosen} />
-                        <CaseNumber algorithm={algorithm} />
+                        <CaseNumber algorithm={algorithm} mark={marks?.of(algorithm.id)} />
                       </label>
                     ),
                   )}
@@ -91,22 +97,32 @@ export function OllCases({ algorithms, query }: CasesProps) {
           </div>
         ))}
       </div>
-      {!isPhone && <ChosenCase algorithm={chosen} path={casePath(chosen, query)} />}
+      {!isPhone && <ChosenCase algorithm={chosen} path={casePath(chosen, shown)} marks={marks} />}
     </div>
   );
 }
 
 /** Only the number is seen, because every case here is called OLL. */
-function CaseNumber({ algorithm }: { algorithm: Algorithm }) {
+function CaseNumber({ algorithm, mark }: { algorithm: Algorithm; mark: Mark | undefined }) {
   return (
     <span className={styles.number}>
-      <span className="visually-hidden">{algorithm.name}</span>
+      {mark && <MarkSign mark={mark} />}
+      <span className="visually-hidden">
+        {algorithm.name}
+        {mark && `, ${labelOf(stateOf(mark))}`}
+      </span>
       <span aria-hidden="true">{algorithm.name.replace('OLL ', '')}</span>
     </span>
   );
 }
 
-function ChosenCase({ algorithm, path }: { algorithm: Algorithm; path: string }) {
+interface ChosenCaseProps {
+  algorithm: Algorithm;
+  path: string;
+  marks: CaseMarks | undefined;
+}
+
+function ChosenCase({ algorithm, path, marks }: ChosenCaseProps) {
   const { name, nickname, moves } = algorithm;
 
   return (
@@ -123,6 +139,7 @@ function ChosenCase({ algorithm, path }: { algorithm: Algorithm; path: string })
           </p>
           <p className={styles.holding}>{holdingOf(algorithm)}</p>
         </div>
+        {marks && <MarkChoice algorithm={algorithm} marks={marks} className={styles.mark} />}
         <ButtonLink to={path} kind="secondary" className={styles.open}>
           Open the case
         </ButtonLink>

@@ -1,11 +1,10 @@
 import { countOf } from '@/shared/lib/countOf';
-import { Button, ButtonLink, Choice } from '@/shared/ui';
+import { Button, ButtonLink, Choice, Filter } from '@/shared/ui';
 
 import { type Drill, drillPath } from '../lib/drills';
 import { CASE_GROUPS, CASES } from '../lib/questions';
 import { chooseSet, toggleGroup, useChosenGroups } from '../model/chosenGroups';
 import { SetupChoice } from './SetupChoice';
-import { SheetFilter } from './SheetFilter';
 
 const SETS = [
   { value: 'PLL', label: 'PLL' },
@@ -47,9 +46,9 @@ export function CaseChoice({ drill, isPhone }: CaseChoiceProps) {
       isPhone={isPhone}
     >
       {CASE_GROUPS[set].map(({ name, label }) => (
-        <SheetFilter key={name} selected={isChosen(name)} onSelect={() => toggleGroup(name)}>
+        <Filter key={name} selected={isChosen(name)} onSelect={() => toggleGroup(name)}>
           {label}
-        </SheetFilter>
+        </Filter>
       ))}
     </SetupChoice>
   );

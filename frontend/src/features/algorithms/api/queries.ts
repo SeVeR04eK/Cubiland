@@ -2,7 +2,7 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { apiRequest } from '@/services/api';
 
-import type { BestTime, CaseAttempts } from './types';
+import type { BestTime, CaseAttempts, CaseMark } from './types';
 
 /** Both queries begin with it, so a saved attempt can refresh them together. */
 const ATTEMPTS = ['algorithms', 'attempts'] as const;
@@ -18,6 +18,16 @@ export const attemptsQuery = (caseId: string) =>
       apiRequest<CaseAttempts>(`/algorithms/${caseId}/attempts?limit=${LAST_ATTEMPTS}`, {
         signal,
       }),
+  });
+
+/** The cases that the user is learning or has learned. */
+export const marksQuery = () =>
+  queryOptions({
+    queryKey: ['algorithms', 'marks'],
+    queryFn: async ({ signal }) => {
+      const { items } = await apiRequest<{ items: CaseMark[] }>('/algorithms/marks', { signal });
+      return items;
+    },
   });
 
 /** The best time of every case that the user has tried, by its id. */

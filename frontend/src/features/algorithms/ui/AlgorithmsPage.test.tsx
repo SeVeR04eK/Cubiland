@@ -124,7 +124,7 @@ describe('AlgorithmsPage', () => {
     expect(tab(/PLL 0/)).toBeVisible();
     expect(tab(/OLL 0/)).toBeVisible();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Show all cases' }));
+    await userEvent.click(screen.getByRole('link', { name: 'Show all cases' }));
 
     expect(headings(3)).toHaveLength(21);
     await waitFor(() => expect(router.state.location.search).toBe(''));

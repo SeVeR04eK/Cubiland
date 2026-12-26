@@ -25,9 +25,11 @@ import { learningTextOf, othersTitleOf, setUpOf, summaryOf, titleOf } from '../l
 import { drawnCube, drawnCubeOf, lastLayerOf, movesOnCube } from '../lib/lastLayer';
 import { casePath, drillPath, listPath } from '../lib/paths';
 import { recognitionOf } from '../lib/recognition';
+import { useMarks } from '../model/useMarks';
 import styles from './AlgorithmPage.module.css';
 import { Attempts } from './Attempts';
 import { CasePicture } from './CasePicture';
+import { MarkChoice } from './MarkChoice';
 
 /** One case of the last layer: how it looks, how to spot it, and its moves. */
 export function AlgorithmPage() {
@@ -52,7 +54,7 @@ export function AlgorithmPage() {
 function Case({ algorithm }: { algorithm: Algorithm }) {
   const isPhone = usePhoneLayout();
   const [params] = useSearchParams();
-  const query = params.get('q') ?? '';
+  const marks = useMarks();
   const { cube, watched, isPlaying, watch } = useWatchedMoves(algorithm);
   const { id, name, set, group } = algorithm;
   const others = ALGORITHMS.filter((other) => other.group === group && other !== algorithm);
@@ -105,7 +107,7 @@ function Case({ algorithm }: { algorithm: Algorithm }) {
             <ul className={styles.otherCases}>
               {others.map((other) => (
                 <li key={other.id}>
-                  <Link to={casePath(other, query)} className={styles.other}>
+                  <Link to={casePath(other, params)} className={styles.other}>
                     <CasePicture algorithm={other} />
                     {other.name.replace('OLL ', '')}
                   </Link>
@@ -117,7 +119,10 @@ function Case({ algorithm }: { algorithm: Algorithm }) {
       </div>
       <div data-ground="sheet" className={styles.sheet}>
         <section>
-          <h2 className={styles.title}>The moves</h2>
+          <div className={styles.movesHead}>
+            <h2 className={styles.title}>The moves</h2>
+            {marks && <MarkChoice algorithm={algorithm} marks={marks} />}
+          </div>
           <Moves algorithm={algorithm} current={watched?.index} />
           <p className={styles.note}>{learningTextOf(algorithm)}</p>
         </section>
@@ -128,7 +133,7 @@ function Case({ algorithm }: { algorithm: Algorithm }) {
         </section>
         <SetUp algorithm={algorithm} />
         {!isPhone && <Attempts caseId={id} />}
-        <Neighbours algorithm={algorithm} query={query} />
+        <Neighbours algorithm={algorithm} params={params} />
       </div>
     </main>
   );
@@ -236,16 +241,16 @@ function SetUp({ algorithm }: { algorithm: Algorithm }) {
 }
 
 /** The cases before and after this one in its list. */
-function Neighbours({ algorithm, query }: { algorithm: Algorithm; query: string }) {
+function Neighbours({ algorithm, params }: { algorithm: Algorithm; params: URLSearchParams }) {
   const list = ALGORITHMS.filter(({ set }) => set === algorithm.set);
   const place = list.indexOf(algorithm);
   const [previous, next] = [list[place - 1], list[place + 1]];
 
   return (
     <nav aria-label="Other cases" className={styles.neighbours}>
-      {previous && <TextLink to={casePath(previous, query)}>Previous: {previous.name}</TextLink>}
+      {previous && <TextLink to={casePath(previous, params)}>Previous: {previous.name}</TextLink>}
       {next && (
-        <TextLink to={casePath(next, query)} className={styles.next}>
+        <TextLink to={casePath(next, params)} className={styles.next}>
           Next: {next.name}
         </TextLink>
       )}

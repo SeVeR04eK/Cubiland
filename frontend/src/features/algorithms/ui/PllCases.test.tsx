@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setAuthState } from '@/features/identity/test/fixtures';
 
 import { ALGORITHMS } from '../lib/algorithms';
-import { attemptsAt, renderWithQueries, stubAttemptsApi } from '../test/fixtures';
+import { attemptsAt, renderWithQueries, stubAlgorithmsApi } from '../test/fixtures';
 import { PllCases } from './PllCases';
 
 const CASES = ALGORITHMS.filter(({ set }) => set === 'PLL');
@@ -13,7 +13,7 @@ const CASES = ALGORITHMS.filter(({ set }) => set === 'PLL');
 const renderCases = () =>
   renderWithQueries(
     <MemoryRouter>
-      <PllCases algorithms={CASES} query="" />
+      <PllCases algorithms={CASES} shown={new URLSearchParams()} marks={undefined} />
     </MemoryRouter>,
   );
 const caseOf = (name: string) => within(screen.getByRole('link', { name }).closest('li')!);
@@ -21,7 +21,7 @@ const caseOf = (name: string) => within(screen.getByRole('link', { name }).close
 describe('PllCases', () => {
   beforeEach(() => {
     setAuthState('authenticated');
-    stubAttemptsApi([
+    stubAlgorithmsApi([
       ...attemptsAt('pll-t', [3340, 3820]),
       ...attemptsAt('pll-na', [62_450]),
       ...attemptsAt('oll-27', [1200]),
@@ -55,7 +55,7 @@ describe('PllCases', () => {
 
   it('shows no times without an account', () => {
     setAuthState('anonymous');
-    const api = stubAttemptsApi(attemptsAt('pll-t', [3340]));
+    const api = stubAlgorithmsApi(attemptsAt('pll-t', [3340]));
     renderCases();
 
     expect(api.asked).toEqual([]);
@@ -63,7 +63,7 @@ describe('PllCases', () => {
   });
 
   it('says when the times did not load', async () => {
-    stubAttemptsApi().fails = true;
+    stubAlgorithmsApi().fails = true;
     renderCases();
 
     await waitFor(() => expect(screen.getByText('Your best times did not load')).toBeVisible());

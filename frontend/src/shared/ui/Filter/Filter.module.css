@@ -25,9 +25,26 @@
   color: var(--sheet-ink);
 }
 
+[data-ground='sheet'] .filter {
+  min-height: 40px;
+  padding: 7px 13px;
+  border-color: var(--sheet-border);
+  color: var(--ink);
+}
+
+[data-ground='sheet'] .filter[aria-pressed='true'] {
+  border-color: var(--sheet-ink);
+  background-color: var(--sheet-ink);
+  color: #fff;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .filter[aria-pressed='false']:hover {
     background-color: var(--mat-control);
+  }
+
+  [data-ground='sheet'] .filter[aria-pressed='false']:hover {
+    background-color: var(--sheet-soft);
   }
 }
 

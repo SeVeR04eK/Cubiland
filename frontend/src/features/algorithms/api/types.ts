@@ -15,6 +15,14 @@ export interface CaseAttempts {
   best_ms: number | null;
 }
 
+/** What the user says about a case. A case that is not begun has no mark. */
+export type Mark = 'LEARNING' | 'LEARNED';
+
+export interface CaseMark {
+  case_id: string;
+  mark: Mark;
+}
+
 export interface BestTime {
   case_id: string;
   best_ms: number;

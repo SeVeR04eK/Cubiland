@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
 import { useTimeDecimals } from '@/features/settings';
@@ -6,24 +7,33 @@ import { countOf } from '@/shared/lib/countOf';
 import { spacedMoves } from '@/shared/lib/cubeState';
 import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
 
+import type { Mark } from '../api/types';
 import { type Algorithm, groupsOf } from '../lib/algorithms';
+import { labelOf, stateOf } from '../lib/marks';
 import { casePath } from '../lib/paths';
 import { useBestTimes } from '../model/useBestTimes';
+import type { CaseMarks } from '../model/useMarks';
 import { CasePicture } from './CasePicture';
+import { MarkSign } from './MarkSign';
 import styles from './PllCases.module.css';
 
 export interface CasesProps {
   algorithms: readonly Algorithm[];
-  /** The search that found them, for the way back from a case. */
-  query: string;
+  /** What the list shows, for the way back from a case. */
+  shown: URLSearchParams;
+  /** Undefined for visitors. */
+  marks: CaseMarks | undefined;
+  /** Stands above the cases. */
+  filter?: ReactNode;
 }
 
 /** The cases of PLL with their moves, by what the moves change. */
-export function PllCases({ algorithms, query }: CasesProps) {
+export function PllCases({ algorithms, shown, marks, filter }: CasesProps) {
   const bestOf = useBestTimes();
 
   return (
     <div data-ground="sheet" className={styles.sheet}>
+      {filter}
       {groupsOf(algorithms).map((group) => (
         <section key={group.name}>
           <div className={styles.head}>
@@ -37,11 +47,14 @@ export function PllCases({ algorithms, query }: CasesProps) {
                   <CasePicture algorithm={algorithm} />
                 </div>
                 <div className={styles.about}>
-                  <h3 className={styles.name}>
-                    <Link to={casePath(algorithm, query)} className={styles.link}>
-                      {algorithm.name}
-                    </Link>
-                  </h3>
+                  <div className={styles.title}>
+                    <h3 className={styles.name}>
+                      <Link to={casePath(algorithm, shown)} className={styles.link}>
+                        {algorithm.name}
+                      </Link>
+                    </h3>
+                    <CaseMark mark={marks?.of(algorithm.id)} />
+                  </div>
                   <p className={styles.moves}>{spacedMoves(algorithm.moves)}</p>
                   <BestTime ms={bestOf(algorithm.id)} />
                 </div>
@@ -51,6 +64,16 @@ export function PllCases({ algorithms, query }: CasesProps) {
         </section>
       ))}
     </div>
+  );
+}
+
+function CaseMark({ mark }: { mark: Mark | undefined }) {
+  if (!mark) return null;
+  return (
+    <p className={styles.mark}>
+      <MarkSign mark={mark} />
+      {labelOf(stateOf(mark))}
+    </p>
   );
 }
 
