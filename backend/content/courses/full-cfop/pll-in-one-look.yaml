@@ -1,0 +1,41 @@
+id: 1722f279-28a4-4283-b5f6-00d27a096fbf
+title: PLL in one look
+status: PUBLISHED
+content:
+  version: 1
+  objective: Name a PLL case before you turn the top.
+  blocks:
+    - type: paragraph
+      text: >-
+        You have to see a case as fast as you can solve it. First count
+        the sides on which both corners have the same colour.
+    - type: list
+      style: unordered
+      items:
+        - "All four: only edges are wrong. Ua, Ub, H or Z."
+        - "One: A, T, F, J, R or G."
+        - "None: E, Y, V or N."
+    - type: heading
+      text: Then look for blocks
+    - type: paragraph
+      text: >-
+        If one side has matching corners, look at the edge between them
+        and at the blocks beside them.
+    - type: list
+      style: unordered
+      items:
+        - "The side is finished: J if there are blocks, F if there are none."
+        - "There are two blocks: T if they touch the side, A if they do not."
+        - "There is only one block: R if it touches the side, G if it does not."
+    - type: heading
+      text: Two sides are enough
+    - type: paragraph
+      text: >-
+        Without turning the cube you see only the front and the right.
+        That is enough for every case, but it takes practice. Begin with
+        a look around the cube, and leave it out as soon as you can.
+    - type: practice
+      text: >-
+        Do “Name the case” with all 21 PLL cases on the practice page.
+        When ten answers are right, watch the time.
+      needs_scramble: false

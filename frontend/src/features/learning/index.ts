@@ -5,6 +5,7 @@ export {
   BEGINNER_COURSE_ID,
   BEGINNER_LESSONS,
   CFOP_LESSON_IDS,
+  FULL_CFOP_LESSON_IDS,
   LESSON_IDS,
 } from './lib/lessonCubes';
 export { type CourseEntry, useCourseList } from './model/useCourseList';

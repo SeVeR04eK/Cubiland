@@ -1,0 +1,46 @@
+id: 0c48598e-f6ad-409f-9aa4-ae7ad708e38d
+title: Opposite corners
+status: PUBLISHED
+content:
+  version: 1
+  objective: Solve the four PLL cases that swap two opposite corners.
+  blocks:
+    - type: paragraph
+      text: >-
+        No side has two corners of the same colour, but there are blocks
+        of two.
+    - type: heading
+      text: Two blocks
+    - type: moves
+      notation: F R U' R' U' R U R' F' R U R' U' R' F R F'
+      description: >-
+        Y. The blocks are on the front and on the right, and they do not
+        touch. You know this one.
+    - type: moves
+      notation: R U' R U R' D R D' R U' D R2 U R2 D' R2
+      description: >-
+        V. The blocks are at the back and on the left, and they meet at
+        the corner between them.
+    - type: heading
+      text: Four blocks
+    - type: paragraph
+      text: >-
+        Every side has a block. It does not matter which side you hold
+        in front.
+    - type: moves
+      notation: R U R' U R U R' F' R U R' U' R' F R2 U' R' U2 R U' R'
+      description: >-
+        Na. On every side the block is on the right.
+    - type: moves
+      notation: R' U R U' R' F' U' F R U R' F R' F' R U' R
+      description: >-
+        Nb. On every side the block is on the left.
+    - type: paragraph
+      text: >-
+        Na and Nb are the rarest of these cases. Each of them comes up
+        once in 72 solves.
+    - type: practice
+      text: >-
+        Repeat V and both N cases ten times each. Look at the blocks
+        before you begin, not at the letters.
+      needs_scramble: false

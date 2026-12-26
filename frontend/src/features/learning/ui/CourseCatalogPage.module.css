@@ -38,7 +38,7 @@
 }
 
 .lessons,
-.lists ul {
+.others ul {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -131,12 +131,6 @@
   margin-top: 16px;
 }
 
-.lists {
-  display: flex;
-  flex-direction: column;
-  gap: 40px;
-}
-
 .row {
   position: relative;
   display: grid;
@@ -147,7 +141,7 @@
   border-top: 1px solid var(--line);
 }
 
-.lists .heading + ul {
+.others .heading + ul {
   margin-top: 12px;
 }
 
@@ -267,8 +261,7 @@
   }
 
   /* The phone shows the lessons themselves, so it leaves the explanation out. */
-  .how,
-  .largeOnly {
+  .how {
     display: none;
   }
 

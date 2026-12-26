@@ -1,0 +1,60 @@
+id: 0e22be83-5453-4e31-a453-597279069307
+title: Seven crosses
+status: PUBLISHED
+content:
+  version: 1
+  objective: Repeat the OLL cases with a yellow cross.
+  blocks:
+    - type: paragraph
+      text: >-
+        OLL is sorted by the shape of the yellow stickers on top. First
+        look at the edges: a cross, a line, an angle or only a dot. Then
+        look at the corners.
+    - type: paragraph
+      text: >-
+        You know the seven crosses. Here they have their numbers, under
+        which you find them in the list.
+    - type: heading
+      text: One corner is yellow
+    - type: moves
+      notation: R U R' U R U2 R'
+      description: >-
+        OLL 27. Sune. The yellow corner is at the front left, and the
+        one at the front right faces you.
+    - type: moves
+      notation: R U2 R' U' R U' R'
+      description: >-
+        OLL 26. Anti-Sune. The yellow corner is at the back right, and
+        the one at the front left faces you.
+    - type: heading
+      text: Two corners are yellow
+    - type: moves
+      notation: R2 D' R U2 R' D R U2 R
+      description: >-
+        OLL 23. They are at the front, and the other two face the back.
+    - type: moves
+      notation: r U R' U' r' F R F'
+      description: >-
+        OLL 24. They are on the right. The other two face the front and
+        the back.
+    - type: moves
+      notation: F' r U R' U' r' F R
+      description: >-
+        OLL 25. They lie across from each other. The corner at the front
+        right faces you.
+    - type: heading
+      text: No corner is yellow
+    - type: moves
+      notation: R U2 R' U' R U R' U' R U' R'
+      description: >-
+        OLL 21. Two corners face the front and two the back.
+    - type: moves
+      notation: R U2 R2 U' R2 U' R2 U2 R
+      description: >-
+        OLL 22. Two corners face the left, one the front and one the
+        back.
+    - type: practice
+      text: >-
+        Do “Name the case” with these seven. One of them comes up in
+        about every eighth solve, so you should know them at once.
+      needs_scramble: false

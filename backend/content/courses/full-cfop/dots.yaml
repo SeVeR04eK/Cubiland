@@ -1,0 +1,66 @@
+id: 31643fd8-7ac1-4503-a379-bf221e27e912
+title: Dots
+status: PUBLISHED
+content:
+  version: 1
+  objective: Solve the eight OLL cases without a yellow edge.
+  blocks:
+    - type: paragraph
+      text: >-
+        Only the middle is yellow, and perhaps some corners. These
+        sequences are longer, but most of them join two parts that you
+        know.
+    - type: heading
+      text: No corner is yellow
+    - type: moves
+      notation: F R U R' U' F' f R U R' U' f'
+      description: >-
+        OLL 2. Two corners face the left. The other two face the front
+        and the back. You know these moves from the yellow cross.
+    - type: moves
+      notation: R U2 R2 F R F' U2 R' F R F'
+      description: >-
+        OLL 1. Two corners face the right and two the left. R' F R F'
+        closes it.
+    - type: heading
+      text: One corner is yellow
+    - type: paragraph
+      text: >-
+        Both cases have the two parts of OLL 2 the other way round, with
+        a turn of the top in between.
+    - type: moves
+      notation: f R U R' U' f' U' F R U R' U' F'
+      description: >-
+        OLL 3. The yellow corner is at the front right. The turn is U'.
+    - type: moves
+      notation: f R U R' U' f' U F R U R' U' F'
+      description: >-
+        OLL 4. The yellow corner is at the back right. The turn is U.
+    - type: heading
+      text: Two corners are yellow
+    - type: moves
+      notation: r U R' U R U2 r2 U' R U' R' U2 r
+      description: >-
+        OLL 18. They are at the back. The other two face the front.
+    - type: moves
+      notation: r' R U R U R' U' M' R' F R F'
+      description: >-
+        OLL 19. They are at the back. The other two face the right and
+        the left. R' F R F' closes it.
+    - type: moves
+      notation: R U R' U R' F R F' U2 R' F R F'
+      description: >-
+        OLL 17. They lie across from each other, at the back left and
+        the front right. R' F R F' comes twice.
+    - type: heading
+      text: Four corners are yellow
+    - type: moves
+      notation: r U R' U' M2 U R U' R' U' M'
+      description: >-
+        OLL 20. It looks the same from every side. It is the rarest case
+        and comes up once in 216 solves.
+    - type: practice
+      text: >-
+        Repeat OLL 2, 3 and 4 in a row. The two parts stay the same, and
+        only their order and the turn between them change.
+      needs_scramble: false

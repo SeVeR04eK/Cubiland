@@ -1,4 +1,10 @@
-import { CFOP_LESSON_IDS, type CourseEntry, LESSON_IDS, lessonPath } from '@/features/learning';
+import {
+  CFOP_LESSON_IDS,
+  type CourseEntry,
+  FULL_CFOP_LESSON_IDS,
+  LESSON_IDS,
+  lessonPath,
+} from '@/features/learning';
 import { drillPath } from '@/features/practice';
 
 export interface Exercise {
@@ -14,6 +20,18 @@ export interface Exercise {
  * the lesson describes it. The last lesson of the last course comes first.
  */
 const EXERCISES = [
+  {
+    lessonId: FULL_CFOP_LESSON_IDS.pllInOneLook,
+    title: 'Ten PLL cases by name',
+    text: 'Say the name before you look at the answers.',
+    link: { to: drillPath('name-the-case'), label: 'Open the drill' },
+  },
+  {
+    lessonId: FULL_CFOP_LESSON_IDS.edgesOnly,
+    title: 'Your slowest cases',
+    text: 'Ten times against the clock. It needs the times of a few cases first.',
+    link: { to: drillPath('slowest-cases'), label: 'Open the drill' },
+  },
   {
     lessonId: CFOP_LESSON_IDS.cfopSolve,
     title: 'Five solves with CFOP',

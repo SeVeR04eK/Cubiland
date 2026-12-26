@@ -2,6 +2,7 @@ import { type CubeState, cubeStateFromMoves } from '@/shared/lib/cubeState';
 import type { CubePose } from '@/shared/ui';
 
 import { CFOP_GUIDES } from './cfopGuides';
+import { FULL_CFOP_GUIDES } from './fullCfopGuides';
 import {
   CORNERS_PLACED,
   EDGES_PLACED,
@@ -130,6 +131,7 @@ const GUIDES: Record<string, LessonGuide> = {
     purpose: 'puts all steps together',
   },
   ...CFOP_GUIDES,
+  ...FULL_CFOP_GUIDES,
 };
 
 /** A lesson that is new in the content gets a plain cube until it has its own. */

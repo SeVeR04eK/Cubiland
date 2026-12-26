@@ -1,0 +1,40 @@
+id: fde5f9a1-b610-4fe0-9bdd-c705ffa8f66d
+title: The G cases
+status: PUBLISHED
+content:
+  version: 1
+  objective: Tell the four G cases apart and solve them.
+  blocks:
+    - type: paragraph
+      text: >-
+        In these four cases three corners and three edges go round. They
+        have the name of being hard, because they look alike. One rule
+        is enough: hold the two corners of the same colour on the left
+        and look for the only block of two.
+    - type: moves
+      notation: R2 U R' U R' U' R U' R2 U' D R' U R D' U'
+      description: >-
+        Ga. The block is on the front, away from the left side.
+    - type: moves
+      notation: R' U' R U D' R2 U R' U R U' R U' R2 D U'
+      description: >-
+        Gb. The block is on the right side, towards the back. These are
+        the moves of Ga backwards, only D comes at the end.
+    - type: moves
+      notation: R2 U' R U' R U R' U R2 U D' R U' R' D U'
+      description: >-
+        Gc. The block is at the back, away from the left side.
+    - type: moves
+      notation: R U R' U' D R2 U' R U' R' U R' U R2 D' U'
+      description: >-
+        Gd. The block is on the right side, towards the front. These are
+        the moves of Gc backwards, only D' comes at the end.
+    - type: paragraph
+      text: >-
+        In all four, U and D turn at the same moment. The last U' only
+        turns the top into place.
+    - type: practice
+      text: >-
+        Learn one of them a week. Do Ga, then U, then Gb: apart from a
+        turn of the top, the cube is solved again.
+      needs_scramble: false

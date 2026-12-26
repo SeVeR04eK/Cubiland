@@ -1,0 +1,53 @@
+id: 27be5ee8-e995-4e23-8a7b-3e8822720c4c
+title: Squares and lightning
+status: PUBLISHED
+content:
+  version: 1
+  objective: Solve six OLL cases with an angle and one yellow corner.
+  blocks:
+    - type: paragraph
+      text: >-
+        Two edges make an angle, and one corner is yellow. If the corner
+        lies between the two edges, they make a square. Otherwise it is
+        a small bolt of lightning.
+    - type: heading
+      text: Squares
+    - type: moves
+      notation: r U2 R' U' R U' r'
+      description: >-
+        OLL 6. Hold the square at the back right. No corner faces the
+        back. These are the moves of Anti-Sune with a small r at both
+        ends.
+    - type: moves
+      notation: r' U2 R U R' U r
+      description: >-
+        OLL 5. Hold the square at the front right. No corner faces the
+        front.
+    - type: heading
+      text: Lightning
+    - type: moves
+      notation: r U R' U R U2 r'
+      description: >-
+        OLL 7. Hold the angle at the back left and the yellow corner at
+        the front left. These are the moves of Sune with a small r at
+        both ends.
+    - type: moves
+      notation: r' U' R U' R' U2 r
+      description: >-
+        OLL 8. Hold the angle at the front left and the yellow corner at
+        the back left. These are the moves of OLL 5 backwards.
+    - type: moves
+      notation: r U R' U R' F R F' R U2 r'
+      description: >-
+        OLL 11. Hold the angle at the back left and the yellow corner at
+        the back right. In the middle are R' F R F'.
+    - type: moves
+      notation: M' R' U' R U' R' U2 R U' M
+      description: >-
+        OLL 12. Hold the angle at the back right and the yellow corner
+        at the back left. The middle layer moves first and last.
+    - type: practice
+      text: >-
+        Do OLL 7 and OLL 6 one after the other. The second undoes the
+        first.
+      needs_scramble: false

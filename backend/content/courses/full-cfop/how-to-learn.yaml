@@ -1,0 +1,42 @@
+id: 51845180-3155-4e9e-b03b-524b2bca0267
+title: How to learn 78 cases
+status: PUBLISHED
+content:
+  version: 1
+  objective: Learn every case of the last layer, a few at a time.
+  blocks:
+    - type: heading
+      text: What you know already
+    - type: paragraph
+      text: >-
+        After the CFOP course you know 16 of the 78 cases: six of PLL,
+        the seven OLL cases with a yellow cross, and three more that you
+        used to make that cross. In this course you learn the other 62.
+    - type: heading
+      text: First PLL, then OLL
+    - type: paragraph
+      text: >-
+        PLL has 21 cases, and with all of them you save one step in most
+        solves. OLL has 57, so it takes longer to pay off. Until you
+        know a case of OLL, two steps work as before.
+    - type: heading
+      text: One case
+    - type: list
+      style: ordered
+      items:
+        - Look at the picture until you would know the case again.
+        - Play its moves on the cube beside the text, one after another.
+        - >-
+          Do them on your own cube, a few moves at a time, and then
+          all together.
+        - Repeat them ten times without looking.
+        - Do the same the next day. If you still know them, take the next case.
+    - type: paragraph
+      text: >-
+        Do not hurry. With three new cases a week you know all of them
+        in about five months. More at once are soon forgotten.
+    - type: practice
+      text: >-
+        Open the list of algorithms and mark the cases that you know as
+        learned. The filter “Not yet” then shows what is left.
+      needs_scramble: false

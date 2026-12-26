@@ -1,0 +1,42 @@
+id: 0915a918-4206-47aa-af4c-4c99bb692f24
+title: Big lightning and four corners
+status: PUBLISHED
+content:
+  version: 1
+  objective: Solve four OLL cases with two or four yellow corners.
+  blocks:
+    - type: heading
+      text: Big lightning
+    - type: paragraph
+      text: >-
+        A line and two corners across from each other make a large bolt
+        of lightning. Hold the line from left to right.
+    - type: moves
+      notation: R' F R U R' U' F' U R
+      description: >-
+        OLL 40. The yellow corners are at the back left and the front
+        right.
+    - type: moves
+      notation: L F' L' U' L U F U' L'
+      description: >-
+        OLL 39. The mirror of it. The yellow corners are at the back
+        right and the front left.
+    - type: heading
+      text: All corners are yellow
+    - type: paragraph
+      text: >-
+        Only two edges are wrong. Both sequences begin and end almost
+        alike.
+    - type: moves
+      notation: r U R' U' r' R U R U' R'
+      description: >-
+        OLL 28. The edges make an angle. Hold it at the back left.
+    - type: moves
+      notation: R U R' U' M' U R U' r'
+      description: >-
+        OLL 57. The edges make a line. Hold it from left to right.
+    - type: practice
+      text: >-
+        Repeat OLL 28 and OLL 57 one after the other until you do both
+        without a stop.
+      needs_scramble: false

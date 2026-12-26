@@ -1,0 +1,37 @@
+id: 43e6a29d-3b6b-49e3-a346-c450f63061b4
+title: T and J
+status: PUBLISHED
+content:
+  version: 1
+  objective: Solve three PLL cases that swap two neighbouring corners.
+  blocks:
+    - type: paragraph
+      text: >-
+        In the next six cases two corners change places that are next to
+        each other, and two edges as well. The side with two corners of
+        the same colour goes to the left. Here you can also see blocks
+        of two beside it.
+    - type: moves
+      notation: R U R' U' R' F R2 U' R' U' R U R' F'
+      description: >-
+        T. The left side has a different edge between its corners.
+        Beside it, the front and the back have a block of two each. You
+        know this one.
+    - type: heading
+      text: The left side is finished
+    - type: moves
+      notation: x R2 F R F' R U2 r' U r U2 x'
+      description: >-
+        Ja. All three stickers on the left match, and the block on the
+        front touches them. The moves begin with x.
+    - type: moves
+      notation: R U R' F' R U R' U' R' F R2 U' R' U'
+      description: >-
+        Jb. The mirror of it: the block at the back touches the finished
+        side. The moves are those of T, only the last four come first: R
+        U R' F'.
+    - type: practice
+      text: >-
+        Repeat T and Jb one after the other. If you mix them up, say the
+        first four moves aloud.
+      needs_scramble: false

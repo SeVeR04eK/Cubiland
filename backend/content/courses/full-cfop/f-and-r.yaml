@@ -1,0 +1,33 @@
+id: b38f2559-bb9d-4e6b-9f01-2a84096dbee2
+title: F and R
+status: PUBLISHED
+content:
+  version: 1
+  objective: Solve three more PLL cases that swap two neighbouring corners.
+  blocks:
+    - type: paragraph
+      text: >-
+        Again, the side with two corners of the same colour goes to the
+        left. This time there is at most one block of two.
+    - type: moves
+      notation: R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R
+      description: >-
+        F. The left side is finished, and nowhere else are two stickers
+        of the same colour side by side. After R' U' F' the moves of T
+        begin.
+    - type: heading
+      text: One block
+    - type: moves
+      notation: R U' R' U' R U R D R' U' R D' R' U2 R' U'
+      description: >-
+        Ra. The left side has a different edge. The only block is on the
+        front, beside it.
+    - type: moves
+      notation: R2 F R U R U' R' F' R U2 R' U2 R U
+      description: >-
+        Rb. The only block is at the back, beside the left side.
+    - type: practice
+      text: >-
+        Repeat each of the three ten times on the practice page. Take a
+        break between them.
+      needs_scramble: false
