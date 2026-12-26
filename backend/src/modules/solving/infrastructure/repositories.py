@@ -21,6 +21,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY, aggregate_order_by, insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.infrastructure.database.weeks import count_by_week
 from src.modules.solving.domain import (
     PLUS_TWO_MS,
     FastestSolve,
@@ -38,7 +39,7 @@ from src.modules.solving.domain import (
     SortOrder,
 )
 from src.modules.solving.infrastructure.models import SolveModel, SolveSessionModel
-from src.shared.domain import UserId
+from src.shared.domain import UserId, WeekCount
 
 # The time that counts, with the penalty. A DNF has none.
 _RESULT_MS = case(
@@ -323,6 +324,34 @@ class SqlAlchemySolveResultRepository:
             reached_at=_without_none(counts, reached),
             beaten_at=_without_none(limits_ms, beaten),
         )
+
+    async def count_by_week(
+        self, user_id: UserId, *, since: datetime, numbers: Sequence[int]
+    ) -> list[WeekCount]:
+        solves = (
+            select(SolveModel.solved_at.label("moment"))
+            .where(SolveModel.user_id == user_id.value, SolveModel.solved_at >= since)
+            .subquery()
+        )
+        return await count_by_week(self._session, solves, numbers)
+
+    async def count_days_by_week(
+        self, user_id: UserId, *, since: datetime, numbers: Sequence[int]
+    ) -> list[WeekCount]:
+        solves = (
+            select(
+                SolveModel.solved_at,
+                func.date_trunc("day", SolveModel.solved_at, "UTC").label("day"),
+            )
+            .where(SolveModel.user_id == user_id.value, SolveModel.solved_at >= since)
+            .subquery()
+        )
+        days = (
+            select(func.min(solves.c.solved_at).label("moment"))
+            .group_by(solves.c.day)
+            .subquery()
+        )
+        return await count_by_week(self._session, days, numbers)
 
     async def newest_times(
         self, user_id: UserId, session_id: UUID | None, *, limit: int

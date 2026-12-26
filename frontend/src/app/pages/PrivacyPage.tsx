@@ -34,7 +34,8 @@ const SECTIONS: TextSection[] = [
         </p>
         <p>
           What you do here: finished lessons, solves with their scrambles and your notes, practice
-          results, achievements, goals, coins, and your settings. This is what an account is for.
+          results, achievements, goals, challenges, coins, and your settings. This is what an
+          account is for.
         </p>
         <p>
           For every device that is signed in, the name of its browser and system and when it was

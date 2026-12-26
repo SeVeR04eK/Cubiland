@@ -42,6 +42,7 @@ from src.modules.learning.infrastructure.models import (
 from src.modules.practice.infrastructure.models import DrillResultModel
 from src.modules.progression.infrastructure.models import (
     AchievementAwardModel,
+    CompletedChallengeModel,
     GoalModel,
 )
 from src.modules.shop.infrastructure.models import CoinEntryModel, LookModel
@@ -216,6 +217,18 @@ def _goals(user_id: UUID) -> Select[*tuple[object, ...]]:
     )
 
 
+def _challenges(user_id: UUID) -> Select[*tuple[object, ...]]:
+    return (
+        select(
+            CompletedChallengeModel.week,
+            CompletedChallengeModel.kind,
+            CompletedChallengeModel.completed_at,
+        )
+        .where(CompletedChallengeModel.user_id == user_id)
+        .order_by(CompletedChallengeModel.week, CompletedChallengeModel.kind)
+    )
+
+
 def _coins(user_id: UUID) -> Select[*tuple[object, ...]]:
     return (
         select(
@@ -263,6 +276,7 @@ SECTIONS: dict[str, SectionQuery] = {
     "drill_results": _drill_results,
     "achievements": _achievements,
     "goals": _goals,
+    "challenges": _challenges,
     "coins": _coins,
     "look": _look,
     "reports": _reports,

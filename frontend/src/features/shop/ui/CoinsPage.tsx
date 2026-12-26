@@ -14,8 +14,18 @@ import styles from './CoinsPage.module.css';
 
 const SOURCES: Record<CoinChange['source'], string> = {
   ACHIEVEMENT: 'Achievement',
+  CHALLENGE: 'Weekly challenge',
   LESSON: 'Lesson finished',
   PURCHASE: 'Bought in the shop',
+};
+
+/** By the kind of the challenge. */
+const CHALLENGES: Record<string, string> = {
+  SOLVES: 'Many solves',
+  SOLVE_DAYS: 'Solves on many days',
+  ALGORITHMS: 'Many timed algorithms',
+  CASES: 'Many different cases',
+  DRILLS: 'Many drills',
 };
 
 /** The coins of the user, and where every one of them came from and went. */
@@ -83,6 +93,10 @@ function Changes({ changes }: { changes: CoinChange[] }) {
   const nameOf = ({ source, reference }: CoinChange) => {
     if (source === 'LESSON') return lessons.get(reference) ?? 'Lesson';
     if (source === 'PURCHASE') return isItem(reference) ? shortName(reference) : 'Item';
+    if (source === 'CHALLENGE') {
+      // The week stands before the kind.
+      return CHALLENGES[reference.split(' ')[1] ?? ''] ?? 'Challenge';
+    }
     return achievementName(reference) ?? 'Achievement';
   };
   return (

@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
@@ -7,7 +7,16 @@ from src.modules.progression.application.achievement_service import (
     AchievementStatus,
     UserAchievements,
 )
-from src.modules.progression.domain import LEVELS, Achievement, GoalKind, Unit
+from src.modules.progression.application.challenge_service import OwnChallenges
+from src.modules.progression.domain import (
+    LEVELS,
+    Achievement,
+    ChallengeKind,
+    GoalKind,
+    Unit,
+    challenges_of,
+)
+from src.shared.domain import end_of, start_of
 
 
 class LevelResponse(BaseModel):
@@ -91,3 +100,56 @@ class GoalResponse(BaseModel):
 
 class GoalsResponse(BaseModel):
     items: list[GoalResponse]
+
+
+class ChallengeResponse(BaseModel):
+    kind: ChallengeKind
+    target: int
+
+
+class WeekResponse(BaseModel):
+    starts_at: datetime
+    ends_at: datetime = Field(
+        description="The first moment of the next week, which brings new challenges."
+    )
+    items: list[ChallengeResponse]
+
+    @classmethod
+    def of(cls, week: date) -> WeekResponse:
+        return cls(
+            starts_at=start_of(week),
+            ends_at=end_of(week),
+            items=[
+                ChallengeResponse(kind=challenge.kind, target=challenge.target)
+                for challenge in challenges_of(week)
+            ],
+        )
+
+
+class OwnChallengeResponse(ChallengeResponse):
+    current: int = Field(description="Can be more than the target.")
+    completed_at: datetime | None
+
+
+class OwnChallengesResponse(BaseModel):
+    starts_at: datetime
+    ends_at: datetime
+    items: list[OwnChallengeResponse]
+    completed_count: int = Field(description="The challenges completed in any week.")
+
+    @classmethod
+    def from_challenges(cls, own: OwnChallenges) -> OwnChallengesResponse:
+        return cls(
+            starts_at=start_of(own.week),
+            ends_at=end_of(own.week),
+            items=[
+                OwnChallengeResponse(
+                    kind=status.challenge.kind,
+                    target=status.challenge.target,
+                    current=status.current,
+                    completed_at=status.completed_at,
+                )
+                for status in own.challenges
+            ],
+            completed_count=own.completed_count,
+        )

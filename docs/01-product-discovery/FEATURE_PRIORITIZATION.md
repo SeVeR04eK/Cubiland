@@ -103,6 +103,7 @@ The table preserves the current product decisions and original prioritization. U
 - **Priority:** Nice-to-have
 - **MVP:** No
 - **Premium:** 50/50 — original notation retained; plan availability is an open decision.
+- **Decided 2026-12-26:** Every week has three challenges for everyone, which bring coins. The rules are in `../02-requirements/BUSINESS_RULES.md`, section 12.
 
 ### 2.11 Video Lessons
 

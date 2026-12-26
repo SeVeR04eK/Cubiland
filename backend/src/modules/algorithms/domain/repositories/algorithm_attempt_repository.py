@@ -1,3 +1,5 @@
+from collections.abc import Sequence
+from datetime import datetime
 from typing import Protocol
 from uuid import UUID
 
@@ -7,7 +9,7 @@ from src.modules.algorithms.domain.entities import (
     CaseRecord,
     RecentAverage,
 )
-from src.shared.domain import UserId
+from src.shared.domain import UserId, WeekCount
 
 
 class AlgorithmAttemptRepository(Protocol):
@@ -37,6 +39,18 @@ class AlgorithmAttemptRepository(Protocol):
 
         Only the ``newest`` attempts at each case count.
         """
+        ...
+
+    async def count_by_week(
+        self, user_id: UserId, *, since: datetime, numbers: Sequence[int]
+    ) -> list[WeekCount]:
+        """Count the attempts of each week, and find when they reached a number."""
+        ...
+
+    async def count_cases_by_week(
+        self, user_id: UserId, *, since: datetime, numbers: Sequence[int]
+    ) -> list[WeekCount]:
+        """The same for the different cases of a week."""
         ...
 
     async def add(self, attempt: AlgorithmAttempt) -> bool:
