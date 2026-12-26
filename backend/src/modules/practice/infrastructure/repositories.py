@@ -36,6 +36,23 @@ class SqlAlchemyDrillResultRepository:
         )
         return [_result_from_model(model) for model in models]
 
+    async def get_best(self, user_id: UserId, drill: Drill) -> DrillResult | None:
+        model = await self._session.scalar(
+            select(DrillResultModel)
+            .where(
+                DrillResultModel.user_id == user_id.value,
+                DrillResultModel.drill == drill.value,
+                DrillResultModel.success_count.is_not(None),
+            )
+            .order_by(
+                DrillResultModel.success_count.desc(),
+                DrillResultModel.finished_at,
+                DrillResultModel.id,
+            )
+            .limit(1)
+        )
+        return _result_from_model(model) if model is not None else None
+
     async def add(self, result: DrillResult) -> bool:
         # ON CONFLICT tells a taken id apart from every other integrity error.
         # If the other INSERT is not committed yet, this one waits for it.

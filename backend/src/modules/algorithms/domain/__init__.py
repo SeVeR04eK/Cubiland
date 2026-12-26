@@ -1,6 +1,10 @@
 """Framework-independent Algorithms domain model."""
 
-from src.modules.algorithms.domain.cases import CASE_IDS
+from src.modules.algorithms.domain.cases import (
+    CASE_IDS,
+    OLL_CASE_IDS,
+    PLL_CASE_IDS,
+)
 from src.modules.algorithms.domain.entities import (
     MAX_DURATION_MS,
     AlgorithmAttempt,
@@ -16,6 +20,8 @@ from src.modules.algorithms.domain.repositories import AlgorithmAttemptRepositor
 __all__ = [
     "CASE_IDS",
     "MAX_DURATION_MS",
+    "OLL_CASE_IDS",
+    "PLL_CASE_IDS",
     "AlgorithmAttempt",
     "AlgorithmAttemptRepository",
     "AlgorithmsDomainError",

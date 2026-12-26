@@ -36,6 +36,7 @@ class SqlAlchemyAlgorithmAttemptRepository:
                 AlgorithmAttemptModel,
                 func.min(AlgorithmAttemptModel.duration_ms).over(),
                 func.count().over(),
+                func.min(AlgorithmAttemptModel.performed_at).over(),
             )
             .where(
                 AlgorithmAttemptModel.user_id == user_id.value,
@@ -50,10 +51,13 @@ class SqlAlchemyAlgorithmAttemptRepository:
         )
         latest: list[AlgorithmAttempt] = []
         record: CaseRecord | None = None
-        for model, best_ms, attempt_count in rows:
+        for model, best_ms, attempt_count, first_performed_at in rows:
             latest.append(_attempt_from_model(model))
             record = CaseRecord(
-                case_id=case_id, best_ms=best_ms, attempt_count=attempt_count
+                case_id=case_id,
+                best_ms=best_ms,
+                attempt_count=attempt_count,
+                first_performed_at=first_performed_at,
             )
         return CaseAttempts(latest, record)
 
@@ -63,14 +67,20 @@ class SqlAlchemyAlgorithmAttemptRepository:
                 AlgorithmAttemptModel.case_id,
                 func.min(AlgorithmAttemptModel.duration_ms),
                 func.count(),
+                func.min(AlgorithmAttemptModel.performed_at),
             )
             .where(AlgorithmAttemptModel.user_id == user_id.value)
             .group_by(AlgorithmAttemptModel.case_id)
             .order_by(AlgorithmAttemptModel.case_id)
         )
         return [
-            CaseRecord(case_id=case_id, best_ms=best_ms, attempt_count=attempt_count)
-            for case_id, best_ms, attempt_count in rows
+            CaseRecord(
+                case_id=case_id,
+                best_ms=best_ms,
+                attempt_count=attempt_count,
+                first_performed_at=first_performed_at,
+            )
+            for case_id, best_ms, attempt_count, first_performed_at in rows
         ]
 
     async def add(self, attempt: AlgorithmAttempt) -> bool:

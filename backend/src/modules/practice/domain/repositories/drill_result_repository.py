@@ -1,7 +1,7 @@
 from typing import Protocol
 from uuid import UUID
 
-from src.modules.practice.domain.entities import DrillResult
+from src.modules.practice.domain.entities import Drill, DrillResult
 from src.shared.domain import UserId
 
 
@@ -12,6 +12,10 @@ class DrillResultRepository(Protocol):
 
     async def list_latest(self, user_id: UserId) -> list[DrillResult]:
         """The newest result of each drill the user has finished."""
+        ...
+
+    async def get_best(self, user_id: UserId, drill: Drill) -> DrillResult | None:
+        """The result with the most successes; of equal ones, the first."""
         ...
 
     async def add(self, result: DrillResult) -> bool:

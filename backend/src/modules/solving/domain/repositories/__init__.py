@@ -8,6 +8,7 @@ from src.modules.solving.domain.repositories.solve_result_repository import (
     FastestSolve,
     SessionTimes,
     SolveGroup,
+    SolveMilestones,
     SolveResultRepository,
     SolveSummary,
 )
@@ -22,6 +23,7 @@ __all__ = [
     "SolveFilter",
     "SessionTimes",
     "SolveGroup",
+    "SolveMilestones",
     "SolveRepository",
     "SolveResultRepository",
     "SolveSessionRepository",
