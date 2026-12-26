@@ -106,6 +106,27 @@ describe('AccountPage', () => {
     );
   });
 
+  it('shows which new address waits for its link', async () => {
+    stubAccount({
+      '/auth/account': {
+        status: 200,
+        body: { email: EMAIL, password_changed_at: null, pending_email: 'faster@example.com' },
+      },
+    });
+    renderAccount();
+
+    expect(await row('Email').findByText(EMAIL)).toBeInTheDocument();
+    expect(
+      row('Email').getByText(
+        'Open the link that we sent to faster@example.com to use that address.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Change the email' })).toHaveAttribute(
+      'href',
+      '/account/email',
+    );
+  });
+
   describe('signing out', () => {
     const logout = vi.fn<() => Promise<void>>();
     const logoutAll = vi.fn<() => Promise<void>>();

@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 
 import {
   accountErrorMessage,
+  accountQuery,
   authApi,
   type CurrentUser,
   PASSWORD_MAX_LENGTH,
@@ -18,7 +19,6 @@ import { useMounted } from '@/shared/lib/useMounted';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { Button, ButtonLink, LinkButton, PasswordField, StatusMessage, toast } from '@/shared/ui';
 
-import { accountQuery } from '../api/accountApi';
 import accountStyles from './AccountPage.module.css';
 import styles from './EditProfilePage.module.css';
 import { ProfileMat } from './ProfileMat';

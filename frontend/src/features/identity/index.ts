@@ -1,3 +1,4 @@
+export { accountQuery } from './api/accountQuery';
 export * as authApi from './api/authApi';
 export type { CurrentUser } from './api/types';
 export { accountErrorMessage, PASSWORD_REFUSED } from './lib/authErrors';
@@ -7,6 +8,7 @@ export {
   DISPLAY_NAME_MAX_LENGTH,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
+  validateEmail,
   validateNewPassword,
   validateUsername,
 } from './lib/registrationValidation';
@@ -14,6 +16,7 @@ export { type SessionProblem, useAuthStore } from './model/authStore';
 export { startSessionSync } from './model/sessionSync';
 export { LoginPage } from './ui/LoginPage';
 export { CheckEmailPage } from './ui/CheckEmailPage';
+export { ConfirmEmailPage } from './ui/ConfirmEmailPage';
 export { ForgotPasswordPage } from './ui/ForgotPasswordPage';
 export { RegisterPage } from './ui/RegisterPage';
 export { ResendVerificationPage } from './ui/ResendVerificationPage';

@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 
+import { accountQuery } from '@/features/identity';
 import { formatLongDay } from '@/shared/lib/formatDate';
 import { LinkButton, Skeleton, TextLink } from '@/shared/ui';
 
-import { accountQuery } from '../api/accountApi';
 import styles from './AccountPage.module.css';
 
 /** What the user signs in with. */
@@ -12,7 +12,18 @@ export function AccountDetails({ username }: { username: string }) {
   const account = useQuery(accountQuery());
   const email = account.data?.email;
 
+  const pending = account.data?.pending_email;
   let address: ReactNode = email;
+  if (pending) {
+    address = (
+      <>
+        {email}
+        <span className={styles.pending}>
+          Open the link that we sent to {pending} to use that address.
+        </span>
+      </>
+    );
+  }
   let password: ReactNode = <Skeleton width={220} />;
   if (account.data) {
     const changedAt = account.data.password_changed_at;
@@ -35,8 +46,13 @@ export function AccountDetails({ username }: { username: string }) {
         <Row
           name="Email"
           action={
-            account.isError &&
-            !email && <LinkButton onClick={() => void account.refetch()}>Load again</LinkButton>
+            account.isError && !email ? (
+              <LinkButton onClick={() => void account.refetch()}>Load again</LinkButton>
+            ) : (
+              <TextLink to="/account/email" aria-label="Change the email">
+                Change
+              </TextLink>
+            )
           }
         >
           {address}

@@ -76,6 +76,23 @@ export function changePassword(currentPassword: string, newPassword: string): Pr
   });
 }
 
+/** Sends a link to the new address. The old one stays until the link is opened. */
+export function requestEmailChange(newEmail: string, password: string): Promise<void> {
+  return apiRequest<void>('/auth/email/change', {
+    method: 'POST',
+    body: { new_email: newEmail, password },
+  });
+}
+
+/** Uses the new address from now on. The link also works without a session. */
+export function confirmEmailChange(token: string): Promise<void> {
+  return apiRequest<void>('/auth/email/confirm', {
+    method: 'POST',
+    body: { token },
+    auth: false,
+  });
+}
+
 /**
  * Revokes the refresh session and clears its cookies. As with logoutAll, the
  * caller clears the in-memory token.

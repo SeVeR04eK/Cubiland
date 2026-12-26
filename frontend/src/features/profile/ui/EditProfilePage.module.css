@@ -30,6 +30,15 @@
   color: var(--text-quiet);
 }
 
+.forgotten button {
+  transition: opacity var(--duration-feedback) ease;
+}
+
+.forgotten button[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: default;
+}
+
 @media (max-width: 959px) {
   .note {
     max-width: none;
