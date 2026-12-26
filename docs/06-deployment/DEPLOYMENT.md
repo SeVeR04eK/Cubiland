@@ -16,6 +16,8 @@ uses a certificate that Certbot renews.
   record: Docker passes IPv6 visitors on with its own address, and they would all
   share one rate limit.
 - An account at [Resend](https://resend.com) with a verified domain for emails.
+- A bucket in S3-compatible object storage of another provider or place than the
+  server, for the backups, and keys that can reach only this bucket.
 
 ## First Installation
 
@@ -26,6 +28,15 @@ git clone --branch main https://github.com/SeVeR04eK/Cubiland.git cubiland
 cd cubiland
 cp .env.production.example .env
 chmod 600 .env
+```
+
+The backups are encrypted with a pair of keys. Create it on your own computer
+and keep the private key in a password manager: nobody can read a backup without
+it, and it must never be on the server.
+
+``` bash
+docker build --tag cubiland-backup ./backup
+docker run --rm cubiland-backup age-keygen
 ```
 
 Fill in `.env`. Its comments explain each value. It also sets `COMPOSE_FILE`, so
@@ -55,6 +66,12 @@ docker compose up -d --wait
 docker compose exec api python scripts/import_courses.py
 ```
 
+Make the first backup now instead of finding out at night that it fails:
+
+``` bash
+docker compose exec backup backup.sh
+```
+
 ## Check
 
 ``` bash
@@ -78,7 +95,8 @@ docker compose exec api python scripts/import_courses.py
 docker image prune --force
 ```
 
-Back up the database first when a release changes existing data. The lessons come
+Run `docker compose exec backup backup.sh` first when a release changes existing
+data. The lessons come
 last, so that new images are served before the lessons that use them.
 
 Containers whose files are mounted, such as Nginx with its configuration, do not
@@ -92,6 +110,46 @@ without the migrations and without the import: an older import would restore old
 lessons. Images of lessons that came with the newer release are missing until the
 next update. This works as long as the newer migrations only added something.
 Otherwise restore the backup from before the update.
+
+## Backups
+
+The container `backup` saves the database every night at 03:30 UTC: it makes a
+dump, checks that it can be read, encrypts it, and uploads it. The daily backups
+of the last 7 days and those of the last 4 Sundays are kept. Old ones are deleted
+only after a new one has arrived.
+
+List the backups, and restore one into a new database. The second command waits
+for the private key: paste the line that starts with `AGE-SECRET-KEY-`, press
+Enter, and then Ctrl+D.
+
+``` bash
+docker compose run --rm backup restore.sh
+docker compose run --rm backup restore.sh daily/cubiland-2027-01-31T033000Z.dump.age cubiland_restored
+```
+
+Do this once a month, and compare a few numbers with the live database, such as
+the count of `solving_solves`. A backup that nobody has restored is not verified.
+Delete the test database afterwards:
+
+``` bash
+docker compose exec db dropdb -U cubiland cubiland_restored
+```
+
+After a loss, put the restored database in the place of the live one:
+
+``` bash
+docker compose stop api celery_worker celery_beat backup
+docker compose exec db psql -U cubiland -d postgres \
+  -c 'ALTER DATABASE cubiland RENAME TO cubiland_broken' \
+  -c 'ALTER DATABASE cubiland_restored RENAME TO cubiland'
+docker compose up -d --wait
+```
+
+On a new server, follow the first installation up to the certificate, start the
+database with `docker compose up -d --wait db`, and restore the backup as
+`cubiland_restored` before the last commands above. The settings in `.env` are
+not part of a backup: keep a copy of them in the password manager. With another
+`JWT_SECRET_KEY`, everybody has to sign in again.
 
 ## Commands
 

@@ -77,6 +77,7 @@ A separate staging environment is not required for the MVP. It may be introduced
 | `rabbitmq` | Message broker for Celery background tasks |
 | `celery_worker` | Executes queued background tasks |
 | `celery_beat` | Schedules periodic tasks when required |
+| `backup` | Saves the database every night, encrypted, to object storage |
 
 Media files are stored in an external S3-compatible Object Storage service and are not stored in the PostgreSQL container or the application container filesystem. The exception is lesson images in the MVP, which are part of the repository and served by Nginx as static files.
 
@@ -284,19 +285,19 @@ PostgreSQL is the primary persistent data store and must be backed up.
 
 The MVP backup policy is:
 
-- Create a daily PostgreSQL logical backup using `pg_dump`.
+- Create a daily PostgreSQL logical backup using `pg_dump` (container `backup`, 03:30 UTC).
 - Retain the latest 7 daily backups.
 - Retain 4 weekly backups.
 - Store backup copies outside the VPS in S3-compatible Object Storage.
 - Protect backup access using separate credentials and restricted permissions.
-- Encrypt backups in transit and at rest where supported.
+- Encrypt backups before they leave the server, with a public key. The private key is not on the server, so that nobody who gets into the server or the storage can read them.
 - Do not store backup credentials in the application container.
 
 ### 11.2 Recovery Validation
 
 - Periodically restore a backup into a separate test database.
 - Verify that the restored database can be accessed and that expected tables and records are present.
-- Document the restore procedure.
+- Restore as described in [`DEPLOYMENT.md`](../06-deployment/DEPLOYMENT.md#backups).
 - Treat an untested backup as unverified.
 
 Redis does not require a separate backup for the MVP because it stores transient cache and rate-limit state, not authoritative application data.
@@ -400,7 +401,7 @@ These values are intentionally left configurable until the relevant infrastructu
 | Production domain | Select before deployment |
 | S3-compatible Object Storage provider | Select before media deployment |
 | Exact CPU/RAM/disk limits | Set for selected VPS |
-| Backup encryption and provider-specific lifecycle rules | Configure with storage provider |
+| Provider of the storage for backups | Select before deployment |
 | SSH source-IP restrictions | Configure for deployment environment |
 | Exact application worker and DB pool sizes | Tune against VPS resources |
 | Production alerting destination | Define if/when alerting is introduced |
