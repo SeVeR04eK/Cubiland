@@ -10,6 +10,7 @@ from src.modules.user_profiles.domain import (
     MAX_BIO_LENGTH,
     MAX_DISPLAY_NAME_LENGTH,
     Inspection,
+    StartingPoint,
     StopTrigger,
     TimePenalties,
     TimePrecision,
@@ -122,6 +123,9 @@ class UserSettingsResponse(BaseModel):
     stop_trigger: StopTrigger
     time_precision: TimePrecision
     auto_save_solves: bool
+    starting_point: StartingPoint | None = Field(
+        description="Null until the user has answered or skipped the question."
+    )
 
 
 def _setting(description: str) -> Any:
@@ -162,6 +166,10 @@ class UpdateUserSettingsRequest(BaseModel):
     )
     auto_save_solves: StrictBool | None = _setting(
         "Save every solve when it ends, instead of on request."
+    )
+    starting_point: StartingPoint | None = _setting(
+        "How fast the user solves a cube, or SKIPPED if they did not say. It "
+        "decides what the app shows them first."
     )
 
     @field_validator("hold_duration_ms", mode="before")

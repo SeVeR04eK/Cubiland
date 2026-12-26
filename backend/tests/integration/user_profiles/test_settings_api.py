@@ -37,6 +37,7 @@ DEFAULTS = {
     "stop_trigger": "ANY_KEY",
     "time_precision": "CENTISECONDS",
     "auto_save_solves": True,
+    "starting_point": None,
 }
 
 
@@ -135,7 +136,7 @@ async def test_changes_are_stored_and_keep_the_other_settings(
 async def test_saving_the_same_values_keeps_updated_at(
     api: Api, isolated_session_factory: Sessions
 ) -> None:
-    settings = await api.change(stop_trigger="SPACE")
+    settings = await api.change(stop_trigger="SPACE", starting_point="ONE_MINUTE")
     before = await _stored(isolated_session_factory, api.user)
 
     assert await api.change(**settings) == settings
@@ -166,6 +167,7 @@ async def test_first_changes_sent_at_once_are_all_kept(api: Api) -> None:
         "stop_trigger": "SPACE",
         "time_precision": "MILLISECONDS",
         "auto_save_solves": False,
+        "starting_point": "TWENTY_SECONDS",
     }
 
     await asyncio.gather(*(api.change(**{key: changes[key]}) for key in changes))
