@@ -21,6 +21,7 @@ import {
 import { DrillPage, DrillResultPage, PracticePage } from '@/features/practice';
 import { AccountPage, EditProfilePage, SettingsPage } from '@/features/profile';
 import { AchievementsPage, ProfileLayout, StarsPage } from '@/features/progression';
+import { CoinsPage, ShopLayout, ShopPage, TryOut, YoursPage } from '@/features/shop';
 import { TimerPage } from '@/features/solving';
 import {
   BestAveragePage,
@@ -81,6 +82,15 @@ export const routes: RouteObject[] = [
                     children: [
                       { index: true, element: <AchievementsPage /> },
                       { path: 'stars', element: <StarsPage /> },
+                      { path: 'coins', element: <CoinsPage /> },
+                    ],
+                  },
+                  {
+                    path: 'shop',
+                    element: <ShopLayout />,
+                    children: [
+                      { index: true, element: <ShopPage /> },
+                      { path: 'yours', element: <YoursPage /> },
                     ],
                   },
                   {
@@ -170,7 +180,15 @@ export const routes: RouteObject[] = [
                 } satisfies PageFrame,
               },
               // The timer is open to everyone; saving solves needs an account.
-              { path: 'timer', element: <TimerPage /> },
+              {
+                path: 'timer',
+                element: (
+                  <>
+                    <TryOut />
+                    <TimerPage />
+                  </>
+                ),
+              },
               // Practice is open to everyone, too; keeping the results needs an account.
               { path: 'practice/:drill?', element: <PracticePage /> },
               { path: 'practice/:drill/result', element: <DrillResultPage /> },

@@ -1,0 +1,152 @@
+.mat {
+  display: flex;
+  gap: 48px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 57px var(--page-gutter) 64px;
+  border-top: 1px solid var(--mat-control);
+}
+
+.coins {
+  display: flex;
+  gap: 18px;
+  align-items: baseline;
+  font: var(--type-section-title);
+  letter-spacing: var(--tracking-section-title);
+}
+
+.number {
+  font-weight: 500;
+  font-size: 120px;
+  line-height: 104px;
+  letter-spacing: -0.03em;
+}
+
+.numberShape {
+  width: 201px;
+  height: 104px;
+}
+
+.lead {
+  margin-top: 20px;
+  color: var(--text-light);
+  font: var(--type-lead);
+}
+
+.sheet {
+  flex: 1;
+  padding: 56px var(--page-gutter) 80px;
+}
+
+.heading {
+  font: var(--type-section-title);
+  letter-spacing: var(--tracking-section-title);
+}
+
+.text {
+  margin-top: 8px;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.changes {
+  margin: 14px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--sheet-line);
+  list-style: none;
+}
+
+.change {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr) 200px 120px 160px;
+  align-items: center;
+  min-height: 68px;
+  border-bottom: 1px solid var(--sheet-line);
+}
+
+.name {
+  font: var(--type-button);
+}
+
+.source,
+.day,
+.balance {
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.amount {
+  font: var(--type-row-title);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.earned {
+  color: var(--success);
+}
+
+.balance {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+@media (max-width: 1199px) {
+  .change {
+    grid-template-columns: 200px minmax(0, 1fr) 150px 90px 120px;
+  }
+}
+
+@media (max-width: 959px) {
+  .mat {
+    flex-direction: column;
+    gap: 20px;
+    align-items: flex-start;
+    padding-block: 28px;
+  }
+
+  .number {
+    font-size: 76px;
+    line-height: 66px;
+  }
+
+  .numberShape {
+    width: 128px;
+    height: 66px;
+  }
+
+  .lead {
+    margin-top: 12px;
+    font: var(--type-reading);
+  }
+
+  .sheet {
+    padding-block: 32px 40px;
+  }
+
+  .change {
+    grid-template: 'name amount' auto 'source balance' auto / minmax(0, 1fr) auto;
+    gap: 0 16px;
+    align-content: center;
+    padding-block: 10px;
+  }
+
+  .name {
+    grid-area: name;
+  }
+
+  .source {
+    grid-area: source;
+  }
+
+  .day {
+    display: none;
+  }
+
+  .amount {
+    grid-area: amount;
+  }
+
+  .balance {
+    grid-area: balance;
+  }
+}

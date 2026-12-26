@@ -64,8 +64,8 @@ export function StarsPage() {
           )}
           <p className={styles.about}>
             {earned.length === 0
-              ? 'Each achievement brings stars. They show what you have done and cannot be spent.'
-              : 'Stars show what you have done. They cannot be spent.'}
+              ? 'Each achievement brings stars. They cannot be spent; the shop uses coins.'
+              : 'Stars show what you have done. They cannot be spent; the shop uses coins.'}
           </p>
         </section>
         <section aria-labelledby="levels">

@@ -10,6 +10,7 @@ import styles from './ProfileLayout.module.css';
 const TABS = [
   { to: '/profile', label: 'Achievements', end: true },
   { to: '/profile/stars', label: 'Stars and level' },
+  { to: '/profile/coins', label: 'Coins' },
 ];
 
 /** Who the user is, above the pages about what they have earned. */

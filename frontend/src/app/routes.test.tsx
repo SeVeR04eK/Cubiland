@@ -50,6 +50,7 @@ describe('routes', () => {
     ['/account', 'Speedy Cuber'],
     ['/account/edit', 'Edit profile'],
     ['/settings', 'Timer settings'],
+    ['/profile/coins', 'Speedy Cuber'],
   ])('shows %s to signed-in users only', (path, heading) => {
     setAuthState('authenticated');
     renderAt(path);

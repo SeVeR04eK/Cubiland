@@ -865,7 +865,71 @@ Achievements, the stars they are worth and the level that follows from the stars
 
 There is no endpoint that grants an achievement. The request compares the stored solves, lessons, drills and attempts with the rules, dates each new achievement with the moment it was reached, and stores it once. So the achievements of earlier solves are there as well, and a repeated or simultaneous request changes nothing. A solve that is deleted before the first request after it brings no achievement; one that is deleted later takes none away.
 
-## 12. Admin API
+## 12. Shop API
+
+Coins, and the looks that they buy. The rules are in `../02-requirements/BUSINESS_RULES.md`, sections 8 and 10. The endpoints require authentication and answer for the current user.
+
+| Method and path | Purpose |
+|---|---|
+| `GET /shop` | The coins of the user and every item |
+| `GET /shop/coins` | Every coin earned and spent, the latest first |
+| `GET /shop/look` | The item of each kind that is in use |
+| `POST /shop/items/{item}/buy` | Buys an item and answers like `GET /shop` |
+| `POST /shop/items/{item}/use` | Puts an item to use and answers like `GET /shop/look` |
+
+`GET /shop`
+
+```json
+{
+  "coins": 120,
+  "items": [
+    {
+      "item": "MAT_MOSS",
+      "kind": "MAT",
+      "price": 40,
+      "is_on_sale": true,
+      "is_owned": true,
+      "is_in_use": false,
+      "bought_at": "2026-12-14T18:04:12Z"
+    }
+  ]
+}
+```
+
+- `items` has every item in a fixed order. `kind` is `DIGITS`, `MAT` or `STICKERS`.
+- An item with the price 0 belongs to everyone. `bought_at` is `null` for it and for an item that the user does not have.
+
+`GET /shop/coins`
+
+```json
+{
+  "coins": 120,
+  "items": [
+    {
+      "source": "ACHIEVEMENT",
+      "reference": "SUB_60",
+      "amount": 100,
+      "balance": 120,
+      "happened_at": "2026-12-15T19:14:03Z"
+    }
+  ]
+}
+```
+
+- `source` is `ACHIEVEMENT`, `LESSON` or `PURCHASE`. `reference` is the achievement, the ID of the lesson, or the item.
+- `amount` is negative for a purchase. `balance` is what the user had after it.
+
+`GET /shop/look`
+
+```json
+{ "digits": "DIGITS_ROUND", "mat": "MAT_SLATE", "stickers": "STICKERS_CLASSIC" }
+```
+
+There is no endpoint that grants coins. The first two endpoints and a purchase compare the stored lessons and achievements with the coins that were already granted, and add what is missing. Each is rewarded once, also when requests arrive at the same time.
+
+A purchase that is not possible answers `409 Conflict` and deducts nothing: the user already has the item, it is not on sale, or there are too few coins. Purchases of one user wait for each other, so the same coins cannot be spent twice. Using an item that the user does not have answers `409 Conflict` as well, and an unknown item `422 Unprocessable Entity`.
+
+## 13. Admin API
 
 **Decision confirmed 2026-12-22:** The admin panel is not part of the MVP, so the endpoints in this section are implemented after it. The contract is retained for that phase.
 
@@ -920,7 +984,7 @@ Content uses the statuses `DRAFT`, `PUBLISHED` and `ARCHIVED`.
 - Deletion is rejected with `409 Conflict` when dependent records or references prevent safe deletion.
 - Admin endpoints must validate parent-child relationships and publication constraints.
 
-## 13. Media API
+## 14. Media API
 
 Media files are stored in S3-compatible Object Storage. PostgreSQL stores media metadata and references, not the binary file itself.
 
@@ -948,7 +1012,7 @@ The backend must not trust client-supplied object keys or metadata without valid
 
 Allowed file types and maximum sizes are configuration/business constraints and must be enforced server-side. A media object referenced by published content must not be deleted without first resolving those references.
 
-## 14. Authorization Rules
+## 15. Authorization Rules
 
 The API uses role-based access control with the MVP roles `USER` and `ADMIN`. The management rows below apply once the admin panel is added after the MVP.
 
@@ -969,7 +1033,7 @@ The API uses role-based access control with the MVP roles `USER` and `ADMIN`. Th
 
 All ownership and role checks are performed by the backend. Administrative permissions must never be inferred from frontend state or route visibility.
 
-## 15. Pagination, Filtering and Sorting
+## 16. Pagination, Filtering and Sorting
 
 Collection endpoints use offset pagination where the result set can grow.
 
@@ -986,7 +1050,7 @@ Each endpoint documents which filters and sorting fields it supports. Unsupporte
 
 Cursor pagination is not required for the MVP and may be introduced later if scale or query performance requires it.
 
-## 16. API Versioning
+## 17. API Versioning
 
 The API uses URL-based versioning.
 
@@ -996,7 +1060,7 @@ Initial version:
 
 Breaking changes that cannot be introduced compatibly require a new API version. Backward-compatible additions may be introduced within the current version.
 
-## 17. Validation and Error Handling
+## 18. Validation and Error Handling
 
 All incoming requests are validated by the backend.
 
@@ -1013,7 +1077,7 @@ Validation includes:
 
 The API distinguishes validation, authentication, authorization, not-found, conflict, rate-limit and unexpected internal errors. The response format is defined in Section 3.4.
 
-## 18. API Security Requirements
+## 19. API Security Requirements
 
 The API must:
 
@@ -1030,7 +1094,7 @@ The API must:
 
 Detailed token lifecycle, cookie/header transport, password policy and security controls are defined in `AUTHENTICATION_AND_SECURITY.md`.
 
-## 19. API Documentation
+## 20. API Documentation
 
 FastAPI generates the OpenAPI schema and interactive API documentation.
 
@@ -1046,7 +1110,7 @@ The OpenAPI contract must describe:
 
 The documented API contract must remain consistent with implemented backend behavior.
 
-## 20. Remaining Decisions
+## 21. Remaining Decisions
 
 The following items are intentionally outside the scope of this API contract or require product/security policy decisions:
 
@@ -1062,7 +1126,7 @@ The following items are intentionally outside the scope of this API contract or 
 
 The API conventions, endpoint groups, pagination contract, solve payload conventions, learning progress states, content publication behavior and media upload flow are defined for the MVP.
 
-## 21. Related Documents
+## 22. Related Documents
 
 - `SYSTEM_ARCHITECTURE.md`
 - `BACKEND_ARCHITECTURE.md`

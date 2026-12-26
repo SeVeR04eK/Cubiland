@@ -10,13 +10,44 @@ function stickers(shapes: ReturnType<typeof cubeShapes>) {
   return shapes.filter((shape) => !shape.outlined);
 }
 
+/** Tones of the first sticker set, as the design has them. */
+const TONES: Record<string, string> = {
+  '--sticker-white-top': '#ffffff',
+  '--sticker-white-front': '#edeff3',
+  '--sticker-green-top': '#24c26f',
+  '--sticker-green-front': '#12a259',
+  '--sticker-green-right': '#0a7a42',
+  '--sticker-red-front': '#de2f25',
+  '--sticker-red-right': '#b3180f',
+};
+
+/** What a browser makes of a colour, with the first sticker set. */
+function seen(fill: string): string {
+  const colors = fill.replace(/var\((--[\w-]+)\)/g, (_, name: string) => TONES[name]!);
+  const mixed = /^color-mix\(in srgb, #(\w{6}) ([\d.]+)%, #(\w{6})\)$/.exec(colors);
+  if (!mixed) return colors;
+  const [, to, percent, from] = mixed;
+  const channel = (color: string, start: number) => parseInt(color.slice(start, start + 2), 16);
+  const channels = [0, 2, 4].map((start) => {
+    const [a, b] = [channel(from!, start), channel(to!, start)];
+    return Math.round(a + ((b - a) * Number(percent)) / 100)
+      .toString(16)
+      .padStart(2, '0');
+  });
+  return `#${channels.join('')}`;
+}
+
 describe('cubeShapes', () => {
   it('shows the three faces that point towards the viewer, each in its own tone', () => {
     const shapes = stickers(cubeShapes(SOLVED_CUBE, 'mat'));
 
     expect(shapes).toHaveLength(27);
     const fill = (key: string) => shapes.find((shape) => shape.key === key)?.fill;
-    expect([fill('U4'), fill('F4'), fill('R4')]).toEqual(['#ffffff', '#12a259', '#b3180f']);
+    expect([fill('U4'), fill('F4'), fill('R4')]).toEqual([
+      'var(--sticker-white-top)',
+      'var(--sticker-green-front)',
+      'var(--sticker-red-right)',
+    ]);
   });
 
   it('draws pieces that do not matter for the ground the cube stands on', () => {
@@ -36,7 +67,7 @@ describe('cubeShapes', () => {
   ])('lights a layer of %s as the design does', (move, progress, sticker, color) => {
     const shapes = cubeShapes(SOLVED_CUBE, 'mat', { ...parseMove(move), progress });
 
-    expect(shapes.find((shape) => shape.key === sticker)?.fill).toBe(color);
+    expect(seen(shapes.find((shape) => shape.key === sticker)!.fill)).toBe(color);
   });
 
   it('shows the inside of the cube where a layer has turned away', () => {

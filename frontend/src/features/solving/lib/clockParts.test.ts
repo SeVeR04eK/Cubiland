@@ -14,11 +14,11 @@ describe('clockParts', () => {
 });
 
 describe('clockWidth', () => {
-  it('grows with every digit, and less after the point', () => {
-    expect(clockWidth('0.00')).toBeCloseTo(1.54, 2);
-    expect(clockWidth('10') - clockWidth('9')).toBeGreaterThan(
-      clockWidth('9.10') - clockWidth('9.1'),
+  it('counts digits and points, and what is after the point for itself', () => {
+    expect(clockWidth('1:02.45+')).toBe(
+      'calc(3 * var(--digit-width) + 1 * var(--mark-width)' +
+        ' + var(--fraction-size) * (3 * var(--digit-width) + 1 * var(--mark-width)))',
     );
-    expect(clockWidth('1:02:03.45')).toBeGreaterThan(clockWidth('12:03.45'));
+    expect(clockWidth('DNF')).toMatch(/^calc\(3 \* var\(--digit-width\) \+ 0 /);
   });
 });

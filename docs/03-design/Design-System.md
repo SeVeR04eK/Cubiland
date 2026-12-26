@@ -126,7 +126,12 @@ come from the cube pictures in the export.
 ### Shop Mats
 
 A mat from the shop replaces the dark ground: Moss `#1D3A2C`, Night `#15264A`,
-Brick `#4A2019` and Plum `#3B1E42`. The default mat is called Slate.
+Brick `#4A2019` and Plum `#3B1E42`. The default mat is called Slate. The deeper and
+the raised ground are the same colour darker and lighter. Quiet text is `#B9BFC9` on
+them instead of `#98A0AE`, which is too dark on a coloured ground.
+
+The sticker sets of the shop replace the colours above, with a tone for each face as
+well. They and the mats are in `frontend/src/shared/styles/looks.css`.
 
 ## 3. Typography
 

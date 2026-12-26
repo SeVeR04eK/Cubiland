@@ -25,20 +25,19 @@
   --clock-size: min(300px, 33.334vh, 0.746 * (100vw - 352px) / var(--clock-width));
 
   display: block;
+  font-family: var(--digits-font);
   font-size: var(--clock-size);
-  font-weight: 500;
-  letter-spacing: -0.035em;
+  font-weight: var(--digits-weight);
+  letter-spacing: var(--digits-tracking);
 }
 
 .fraction {
-  font-size: 0.62em;
-  letter-spacing: -0.03em;
+  font-size: calc(var(--fraction-size) * 1em);
 }
 
-/* The widest digit is the zero. */
 .digit {
   display: inline-block;
-  width: 0.624em;
+  width: calc(var(--digit-width) * 1em);
   text-align: center;
 }
 

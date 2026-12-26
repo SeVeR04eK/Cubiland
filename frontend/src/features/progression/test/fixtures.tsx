@@ -59,15 +59,15 @@ export const withStars = (stars: number, items: Achievement[] = []): Achievement
   items,
 });
 
-/** Everything but the achievements is empty. */
-export function stubProgression(answer: () => Response | Promise<Response>) {
-  vi.stubGlobal('fetch', (input: RequestInfo | URL) =>
-    Promise.resolve(
-      String(input).includes('/progression/achievements')
-        ? answer()
-        : jsonResponse(200, { items: [], pagination: { total: 0 } }),
-    ),
-  );
+/** Everything but the achievements, and the coins if they are given, is empty. */
+export function stubProgression(answer: () => Response | Promise<Response>, coins?: unknown) {
+  vi.stubGlobal('fetch', (input: RequestInfo | URL) => {
+    const path = String(input);
+    if (path.includes('/progression/achievements')) return Promise.resolve(answer());
+    const body =
+      coins && path.includes('/shop/coins') ? coins : { items: [], pagination: { total: 0 } };
+    return Promise.resolve(jsonResponse(200, body));
+  });
 }
 
 export function renderProfile(path = '/profile') {

@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -21,7 +21,10 @@ describe('AppLayout', () => {
     setAuthState('authenticated');
     logout = vi.fn<() => Promise<void>>(async () => setAuthState('anonymous'));
     useAuthStore.setState({ logout });
-    stubProgression(() => jsonResponse(200, achievements({ FIRST_SOLVE: '2026-12-01T10:00:00Z' })));
+    stubProgression(
+      () => jsonResponse(200, achievements({ FIRST_SOLVE: '2026-12-01T10:00:00Z' })),
+      { coins: 20, items: [] },
+    );
   });
 
   afterEach(() => vi.unstubAllGlobals());
@@ -139,11 +142,11 @@ describe('AppLayout', () => {
     expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
   });
 
-  it('says how many stars the user has, and leads to the profile', async () => {
+  it('says how many stars and coins the user has, and leads to the profile', async () => {
     renderLayout();
     await openMenu();
 
-    expect(await screen.findByText('10 stars')).toBeInTheDocument();
+    expect(await screen.findByText('10 stars, 20 coins')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('href', '/profile');
   });
 
@@ -155,6 +158,16 @@ describe('AppLayout', () => {
 
     expect(await screen.findByText('speedy')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Profile and achievements' })).toBeInTheDocument();
+  });
+
+  it('leads users to the shop, and on a phone from the menu', async () => {
+    renderLayout();
+    expect(screen.getByRole('link', { name: 'Shop' })).toHaveAttribute('href', '/shop');
+    cleanup();
+
+    setAuthState('anonymous');
+    renderLayout();
+    expect(screen.queryByRole('link', { name: 'Shop' })).not.toBeInTheDocument();
   });
 
   it('leads to the account and closes the menu', async () => {

@@ -1,0 +1,270 @@
+.stage {
+  display: grid;
+  grid-template: 'time cube' 380px 'about actions' auto / minmax(0, 1fr) auto;
+  gap: 0 64px;
+  padding: 0 var(--page-gutter) 56px;
+}
+
+.stage .time {
+  --size: 271px;
+
+  grid-area: time;
+  align-self: center;
+  margin-top: 40px;
+}
+
+.cube {
+  grid-area: cube;
+  align-self: center;
+  justify-self: end;
+  width: 281px;
+  /* The shadow falls to the right. */
+  margin: 20px 88px 0 0;
+}
+
+.cube > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.about {
+  grid-area: about;
+  margin-top: 40px;
+}
+
+.title {
+  font: var(--type-page-title);
+  letter-spacing: var(--tracking-page-title);
+}
+
+.text {
+  margin-top: 4px;
+  color: var(--text-light);
+  font: var(--type-lead);
+}
+
+.actions {
+  display: flex;
+  grid-area: actions;
+  gap: 16px;
+  align-items: center;
+  align-self: end;
+  justify-content: flex-end;
+}
+
+.note {
+  color: var(--text-light);
+  font: var(--type-label-quiet);
+}
+
+.sheet {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 56px;
+  padding: 56px var(--page-gutter) 80px;
+}
+
+.heading {
+  font: var(--type-section-title);
+  letter-spacing: var(--tracking-section-title);
+}
+
+.items {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mat {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 32px 30px;
+}
+
+.tile {
+  display: grid;
+  grid-template: 'picture picture' auto 'name state' 28px / minmax(0, 1fr) auto;
+  gap: 12px 8px;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+
+.picture {
+  grid-area: picture;
+}
+
+.digits .picture,
+.mat .picture {
+  height: 128px;
+}
+
+/* Around the picture alone, as it is what the page shows. */
+.tile .picture {
+  outline: 3px solid transparent;
+  outline-offset: 4px;
+}
+
+.tile[aria-current] .picture {
+  outline-color: var(--action-ground);
+}
+
+.name {
+  overflow: hidden;
+  grid-area: name;
+  font: var(--type-button);
+  text-overflow: ellipsis;
+}
+
+.state {
+  grid-area: state;
+}
+
+.stickers .tile {
+  grid-template: 'picture name' 1fr 'picture state' 1fr / 155px minmax(0, 1fr);
+  gap: 4px 24px;
+  justify-items: start;
+}
+
+.stickers .name {
+  align-self: end;
+}
+
+.stickers .state {
+  align-self: start;
+}
+
+.stickers .picture {
+  width: 147px;
+  margin: 4px;
+  border-radius: 8px;
+}
+
+@media (hover: hover) {
+  .tile:hover .name {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+@media (max-width: 1279px) {
+  .stage .time {
+    --size: 200px;
+  }
+
+  .cube {
+    width: 240px;
+    margin-right: 72px;
+  }
+
+  .items {
+    gap: 24px;
+  }
+
+  .mat {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .stickers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 959px) {
+  .stage {
+    grid-template: 'picture' 172px 'about' auto 'actions' auto / minmax(0, 1fr);
+    padding-bottom: 28px;
+  }
+
+  .stage .time {
+    --size: 148px;
+
+    grid-area: picture;
+    justify-self: center;
+    margin-top: 0;
+  }
+
+  /* There is room for one of them: the one that the item changes. */
+  .stage .cube {
+    grid-area: picture;
+    justify-self: center;
+    width: 120px;
+    margin: 0;
+  }
+
+  .stage:not([data-kind='STICKERS']) .cube,
+  .stage[data-kind='STICKERS'] .time,
+  .largeOnly {
+    display: none;
+  }
+
+  .about {
+    margin-top: 0;
+  }
+
+  .text {
+    font: var(--type-reading);
+  }
+
+  .actions {
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-start;
+    min-height: 52px;
+    margin-top: 18px;
+  }
+
+  .sheet {
+    gap: 32px;
+    padding-block: 32px 40px;
+  }
+
+  .items,
+  .mat,
+  .stickers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 12px;
+    margin-top: 14px;
+  }
+
+  .tile {
+    grid-template-rows: auto 24px;
+    gap: 8px;
+  }
+
+  .digits .picture,
+  .mat .picture {
+    --picture-size: 54px;
+    --zero-size: 42px;
+
+    height: 84px;
+  }
+
+  .name {
+    font: var(--type-label);
+  }
+
+  .tile .picture {
+    outline-offset: 3px;
+  }
+
+  .stickers .tile {
+    grid-template: 'picture picture' auto 'name state' 24px / minmax(0, 1fr) auto;
+    gap: 12px 8px;
+    justify-items: stretch;
+  }
+
+  .stickers .name,
+  .stickers .state {
+    align-self: center;
+  }
+
+  .stickers .picture {
+    width: 128px;
+    margin: 4px;
+  }
+}

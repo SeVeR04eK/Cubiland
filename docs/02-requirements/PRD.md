@@ -141,12 +141,12 @@ Detailed rules are specified in `BUSINESS_RULES.md`.
 ### 9.2 In-game Currency
 
 - Currency is separate from stars.
-- Currency may be awarded for selected achievements or milestones.
+- Completed lessons and most achievements bring currency, which is called coins. It cannot be bought.
 - Currency is spent in the shop.
 - The shop is intended for cosmetic items, such as themes, profile decorations, and timer appearance.
 - Cosmetic purchases must not provide gameplay advantages.
 
-**Decision confirmed 2026-11-22:** In-game currency is explicitly excluded from the MVP and will be considered for a later phase.
+**Decision confirmed 2026-11-22:** In-game currency is explicitly excluded from the MVP. Coins and the shop are built since 2026-12-26; the rules are in [BUSINESS_RULES.md](BUSINESS_RULES.md), sections 8 and 10.
 
 ### 9.3 Achievements and Levels
 
@@ -235,9 +235,9 @@ The following questions are tracked as TBD decisions. Where a decision has alrea
 | 5 | Which challenges or tasks are included in the initial release? | **Decided 2026-11-22** | Practice challenges are excluded from MVP. |
 | 6 | How are user levels calculated, and what do they unlock? | **Decided 2026-12-26** | From the stars alone. A level unlocks nothing. |
 | 7 | How are stars awarded, and exactly how do they affect leaderboards? | **Decided 2026-12-26** | Each achievement brings a fixed number of stars. Their effect on leaderboards is TBD. |
-| 8 | Which achievements exist, and which achievements award currency? | **Decided 2026-12-26** | The 14 achievements of `BUSINESS_RULES.md`, section 9. Which of them award currency is TBD. |
-| 9 | What are the currency earning and spending rules? | **Decided 2026-11-22** | Currency is excluded from MVP. |
-| 10 | Which cosmetic items are available in the shop at launch? | **Decided 2026-11-22** | Shop is excluded from MVP. |
+| 8 | Which achievements exist, and which achievements award currency? | **Decided 2026-12-26** | The 14 achievements of `BUSINESS_RULES.md`, section 9. All but the two for lessons bring coins, as listed in section 8. |
+| 9 | What are the currency earning and spending rules? | **Decided 2026-12-26** | See `BUSINESS_RULES.md`, sections 8 and 10. |
+| 10 | Which cosmetic items are available in the shop at launch? | **Decided 2026-12-26** | Four kinds of timer digits, five mats and four sticker sets. |
 | 11 | What is the exact Free/Premium feature and content split? | Open | Premium is excluded from MVP. |
 | 12 | What are the account, profile, and settings requirements? | Open | Only essential settings included in MVP. |
 | 13 | Which languages are supported initially? | Open | |

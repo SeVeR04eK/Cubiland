@@ -2,6 +2,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { type ReactNode, useEffect } from 'react';
 
 import { type SessionProblem, startSessionSync, useAuthStore } from '@/features/identity';
+import { useUserLook } from '@/features/shop';
 import { Button, MatPage } from '@/shared/ui';
 
 import { BareLayout } from './layout/BareLayout';
@@ -29,6 +30,8 @@ export function SessionGate({ queryClient, children }: SessionGateProps) {
   const status = useAuthStore((state) => state.status);
   const problem = useAuthStore((state) => state.problem) ?? 'unreachable';
   const initialize = useAuthStore((state) => state.initialize);
+
+  useUserLook();
 
   useEffect(() => {
     const stopSync = startSessionSync();

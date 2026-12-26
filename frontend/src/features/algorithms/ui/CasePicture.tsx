@@ -1,6 +1,7 @@
 import { memo } from 'react';
 
 import { cx } from '@/shared/lib/cx';
+import { STICKER_COLORS } from '@/shared/ui';
 
 import type { Algorithm } from '../lib/algorithms';
 import { arrowOutline } from '../lib/arrows';
@@ -11,13 +12,7 @@ import styles from './CasePicture.module.css';
 const STICKER = { first: 9, step: 22, size: 20, radius: 3.4 };
 const SIDE = { first: 10, length: 18, thickness: 5, radius: 2, far: 77 };
 
-const COLORS: Record<string, string> = {
-  Y: '#ffd21f',
-  G: '#15a85b',
-  B: '#237af8',
-  R: '#e3342b',
-  O: '#ff7f1f',
-};
+const COLORS: Record<string, string> = STICKER_COLORS;
 const PLAIN = '#c9cdd5';
 
 function roundedRect(x: number, y: number, width: number, height: number, radius: number): string {

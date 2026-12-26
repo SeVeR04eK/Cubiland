@@ -60,7 +60,7 @@
   }
 
   .tabs {
-    gap: 24px;
+    column-gap: 24px;
     margin-top: 16px;
   }
 

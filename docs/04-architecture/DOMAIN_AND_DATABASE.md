@@ -65,6 +65,7 @@ The core domain is divided into the following areas:
 | Practice | DrillResult |
 | Algorithms | AlgorithmAttempt |
 | Progression | AchievementAward |
+| Shop | CoinEntry, Look |
 
 ## 4. Core Entities
 
@@ -460,6 +461,38 @@ The user and the achievement together are the primary key, so that an achievemen
 
 `earned_at` is the moment of the solve, lesson, drill or attempt that brought the achievement. The award has no reference to it, because it stays when a solve is deleted. Stars and levels are calculated from the awards and not stored. Awards never change and are deleted with the account.
 
+### 4.18 CoinEntry
+
+Represents coins that a user has earned or spent.
+
+Attributes:
+
+- `user_id`
+- `source`
+- `reference`
+- `amount`
+- `happened_at`
+- `created_at`
+
+`source` is `ACHIEVEMENT`, `LESSON` or `PURCHASE`, and `reference` names the achievement, the lesson or the item. Together with the user they are the primary key, so that nothing is rewarded or bought twice. `amount` is negative for a purchase.
+
+The balance is the sum of the entries and is not stored. What a user owns follows from the purchases and is not stored either. The domain knows the items, their prices and how many coins an achievement or a lesson brings; there is no table of them. `amount` keeps what was granted or paid when a price changes later. `reference` is no foreign key, because the coins stay when a lesson is removed. Entries never change and are deleted with the account.
+
+### 4.19 Look
+
+Represents the items of the shop that a user has in use.
+
+Attributes:
+
+- `user_id`
+- `digits`
+- `mat`
+- `stickers`
+- `created_at`
+- `updated_at`
+
+The user is the primary key. Without a row, the free item of each kind is in use. A purchase locks the row of its user, so that two purchases at the same time cannot spend the same coins.
+
 ## 5. Entity Relationships
 
 The main relationships are:
@@ -478,6 +511,8 @@ The main relationships are:
 | User → DrillResult | One-to-Many |
 | User → AlgorithmAttempt | One-to-Many |
 | User → AchievementAward | One-to-Many |
+| User → CoinEntry | One-to-Many |
+| User → Look | One-to-One (optional) |
 | User → UserLessonProgress | One-to-Many |
 | Course → CourseSection | One-to-Many |
 | CourseSection → Lesson | One-to-Many |
@@ -535,6 +570,8 @@ The following uniqueness requirements apply:
 - A user must have at most one settings record.
 - A user must have at most one progress record per lesson.
 - A user must have at most one award per achievement.
+- A user must have at most one coin entry per achievement, lesson and item.
+- A user must have at most one look.
 - Role identifiers must be unique.
 - Refresh-token hashes must be unique.
 - A session must belong to exactly one user.
@@ -674,9 +711,6 @@ Potential future entities include:
 - Exercise.
 - TrainingSession.
 - Challenge.
-- CurrencyTransaction.
-- CosmeticItem.
-- UserCosmeticItem.
 - Subscription.
 - Competition.
 - Leaderboard.

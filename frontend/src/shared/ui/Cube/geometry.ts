@@ -31,13 +31,20 @@ const INSIDE = '#23262c';
 
 type Tones = readonly [top: string, front: string, right: string];
 
+/** The tones of the sticker set in use, from looks.css. */
+const tonesOf = (color: string): Tones => [
+  `var(--sticker-${color}-top)`,
+  `var(--sticker-${color}-front)`,
+  `var(--sticker-${color}-right)`,
+];
+
 const TONES: Record<string, Tones> = {
-  W: ['#ffffff', '#edeff3', '#d5dae2'],
-  Y: ['#ffdc45', '#ffc91c', '#e8a400'],
-  G: ['#24c26f', '#12a259', '#0a7a42'],
-  B: ['#3a8bff', '#237af8', '#0045d4'],
-  R: ['#f24a3f', '#de2f25', '#b3180f'],
-  O: ['#ff9238', '#fa7414', '#d95300'],
+  W: tonesOf('white'),
+  Y: tonesOf('yellow'),
+  G: tonesOf('green'),
+  B: tonesOf('blue'),
+  R: tonesOf('red'),
+  O: tonesOf('orange'),
 };
 
 /** Pieces that do not matter are dark on the mat and light on the sheet. */
@@ -95,14 +102,10 @@ function project([x, y, z]: Point): string {
 }
 
 function mix(from: string, to: string, share: number): string {
-  const channels = [1, 3, 5].map((start) => {
-    const a = parseInt(from.slice(start, start + 2), 16);
-    const b = parseInt(to.slice(start, start + 2), 16);
-    return Math.round(a + (b - a) * share)
-      .toString(16)
-      .padStart(2, '0');
-  });
-  return `#${channels.join('')}`;
+  const percent = Number((100 * share).toFixed(1));
+  if (percent === 0) return from;
+  // Left to the browser, because the colours are those of the set in use.
+  return percent === 100 ? to : `color-mix(in srgb, ${to} ${percent}%, ${from})`;
 }
 
 /** The tone of a sticker that faces the given way. */

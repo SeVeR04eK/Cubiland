@@ -1,10 +1,21 @@
 import { useQuery } from '@tanstack/react-query';
-import { ChevronDown, ChevronRight, House, LogOut, Settings, Star, User, X } from 'lucide-react';
+import {
+  ChevronDown,
+  ChevronRight,
+  House,
+  LogOut,
+  Settings,
+  ShoppingBag,
+  Star,
+  User,
+  X,
+} from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
 import { useAuthStore } from '@/features/identity';
 import { achievementsQuery } from '@/features/progression';
+import { coinsQuery } from '@/features/shop';
 import { countOf } from '@/shared/lib/countOf';
 import { cx } from '@/shared/lib/cx';
 import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
@@ -16,6 +27,7 @@ import styles from './AccountMenu.module.css';
 const LINKS = [
   { to: '/', label: 'Overview', icon: House, phoneOnly: true },
   { to: '/profile', label: 'Profile', phoneLabel: 'Profile and achievements', icon: Star },
+  { to: '/shop', label: 'Shop', icon: ShoppingBag, phoneOnly: true },
   { to: '/account', label: 'Account', icon: User },
   { to: '/settings', label: 'Timer settings', icon: Settings },
 ];
@@ -35,7 +47,13 @@ export function AccountMenu() {
   const [signingOut, setSigningOut] = useState(false);
   // Only asked for when someone looks. Until it is there, the line stays empty.
   const achievements = useQuery({ ...achievementsQuery(), enabled: open });
+  const coins = useQuery({ ...coinsQuery(), enabled: open });
   const stars = achievements.data && countOf(achievements.data.stars, 'star');
+  // Both at once, so that the line does not grow while it is read.
+  const earned =
+    stars && !coins.isPending
+      ? [stars, coins.data && countOf(coins.data.coins, 'coin')].filter(Boolean).join(', ')
+      : undefined;
 
   async function handleSignOut() {
     setSigningOut(true);
@@ -73,7 +91,7 @@ export function AccountMenu() {
                 {name}
               </p>
               <p className={styles.headDetail}>
-                {stars ?? (achievements.isError ? username : '\u00a0')}
+                {earned ?? (achievements.isError ? username : '\u00a0')}
               </p>
             </div>
           </div>

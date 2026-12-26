@@ -74,7 +74,7 @@ export function Clock({
 
 /** The size at which each of them has room. */
 const sizeOf = (...texts: string[]) =>
-  ({ '--clock-width': Math.max(...texts.map(clockWidth)) }) as CSSProperties;
+  ({ '--clock-width': `max(${texts.map(clockWidth).join()})` }) as CSSProperties;
 
 /**
  * A time that does not run. Each digit has a cell of its own, as in LiveTime, so
@@ -112,7 +112,7 @@ function LiveTime({ from, format }: NonNullable<ClockProps['live']>) {
       });
     } else {
       clock.replaceChildren(...cellsOf(text));
-      clock.style.setProperty('--clock-width', String(clockWidth(text)));
+      clock.style.setProperty('--clock-width', clockWidth(text));
     }
     shown.current = text;
   });

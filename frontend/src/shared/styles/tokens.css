@@ -5,13 +5,7 @@
  * and filling in.
  */
 :root {
-  /* Mat */
-  --mat-ground: #17191e;
-  --mat-deep: #0f1115;
-  --mat-raised: #22252c;
-  --mat-control: #30353f;
-  --mat-line: #6a7180;
-  --mat-text: #98a0ae;
+  /* Mat. Its other colours are in looks.css, because users can change them. */
   --mat-text-light: #d5d9e0;
   --mat-ink: #f6f7f9;
 
@@ -151,7 +145,7 @@
   --control-border: var(--mat-line);
   --soft: var(--mat-control);
   --placeholder: var(--mat-control);
-  --cube-shadow: #0b0d10;
+  --cube-shadow: var(--mat-shadow);
   --link: var(--brand-sky);
   --success: var(--signal-ready-light);
   --error: var(--signal-stop-light);

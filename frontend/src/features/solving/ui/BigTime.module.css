@@ -1,7 +1,6 @@
-/* The figures stand closer together than --clock-width says. */
 .place {
   --size: 150px;
-  --width: calc(var(--clock-width) * 0.92);
+  --width: calc(var(--clock-width) * var(--digits-fit));
 
   display: block;
   width: min(100%, var(--width) * var(--size));
@@ -11,14 +10,13 @@
 .time {
   display: block;
   color: var(--ink);
-  font: 500 min(var(--size), 100cqi / var(--width)) / 0.84 var(--font);
-  letter-spacing: -0.035em;
+  font: var(--digits-weight) min(var(--size), 100cqi / var(--width)) / 0.84 var(--digits-font);
+  letter-spacing: var(--digits-tracking);
   white-space: nowrap;
 }
 
 .fraction {
-  font-size: 0.62em;
-  letter-spacing: -0.03em;
+  font-size: calc(var(--fraction-size) * 1em);
 }
 
 @media (max-width: 959px) {

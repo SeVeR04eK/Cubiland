@@ -121,19 +121,30 @@ The formulas follow the [WCA Regulations](https://www.worldcubeassociation.org/r
 
 ## 8. In-Game Currency
 
-**Decision confirmed 2026-11-22:** In-game currency is explicitly excluded from the MVP. The rules in this section are retained for future phase planning.
+**Decision confirmed 2026-11-22:** In-game currency is explicitly excluded from the MVP. It is built since 2026-12-26 and is called coins.
 
 | ID | Rule |
 |---|---|
 | BR-CUR-001 | In-game currency is a separate system from stars. |
 | BR-CUR-002 | Currency may be awarded for selected achievements or milestones. |
 | BR-CUR-003 | Currency is spent in the shop. |
-| BR-CUR-004 | Currency earning events, reward amounts, limits, and eligibility are **TBD**. |
-| BR-CUR-005 | Currency spending prices and item availability are **TBD**. |
+| BR-CUR-004 | **Decided 2026-12-26:** A completed lesson brings 20 coins, and an achievement those of the table below. What a user did before the shop existed counts as well. Coins cannot be bought. |
+| BR-CUR-005 | **Decided 2026-12-26:** Prices and what is on sale are listed in section 10. |
 | BR-CUR-006 | Currency transactions must be recorded so that grants and deductions can be audited. |
 | BR-CUR-007 | A failed purchase must not deduct currency without granting the purchased item. |
 | BR-CUR-008 | Duplicate processing of a reward event must not credit currency more than once. |
-| BR-CUR-009 | Whether currency can expire, be transferred, refunded, or adjusted administratively is **TBD**. |
+| BR-CUR-009 | **Decided 2026-12-26:** Coins do not expire, and cannot be transferred or refunded. Like stars, they stay when a solve is deleted. Whether they can be adjusted administratively is **TBD**. |
+
+| Achievement | Coins |
+|---|---|
+| First solve | 20 |
+| Sharp eye | 30 |
+| Century | 50 |
+| Sub 60, Sub 30, Sub 20, Full PLL, Half a thousand | 100 each |
+| Sub 15, Full OLL, Thousand | 150 each |
+| Sub 10 | 200 |
+
+"Off the ground" and "Beginner graduate" bring stars but no coins, because each of their lessons already does.
 
 ## 9. Achievements and Levels
 
@@ -142,7 +153,7 @@ The formulas follow the [WCA Regulations](https://www.worldcubeassociation.org/r
 | ID | Rule |
 |---|---|
 | BR-ACH-001 | Achievements recognise defined user milestones or accomplishments. |
-| BR-ACH-002 | Selected achievements may award in-game currency. |
+| BR-ACH-002 | Most achievements also bring coins; the amounts are listed in section 8. |
 | BR-ACH-003 | **Decided 2026-12-26:** The achievements are those of the table below. Each can be earned once, and is dated with the moment its condition was met. |
 | BR-ACH-004 | A one-time achievement reward may be granted only once per eligible user and achievement. |
 | BR-ACH-005 | An achievement is awarded when the user next opens the account menu or the profile. What they did before counts as well, but a solve that is deleted by then brings nothing, such as that of a timer stopped by mistake. |
@@ -170,7 +181,7 @@ The formulas follow the [WCA Regulations](https://www.worldcubeassociation.org/r
 
 ## 10. Cosmetic Shop
 
-**Decision confirmed 2026-11-22:** The cosmetic shop is explicitly excluded from the MVP. The rules in this section are retained for future phase planning.
+**Decision confirmed 2026-11-22:** The cosmetic shop is explicitly excluded from the MVP. It is built since 2026-12-26.
 
 | ID | Rule |
 |---|---|
@@ -179,7 +190,18 @@ The formulas follow the [WCA Regulations](https://www.worldcubeassociation.org/r
 | BR-SHP-003 | Cosmetic purchases must not provide gameplay advantages. |
 | BR-SHP-004 | A purchase requires sufficient currency and an available item. |
 | BR-SHP-005 | Currency deduction and item granting must be treated as one consistent purchase operation. |
-| BR-SHP-006 | Item catalogue, price, ownership limits, equip rules, refunds, and gifting are **TBD**. |
+| BR-SHP-006 | **Decided 2026-12-26:** The items are those of the table below. Each can be bought once and stays with the user. There are no refunds and no gifts. |
+| BR-SHP-007 | **Decided 2026-12-26:** One item of each kind is in use. Everyone has the free one from the beginning, and can go back to it at any time. |
+| BR-SHP-008 | **Decided 2026-12-26:** An item can be tried on the timer before it is bought. |
+| BR-SHP-009 | **Decided 2026-12-26:** An item that is not on sale stays in the shop and cannot be bought. Those who have it keep it. |
+
+| Kind | Items and their prices in coins |
+|---|---|
+| Timer digits | Round 0, Stickers 60, Segments 80, Heavy 40 |
+| Mats | Slate 0, Moss 40, Night 40, Brick 40, Plum 40 (not on sale) |
+| Sticker sets | Classic 0, Pastel 100, Earth 100, Bright 150 |
+
+The digits change every large time, the mat the dark ground of every page, and the sticker set every cube. A picture made from a name keeps its colours, so that it looks the same to everyone.
 
 ## 11. Free and Premium Rules
 
@@ -227,12 +249,12 @@ The formulas follow the [WCA Regulations](https://www.worldcubeassociation.org/r
 | DEC-001 | CFOP versus Full CFOP scope | **Decided 2026-11-22** | Both excluded from MVP. |
 | DEC-002 | Lesson Reminders schedule, cadence, and notification channels | TBD |
 | DEC-003 | Stars earning formula and leaderboard impact | **Decided 2026-12-26** — see BR-STR-004 and BR-STR-005. The impact on leaderboards is TBD. |
-| DEC-005 | Currency earning/spending rules | **Decided 2026-11-22** | Excluded from MVP. |
+| DEC-005 | Currency earning/spending rules | **Decided 2026-12-26** — see section 8 |
 | DEC-006 | Achievement catalogue and rewards | **Decided 2026-12-26** — see section 9 |
 | DEC-007 | Level and XP model | **Decided 2026-12-26** — see BR-LVL-002 and BR-LVL-003 |
 | DEC-008 | Free/Premium feature matrix | **Decided 2026-11-22** | Premium excluded from MVP. |
 | DEC-009 | Statistics included in Free and Premium | TBD |
-| DEC-010 | Shop catalogue and prices | **Decided 2026-11-22** | Excluded from MVP. |
+| DEC-010 | Shop catalogue and prices | **Decided 2026-12-26** — see section 10 |
 | DEC-011 | Solve penalties and DNF treatment | **Decided 2026-12-23** | Stored per BR-SLV-003: `NONE`, `PLUS_TWO`, `DNF` enum with the raw measured duration preserved. Counted in statistics per section 6.1. |
 | DEC-012 | Competition and leaderboard rules | **Decided 2026-11-22** | Excluded from MVP. |
 | DEC-013 | Challenge formats and rewards | TBD |

@@ -63,6 +63,11 @@ export function AppLayout() {
         </nav>
         <div ref={setTopBarEnd} className={styles.end} />
         <div className={cx(styles.account, !account && styles.largeOnly)}>
+          {signedIn && (
+            <NavLink to="/shop" className={cx(styles.shop, styles.largeOnly)}>
+              Shop
+            </NavLink>
+          )}
           {signedIn ? <AccountMenu /> : <VisitorActions from={pathname} />}
         </div>
       </header>
