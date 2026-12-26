@@ -30,7 +30,7 @@ content:
       text: >-
         Two pairs of edges change places. Both sequences use M, the
         layer between left and right. It turns like L. Push it with a
-        finger from behind.
+        finger from behind, up for M and down for M'.
     - type: moves
       notation: M2 U M2 U2 M2 U M2
       description: >-
