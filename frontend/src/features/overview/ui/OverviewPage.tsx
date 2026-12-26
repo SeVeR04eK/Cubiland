@@ -9,6 +9,7 @@ import { Button, ButtonLink, MatPage, useFailureMessage } from '@/shared/ui';
 
 import { useOverview } from '../model/useOverview';
 import { Exercises } from './Exercises';
+import { Goals } from './Goals';
 import { LastSolves, NoSolves } from './LastSolves';
 import { NextStep } from './NextStep';
 import { Numbers } from './Numbers';
@@ -29,7 +30,7 @@ export function OverviewPage() {
     (state) => state.solves.filter((solve) => solve.user_id === userId).length,
   );
   const overview = useOverview();
-  const { isLoading, isEmpty, failure, learning, latest, times } = overview;
+  const { isLoading, isEmpty, failure, learning, latest, times, goals } = overview;
 
   useFailureMessage(
     {
@@ -77,12 +78,17 @@ export function OverviewPage() {
       <div data-ground="sheet" className={styles.sheet}>
         <div className={styles.columns}>
           {isWithoutSolves ? <NoSolves /> : <LastSolves solves={latest} />}
-          <Numbers
-            isFirstDay={isWithoutSolves}
-            times={times}
-            solvesToday={overview.solvesToday}
-            streak={overview.streak}
-          />
+          <div className={styles.column}>
+            <Numbers
+              isFirstDay={isWithoutSolves}
+              times={times}
+              solvesToday={overview.solvesToday}
+              streak={overview.streak}
+            />
+            {goals && !(isWithoutSolves && goals.length === 0) && (
+              <Goals goals={goals} times={times} solvesToday={overview.solvesToday} />
+            )}
+          </div>
         </div>
         <Exercises entries={learning.entries ?? []} />
       </div>

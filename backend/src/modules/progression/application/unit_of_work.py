@@ -1,7 +1,7 @@
 from contextlib import AbstractAsyncContextManager
 from typing import Protocol
 
-from src.modules.progression.domain import AchievementAwardRepository
+from src.modules.progression.domain import AchievementAwardRepository, GoalRepository
 
 
 class ProgressionUnitOfWork(Protocol):
@@ -12,5 +12,6 @@ class ProgressionUnitOfWork(Protocol):
     """
 
     awards: AchievementAwardRepository
+    goals: GoalRepository
 
     def transaction(self) -> AbstractAsyncContextManager[ProgressionUnitOfWork]: ...

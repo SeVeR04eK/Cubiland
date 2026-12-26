@@ -481,6 +481,7 @@ describe('OverviewPage', () => {
     solving.failures = {
       'GET /solves': 'network-error',
       'GET /statistics/times': 'network-error',
+      'GET /progression/goals': 'network-error',
     };
     renderPage();
     await title('Your overview did not load');

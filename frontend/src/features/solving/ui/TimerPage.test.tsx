@@ -373,6 +373,22 @@ describe('TimerPage', () => {
       expect(screen.getByText('First average of 5: 13.33.')).toBeInTheDocument();
     });
 
+    it('says when a goal is reached, and only once', async () => {
+      setAuthState('authenticated');
+      const api = stubSolvingApi();
+      api.solves = older([30_000]);
+      api.goals.set('SINGLE', 25_000);
+      renderTimer();
+      await waitFor(() => expect(solves()).toEqual(['1 PB30.00']));
+
+      await timeSolve(24_000);
+      expect(screen.getByText('You reached your goal: single under 25.00.')).toBeInTheDocument();
+      await saved();
+
+      await timeSolve(23_000);
+      expect(screen.getByText('Your new personal best.')).toBeInTheDocument();
+    });
+
     it('celebrates a personal best of any session', async () => {
       setAuthState('authenticated');
       const api = stubSolvingApi([

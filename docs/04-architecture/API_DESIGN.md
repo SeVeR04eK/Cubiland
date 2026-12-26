@@ -391,7 +391,7 @@ The backend validates allowed values. The frontend must not be treated as the so
 |---|---|---|---|
 | GET | `/users/me/data` | Download everything that is kept about the user | Authenticated |
 
-The answer is one JSON object, sent as the attachment `cubiland-data.json`. `exported_at` is the time of the download. Every other member is a list of records, also where there is only one: `account`, `email_changes`, `sign_ins`, `profile`, `settings`, `lessons`, `solve_sessions`, `solves`, `algorithm_attempts`, `algorithm_marks`, `chosen_algorithms`, `drill_results`, `achievements`, `coins`, and `look`.
+The answer is one JSON object, sent as the attachment `cubiland-data.json`. `exported_at` is the time of the download. Every other member is a list of records, also where there is only one: `account`, `email_changes`, `sign_ins`, `profile`, `settings`, `lessons`, `solve_sessions`, `solves`, `algorithm_attempts`, `algorithm_marks`, `chosen_algorithms`, `drill_results`, `achievements`, `goals`, `coins`, and `look`.
 
 All lists describe the same moment. Hashes of passwords and tokens are left out, and so are the emails that were sent to the user. The answer is sent while it is read from the database, so a failure in the middle ends it early and the JSON is then not complete.
 
@@ -964,7 +964,9 @@ Example:
 
 ## 11. Progression API
 
-Achievements, the stars they are worth and the level that follows from the stars. The rules are in `../02-requirements/BUSINESS_RULES.md`, sections 7 and 9. The endpoint requires authentication and answers for the current user.
+Achievements, the stars they are worth, the level that follows from the stars, and the goals of a user. The rules are in `../02-requirements/BUSINESS_RULES.md`, sections 7 and 9. The endpoints require authentication and answer for the current user.
+
+### 11.1 Achievements
 
 `GET /progression/achievements`
 
@@ -1002,6 +1004,26 @@ Achievements, the stars they are worth and the level that follows from the stars
 - `levels` has all six levels. Each has nine stickers, and `stars_per_sticker` stars place one of them.
 
 There is no endpoint that grants an achievement. The request compares the stored solves, lessons, drills and attempts with the rules, dates each new achievement with the moment it was reached, and stores it once. So the achievements of earlier solves are there as well, and a repeated or simultaneous request changes nothing. A solve that is deleted before the first request after it brings no achievement; one that is deleted later takes none away.
+
+### 11.2 Goals
+
+`GET /progression/goals`
+
+```json
+{
+  "items": [
+    { "kind": "AO12", "target": 20000, "set_at": "2026-12-26T18:04:12Z" },
+    { "kind": "SOLVES_A_DAY", "target": 50, "set_at": "2026-12-26T18:04:12Z" }
+  ]
+}
+```
+
+- `kind` is `SINGLE`, `AO5`, `AO12`, `AO100` or `SOLVES_A_DAY`. There is at most one goal of each kind, and they come in this order.
+- `target` is the time in milliseconds that a result has to be faster than, up to 86,400,000, or the number of solves, up to 1,000.
+
+`PUT /progression/goals/{kind}` with `{"target": 20000}` sets or changes a goal, and `DELETE` removes it. Both are answered with 204, also when they change nothing. Setting the same target again keeps `set_at`.
+
+The API does not say whether a goal is reached. The client compares it with `GET /statistics/times` and with the number of solves of the local day, which it loads anyway.
 
 ## 12. Shop API
 

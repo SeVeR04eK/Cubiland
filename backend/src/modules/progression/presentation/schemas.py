@@ -1,13 +1,13 @@
 from datetime import datetime
 from typing import Self
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictInt
 
 from src.modules.progression.application.achievement_service import (
     AchievementStatus,
     UserAchievements,
 )
-from src.modules.progression.domain import LEVELS, Achievement, Unit
+from src.modules.progression.domain import LEVELS, Achievement, GoalKind, Unit
 
 
 class LevelResponse(BaseModel):
@@ -66,3 +66,28 @@ class AchievementsResponse(BaseModel):
                 for status in achievements.achievements
             ],
         )
+
+
+class SetGoalRequest(BaseModel):
+    # A misspelt field must not be dropped silently.
+    model_config = ConfigDict(extra="forbid")
+
+    target: StrictInt = Field(
+        ge=1,
+        description=(
+            "The time in milliseconds that a result has to be faster than, at most "
+            "24 hours; for SOLVES_A_DAY the number of solves, at most 1,000."
+        ),
+    )
+
+
+class GoalResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    kind: GoalKind
+    target: int
+    set_at: datetime
+
+
+class GoalsResponse(BaseModel):
+    items: list[GoalResponse]

@@ -1,7 +1,9 @@
-import { numberWordCapital } from '@/shared/lib/numberWords';
+import { numberWord, numberWordCapital } from '@/shared/lib/numberWords';
 
+import type { Goal } from '../api/types';
 import { type Average, DNF, formatAverage, type Metric, type SessionMetric } from './averages';
 import { type Decimals, formatTime } from './formatTime';
+import { goalTitle } from './goals';
 
 /** What the timer says about a solve that has just ended. */
 export interface Remark {
@@ -20,6 +22,10 @@ export interface Standing {
   metrics?: readonly SessionMetric[];
   /** The solves of the session. */
   total?: number;
+  /** The goals that were not reached yet. */
+  goals?: readonly Goal[];
+  /** The solves of today in every session, also those that are not saved yet. */
+  solvesToday?: number;
 }
 
 /** Times that are worth a word when they are beaten for the first time, in seconds. */
@@ -46,8 +52,50 @@ function milestoneBetween(time: number, best: number): string | undefined {
   return seconds > 60 ? plural(seconds / 60, 'minute') : plural(seconds, 'second');
 }
 
-/** What is new about a solve, compared with how the user stood before it. */
+/** The goals that the user has reached with a solve. */
+function reachedGoals(time: number, before: Standing, now: Standing): Goal[] {
+  return (before.goals ?? []).filter(({ kind, target }) => {
+    if (kind === 'SOLVES_A_DAY') return before.solvesToday === target - 1;
+    const ofKind = ({ metric }: { metric: string }) => metric === kind;
+    const result = kind === 'SINGLE' ? time : now.metrics?.find(ofKind)?.current;
+    // A solve may have reached it just before, which the statistics do not know until it is saved.
+    const earlier = before.metrics?.find(ofKind)?.best ?? DNF;
+    return result != null && result < target && earlier >= target;
+  });
+}
+
+/**
+ * What there is to say about a solve, compared with how the user stood before it.
+ * A goal comes first, because the user has set it.
+ */
 export function remarkOn(
+  time: number,
+  before: Standing,
+  now: Standing,
+  decimals: Decimals,
+): Remark | undefined {
+  const news = newsOf(time, before, now, decimals);
+  const goals = reachedGoals(time, before, now).map((goal) => goalTitle(goal).toLowerCase());
+  if (goals.length === 0) return news;
+  const kind = news?.kind === 'record' ? 'record' : 'news';
+  if (goals.length > 1) {
+    return {
+      kind,
+      text: `You reached ${numberWord(goals.length)} of your goals.`,
+      detail: capitalized(`${goals.join(', ')}.`),
+    };
+  }
+  return {
+    kind,
+    text: `You reached your goal: ${goals[0]}.`,
+    detail: news?.kind === 'plain' ? undefined : news?.text,
+  };
+}
+
+const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** What is new about it, whatever the user wants to reach. */
+function newsOf(
   time: number,
   before: Standing,
   now: Standing,

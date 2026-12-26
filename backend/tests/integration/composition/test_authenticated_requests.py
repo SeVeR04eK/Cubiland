@@ -351,6 +351,7 @@ async def test_download_holds_the_data_of_every_module(
     await client.post(f"lessons/{LESSON.id}/complete")
     await client.patch("users/me/settings", json={"inspection": "15S"})
     await client.get("progression/achievements")
+    await client.put("progression/goals/SINGLE", json={"target": 10_000})
 
     response = await client.get("users/me/data")
 
@@ -369,6 +370,7 @@ async def test_download_holds_the_data_of_every_module(
     assert data["algorithm_attempts"][0]["case_id"] == "pll-t"
     assert data["algorithm_marks"][0]["mark"] == "LEARNED"
     assert data["chosen_algorithms"][0]["moves"] == "R U R'"
+    assert data["goals"][0]["target"] == 10_000
     assert len(data["sign_ins"]) == 1
 
 

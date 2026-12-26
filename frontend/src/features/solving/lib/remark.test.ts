@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { TimedSolve } from '../api/types';
+import type { Goal, TimedSolve } from '../api/types';
 import { calculateStatistics } from './averages';
 import { remarkOn, type Standing } from './remark';
 
@@ -93,5 +93,73 @@ describe('remarkOn', () => {
 
   it('says nothing while the session is not loaded', () => {
     expect(remarkOn(20_000, {}, {}, 2)).toBeUndefined();
+  });
+
+  describe('with goals', () => {
+    const goal = (kind: Goal['kind'], target: number): Goal => ({
+      kind,
+      target,
+      set_at: '2026-12-26T12:00:00Z',
+    });
+    /** What is said about the last of these times to someone with goals. */
+    const remarkWith = (
+      goals: Goal[],
+      times: number[],
+      { personalBest = 5_000, solvesToday }: { personalBest?: number; solvesToday?: number } = {},
+    ) =>
+      remarkOn(
+        times.at(-1)!,
+        { ...after(times.slice(0, -1), personalBest), goals, solvesToday },
+        after(times),
+        2,
+      );
+    const five = [21_000, 21_000, 21_000, 22_000];
+
+    it('says that an average has reached one, and what else is new', () => {
+      expect(remarkWith([goal('AO5', 21_100)], [...five, 20_000])).toEqual({
+        kind: 'news',
+        text: 'You reached your goal: average of 5 under 21.10.',
+        detail: 'First average of 5: 21.00.',
+      });
+    });
+
+    it('says it about a personal best, which stays one', () => {
+      expect(remarkWith([goal('SINGLE', 10_000)], [9_990], { personalBest: 12_000 })).toEqual({
+        kind: 'record',
+        text: 'You reached your goal: single under 10.00.',
+        detail: 'Your first solve under 10 seconds.',
+      });
+    });
+
+    it('names all of them when there are several', () => {
+      const goals = [goal('SINGLE', 20_500), goal('AO5', 21_100), goal('AO12', 30_000)];
+      expect(remarkWith(goals, [...five, 20_000])).toEqual({
+        kind: 'news',
+        text: 'You reached two of your goals.',
+        detail: 'Single under 20.50, average of 5 under 21.10.',
+      });
+    });
+
+    it.each([
+      ['the last solve of the day', 49, 'You reached your goal: 50 solves a day.'],
+      ['a solve before it', 48, undefined],
+      ['a solve after it', 50, undefined],
+      ['a day that is not known', undefined, undefined],
+    ])('counts the solves of today with %s', (_what, solvesToday, text) => {
+      expect(remarkWith([goal('SOLVES_A_DAY', 50)], [21_000], { solvesToday })?.text).toBe(
+        text ?? 'Four more solves for your first average of 5.',
+      );
+    });
+
+    it('says it only once, also before the first solve is saved', () => {
+      const goals = [goal('SINGLE', 20_500), goal('AO5', 21_100)];
+      const remark = remarkWith(goals, [...five, 20_000, 20_000]);
+      expect(remark?.text).toBe('New best average of 5: 20.66.');
+    });
+
+    it('says nothing about a goal that is as far as the result', () => {
+      const remark = remarkWith([goal('AO5', 21_000)], [...five, 20_000]);
+      expect(remark?.text).toBe('First average of 5: 21.00.');
+    });
   });
 });

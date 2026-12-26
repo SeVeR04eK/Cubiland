@@ -191,6 +191,16 @@ The formulas follow the [WCA Regulations](https://www.worldcubeassociation.org/r
 | Sub 15 | A solve under 15 seconds | 150 |
 | Sub 10 | A solve under 10 seconds | 200 |
 
+### 9.1 Goals
+
+| ID | Rule |
+|---|---|
+| BR-GOL-001 | **Decided 2026-12-26:** A user can set a time to beat for the single and the averages of 5, 12 and 100, and a number of solves for each day. There is at most one goal of each kind. |
+| BR-GOL-002 | A goal with a time is reached when the best result of any session is faster. The same time does not reach it. Only a time that the user has not beaten yet can be set. |
+| BR-GOL-003 | The daily goal counts the saved solves of all sessions since midnight, in the time zone of the browser, and begins anew each day. |
+| BR-GOL-004 | A goal brings no stars and no coins, because the user chooses it. |
+| BR-GOL-005 | A goal stays until the user changes or removes it, also after it is reached. |
+
 ## 10. Cosmetic Shop
 
 **Decision confirmed 2026-11-22:** The cosmetic shop is explicitly excluded from the MVP. It is built since 2026-12-26.

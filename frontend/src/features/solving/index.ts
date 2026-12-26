@@ -1,3 +1,4 @@
+export { goalsQuery } from './api/goalsApi';
 export {
   HISTORY_PAGE,
   historyQuery,
@@ -13,6 +14,8 @@ export {
 } from './api/queries';
 export { fetchAllSolves } from './api/solvingApi';
 export type {
+  Goal,
+  GoalKind,
   ImportedSolve,
   Penalty,
   Solve,
@@ -31,13 +34,16 @@ export {
   resultOf,
 } from './lib/averages';
 export { type Decimals, formatMeasured, formatResult, formatTime } from './lib/formatTime';
+export { distanceTo, formatTarget, GOALS, goalTitle } from './lib/goals';
 export { newId } from './lib/newId';
+export { parseTime } from './lib/parseTime';
 export { stepNames, stepTimes } from './lib/steps';
 export { importSessions } from './model/importSessions';
 export { saveUnsavedSolves, useUnsavedSolves } from './model/unsavedSolves';
 export { toAverage } from './model/useSessionStatistics';
 export type { TimerLocationState } from './model/useGivenScramble';
 export { useHoldTimer } from './model/useHoldTimer';
+export { type GoalChange, useSaveGoals } from './model/useSaveGoals';
 export { type ScrambleState, useScrambles } from './model/useScrambles';
 export { useSolveChanges, useSolveNotes } from './model/useSolveChanges';
 export { BigTime } from './ui/BigTime';

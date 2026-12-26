@@ -23,6 +23,7 @@ from src.modules.practice.infrastructure.repositories import (
 )
 from src.modules.progression.application.achievement_service import AchievementService
 from src.modules.progression.application.activity_reader import ActivityReader
+from src.modules.progression.application.goal_service import GoalService
 from src.modules.progression.infrastructure.unit_of_work import (
     SqlAlchemyProgressionUnitOfWork,
 )
@@ -46,5 +47,11 @@ async def get_achievement_service(
     return AchievementService(activity, SqlAlchemyProgressionUnitOfWork(session))
 
 
+async def get_goal_service(
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> GoalService:
+    return GoalService(SqlAlchemyProgressionUnitOfWork(session))
+
+
 def build_progression_router() -> APIRouter:
-    return build_router(current_user_id, get_achievement_service)
+    return build_router(current_user_id, get_achievement_service, get_goal_service)

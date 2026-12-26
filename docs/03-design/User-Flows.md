@@ -105,7 +105,7 @@ The overview (03-01) also suggests practice from the finished lessons.
 3. They hold the spacebar, or the screen on a phone. The clock turns red.
 4. After the hold time the whole screen turns green. Letting go starts the clock.
 5. While the clock runs, nothing else is visible. Any key stops it, or only the spacebar, depending on the settings. If the user times each step, the steps stand below the time, each press ends one, and the last one stops the clock (no frame).
-6. The result (06-04) shows the time and what is new, such as a personal best. The user can add +2 or DNF, delete the solve or start the next one.
+6. The result (06-04) shows the time and what is new, such as a personal best or a goal that is reached. The user can add +2 or DNF, delete the solve or start the next one.
 
 **Alternative paths**
 - **Sessions:** the user switches, creates, renames and deletes sessions (06-03). Deleting a session also deletes its solves, after a confirmation (13-01).
@@ -134,6 +134,7 @@ The overview (03-01) also suggests practice from the finished lessons.
 2. The page shows the change over time, the personal best, the mean, the best of every average and where the times land.
 3. "See solves" opens the solves of a best average (07-03) and shows which ones count.
 4. For users who time each step, the page ends with the mean and the best time of every step (no frame).
+5. The overview shows how far each goal of the user is. A dialog sets, changes and removes them (no frame).
 
 **Few solves:** each average says how many solves are still missing (07-03).
 

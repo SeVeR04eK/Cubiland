@@ -19,6 +19,11 @@
   align-items: start;
 }
 
+.column {
+  display: grid;
+  gap: 48px;
+}
+
 .headingShape {
   width: 188px;
   height: 34px;
@@ -32,6 +37,10 @@
 
   .columns {
     grid-template-columns: minmax(0, 1fr);
+    gap: 44px;
+  }
+
+  .column {
     gap: 44px;
   }
 
