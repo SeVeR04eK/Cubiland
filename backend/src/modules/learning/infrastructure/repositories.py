@@ -13,6 +13,7 @@ from src.modules.learning.domain import (
     Lesson,
     LessonContent,
     LessonProgressStatus,
+    LessonSummary,
     PublicationStatus,
     SkillLevel,
     UserLessonProgress,
@@ -140,21 +141,19 @@ class SqlAlchemyPublishedCourseRepository:
         )
         return _course_from_model(model) if model is not None else None
 
-    async def count_lessons(self, course_ids: Sequence[UUID]) -> dict[UUID, int]:
-        rows = await self._session.execute(
-            _visible_lessons(
-                select(CourseSectionModel.course_id, func.count(LessonModel.id))
+    async def count_lessons(self, course_id: UUID) -> int:
+        count = await self._session.scalar(
+            _visible_lessons(select(func.count(LessonModel.id))).where(
+                CourseSectionModel.course_id == course_id
             )
-            .where(CourseSectionModel.course_id.in_(course_ids))
-            .group_by(CourseSectionModel.course_id)
         )
-        return {course_id: count for course_id, count in rows}
+        return count or 0
 
-    async def list_sections(self, course_id: UUID) -> list[CourseSection]:
+    async def list_sections(self, course_ids: Sequence[UUID]) -> list[CourseSection]:
         models = await self._session.scalars(
             select(CourseSectionModel)
             .where(
-                CourseSectionModel.course_id == course_id,
+                CourseSectionModel.course_id.in_(course_ids),
                 CourseSectionModel.id.in_(_visible_lessons(_LESSON_SECTION_ID)),
             )
             .order_by(CourseSectionModel.position, CourseSectionModel.id)
@@ -170,13 +169,21 @@ class SqlAlchemyPublishedCourseRepository:
         )
         return _section_from_model(model) if model is not None else None
 
-    async def list_lessons(self, section_ids: Sequence[UUID]) -> list[Lesson]:
-        models = await self._session.scalars(
-            _visible_lessons(select(LessonModel))
+    async def list_lessons(self, section_ids: Sequence[UUID]) -> list[LessonSummary]:
+        # Only these columns: the content is most of a lesson, and no list shows it.
+        rows = await self._session.execute(
+            _visible_lessons(
+                select(
+                    LessonModel.id,
+                    LessonModel.section_id,
+                    LessonModel.title,
+                    LessonModel.position,
+                )
+            )
             .where(LessonModel.section_id.in_(section_ids))
             .order_by(LessonModel.position, LessonModel.id)
         )
-        return [_lesson_from_model(model) for model in models]
+        return [LessonSummary(*row) for row in rows]
 
     async def list_lesson_ids(self, course_id: UUID) -> list[UUID]:
         lesson_ids = await self._session.scalars(
@@ -190,6 +197,24 @@ class SqlAlchemyPublishedCourseRepository:
             )
         )
         return list(lesson_ids)
+
+    async def list_lesson_ids_by_course(self) -> dict[UUID, list[UUID]]:
+        rows = await self._session.execute(
+            _visible_lessons(
+                select(CourseSectionModel.course_id, LessonModel.id)
+            ).order_by(
+                CourseModel.position,
+                CourseModel.id,
+                CourseSectionModel.position,
+                CourseSectionModel.id,
+                LessonModel.position,
+                LessonModel.id,
+            )
+        )
+        lesson_ids: dict[UUID, list[UUID]] = {}
+        for course_id, lesson_id in rows:
+            lesson_ids.setdefault(course_id, []).append(lesson_id)
+        return lesson_ids
 
     async def get_lesson(self, lesson_id: UUID) -> Lesson | None:
         model = await self._session.scalar(

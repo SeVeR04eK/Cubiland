@@ -7,7 +7,7 @@ import { jsonResponse } from '@/features/identity/test/fixtures';
 import { Toaster } from '@/shared/ui';
 import { useToastStore } from '@/shared/ui/Toast/toastStore';
 
-import type { Course, CourseProgress, CourseSection, Lesson } from '../api/types';
+import type { Course, CourseOutline, CourseProgress, CourseSection, Lesson } from '../api/types';
 import { lessonsInOrder } from '../lib/course';
 import { CourseCatalogPage } from '../ui/CourseCatalogPage';
 import { CoursePage } from '../ui/CoursePage';
@@ -49,6 +49,8 @@ export const sections: CourseSection[] = [
   },
 ];
 
+export const outline: CourseOutline = { ...course, sections };
+
 export const lesson: Lesson = {
   id: 'cross',
   course_id: course.id,
@@ -73,7 +75,7 @@ export const lesson: Lesson = {
 type Answer = { status: number; body?: unknown } | 'network-error' | 'pending';
 
 const DEFAULT_ANSWERS: Record<string, Answer> = {
-  '/courses': { status: 200, body: { items: [course], pagination: { total: 1 } } },
+  '/courses': { status: 200, body: { items: [outline], pagination: { total: 1 } } },
   '/courses/course-1': { status: 200, body: course },
   '/courses/course-1/sections': { status: 200, body: { items: sections } },
   '/learning/streak': { status: 200, body: { day_count: 0, includes_today: false } },
@@ -139,6 +141,9 @@ export function stubApi(overrides: Record<string, Answer> = {}, saved: SavedProg
   const requests: string[] = [];
 
   function answerProgress(path: string): Answer | undefined {
+    if (path === '/learning/progress') {
+      return { status: 200, body: { items: [courseProgress(progress)] } };
+    }
     if (path === '/courses/course-1/progress') {
       return { status: 200, body: courseProgress(progress) };
     }

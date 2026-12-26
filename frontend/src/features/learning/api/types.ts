@@ -28,6 +28,11 @@ export interface CourseSection {
   lessons: LessonSummary[];
 }
 
+/** A course in the list, which has the sections and lessons of every course. */
+export interface CourseOutline extends Course {
+  sections: CourseSection[];
+}
+
 export type LessonBlock =
   | { type: 'heading' | 'paragraph'; text: string }
   | { type: 'list'; style: 'ordered' | 'unordered'; items: string[] }

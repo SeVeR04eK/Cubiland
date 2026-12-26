@@ -427,7 +427,7 @@ Public learning endpoints return only content with a `PUBLISHED` status. Draft a
 
 A lesson is available only when both the lesson and its parent course are published. A section is available only while it contains an available lesson. Content that is missing or not available returns `404 Not Found` in both cases.
 
-`GET /courses` is paginated (Section 3.3) and ordered by `position`. A course contains `id`, `title`, `description`, `puzzle`, `skill_level` (`BEGINNER`, `INTERMEDIATE` or `ADVANCED`), `position`, `lesson_count` (published lessons only) and `published_at`.
+`GET /courses` is paginated (Section 3.3) and ordered by `position`. A course contains `id`, `title`, `description`, `puzzle`, `skill_level` (`BEGINNER`, `INTERMEDIATE` or `ADVANCED`), `position`, `lesson_count` (published lessons only) and `published_at`. In the list it also contains its `sections`, as the next endpoint returns them, so that a page with all courses needs one request instead of one for each course.
 
 `GET /courses/{course_id}/sections` returns `{"items": [...]}` without pagination. A section contains `id`, `course_id`, `title`, `description` (nullable), `position` and `lessons`, a summary (`id`, `title`, `position`) of each published lesson in order. `GET /sections/{section_id}/lessons` returns the same summaries as `{"items": [...]}`.
 
@@ -502,6 +502,7 @@ Progress belongs to the authenticated user, who is known from the access token a
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
 | GET | `/courses/{course_id}/progress` | Retrieve the user's progress in a course | Authenticated |
+| GET | `/learning/progress` | Retrieve the user's progress in every course | Authenticated |
 
 Course progress is derived from the progress records of lessons belonging to the course. It is not independently editable through the API.
 
@@ -522,6 +523,7 @@ Course progress is derived from the progress records of lessons belonging to the
 - `lessons` contains every published lesson in the order of the course, also those the user has not opened.
 - `next_lesson_id` is the lesson to continue with: the first one that is not completed. It is null when there is none left. The lessons after it are locked, unless they are already completed.
 - Only published lessons count. Progress in an archived lesson is kept, and counts again if the lesson returns.
+- `GET /learning/progress` returns the same for all courses as `{"items": [...]}`, in the order of `GET /courses`. Courses without a published lesson are left out.
 
 ### 6.4 Learning Streak
 

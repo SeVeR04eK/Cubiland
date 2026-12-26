@@ -1,20 +1,21 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { courseProgressQuery, learningStreakQuery } from '../api/queries';
+import { allCourseProgressQuery, learningStreakQuery } from '../api/queries';
 import type { LessonProgress } from '../api/types';
 
 /**
- * Saves progress in a lesson, then loads the progress of the course again,
+ * Saves progress in a lesson, then loads the progress in the courses again,
  * because only the API knows which lessons that unlocks.
  */
-export function useSaveProgress(
-  courseId: string,
-  save: (lessonId: string) => Promise<LessonProgress>,
-) {
+export function useSaveProgress(save: (lessonId: string) => Promise<LessonProgress>) {
   const queryClient = useQueryClient();
   const reload = () => {
     void queryClient.invalidateQueries({ queryKey: learningStreakQuery().queryKey });
-    return queryClient.invalidateQueries({ queryKey: courseProgressQuery(courseId).queryKey });
+    // Also what no page shows now, such as the list, which must not show old progress.
+    return queryClient.invalidateQueries({
+      queryKey: allCourseProgressQuery().queryKey,
+      refetchType: 'all',
+    });
   };
 
   return useMutation({

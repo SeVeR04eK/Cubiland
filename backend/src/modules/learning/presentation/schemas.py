@@ -7,6 +7,7 @@ from zoneinfo import available_timezones
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from src.modules.learning.application.course_service import (
+    CourseOutline,
     CourseOverview,
     LessonInCourse,
     SectionOutline,
@@ -14,9 +15,9 @@ from src.modules.learning.application.course_service import (
 from src.modules.learning.domain import (
     CourseProgress,
     LearningStreak,
-    Lesson,
     LessonProgress,
     LessonProgressStatus,
+    LessonSummary,
     SkillLevel,
 )
 
@@ -70,11 +71,6 @@ class PaginationResponse(BaseModel):
     total: int
 
 
-class CourseListResponse(BaseModel):
-    items: list[CourseResponse]
-    pagination: PaginationResponse
-
-
 class LessonSummaryResponse(BaseModel):
     id: UUID
     title: str
@@ -86,7 +82,7 @@ class LessonSummaryResponse(BaseModel):
     )
 
     @classmethod
-    def from_lesson(cls, lesson: Lesson) -> Self:
+    def from_lesson(cls, lesson: LessonSummary) -> Self:
         return cls(id=lesson.id, title=lesson.title, position=lesson.position)
 
 
@@ -119,6 +115,25 @@ class SectionResponse(BaseModel):
 
 class SectionListResponse(BaseModel):
     items: list[SectionResponse]
+
+
+class CourseOutlineResponse(CourseResponse):
+    sections: list[SectionResponse]
+
+    @classmethod
+    def from_outline(cls, outline: CourseOutline) -> Self:
+        course = CourseResponse.from_overview(
+            CourseOverview(outline.course, outline.lesson_count)
+        )
+        return cls(
+            **course.model_dump(),
+            sections=[SectionResponse.from_outline(item) for item in outline.sections],
+        )
+
+
+class CourseListResponse(BaseModel):
+    items: list[CourseOutlineResponse]
+    pagination: PaginationResponse
 
 
 class _ContentResponse(BaseModel):
@@ -254,6 +269,10 @@ class CourseProgressResponse(BaseModel):
                 for lesson in progress.lessons
             ],
         )
+
+
+class CourseProgressListResponse(BaseModel):
+    items: list[CourseProgressResponse]
 
 
 class LearningStreakResponse(BaseModel):

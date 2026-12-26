@@ -46,20 +46,24 @@ describe('LessonActivity', () => {
   it('puts the completion on top when a lesson was started at the same moment', async () => {
     const at = '2026-12-23T12:00:00';
     stubApi({
-      '/courses/course-1/progress': {
+      '/learning/progress': {
         status: 200,
         body: {
-          course_id: 'course-1',
-          lesson_count: 3,
-          completed_lesson_count: 1,
-          next_lesson_id: 'cross',
-          lessons: [
+          items: [
             {
-              lesson_id: 'notation',
-              status: 'COMPLETED',
-              started_at: at,
-              completed_at: at,
-              is_locked: false,
+              course_id: 'course-1',
+              lesson_count: 3,
+              completed_lesson_count: 1,
+              next_lesson_id: 'cross',
+              lessons: [
+                {
+                  lesson_id: 'notation',
+                  status: 'COMPLETED',
+                  started_at: at,
+                  completed_at: at,
+                  is_locked: false,
+                },
+              ],
             },
           ],
         },
@@ -87,14 +91,14 @@ describe('LessonActivity', () => {
 
   it('shows the loading state, then an error that can be retried', async () => {
     const { answers } = stubApi(
-      { '/courses/course-1/progress': 'network-error' },
+      { '/learning/progress': 'network-error' },
       { completed: ['notation'] },
     );
     renderLearning(PATH);
 
     expect(screen.getByRole('status')).toHaveTextContent('Loading your activity');
     expect(await screen.findByRole('alert')).toHaveTextContent('Your activity did not load.');
-    delete answers['/courses/course-1/progress'];
+    delete answers['/learning/progress'];
     await userEvent.click(screen.getByRole('button', { name: 'Load it again' }));
 
     expect(await events()).toHaveLength(2);

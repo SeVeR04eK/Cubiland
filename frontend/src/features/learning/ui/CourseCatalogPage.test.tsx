@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { setAuthState } from '@/features/identity/test/fixtures';
 
-import { course, renderLearning, returnToTab, sections, stubApi } from '../test/fixtures';
+import { outline, renderLearning, returnToTab, sections, stubApi } from '../test/fixtures';
 
 /** The lessons of the course as the strip of cubes shows them. */
 async function lessons() {
@@ -20,7 +20,7 @@ describe('CourseCatalogPage', () => {
     stubApi();
     renderLearning('/courses');
 
-    expect(await screen.findByRole('heading', { level: 1, name: course.title })).toBeVisible();
+    expect(await screen.findByRole('heading', { level: 1, name: outline.title })).toBeVisible();
     expect((await lessons()).map((item) => item.textContent)).toEqual([
       'Up next Notation',
       ' White cross',
@@ -97,7 +97,7 @@ describe('CourseCatalogPage', () => {
     expect(within(dialog).getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
     await userEvent.click(within(dialog).getByRole('link', { name: 'Create account' }));
 
-    expect(requests).not.toContain('GET /courses/course-1/progress');
+    expect(requests).toEqual(['GET /courses']);
     expect(router.state.location.pathname).toBe('/register');
     expect(router.state.location.state).toEqual({ from: '/courses/course-1/lessons/notation' });
   });
@@ -115,11 +115,9 @@ describe('CourseCatalogPage', () => {
   });
 
   it('lists the other courses, and no longer announces one that is there', async () => {
-    const other = { ...course, id: 'course-2', title: 'CFOP', lesson_count: 1, position: 2 };
-    stubApi({
-      '/courses': { status: 200, body: { items: [course, other], pagination: { total: 2 } } },
-      '/courses/course-2/sections': { status: 200, body: { items: [] } },
-      '/courses/course-2/progress': { status: 200, body: { lessons: [], next_lesson_id: null } },
+    const other = { ...outline, id: 'course-2', title: 'CFOP', lesson_count: 1, position: 2 };
+    const { requests } = stubApi({
+      '/courses': { status: 200, body: { items: [outline, other], pagination: { total: 2 } } },
     });
     renderLearning('/courses');
 
@@ -127,19 +125,22 @@ describe('CourseCatalogPage', () => {
     expect(screen.getByRole('link', { name: 'CFOP' })).toHaveAttribute('href', '/courses/course-2');
     expect(screen.getByText('1 lesson')).toBeVisible();
     expect(screen.getAllByText('In preparation')).toHaveLength(1);
+    // However many courses there are.
+    expect(requests).toEqual(['GET /courses', 'GET /learning/progress']);
   });
 
   it('closes the dialog about a lesson when another course takes the place of its own', async () => {
-    const other = { ...course, id: 'course-2', title: 'CFOP', lesson_count: 1, position: 2 };
-    const otherProgress = '/courses/course-2/progress';
     const lesson = { ...sections[0]!.lessons[0]!, id: 'first-pair', title: 'First pair' };
+    const other = {
+      ...outline,
+      id: 'course-2',
+      title: 'CFOP',
+      lesson_count: 1,
+      position: 2,
+      sections: [{ ...sections[0]!, id: 'pairs', lessons: [lesson] }],
+    };
     const { answers } = stubApi({
-      '/courses': { status: 200, body: { items: [course, other], pagination: { total: 2 } } },
-      '/courses/course-2/sections': {
-        status: 200,
-        body: { items: [{ ...sections[0]!, id: 'pairs', lessons: [lesson] }] },
-      },
-      [otherProgress]: { status: 500 },
+      '/courses': { status: 200, body: { items: [outline, other], pagination: { total: 2 } } },
     });
     renderLearning('/courses');
     await userEvent.click(await screen.findByRole('button', { name: 'Locked White cross' }));
@@ -153,9 +154,9 @@ describe('CourseCatalogPage', () => {
       completed_at: null,
       is_locked: false,
     };
-    answers[otherProgress] = {
+    answers['/learning/progress'] = {
       status: 200,
-      body: { lessons: [begun], next_lesson_id: 'first-pair' },
+      body: { items: [{ course_id: 'course-2', lessons: [begun], next_lesson_id: 'first-pair' }] },
     };
     returnToTab();
 
@@ -164,8 +165,8 @@ describe('CourseCatalogPage', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it.each(['sections', 'progress'])('can load the %s of the course again', async (missing) => {
-    const path = `/courses/course-1/${missing}`;
+  it('can load the progress again', async () => {
+    const path = '/learning/progress';
     const { answers } = stubApi({ [path]: { status: 500 } }, { completed: ['notation'] });
     renderLearning('/courses');
 
@@ -177,13 +178,13 @@ describe('CourseCatalogPage', () => {
 
   it('shows the course once the rest could be loaded', async () => {
     const { answers } = stubApi(
-      { '/courses/course-1/progress': { status: 500 } },
+      { '/learning/progress': { status: 500 } },
       { completed: ['notation'] },
     );
     renderLearning('/courses');
 
     const again = await screen.findByRole('button', { name: 'Load them again' });
-    delete answers['/courses/course-1/progress'];
+    delete answers['/learning/progress'];
     await userEvent.click(again);
 
     expect(await screen.findByRole('link', { name: 'Start lesson 2' })).toBeVisible();

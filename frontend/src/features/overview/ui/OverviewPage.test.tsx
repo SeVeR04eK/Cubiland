@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAuthStore } from '@/features/identity';
 import { setAuthState } from '@/features/identity/test/fixtures';
 import { LESSON_IDS, LessonCompletionPage, LessonPage } from '@/features/learning';
-import { course, stubApi } from '@/features/learning/test/fixtures';
+import { outline, stubApi } from '@/features/learning/test/fixtures';
 import { DEFAULT_TIMER_SETTINGS, type StartingPoint } from '@/features/settings';
 import type { Solve } from '@/features/solving/api/types';
 import { useUnsavedSolves } from '@/features/solving/model/unsavedSolves';
@@ -56,7 +56,7 @@ function stubApis(...learningOptions: Parameters<typeof stubApi>) {
   return { learning, solving };
 }
 
-const COURSES = { status: 200, body: { items: [course], pagination: { total: 1 } } };
+const COURSES = { status: 200, body: { items: [outline], pagination: { total: 1 } } };
 const streak = (day_count: number, includes_today: boolean) => ({
   '/learning/streak': { status: 200, body: { day_count, includes_today } },
 });
@@ -248,22 +248,20 @@ describe('OverviewPage', () => {
   it('suggests practice only from the lessons that the user knows', async () => {
     const ids = [LESSON_IDS.notation, LESSON_IDS.whiteCross, LESSON_IDS.firstLayerCorners];
     const { learning } = stubApis();
-    learning.answers['/courses/course-1/progress'] = {
-      status: 200,
-      body: {
-        course_id: 'course-1',
-        lesson_count: 3,
-        completed_lesson_count: 1,
-        next_lesson_id: 'cross',
-        lessons: ids.map((lesson_id, index) => ({
-          lesson_id,
-          status: ['COMPLETED', 'IN_PROGRESS', 'NOT_STARTED'][index],
-          started_at: null,
-          completed_at: null,
-          is_locked: index === 2,
-        })),
-      },
+    const progress = {
+      course_id: 'course-1',
+      lesson_count: 3,
+      completed_lesson_count: 1,
+      next_lesson_id: 'cross',
+      lessons: ids.map((lesson_id, index) => ({
+        lesson_id,
+        status: ['COMPLETED', 'IN_PROGRESS', 'NOT_STARTED'][index],
+        started_at: null,
+        completed_at: null,
+        is_locked: index === 2,
+      })),
     };
+    learning.answers['/learning/progress'] = { status: 200, body: { items: [progress] } };
     renderPage();
     await title('White cross');
 
@@ -323,43 +321,40 @@ describe('OverviewPage', () => {
   });
 
   it('opens the course of the lesson that it shows', async () => {
-    const second = { ...course, id: 'course-2', title: 'CFOP', position: 2, lesson_count: 1 };
-    const lesson = { id: 'f2l', title: 'First pair', position: 1 };
+    const f2l = {
+      id: 'section-3',
+      course_id: 'course-2',
+      title: 'F2L',
+      description: null,
+      position: 1,
+      lessons: [{ id: 'f2l', title: 'First pair', position: 1 }],
+    };
+    const second = {
+      ...outline,
+      id: 'course-2',
+      title: 'CFOP',
+      position: 2,
+      lesson_count: 1,
+      sections: [f2l],
+    };
+    const progress = {
+      course_id: 'course-2',
+      lesson_count: 1,
+      completed_lesson_count: 0,
+      next_lesson_id: 'f2l',
+      lessons: [
+        {
+          lesson_id: 'f2l',
+          status: 'IN_PROGRESS',
+          started_at: '2026-11-10T10:00:00',
+          completed_at: null,
+          is_locked: false,
+        },
+      ],
+    };
     stubApis({
-      '/courses': { status: 200, body: { items: [course, second], pagination: { total: 2 } } },
-      '/courses/course-2/sections': {
-        status: 200,
-        body: {
-          items: [
-            {
-              id: 'section-3',
-              course_id: 'course-2',
-              title: 'F2L',
-              description: null,
-              position: 1,
-              lessons: [lesson],
-            },
-          ],
-        },
-      },
-      '/courses/course-2/progress': {
-        status: 200,
-        body: {
-          course_id: 'course-2',
-          lesson_count: 1,
-          completed_lesson_count: 0,
-          next_lesson_id: 'f2l',
-          lessons: [
-            {
-              lesson_id: 'f2l',
-              status: 'IN_PROGRESS',
-              started_at: '2026-11-10T10:00:00',
-              completed_at: null,
-              is_locked: false,
-            },
-          ],
-        },
-      },
+      '/courses': { status: 200, body: { items: [outline, second], pagination: { total: 2 } } },
+      '/learning/progress': { status: 200, body: { items: [progress] } },
     });
     renderPage();
 
@@ -369,7 +364,7 @@ describe('OverviewPage', () => {
   });
 
   it('has one link to the course when the progress cannot be loaded', async () => {
-    stubApis({ '/courses/course-1/progress': { status: 404 } });
+    stubApis({ '/learning/progress': { status: 404 } });
     renderPage();
 
     await title('Beginner 3×3×3');
@@ -456,42 +451,26 @@ describe('OverviewPage', () => {
     expect(screen.queryByText('Some of your activity could not be loaded')).not.toBeInTheDocument();
   });
 
-  it('keeps the numbers while the lessons load after a retry of the courses', async () => {
+  it('keeps the numbers while the courses load again', async () => {
     const { learning, solving } = stubApis({ '/courses': { status: 404 } });
     solving.solves = solves(42_810);
     renderPage();
     await title('Your lessons did not load');
 
-    learning.answers['/courses'] = COURSES;
-    learning.answers['/courses/course-1/sections'] = 'pending';
+    learning.answers['/courses'] = 'pending';
     await userEvent.click(await screen.findByRole('button', { name: 'Try again' }));
 
     expect(await screen.findByText('Loading your lessons')).toBeInTheDocument();
     expect(number('Best single')).toBe('New today42.81');
   });
 
-  it.each(['progress', 'sections'])(
-    'still opens the course when its %s cannot be loaded',
-    async (part) => {
-      stubApis({ [`/courses/course-1/${part}`]: { status: 404 } }, { completed: ['notation'] });
-      renderPage();
-
-      await title('Beginner 3×3×3');
-      expect(link('Open the course')).toHaveAttribute('href', '/courses/course-1');
-      expect(screen.queryByText('Every lesson is done')).not.toBeInTheDocument();
-    },
-  );
-
-  it('still counts the lessons of a completed course that cannot be loaded', async () => {
-    stubApis(
-      { '/courses/course-1/sections': { status: 404 } },
-      { completed: ['notation', 'cross', 'corners'] },
-    );
+  it('still opens the course when the progress cannot be loaded', async () => {
+    stubApis({ '/learning/progress': { status: 404 } }, { completed: ['notation'] });
     renderPage();
 
-    await title('Every lesson is done');
-    expect(screen.getByRole('img', { name: '3 of 3 lessons done' })).toBeInTheDocument();
-    expect(screen.getByText('Beginner 3×3×3').parentElement).toHaveTextContent('3 of 3 done');
+    await title('Beginner 3×3×3');
+    expect(link('Open the course')).toHaveAttribute('href', '/courses/course-1');
+    expect(screen.queryByText('Every lesson is done')).not.toBeInTheDocument();
   });
 
   it('shows an error when nothing can be loaded, and tries again', async () => {

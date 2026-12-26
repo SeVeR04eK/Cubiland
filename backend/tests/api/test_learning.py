@@ -19,6 +19,7 @@ from src.modules.learning.domain import (
     LearningStreak,
     Lesson,
     LessonContent,
+    LessonSummary,
     PublicationStatus,
     SkillLevel,
 )
@@ -88,17 +89,18 @@ class InMemoryPublishedCourses:
     async def get_course(self, course_id: UUID) -> Course | None:
         return COURSE if course_id == COURSE_ID else None
 
-    async def count_lessons(self, course_ids: Sequence[UUID]) -> dict[UUID, int]:
-        return {COURSE_ID: 1} if COURSE_ID in course_ids else {}
+    async def count_lessons(self, course_id: UUID) -> int:
+        return 1 if course_id == COURSE_ID else 0
 
-    async def list_sections(self, course_id: UUID) -> list[CourseSection]:
-        return [SECTION] if course_id == COURSE_ID else []
+    async def list_sections(self, course_ids: Sequence[UUID]) -> list[CourseSection]:
+        return [SECTION] if COURSE_ID in course_ids else []
 
     async def get_section(self, section_id: UUID) -> CourseSection | None:
         return SECTION if section_id == SECTION_ID else None
 
-    async def list_lessons(self, section_ids: Sequence[UUID]) -> list[Lesson]:
-        return [LESSON] if SECTION_ID in section_ids else []
+    async def list_lessons(self, section_ids: Sequence[UUID]) -> list[LessonSummary]:
+        summary = LessonSummary(LESSON_ID, SECTION_ID, LESSON.title, LESSON.position)
+        return [summary] if SECTION_ID in section_ids else []
 
     async def get_lesson(self, lesson_id: UUID) -> Lesson | None:
         return LESSON if lesson_id == LESSON_ID else None
@@ -134,6 +136,14 @@ COURSE_JSON = {
     "published_at": "2026-01-01T00:00:00Z",
 }
 SUMMARY_JSON = {"id": str(LESSON_ID), "title": "White cross", "position": 1}
+SECTION_JSON = {
+    "id": str(SECTION_ID),
+    "course_id": str(COURSE_ID),
+    "title": "First layer",
+    "description": None,
+    "position": 1,
+    "lessons": [SUMMARY_JSON],
+}
 
 
 def test_course_list_is_paginated(
@@ -143,7 +153,7 @@ def test_course_list_is_paginated(
 
     assert response.status_code == 200
     assert response.json() == {
-        "items": [COURSE_JSON],
+        "items": [{**COURSE_JSON, "sections": [SECTION_JSON]}],
         "pagination": {"limit": 20, "offset": 0, "total": 1},
     }
     client.get("/api/v1/courses?limit=5&offset=10")
@@ -169,18 +179,7 @@ def test_sections_include_their_lessons(client: TestClient) -> None:
     response = client.get(f"/api/v1/courses/{COURSE_ID}/sections")
 
     assert response.status_code == 200
-    assert response.json() == {
-        "items": [
-            {
-                "id": str(SECTION_ID),
-                "course_id": str(COURSE_ID),
-                "title": "First layer",
-                "description": None,
-                "position": 1,
-                "lessons": [SUMMARY_JSON],
-            }
-        ]
-    }
+    assert response.json() == {"items": [SECTION_JSON]}
 
 
 def test_section_lessons_are_returned(client: TestClient) -> None:
@@ -221,6 +220,7 @@ def test_unavailable_content_is_not_found(client: TestClient, path: str) -> None
         ("GET", "lessons/{}/progress"),
         ("PUT", "lessons/{}/progress"),
         ("POST", "lessons/{}/complete"),
+        ("GET", "learning/progress"),
         ("GET", "learning/streak?time_zone=UTC"),
     ],
 )

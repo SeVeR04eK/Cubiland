@@ -1,6 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 
 import {
+  fetchAllCourseProgress,
   fetchCourse,
   fetchCourseProgress,
   fetchCourses,
@@ -35,6 +36,13 @@ export const courseProgressQuery = (courseId: string) =>
   queryOptions({
     queryKey: ['course-progress', courseId],
     queryFn: ({ signal }) => fetchCourseProgress(courseId, signal),
+  });
+
+/** The key is the start of the one above, so that both can be loaded again at once. */
+export const allCourseProgressQuery = () =>
+  queryOptions({
+    queryKey: ['course-progress'],
+    queryFn: ({ signal }) => fetchAllCourseProgress(signal),
   });
 
 export const learningStreakQuery = () =>
