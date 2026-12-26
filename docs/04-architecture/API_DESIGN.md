@@ -390,7 +390,7 @@ The backend validates allowed values. The frontend must not be treated as the so
 |---|---|---|---|
 | GET | `/users/me/data` | Download everything that is kept about the user | Authenticated |
 
-The answer is one JSON object, sent as the attachment `cubiland-data.json`. `exported_at` is the time of the download. Every other member is a list of records, also where there is only one: `account`, `email_changes`, `sign_ins`, `profile`, `settings`, `lessons`, `solve_sessions`, `solves`, `algorithm_attempts`, `algorithm_marks`, `drill_results`, `achievements`, `coins`, and `look`.
+The answer is one JSON object, sent as the attachment `cubiland-data.json`. `exported_at` is the time of the download. Every other member is a list of records, also where there is only one: `account`, `email_changes`, `sign_ins`, `profile`, `settings`, `lessons`, `solve_sessions`, `solves`, `algorithm_attempts`, `algorithm_marks`, `chosen_algorithms`, `drill_results`, `achievements`, `coins`, and `look`.
 
 All lists describe the same moment. Hashes of passwords and tokens are left out, and so are the emails that were sent to the user. The answer is sent while it is read from the database, so a failure in the middle ends it early and the JSON is then not complete.
 
@@ -866,6 +866,9 @@ The cases of the first two layers and of the last one, with their moves and pict
 | GET | `/algorithms/marks` | Cases that the user marked as learning or learned | Authenticated |
 | PUT | `/algorithms/{case_id}/mark` | Mark a case | Authenticated |
 | DELETE | `/algorithms/{case_id}/mark` | Take the mark away | Authenticated |
+| GET | `/algorithms/choices` | Algorithms that the user chose in place of the usual ones | Authenticated |
+| PUT | `/algorithms/{case_id}/choice` | Choose an algorithm for a case | Authenticated |
+| DELETE | `/algorithms/{case_id}/choice` | Go back to the usual algorithm | Authenticated |
 
 `case_id` is the set and the name of a case in lower case, such as `pll-t`, `oll-27` or `f2l-4`. There are 21 cases of PLL, 57 of OLL and 41 of F2L; any other `case_id` is answered with 404.
 
@@ -920,6 +923,12 @@ Example:
 `GET /algorithms/marks` returns `items` with `case_id` and `mark`, which is `LEARNING` or `LEARNED`. A case without a mark is missing from the list.
 
 `PUT /algorithms/{case_id}/mark` with `{"mark": "LEARNING"}` sets or changes a mark, and `DELETE` takes it away. Both are answered with 204, also when they change nothing.
+
+### 10.7 Chosen Algorithms
+
+`GET /algorithms/choices` returns `items` with `case_id` and `moves`. A case that the user solves with its usual algorithm is missing from the list.
+
+`PUT /algorithms/{case_id}/choice` with `{"moves": "R2 U R2 U' R2 U' D R2 U' R2 U R2 D'"}` chooses an algorithm, and `DELETE` goes back to the usual one. Both are answered with 204, also when they change nothing. `moves` has at most 120 characters, with one space between two moves. The API does not check whether they solve the case, because the algorithms are content of the frontend. The frontend ignores moves that it does not offer.
 
 ## 11. Progression API
 
