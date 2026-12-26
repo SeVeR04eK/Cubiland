@@ -127,7 +127,7 @@ From holding the timer until stopping it, no navigation is visible. On a phone, 
 A screen in the design does not mean that the page is part of the first release.
 
 - **Algorithms and the CFOP drills** are marked in the design as planned after the first release. The list of algorithms, the page of one algorithm and all four drills are built, and a fifth one, "Your slowest cases", which is not in the design. Name the case asks for the cases of PLL or of OLL; the design only shows those of PLL. The design has no frames for doing the other drills; they follow the frames of 06-02.
-- **The CFOP course** is announced in the frame of the catalog and built like the beginner course. Its lessons have several cases each, for which the design has no frame: a picture of each stands in the text, and the cube shows the one that the reader chooses.
+- **CFOP and Full CFOP** are announced in the frame of the catalog and built like the beginner course. Their lessons have several cases each, for which the design has no frame: a picture of each stands in the text, and the cube shows the one that the reader chooses.
 - **Coins and the shop** (08-02 and 10-01 to 10-03) are built. The design only has a phone frame for 10-01; the other pages follow it. While an item is tried on the timer, a line above the timer says so and leads back.
 - **Premium** is marked "TBD (Post-MVP)" in the [functional requirements](../02-requirements/FUNCTIONAL_REQUIREMENTS.md).
 - **Achievements, stars and levels** (08-01 and 08-03) are built. The design draws six achievements; the other eight follow them, each with a pattern of its own. "Next ones" lists only the next achievement of each kind.

@@ -1,0 +1,60 @@
+id: 303a5961-9c45-4d8d-b877-7430be04ad59
+title: Fish and W
+status: PUBLISHED
+content:
+  version: 1
+  objective: Solve six more OLL cases with an angle.
+  blocks:
+    - type: heading
+      text: One corner is yellow
+    - type: paragraph
+      text: >-
+        The yellow corner lies on the far side of the angle. The picture
+        looks like a small fish.
+    - type: moves
+      notation: R U R' U' R' F R2 U R' U' F'
+      description: >-
+        OLL 9. Hold the angle at the back left and the yellow corner at
+        the front right. The moves begin like T.
+    - type: moves
+      notation: R U R' U R' F R F' R U2 R'
+      description: >-
+        OLL 10. Hold the angle at the front left and the yellow corner
+        at the back right. The moves begin like Sune.
+    - type: heading
+      text: Two corners across from each other
+    - type: paragraph
+      text: >-
+        One of the two lies between the edges of the angle. This is a
+        large fish.
+    - type: moves
+      notation: F R' F' R U R U' R'
+      description: >-
+        OLL 37. Hold the angle at the back left. The other two corners
+        face the front and the right. It is the shortest of the six.
+    - type: moves
+      notation: R U2 R2 F R F' R U2 R'
+      description: >-
+        OLL 35. Hold the angle at the front right. The other two corners
+        face the front and the right.
+    - type: heading
+      text: W
+    - type: paragraph
+      text: >-
+        The two yellow corners lie at the ends of the angle, and the
+        shape looks like a W.
+    - type: moves
+      notation: R U R' U R U' R' U' R' F R F'
+      description: >-
+        OLL 38. Hold the angle at the back left. The last four moves are
+        R' F R F'.
+    - type: moves
+      notation: L' U' L U' L' U L U L F' L' F
+      description: >-
+        OLL 36. The mirror of it. Hold the angle at the back right, and
+        turn the left side.
+    - type: practice
+      text: >-
+        Repeat OLL 37 and OLL 35 until you no longer mix up how to hold
+        them.
+      needs_scramble: false

@@ -1,0 +1,40 @@
+id: aca620d5-0a32-4e98-99c9-63c272688dc3
+title: Last layer in two looks
+status: PUBLISHED
+content:
+  version: 1
+  objective: Solve the last layer with one sequence for OLL and one for PLL.
+  blocks:
+    - type: heading
+      text: While your hands work
+    - type: paragraph
+      text: >-
+        You no longer think about the moves of a case that you know
+        well. Use this time. During the last moves of OLL, look at the
+        corners on the front and on the right. Often you know the PLL
+        case before the top is yellow.
+    - type: heading
+      text: If a case does not come to you
+    - type: paragraph
+      text: >-
+        Do not stand still. Make the cross and the yellow face in two
+        steps, as before. Mark the case as learning afterwards, and
+        repeat it on the practice page.
+    - type: heading
+      text: What stays
+    - type: list
+      style: ordered
+      items:
+        - >-
+          Repeat the cases that come up rarely, or you will lose them.
+          The drill “Your slowest cases” finds them for you.
+        - >-
+          Look for a better sequence for the cases that you do not
+          like. The page of a case shows others.
+        - >-
+          Go back to the first two layers. More time is hidden there
+          than in the last layer.
+    - type: practice
+      text: >-
+        Time twelve solves. After each one, say which two cases you had.
+        If you cannot name one, look it up before the next scramble.

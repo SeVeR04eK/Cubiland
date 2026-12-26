@@ -1,0 +1,50 @@
+id: 3f7737e1-a716-471e-8ec8-191f437d610a
+title: Edges only
+status: PUBLISHED
+content:
+  version: 1
+  objective: Solve the four PLL cases with finished corners.
+  blocks:
+    - type: paragraph
+      text: >-
+        On every side, both corners have the same colour. So the corners
+        are right, and only the edges are not. You know these cases, but
+        perhaps not these moves.
+    - type: heading
+      text: One side is finished
+    - type: paragraph
+      text: >-
+        Hold it at the back and look at the front edge.
+    - type: moves
+      notation: M2 U M U2 M' U M2
+      description: >-
+        Ua. The front edge belongs to the right side. If you like R U' R
+        U R U R U' R' U' R2 better, keep it.
+    - type: moves
+      notation: M2 U' M U2 M' U' M2
+      description: >-
+        Ub. The front edge belongs to the left side. Only the direction
+        of U is different.
+    - type: heading
+      text: No side is finished
+    - type: moves
+      notation: M2 U M2 U2 M2 U M2
+      description: >-
+        H. Every edge belongs to the opposite side.
+    - type: moves
+      notation: M' U M2 U M2 U M' U2 M2 U'
+      description: >-
+        Z. Every edge belongs to the side next to it, and the front edge
+        to the left. The last move only turns the top into place.
+    - type: heading
+      text: Turn M well
+    - type: paragraph
+      text: >-
+        Hold the cube with the thumb and the middle finger of each hand.
+        Push the middle layer up from behind with the ring finger. For
+        M2 the middle finger follows at once.
+    - type: practice
+      text: >-
+        Do Ua and after it Ub. The cube is solved again. Repeat this
+        until M2 runs smoothly.
+      needs_scramble: false

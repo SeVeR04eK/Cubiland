@@ -1,0 +1,40 @@
+id: b3d09caf-5032-41b1-99da-16daedee78d7
+title: Corners only
+status: PUBLISHED
+content:
+  version: 1
+  objective: Solve the three PLL cases with finished edges.
+  blocks:
+    - type: paragraph
+      text: >-
+        These sequences begin with x, a turn of the whole cube like R.
+        Most people simply hold the cube that way from the start.
+    - type: heading
+      text: Three corners go round
+    - type: paragraph
+      text: >-
+        One side has two corners of the same colour, with a different
+        edge between them. Two other sides have a block of two, and the
+        blocks meet at one corner. This corner is right. Hold it at the
+        front left.
+    - type: moves
+      notation: x R' U R' D2 R U' R' D2 R2 x'
+      description: >-
+        Aa. The two matching corners are at the back.
+    - type: moves
+      notation: x R2 D2 R U R' D2 R U' R x'
+      description: >-
+        Ab. The two matching corners are on the right. These are the
+        moves of Aa backwards.
+    - type: heading
+      text: All four corners change
+    - type: moves
+      notation: x' R U' R' D R U R' D' R U R' D R U' R' D' x
+      description: >-
+        E. No side has two stickers of the same colour. The same moves
+        come back in another order: R U' R', then D or D', then R U R'.
+    - type: practice
+      text: >-
+        Do Aa and then Ab until you no longer lose your place. Then
+        repeat E slowly. It is long, but every part of it looks alike.
+      needs_scramble: false

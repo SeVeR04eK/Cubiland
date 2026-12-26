@@ -49,7 +49,7 @@ A rule marked **TBD** is intentionally unresolved. It must not be implemented ba
 | BR-LRN-005 | **Decision confirmed 2026-11-22:** CFOP and Full CFOP are explicitly excluded from the MVP. They will be considered for future phases. |
 | BR-LRN-006 | Additional puzzle types and methods may be added in later product stages; exact scope is **TBD**. |
 | BR-LRN-007 | A learning streak is the number of days in a row on which a user started or completed a lesson. It ends when a whole day passes without either. Opening a lesson again does not count, because it is not recorded. Days begin at midnight in the user's current time zone. |
-| BR-LRN-008 | The CFOP course is for users who can already solve the cube. It teaches the cross at the bottom, the first two layers in pairs, and the last layer in two looks for OLL and two for PLL, with 16 sequences. The complete sets are the subject of Full CFOP. |
+| BR-LRN-008 | The CFOP course is for users who can already solve the cube. It teaches the cross at the bottom, the first two layers in pairs, and the last layer in two looks for OLL and two for PLL, with 16 sequences. Full CFOP follows it and teaches all 57 cases of OLL and all 21 of PLL in groups that look alike, with the moves of the list of algorithms. |
 
 ## 6. Solve and Statistics Rules
 

@@ -1,0 +1,40 @@
+id: 5fab79eb-fd72-42be-83e1-8955ff1ff535
+title: Knights
+status: PUBLISHED
+content:
+  version: 1
+  objective: Solve four OLL cases with a line and one yellow corner.
+  blocks:
+    - type: paragraph
+      text: >-
+        The line and the corner look like the move of a knight in chess.
+        Hold the line from left to right in all four cases.
+    - type: moves
+      notation: F U R U' R2 F' R U R U' R'
+      description: >-
+        OLL 13. The yellow corner is at the front left. No corner faces
+        the left.
+    - type: moves
+      notation: R' F R U R' F' R F U' F'
+      description: >-
+        OLL 14. The yellow corner is at the front right, and one corner
+        faces the front.
+    - type: moves
+      notation: r' U' r R' U' R U r' U r
+      description: >-
+        OLL 15. The yellow corner is at the front right, but no corner
+        faces the front.
+    - type: moves
+      notation: r U r' R U R' U' r U' r'
+      description: >-
+        OLL 16. The yellow corner is at the back right. No corner faces
+        the back.
+    - type: paragraph
+      text: >-
+        OLL 15 and OLL 16 are built alike: three moves with r, four in
+        between, and three with r again.
+    - type: practice
+      text: >-
+        Mix up OLL 14 and OLL 15 on purpose. Look only at the front to
+        tell them apart.
+      needs_scramble: false

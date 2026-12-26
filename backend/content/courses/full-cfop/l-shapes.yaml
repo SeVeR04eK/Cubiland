@@ -1,0 +1,58 @@
+id: 058d885c-fe1f-40e0-b97e-a65e44e9fc22
+title: L shapes
+status: PUBLISHED
+content:
+  version: 1
+  objective: Solve six OLL cases with an angle and no yellow corner.
+  blocks:
+    - type: paragraph
+      text: >-
+        Two edges make an angle, and no corner is yellow. Look where the
+        yellow of the corners faces.
+    - type: heading
+      text: Three directions
+    - type: paragraph
+      text: >-
+        Two corners face the same side, one the side to its left, and
+        one the side to its right.
+    - type: moves
+      notation: F R U R' U' R U R' U' F'
+      description: >-
+        OLL 48. Hold the angle at the back left. Two corners face the
+        left. It is the case of a line that you know, but with R U R' U'
+        twice.
+    - type: moves
+      notation: F' L' U' L U L' U' L U F
+      description: >-
+        OLL 47. The mirror of it. Hold the angle at the back right. Two
+        corners face the right.
+    - type: moves
+      notation: r U' r2 U r2 U r2 U' r
+      description: >-
+        OLL 49. Hold the angle at the back right. Two corners face the
+        left. The small r turns all the time.
+    - type: moves
+      notation: r' U r2 U' r2 U' r2 U r'
+      description: >-
+        OLL 50. Hold the angle at the front right. Two corners face the
+        left. Every U goes the other way than in OLL 49.
+    - type: heading
+      text: Two directions
+    - type: paragraph
+      text: >-
+        Two corners face the right and two the left.
+    - type: moves
+      notation: r U R' U R U' R' U R U2 r'
+      description: >-
+        OLL 54. Hold the angle at the back right. The moves begin like
+        OLL 7.
+    - type: moves
+      notation: r' U' R U' R' U R U' R' U2 r
+      description: >-
+        OLL 53. Hold the angle at the front right. The moves begin like
+        OLL 8.
+    - type: practice
+      text: >-
+        Repeat OLL 48 and OLL 47 one after the other, first with the
+        right hand and then with the left.
+      needs_scramble: false

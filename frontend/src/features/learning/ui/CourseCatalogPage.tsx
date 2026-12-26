@@ -23,11 +23,6 @@ import styles from './CourseCatalogPage.module.css';
 import { LessonCube } from './LessonCube';
 import { LessonDialog } from './LessonDialog';
 
-/** Courses that are being written, with the part of the text that a phone has no room for. */
-const LATER = [
-  { title: 'Full CFOP', text: 'All 57 OLL and 21 PLL cases', more: ', learned in groups' },
-];
-
 /** The course the user is in, and what else there is. Open to everyone. */
 export function CourseCatalogPage() {
   usePageTitle('Learn');
@@ -73,8 +68,6 @@ function Courses({ shown, others }: { shown: CourseEntry; others: CourseEntry[] 
   const { course, lessons, progress } = shown;
   const next = nextLesson(lessons, progress);
   const [chosen, setChosen] = useState<LessonSummary | null>(null);
-  const titles = [shown, ...others].map((entry) => entry.course.title);
-  const later = LATER.filter(({ title }) => !titles.includes(title));
 
   return (
     <main className={styles.page}>
@@ -137,43 +130,24 @@ function Courses({ shown, others }: { shown: CourseEntry; others: CourseEntry[] 
               : `See all ${numberWord(lessons.length)} lessons`}
           </TextLink>
         </section>
-        <div className={styles.lists}>
-          {others.length > 0 && (
-            <section>
-              <h2 className={styles.heading}>More courses</h2>
-              <ul>
-                {others.map(({ course: other }) => (
-                  <li key={other.id} className={styles.row}>
-                    <h3 className={styles.rowTitle}>
-                      <Link to={coursePath(other.id)} className={styles.rowLink}>
-                        {other.title}
-                      </Link>
-                    </h3>
-                    <p className={styles.rowText}>{other.description}</p>
-                    <span className={styles.rowState}>{lessonCount(other.lesson_count)}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-          {later.length > 0 && (
-            <section>
-              <h2 className={styles.heading}>Later</h2>
-              <ul>
-                {later.map(({ title, text, more }) => (
-                  <li key={title} className={styles.row}>
-                    <h3 className={styles.rowTitle}>{title}</h3>
-                    <p className={styles.rowText}>
-                      {text}
-                      <span className={styles.largeOnly}>{more}</span>.
-                    </p>
-                    <span className={styles.rowState}>In preparation</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-        </div>
+        {others.length > 0 && (
+          <section className={styles.others}>
+            <h2 className={styles.heading}>More courses</h2>
+            <ul>
+              {others.map(({ course: other }) => (
+                <li key={other.id} className={styles.row}>
+                  <h3 className={styles.rowTitle}>
+                    <Link to={coursePath(other.id)} className={styles.rowLink}>
+                      {other.title}
+                    </Link>
+                  </h3>
+                  <p className={styles.rowText}>{other.description}</p>
+                  <span className={styles.rowState}>{lessonCount(other.lesson_count)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
 
       <LessonDialog

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CFOP_LESSON_IDS, LESSON_IDS } from './lessonCubes';
+import { CFOP_LESSON_IDS, FULL_CFOP_LESSON_IDS, LESSON_IDS } from './lessonCubes';
 import { lessonGuide } from './lessonGuides';
 import { passagesOf } from './moves';
 
@@ -63,9 +63,17 @@ describe('lessonGuide', () => {
     );
   });
 
+  it('shows only the yellow stickers of an OLL case, and all of a PLL case', () => {
+    const oll = shownFor(FULL_CFOP_LESSON_IDS.tAndC, "R U R' U' R' F R F'");
+    expect(oll).toMatchObject({ U: 'XXYYYYXXY', F: 'YYXGGGGGG', B: 'XYYBBBBBB' });
+
+    const pll = shownFor(FULL_CFOP_LESSON_IDS.tAndJ, "R U R' U' R' F R2 U' R' U' R U R' F'");
+    expect(pll).toMatchObject({ U: 'YYYYYYYYY', F: 'GGOGGGGGG', L: 'RORRRRRRR' });
+  });
+
   it('says something about every lesson of the courses', () => {
-    // One after the other, because some lessons of both courses have the same name.
-    for (const id of [LESSON_IDS, CFOP_LESSON_IDS].flatMap((ids) => Object.values(ids))) {
+    const courses = [LESSON_IDS, CFOP_LESSON_IDS, FULL_CFOP_LESSON_IDS];
+    for (const id of courses.flatMap((ids) => Object.values(ids))) {
       expect(lessonGuide(id).outcome, id).toBeTruthy();
     }
   });

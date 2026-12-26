@@ -85,8 +85,11 @@ export function movesOnCube(algorithm: Algorithm): PlayerMove[] {
   });
 }
 
-/** The last layer of a cube. */
-export function lastLayerIn({ U, B, F, L, R }: CubeState): LastLayer {
+/** The last layer of a cube, with arrows for these moves once its top is yellow. */
+export function lastLayerIn({ U, B, F, L, R }: CubeState, moves: string): LastLayer {
+  // Where the edges of the top have their other sticker. Without a colour, it does not matter.
+  const sides: Record<number, string | undefined> = { 1: B[1], 3: L[1], 5: R[1], 7: F[1] };
+  const isYellow = !/[^Y]/.test(U);
   return {
     top: U,
     // These two are read from the other side of the cube.
@@ -94,14 +97,13 @@ export function lastLayerIn({ U, B, F, L, R }: CubeState): LastLayer {
     right: reversed(R.slice(0, 3)),
     front: F.slice(0, 3),
     left: L.slice(0, 3),
-    arrows: [],
+    arrows: isYellow ? arrowsOf(moves).filter(({ from }) => sides[from] !== 'X') : [],
   };
 }
 
 /** The case that an algorithm solves. */
 export function lastLayerOf(algorithm: Algorithm): LastLayer {
-  const layer = lastLayerIn(cubeOf(algorithm));
-  return algorithm.set === 'PLL' ? { ...layer, arrows: arrowsOf(allMoves(algorithm)) } : layer;
+  return lastLayerIn(cubeOf(algorithm), allMoves(algorithm));
 }
 
 function arrowsOf(moves: string): Arrow[] {

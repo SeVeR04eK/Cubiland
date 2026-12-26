@@ -2,7 +2,11 @@
 import { type Algorithm, ALGORITHMS } from '@/features/algorithms/lib/algorithms';
 import { summaryOf, titleOf } from '@/features/algorithms/lib/describe';
 import { casePath, LIST_PATHS } from '@/features/algorithms/lib/paths';
-import { BEGINNER_COURSE_ID, CFOP_COURSE_ID } from '@/features/learning/lib/lessonCubes';
+import {
+  BEGINNER_COURSE_ID,
+  CFOP_COURSE_ID,
+  FULL_CFOP_COURSE_ID,
+} from '@/features/learning/lib/lessonCubes';
 import { fullTitle } from '@/shared/lib/usePageTitle';
 
 export interface PublicPage {
@@ -40,6 +44,12 @@ const PAGES: PublicPage[] = [
     title: 'CFOP',
     description:
       'Thirteen free lessons on the method most fast solvers use: a planned cross, the first two layers in pairs, and the last layer in four short steps.',
+  },
+  {
+    path: `/courses/${FULL_CFOP_COURSE_ID}`,
+    title: 'Full CFOP',
+    description:
+      'Twenty free lessons on all 21 PLL and 57 OLL cases, in groups that look alike, with a picture and the moves of each.',
   },
   {
     path: LIST_PATHS.PLL,

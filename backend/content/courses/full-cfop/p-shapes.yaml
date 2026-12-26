@@ -1,0 +1,40 @@
+id: c04e1254-5445-424d-86ac-3ee11d98c018
+title: P shapes
+status: PUBLISHED
+content:
+  version: 1
+  objective: Solve four OLL cases that look like a P.
+  blocks:
+    - type: paragraph
+      text: >-
+        An angle and two corners beside each other: together with the
+        middle, five of them make a P.
+    - type: heading
+      text: The other corners face two ways
+    - type: moves
+      notation: R' U' F U R U' R' F' R
+      description: >-
+        OLL 31. Hold the angle at the back right, with the yellow
+        corners on the right. The other two face the front and the back.
+    - type: moves
+      notation: L U F' U' L' U L F L'
+      description: >-
+        OLL 32. The mirror of it. Hold the angle at the back left, with
+        the yellow corners on the left.
+    - type: heading
+      text: The other corners face the same way
+    - type: moves
+      notation: f R U R' U' f'
+      description: >-
+        OLL 44. Hold the angle at the front right, with the yellow
+        corners on the right. The other two face the left. You know
+        these moves from the yellow cross.
+    - type: moves
+      notation: R' U' F' U F R
+      description: >-
+        OLL 43. Hold the angle at the back left, with the yellow corners
+        at the back. The other two face the front.
+    - type: practice
+      text: >-
+        Repeat all four. Then solve cubes up to the last layer, and look
+        for a P.

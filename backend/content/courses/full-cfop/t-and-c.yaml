@@ -1,0 +1,46 @@
+id: a2e64aa6-ec44-4d62-bf3e-0b2b7dddc281
+title: T and C
+status: PUBLISHED
+content:
+  version: 1
+  objective: Solve four OLL cases with a line and two yellow corners.
+  blocks:
+    - type: paragraph
+      text: >-
+        The yellow line and two corners beside each other make a T or a
+        C. Some of the shortest sequences are here, so begin with them.
+    - type: heading
+      text: T
+    - type: paragraph
+      text: >-
+        Hold the line from left to right, with the yellow corners on the
+        right.
+    - type: moves
+      notation: R U R' U' R' F R F'
+      description: >-
+        OLL 33. The other two corners face the front and the back. First
+        R U R' U', then R' F R F'. You will meet both parts again and
+        again.
+    - type: moves
+      notation: F R U R' U' F'
+      description: >-
+        OLL 45. The other two corners face the left. You know these
+        moves from the yellow cross.
+    - type: heading
+      text: C
+    - type: moves
+      notation: R U R2 U' R' F R U R U' F'
+      description: >-
+        OLL 34. Hold the line from left to right, with the yellow
+        corners at the front. The other two face the right and the left.
+    - type: moves
+      notation: R' U' R' F R F' U R
+      description: >-
+        OLL 46. Hold the line from back to front, with the yellow
+        corners on the left. The other two face the right. In the middle
+        are R' F R F'.
+    - type: practice
+      text: >-
+        Repeat the four cases until you can do each of them in two
+        seconds.
+      needs_scramble: false

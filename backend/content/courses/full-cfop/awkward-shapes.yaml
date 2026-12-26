@@ -1,0 +1,42 @@
+id: 911231af-4560-44d4-b55f-b948ddd27d8c
+title: Awkward shapes
+status: PUBLISHED
+content:
+  version: 1
+  objective: Solve the four OLL cases without a good name.
+  blocks:
+    - type: paragraph
+      text: >-
+        An angle and two corners beside each other, but not in the shape
+        of a P. Hold the angle on the left.
+    - type: heading
+      text: Two known sequences in a row
+    - type: moves
+      notation: R U R' U R U2 R' F R U R' U' F'
+      description: >-
+        OLL 41. The angle is at the back left, and the yellow corners
+        are at the front. The other two face the back. First Sune, then
+        F R U R' U' F'.
+    - type: moves
+      notation: R' U' R U' R' U2 R F R U R' U' F'
+      description: >-
+        OLL 42. The angle is at the front left, and the yellow corners
+        are at the back. The other two face the front. The second part
+        is the same.
+    - type: heading
+      text: Two new ones
+    - type: moves
+      notation: F R' F R2 U' R' U' R U R' F2
+      description: >-
+        OLL 30. The angle is at the back left, and the yellow corners
+        are at the front. The other two face the right and the left.
+    - type: moves
+      notation: R U R' U' R U' R' F' U' F R U R'
+      description: >-
+        OLL 29. The angle is at the back left, and the yellow corners
+        are on the right. The other two face the front and the back.
+    - type: practice
+      text: >-
+        Learn OLL 41 and OLL 42 first. You only have to remember how to
+        hold them.
+      needs_scramble: false

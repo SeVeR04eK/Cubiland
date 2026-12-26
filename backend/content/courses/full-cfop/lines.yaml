@@ -1,0 +1,40 @@
+id: 48d71171-6098-48eb-87b4-61e9dc474724
+title: Lines
+status: PUBLISHED
+content:
+  version: 1
+  objective: Solve four OLL cases with a line and no yellow corner.
+  blocks:
+    - type: paragraph
+      text: >-
+        A yellow line and nothing else. Again the corners decide.
+    - type: heading
+      text: Three directions
+    - type: moves
+      notation: F U R U' R' U R U' R' F'
+      description: >-
+        OLL 51. Hold the line from left to right. Two corners face the
+        right. Between F and F' the pair of U R U' R' comes twice.
+    - type: moves
+      notation: R U R' U R U' B U' B' R'
+      description: >-
+        OLL 52. Hold the line from back to front. Two corners face the
+        right. This is one of the few sequences with B.
+    - type: heading
+      text: Two directions
+    - type: moves
+      notation: R' F R U R U' R2 F' R2 U' R' U R U R'
+      description: >-
+        OLL 55. Hold the line from left to right. Two corners face the
+        front and two the back.
+    - type: moves
+      notation: r' U' r U' R' U R U' R' U R r' U r
+      description: >-
+        OLL 56. Hold the line from left to right. Two corners face the
+        right and two the left. Between r' U' r and r' U r the same four
+        moves come twice.
+    - type: practice
+      text: >-
+        Repeat OLL 51 and OLL 52 ten times each, and the other two on
+        another day.
+      needs_scramble: false

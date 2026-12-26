@@ -114,7 +114,7 @@ describe('CourseCatalogPage', () => {
     expect(router.state.location.pathname).toBe('/courses');
   });
 
-  it('lists the other courses, and no longer announces one that is there', async () => {
+  it('lists the other courses', async () => {
     const other = { ...outline, id: 'course-2', title: 'Full CFOP', lesson_count: 1, position: 2 };
     const { requests } = stubApi({
       '/courses': { status: 200, body: { items: [outline, other], pagination: { total: 2 } } },
@@ -127,7 +127,6 @@ describe('CourseCatalogPage', () => {
       '/courses/course-2',
     );
     expect(screen.getByText('1 lesson')).toBeVisible();
-    expect(screen.queryByText('In preparation')).not.toBeInTheDocument();
     // However many courses there are.
     expect(requests).toEqual(['GET /courses', 'GET /learning/progress']);
   });

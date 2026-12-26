@@ -1,0 +1,52 @@
+id: dcf551c0-4b1b-4c15-bd95-c7d20653b0e5
+title: Full CFOP
+description: All 57 OLL and 21 PLL cases, learned in groups.
+puzzle: 3×3×3
+skill_level: ADVANCED
+status: PUBLISHED
+position: 3
+sections:
+  - id: 2bc4dfb6-d97b-44b5-bb2c-044ec360ab79
+    title: The plan
+    description: What you know already, and how to learn the rest.
+    lessons:
+      - how-to-learn
+  - id: e3a093c9-d2c5-4ff1-a81c-ca55c8d4802a
+    title: PLL
+    description: All 21 ways in which the last pieces can be mixed up.
+    lessons:
+      - edges-only
+      - corners-only
+      - t-and-j
+      - f-and-r
+      - g-cases
+      - opposite-corners
+      - pll-in-one-look
+  - id: 07ea2126-dc1b-4e59-98e0-122423a54df8
+    title: OLL with a cross or a line
+    description: Groups in which the yellow edges face each other.
+    lessons:
+      - seven-crosses
+      - t-and-c
+      - knights
+      - lines
+      - big-lightning
+  - id: a21d0962-3a28-4b42-9176-907fbca0d1b1
+    title: OLL with an angle
+    description: Groups in which the two yellow edges are neighbours.
+    lessons:
+      - squares-and-lightning
+      - fish-and-w
+      - p-shapes
+      - l-shapes
+      - awkward-shapes
+  - id: 95b9568f-0a70-4586-8b97-bcf0954a5aac
+    title: OLL without an edge
+    description: The cases in which only the middle is yellow.
+    lessons:
+      - dots
+  - id: 2777d8e7-e2fc-47b7-9115-d9e33c5a83e5
+    title: Putting it together
+    description: Use everything in a solve.
+    lessons:
+      - last-layer-in-two-looks

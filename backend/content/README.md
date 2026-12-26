@@ -8,8 +8,8 @@ content/courses/
 │   ├── course.yaml          the course, its sections and the order of their lessons
 │   ├── notation.yaml        one file per lesson
 │   └── ...
-└── cfop/
-    └── ...
+├── cfop/
+└── full-cfop/
 ```
 
 Lesson images belong in `frontend/public/lessons/<course folder>/`, because the frontend serves them.
