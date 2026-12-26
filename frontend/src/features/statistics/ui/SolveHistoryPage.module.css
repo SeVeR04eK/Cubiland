@@ -20,6 +20,13 @@
   transition: opacity var(--duration-transition) ease 200ms;
 }
 
+.head {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .title {
   font: var(--type-page-title);
   letter-spacing: var(--tracking-page-title);
@@ -190,6 +197,12 @@
 
   .sheet {
     padding: 0 var(--page-gutter) 36px;
+  }
+
+  .head {
+    justify-content: flex-end;
+    margin-bottom: -12px;
+    padding-top: 16px;
   }
 
   /* The tab above already says it. */

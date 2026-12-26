@@ -1,0 +1,12 @@
+/* Apart from the text above it, which is about both. */
+.format {
+  margin-top: 20px;
+}
+
+/* Room for the longer of the two texts, so that the buttons stay where they are. */
+.about {
+  min-height: 72px;
+  margin-top: 12px;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}

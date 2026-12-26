@@ -282,6 +282,7 @@ export function stubSolvingApi(sessions = [session('session-1', 'Session 1')]) {
           (!from || Date.parse(solved_at) >= Date.parse(from)) &&
           (!to || Date.parse(solved_at) <= Date.parse(to)),
       );
+      if (query.get('sort_order') === 'asc') all.reverse();
       const [limit, offset] = [Number(query.get('limit')), Number(query.get('offset'))];
       return jsonResponse(200, {
         items: all.slice(offset, offset + limit),

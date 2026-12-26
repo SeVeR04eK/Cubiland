@@ -1,5 +1,5 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Download } from 'lucide-react';
 import {
   type ReactNode,
   type Ref,
@@ -39,6 +39,7 @@ import { Button, ButtonLink, LinkButton, MatPage, Skeleton, useFailureMessage } 
 import { type Day, groupByDay, meanOf, sessionsOf } from '../lib/days';
 import { useSessionFilter } from '../model/useSessionFilter';
 import { DeleteQuestion } from './DeleteQuestion';
+import { ExportDialog } from './ExportDialog';
 import { SolveDetails, SolveDetailsLoading } from './SolveDetails';
 import styles from './SolveHistoryPage.module.css';
 
@@ -57,6 +58,7 @@ export function SolveHistoryPage() {
   const close = useDialogRoute({ pathname: '/statistics/history', search });
   const { withChanges, setPenalty, remove } = useSolveChanges();
   const [asked, setAsked] = useState<Solve | null>(null);
+  const [isExporting, setIsExporting] = useState(false);
   /** The list forgets a deleted solve a moment before the address leaves it. */
   const [deleted, setDeleted] = useState<Solve | null>(null);
   // Whoever comes back to that address finds that it does not exist.
@@ -266,7 +268,18 @@ export function SolveHistoryPage() {
         aria-busy={isLoading || history.isPlaceholderData}
         className={cx(styles.sheet, history.isPlaceholderData && styles.outdated)}
       >
-        <h1 className={styles.title}>Solve history</h1>
+        <div className={styles.head}>
+          <h1 className={styles.title}>Solve history</h1>
+          <Button
+            kind="secondary"
+            size="small"
+            icon={<Download size={18} />}
+            disabled={!sessions}
+            onClick={() => setIsExporting(true)}
+          >
+            Export
+          </Button>
+        </div>
         {!isLoading && history.hasPreviousPage && (
           <LinkButton
             className={styles.more}
@@ -327,6 +340,14 @@ export function SolveHistoryPage() {
         </section>
       )}
       {question}
+      {sessions && (
+        <ExportDialog
+          open={isExporting}
+          onClose={() => setIsExporting(false)}
+          sessions={sessions}
+          session={session}
+        />
+      )}
     </main>
   );
 }
