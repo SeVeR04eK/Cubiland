@@ -112,21 +112,33 @@ class SqlAlchemySolveRepository:
         # If the other INSERT is not committed yet, this one waits for it.
         inserted = await self._session.scalar(
             insert(SolveModel)
-            .values(
-                id=solve.id,
-                user_id=solve.user_id.value,
-                session_id=solve.session_id,
-                duration_ms=solve.duration_ms,
-                penalty=solve.penalty.value,
-                scramble=solve.scramble,
-                solved_at=solve.solved_at,
-                created_at=solve.created_at,
-                updated_at=solve.updated_at,
-            )
+            .values(_values_of(solve))
             .on_conflict_do_nothing(index_elements=[SolveModel.id])
             .returning(SolveModel.id)
         )
         return inserted is not None
+
+    async def add_all(self, solves: Sequence[Solve]) -> None:
+        if solves:
+            await self._session.execute(
+                insert(SolveModel), [_values_of(solve) for solve in solves]
+            )
+
+    async def list_like(self, user_id: UserId, solves: Sequence[Solve]) -> list[Solve]:
+        if not solves:
+            return []
+        times = [solve.solved_at for solve in solves]
+        models = await self._session.scalars(
+            select(SolveModel).where(
+                SolveModel.user_id == user_id.value,
+                SolveModel.solved_at.between(
+                    min(times).replace(microsecond=0),
+                    max(times).replace(microsecond=999_999),
+                ),
+                SolveModel.duration_ms.in_({solve.duration_ms for solve in solves}),
+            )
+        )
+        return [_solve_from_model(model) for model in models]
 
     async def update(self, solve: Solve) -> None:
         model = await self._session.get(SolveModel, solve.id)
@@ -509,6 +521,20 @@ def _owned_session(user_id: UserId, session_id: UUID) -> Select[SolveSessionMode
         SolveSessionModel.id == session_id,
         SolveSessionModel.user_id == user_id.value,
     )
+
+
+def _values_of(solve: Solve) -> dict[str, Any]:
+    return {
+        "id": solve.id,
+        "user_id": solve.user_id.value,
+        "session_id": solve.session_id,
+        "duration_ms": solve.duration_ms,
+        "penalty": solve.penalty.value,
+        "scramble": solve.scramble,
+        "solved_at": solve.solved_at,
+        "created_at": solve.created_at,
+        "updated_at": solve.updated_at,
+    }
 
 
 def _solve_from_model(model: SolveModel) -> Solve:

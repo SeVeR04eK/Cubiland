@@ -60,6 +60,34 @@ class CreateSolveRequest(BaseModel):
     solved_at: UtcDatetime
 
 
+class ImportedSolveRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    duration_ms: int = Field(
+        strict=True,
+        ge=0,
+        le=MAX_DURATION_MS,
+        description="The measured time, without any penalty.",
+    )
+    penalty: Penalty = Penalty.NONE
+    scramble: Scramble | None = None
+    solved_at: UtcDatetime
+
+
+class ImportSolvesRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    session_id: UUID
+    # A long history comes in several requests, each saved as a whole.
+    solves: list[ImportedSolveRequest] = Field(min_length=1, max_length=1_000)
+
+
+class ImportSolvesResponse(BaseModel):
+    added: int = Field(
+        description="How many were new. The user already had the others."
+    )
+
+
 class UpdateSolveRequest(BaseModel):
     """Corrects the penalty, the only part of a solve that can change."""
 

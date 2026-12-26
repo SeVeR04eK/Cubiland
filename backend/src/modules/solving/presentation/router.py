@@ -11,6 +11,10 @@ from src.modules.solving.application.exceptions import (
     SolveNotFoundError,
     SolveSessionNotFoundError,
 )
+from src.modules.solving.application.import_service import (
+    ImportedSolve,
+    SolveImportService,
+)
 from src.modules.solving.application.session_service import SolveSessionService
 from src.modules.solving.application.solve_service import (
     NewSolve,
@@ -23,11 +27,14 @@ from src.modules.solving.domain import (
     SortOrder,
 )
 from src.modules.solving.presentation.dependencies import (
+    get_solve_import_service,
     get_solve_service,
     get_solve_session_service,
 )
 from src.modules.solving.presentation.schemas import (
     CreateSolveRequest,
+    ImportSolvesRequest,
+    ImportSolvesResponse,
     SolveListResponse,
     SolvePaginationResponse,
     SolveResponse,
@@ -40,6 +47,7 @@ from src.shared.domain import UserId
 
 type CurrentUserIdDependency = Callable[..., Awaitable[UserId]]
 type Solves = Annotated[SolveService, Depends(get_solve_service)]
+type Imports = Annotated[SolveImportService, Depends(get_solve_import_service)]
 type Sessions = Annotated[SolveSessionService, Depends(get_solve_session_service)]
 type Limit = Annotated[int, Query(ge=1, le=100)]
 # More than elsewhere, because an export reads all of them, often thousands.
@@ -81,6 +89,27 @@ def build_router(current_user_id: CurrentUserIdDependency) -> APIRouter:
         if not saved.created:
             response.status_code = status.HTTP_200_OK
         return SolveResponse.from_solve(saved.solve)
+
+    @router.post(
+        "/solves/import",
+        description=(
+            "Adds solves from another timer to a session. Those that the user "
+            "already has are left out, so the same solves can be sent again."
+        ),
+    )
+    async def import_solves(
+        body: ImportSolvesRequest,
+        user_id: Annotated[UserId, Depends(current_user_id)],
+        service: Imports,
+    ) -> ImportSolvesResponse:
+        solves = [ImportedSolve(**solve.model_dump()) for solve in body.solves]
+        try:
+            added = await service.import_solves(user_id, body.session_id, solves)
+        except SolveSessionNotFoundError as error:
+            raise _field_error("body", "session_id", error) from None
+        except SolvingDomainError:
+            raise _invalid_data() from None
+        return ImportSolvesResponse(added=added)
 
     @router.get("/solves")
     async def list_solves(
