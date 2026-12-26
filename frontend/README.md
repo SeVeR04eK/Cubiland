@@ -293,6 +293,9 @@ so a new solve or a completed lesson shows here as well.
 - **Last solves:** at most twelve, all from the session used last, because the
   average in the chart never mixes sessions (`latestSolvesQuery`). The best results
   beside them are of all sessions.
+- **Goals:** `distanceTo` in the solving feature compares each goal with the best
+  results and the solves of today, which the page loads anyway. The timer uses it as
+  well, to say when a solve reaches a goal.
 - **Practice:** `lib/exercises.ts` has exercises for the lessons that are worth
   repeating. One appears once its lesson is started, and leads to a
   [drill](#practice), to the timer or to the lesson.

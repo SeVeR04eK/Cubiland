@@ -27,6 +27,7 @@ import {
 } from '../model/unsavedSolves';
 import { useMemberSolves } from '../model/useMemberSolves';
 import { useOfflineNote } from '../model/useOfflineNote';
+import { useOpenGoals } from '../model/useOpenGoals';
 import { LeaveQuestion } from './LeaveQuestion';
 import { SessionPicker } from './SessionPicker';
 import { Sessions } from './Sessions';
@@ -64,8 +65,16 @@ export function MemberTimer({ userId }: { userId: string }) {
 
   const isSaving = useUnsavedSolves((state) => state.saving);
   const member = useMemberSolves(userId);
-  const { sessions, session, sessionId, solves, total, metrics, personalBest, failed } = member;
-  const now: Standing = { personalBest: personalBest && personalBest.time, metrics, total };
+  const { sessions, session, sessionId, solves, unsaved, total, metrics, personalBest, failed } =
+    member;
+  const { goals, solvesToday } = useOpenGoals();
+  const now: Standing = {
+    personalBest: personalBest && personalBest.time,
+    metrics,
+    total,
+    goals,
+    solvesToday: solvesToday === undefined ? undefined : solvesToday + unsaved.length,
+  };
   // The list knows more about it, such as the session that it was saved in.
   const listed = solves.find(({ id }) => id === latest?.solve.id);
   const last =

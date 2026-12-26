@@ -251,6 +251,7 @@ export function stubSolvingApi(sessions = [session('session-1', 'Session 1')]) {
     solves: [] as Solve[],
     settings: DEFAULT_TIMER_SETTINGS as typeof DEFAULT_TIMER_SETTINGS & Partial<UserSettings>,
     failures: {} as Record<string, Failure>,
+    goals: new Map<string, number>(),
     requests: [] as { request: string; body?: unknown }[],
     /** Leaves requests like this one without an answer until the returned function is called. */
     hold(request: string): () => void {
@@ -301,6 +302,15 @@ export function stubSolvingApi(sessions = [session('session-1', 'Session 1')]) {
       api.sessions = api.sessions.filter((item) => item.id !== id);
       api.solves = api.solves.filter((solve) => solve.session_id !== id);
       return jsonResponse(204);
+    }
+
+    if (path.startsWith('/progression/goals')) {
+      const kind = metric ?? '';
+      if (method === 'PUT') api.goals.set(kind, (body as { target: number }).target);
+      if (method === 'DELETE') api.goals.delete(kind);
+      if (method !== 'GET') return jsonResponse(204);
+      const items = [...api.goals].map(([kind, target]) => ({ kind, target, set_at: DATE }));
+      return jsonResponse(200, { items });
     }
 
     if (collection === 'statistics') {

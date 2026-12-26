@@ -97,6 +97,17 @@ export interface StatisticsTimes {
   distribution: TimeDistribution | null;
 }
 
+/** What a goal is about: the best of a metric, or the solves of a day. */
+export type GoalKind = 'SINGLE' | 'AO5' | 'AO12' | 'AO100' | 'SOLVES_A_DAY';
+
+/** What a user wants to reach, with one goal of each kind at most. */
+export interface Goal {
+  kind: GoalKind;
+  /** The milliseconds that a result has to be faster than, or the number of solves. */
+  target: number;
+  set_at: string;
+}
+
 export interface Page<Item> {
   items: Item[];
   pagination: { limit: number; offset: number; total: number };

@@ -40,6 +40,8 @@ export function useMemberSolves(userId: string) {
     sessionId,
     /** Newest first; of a long session only the last ones. */
     solves: [...unsavedHere, ...saved].sort(byNewest),
+    /** Those that are not saved yet, in any session. */
+    unsaved,
     /** Unknown while they load. */
     total:
       recent.data &&

@@ -1,0 +1,21 @@
+.dialog {
+  width: min(560px, 100% - 40px);
+}
+
+.form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
+  margin-top: 20px;
+}
+
+/* Not a time like the others. */
+.daily {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 479px) {
+  .form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

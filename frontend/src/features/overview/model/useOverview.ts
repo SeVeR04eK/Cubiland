@@ -9,7 +9,7 @@ import {
   useCourseList,
 } from '@/features/learning';
 import { timerSettingsQuery } from '@/features/settings';
-import { latestSolvesQuery, solvesTodayQuery, timesQuery } from '@/features/solving';
+import { goalsQuery, latestSolvesQuery, solvesTodayQuery, timesQuery } from '@/features/solving';
 import { stepInsteadOfLesson } from '@/features/welcome';
 import { loadFailure } from '@/shared/lib/loadFailure';
 
@@ -28,11 +28,12 @@ export function useOverview() {
   const times = useQuery(timesQuery(null));
   const today = useQuery(solvesTodayQuery());
   const latest = useQuery(latestSolvesQuery());
+  const goals = useQuery(goalsQuery());
   // Only decides what comes first, so the page does without it if it cannot be loaded.
   const settings = useQuery(timerSettingsQuery());
 
   // A query that is not enabled stays pending.
-  const queries = [streak, times, today, latest, ...(next ? [lesson] : [])];
+  const queries = [streak, times, today, latest, goals, ...(next ? [lesson] : [])];
   const failure = loadFailure(queries);
   const isRetrying = courses.isRetrying || failure.isRetrying;
   const isLoading =
@@ -81,6 +82,7 @@ export function useOverview() {
     times: times.data,
     solvesToday: today.data,
     latest: latest.data?.items,
+    goals: goals.data,
   };
 }
 
