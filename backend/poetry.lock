@@ -256,6 +256,61 @@ files = [
 ]
 
 [[package]]
+name = "boto3"
+version = "1.45.8"
+description = "The AWS SDK for Python (Boto3)"
+optional = false
+python-versions = ">=3.10"
+groups = ["main"]
+files = [
+    {file = "boto3-1.45.8-py3-none-any.whl", hash = "sha256:a431015e3ceb770c82c8742c43ab0371045576f36931ed9701698602d20dd974"},
+    {file = "boto3-1.45.8.tar.gz", hash = "sha256:0e86307c47e7306b8625554d3c611e5a13024864c7bca670dd25211f20977b22"},
+]
+
+[package.dependencies]
+botocore = ">=1.45.8,<1.46.0"
+jmespath = ">=0.7.1,<2.0.0"
+s3transfer = ">=0.19.0,<0.20.0"
+
+[package.extras]
+crt = ["botocore[crt] (>=1.21.0,<2.0a0)"]
+
+[[package]]
+name = "botocore"
+version = "1.45.8"
+description = "Low-level, data-driven core of boto 3."
+optional = false
+python-versions = ">=3.10"
+groups = ["main"]
+files = [
+    {file = "botocore-1.45.8-py3-none-any.whl", hash = "sha256:5f17347946d1d13293c2ffba1b8c3ea614adf7a1e55f15190db1325527f05464"},
+    {file = "botocore-1.45.8.tar.gz", hash = "sha256:af24fc2f48b7219ebf327d277c0f1be9bced28151f8a3635e98a5c3c8f4f48b6"},
+]
+
+[package.dependencies]
+jmespath = ">=0.7.1,<2.0.0"
+python-dateutil = ">=2.1,<5"
+urllib3 = ">=1.25.4,!=2.2.0,<3"
+
+[package.extras]
+crt = ["awscrt (==0.38.3)"]
+
+[[package]]
+name = "botocore-stubs"
+version = "1.43.126"
+description = "Type annotations and code completion for botocore"
+optional = false
+python-versions = ">=3.10"
+groups = ["dev"]
+files = [
+    {file = "botocore_stubs-1.43.126-py3-none-any.whl", hash = "sha256:07f1b96c89d787b95ebf0cc5f22fc2b7f61c179e704c289b377505d8d61d5d49"},
+    {file = "botocore_stubs-1.43.126.tar.gz", hash = "sha256:15b14ba9066f6eec50a5861407fede151b4395e986036c8d564f4b908835f820"},
+]
+
+[package.extras]
+botocore = ["botocore"]
+
+[[package]]
 name = "celery"
 version = "5.7.0"
 description = "Distributed Task Queue."
@@ -1018,6 +1073,18 @@ files = [
 ]
 
 [[package]]
+name = "jmespath"
+version = "1.1.0"
+description = "JSON Matching Expressions"
+optional = false
+python-versions = ">=3.9"
+groups = ["main"]
+files = [
+    {file = "jmespath-1.1.0-py3-none-any.whl", hash = "sha256:a5663118de4908c91729bea0acadca56526eb2698e83de10cd116ae0f4e97c64"},
+    {file = "jmespath-1.1.0.tar.gz", hash = "sha256:472c87d80f36026ae83c6ddd0f1d05d4e510134ed462851fd5f754c8c3cbb88d"},
+]
+
+[[package]]
 name = "kombu"
 version = "5.7.0"
 description = "Messaging library for Python."
@@ -1524,6 +1591,111 @@ optional = ["typing-extensions (>=4)"]
 re2 = ["google-re2 (>=1.1)"]
 
 [[package]]
+name = "pillow"
+version = "12.3.0"
+description = "Python Imaging Library (fork)"
+optional = false
+python-versions = ">=3.10"
+groups = ["main"]
+files = [
+    {file = "pillow-12.3.0-cp310-cp310-macosx_10_10_x86_64.whl", hash = "sha256:6c0016e7b354317c4e9e525b937ac8596c38d2d232b419529b9cd7a1cd46e39a"},
+    {file = "pillow-12.3.0-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:bcc33feacfaefce60c12fd500a277533bdc02b10a19f7f6d348763d8140bbba7"},
+    {file = "pillow-12.3.0-cp310-cp310-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:5594fc43d548a7ed94949d139aa1341b270f1863f11cfd37f5a6c8b778a6b67f"},
+    {file = "pillow-12.3.0-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:f0606c8bf2cdefea14a43530f7657cbbb7ecf1c4222512492ef4a4434a9501ec"},
+    {file = "pillow-12.3.0-cp310-cp310-musllinux_1_2_aarch64.whl", hash = "sha256:85f998ea1848bc6757289e739cfbdda3a04adfd58b02fc018ce54d754a5ce468"},
+    {file = "pillow-12.3.0-cp310-cp310-musllinux_1_2_x86_64.whl", hash = "sha256:25b9b82bb22e6e2b3cd07b39c68b7b862001226cb3dff7130d1cb914121b39ed"},
+    {file = "pillow-12.3.0-cp310-cp310-win32.whl", hash = "sha256:37dc8f7bbb66efe481bb60defacef820c950c24713fb44962ed6aa2a50966de1"},
+    {file = "pillow-12.3.0-cp310-cp310-win_amd64.whl", hash = "sha256:300557495eb45ebb8aec96c2da9c4be642fbf7cd937278b4013ba894ea8eb0eb"},
+    {file = "pillow-12.3.0-cp310-cp310-win_arm64.whl", hash = "sha256:514435a37670e3e5e08f3945b68718b6ed329bb84367777e16f9f4dfe1e61a0f"},
+    {file = "pillow-12.3.0-cp311-cp311-macosx_10_10_x86_64.whl", hash = "sha256:00808c5e14ef63ac5161091d242999076604ff74b883423a11e5d7bbb38bf756"},
+    {file = "pillow-12.3.0-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:37d6d0a00072fd2948eb22bce7e1475f34569d90c87c59f7a2ec59541b77f7a6"},
+    {file = "pillow-12.3.0-cp311-cp311-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:bcb46e2f9feff8d06323983bd83ed00c201fdcab3d74973e7072a889b3979fcd"},
+    {file = "pillow-12.3.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:23d27a3e0307ec2244cc51e7287b919aa68d097504ebe19df4e76a98a3eea5bd"},
+    {file = "pillow-12.3.0-cp311-cp311-musllinux_1_2_aarch64.whl", hash = "sha256:4f883547d4b7f0495ebe7056b0cc2aea76094e7a4abc8e933540f3271df27d9c"},
+    {file = "pillow-12.3.0-cp311-cp311-musllinux_1_2_x86_64.whl", hash = "sha256:236ff70b9312fb68943c703aa842ca6a758abfa45ac187a5e7c1452e96ef72b5"},
+    {file = "pillow-12.3.0-cp311-cp311-win32.whl", hash = "sha256:10e41f0fbf1eec8cfd234b8fe17a4caac7c9d0db4c204d3c173a8f9f6ef3232b"},
+    {file = "pillow-12.3.0-cp311-cp311-win_amd64.whl", hash = "sha256:8e95e1385e4998ae9694eeaa4730ba5457ff61185b3a55e2e7bea0880aef452a"},
+    {file = "pillow-12.3.0-cp311-cp311-win_arm64.whl", hash = "sha256:ebaea975e03d3141d9d3a507df75c9b3ec90fa9d2ffd07567b3a978d9d790b26"},
+    {file = "pillow-12.3.0-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:ba09209fbe443b4acccebe845d8a138b89a8f4fbaeedd44953490b5315d5e965"},
+    {file = "pillow-12.3.0-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:ffd0c5368496f41b0944be820fcb7a838aa6e623d250b01acf2643939c3f99d7"},
+    {file = "pillow-12.3.0-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:d9c7f76c0673154f044e9d78c8655fb4213f6ca31a836df48b40fe5d187717b9"},
+    {file = "pillow-12.3.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:78cb2c6865a35ab8ff8b75fd122f6033b92a62c82801110e48ddd6c936a45d91"},
+    {file = "pillow-12.3.0-cp312-cp312-musllinux_1_2_aarch64.whl", hash = "sha256:e491916b378fba47242221bb9ead245211b70d504f495d105d17b14a24b4907c"},
+    {file = "pillow-12.3.0-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:0dd2064cbc55aaec028ef5fbb60fa47bb6c3e7918e07ff17935284b227a9d2df"},
+    {file = "pillow-12.3.0-cp312-cp312-win32.whl", hash = "sha256:dbce0b29841537a2fa4a214c2bbf14de3587c9680caa9b4e217568472490b28f"},
+    {file = "pillow-12.3.0-cp312-cp312-win_amd64.whl", hash = "sha256:a2b55dd6b2a4c4b7d87ffa56bdb33fdc5fdb9a462173861a7bc097f17d91cb09"},
+    {file = "pillow-12.3.0-cp312-cp312-win_arm64.whl", hash = "sha256:331b624368d4f1d069149002f25f44bc61c8919ce8ddb3c45bdad8f6e2d89510"},
+    {file = "pillow-12.3.0-cp313-cp313-ios_13_0_arm64_iphoneos.whl", hash = "sha256:21900ce7ba264168cd50defae43cd75d25c833ad4ad6e73ffc5596d12e25ac89"},
+    {file = "pillow-12.3.0-cp313-cp313-ios_13_0_arm64_iphonesimulator.whl", hash = "sha256:4e8c2a84d977f50b9daed6eeaf3baef67d00d5d74d932288f02cb94518ee3ace"},
+    {file = "pillow-12.3.0-cp313-cp313-ios_13_0_x86_64_iphonesimulator.whl", hash = "sha256:ae26d61dfa7a47befdc7572b521024e8745f3d809bd95ca9505a7bba9ef849ec"},
+    {file = "pillow-12.3.0-cp313-cp313-macosx_10_13_x86_64.whl", hash = "sha256:7a743ff716f746fc19a9557f60dab1600d4613255f8a7aeb3cdde4db7eb15a66"},
+    {file = "pillow-12.3.0-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:d69141514cc30b774ceea5e3ed3a6635c8d8a96edf664689b890f4089111fb35"},
+    {file = "pillow-12.3.0-cp313-cp313-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:f7401aebd7f581d7f83a439d87d474999317ee099218e5ad25d125290990ba65"},
+    {file = "pillow-12.3.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:0847a763afefb695bc912d7c131e7e0632d4edc1d8698f58ddabec8e46b8b6d3"},
+    {file = "pillow-12.3.0-cp313-cp313-musllinux_1_2_aarch64.whl", hash = "sha256:571b9fcb07b97ef3a492028fb3d2dc0993ca23a06138b0315286566d29ef718a"},
+    {file = "pillow-12.3.0-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:756c768d0c9c2955feb7a56c37ea24aea2e369f8d36a88da270b6a9f19e62b5e"},
+    {file = "pillow-12.3.0-cp313-cp313-win32.whl", hash = "sha256:a876864214e136f0eb367788dbd7df045f4806801518e2cfe9e13229cfe06d8f"},
+    {file = "pillow-12.3.0-cp313-cp313-win_amd64.whl", hash = "sha256:1cca606cd25738df4ed873d5ad46bbdb3d83b5cbca291f6b4ff13a4df6b0bbe8"},
+    {file = "pillow-12.3.0-cp313-cp313-win_arm64.whl", hash = "sha256:b629de27fda84b42cde7edef0d85f13b958b47f6e9bbcbba9b673c562a89bd8b"},
+    {file = "pillow-12.3.0-cp314-cp314-ios_13_0_arm64_iphoneos.whl", hash = "sha256:9cf95fe4d0f84c82d282745d9bb08ad9f926efa00be4697e767b814ce40d4330"},
+    {file = "pillow-12.3.0-cp314-cp314-ios_13_0_arm64_iphonesimulator.whl", hash = "sha256:8728f216dcdb6e6d555cf971cb34076139ad74b31fc2c14da4fafc741c5f6217"},
+    {file = "pillow-12.3.0-cp314-cp314-ios_13_0_x86_64_iphonesimulator.whl", hash = "sha256:a45650e8ce7fafffd731db8550230db6b0d306d181a90b67d3e6bca2f1990930"},
+    {file = "pillow-12.3.0-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:ba54cfebe86920a559a7c4d6b9050791c20513650a1952ebe3368c7dc70306f8"},
+    {file = "pillow-12.3.0-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:e158cb00350dc278f3b91551101aa7d12415a66ebf2c91d8d5ac14e56ddd3ad0"},
+    {file = "pillow-12.3.0-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:e9aeb04d6aef139de265b29683e119b638208f88cf73cdd1658aa07221165321"},
+    {file = "pillow-12.3.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:251bf95b67017e27b13d82f5b326234ca62d70f9cf4c2b9032de2358a3b12c7b"},
+    {file = "pillow-12.3.0-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:fe3cca2e4e8a592be0f269a1ca4835c25199d9f3ce815c8491048f785b0a0198"},
+    {file = "pillow-12.3.0-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:23aceaa007d6172b02c277f0cd359c79492bbb14f7072b4ede9fbcaf20648130"},
+    {file = "pillow-12.3.0-cp314-cp314-win32.whl", hash = "sha256:af8d94b0db561cf68b88a267c5c44b49e134f525d0dc2cb7ed413a66bc23559a"},
+    {file = "pillow-12.3.0-cp314-cp314-win_amd64.whl", hash = "sha256:fdafc9cce40277e0f7a0feabce0ee50dd2fa1800f3b38015e51296b5e814048d"},
+    {file = "pillow-12.3.0-cp314-cp314-win_arm64.whl", hash = "sha256:e91206ee562682b51b98ef4b26a6ef48fd84e15fd4c4bc5ec768eb641d206838"},
+    {file = "pillow-12.3.0-cp314-cp314t-macosx_10_15_x86_64.whl", hash = "sha256:164b31cd1a0490ab6efae01aa5df49da7061be0af1b30e035b6e9a1bfe34ee6e"},
+    {file = "pillow-12.3.0-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:5afb51d599ea772b8365ae807ae557f18bccfe46ab261fd1c2a9ed700fc6eb17"},
+    {file = "pillow-12.3.0-cp314-cp314t-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:3edce1d53195db527e0191f84b71d02022de0540bf43a16ed734ed7537b07385"},
+    {file = "pillow-12.3.0-cp314-cp314t-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:bf16ba1b4d0b6b7c8e534936632270cf70eb00dbe09005bc345b2677b726855c"},
+    {file = "pillow-12.3.0-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:24870b09b224f7ae3c39ed07d10e819d06f8720bc551847b1d623832b5b0e28d"},
+    {file = "pillow-12.3.0-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:30f2aa603c41533cc25c05acd0da21636e84a315768feb631c937177db558931"},
+    {file = "pillow-12.3.0-cp314-cp314t-win32.whl", hash = "sha256:4b0a7fe987b14c31ebda6083f74f22b561fd3739bc0ac51e019622e3d72668c7"},
+    {file = "pillow-12.3.0-cp314-cp314t-win_amd64.whl", hash = "sha256:962864dc93511324d51ddbb5b9f8731bf71675b93ca612a07441896f4688fb8c"},
+    {file = "pillow-12.3.0-cp314-cp314t-win_arm64.whl", hash = "sha256:0740a512dc522224c77d9aa5a8d70d8b7d73fb91f2c21125d8d025d3b8990e45"},
+    {file = "pillow-12.3.0-cp315-cp315-ios_13_0_arm64_iphoneos.whl", hash = "sha256:0feb2e9d6ad6c9e3c06effe9d00f3f1e618a6643273576b016f591e9315a7139"},
+    {file = "pillow-12.3.0-cp315-cp315-ios_13_0_arm64_iphonesimulator.whl", hash = "sha256:9e881fca225083806662a5c43d627d215f258ff43c890f831966c7d7ba9c7402"},
+    {file = "pillow-12.3.0-cp315-cp315-ios_13_0_x86_64_iphonesimulator.whl", hash = "sha256:4998562bf62a445225f22e07c896bb04b35b1b1f2eb6d760584c9c51d7a5f78c"},
+    {file = "pillow-12.3.0-cp315-cp315-macosx_10_15_x86_64.whl", hash = "sha256:dc624f6bc473dacdf7ef7eb8678d0d08edf15cd94fad6ae5c7d6cc67a4e4902f"},
+    {file = "pillow-12.3.0-cp315-cp315-macosx_11_0_arm64.whl", hash = "sha256:71d6097b330eea8fd15097780c8e89cb1a8ce7838669f48c5bacd6f663dd4701"},
+    {file = "pillow-12.3.0-cp315-cp315-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:28ce87c5ab450a9dd970b52e5aca5fe63ed432d18a2eaddd1979a00a1ba24ace"},
+    {file = "pillow-12.3.0-cp315-cp315-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:6b02afb9b97f65fbca5f31db6a2a3ba21aa93030225f150fa3f249717e938fb4"},
+    {file = "pillow-12.3.0-cp315-cp315-musllinux_1_2_aarch64.whl", hash = "sha256:1182d52bc2d5e5d7d0949503aa7e36d12f42205dc287e4883f407b1988820d39"},
+    {file = "pillow-12.3.0-cp315-cp315-musllinux_1_2_x86_64.whl", hash = "sha256:e795b7eb908249c4e43c7c99fac7c2c75dab0c43566e37db472a355f63693d71"},
+    {file = "pillow-12.3.0-cp315-cp315-win32.whl", hash = "sha256:57b3d78c95ba9059768b10e28b813002261d3f3dfc55cc48b0c988f625175827"},
+    {file = "pillow-12.3.0-cp315-cp315-win_amd64.whl", hash = "sha256:fa4ecea169a355be7a3ade2c783e2ed12f0e40d2c5621cda8b3297faf7fbb9f5"},
+    {file = "pillow-12.3.0-cp315-cp315-win_arm64.whl", hash = "sha256:877c3f311ff35410f690861c4409e7ccbf0cd2f878e50628a28e5a0bb689e658"},
+    {file = "pillow-12.3.0-cp315-cp315t-macosx_10_15_x86_64.whl", hash = "sha256:e9871b1ffbfa9656b60aeee92ed5136a5742696006fa322b29ea3d8da0ecc9cf"},
+    {file = "pillow-12.3.0-cp315-cp315t-macosx_11_0_arm64.whl", hash = "sha256:53aa02d20d10c3d814d536aa4e5ac9b84ca0ff5a88377963b085ad6822f93e64"},
+    {file = "pillow-12.3.0-cp315-cp315t-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:446c34dcc4324b084a53b705127dc15717b22c5e140ae0a3c38349d4efec071e"},
+    {file = "pillow-12.3.0-cp315-cp315t-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:cf1845d02ad822a369a49f2bb9345b1614744267682e7a03527dc3bf6eea1777"},
+    {file = "pillow-12.3.0-cp315-cp315t-musllinux_1_2_aarch64.whl", hash = "sha256:186941b6aef820ad110fb01fb06eb925374dc3a21b17e37ec9a53b250c6fe2d1"},
+    {file = "pillow-12.3.0-cp315-cp315t-musllinux_1_2_x86_64.whl", hash = "sha256:f13c32a3abd6079a66d9526e18dad9b6d280384d49d7c54040cd57b6424041d9"},
+    {file = "pillow-12.3.0-cp315-cp315t-win32.whl", hash = "sha256:1657923d2d45afb66526e5b933e5b3052e6bdea196c90d3abb2424e18c77dae8"},
+    {file = "pillow-12.3.0-cp315-cp315t-win_amd64.whl", hash = "sha256:8cd2f7bdda092d99c9fc2fb7391354f306d01443d22785d0cbfafa2e2c8bb418"},
+    {file = "pillow-12.3.0-cp315-cp315t-win_arm64.whl", hash = "sha256:06ff022112bc9cbf83b60f8e028d94ad87b60621706487e65f673de61610ab59"},
+    {file = "pillow-12.3.0-pp311-pypy311_pp73-macosx_10_15_x86_64.whl", hash = "sha256:b3c777e849237620b022f7f297dd67705f9f5cf1685f09f02e46f93e92725468"},
+    {file = "pillow-12.3.0-pp311-pypy311_pp73-macosx_11_0_arm64.whl", hash = "sha256:b343699e8308bdc51978310e1c959c584e7869cc8c40780058c87da7781a1e94"},
+    {file = "pillow-12.3.0-pp311-pypy311_pp73-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:fbd139c8447d25dd750ab79ee274cc5e1fe80fc56340ab10b18a195e1b6eca3e"},
+    {file = "pillow-12.3.0-pp311-pypy311_pp73-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:e7e480451b9fa137494bccd3a7d69adbe8ac65a87d97be61e11f1b1050a5bac3"},
+    {file = "pillow-12.3.0-pp311-pypy311_pp73-win_amd64.whl", hash = "sha256:04f01d28a6aaff387bf842a13be313df23ba0597a44f1a976c9feb3c6ff4711a"},
+    {file = "pillow-12.3.0.tar.gz", hash = "sha256:3b8182a766685eaa002637e28b4ec8d6b18819a0c71f579bf0dbaa5830297cce"},
+]
+
+[package.extras]
+docs = ["furo", "olefile", "sphinx (>=8.2)", "sphinx-autobuild", "sphinx-copybutton", "sphinx-inline-tabs", "sphinxext-opengraph"]
+fpx = ["olefile"]
+mic = ["olefile"]
+test-arrow = ["arro3-compute", "arro3-core", "nanoarrow", "pyarrow"]
+tests = ["coverage (>=7.4.2)", "defusedxml", "markdown2", "olefile", "packaging", "pytest", "pytest-cov", "pytest-timeout", "pytest-xdist", "setuptools", "trove-classifiers (>=2024.10.12)"]
+xmp = ["defusedxml"]
+
+[[package]]
 name = "pluggy"
 version = "1.7.0"
 description = "plugin and hook calling mechanisms for python"
@@ -1978,6 +2150,24 @@ files = [
 ]
 
 [[package]]
+name = "s3transfer"
+version = "0.19.5"
+description = "An Amazon S3 Transfer Manager"
+optional = false
+python-versions = ">=3.10"
+groups = ["main"]
+files = [
+    {file = "s3transfer-0.19.5-py3-none-any.whl", hash = "sha256:0b4f8516a5dda809eba31d0838da0222a267363f9d7666fb7f8e03aeed69790f"},
+    {file = "s3transfer-0.19.5.tar.gz", hash = "sha256:7678443a7355e24cf8ccd23626211aa95080518465c5a89e8b2e74e3989e40bb"},
+]
+
+[package.dependencies]
+botocore = ">=1.37.4,<2.0a0"
+
+[package.extras]
+crt = ["botocore[crt] (>=1.37.4,<2.0a0)"]
+
+[[package]]
 name = "sentry-sdk"
 version = "3.1.0"
 description = "Python client for Sentry (https://sentry.io)"
@@ -2190,6 +2380,497 @@ files = [
 ]
 
 [[package]]
+name = "types-boto3"
+version = "1.44.23"
+description = "Type annotations for boto3 1.44.23 generated with mypy-boto3-builder 8.12.0"
+optional = false
+python-versions = ">=3.9"
+groups = ["dev"]
+files = [
+    {file = "types_boto3-1.44.23-py3-none-any.whl", hash = "sha256:d69656202b8b0d45d666c13b5c77518f2bb97d9e9cf2445b7ea9b657bf4669f9"},
+    {file = "types_boto3-1.44.23.tar.gz", hash = "sha256:d7f1e6d1939a7f58a94aade33d09ab9c68991c7e70f44a21696e2c47ebf4d3a7"},
+]
+
+[package.dependencies]
+botocore-stubs = "*"
+types-boto3-s3 = {version = ">=1.44.0,<1.45.0", optional = true, markers = "extra == \"s3\""}
+types-s3transfer = "*"
+
+[package.extras]
+abuse-signal = ["types-boto3-abuse-signal (>=1.44.0,<1.45.0)"]
+accessanalyzer = ["types-boto3-accessanalyzer (>=1.44.0,<1.45.0)"]
+account = ["types-boto3-account (>=1.44.0,<1.45.0)"]
+account-access = ["types-boto3-account-access (>=1.44.0,<1.45.0)"]
+account-access-runtime = ["types-boto3-account-access-runtime (>=1.44.0,<1.45.0)"]
+acm = ["types-boto3-acm (>=1.44.0,<1.45.0)"]
+acm-pca = ["types-boto3-acm-pca (>=1.44.0,<1.45.0)"]
+agent-discovery = ["types-boto3-agent-discovery (>=1.44.0,<1.45.0)"]
+agent-registry = ["types-boto3-agent-registry (>=1.44.0,<1.45.0)"]
+agent-registry-control = ["types-boto3-agent-registry-control (>=1.44.0,<1.45.0)"]
+aiops = ["types-boto3-aiops (>=1.44.0,<1.45.0)"]
+all = ["types-boto3-abuse-signal (>=1.44.0,<1.45.0)", "types-boto3-accessanalyzer (>=1.44.0,<1.45.0)", "types-boto3-account (>=1.44.0,<1.45.0)", "types-boto3-account-access (>=1.44.0,<1.45.0)", "types-boto3-account-access-runtime (>=1.44.0,<1.45.0)", "types-boto3-acm (>=1.44.0,<1.45.0)", "types-boto3-acm-pca (>=1.44.0,<1.45.0)", "types-boto3-agent-discovery (>=1.44.0,<1.45.0)", "types-boto3-agent-registry (>=1.44.0,<1.45.0)", "types-boto3-agent-registry-control (>=1.44.0,<1.45.0)", "types-boto3-aiops (>=1.44.0,<1.45.0)", "types-boto3-amp (>=1.44.0,<1.45.0)", "types-boto3-amplify (>=1.44.0,<1.45.0)", "types-boto3-amplifybackend (>=1.44.0,<1.45.0)", "types-boto3-amplifygen3 (>=1.44.0,<1.45.0)", "types-boto3-amplifyuibuilder (>=1.44.0,<1.45.0)", "types-boto3-apigateway (>=1.44.0,<1.45.0)", "types-boto3-apigatewaymanagementapi (>=1.44.0,<1.45.0)", "types-boto3-apigatewayv2 (>=1.44.0,<1.45.0)", "types-boto3-apiportal (>=1.44.0,<1.45.0)", "types-boto3-appconfig (>=1.44.0,<1.45.0)", "types-boto3-appconfigcloudextension (>=1.44.0,<1.45.0)", "types-boto3-appconfigdata (>=1.44.0,<1.45.0)", "types-boto3-appfabric (>=1.44.0,<1.45.0)", "types-boto3-appflow (>=1.44.0,<1.45.0)", "types-boto3-appintegrations (>=1.44.0,<1.45.0)", "types-boto3-application-autoscaling (>=1.44.0,<1.45.0)", "types-boto3-application-insights (>=1.44.0,<1.45.0)", "types-boto3-application-signals (>=1.44.0,<1.45.0)", "types-boto3-applicationcostprofiler (>=1.44.0,<1.45.0)", "types-boto3-appmesh (>=1.44.0,<1.45.0)", "types-boto3-appmonetization (>=1.44.0,<1.45.0)", "types-boto3-apprunner (>=1.44.0,<1.45.0)", "types-boto3-appstream (>=1.44.0,<1.45.0)", "types-boto3-appsync (>=1.44.0,<1.45.0)", "types-boto3-arc-region-switch (>=1.44.0,<1.45.0)", "types-boto3-arc-zonal-shift (>=1.44.0,<1.45.0)", "types-boto3-artifact (>=1.44.0,<1.45.0)", "types-boto3-assurance (>=1.44.0,<1.45.0)", "types-boto3-athena (>=1.44.0,<1.45.0)", "types-boto3-auditmanager (>=1.44.0,<1.45.0)", "types-boto3-autoscaling (>=1.44.0,<1.45.0)", "types-boto3-autoscaling-plans (>=1.44.0,<1.45.0)", "types-boto3-b2bi (>=1.44.0,<1.45.0)", "types-boto3-backup (>=1.44.0,<1.45.0)", "types-boto3-backup-external (>=1.44.0,<1.45.0)", "types-boto3-backup-gateway (>=1.44.0,<1.45.0)", "types-boto3-backupsearch (>=1.44.0,<1.45.0)", "types-boto3-batch (>=1.44.0,<1.45.0)", "types-boto3-bcm-dashboards (>=1.44.0,<1.45.0)", "types-boto3-bcm-data-exports (>=1.44.0,<1.45.0)", "types-boto3-bcm-pricing-calculator (>=1.44.0,<1.45.0)", "types-boto3-bcm-recommended-actions (>=1.44.0,<1.45.0)", "types-boto3-bedrock (>=1.44.0,<1.45.0)", "types-boto3-bedrock-agent (>=1.44.0,<1.45.0)", "types-boto3-bedrock-agent-runtime (>=1.44.0,<1.45.0)", "types-boto3-bedrock-agentcore (>=1.44.0,<1.45.0)", "types-boto3-bedrock-agentcore-control (>=1.44.0,<1.45.0)", "types-boto3-bedrock-data-automation (>=1.44.0,<1.45.0)", "types-boto3-bedrock-data-automation-runtime (>=1.44.0,<1.45.0)", "types-boto3-bedrock-runtime (>=1.44.0,<1.45.0)", "types-boto3-billing (>=1.44.0,<1.45.0)", "types-boto3-billingconductor (>=1.44.0,<1.45.0)", "types-boto3-braket (>=1.44.0,<1.45.0)", "types-boto3-budgets (>=1.44.0,<1.45.0)", "types-boto3-ce (>=1.44.0,<1.45.0)", "types-boto3-chatbot (>=1.44.0,<1.45.0)", "types-boto3-chime (>=1.44.0,<1.45.0)", "types-boto3-chime-sdk-identity (>=1.44.0,<1.45.0)", "types-boto3-chime-sdk-media-pipelines (>=1.44.0,<1.45.0)", "types-boto3-chime-sdk-meetings (>=1.44.0,<1.45.0)", "types-boto3-chime-sdk-messaging (>=1.44.0,<1.45.0)", "types-boto3-chime-sdk-voice (>=1.44.0,<1.45.0)", "types-boto3-cleanrooms (>=1.44.0,<1.45.0)", "types-boto3-cleanroomsml (>=1.44.0,<1.45.0)", "types-boto3-cloud9 (>=1.44.0,<1.45.0)", "types-boto3-cloudcontrol (>=1.44.0,<1.45.0)", "types-boto3-clouddirectory (>=1.44.0,<1.45.0)", "types-boto3-cloudextensions (>=1.44.0,<1.45.0)", "types-boto3-cloudformation (>=1.44.0,<1.45.0)", "types-boto3-cloudfront (>=1.44.0,<1.45.0)", "types-boto3-cloudfront-keyvaluestore (>=1.44.0,<1.45.0)", "types-boto3-cloudhsm (>=1.44.0,<1.45.0)", "types-boto3-cloudhsmv2 (>=1.44.0,<1.45.0)", "types-boto3-cloudsearch (>=1.44.0,<1.45.0)", "types-boto3-cloudsearchdomain (>=1.44.0,<1.45.0)", "types-boto3-cloudtrail (>=1.44.0,<1.45.0)", "types-boto3-cloudtrail-data (>=1.44.0,<1.45.0)", "types-boto3-cloudwatch (>=1.44.0,<1.45.0)", "types-boto3-cloudwatchomni (>=1.44.0,<1.45.0)", "types-boto3-codeartifact (>=1.44.0,<1.45.0)", "types-boto3-codebuild (>=1.44.0,<1.45.0)", "types-boto3-codecatalyst (>=1.44.0,<1.45.0)", "types-boto3-codecommit (>=1.44.0,<1.45.0)", "types-boto3-codeconnections (>=1.44.0,<1.45.0)", "types-boto3-codedeploy (>=1.44.0,<1.45.0)", "types-boto3-codeguru-reviewer (>=1.44.0,<1.45.0)", "types-boto3-codeguru-security (>=1.44.0,<1.45.0)", "types-boto3-codeguruprofiler (>=1.44.0,<1.45.0)", "types-boto3-codepipeline (>=1.44.0,<1.45.0)", "types-boto3-codestar-connections (>=1.44.0,<1.45.0)", "types-boto3-codestar-notifications (>=1.44.0,<1.45.0)", "types-boto3-cognito-identity (>=1.44.0,<1.45.0)", "types-boto3-cognito-idp (>=1.44.0,<1.45.0)", "types-boto3-cognito-sync (>=1.44.0,<1.45.0)", "types-boto3-comprehend (>=1.44.0,<1.45.0)", "types-boto3-comprehendmedical (>=1.44.0,<1.45.0)", "types-boto3-compute-optimizer (>=1.44.0,<1.45.0)", "types-boto3-compute-optimizer-automation (>=1.44.0,<1.45.0)", "types-boto3-config (>=1.44.0,<1.45.0)", "types-boto3-connect (>=1.44.0,<1.45.0)", "types-boto3-connect-contact-lens (>=1.44.0,<1.45.0)", "types-boto3-connectcampaigns (>=1.44.0,<1.45.0)", "types-boto3-connectcampaignsv2 (>=1.44.0,<1.45.0)", "types-boto3-connectcases (>=1.44.0,<1.45.0)", "types-boto3-connecthealth (>=1.44.0,<1.45.0)", "types-boto3-connectparticipant (>=1.44.0,<1.45.0)", "types-boto3-connectscheduling (>=1.44.0,<1.45.0)", "types-boto3-context (>=1.44.0,<1.45.0)", "types-boto3-continuum (>=1.44.0,<1.45.0)", "types-boto3-controlcatalog (>=1.44.0,<1.45.0)", "types-boto3-controltower (>=1.44.0,<1.45.0)", "types-boto3-cost-optimization-hub (>=1.44.0,<1.45.0)", "types-boto3-credentialbroker (>=1.44.0,<1.45.0)", "types-boto3-credentialbroker-control (>=1.44.0,<1.45.0)", "types-boto3-cur (>=1.44.0,<1.45.0)", "types-boto3-customer-profiles (>=1.44.0,<1.45.0)", "types-boto3-databrew (>=1.44.0,<1.45.0)", "types-boto3-dataexchange (>=1.44.0,<1.45.0)", "types-boto3-datapipeline (>=1.44.0,<1.45.0)", "types-boto3-datasync (>=1.44.0,<1.45.0)", "types-boto3-datazone (>=1.44.0,<1.45.0)", "types-boto3-dax (>=1.44.0,<1.45.0)", "types-boto3-deadline (>=1.44.0,<1.45.0)", "types-boto3-detective (>=1.44.0,<1.45.0)", "types-boto3-devicefarm (>=1.44.0,<1.45.0)", "types-boto3-devops-agent (>=1.44.0,<1.45.0)", "types-boto3-devops-guru (>=1.44.0,<1.45.0)", "types-boto3-directconnect (>=1.44.0,<1.45.0)", "types-boto3-discovery (>=1.44.0,<1.45.0)", "types-boto3-dlm (>=1.44.0,<1.45.0)", "types-boto3-dms (>=1.44.0,<1.45.0)", "types-boto3-docdb (>=1.44.0,<1.45.0)", "types-boto3-docdb-elastic (>=1.44.0,<1.45.0)", "types-boto3-drs (>=1.44.0,<1.45.0)", "types-boto3-ds (>=1.44.0,<1.45.0)", "types-boto3-ds-data (>=1.44.0,<1.45.0)", "types-boto3-dsql (>=1.44.0,<1.45.0)", "types-boto3-dynamodb (>=1.44.0,<1.45.0)", "types-boto3-dynamodbstreams (>=1.44.0,<1.45.0)", "types-boto3-ebs (>=1.44.0,<1.45.0)", "types-boto3-ec2 (>=1.44.0,<1.45.0)", "types-boto3-ec2-instance-connect (>=1.44.0,<1.45.0)", "types-boto3-ecr (>=1.44.0,<1.45.0)", "types-boto3-ecr-public (>=1.44.0,<1.45.0)", "types-boto3-ecs (>=1.44.0,<1.45.0)", "types-boto3-efs (>=1.44.0,<1.45.0)", "types-boto3-eks (>=1.44.0,<1.45.0)", "types-boto3-eks-auth (>=1.44.0,<1.45.0)", "types-boto3-elasticache (>=1.44.0,<1.45.0)", "types-boto3-elasticbeanstalk (>=1.44.0,<1.45.0)", "types-boto3-elb (>=1.44.0,<1.45.0)", "types-boto3-elb-proxy (>=1.44.0,<1.45.0)", "types-boto3-elbv2 (>=1.44.0,<1.45.0)", "types-boto3-elementalinference (>=1.44.0,<1.45.0)", "types-boto3-emr (>=1.44.0,<1.45.0)", "types-boto3-emr-containers (>=1.44.0,<1.45.0)", "types-boto3-emr-serverless (>=1.44.0,<1.45.0)", "types-boto3-endusermessaging (>=1.44.0,<1.45.0)", "types-boto3-entityresolution (>=1.44.0,<1.45.0)", "types-boto3-es (>=1.44.0,<1.45.0)", "types-boto3-eventbridgev2 (>=1.44.0,<1.45.0)", "types-boto3-events (>=1.44.0,<1.45.0)", "types-boto3-evs (>=1.44.0,<1.45.0)", "types-boto3-firehose (>=1.44.0,<1.45.0)", "types-boto3-fis (>=1.44.0,<1.45.0)", "types-boto3-fms (>=1.44.0,<1.45.0)", "types-boto3-forecast (>=1.44.0,<1.45.0)", "types-boto3-forecastquery (>=1.44.0,<1.45.0)", "types-boto3-frauddetector (>=1.44.0,<1.45.0)", "types-boto3-freetier (>=1.44.0,<1.45.0)", "types-boto3-fsx (>=1.44.0,<1.45.0)", "types-boto3-gamelift (>=1.44.0,<1.45.0)", "types-boto3-gameliftstreams (>=1.44.0,<1.45.0)", "types-boto3-geo-maps (>=1.44.0,<1.45.0)", "types-boto3-geo-places (>=1.44.0,<1.45.0)", "types-boto3-geo-routes (>=1.44.0,<1.45.0)", "types-boto3-glacier (>=1.44.0,<1.45.0)", "types-boto3-globalaccelerator (>=1.44.0,<1.45.0)", "types-boto3-glue (>=1.44.0,<1.45.0)", "types-boto3-grafana (>=1.44.0,<1.45.0)", "types-boto3-greengrass (>=1.44.0,<1.45.0)", "types-boto3-greengrassv2 (>=1.44.0,<1.45.0)", "types-boto3-groundstation (>=1.44.0,<1.45.0)", "types-boto3-guardduty (>=1.44.0,<1.45.0)", "types-boto3-health (>=1.44.0,<1.45.0)", "types-boto3-healthlake (>=1.44.0,<1.45.0)", "types-boto3-iam (>=1.44.0,<1.45.0)", "types-boto3-iam-toolbox (>=1.44.0,<1.45.0)", "types-boto3-identitystore (>=1.44.0,<1.45.0)", "types-boto3-imagebuilder (>=1.44.0,<1.45.0)", "types-boto3-importexport (>=1.44.0,<1.45.0)", "types-boto3-inspector (>=1.44.0,<1.45.0)", "types-boto3-inspector-scan (>=1.44.0,<1.45.0)", "types-boto3-inspector2 (>=1.44.0,<1.45.0)", "types-boto3-interconnect (>=1.44.0,<1.45.0)", "types-boto3-internetmonitor (>=1.44.0,<1.45.0)", "types-boto3-invoicing (>=1.44.0,<1.45.0)", "types-boto3-iot (>=1.44.0,<1.45.0)", "types-boto3-iot-data (>=1.44.0,<1.45.0)", "types-boto3-iot-jobs-data (>=1.44.0,<1.45.0)", "types-boto3-iot-managed-integrations (>=1.44.0,<1.45.0)", "types-boto3-iotdeviceadvisor (>=1.44.0,<1.45.0)", "types-boto3-iotfleetwise (>=1.44.0,<1.45.0)", "types-boto3-iotsecuretunneling (>=1.44.0,<1.45.0)", "types-boto3-iotsitewise (>=1.44.0,<1.45.0)", "types-boto3-iotthingsgraph (>=1.44.0,<1.45.0)", "types-boto3-iottwinmaker (>=1.44.0,<1.45.0)", "types-boto3-iotwireless (>=1.44.0,<1.45.0)", "types-boto3-ivs (>=1.44.0,<1.45.0)", "types-boto3-ivs-realtime (>=1.44.0,<1.45.0)", "types-boto3-ivschat (>=1.44.0,<1.45.0)", "types-boto3-kafka (>=1.44.0,<1.45.0)", "types-boto3-kafkaconnect (>=1.44.0,<1.45.0)", "types-boto3-kendra (>=1.44.0,<1.45.0)", "types-boto3-kendra-ranking (>=1.44.0,<1.45.0)", "types-boto3-keyspaces (>=1.44.0,<1.45.0)", "types-boto3-keyspacesstreams (>=1.44.0,<1.45.0)", "types-boto3-kinesis (>=1.44.0,<1.45.0)", "types-boto3-kinesis-video-archived-media (>=1.44.0,<1.45.0)", "types-boto3-kinesis-video-media (>=1.44.0,<1.45.0)", "types-boto3-kinesis-video-signaling (>=1.44.0,<1.45.0)", "types-boto3-kinesis-video-webrtc-storage (>=1.44.0,<1.45.0)", "types-boto3-kinesisanalytics (>=1.44.0,<1.45.0)", "types-boto3-kinesisanalyticsv2 (>=1.44.0,<1.45.0)", "types-boto3-kinesisvideo (>=1.44.0,<1.45.0)", "types-boto3-kms (>=1.44.0,<1.45.0)", "types-boto3-lakeformation (>=1.44.0,<1.45.0)", "types-boto3-lambda (>=1.44.0,<1.45.0)", "types-boto3-lambda-core (>=1.44.0,<1.45.0)", "types-boto3-lambda-microvms (>=1.44.0,<1.45.0)", "types-boto3-lambda-web (>=1.44.0,<1.45.0)", "types-boto3-launch-wizard (>=1.44.0,<1.45.0)", "types-boto3-lex-models (>=1.44.0,<1.45.0)", "types-boto3-lex-runtime (>=1.44.0,<1.45.0)", "types-boto3-lexv2-models (>=1.44.0,<1.45.0)", "types-boto3-lexv2-runtime (>=1.44.0,<1.45.0)", "types-boto3-license-manager (>=1.44.0,<1.45.0)", "types-boto3-license-manager-linux-subscriptions (>=1.44.0,<1.45.0)", "types-boto3-license-manager-user-subscriptions (>=1.44.0,<1.45.0)", "types-boto3-lightsail (>=1.44.0,<1.45.0)", "types-boto3-location (>=1.44.0,<1.45.0)", "types-boto3-logs (>=1.44.0,<1.45.0)", "types-boto3-lookoutequipment (>=1.44.0,<1.45.0)", "types-boto3-m2 (>=1.44.0,<1.45.0)", "types-boto3-machinelearning (>=1.44.0,<1.45.0)", "types-boto3-macie2 (>=1.44.0,<1.45.0)", "types-boto3-mailmanager (>=1.44.0,<1.45.0)", "types-boto3-managedblockchain (>=1.44.0,<1.45.0)", "types-boto3-managedblockchain-query (>=1.44.0,<1.45.0)", "types-boto3-marketplace-agreement (>=1.44.0,<1.45.0)", "types-boto3-marketplace-catalog (>=1.44.0,<1.45.0)", "types-boto3-marketplace-deployment (>=1.44.0,<1.45.0)", "types-boto3-marketplace-discovery (>=1.44.0,<1.45.0)", "types-boto3-marketplace-entitlement (>=1.44.0,<1.45.0)", "types-boto3-marketplace-reporting (>=1.44.0,<1.45.0)", "types-boto3-marketplacecommerceanalytics (>=1.44.0,<1.45.0)", "types-boto3-mediaconnect (>=1.44.0,<1.45.0)", "types-boto3-mediaconvert (>=1.44.0,<1.45.0)", "types-boto3-medialive (>=1.44.0,<1.45.0)", "types-boto3-mediapackage (>=1.44.0,<1.45.0)", "types-boto3-mediapackage-vod (>=1.44.0,<1.45.0)", "types-boto3-mediapackagev2 (>=1.44.0,<1.45.0)", "types-boto3-mediastore (>=1.44.0,<1.45.0)", "types-boto3-mediastore-data (>=1.44.0,<1.45.0)", "types-boto3-mediatailor (>=1.44.0,<1.45.0)", "types-boto3-medical-imaging (>=1.44.0,<1.45.0)", "types-boto3-memorydb (>=1.44.0,<1.45.0)", "types-boto3-meteringmarketplace (>=1.44.0,<1.45.0)", "types-boto3-mgh (>=1.44.0,<1.45.0)", "types-boto3-mgn (>=1.44.0,<1.45.0)", "types-boto3-migration-hub-refactor-spaces (>=1.44.0,<1.45.0)", "types-boto3-migrationhub-config (>=1.44.0,<1.45.0)", "types-boto3-migrationhuborchestrator (>=1.44.0,<1.45.0)", "types-boto3-migrationhubstrategy (>=1.44.0,<1.45.0)", "types-boto3-mpa (>=1.44.0,<1.45.0)", "types-boto3-mq (>=1.44.0,<1.45.0)", "types-boto3-mturk (>=1.44.0,<1.45.0)", "types-boto3-mwaa (>=1.44.0,<1.45.0)", "types-boto3-mwaa-serverless (>=1.44.0,<1.45.0)", "types-boto3-neptune (>=1.44.0,<1.45.0)", "types-boto3-neptune-graph (>=1.44.0,<1.45.0)", "types-boto3-neptunedata (>=1.44.0,<1.45.0)", "types-boto3-network-firewall (>=1.44.0,<1.45.0)", "types-boto3-network-security-manager (>=1.44.0,<1.45.0)", "types-boto3-networkflowmonitor (>=1.44.0,<1.45.0)", "types-boto3-networkmanager (>=1.44.0,<1.45.0)", "types-boto3-networkmonitor (>=1.44.0,<1.45.0)", "types-boto3-notifications (>=1.44.0,<1.45.0)", "types-boto3-notificationscontacts (>=1.44.0,<1.45.0)", "types-boto3-nova-act (>=1.44.0,<1.45.0)", "types-boto3-oam (>=1.44.0,<1.45.0)", "types-boto3-observabilityadmin (>=1.44.0,<1.45.0)", "types-boto3-odb (>=1.44.0,<1.45.0)", "types-boto3-omics (>=1.44.0,<1.45.0)", "types-boto3-opensearch (>=1.44.0,<1.45.0)", "types-boto3-opensearchmemory (>=1.44.0,<1.45.0)", "types-boto3-opensearchserverless (>=1.44.0,<1.45.0)", "types-boto3-organizations (>=1.44.0,<1.45.0)", "types-boto3-osis (>=1.44.0,<1.45.0)", "types-boto3-outposts (>=1.44.0,<1.45.0)", "types-boto3-partnercentral-account (>=1.44.0,<1.45.0)", "types-boto3-partnercentral-analytics (>=1.44.0,<1.45.0)", "types-boto3-partnercentral-benefits (>=1.44.0,<1.45.0)", "types-boto3-partnercentral-channel (>=1.44.0,<1.45.0)", "types-boto3-partnercentral-marketing (>=1.44.0,<1.45.0)", "types-boto3-partnercentral-revenue-measurement (>=1.44.0,<1.45.0)", "types-boto3-partnercentral-selling (>=1.44.0,<1.45.0)", "types-boto3-payment-cryptography (>=1.44.0,<1.45.0)", "types-boto3-payment-cryptography-data (>=1.44.0,<1.45.0)", "types-boto3-payments (>=1.44.0,<1.45.0)", "types-boto3-pca-connector-ad (>=1.44.0,<1.45.0)", "types-boto3-pca-connector-scep (>=1.44.0,<1.45.0)", "types-boto3-pcs (>=1.44.0,<1.45.0)", "types-boto3-personalize (>=1.44.0,<1.45.0)", "types-boto3-personalize-events (>=1.44.0,<1.45.0)", "types-boto3-personalize-runtime (>=1.44.0,<1.45.0)", "types-boto3-pi (>=1.44.0,<1.45.0)", "types-boto3-pinpoint (>=1.44.0,<1.45.0)", "types-boto3-pinpoint-email (>=1.44.0,<1.45.0)", "types-boto3-pinpoint-sms-voice (>=1.44.0,<1.45.0)", "types-boto3-pinpoint-sms-voice-v2 (>=1.44.0,<1.45.0)", "types-boto3-pipes (>=1.44.0,<1.45.0)", "types-boto3-polly (>=1.44.0,<1.45.0)", "types-boto3-pricing (>=1.44.0,<1.45.0)", "types-boto3-pricing-plan-manager (>=1.44.0,<1.45.0)", "types-boto3-proton (>=1.44.0,<1.45.0)", "types-boto3-qapps (>=1.44.0,<1.45.0)", "types-boto3-qbusiness (>=1.44.0,<1.45.0)", "types-boto3-qconnect (>=1.44.0,<1.45.0)", "types-boto3-quicksight (>=1.44.0,<1.45.0)", "types-boto3-ram (>=1.44.0,<1.45.0)", "types-boto3-rbin (>=1.44.0,<1.45.0)", "types-boto3-rds (>=1.44.0,<1.45.0)", "types-boto3-rds-data (>=1.44.0,<1.45.0)", "types-boto3-redshift (>=1.44.0,<1.45.0)", "types-boto3-redshift-data (>=1.44.0,<1.45.0)", "types-boto3-redshift-serverless (>=1.44.0,<1.45.0)", "types-boto3-rekognition (>=1.44.0,<1.45.0)", "types-boto3-repostspace (>=1.44.0,<1.45.0)", "types-boto3-resiliencehub (>=1.44.0,<1.45.0)", "types-boto3-resiliencehubv2 (>=1.44.0,<1.45.0)", "types-boto3-resource-explorer-2 (>=1.44.0,<1.45.0)", "types-boto3-resource-groups (>=1.44.0,<1.45.0)", "types-boto3-resourcegroupstaggingapi (>=1.44.0,<1.45.0)", "types-boto3-rolesanywhere (>=1.44.0,<1.45.0)", "types-boto3-route53 (>=1.44.0,<1.45.0)", "types-boto3-route53-recovery-cluster (>=1.44.0,<1.45.0)", "types-boto3-route53-recovery-control-config (>=1.44.0,<1.45.0)", "types-boto3-route53-recovery-readiness (>=1.44.0,<1.45.0)", "types-boto3-route53domains (>=1.44.0,<1.45.0)", "types-boto3-route53globalresolver (>=1.44.0,<1.45.0)", "types-boto3-route53profiles (>=1.44.0,<1.45.0)", "types-boto3-route53resolver (>=1.44.0,<1.45.0)", "types-boto3-rtbfabric (>=1.44.0,<1.45.0)", "types-boto3-rum (>=1.44.0,<1.45.0)", "types-boto3-s3 (>=1.44.0,<1.45.0)", "types-boto3-s3control (>=1.44.0,<1.45.0)", "types-boto3-s3files (>=1.44.0,<1.45.0)", "types-boto3-s3outposts (>=1.44.0,<1.45.0)", "types-boto3-s3tables (>=1.44.0,<1.45.0)", "types-boto3-s3vectors (>=1.44.0,<1.45.0)", "types-boto3-sagemaker (>=1.44.0,<1.45.0)", "types-boto3-sagemaker-a2i-runtime (>=1.44.0,<1.45.0)", "types-boto3-sagemaker-edge (>=1.44.0,<1.45.0)", "types-boto3-sagemaker-featurestore-runtime (>=1.44.0,<1.45.0)", "types-boto3-sagemaker-gateway-runtime (>=1.44.0,<1.45.0)", "types-boto3-sagemaker-geospatial (>=1.44.0,<1.45.0)", "types-boto3-sagemaker-inference-router-runtime (>=1.44.0,<1.45.0)", "types-boto3-sagemaker-metrics (>=1.44.0,<1.45.0)", "types-boto3-sagemaker-runtime (>=1.44.0,<1.45.0)", "types-boto3-sagemakerjobruntime (>=1.44.0,<1.45.0)", "types-boto3-sagemakertrainingsessionruntime (>=1.44.0,<1.45.0)", "types-boto3-savingsplans (>=1.44.0,<1.45.0)", "types-boto3-scheduler (>=1.44.0,<1.45.0)", "types-boto3-schemas (>=1.44.0,<1.45.0)", "types-boto3-sdb (>=1.44.0,<1.45.0)", "types-boto3-secretsmanager (>=1.44.0,<1.45.0)", "types-boto3-security-ir (>=1.44.0,<1.45.0)", "types-boto3-securityagent (>=1.44.0,<1.45.0)", "types-boto3-securityhub (>=1.44.0,<1.45.0)", "types-boto3-securitylake (>=1.44.0,<1.45.0)", "types-boto3-serverlessrepo (>=1.44.0,<1.45.0)", "types-boto3-service-quotas (>=1.44.0,<1.45.0)", "types-boto3-servicecatalog (>=1.44.0,<1.45.0)", "types-boto3-servicecatalog-appregistry (>=1.44.0,<1.45.0)", "types-boto3-servicediscovery (>=1.44.0,<1.45.0)", "types-boto3-ses (>=1.44.0,<1.45.0)", "types-boto3-sesv2 (>=1.44.0,<1.45.0)", "types-boto3-shield (>=1.44.0,<1.45.0)", "types-boto3-signer (>=1.44.0,<1.45.0)", "types-boto3-signer-data (>=1.44.0,<1.45.0)", "types-boto3-signin (>=1.44.0,<1.45.0)", "types-boto3-simpledbv2 (>=1.44.0,<1.45.0)", "types-boto3-snow-device-management (>=1.44.0,<1.45.0)", "types-boto3-snowball (>=1.44.0,<1.45.0)", "types-boto3-sns (>=1.44.0,<1.45.0)", "types-boto3-socialmessaging (>=1.44.0,<1.45.0)", "types-boto3-sqs (>=1.44.0,<1.45.0)", "types-boto3-ssm (>=1.44.0,<1.45.0)", "types-boto3-ssm-contacts (>=1.44.0,<1.45.0)", "types-boto3-ssm-guiconnect (>=1.44.0,<1.45.0)", "types-boto3-ssm-incidents (>=1.44.0,<1.45.0)", "types-boto3-ssm-quicksetup (>=1.44.0,<1.45.0)", "types-boto3-ssm-sap (>=1.44.0,<1.45.0)", "types-boto3-sso (>=1.44.0,<1.45.0)", "types-boto3-sso-admin (>=1.44.0,<1.45.0)", "types-boto3-sso-oidc (>=1.44.0,<1.45.0)", "types-boto3-startups (>=1.44.0,<1.45.0)", "types-boto3-stepfunctions (>=1.44.0,<1.45.0)", "types-boto3-storagegateway (>=1.44.0,<1.45.0)", "types-boto3-sts (>=1.44.0,<1.45.0)", "types-boto3-supplychain (>=1.44.0,<1.45.0)", "types-boto3-support (>=1.44.0,<1.45.0)", "types-boto3-support-app (>=1.44.0,<1.45.0)", "types-boto3-supportauthz (>=1.44.0,<1.45.0)", "types-boto3-sustainability (>=1.44.0,<1.45.0)", "types-boto3-swf (>=1.44.0,<1.45.0)", "types-boto3-synthetics (>=1.44.0,<1.45.0)", "types-boto3-taxsettings (>=1.44.0,<1.45.0)", "types-boto3-textract (>=1.44.0,<1.45.0)", "types-boto3-timestream-influxdb (>=1.44.0,<1.45.0)", "types-boto3-timestream-query (>=1.44.0,<1.45.0)", "types-boto3-timestream-write (>=1.44.0,<1.45.0)", "types-boto3-transcribe (>=1.44.0,<1.45.0)", "types-boto3-transfer (>=1.44.0,<1.45.0)", "types-boto3-translate (>=1.44.0,<1.45.0)", "types-boto3-trustedadvisor (>=1.44.0,<1.45.0)", "types-boto3-uxc (>=1.44.0,<1.45.0)", "types-boto3-verifiedpermissions (>=1.44.0,<1.45.0)", "types-boto3-voice-id (>=1.44.0,<1.45.0)", "types-boto3-vpc-lattice (>=1.44.0,<1.45.0)", "types-boto3-waf (>=1.44.0,<1.45.0)", "types-boto3-waf-regional (>=1.44.0,<1.45.0)", "types-boto3-wafv2 (>=1.44.0,<1.45.0)", "types-boto3-wellarchitected (>=1.44.0,<1.45.0)", "types-boto3-wickr (>=1.44.0,<1.45.0)", "types-boto3-wisdom (>=1.44.0,<1.45.0)", "types-boto3-workdocs (>=1.44.0,<1.45.0)", "types-boto3-workmail (>=1.44.0,<1.45.0)", "types-boto3-workmailmessageflow (>=1.44.0,<1.45.0)", "types-boto3-workspaces (>=1.44.0,<1.45.0)", "types-boto3-workspaces-instances (>=1.44.0,<1.45.0)", "types-boto3-workspaces-thin-client (>=1.44.0,<1.45.0)", "types-boto3-workspaces-web (>=1.44.0,<1.45.0)", "types-boto3-xray (>=1.44.0,<1.45.0)"]
+amp = ["types-boto3-amp (>=1.44.0,<1.45.0)"]
+amplify = ["types-boto3-amplify (>=1.44.0,<1.45.0)"]
+amplifybackend = ["types-boto3-amplifybackend (>=1.44.0,<1.45.0)"]
+amplifygen3 = ["types-boto3-amplifygen3 (>=1.44.0,<1.45.0)"]
+amplifyuibuilder = ["types-boto3-amplifyuibuilder (>=1.44.0,<1.45.0)"]
+apigateway = ["types-boto3-apigateway (>=1.44.0,<1.45.0)"]
+apigatewaymanagementapi = ["types-boto3-apigatewaymanagementapi (>=1.44.0,<1.45.0)"]
+apigatewayv2 = ["types-boto3-apigatewayv2 (>=1.44.0,<1.45.0)"]
+apiportal = ["types-boto3-apiportal (>=1.44.0,<1.45.0)"]
+appconfig = ["types-boto3-appconfig (>=1.44.0,<1.45.0)"]
+appconfigcloudextension = ["types-boto3-appconfigcloudextension (>=1.44.0,<1.45.0)"]
+appconfigdata = ["types-boto3-appconfigdata (>=1.44.0,<1.45.0)"]
+appfabric = ["types-boto3-appfabric (>=1.44.0,<1.45.0)"]
+appflow = ["types-boto3-appflow (>=1.44.0,<1.45.0)"]
+appintegrations = ["types-boto3-appintegrations (>=1.44.0,<1.45.0)"]
+application-autoscaling = ["types-boto3-application-autoscaling (>=1.44.0,<1.45.0)"]
+application-insights = ["types-boto3-application-insights (>=1.44.0,<1.45.0)"]
+application-signals = ["types-boto3-application-signals (>=1.44.0,<1.45.0)"]
+applicationcostprofiler = ["types-boto3-applicationcostprofiler (>=1.44.0,<1.45.0)"]
+appmesh = ["types-boto3-appmesh (>=1.44.0,<1.45.0)"]
+appmonetization = ["types-boto3-appmonetization (>=1.44.0,<1.45.0)"]
+apprunner = ["types-boto3-apprunner (>=1.44.0,<1.45.0)"]
+appstream = ["types-boto3-appstream (>=1.44.0,<1.45.0)"]
+appsync = ["types-boto3-appsync (>=1.44.0,<1.45.0)"]
+arc-region-switch = ["types-boto3-arc-region-switch (>=1.44.0,<1.45.0)"]
+arc-zonal-shift = ["types-boto3-arc-zonal-shift (>=1.44.0,<1.45.0)"]
+artifact = ["types-boto3-artifact (>=1.44.0,<1.45.0)"]
+assurance = ["types-boto3-assurance (>=1.44.0,<1.45.0)"]
+athena = ["types-boto3-athena (>=1.44.0,<1.45.0)"]
+auditmanager = ["types-boto3-auditmanager (>=1.44.0,<1.45.0)"]
+autoscaling = ["types-boto3-autoscaling (>=1.44.0,<1.45.0)"]
+autoscaling-plans = ["types-boto3-autoscaling-plans (>=1.44.0,<1.45.0)"]
+b2bi = ["types-boto3-b2bi (>=1.44.0,<1.45.0)"]
+backup = ["types-boto3-backup (>=1.44.0,<1.45.0)"]
+backup-external = ["types-boto3-backup-external (>=1.44.0,<1.45.0)"]
+backup-gateway = ["types-boto3-backup-gateway (>=1.44.0,<1.45.0)"]
+backupsearch = ["types-boto3-backupsearch (>=1.44.0,<1.45.0)"]
+batch = ["types-boto3-batch (>=1.44.0,<1.45.0)"]
+bcm-dashboards = ["types-boto3-bcm-dashboards (>=1.44.0,<1.45.0)"]
+bcm-data-exports = ["types-boto3-bcm-data-exports (>=1.44.0,<1.45.0)"]
+bcm-pricing-calculator = ["types-boto3-bcm-pricing-calculator (>=1.44.0,<1.45.0)"]
+bcm-recommended-actions = ["types-boto3-bcm-recommended-actions (>=1.44.0,<1.45.0)"]
+bedrock = ["types-boto3-bedrock (>=1.44.0,<1.45.0)"]
+bedrock-agent = ["types-boto3-bedrock-agent (>=1.44.0,<1.45.0)"]
+bedrock-agent-runtime = ["types-boto3-bedrock-agent-runtime (>=1.44.0,<1.45.0)"]
+bedrock-agentcore = ["types-boto3-bedrock-agentcore (>=1.44.0,<1.45.0)"]
+bedrock-agentcore-control = ["types-boto3-bedrock-agentcore-control (>=1.44.0,<1.45.0)"]
+bedrock-data-automation = ["types-boto3-bedrock-data-automation (>=1.44.0,<1.45.0)"]
+bedrock-data-automation-runtime = ["types-boto3-bedrock-data-automation-runtime (>=1.44.0,<1.45.0)"]
+bedrock-runtime = ["types-boto3-bedrock-runtime (>=1.44.0,<1.45.0)"]
+billing = ["types-boto3-billing (>=1.44.0,<1.45.0)"]
+billingconductor = ["types-boto3-billingconductor (>=1.44.0,<1.45.0)"]
+boto3 = ["boto3 (==1.44.23)"]
+braket = ["types-boto3-braket (>=1.44.0,<1.45.0)"]
+budgets = ["types-boto3-budgets (>=1.44.0,<1.45.0)"]
+ce = ["types-boto3-ce (>=1.44.0,<1.45.0)"]
+chatbot = ["types-boto3-chatbot (>=1.44.0,<1.45.0)"]
+chime = ["types-boto3-chime (>=1.44.0,<1.45.0)"]
+chime-sdk-identity = ["types-boto3-chime-sdk-identity (>=1.44.0,<1.45.0)"]
+chime-sdk-media-pipelines = ["types-boto3-chime-sdk-media-pipelines (>=1.44.0,<1.45.0)"]
+chime-sdk-meetings = ["types-boto3-chime-sdk-meetings (>=1.44.0,<1.45.0)"]
+chime-sdk-messaging = ["types-boto3-chime-sdk-messaging (>=1.44.0,<1.45.0)"]
+chime-sdk-voice = ["types-boto3-chime-sdk-voice (>=1.44.0,<1.45.0)"]
+cleanrooms = ["types-boto3-cleanrooms (>=1.44.0,<1.45.0)"]
+cleanroomsml = ["types-boto3-cleanroomsml (>=1.44.0,<1.45.0)"]
+cloud9 = ["types-boto3-cloud9 (>=1.44.0,<1.45.0)"]
+cloudcontrol = ["types-boto3-cloudcontrol (>=1.44.0,<1.45.0)"]
+clouddirectory = ["types-boto3-clouddirectory (>=1.44.0,<1.45.0)"]
+cloudextensions = ["types-boto3-cloudextensions (>=1.44.0,<1.45.0)"]
+cloudformation = ["types-boto3-cloudformation (>=1.44.0,<1.45.0)"]
+cloudfront = ["types-boto3-cloudfront (>=1.44.0,<1.45.0)"]
+cloudfront-keyvaluestore = ["types-boto3-cloudfront-keyvaluestore (>=1.44.0,<1.45.0)"]
+cloudhsm = ["types-boto3-cloudhsm (>=1.44.0,<1.45.0)"]
+cloudhsmv2 = ["types-boto3-cloudhsmv2 (>=1.44.0,<1.45.0)"]
+cloudsearch = ["types-boto3-cloudsearch (>=1.44.0,<1.45.0)"]
+cloudsearchdomain = ["types-boto3-cloudsearchdomain (>=1.44.0,<1.45.0)"]
+cloudtrail = ["types-boto3-cloudtrail (>=1.44.0,<1.45.0)"]
+cloudtrail-data = ["types-boto3-cloudtrail-data (>=1.44.0,<1.45.0)"]
+cloudwatch = ["types-boto3-cloudwatch (>=1.44.0,<1.45.0)"]
+cloudwatchomni = ["types-boto3-cloudwatchomni (>=1.44.0,<1.45.0)"]
+codeartifact = ["types-boto3-codeartifact (>=1.44.0,<1.45.0)"]
+codebuild = ["types-boto3-codebuild (>=1.44.0,<1.45.0)"]
+codecatalyst = ["types-boto3-codecatalyst (>=1.44.0,<1.45.0)"]
+codecommit = ["types-boto3-codecommit (>=1.44.0,<1.45.0)"]
+codeconnections = ["types-boto3-codeconnections (>=1.44.0,<1.45.0)"]
+codedeploy = ["types-boto3-codedeploy (>=1.44.0,<1.45.0)"]
+codeguru-reviewer = ["types-boto3-codeguru-reviewer (>=1.44.0,<1.45.0)"]
+codeguru-security = ["types-boto3-codeguru-security (>=1.44.0,<1.45.0)"]
+codeguruprofiler = ["types-boto3-codeguruprofiler (>=1.44.0,<1.45.0)"]
+codepipeline = ["types-boto3-codepipeline (>=1.44.0,<1.45.0)"]
+codestar-connections = ["types-boto3-codestar-connections (>=1.44.0,<1.45.0)"]
+codestar-notifications = ["types-boto3-codestar-notifications (>=1.44.0,<1.45.0)"]
+cognito-identity = ["types-boto3-cognito-identity (>=1.44.0,<1.45.0)"]
+cognito-idp = ["types-boto3-cognito-idp (>=1.44.0,<1.45.0)"]
+cognito-sync = ["types-boto3-cognito-sync (>=1.44.0,<1.45.0)"]
+comprehend = ["types-boto3-comprehend (>=1.44.0,<1.45.0)"]
+comprehendmedical = ["types-boto3-comprehendmedical (>=1.44.0,<1.45.0)"]
+compute-optimizer = ["types-boto3-compute-optimizer (>=1.44.0,<1.45.0)"]
+compute-optimizer-automation = ["types-boto3-compute-optimizer-automation (>=1.44.0,<1.45.0)"]
+config = ["types-boto3-config (>=1.44.0,<1.45.0)"]
+connect = ["types-boto3-connect (>=1.44.0,<1.45.0)"]
+connect-contact-lens = ["types-boto3-connect-contact-lens (>=1.44.0,<1.45.0)"]
+connectcampaigns = ["types-boto3-connectcampaigns (>=1.44.0,<1.45.0)"]
+connectcampaignsv2 = ["types-boto3-connectcampaignsv2 (>=1.44.0,<1.45.0)"]
+connectcases = ["types-boto3-connectcases (>=1.44.0,<1.45.0)"]
+connecthealth = ["types-boto3-connecthealth (>=1.44.0,<1.45.0)"]
+connectparticipant = ["types-boto3-connectparticipant (>=1.44.0,<1.45.0)"]
+connectscheduling = ["types-boto3-connectscheduling (>=1.44.0,<1.45.0)"]
+context = ["types-boto3-context (>=1.44.0,<1.45.0)"]
+continuum = ["types-boto3-continuum (>=1.44.0,<1.45.0)"]
+controlcatalog = ["types-boto3-controlcatalog (>=1.44.0,<1.45.0)"]
+controltower = ["types-boto3-controltower (>=1.44.0,<1.45.0)"]
+cost-optimization-hub = ["types-boto3-cost-optimization-hub (>=1.44.0,<1.45.0)"]
+credentialbroker = ["types-boto3-credentialbroker (>=1.44.0,<1.45.0)"]
+credentialbroker-control = ["types-boto3-credentialbroker-control (>=1.44.0,<1.45.0)"]
+cur = ["types-boto3-cur (>=1.44.0,<1.45.0)"]
+customer-profiles = ["types-boto3-customer-profiles (>=1.44.0,<1.45.0)"]
+databrew = ["types-boto3-databrew (>=1.44.0,<1.45.0)"]
+dataexchange = ["types-boto3-dataexchange (>=1.44.0,<1.45.0)"]
+datapipeline = ["types-boto3-datapipeline (>=1.44.0,<1.45.0)"]
+datasync = ["types-boto3-datasync (>=1.44.0,<1.45.0)"]
+datazone = ["types-boto3-datazone (>=1.44.0,<1.45.0)"]
+dax = ["types-boto3-dax (>=1.44.0,<1.45.0)"]
+deadline = ["types-boto3-deadline (>=1.44.0,<1.45.0)"]
+detective = ["types-boto3-detective (>=1.44.0,<1.45.0)"]
+devicefarm = ["types-boto3-devicefarm (>=1.44.0,<1.45.0)"]
+devops-agent = ["types-boto3-devops-agent (>=1.44.0,<1.45.0)"]
+devops-guru = ["types-boto3-devops-guru (>=1.44.0,<1.45.0)"]
+directconnect = ["types-boto3-directconnect (>=1.44.0,<1.45.0)"]
+discovery = ["types-boto3-discovery (>=1.44.0,<1.45.0)"]
+dlm = ["types-boto3-dlm (>=1.44.0,<1.45.0)"]
+dms = ["types-boto3-dms (>=1.44.0,<1.45.0)"]
+docdb = ["types-boto3-docdb (>=1.44.0,<1.45.0)"]
+docdb-elastic = ["types-boto3-docdb-elastic (>=1.44.0,<1.45.0)"]
+drs = ["types-boto3-drs (>=1.44.0,<1.45.0)"]
+ds = ["types-boto3-ds (>=1.44.0,<1.45.0)"]
+ds-data = ["types-boto3-ds-data (>=1.44.0,<1.45.0)"]
+dsql = ["types-boto3-dsql (>=1.44.0,<1.45.0)"]
+dynamodb = ["types-boto3-dynamodb (>=1.44.0,<1.45.0)"]
+dynamodbstreams = ["types-boto3-dynamodbstreams (>=1.44.0,<1.45.0)"]
+ebs = ["types-boto3-ebs (>=1.44.0,<1.45.0)"]
+ec2 = ["types-boto3-ec2 (>=1.44.0,<1.45.0)"]
+ec2-instance-connect = ["types-boto3-ec2-instance-connect (>=1.44.0,<1.45.0)"]
+ecr = ["types-boto3-ecr (>=1.44.0,<1.45.0)"]
+ecr-public = ["types-boto3-ecr-public (>=1.44.0,<1.45.0)"]
+ecs = ["types-boto3-ecs (>=1.44.0,<1.45.0)"]
+efs = ["types-boto3-efs (>=1.44.0,<1.45.0)"]
+eks = ["types-boto3-eks (>=1.44.0,<1.45.0)"]
+eks-auth = ["types-boto3-eks-auth (>=1.44.0,<1.45.0)"]
+elasticache = ["types-boto3-elasticache (>=1.44.0,<1.45.0)"]
+elasticbeanstalk = ["types-boto3-elasticbeanstalk (>=1.44.0,<1.45.0)"]
+elb = ["types-boto3-elb (>=1.44.0,<1.45.0)"]
+elb-proxy = ["types-boto3-elb-proxy (>=1.44.0,<1.45.0)"]
+elbv2 = ["types-boto3-elbv2 (>=1.44.0,<1.45.0)"]
+elementalinference = ["types-boto3-elementalinference (>=1.44.0,<1.45.0)"]
+emr = ["types-boto3-emr (>=1.44.0,<1.45.0)"]
+emr-containers = ["types-boto3-emr-containers (>=1.44.0,<1.45.0)"]
+emr-serverless = ["types-boto3-emr-serverless (>=1.44.0,<1.45.0)"]
+endusermessaging = ["types-boto3-endusermessaging (>=1.44.0,<1.45.0)"]
+entityresolution = ["types-boto3-entityresolution (>=1.44.0,<1.45.0)"]
+es = ["types-boto3-es (>=1.44.0,<1.45.0)"]
+essential = ["types-boto3-cloudformation (>=1.44.0,<1.45.0)", "types-boto3-dynamodb (>=1.44.0,<1.45.0)", "types-boto3-ec2 (>=1.44.0,<1.45.0)", "types-boto3-lambda (>=1.44.0,<1.45.0)", "types-boto3-rds (>=1.44.0,<1.45.0)", "types-boto3-s3 (>=1.44.0,<1.45.0)", "types-boto3-sqs (>=1.44.0,<1.45.0)"]
+eventbridgev2 = ["types-boto3-eventbridgev2 (>=1.44.0,<1.45.0)"]
+events = ["types-boto3-events (>=1.44.0,<1.45.0)"]
+evs = ["types-boto3-evs (>=1.44.0,<1.45.0)"]
+firehose = ["types-boto3-firehose (>=1.44.0,<1.45.0)"]
+fis = ["types-boto3-fis (>=1.44.0,<1.45.0)"]
+fms = ["types-boto3-fms (>=1.44.0,<1.45.0)"]
+forecast = ["types-boto3-forecast (>=1.44.0,<1.45.0)"]
+forecastquery = ["types-boto3-forecastquery (>=1.44.0,<1.45.0)"]
+frauddetector = ["types-boto3-frauddetector (>=1.44.0,<1.45.0)"]
+freetier = ["types-boto3-freetier (>=1.44.0,<1.45.0)"]
+fsx = ["types-boto3-fsx (>=1.44.0,<1.45.0)"]
+full = ["types-boto3-full (>=1.44.0,<1.45.0)"]
+gamelift = ["types-boto3-gamelift (>=1.44.0,<1.45.0)"]
+gameliftstreams = ["types-boto3-gameliftstreams (>=1.44.0,<1.45.0)"]
+geo-maps = ["types-boto3-geo-maps (>=1.44.0,<1.45.0)"]
+geo-places = ["types-boto3-geo-places (>=1.44.0,<1.45.0)"]
+geo-routes = ["types-boto3-geo-routes (>=1.44.0,<1.45.0)"]
+glacier = ["types-boto3-glacier (>=1.44.0,<1.45.0)"]
+globalaccelerator = ["types-boto3-globalaccelerator (>=1.44.0,<1.45.0)"]
+glue = ["types-boto3-glue (>=1.44.0,<1.45.0)"]
+grafana = ["types-boto3-grafana (>=1.44.0,<1.45.0)"]
+greengrass = ["types-boto3-greengrass (>=1.44.0,<1.45.0)"]
+greengrassv2 = ["types-boto3-greengrassv2 (>=1.44.0,<1.45.0)"]
+groundstation = ["types-boto3-groundstation (>=1.44.0,<1.45.0)"]
+guardduty = ["types-boto3-guardduty (>=1.44.0,<1.45.0)"]
+health = ["types-boto3-health (>=1.44.0,<1.45.0)"]
+healthlake = ["types-boto3-healthlake (>=1.44.0,<1.45.0)"]
+iam = ["types-boto3-iam (>=1.44.0,<1.45.0)"]
+iam-toolbox = ["types-boto3-iam-toolbox (>=1.44.0,<1.45.0)"]
+identitystore = ["types-boto3-identitystore (>=1.44.0,<1.45.0)"]
+imagebuilder = ["types-boto3-imagebuilder (>=1.44.0,<1.45.0)"]
+importexport = ["types-boto3-importexport (>=1.44.0,<1.45.0)"]
+inspector = ["types-boto3-inspector (>=1.44.0,<1.45.0)"]
+inspector-scan = ["types-boto3-inspector-scan (>=1.44.0,<1.45.0)"]
+inspector2 = ["types-boto3-inspector2 (>=1.44.0,<1.45.0)"]
+interconnect = ["types-boto3-interconnect (>=1.44.0,<1.45.0)"]
+internetmonitor = ["types-boto3-internetmonitor (>=1.44.0,<1.45.0)"]
+invoicing = ["types-boto3-invoicing (>=1.44.0,<1.45.0)"]
+iot = ["types-boto3-iot (>=1.44.0,<1.45.0)"]
+iot-data = ["types-boto3-iot-data (>=1.44.0,<1.45.0)"]
+iot-jobs-data = ["types-boto3-iot-jobs-data (>=1.44.0,<1.45.0)"]
+iot-managed-integrations = ["types-boto3-iot-managed-integrations (>=1.44.0,<1.45.0)"]
+iotdeviceadvisor = ["types-boto3-iotdeviceadvisor (>=1.44.0,<1.45.0)"]
+iotfleetwise = ["types-boto3-iotfleetwise (>=1.44.0,<1.45.0)"]
+iotsecuretunneling = ["types-boto3-iotsecuretunneling (>=1.44.0,<1.45.0)"]
+iotsitewise = ["types-boto3-iotsitewise (>=1.44.0,<1.45.0)"]
+iotthingsgraph = ["types-boto3-iotthingsgraph (>=1.44.0,<1.45.0)"]
+iottwinmaker = ["types-boto3-iottwinmaker (>=1.44.0,<1.45.0)"]
+iotwireless = ["types-boto3-iotwireless (>=1.44.0,<1.45.0)"]
+ivs = ["types-boto3-ivs (>=1.44.0,<1.45.0)"]
+ivs-realtime = ["types-boto3-ivs-realtime (>=1.44.0,<1.45.0)"]
+ivschat = ["types-boto3-ivschat (>=1.44.0,<1.45.0)"]
+kafka = ["types-boto3-kafka (>=1.44.0,<1.45.0)"]
+kafkaconnect = ["types-boto3-kafkaconnect (>=1.44.0,<1.45.0)"]
+kendra = ["types-boto3-kendra (>=1.44.0,<1.45.0)"]
+kendra-ranking = ["types-boto3-kendra-ranking (>=1.44.0,<1.45.0)"]
+keyspaces = ["types-boto3-keyspaces (>=1.44.0,<1.45.0)"]
+keyspacesstreams = ["types-boto3-keyspacesstreams (>=1.44.0,<1.45.0)"]
+kinesis = ["types-boto3-kinesis (>=1.44.0,<1.45.0)"]
+kinesis-video-archived-media = ["types-boto3-kinesis-video-archived-media (>=1.44.0,<1.45.0)"]
+kinesis-video-media = ["types-boto3-kinesis-video-media (>=1.44.0,<1.45.0)"]
+kinesis-video-signaling = ["types-boto3-kinesis-video-signaling (>=1.44.0,<1.45.0)"]
+kinesis-video-webrtc-storage = ["types-boto3-kinesis-video-webrtc-storage (>=1.44.0,<1.45.0)"]
+kinesisanalytics = ["types-boto3-kinesisanalytics (>=1.44.0,<1.45.0)"]
+kinesisanalyticsv2 = ["types-boto3-kinesisanalyticsv2 (>=1.44.0,<1.45.0)"]
+kinesisvideo = ["types-boto3-kinesisvideo (>=1.44.0,<1.45.0)"]
+kms = ["types-boto3-kms (>=1.44.0,<1.45.0)"]
+lakeformation = ["types-boto3-lakeformation (>=1.44.0,<1.45.0)"]
+lambda = ["types-boto3-lambda (>=1.44.0,<1.45.0)"]
+lambda-core = ["types-boto3-lambda-core (>=1.44.0,<1.45.0)"]
+lambda-microvms = ["types-boto3-lambda-microvms (>=1.44.0,<1.45.0)"]
+lambda-web = ["types-boto3-lambda-web (>=1.44.0,<1.45.0)"]
+launch-wizard = ["types-boto3-launch-wizard (>=1.44.0,<1.45.0)"]
+lex-models = ["types-boto3-lex-models (>=1.44.0,<1.45.0)"]
+lex-runtime = ["types-boto3-lex-runtime (>=1.44.0,<1.45.0)"]
+lexv2-models = ["types-boto3-lexv2-models (>=1.44.0,<1.45.0)"]
+lexv2-runtime = ["types-boto3-lexv2-runtime (>=1.44.0,<1.45.0)"]
+license-manager = ["types-boto3-license-manager (>=1.44.0,<1.45.0)"]
+license-manager-linux-subscriptions = ["types-boto3-license-manager-linux-subscriptions (>=1.44.0,<1.45.0)"]
+license-manager-user-subscriptions = ["types-boto3-license-manager-user-subscriptions (>=1.44.0,<1.45.0)"]
+lightsail = ["types-boto3-lightsail (>=1.44.0,<1.45.0)"]
+location = ["types-boto3-location (>=1.44.0,<1.45.0)"]
+logs = ["types-boto3-logs (>=1.44.0,<1.45.0)"]
+lookoutequipment = ["types-boto3-lookoutequipment (>=1.44.0,<1.45.0)"]
+m2 = ["types-boto3-m2 (>=1.44.0,<1.45.0)"]
+machinelearning = ["types-boto3-machinelearning (>=1.44.0,<1.45.0)"]
+macie2 = ["types-boto3-macie2 (>=1.44.0,<1.45.0)"]
+mailmanager = ["types-boto3-mailmanager (>=1.44.0,<1.45.0)"]
+managedblockchain = ["types-boto3-managedblockchain (>=1.44.0,<1.45.0)"]
+managedblockchain-query = ["types-boto3-managedblockchain-query (>=1.44.0,<1.45.0)"]
+marketplace-agreement = ["types-boto3-marketplace-agreement (>=1.44.0,<1.45.0)"]
+marketplace-catalog = ["types-boto3-marketplace-catalog (>=1.44.0,<1.45.0)"]
+marketplace-deployment = ["types-boto3-marketplace-deployment (>=1.44.0,<1.45.0)"]
+marketplace-discovery = ["types-boto3-marketplace-discovery (>=1.44.0,<1.45.0)"]
+marketplace-entitlement = ["types-boto3-marketplace-entitlement (>=1.44.0,<1.45.0)"]
+marketplace-reporting = ["types-boto3-marketplace-reporting (>=1.44.0,<1.45.0)"]
+marketplacecommerceanalytics = ["types-boto3-marketplacecommerceanalytics (>=1.44.0,<1.45.0)"]
+mediaconnect = ["types-boto3-mediaconnect (>=1.44.0,<1.45.0)"]
+mediaconvert = ["types-boto3-mediaconvert (>=1.44.0,<1.45.0)"]
+medialive = ["types-boto3-medialive (>=1.44.0,<1.45.0)"]
+mediapackage = ["types-boto3-mediapackage (>=1.44.0,<1.45.0)"]
+mediapackage-vod = ["types-boto3-mediapackage-vod (>=1.44.0,<1.45.0)"]
+mediapackagev2 = ["types-boto3-mediapackagev2 (>=1.44.0,<1.45.0)"]
+mediastore = ["types-boto3-mediastore (>=1.44.0,<1.45.0)"]
+mediastore-data = ["types-boto3-mediastore-data (>=1.44.0,<1.45.0)"]
+mediatailor = ["types-boto3-mediatailor (>=1.44.0,<1.45.0)"]
+medical-imaging = ["types-boto3-medical-imaging (>=1.44.0,<1.45.0)"]
+memorydb = ["types-boto3-memorydb (>=1.44.0,<1.45.0)"]
+meteringmarketplace = ["types-boto3-meteringmarketplace (>=1.44.0,<1.45.0)"]
+mgh = ["types-boto3-mgh (>=1.44.0,<1.45.0)"]
+mgn = ["types-boto3-mgn (>=1.44.0,<1.45.0)"]
+migration-hub-refactor-spaces = ["types-boto3-migration-hub-refactor-spaces (>=1.44.0,<1.45.0)"]
+migrationhub-config = ["types-boto3-migrationhub-config (>=1.44.0,<1.45.0)"]
+migrationhuborchestrator = ["types-boto3-migrationhuborchestrator (>=1.44.0,<1.45.0)"]
+migrationhubstrategy = ["types-boto3-migrationhubstrategy (>=1.44.0,<1.45.0)"]
+mpa = ["types-boto3-mpa (>=1.44.0,<1.45.0)"]
+mq = ["types-boto3-mq (>=1.44.0,<1.45.0)"]
+mturk = ["types-boto3-mturk (>=1.44.0,<1.45.0)"]
+mwaa = ["types-boto3-mwaa (>=1.44.0,<1.45.0)"]
+mwaa-serverless = ["types-boto3-mwaa-serverless (>=1.44.0,<1.45.0)"]
+neptune = ["types-boto3-neptune (>=1.44.0,<1.45.0)"]
+neptune-graph = ["types-boto3-neptune-graph (>=1.44.0,<1.45.0)"]
+neptunedata = ["types-boto3-neptunedata (>=1.44.0,<1.45.0)"]
+network-firewall = ["types-boto3-network-firewall (>=1.44.0,<1.45.0)"]
+network-security-manager = ["types-boto3-network-security-manager (>=1.44.0,<1.45.0)"]
+networkflowmonitor = ["types-boto3-networkflowmonitor (>=1.44.0,<1.45.0)"]
+networkmanager = ["types-boto3-networkmanager (>=1.44.0,<1.45.0)"]
+networkmonitor = ["types-boto3-networkmonitor (>=1.44.0,<1.45.0)"]
+notifications = ["types-boto3-notifications (>=1.44.0,<1.45.0)"]
+notificationscontacts = ["types-boto3-notificationscontacts (>=1.44.0,<1.45.0)"]
+nova-act = ["types-boto3-nova-act (>=1.44.0,<1.45.0)"]
+oam = ["types-boto3-oam (>=1.44.0,<1.45.0)"]
+observabilityadmin = ["types-boto3-observabilityadmin (>=1.44.0,<1.45.0)"]
+odb = ["types-boto3-odb (>=1.44.0,<1.45.0)"]
+omics = ["types-boto3-omics (>=1.44.0,<1.45.0)"]
+opensearch = ["types-boto3-opensearch (>=1.44.0,<1.45.0)"]
+opensearchmemory = ["types-boto3-opensearchmemory (>=1.44.0,<1.45.0)"]
+opensearchserverless = ["types-boto3-opensearchserverless (>=1.44.0,<1.45.0)"]
+organizations = ["types-boto3-organizations (>=1.44.0,<1.45.0)"]
+osis = ["types-boto3-osis (>=1.44.0,<1.45.0)"]
+outposts = ["types-boto3-outposts (>=1.44.0,<1.45.0)"]
+partnercentral-account = ["types-boto3-partnercentral-account (>=1.44.0,<1.45.0)"]
+partnercentral-analytics = ["types-boto3-partnercentral-analytics (>=1.44.0,<1.45.0)"]
+partnercentral-benefits = ["types-boto3-partnercentral-benefits (>=1.44.0,<1.45.0)"]
+partnercentral-channel = ["types-boto3-partnercentral-channel (>=1.44.0,<1.45.0)"]
+partnercentral-marketing = ["types-boto3-partnercentral-marketing (>=1.44.0,<1.45.0)"]
+partnercentral-revenue-measurement = ["types-boto3-partnercentral-revenue-measurement (>=1.44.0,<1.45.0)"]
+partnercentral-selling = ["types-boto3-partnercentral-selling (>=1.44.0,<1.45.0)"]
+payment-cryptography = ["types-boto3-payment-cryptography (>=1.44.0,<1.45.0)"]
+payment-cryptography-data = ["types-boto3-payment-cryptography-data (>=1.44.0,<1.45.0)"]
+payments = ["types-boto3-payments (>=1.44.0,<1.45.0)"]
+pca-connector-ad = ["types-boto3-pca-connector-ad (>=1.44.0,<1.45.0)"]
+pca-connector-scep = ["types-boto3-pca-connector-scep (>=1.44.0,<1.45.0)"]
+pcs = ["types-boto3-pcs (>=1.44.0,<1.45.0)"]
+personalize = ["types-boto3-personalize (>=1.44.0,<1.45.0)"]
+personalize-events = ["types-boto3-personalize-events (>=1.44.0,<1.45.0)"]
+personalize-runtime = ["types-boto3-personalize-runtime (>=1.44.0,<1.45.0)"]
+pi = ["types-boto3-pi (>=1.44.0,<1.45.0)"]
+pinpoint = ["types-boto3-pinpoint (>=1.44.0,<1.45.0)"]
+pinpoint-email = ["types-boto3-pinpoint-email (>=1.44.0,<1.45.0)"]
+pinpoint-sms-voice = ["types-boto3-pinpoint-sms-voice (>=1.44.0,<1.45.0)"]
+pinpoint-sms-voice-v2 = ["types-boto3-pinpoint-sms-voice-v2 (>=1.44.0,<1.45.0)"]
+pipes = ["types-boto3-pipes (>=1.44.0,<1.45.0)"]
+polly = ["types-boto3-polly (>=1.44.0,<1.45.0)"]
+pricing = ["types-boto3-pricing (>=1.44.0,<1.45.0)"]
+pricing-plan-manager = ["types-boto3-pricing-plan-manager (>=1.44.0,<1.45.0)"]
+proton = ["types-boto3-proton (>=1.44.0,<1.45.0)"]
+qapps = ["types-boto3-qapps (>=1.44.0,<1.45.0)"]
+qbusiness = ["types-boto3-qbusiness (>=1.44.0,<1.45.0)"]
+qconnect = ["types-boto3-qconnect (>=1.44.0,<1.45.0)"]
+quicksight = ["types-boto3-quicksight (>=1.44.0,<1.45.0)"]
+ram = ["types-boto3-ram (>=1.44.0,<1.45.0)"]
+rbin = ["types-boto3-rbin (>=1.44.0,<1.45.0)"]
+rds = ["types-boto3-rds (>=1.44.0,<1.45.0)"]
+rds-data = ["types-boto3-rds-data (>=1.44.0,<1.45.0)"]
+redshift = ["types-boto3-redshift (>=1.44.0,<1.45.0)"]
+redshift-data = ["types-boto3-redshift-data (>=1.44.0,<1.45.0)"]
+redshift-serverless = ["types-boto3-redshift-serverless (>=1.44.0,<1.45.0)"]
+rekognition = ["types-boto3-rekognition (>=1.44.0,<1.45.0)"]
+repostspace = ["types-boto3-repostspace (>=1.44.0,<1.45.0)"]
+resiliencehub = ["types-boto3-resiliencehub (>=1.44.0,<1.45.0)"]
+resiliencehubv2 = ["types-boto3-resiliencehubv2 (>=1.44.0,<1.45.0)"]
+resource-explorer-2 = ["types-boto3-resource-explorer-2 (>=1.44.0,<1.45.0)"]
+resource-groups = ["types-boto3-resource-groups (>=1.44.0,<1.45.0)"]
+resourcegroupstaggingapi = ["types-boto3-resourcegroupstaggingapi (>=1.44.0,<1.45.0)"]
+rolesanywhere = ["types-boto3-rolesanywhere (>=1.44.0,<1.45.0)"]
+route53 = ["types-boto3-route53 (>=1.44.0,<1.45.0)"]
+route53-recovery-cluster = ["types-boto3-route53-recovery-cluster (>=1.44.0,<1.45.0)"]
+route53-recovery-control-config = ["types-boto3-route53-recovery-control-config (>=1.44.0,<1.45.0)"]
+route53-recovery-readiness = ["types-boto3-route53-recovery-readiness (>=1.44.0,<1.45.0)"]
+route53domains = ["types-boto3-route53domains (>=1.44.0,<1.45.0)"]
+route53globalresolver = ["types-boto3-route53globalresolver (>=1.44.0,<1.45.0)"]
+route53profiles = ["types-boto3-route53profiles (>=1.44.0,<1.45.0)"]
+route53resolver = ["types-boto3-route53resolver (>=1.44.0,<1.45.0)"]
+rtbfabric = ["types-boto3-rtbfabric (>=1.44.0,<1.45.0)"]
+rum = ["types-boto3-rum (>=1.44.0,<1.45.0)"]
+s3 = ["types-boto3-s3 (>=1.44.0,<1.45.0)"]
+s3control = ["types-boto3-s3control (>=1.44.0,<1.45.0)"]
+s3files = ["types-boto3-s3files (>=1.44.0,<1.45.0)"]
+s3outposts = ["types-boto3-s3outposts (>=1.44.0,<1.45.0)"]
+s3tables = ["types-boto3-s3tables (>=1.44.0,<1.45.0)"]
+s3vectors = ["types-boto3-s3vectors (>=1.44.0,<1.45.0)"]
+sagemaker = ["types-boto3-sagemaker (>=1.44.0,<1.45.0)"]
+sagemaker-a2i-runtime = ["types-boto3-sagemaker-a2i-runtime (>=1.44.0,<1.45.0)"]
+sagemaker-edge = ["types-boto3-sagemaker-edge (>=1.44.0,<1.45.0)"]
+sagemaker-featurestore-runtime = ["types-boto3-sagemaker-featurestore-runtime (>=1.44.0,<1.45.0)"]
+sagemaker-gateway-runtime = ["types-boto3-sagemaker-gateway-runtime (>=1.44.0,<1.45.0)"]
+sagemaker-geospatial = ["types-boto3-sagemaker-geospatial (>=1.44.0,<1.45.0)"]
+sagemaker-inference-router-runtime = ["types-boto3-sagemaker-inference-router-runtime (>=1.44.0,<1.45.0)"]
+sagemaker-metrics = ["types-boto3-sagemaker-metrics (>=1.44.0,<1.45.0)"]
+sagemaker-runtime = ["types-boto3-sagemaker-runtime (>=1.44.0,<1.45.0)"]
+sagemakerjobruntime = ["types-boto3-sagemakerjobruntime (>=1.44.0,<1.45.0)"]
+sagemakertrainingsessionruntime = ["types-boto3-sagemakertrainingsessionruntime (>=1.44.0,<1.45.0)"]
+savingsplans = ["types-boto3-savingsplans (>=1.44.0,<1.45.0)"]
+scheduler = ["types-boto3-scheduler (>=1.44.0,<1.45.0)"]
+schemas = ["types-boto3-schemas (>=1.44.0,<1.45.0)"]
+sdb = ["types-boto3-sdb (>=1.44.0,<1.45.0)"]
+secretsmanager = ["types-boto3-secretsmanager (>=1.44.0,<1.45.0)"]
+security-ir = ["types-boto3-security-ir (>=1.44.0,<1.45.0)"]
+securityagent = ["types-boto3-securityagent (>=1.44.0,<1.45.0)"]
+securityhub = ["types-boto3-securityhub (>=1.44.0,<1.45.0)"]
+securitylake = ["types-boto3-securitylake (>=1.44.0,<1.45.0)"]
+serverlessrepo = ["types-boto3-serverlessrepo (>=1.44.0,<1.45.0)"]
+service-quotas = ["types-boto3-service-quotas (>=1.44.0,<1.45.0)"]
+servicecatalog = ["types-boto3-servicecatalog (>=1.44.0,<1.45.0)"]
+servicecatalog-appregistry = ["types-boto3-servicecatalog-appregistry (>=1.44.0,<1.45.0)"]
+servicediscovery = ["types-boto3-servicediscovery (>=1.44.0,<1.45.0)"]
+ses = ["types-boto3-ses (>=1.44.0,<1.45.0)"]
+sesv2 = ["types-boto3-sesv2 (>=1.44.0,<1.45.0)"]
+shield = ["types-boto3-shield (>=1.44.0,<1.45.0)"]
+signer = ["types-boto3-signer (>=1.44.0,<1.45.0)"]
+signer-data = ["types-boto3-signer-data (>=1.44.0,<1.45.0)"]
+signin = ["types-boto3-signin (>=1.44.0,<1.45.0)"]
+simpledbv2 = ["types-boto3-simpledbv2 (>=1.44.0,<1.45.0)"]
+snow-device-management = ["types-boto3-snow-device-management (>=1.44.0,<1.45.0)"]
+snowball = ["types-boto3-snowball (>=1.44.0,<1.45.0)"]
+sns = ["types-boto3-sns (>=1.44.0,<1.45.0)"]
+socialmessaging = ["types-boto3-socialmessaging (>=1.44.0,<1.45.0)"]
+sqs = ["types-boto3-sqs (>=1.44.0,<1.45.0)"]
+ssm = ["types-boto3-ssm (>=1.44.0,<1.45.0)"]
+ssm-contacts = ["types-boto3-ssm-contacts (>=1.44.0,<1.45.0)"]
+ssm-guiconnect = ["types-boto3-ssm-guiconnect (>=1.44.0,<1.45.0)"]
+ssm-incidents = ["types-boto3-ssm-incidents (>=1.44.0,<1.45.0)"]
+ssm-quicksetup = ["types-boto3-ssm-quicksetup (>=1.44.0,<1.45.0)"]
+ssm-sap = ["types-boto3-ssm-sap (>=1.44.0,<1.45.0)"]
+sso = ["types-boto3-sso (>=1.44.0,<1.45.0)"]
+sso-admin = ["types-boto3-sso-admin (>=1.44.0,<1.45.0)"]
+sso-oidc = ["types-boto3-sso-oidc (>=1.44.0,<1.45.0)"]
+startups = ["types-boto3-startups (>=1.44.0,<1.45.0)"]
+stepfunctions = ["types-boto3-stepfunctions (>=1.44.0,<1.45.0)"]
+storagegateway = ["types-boto3-storagegateway (>=1.44.0,<1.45.0)"]
+sts = ["types-boto3-sts (>=1.44.0,<1.45.0)"]
+supplychain = ["types-boto3-supplychain (>=1.44.0,<1.45.0)"]
+support = ["types-boto3-support (>=1.44.0,<1.45.0)"]
+support-app = ["types-boto3-support-app (>=1.44.0,<1.45.0)"]
+supportauthz = ["types-boto3-supportauthz (>=1.44.0,<1.45.0)"]
+sustainability = ["types-boto3-sustainability (>=1.44.0,<1.45.0)"]
+swf = ["types-boto3-swf (>=1.44.0,<1.45.0)"]
+synthetics = ["types-boto3-synthetics (>=1.44.0,<1.45.0)"]
+taxsettings = ["types-boto3-taxsettings (>=1.44.0,<1.45.0)"]
+textract = ["types-boto3-textract (>=1.44.0,<1.45.0)"]
+timestream-influxdb = ["types-boto3-timestream-influxdb (>=1.44.0,<1.45.0)"]
+timestream-query = ["types-boto3-timestream-query (>=1.44.0,<1.45.0)"]
+timestream-write = ["types-boto3-timestream-write (>=1.44.0,<1.45.0)"]
+transcribe = ["types-boto3-transcribe (>=1.44.0,<1.45.0)"]
+transfer = ["types-boto3-transfer (>=1.44.0,<1.45.0)"]
+translate = ["types-boto3-translate (>=1.44.0,<1.45.0)"]
+trustedadvisor = ["types-boto3-trustedadvisor (>=1.44.0,<1.45.0)"]
+uxc = ["types-boto3-uxc (>=1.44.0,<1.45.0)"]
+verifiedpermissions = ["types-boto3-verifiedpermissions (>=1.44.0,<1.45.0)"]
+voice-id = ["types-boto3-voice-id (>=1.44.0,<1.45.0)"]
+vpc-lattice = ["types-boto3-vpc-lattice (>=1.44.0,<1.45.0)"]
+waf = ["types-boto3-waf (>=1.44.0,<1.45.0)"]
+waf-regional = ["types-boto3-waf-regional (>=1.44.0,<1.45.0)"]
+wafv2 = ["types-boto3-wafv2 (>=1.44.0,<1.45.0)"]
+wellarchitected = ["types-boto3-wellarchitected (>=1.44.0,<1.45.0)"]
+wickr = ["types-boto3-wickr (>=1.44.0,<1.45.0)"]
+wisdom = ["types-boto3-wisdom (>=1.44.0,<1.45.0)"]
+workdocs = ["types-boto3-workdocs (>=1.44.0,<1.45.0)"]
+workmail = ["types-boto3-workmail (>=1.44.0,<1.45.0)"]
+workmailmessageflow = ["types-boto3-workmailmessageflow (>=1.44.0,<1.45.0)"]
+workspaces = ["types-boto3-workspaces (>=1.44.0,<1.45.0)"]
+workspaces-instances = ["types-boto3-workspaces-instances (>=1.44.0,<1.45.0)"]
+workspaces-thin-client = ["types-boto3-workspaces-thin-client (>=1.44.0,<1.45.0)"]
+workspaces-web = ["types-boto3-workspaces-web (>=1.44.0,<1.45.0)"]
+xray = ["types-boto3-xray (>=1.44.0,<1.45.0)"]
+
+[[package]]
+name = "types-boto3-s3"
+version = "1.44.6"
+description = "Type annotations for boto3 S3 1.44.6 service generated with mypy-boto3-builder 8.12.0"
+optional = false
+python-versions = ">=3.9"
+groups = ["dev"]
+files = [
+    {file = "types_boto3_s3-1.44.6-py3-none-any.whl", hash = "sha256:f2025cd9191b43c17d6c7926eb28bfc50c301772c5588d306b63d906515b76c3"},
+    {file = "types_boto3_s3-1.44.6.tar.gz", hash = "sha256:f47f262e0de6559ea65f7bc160cb8963b9b7378f9be5f8ae2c107e99b851f5bf"},
+]
+
+[[package]]
 name = "types-pyyaml"
 version = "6.0.12.20261220"
 description = "Typing stubs for PyYAML"
@@ -2199,6 +2880,18 @@ groups = ["dev"]
 files = [
     {file = "types_pyyaml-6.0.12.20261220-py3-none-any.whl", hash = "sha256:d64bf06d1c034cfbf3c9abebefdb3df3432511e21703a2225322b1d7f973feee"},
     {file = "types_pyyaml-6.0.12.20261220.tar.gz", hash = "sha256:3b04312cb013424b07765f8ab386cd26b5e2b7f22026afe2ea74e3992726067e"},
+]
+
+[[package]]
+name = "types-s3transfer"
+version = "0.19.3"
+description = "Type annotations and code completion for s3transfer"
+optional = false
+python-versions = ">=3.10"
+groups = ["dev"]
+files = [
+    {file = "types_s3transfer-0.19.3-py3-none-any.whl", hash = "sha256:6843143f3b79e3cb73e58b6f45738e28e88d9f681fd32cc5ef7fa16f0c193356"},
+    {file = "types_s3transfer-0.19.3.tar.gz", hash = "sha256:99422ef028a5f854cd92d1e72cf4208bd0569f68a87936ca02fb9f91a68cdcd3"},
 ]
 
 [[package]]
@@ -2758,4 +3451,4 @@ dev = ["pytest", "setuptools"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.14,<3.15"
-content-hash = "79b0e0bb155a1ce75421b0facf9bf4482c100e1c55531ee60d4d9dedab4a5624"
+content-hash = "fabea0c11e2c90ef51c6f573df7fb2857f1e52c7591a9f9a3767ffa73aafb25c"

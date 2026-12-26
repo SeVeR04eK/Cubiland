@@ -28,6 +28,7 @@ from src.modules.learning.infrastructure.models import (
     LessonModel,
     UserLessonProgressModel,
 )
+from src.modules.media.infrastructure.models import MediaAssetModel
 from src.modules.practice.infrastructure.models import DrillResultModel
 from src.modules.progression.infrastructure.models import (
     AchievementAwardModel,
@@ -57,6 +58,7 @@ __all__ = [
     "GoalModel",
     "LessonModel",
     "LookModel",
+    "MediaAssetModel",
     "PasswordResetTokenModel",
     "RefreshSessionModel",
     "RoleModel",

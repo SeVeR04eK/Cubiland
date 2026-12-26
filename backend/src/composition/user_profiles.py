@@ -1,14 +1,13 @@
-"""HTTP wiring for the User Profiles module.
+"""The authenticated caller, for the routes of all modules.
 
-User Profiles' routes need the authenticated caller, and only Identity can
-establish who that is. User Profiles may not import Identity's presentation
-layer, so its router takes the authentication dependency as an argument, and
-this module, which may know both sides, supplies it.
+Only Identity can establish who that is, and other modules may not import its
+presentation layer. So their routers take the authentication dependency as an
+argument, and this module, which may know both sides, supplies it.
 """
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import Depends
 
 from src.modules.identity.domain.value_objects.role import Role
 from src.modules.identity.presentation.dependencies import (
@@ -16,7 +15,6 @@ from src.modules.identity.presentation.dependencies import (
     get_current_user,
     require_role,
 )
-from src.modules.user_profiles.presentation.router import build_router
 from src.shared.domain import UserId
 
 
@@ -32,7 +30,3 @@ async def admin_id(
 ) -> UserId:
     """The same, for what only administrators may do."""
     return user.id
-
-
-def build_user_profiles_router() -> APIRouter:
-    return build_router(current_user_id)

@@ -94,6 +94,27 @@ def test_console_email_provider_is_development_only() -> None:
         )
 
 
+def test_object_storage_needs_all_of_its_settings_or_none() -> None:
+    environment = {
+        "DATABASE_URL": "postgresql+asyncpg://localhost:5432/cubiland",
+        "S3_ENDPOINT": "https://storage.example",
+        "S3_BUCKET": "media",
+        "S3_ACCESS_KEY_ID": "key",
+        "S3_SECRET_ACCESS_KEY": "secret",
+    }
+    with patch.dict(os.environ, environment, clear=True):
+        assert _settings_from_env_file(None).s3_bucket == "media"
+
+    with patch.dict(os.environ, environment | {"S3_BUCKET": " "}, clear=True):
+        with pytest.raises(ValidationError, match="belong together"):
+            _settings_from_env_file(None)
+
+    blank = {name: "" for name in environment if name.startswith("S3_")}
+    with patch.dict(os.environ, environment | blank, clear=True):
+        settings = _settings_from_env_file(None)
+        assert settings.s3_endpoint is None and settings.s3_secret_access_key is None
+
+
 def test_resend_provider_requires_explicit_credentials() -> None:
     environment = {
         "DATABASE_URL": "postgresql+asyncpg://localhost:5432/cubiland",

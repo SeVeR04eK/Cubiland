@@ -14,6 +14,7 @@ app = Celery(
     include=[
         "src.infrastructure.celery_app.cleanup_tasks",
         "src.infrastructure.celery_app.email_tasks",
+        "src.infrastructure.celery_app.media_tasks",
         "src.infrastructure.celery_app.monitoring_tasks",
         "src.infrastructure.celery_app.analytics_tasks",
     ],
@@ -55,6 +56,10 @@ app.conf.update(
         "save-visits": {
             "task": "analytics.save_visits",
             "schedule": crontab(minute=5),
+        },
+        "delete-unused-media": {
+            "task": "media.delete_unused",
+            "schedule": crontab(minute=20),
         },
         "send-heartbeat": {
             "task": "monitoring.heartbeat",

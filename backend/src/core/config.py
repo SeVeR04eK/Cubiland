@@ -69,6 +69,7 @@ class Settings(BaseSettings):
         gt=0,
     )
 
+    # Where uploaded pictures are stored. Without it, nobody can upload any.
     s3_endpoint: str | None = None
     s3_access_key_id: SecretStr | None = None
     s3_secret_access_key: SecretStr | None = None
@@ -104,6 +105,34 @@ class Settings(BaseSettings):
         ):
             raise ValueError("DATABASE_URL must be a valid PostgreSQL AsyncIO URL.")
         return value
+
+    @field_validator(
+        "s3_endpoint",
+        "s3_access_key_id",
+        "s3_secret_access_key",
+        "s3_bucket",
+        mode="before",
+    )
+    @classmethod
+    def treat_blank_storage_as_missing(cls, value: object) -> object:
+        """A copied template leaves the lines empty instead of out."""
+        return None if isinstance(value, str) and not value.strip() else value
+
+    @model_validator(mode="after")
+    def validate_object_storage(self) -> "Settings":
+        """Half a configuration would only fail at the first upload."""
+        needed = (
+            self.s3_endpoint,
+            self.s3_access_key_id,
+            self.s3_secret_access_key,
+            self.s3_bucket,
+        )
+        if any(needed) and not all(needed):
+            raise ValueError(
+                "S3_ENDPOINT, S3_BUCKET, S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY "
+                "belong together: set all of them, or none."
+            )
+        return self
 
     @field_validator("cors_origins")
     @classmethod

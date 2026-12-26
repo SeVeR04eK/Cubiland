@@ -32,17 +32,21 @@ class UserProfileResponse(BaseModel):
     username: str
     display_name: str
     avatar_media_id: UUID | None
+    is_avatar_editable: bool = Field(
+        description="False on a server that cannot store pictures."
+    )
     bio: str | None
     created_at: datetime
     updated_at: datetime
 
     @classmethod
-    def from_profile(cls, profile: UserProfile) -> Self:
+    def from_profile(cls, profile: UserProfile, *, is_avatar_editable: bool) -> Self:
         return cls(
             id=profile.user_id.value,
             username=profile.username.value,
             display_name=profile.display_name,
             avatar_media_id=profile.avatar_media_id,
+            is_avatar_editable=is_avatar_editable,
             bio=profile.bio,
             created_at=profile.created_at,
             updated_at=profile.updated_at,

@@ -101,6 +101,12 @@ def _client(profiles: InMemoryProfiles, user_id: UserId | None) -> Iterator[Test
         api_app.dependency_overrides.pop(get_user_profile_service, None)
 
 
+@pytest.fixture(autouse=True)
+def without_picture_storage(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The answers must not depend on what the developer has in ``.env``."""
+    monkeypatch.setattr("src.composition.media.object_storage", lambda: None)
+
+
 @pytest.fixture
 def client(profiles: InMemoryProfiles) -> Iterator[TestClient]:
     yield from _client(profiles, OWNER)
@@ -134,6 +140,7 @@ def test_get_me_returns_the_authenticated_users_profile(client: TestClient) -> N
         "username": "player_one",
         "display_name": "Player One",
         "avatar_media_id": None,
+        "is_avatar_editable": False,
         "bio": "Sub-20 CFOP solver",
         "created_at": "2026-01-01T00:00:00Z",
         "updated_at": "2026-01-01T00:00:00Z",
@@ -351,6 +358,7 @@ def test_openapi_documents_the_profile_contract() -> None:
         "username",
         "display_name",
         "avatar_media_id",
+        "is_avatar_editable",
         "bio",
         "created_at",
         "updated_at",
