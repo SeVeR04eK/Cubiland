@@ -49,6 +49,26 @@ describe('LessonPage', () => {
     expect(within(player).getByRole('button', { name: 'Play the move' })).toBeInTheDocument();
   });
 
+  it.each([
+    ['no letters in the text for a single sequence', ["R U R'"], 0],
+    ['the letters of each of several sequences', ["R U R'", "L' U' L"], 2],
+  ])('shows %s', async (_, sequences, shown) => {
+    const blocks = sequences.map((notation) => ({
+      type: 'moves' as const,
+      notation,
+      description: `Do ${notation}.`,
+    }));
+    const content = { ...lesson.content, blocks };
+    stubApi({ '/lessons/cross': { status: 200, body: { ...lesson, content } } }, UNLOCKED);
+    renderLearning(PATH);
+
+    expect(await screen.findByText("Do R U R'.")).toBeInTheDocument();
+    const texts = [...document.querySelectorAll('article p, main p')].map(({ textContent }) =>
+      textContent.replace(/\s/g, ''),
+    );
+    expect(texts.filter((text) => ["RUR'", "L'U'L"].includes(text))).toHaveLength(shown);
+  });
+
   it('shows the cube of the lesson when its text has no moves', async () => {
     const content = { ...lesson.content, blocks: lesson.content.blocks.slice(0, 2) };
     stubApi({ '/lessons/cross': { status: 200, body: { ...lesson, content } } }, UNLOCKED);

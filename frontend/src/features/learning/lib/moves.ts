@@ -1,6 +1,7 @@
 import { type CubeState, cubeStateFromMoves, splitMoves } from '@/shared/lib/cubeState';
 
 import type { LessonBlock } from '../api/types';
+import type { LessonGuide } from './lessonGuides';
 
 /** One move of a lesson, ready to be shown on the cube. */
 export interface LessonMove {
@@ -47,11 +48,12 @@ export function describeMove(move: string): string {
 
 /**
  * The moves in the text of a lesson, one after another. Every passage with
- * moves begins with the same cube.
+ * moves begins with the same cube, unless there is one for each of them.
  */
-export function lessonMoves(blocks: LessonBlock[], start: CubeState): LessonMove[] {
-  return blocks.flatMap((block) => {
-    if (block.type !== 'moves') return [];
+export function lessonMoves(blocks: LessonBlock[], starts: LessonGuide['start']): LessonMove[] {
+  const passages = blocks.filter((block) => block.type === 'moves');
+  return passages.flatMap((block, passage) => {
+    const start = 'U' in starts ? starts : (starts[passage] ?? starts[0]);
     const moves = splitMoves(block.notation);
     return moves.map((move, index) => ({
       state: index === 0 ? start : cubeStateFromMoves(moves.slice(0, index).join(' '), start),

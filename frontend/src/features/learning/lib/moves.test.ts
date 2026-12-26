@@ -37,6 +37,14 @@ describe('lessonMoves', () => {
     expect(moves[4]?.state).toEqual(SOLVED_CUBE);
   });
 
+  it('begins each passage with a cube of its own when there is one', () => {
+    const turned = cubeStateFromMoves('R');
+    const moves = lessonMoves(blocks, [SOLVED_CUBE, turned]);
+
+    expect(moves[0]?.state).toEqual(SOLVED_CUBE);
+    expect(moves[4]?.state).toEqual(turned);
+  });
+
   it('takes the words for a single move from the lesson', () => {
     const moves = lessonMoves(blocks, SOLVED_CUBE);
 
