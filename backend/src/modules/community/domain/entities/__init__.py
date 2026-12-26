@@ -3,5 +3,19 @@ from src.modules.community.domain.entities.report import (
     InvalidReportError,
     Report,
 )
+from src.modules.community.domain.entities.standing import (
+    FASTEST_COUNTED_MS,
+    Board,
+    Place,
+    Standing,
+)
 
-__all__ = ["MAX_REPORT_LENGTH", "InvalidReportError", "Report"]
+__all__ = [
+    "FASTEST_COUNTED_MS",
+    "MAX_REPORT_LENGTH",
+    "Board",
+    "InvalidReportError",
+    "Place",
+    "Report",
+    "Standing",
+]

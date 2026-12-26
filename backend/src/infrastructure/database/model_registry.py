@@ -12,7 +12,7 @@ from src.modules.algorithms.infrastructure.models import (
     ChosenAlgorithmModel,
 )
 from src.modules.analytics.infrastructure.models import DailyCountModel
-from src.modules.community.infrastructure.models import ReportModel
+from src.modules.community.infrastructure.models import ReportModel, StandingModel
 from src.modules.identity.infrastructure.models import (
     EmailChangeModel,
     EmailOutboxModel,
@@ -66,6 +66,7 @@ __all__ = [
     "RoleModel",
     "SolveModel",
     "SolveSessionModel",
+    "StandingModel",
     "UserLessonProgressModel",
     "UserModel",
     "UserProfileModel",

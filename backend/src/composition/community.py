@@ -4,13 +4,17 @@ A public profile shows what other modules have stored. Community knows only
 their domains, so the repositories that read from them are supplied here.
 """
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.composition.user_profiles import admin_id, current_user_id
 from src.infrastructure.database.session import get_session
+from src.modules.community.application.leaderboard_service import LeaderboardService
 from src.modules.community.application.moderation_service import ModerationService
 from src.modules.community.application.people_service import PeopleService
 from src.modules.community.infrastructure.unit_of_work import (
@@ -23,15 +27,21 @@ from src.modules.progression.infrastructure.repositories import (
 from src.modules.solving.infrastructure.repositories import (
     SqlAlchemySolveResultRepository,
 )
+from src.modules.user_profiles.infrastructure.models import UserProfileModel
 from src.modules.user_profiles.infrastructure.repositories import (
     SqlAlchemyUserProfileRepository,
 )
 from src.shared.clock import SystemClock
 
+# The same as ``UserProfile.is_visible``, for queries over many users.
+VISIBLE_USERS = select(UserProfileModel.user_id).where(
+    UserProfileModel.is_public, UserProfileModel.hidden_at.is_(None)
+)
+
 
 def _unit_of_work(session: AsyncSession) -> SqlAlchemyCommunityUnitOfWork:
     return SqlAlchemyCommunityUnitOfWork(
-        session, SqlAlchemyUserProfileRepository(session)
+        session, SqlAlchemyUserProfileRepository(session), VISIBLE_USERS
     )
 
 
@@ -47,6 +57,34 @@ async def get_people_service(
     )
 
 
+def build_leaderboard_service(session: AsyncSession) -> LeaderboardService:
+    return LeaderboardService(
+        _unit_of_work(session),
+        SqlAlchemySolveResultRepository(session),
+        SqlAlchemyAchievementAwardRepository(session),
+    )
+
+
+async def get_leaderboard_service(
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> LeaderboardService:
+    return build_leaderboard_service(session)
+
+
+@asynccontextmanager
+async def open_leaderboards() -> AsyncIterator[LeaderboardService]:
+    """The service with a connection of its own, for a task."""
+    # Imported lazily, as in the Celery tasks.
+    from src.infrastructure.database.engine import SessionFactory, engine
+
+    try:
+        async with SessionFactory() as session:
+            yield build_leaderboard_service(session)
+    finally:
+        # The connections belong to the event loop of this run.
+        await engine.dispose()
+
+
 async def get_moderation_service(
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> ModerationService:
@@ -55,5 +93,9 @@ async def get_moderation_service(
 
 def build_community_router() -> APIRouter:
     return build_router(
-        current_user_id, admin_id, get_people_service, get_moderation_service
+        current_user_id,
+        admin_id,
+        get_people_service,
+        get_leaderboard_service,
+        get_moderation_service,
     )

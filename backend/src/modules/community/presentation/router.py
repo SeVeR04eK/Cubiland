@@ -11,13 +11,17 @@ from src.modules.community.application.exceptions import (
     PersonNotFoundError,
     ReportNotFoundError,
 )
+from src.modules.community.application.leaderboard_service import LeaderboardService
 from src.modules.community.application.moderation_service import ModerationService
 from src.modules.community.application.people_service import PeopleService
-from src.modules.community.domain import InvalidReportError
+from src.modules.community.domain import Board, InvalidReportError
 from src.modules.community.presentation.schemas import (
     HiddenPeopleResponse,
+    LeaderboardResponse,
     ModeratedPersonResponse,
+    OwnPlaceResponse,
     PublicProfileResponse,
+    RankedPersonResponse,
     ReportListResponse,
     ReportRequest,
     ReportResponse,
@@ -33,10 +37,12 @@ def build_router(
     current_user_id: UserIdDependency,
     admin_id: UserIdDependency,
     people_service: Callable[..., Awaitable[PeopleService]],
+    leaderboard_service: Callable[..., Awaitable[LeaderboardService]],
     moderation_service: Callable[..., Awaitable[ModerationService]],
 ) -> APIRouter:
     router = APIRouter()
     type People = Annotated[PeopleService, Depends(people_service)]
+    type Leaderboards = Annotated[LeaderboardService, Depends(leaderboard_service)]
     type Moderation = Annotated[ModerationService, Depends(moderation_service)]
     type User = Annotated[UserId, Depends(current_user_id)]
     type Admin = Annotated[UserId, Depends(admin_id)]
@@ -77,6 +83,27 @@ def build_router(
         """
         with _http_errors():
             await people.report(user_id, username, body.text)
+
+    @router.get("/leaderboards/{board}", tags=["community"])
+    async def get_leaderboard(
+        board: Board, leaderboards: Leaderboards
+    ) -> LeaderboardResponse:
+        """The first hundred places, the best first."""
+        return LeaderboardResponse(
+            items=[
+                RankedPersonResponse.from_ranked(ranked)
+                for ranked in await leaderboards.list_top(board)
+            ]
+        )
+
+    @router.get("/leaderboards/{board}/me", tags=["community"])
+    async def get_own_place(
+        board: Board, user_id: User, leaderboards: Leaderboards
+    ) -> OwnPlaceResponse:
+        """The user's own place. It takes the latest solves into account."""
+        return OwnPlaceResponse.from_own(
+            await leaderboards.get_own_place(user_id, board)
+        )
 
     @router.get("/admin/reports", tags=["admin"])
     async def list_reports(_: Admin, moderation: Moderation) -> ReportListResponse:

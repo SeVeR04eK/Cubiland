@@ -13,6 +13,7 @@ app = Celery(
     ),
     include=[
         "src.infrastructure.celery_app.cleanup_tasks",
+        "src.infrastructure.celery_app.community_tasks",
         "src.infrastructure.celery_app.email_tasks",
         "src.infrastructure.celery_app.media_tasks",
         "src.infrastructure.celery_app.monitoring_tasks",
@@ -60,6 +61,10 @@ app.conf.update(
         "delete-unused-media": {
             "task": "media.delete_unused",
             "schedule": crontab(minute=20),
+        },
+        "renew-leaderboards": {
+            "task": "community.renew_leaderboards",
+            "schedule": crontab(minute=35),
         },
         "send-heartbeat": {
             "task": "monitoring.heartbeat",

@@ -4,6 +4,10 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
+from src.modules.community.application.leaderboard_service import (
+    OwnPlace,
+    RankedPerson,
+)
 from src.modules.community.application.moderation_service import ReportedPerson
 from src.modules.community.application.people_service import PublicProfile
 from src.modules.community.domain import MAX_REPORT_LENGTH
@@ -120,3 +124,38 @@ class ReportListResponse(BaseModel):
 
 class HiddenPeopleResponse(BaseModel):
     items: list[ModeratedPersonResponse]
+
+
+class RankedPersonResponse(BaseModel):
+    place: int = Field(description="Users with the same value share a place.")
+    value: int
+    person: PersonResponse
+
+    @classmethod
+    def from_ranked(cls, ranked: RankedPerson) -> Self:
+        return cls(
+            place=ranked.place.number,
+            value=ranked.place.standing.value,
+            person=PersonResponse.from_profile(ranked.person),
+        )
+
+
+class LeaderboardResponse(BaseModel):
+    items: list[RankedPersonResponse]
+
+
+class OwnPlaceResponse(BaseModel):
+    is_visible: bool = Field(
+        description="Only users with a visible profile have a place."
+    )
+    place: int | None
+    value: int | None
+
+    @classmethod
+    def from_own(cls, own: OwnPlace) -> Self:
+        place = own.place
+        return cls(
+            is_visible=own.is_visible,
+            place=place.number if place else None,
+            value=place.standing.value if place else None,
+        )
