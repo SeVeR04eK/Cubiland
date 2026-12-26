@@ -7,6 +7,7 @@ from src.modules.progression.domain import Achievement
 from src.shared.domain import UserId
 
 LESSON_COINS = 20
+CHALLENGE_COINS = 20
 
 # "Off the ground" and "Beginner graduate" bring none, because their lessons do.
 ACHIEVEMENT_COINS = {
@@ -29,16 +30,19 @@ class CoinSource(StrEnum):
     """Why the coins of a user became more or fewer."""
 
     ACHIEVEMENT = "ACHIEVEMENT"
+    # Of a week.
+    CHALLENGE = "CHALLENGE"
     LESSON = "LESSON"
     PURCHASE = "PURCHASE"
 
 
 @dataclass(frozen=True, slots=True)
 class Deed:
-    """An achievement or a completed lesson, which can bring coins."""
+    """An achievement, a challenge or a lesson, which can bring coins."""
 
     source: CoinSource
-    # The name of the achievement or the id of the lesson.
+    # The name of the achievement, the week and kind of the challenge, or the id of
+    # the lesson.
     reference: str
     done_at: datetime
 
@@ -66,6 +70,8 @@ def coins_for(deed: Deed) -> int:
     match deed.source:
         case CoinSource.LESSON:
             return LESSON_COINS
+        case CoinSource.CHALLENGE:
+            return CHALLENGE_COINS
         case CoinSource.ACHIEVEMENT:
             return ACHIEVEMENT_COINS.get(Achievement(deed.reference), 0)
         case CoinSource.PURCHASE:

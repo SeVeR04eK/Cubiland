@@ -21,6 +21,7 @@ from src.modules.identity.presentation.dependencies import (
     AuthenticatedUser,
     get_current_user,
 )
+from src.modules.practice.infrastructure.models import DrillResultModel
 from src.modules.shop.infrastructure.models import CoinEntryModel, LookModel
 from src.modules.solving.infrastructure.models import SolveModel, SolveSessionModel
 from src.shared.domain import UserId
@@ -189,6 +190,26 @@ async def test_deeds_bring_coins_once(api: Api) -> None:
     }
     assert achievements[-1]["balance"] == achievements[-1]["amount"]
     assert await api.read("shop/coins") == first
+
+
+async def test_a_challenge_brings_coins(api: Api) -> None:
+    await api.store(
+        *(
+            DrillResultModel(
+                id=uuid4(),
+                user_id=api.user.value,
+                drill="NAME_THE_CASE",
+                attempt_count=10,
+                success_count=3,
+                average_ms=2_000,
+                finished_at=NOW,
+                created_at=NOW,
+            )
+            for _ in range(5)
+        )
+    )
+
+    assert await api.coins() == [("2026-12-21 DRILLS", 20, 20)]
 
 
 async def test_requests_at_the_same_time_reward_a_deed_once(api: Api) -> None:

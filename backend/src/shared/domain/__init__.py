@@ -10,5 +10,15 @@ from src.shared.domain.exceptions import (
     SharedDomainError,
 )
 from src.shared.domain.user_id import UserId
+from src.shared.domain.weeks import WeekCount, end_of, start_of, week_of
 
-__all__ = ["DomainError", "InvalidUserIdError", "SharedDomainError", "UserId"]
+__all__ = [
+    "DomainError",
+    "InvalidUserIdError",
+    "SharedDomainError",
+    "UserId",
+    "WeekCount",
+    "end_of",
+    "start_of",
+    "week_of",
+]

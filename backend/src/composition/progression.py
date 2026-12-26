@@ -1,6 +1,6 @@
 """Cross-module wiring for the Progression module.
 
-Achievements follow from what other modules have stored. Progression knows only
+Achievements and challenges follow from what other modules have stored. Progression knows only
 their domains, so the repositories that read from them are supplied here.
 """
 
@@ -23,6 +23,10 @@ from src.modules.practice.infrastructure.repositories import (
 )
 from src.modules.progression.application.achievement_service import AchievementService
 from src.modules.progression.application.activity_reader import ActivityReader
+from src.modules.progression.application.challenge_service import (
+    ChallengeService,
+    WeekReader,
+)
 from src.modules.progression.application.goal_service import GoalService
 from src.modules.progression.infrastructure.unit_of_work import (
     SqlAlchemyProgressionUnitOfWork,
@@ -31,6 +35,7 @@ from src.modules.progression.presentation.router import build_router
 from src.modules.solving.infrastructure.repositories import (
     SqlAlchemySolveResultRepository,
 )
+from src.shared.clock import SystemClock
 
 
 async def get_achievement_service(
@@ -53,5 +58,23 @@ async def get_goal_service(
     return GoalService(SqlAlchemyProgressionUnitOfWork(session))
 
 
+async def get_challenge_service(
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> ChallengeService:
+    weeks = WeekReader(
+        solves=SqlAlchemySolveResultRepository(session),
+        attempts=SqlAlchemyAlgorithmAttemptRepository(session),
+        drills=SqlAlchemyDrillResultRepository(session),
+    )
+    return ChallengeService(
+        weeks, SqlAlchemyProgressionUnitOfWork(session), SystemClock()
+    )
+
+
 def build_progression_router() -> APIRouter:
-    return build_router(current_user_id, get_achievement_service, get_goal_service)
+    return build_router(
+        current_user_id,
+        get_achievement_service,
+        get_goal_service,
+        get_challenge_service,
+    )

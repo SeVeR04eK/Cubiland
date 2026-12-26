@@ -39,6 +39,7 @@ def _entry(
     ("source", "reference", "coins"),
     [
         (CoinSource.LESSON, "0b9c1a52-6a0e-4f0e-9a53-0f4b7c1d2e3f", 20),
+        (CoinSource.CHALLENGE, "2026-12-21 SOLVE_DAYS", 20),
         (CoinSource.ACHIEVEMENT, "FIRST_SOLVE", 20),
         (CoinSource.ACHIEVEMENT, "SUB_60", 100),
         # Their lessons bring coins already.

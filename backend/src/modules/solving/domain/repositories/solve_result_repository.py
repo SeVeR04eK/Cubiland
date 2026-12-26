@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Protocol
 from uuid import UUID
 
-from src.shared.domain import UserId
+from src.shared.domain import UserId, WeekCount
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -139,3 +139,15 @@ class SolveResultRepository(Protocol):
     async def find_milestones(
         self, user_id: UserId, *, counts: Sequence[int], limits_ms: Sequence[int]
     ) -> SolveMilestones: ...
+
+    async def count_by_week(
+        self, user_id: UserId, *, since: datetime, numbers: Sequence[int]
+    ) -> list[WeekCount]:
+        """Count the solves of each week, and find when they reached a number."""
+        ...
+
+    async def count_days_by_week(
+        self, user_id: UserId, *, since: datetime, numbers: Sequence[int]
+    ) -> list[WeekCount]:
+        """The same for the days, in UTC, that have a solve."""
+        ...

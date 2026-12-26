@@ -1,9 +1,12 @@
+from collections.abc import Sequence
+from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy import BigInteger, ColumnElement, delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.infrastructure.database.weeks import count_by_week, week_in_sql
 from src.modules.algorithms.domain import (
     AlgorithmAttempt,
     CaseAttempts,
@@ -18,7 +21,7 @@ from src.modules.algorithms.infrastructure.models import (
     CaseMarkModel,
     ChosenAlgorithmModel,
 )
-from src.shared.domain import UserId
+from src.shared.domain import UserId, WeekCount
 
 
 class SqlAlchemyAlgorithmAttemptRepository:
@@ -124,6 +127,43 @@ class SqlAlchemyAlgorithmAttemptRepository:
             RecentAverage(case_id=slow_case_id, average_ms=int(average_ms))
             for slow_case_id, average_ms in rows
         ]
+
+    async def count_by_week(
+        self, user_id: UserId, *, since: datetime, numbers: Sequence[int]
+    ) -> list[WeekCount]:
+        attempts = (
+            select(AlgorithmAttemptModel.performed_at.label("moment"))
+            .where(
+                AlgorithmAttemptModel.user_id == user_id.value,
+                AlgorithmAttemptModel.performed_at >= since,
+            )
+            .subquery()
+        )
+        return await count_by_week(self._session, attempts, numbers)
+
+    async def count_cases_by_week(
+        self, user_id: UserId, *, since: datetime, numbers: Sequence[int]
+    ) -> list[WeekCount]:
+        attempts = (
+            select(
+                AlgorithmAttemptModel.case_id,
+                AlgorithmAttemptModel.performed_at,
+                week_in_sql(AlgorithmAttemptModel.performed_at.expression).label(
+                    "week"
+                ),
+            )
+            .where(
+                AlgorithmAttemptModel.user_id == user_id.value,
+                AlgorithmAttemptModel.performed_at >= since,
+            )
+            .subquery()
+        )
+        cases = (
+            select(func.min(attempts.c.performed_at).label("moment"))
+            .group_by(attempts.c.week, attempts.c.case_id)
+            .subquery()
+        )
+        return await count_by_week(self._session, cases, numbers)
 
     async def add(self, attempt: AlgorithmAttempt) -> bool:
         # ON CONFLICT tells a taken id apart from every other integrity error.

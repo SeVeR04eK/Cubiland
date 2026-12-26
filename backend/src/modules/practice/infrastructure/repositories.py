@@ -1,12 +1,15 @@
+from collections.abc import Sequence
+from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import distinct_on, insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.infrastructure.database.weeks import count_by_week
 from src.modules.practice.domain import Drill, DrillResult
 from src.modules.practice.infrastructure.models import DrillResultModel
-from src.shared.domain import UserId
+from src.shared.domain import UserId, WeekCount
 
 
 class SqlAlchemyDrillResultRepository:
@@ -52,6 +55,19 @@ class SqlAlchemyDrillResultRepository:
             .limit(1)
         )
         return _result_from_model(model) if model is not None else None
+
+    async def count_by_week(
+        self, user_id: UserId, *, since: datetime, numbers: Sequence[int]
+    ) -> list[WeekCount]:
+        results = (
+            select(DrillResultModel.finished_at.label("moment"))
+            .where(
+                DrillResultModel.user_id == user_id.value,
+                DrillResultModel.finished_at >= since,
+            )
+            .subquery()
+        )
+        return await count_by_week(self._session, results, numbers)
 
     async def add(self, result: DrillResult) -> bool:
         # ON CONFLICT tells a taken id apart from every other integrity error.

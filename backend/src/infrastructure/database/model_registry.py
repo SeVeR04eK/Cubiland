@@ -33,6 +33,7 @@ from src.modules.media.infrastructure.models import MediaAssetModel
 from src.modules.practice.infrastructure.models import DrillResultModel
 from src.modules.progression.infrastructure.models import (
     AchievementAwardModel,
+    CompletedChallengeModel,
     GoalModel,
 )
 from src.modules.shop.infrastructure.models import CoinEntryModel, LookModel
@@ -49,6 +50,7 @@ __all__ = [
     "CaseMarkModel",
     "ChosenAlgorithmModel",
     "CoinEntryModel",
+    "CompletedChallengeModel",
     "CourseModel",
     "CourseSectionModel",
     "DailyCountModel",

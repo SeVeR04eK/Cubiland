@@ -4,9 +4,17 @@ from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.modules.progression.domain import Achievement, AchievementAward, Goal, GoalKind
+from src.modules.progression.domain import (
+    Achievement,
+    AchievementAward,
+    ChallengeKind,
+    CompletedChallenge,
+    Goal,
+    GoalKind,
+)
 from src.modules.progression.infrastructure.models import (
     AchievementAwardModel,
+    CompletedChallengeModel,
     GoalModel,
 )
 from src.shared.domain import UserId
@@ -94,4 +102,43 @@ class SqlAlchemyGoalRepository:
             delete(GoalModel).where(
                 GoalModel.user_id == user_id.value, GoalModel.kind == kind.value
             )
+        )
+
+
+class SqlAlchemyCompletedChallengeRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def list_of(self, user_id: UserId) -> list[CompletedChallenge]:
+        models = await self._session.scalars(
+            select(CompletedChallengeModel)
+            .where(CompletedChallengeModel.user_id == user_id.value)
+            .order_by(CompletedChallengeModel.completed_at)
+        )
+        return [
+            CompletedChallenge(
+                user_id=UserId(model.user_id),
+                week=model.week,
+                kind=ChallengeKind(model.kind),
+                completed_at=model.completed_at,
+            )
+            for model in models
+        ]
+
+    async def add(self, completed: Sequence[CompletedChallenge]) -> None:
+        # Two requests can find the same challenge completed at the same time.
+        await self._session.execute(
+            insert(CompletedChallengeModel)
+            .values(
+                [
+                    {
+                        "user_id": item.user_id.value,
+                        "week": item.week,
+                        "kind": item.kind.value,
+                        "completed_at": item.completed_at,
+                    }
+                    for item in completed
+                ]
+            )
+            .on_conflict_do_nothing()
         )
