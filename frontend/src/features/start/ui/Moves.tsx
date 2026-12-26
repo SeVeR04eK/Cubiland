@@ -3,9 +3,9 @@ import { useRef, useState } from 'react';
 
 import { cubeStateFromMoves, invertMoves, SOLVED_CUBE, splitMoves } from '@/shared/lib/cubeState';
 import { cx } from '@/shared/lib/cx';
-import { randomMoves } from '@/shared/lib/dailyScramble';
 import { Button, Choice, TurningCube, type TurningCubeHandle } from '@/shared/ui';
 
+import { randomMoves } from '../lib/randomMoves';
 import styles from './Moves.module.css';
 
 /** Six moves of each kind, so that the page stays as it is when another one is chosen. */
