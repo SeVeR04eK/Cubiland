@@ -19,6 +19,7 @@ NOW = datetime(2026, 12, 25, 12, tzinfo=UTC)
 VALID: dict[Drill, dict[str, Any]] = {
     Drill.NAME_THE_CASE: {"success_count": 8, "average_ms": 3_000},
     Drill.ONE_ALGORITHM: {"case_id": "pll-t", "average_ms": 3_340},
+    Drill.SLOWEST_CASES: {"average_ms": 4_120},
     Drill.WHITE_CROSS: {"success_count": 2},
     Drill.SLOW_SOLVE: {"success_count": 0, "average_ms": 84_000},
 }

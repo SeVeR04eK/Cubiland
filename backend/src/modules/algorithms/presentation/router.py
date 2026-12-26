@@ -20,6 +20,8 @@ from src.modules.algorithms.presentation.schemas import (
     CaseMarksResponse,
     SaveAttemptRequest,
     SetMarkRequest,
+    SlowCaseResponse,
+    SlowestCasesResponse,
 )
 from src.shared.domain import UserId
 
@@ -59,6 +61,22 @@ def build_router(current_user_id: CurrentUserIdDependency) -> APIRouter:
         records = await service.list_records(user_id)
         return BestTimesResponse(
             items=[BestTimeResponse.from_record(record) for record in records]
+        )
+
+    @router.get(
+        "/slowest",
+        description=(
+            "Up to five cases that take the user longest, slowest first. The mean "
+            "time of the newest five attempts at a case counts."
+        ),
+    )
+    async def list_slowest_cases(
+        user_id: Annotated[UserId, Depends(current_user_id)],
+        service: Attempts,
+    ) -> SlowestCasesResponse:
+        averages = await service.list_slowest(user_id)
+        return SlowestCasesResponse(
+            items=[SlowCaseResponse.from_average(average) for average in averages]
         )
 
     @router.get(

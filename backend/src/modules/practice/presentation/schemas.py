@@ -46,7 +46,7 @@ class SaveDrillResultRequest(BaseModel):
         strict=True,
         ge=0,
         le=MAX_ATTEMPT_COUNT,
-        description="Right answers, or attempts in one go. Not for ONE_ALGORITHM.",
+        description="Right answers, or attempts in one go. Not where only the time counts.",
     )
     average_ms: int | None = Field(
         default=None,

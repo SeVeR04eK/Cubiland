@@ -12,6 +12,7 @@ from src.modules.algorithms.domain.entities import (
     CaseMark,
     CaseRecord,
     Mark,
+    RecentAverage,
 )
 from src.modules.algorithms.domain.exceptions import (
     AlgorithmsDomainError,
@@ -38,4 +39,5 @@ __all__ = [
     "InvalidAlgorithmAttemptError",
     "InvalidCaseMarkError",
     "Mark",
+    "RecentAverage",
 ]

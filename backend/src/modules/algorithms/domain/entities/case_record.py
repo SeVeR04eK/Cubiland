@@ -14,6 +14,14 @@ class CaseRecord:
     first_performed_at: datetime
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
+class RecentAverage:
+    """The mean time of a user's newest attempts at one case."""
+
+    case_id: str
+    average_ms: int
+
+
 @dataclass(frozen=True, slots=True)
 class CaseAttempts:
     """The newest attempts at a case, and the record of all of them."""

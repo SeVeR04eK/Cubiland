@@ -8,8 +8,14 @@ from src.modules.algorithms.domain import (
     AlgorithmAttempt,
     CaseAttempts,
     CaseRecord,
+    RecentAverage,
 )
 from src.shared.domain import UserId
+
+# The first attempts at a case say little about how fast it is today.
+RECENT_ATTEMPTS = 5
+# Few enough to practise each of them more than once.
+SLOWEST_CASES = 5
 
 
 @dataclass(frozen=True, slots=True)
@@ -70,3 +76,9 @@ class AttemptService:
     async def list_records(self, user_id: UserId) -> list[CaseRecord]:
         """The best time of every case the user has tried."""
         return await self._unit_of_work.attempts.list_records(user_id)
+
+    async def list_slowest(self, user_id: UserId) -> list[RecentAverage]:
+        """The cases that take the user longest these days, slowest first."""
+        return await self._unit_of_work.attempts.list_slowest(
+            user_id, newest=RECENT_ATTEMPTS, limit=SLOWEST_CASES
+        )

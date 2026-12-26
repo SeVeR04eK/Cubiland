@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import BigInteger, ColumnElement, delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -10,6 +10,7 @@ from src.modules.algorithms.domain import (
     CaseMark,
     CaseRecord,
     Mark,
+    RecentAverage,
 )
 from src.modules.algorithms.infrastructure.models import (
     AlgorithmAttemptModel,
@@ -86,6 +87,40 @@ class SqlAlchemyAlgorithmAttemptRepository:
                 first_performed_at=first_performed_at,
             )
             for case_id, best_ms, attempt_count, first_performed_at in rows
+        ]
+
+    async def list_slowest(
+        self, user_id: UserId, *, newest: int, limit: int
+    ) -> list[RecentAverage]:
+        attempts = (
+            select(
+                AlgorithmAttemptModel.case_id,
+                AlgorithmAttemptModel.duration_ms,
+                func.row_number()
+                .over(
+                    partition_by=AlgorithmAttemptModel.case_id,
+                    order_by=(
+                        AlgorithmAttemptModel.performed_at.desc(),
+                        AlgorithmAttemptModel.id.desc(),
+                    ),
+                )
+                .label("place"),
+            )
+            .where(AlgorithmAttemptModel.user_id == user_id.value)
+            .subquery()
+        )
+        case_id: ColumnElement[str] = attempts.c.case_id
+        average = func.avg(attempts.c.duration_ms)
+        rows = await self._session.execute(
+            select(case_id, func.round(average, type_=BigInteger))
+            .where(attempts.c.place <= newest)
+            .group_by(case_id)
+            .order_by(average.desc(), case_id)
+            .limit(limit)
+        )
+        return [
+            RecentAverage(case_id=slow_case_id, average_ms=int(average_ms))
+            for slow_case_id, average_ms in rows
         ]
 
     async def add(self, attempt: AlgorithmAttempt) -> bool:

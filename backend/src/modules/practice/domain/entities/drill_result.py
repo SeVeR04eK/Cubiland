@@ -19,6 +19,7 @@ CASE_ID_PATTERN = r"^(pll|oll)-[a-z0-9]{1,2}$"
 class Drill(StrEnum):
     NAME_THE_CASE = "NAME_THE_CASE"
     ONE_ALGORITHM = "ONE_ALGORITHM"
+    SLOWEST_CASES = "SLOWEST_CASES"
     WHITE_CROSS = "WHITE_CROSS"
     SLOW_SOLVE = "SLOW_SOLVE"
 
@@ -37,6 +38,8 @@ _MEASURES = {
     Drill.NAME_THE_CASE: _Measures(successes=True, average=True),
     # How long one repetition of the algorithm took.
     Drill.ONE_ALGORITHM: _Measures(case=True, average=True),
+    # The same over several cases, so there is no single one to name.
+    Drill.SLOWEST_CASES: _Measures(average=True),
     # Crosses built in one go. Planning has no clock, so there is no time.
     Drill.WHITE_CROSS: _Measures(successes=True),
     # Solves without stopping, and the time that was hidden until the end.
