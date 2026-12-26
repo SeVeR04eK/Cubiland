@@ -345,7 +345,18 @@ The browser does not talk to Sentry. It sends unexpected errors to `POST /api/v1
 
 A report holds the type of the error, where in the code it happened, and the path that was requested. It holds no headers, cookies, bodies, queries or variables, and nothing about the user, because all of these can contain personal data. The same is true for the message of an exception in the backend, which can quote the database. The message of an error in the browser is kept, because its minified code says little by itself, but the API first removes queries and email addresses from it.
 
-### 12.4 Additional Monitoring
+### 12.4 Visitors
+
+Cubiland counts its visitors itself, so no script of a third party and no banner for cookies is needed.
+
+- The browser sends the path of every page that stays open for a second. Ids that belong to a user are left out, and the first page also names the site that led there. A browser that asks not to be tracked (Global Privacy Control or Do Not Track) sends nothing.
+- Redis counts pages and sites. To count people, the address and the name of the browser are hashed together with the day, and the hash goes into a HyperLogLog, which can tell only how many different ones there were. Nobody is recognised on the next day, and Redis forgets everything after three days.
+- Celery copies the totals of the day to PostgreSQL every hour. Only these totals are kept.
+- Search engines and other robots that name themselves are not counted.
+
+People behind one address with the same browser count as one, and somebody with a phone and a computer counts as two. That is precise enough to see a trend.
+
+### 12.5 Additional Monitoring
 
 Prometheus and Grafana are not required for the initial MVP. They may be introduced later when metrics justify the additional services.
 

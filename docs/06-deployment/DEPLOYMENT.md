@@ -178,6 +178,16 @@ Run `docker compose up -d` after a change in `.env`.
 A full disk stops everything at once. Let the provider of the server send an
 alarm at 80 %, or look with `df -h` and `docker system df` after every update.
 
+## Visitors
+
+``` bash
+docker compose exec api python scripts/show_visits.py 7
+```
+
+This shows how many people came on each of the last 7 days, which pages they
+opened most, and which sites led them here. How they are counted is described in
+[INFRASTRUCTURE_AND_DEVOPS.md](../04-architecture/INFRASTRUCTURE_AND_DEVOPS.md#124-visitors).
+
 ## Commands
 
 | Task | Command |

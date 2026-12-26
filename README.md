@@ -81,6 +81,7 @@ cubiland/
 │   ├── src/
 │   │   ├── infrastructure/
 │   │   ├── modules/
+│   │   │   ├── analytics/
 │   │   │   ├── content_management/
 │   │   │   ├── data_export/
 │   │   │   ├── identity/

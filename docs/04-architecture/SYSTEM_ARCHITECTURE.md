@@ -90,6 +90,7 @@ The backend is organized into business-oriented modules.
 | Data Export | Implemented download of everything that is kept about a user, read from the tables of the other modules by queries in the composition root |
 | Progression | Implemented achievements, stars and levels, derived from what the other modules store |
 | Shop | Implemented coins for lessons and achievements, and the looks that they buy |
+| Analytics | Implemented daily counts of visitors, opened pages and referring sites, without anything about a single visitor |
 
 Modules should maintain clear boundaries and communicate through well-defined interfaces.
 

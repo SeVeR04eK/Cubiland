@@ -66,6 +66,7 @@ The core domain is divided into the following areas:
 | Algorithms | AlgorithmAttempt |
 | Progression | AchievementAward |
 | Shop | CoinEntry, Look |
+| Analytics | DailyCount |
 
 ## 4. Core Entities
 
@@ -494,6 +495,19 @@ Attributes:
 - `updated_at`
 
 The user is the primary key. Without a row, the free item of each kind is in use. A purchase locks the row of its user, so that two purchases at the same time cannot spend the same coins.
+
+### 4.20 DailyCount
+
+Represents one number of one day in UTC.
+
+Attributes:
+
+- `day`
+- `kind`
+- `name`
+- `count`
+
+`kind` is `VISITORS`, `PAGE` or `REFERRER`. `name` is the path of the page or the host of the site that led here, and empty for visitors. The three together are the primary key. The table has no reference to a user, because nothing in it is about one.
 
 ## 5. Entity Relationships
 
