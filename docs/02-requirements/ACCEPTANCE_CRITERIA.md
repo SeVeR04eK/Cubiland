@@ -282,7 +282,7 @@ The conditions and stars are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), 
 
 ## 11. Administration
 
-**Decision confirmed 2026-12-22:** The admin panel is explicitly excluded from the MVP. The criteria in this section are retained for future phase planning.
+**Decision confirmed 2026-12-22:** The admin panel is explicitly excluded from the MVP. It was added after it.
 
 ### AC-ADM-01 — Authorised content management
 - **Given** an administrator has the required permission,
@@ -298,6 +298,16 @@ The conditions and stars are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), 
 - **Given** content is missing required publication fields,
 - **When** an administrator attempts to publish it,
 - **Then** the system prevents publication and identifies the missing requirements.
+
+### AC-ADM-04 — Withdrawing content
+- **Given** learners have progress in a published course,
+- **When** an administrator takes the course offline,
+- **Then** nobody can open it, and the progress is there again once it is published again.
+
+### AC-ADM-05 — Two administrators
+- **Given** two administrators have opened the same lesson and one of them has saved it,
+- **When** the other one saves,
+- **Then** the system does not store the second text, says why, and keeps it on the page.
 
 ## 12. Cross-Cutting Acceptance Criteria
 

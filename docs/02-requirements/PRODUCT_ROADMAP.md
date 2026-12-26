@@ -171,7 +171,7 @@ Release order and scope depend on user demand, validation, and product capacity.
 | Solve history | B | MVP confirmed |
 | Basic statistics | B | MVP confirmed |
 | Settings | B | Partial MVP (essential only) |
-| Admin panel | TBD | Post-MVP; phase and scope TBD |
+| Admin panel | B or later | Post-MVP; courses, sections, lessons and visits. Algorithms, exercises and image uploads follow |
 | Stars | C | Post-MVP; rules TBD |
 | Achievements | C | Post-MVP; catalogue and rules TBD |
 | Levels | C | Post-MVP; progression model TBD |

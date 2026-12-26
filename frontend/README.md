@@ -559,6 +559,23 @@ them. Other characters come from Rubik.
 To add an item, add it to the API, to `ItemId` and `lib/items.ts`, and to
 `looks.css`.
 
+## Admin panel
+
+`src/features/admin` is for administrators. `RequireAdmin` shows everyone else the
+page for a wrong address, and the API checks every request itself. The routes load
+the feature on their own, so nobody else downloads it.
+
+- **`/admin`** lists all courses, and `/admin/courses/:courseId` changes one: its
+  details, its sections and the order of its lessons.
+- **A lesson** is written as a draft of `lib/lessonDraft.ts`, which checks the same
+  rules as the backend. The preview is `LessonReading` of the learning feature, the
+  same component that readers see.
+- **`/admin/visits`** shows the visitors of each day, the pages and the sites that
+  led here. The panel itself is not counted.
+- **Changes** go through `useContentChange`. It puts the answer into the cache and
+  loads the public courses again. The API answers 409 when a change does not fit any
+  more; then the page shows the present state.
+
 ## Statistics
 
 `src/features/statistics` holds three pages, which need an account.
@@ -607,7 +624,7 @@ imports from solving, never the other way round.
 ```text
 src/
 ├── app/         # App root, providers, routes and app-level pages
-├── features/    # Feature modules (algorithms, identity, learning, overview, practice, profile, progression, settings, shop, solving, start, statistics, welcome)
+├── features/    # Feature modules (admin, algorithms, identity, learning, overview, practice, profile, progression, settings, shop, solving, start, statistics, welcome)
 ├── services/    # API client (tokens, refresh, CSRF) and other integrations
 ├── shared/
 │   ├── config/  # Environment configuration

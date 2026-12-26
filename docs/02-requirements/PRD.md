@@ -199,7 +199,7 @@ Premium is an entitlement associated with a user account, not necessarily a sepa
 | Social and competition | Community, leaderboards, challenges, and competitions |
 | Content and discovery | Scramble of the Day, speedcubing news, and multilingual content |
 | Subscription | Free and Premium entitlements |
-| Administration | Content and platform management; post-MVP, detailed scope TBD |
+| Administration | Management of the course content, and the number of visits; post-MVP |
 
 This table defines product areas, not a final technical architecture.
 
@@ -241,7 +241,7 @@ The following questions are tracked as TBD decisions. Where a decision has alrea
 | 11 | What is the exact Free/Premium feature and content split? | Open | Premium is excluded from MVP. |
 | 12 | What are the account, profile, and settings requirements? | Open | Only essential settings included in MVP. |
 | 13 | Which languages are supported initially? | Open | |
-| 14 | What administrative tools are required to manage courses, algorithms, and other content? | Open | The admin panel is excluded from MVP. MVP course content is loaded from repository files with an import command (decided 2026-12-22). |
+| 14 | What administrative tools are required to manage courses, algorithms, and other content? | Partly decided | The admin panel is excluded from MVP. MVP course content is loaded from repository files with an import command (decided 2026-12-22). The panel that followed manages courses, sections and lessons and shows the visits; algorithms and exercises are open. |
 | 15 | Which timer capabilities and scramble sources are required for the first release? | Open | Scramble source decided 2026-12-22: cubing.js in the browser. The first timer screen has hold-to-start with keyboard and touch, +2 and DNF, and solve sessions. The timer settings, including inspection, are defined in `../04-architecture/API_DESIGN.md`, section 5.2, and applied by the timer. |
 | 16 | What are the initial success targets and analytics requirements? | Open | Target values and measurement windows to be set before the MVP validation period. |
 | 17 | What can a visitor without an account see of the courses? | **Decided 2026-12-22** | The course catalog and course pages. Opening a lesson requires an account. |
