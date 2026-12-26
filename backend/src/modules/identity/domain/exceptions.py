@@ -20,6 +20,10 @@ class InvalidEmailVerificationTokenError(DomainError):
     """Raised when an email verification token is invalid, expired or consumed."""
 
 
+class InvalidEmailChangeError(DomainError):
+    """Raised when a change of the email address is unknown, expired or used."""
+
+
 class InvalidPasswordResetTokenError(DomainError):
     """Raised when a password reset token is invalid, expired or consumed."""
 

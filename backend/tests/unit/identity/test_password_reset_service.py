@@ -4,6 +4,7 @@ import hashlib
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
@@ -135,6 +136,7 @@ class FakeUnitOfWork:
     def __init__(self, user: User | None = None) -> None:
         self.users = FakeUsers(user)
         self.password_reset_tokens = FakePasswordResetTokens()
+        self.email_changes = AsyncMock()
         self.email_outbox = FakeEmailOutbox()
         self.sessions = FakeSessions()
         self.transaction_active = False
@@ -288,6 +290,8 @@ async def test_password_reset_updates_password_consumes_token_and_revokes_sessio
     assert token.consumed_at == NOW
     assert user.password_hash == PasswordHash("hashed:a better passphrase")
     assert work.users.updated == [user]
+    # Someone who knew the old password may have asked for another address.
+    work.email_changes.delete.assert_awaited_once_with(user.id)
     assert work.sessions.revoked_users == [user.id]
     assert work.users.locked_user_ids == [user.id]
 

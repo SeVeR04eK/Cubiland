@@ -149,6 +149,14 @@ class User:
         object.__setattr__(self, "_is_verified", True)
         object.__setattr__(self, "_updated_at", timestamp)
 
+    def change_email(self, email: Email, *, at: datetime | None = None) -> None:
+        """Set an address that has been confirmed to belong to the user."""
+        if not isinstance(email, Email):
+            raise InvalidUserStateError("User email must be an Email.")
+        timestamp = self._transition_time(at)
+        object.__setattr__(self, "_email", email)
+        object.__setattr__(self, "_updated_at", timestamp)
+
     def change_password_hash(
         self,
         password_hash: PasswordHash,

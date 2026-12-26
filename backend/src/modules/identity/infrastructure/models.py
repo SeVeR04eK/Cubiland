@@ -188,6 +188,32 @@ class PasswordResetTokenModel(Base):
     )
 
 
+class EmailChangeModel(Base):
+    __tablename__ = "identity_email_changes"
+    __table_args__ = (
+        UniqueConstraint("token_hash", name="uq_identity_email_changes_token_hash"),
+        CheckConstraint(
+            "expires_at > created_at",
+            name="expires_after_creation",
+        ),
+    )
+
+    # One at most for each user, so asking again replaces the earlier one.
+    user_id: Mapped[UUID] = mapped_column(
+        PGUUID(as_uuid=True),
+        ForeignKey("identity_users.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    new_email: Mapped[str] = mapped_column(String(254), nullable=False)
+    token_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+    expires_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+
+
 class EmailOutboxModel(Base):
     __tablename__ = "identity_email_outbox"
     __table_args__ = (

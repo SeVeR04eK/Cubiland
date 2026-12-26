@@ -408,6 +408,7 @@ class FakeUnitOfWork:
         self.profiles = profiles or FakeProfiles()
         self.email_verification_tokens = FakeEmailVerificationTokens()
         self.password_reset_tokens = AsyncMock()
+        self.email_changes = AsyncMock()
         self.email_outbox = FakeEmailOutbox()
         self.lock = asyncio.Lock()
         self.commits = 0

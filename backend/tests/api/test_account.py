@@ -6,11 +6,15 @@ from fastapi.testclient import TestClient
 
 from src.core.rate_limiting import limiter
 from src.main import api_app
+from src.modules.identity.application.account_service import Account
 from src.modules.identity.domain.entities.user import User
 from src.modules.identity.domain.exceptions import (
     AccountThrottleUnavailableError,
     CompromisedPasswordCheckUnavailableError,
+    EmailAlreadyExistsError,
     InvalidCredentialsError,
+    InvalidEmailChangeError,
+    InvalidEmailError,
     InvalidPasswordError,
     LoginRateLimitExceededError,
     UserNotFoundError,
@@ -28,6 +32,8 @@ from src.shared.domain import UserId
 OWNER = UserId.new()
 ACCOUNT = "/api/v1/auth/account"
 CHANGE = "/api/v1/auth/password/change"
+CHANGE_EMAIL = "/api/v1/auth/email/change"
+CONFIRM_EMAIL = "/api/v1/auth/email/confirm"
 CREATED = datetime(2026, 11, 1, tzinfo=UTC)
 CHANGED = datetime(2026, 12, 1, 18, 0, tzinfo=UTC)
 PASSWORDS = {
@@ -40,17 +46,19 @@ class AccountStub:
     def __init__(self) -> None:
         self.failure: Exception | None = None
         self.changes: list[tuple[UserId, str, str]] = []
+        self.tokens: list[str] = []
 
-    async def get_account(self, user_id: UserId) -> User:
+    async def get_account(self, user_id: UserId) -> Account:
         if user_id != OWNER:
             raise UserNotFoundError
-        return User(
+        user = User(
             OWNER,
             Email("owner@example.test"),
             PasswordHash("hash"),
             created_at=CREATED,
             password_changed_at=CHANGED,
         )
+        return Account(user, Email("new@example.test"))
 
     async def change_password(
         self, user_id: UserId, current: str, new: str, _client_ip: str
@@ -58,6 +66,18 @@ class AccountStub:
         if self.failure is not None:
             raise self.failure
         self.changes.append((user_id, current, new))
+
+    async def request_email_change(
+        self, user_id: UserId, new_email: str, password: str, _client_ip: str
+    ) -> None:
+        if self.failure is not None:
+            raise self.failure
+        self.changes.append((user_id, new_email, password))
+
+    async def confirm_email_change(self, raw_token: str) -> None:
+        if self.failure is not None:
+            raise self.failure
+        self.tokens.append(raw_token)
 
 
 @pytest.fixture
@@ -95,6 +115,7 @@ def test_account_returns_what_only_its_owner_sees(client: TestClient) -> None:
     assert response.json() == {
         "email": "owner@example.test",
         "password_changed_at": "2026-12-01T18:00:00Z",
+        "pending_email": "new@example.test",
     }
 
 
@@ -147,3 +168,51 @@ def test_password_that_was_not_changed_keeps_the_session(
 
 def test_change_of_the_password_requires_authentication(client: TestClient) -> None:
     assert client.post(CHANGE, json=PASSWORDS).status_code == 401
+
+
+EMAIL_CHANGE = {
+    "new_email": "new@example.test",
+    "password": "the current passphrase",
+}
+
+
+def test_link_for_a_new_email_can_be_requested(
+    client: TestClient, accounts: AccountStub
+) -> None:
+    assert client.post(CHANGE_EMAIL, json=EMAIL_CHANGE).status_code == 401
+    _sign_in(OWNER)
+
+    assert client.post(CHANGE_EMAIL, json=EMAIL_CHANGE).status_code == 204
+    assert accounts.changes == [(OWNER, *EMAIL_CHANGE.values())]
+
+
+@pytest.mark.parametrize(
+    ("failure", "expected"),
+    [
+        (InvalidCredentialsError(), 400),
+        (EmailAlreadyExistsError(), 409),
+        (InvalidEmailError(), 422),
+        (LoginRateLimitExceededError(), 429),
+    ],
+)
+def test_refused_email_change_says_why(
+    client: TestClient, accounts: AccountStub, failure: Exception, expected: int
+) -> None:
+    _sign_in(OWNER)
+    accounts.failure = failure
+
+    assert client.post(CHANGE_EMAIL, json=EMAIL_CHANGE).status_code == expected
+
+
+def test_new_email_is_confirmed_without_a_session(
+    client: TestClient, accounts: AccountStub
+) -> None:
+    body = {"token": "from-the-link"}
+
+    assert client.post(CONFIRM_EMAIL, json=body).status_code == 204
+    assert accounts.tokens == ["from-the-link"]
+
+    accounts.failure = InvalidEmailChangeError()
+    assert client.post(CONFIRM_EMAIL, json=body).status_code == 400
+    accounts.failure = EmailAlreadyExistsError()
+    assert client.post(CONFIRM_EMAIL, json=body).status_code == 409

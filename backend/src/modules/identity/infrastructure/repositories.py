@@ -1,9 +1,11 @@
 from datetime import UTC, datetime
 from uuid import UUID
 
-from sqlalchemy import select, update
+from sqlalchemy import ColumnElement, delete, select, update
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.modules.identity.domain.entities.email_change import EmailChange
 from src.modules.identity.domain.entities.email_verification_token import (
     EmailVerificationToken,
 )
@@ -16,6 +18,7 @@ from src.modules.identity.domain.value_objects.email import Email
 from src.modules.identity.domain.value_objects.password_hash import PasswordHash
 from src.modules.identity.domain.value_objects.role import Role
 from src.modules.identity.infrastructure.models import (
+    EmailChangeModel,
     EmailVerificationTokenModel,
     PasswordResetTokenModel,
     RefreshSessionModel,
@@ -165,6 +168,51 @@ class SqlAlchemyPasswordResetTokenRepository:
 
         token.consume(at=consumed_at)
         return True
+
+
+class SqlAlchemyEmailChangeRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def get_by_user_id(self, user_id: UserId) -> EmailChange | None:
+        return await self._get(EmailChangeModel.user_id == user_id.value)
+
+    async def get_by_token_hash(self, token_hash: str) -> EmailChange | None:
+        return await self._get(EmailChangeModel.token_hash == token_hash)
+
+    async def _get(self, condition: ColumnElement[bool]) -> EmailChange | None:
+        model = await self._session.scalar(
+            select(EmailChangeModel)
+            .where(condition)
+            .execution_options(populate_existing=True)
+        )
+        if model is None:
+            return None
+        return EmailChange(
+            UserId(model.user_id),
+            Email(model.new_email),
+            model.token_hash,
+            created_at=model.created_at,
+            expires_at=model.expires_at,
+        )
+
+    async def save(self, change: EmailChange) -> None:
+        values = {
+            "new_email": change.new_email.value,
+            "token_hash": change.token_hash,
+            "created_at": change.created_at,
+            "expires_at": change.expires_at,
+        }
+        await self._session.execute(
+            insert(EmailChangeModel)
+            .values(user_id=change.user_id.value, **values)
+            .on_conflict_do_update(index_elements=["user_id"], set_=values)
+        )
+
+    async def delete(self, user_id: UserId) -> None:
+        await self._session.execute(
+            delete(EmailChangeModel).where(EmailChangeModel.user_id == user_id.value)
+        )
 
 
 class SqlAlchemyUserRepository:

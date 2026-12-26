@@ -5,6 +5,7 @@ request, and a unit of work cannot begin its transaction while the one of the
 authentication is still open. Only the two together show that.
 """
 
+import secrets
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime
 from typing import Any
@@ -123,6 +124,7 @@ async def test_every_module_serves_signed_in_requests(
     assert await call("GET", "auth/account") == {
         "email": EMAIL,
         "password_changed_at": None,
+        "pending_email": None,
     }
 
     # User Profiles. Every change is read again by another request, which sees
@@ -209,3 +211,29 @@ async def test_changed_password_replaces_the_old_one_everywhere(
     assert (await client.get("auth/account")).status_code == 401
     assert await sign_in(PASSWORD) == 401
     assert await sign_in("quite another passphrase") == 200
+
+
+async def test_new_email_replaces_the_old_one_once_its_link_is_opened(
+    client: httpx2.AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(secrets, "token_urlsafe", lambda _length: "from-the-link")
+
+    async def request(address: str) -> int:
+        response = await client.post(
+            "auth/email/change", json={"new_email": address, "password": PASSWORD}
+        )
+        return response.status_code
+
+    assert await request(EMAIL) == 409
+    # The second request replaces the first one.
+    assert await request("typo@example.test") == 204
+    assert await request("new@example.test") == 204
+    account = (await client.get("auth/account")).json()
+    assert (account["email"], account["pending_email"]) == (EMAIL, "new@example.test")
+
+    token = {"token": "from-the-link"}
+    assert (await client.post("auth/email/confirm", json=token)).status_code == 204
+    assert (await client.post("auth/email/confirm", json=token)).status_code == 400
+
+    account = (await client.get("auth/account")).json()
+    assert (account["email"], account["pending_email"]) == ("new@example.test", None)

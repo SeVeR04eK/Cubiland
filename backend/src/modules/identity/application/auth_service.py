@@ -337,6 +337,8 @@ class IdentityAuthService:
 
             user.change_password_hash(password_hash, at=now)
             await work.users.update(user)
+            # Someone who knew the old password may have asked for another address.
+            await work.email_changes.delete(user.id)
             # Log out every device: whoever knew the old password loses access.
             await work.sessions.revoke_user_sessions(user.id)
 
