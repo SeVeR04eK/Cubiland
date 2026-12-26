@@ -53,6 +53,11 @@ ul.list {
   margin-top: 12px;
 }
 
+.sequence {
+  margin-bottom: 4px;
+  font: var(--type-row-title);
+}
+
 .letter {
   flex: none;
   width: 32px;

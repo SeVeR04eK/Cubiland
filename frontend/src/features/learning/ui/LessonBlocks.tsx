@@ -1,3 +1,4 @@
+import { spacedMoves } from '@/shared/lib/cubeState';
 import { TextLink } from '@/shared/ui';
 
 import type { LessonBlock } from '../api/types';
@@ -5,17 +6,26 @@ import styles from './LessonBlocks.module.css';
 
 /** The body of a lesson. Texts are plain text, so nothing is parsed as markup. */
 export function LessonBlocks({ blocks }: { blocks: LessonBlock[] }) {
+  const hasChoice = blocks.filter(isSequence).length > 1;
   return (
     <div className={styles.blocks}>
       {blocks.map((block, index) => (
         // The blocks of a lesson never change place while it is shown.
-        <Block key={index} block={block} />
+        <Block key={index} block={block} hasChoice={hasChoice} />
       ))}
     </div>
   );
 }
 
-function Block({ block }: { block: LessonBlock }) {
+const isSequence = (block: LessonBlock) => block.type === 'moves' && block.notation.includes(' ');
+
+interface BlockProps {
+  block: LessonBlock;
+  /** The lesson has more than one sequence of moves, so the text says which one it means. */
+  hasChoice: boolean;
+}
+
+function Block({ block, hasChoice }: BlockProps) {
   switch (block.type) {
     case 'heading':
       return <h2>{block.text}</h2>;
@@ -34,9 +44,15 @@ function Block({ block }: { block: LessonBlock }) {
     case 'moves':
       // The cube beside the text shows the moves. A single one is listed here,
       // too, because the text explains what its letter means.
-      return block.notation.includes(' ') ? (
-        <p>{block.description}</p>
-      ) : (
+      if (isSequence(block)) {
+        return (
+          <div>
+            {hasChoice && <p className={styles.sequence}>{spacedMoves(block.notation)}</p>}
+            <p>{block.description}</p>
+          </div>
+        );
+      }
+      return (
         <p className={styles.move}>
           <strong className={styles.letter}>{block.notation}</strong>
           <span>{block.description}</span>

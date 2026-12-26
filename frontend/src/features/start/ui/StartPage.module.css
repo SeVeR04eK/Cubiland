@@ -106,12 +106,6 @@
   font: var(--type-row-title);
 }
 
-.later {
-  display: block;
-  color: var(--text-quiet);
-  font: var(--type-small);
-}
-
 .lessonCube {
   display: flex;
   align-items: flex-end;

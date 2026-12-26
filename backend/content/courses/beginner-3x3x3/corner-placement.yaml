@@ -1,0 +1,38 @@
+id: 9d70e5cb-199a-4e17-82b0-e0ce4d8fda44
+title: Corner placement
+status: PUBLISHED
+content:
+  version: 1
+  objective: Move the top corners to the places their colours belong to.
+  blocks:
+    - type: heading
+      text: Look for a pair
+    - type: paragraph
+      text: >-
+        The top is yellow, so look at the sides now. Check the two corners at the
+        top of each side. If both show the same colour, they are a pair, and they
+        already stand correctly beside each other.
+    - type: paragraph
+      text: >-
+        With a pair on every side, the step is almost done. Turn the top until each
+        pair is above the centre of its colour.
+    - type: heading
+      text: Move the other corners
+    - type: moves
+      notation: R' F R' B2 R F' R' B2 R2
+      description: >-
+        Hold the cube with the pair at the back, then do these nine moves. The
+        other three corners change places, and every side has a pair.
+    - type: paragraph
+      text: >-
+        If no side has a pair, do the moves once from any side. Afterwards one side
+        has a pair. Hold it at the back and do the moves again.
+    - type: paragraph
+      text: >-
+        During the moves the top shows other colours. It is yellow again after the
+        last one. At the end, turn the top until each pair is above the centre of
+        its colour.
+    - type: practice
+      text: >-
+        Place the corners on three fresh scrambles. Check all four sides before you
+        decide that there is no pair.

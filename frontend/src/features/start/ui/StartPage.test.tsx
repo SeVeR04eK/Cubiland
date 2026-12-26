@@ -36,7 +36,7 @@ describe('StartPage', () => {
     const course = '/courses/27bae468-cb26-4ba9-ade5-fdb35b84b733';
     const href = (name: string) => screen.getByRole('link', { name }).getAttribute('href');
     expect(href('Start lesson 1')).toBe(`${course}/lessons/87fd83df-e0e7-4f9a-a4b5-1a81cd8c3b34`);
-    expect(href('See the course')).toBe(course);
+    expect(href('See the whole course')).toBe(course);
     expect(href('Open the timer')).toBe('/timer');
     expect(href('Try the timer')).toBe('/timer');
     expect(fetch).not.toHaveBeenCalled();

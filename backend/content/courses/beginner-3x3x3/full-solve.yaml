@@ -1,0 +1,44 @@
+id: cc9707dd-851a-4349-8d6c-c90fc069b719
+title: Full solve
+status: PUBLISHED
+content:
+  version: 1
+  objective: Go from a scramble to a solved cube without looking at the steps.
+  blocks:
+    - type: heading
+      text: The whole way
+    - type: paragraph
+      text: >-
+        You know every step now. What is left is to do them one after another. This
+        is the order, with the moves of each step.
+    - type: list
+      style: ordered
+      items:
+        - "White cross: a daisy around the yellow centre, then each edge down with F2."
+        - "First-layer corners: R U R' U' until the corner is in its place."
+        - >-
+          Second layer: U R U' R' U' F' U F to the right, and U' L' U L U F U' F' to
+          the left.
+        - "Yellow cross: F R U R' U' F' for a line, an angle or a dot."
+        - "Yellow face: R U R' U R U2 R' and count the yellow corners again."
+        - "Corner placement: R' F R' B2 R F' R' B2 R2 with the pair at the back."
+        - "Edge placement: R U' R U R U R U' R' U' R2 with the finished side at the back."
+    - type: heading
+      text: Learn the moves by heart
+    - type: paragraph
+      text: >-
+        Learn one step at a time, and begin with the one you have to look up most
+        often. Turn slowly and say the letters. After a few solves your hands know
+        the moves better than your head does.
+    - type: heading
+      text: If you get lost
+    - type: paragraph
+      text: >-
+        A wrong turn in the last layer can mix the layers below. Do not start from a
+        new scramble. Go back to the first step that is no longer done and continue
+        from there. It is still faster, and it is good practice.
+    - type: practice
+      text: >-
+        Solve a fresh scramble with the timer and without looking at the steps. Most
+        first solves take several minutes. Every solve after it shows how much
+        faster you get.
