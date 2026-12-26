@@ -1,0 +1,6 @@
+.bar {
+  padding: 10px var(--page-gutter);
+  background-color: var(--mat-raised);
+  color: var(--text-light);
+  font: var(--type-label-quiet);
+}

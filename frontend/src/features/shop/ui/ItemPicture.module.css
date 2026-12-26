@@ -1,0 +1,24 @@
+.mat {
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background-color: var(--mat-ground);
+}
+
+.mat .time {
+  --size: var(--picture-size, 84px);
+}
+
+.mat .zero {
+  --size: var(--zero-size, 54px);
+}
+
+.cube {
+  display: block;
+}
+
+.cube > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}

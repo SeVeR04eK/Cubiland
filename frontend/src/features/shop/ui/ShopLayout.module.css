@@ -1,0 +1,36 @@
+.page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.head {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px var(--page-gutter) 0;
+}
+
+.coins {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font: var(--type-button);
+  font-variant-numeric: tabular-nums;
+}
+
+.loading {
+  flex: 1;
+}
+
+@media (max-width: 959px) {
+  .head {
+    padding-top: 0;
+  }
+
+  .coins {
+    gap: 8px;
+    font: var(--type-label);
+  }
+}

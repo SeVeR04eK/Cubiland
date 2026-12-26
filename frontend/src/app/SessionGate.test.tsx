@@ -1,4 +1,4 @@
-import { QueryClient } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -24,9 +24,11 @@ describe('SessionGate', () => {
 
   function renderGate() {
     render(
-      <SessionGate queryClient={queryClient}>
-        <p>App content</p>
-      </SessionGate>,
+      <QueryClientProvider client={queryClient}>
+        <SessionGate queryClient={queryClient}>
+          <p>App content</p>
+        </SessionGate>
+      </QueryClientProvider>,
     );
   }
 

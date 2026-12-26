@@ -90,6 +90,10 @@ export const ACHIEVEMENTS: Record<AchievementId, AchievementContent> = {
   },
 };
 
+/** Undefined for one that a newer version of the API knows. */
+export const achievementName = (id: string): string | undefined =>
+  (ACHIEVEMENTS as Record<string, AchievementContent>)[id]?.name;
+
 export function taskOf({ achievement, target }: Achievement): string {
   const { task } = ACHIEVEMENTS[achievement];
   return typeof task === 'string' ? task : task(target);
