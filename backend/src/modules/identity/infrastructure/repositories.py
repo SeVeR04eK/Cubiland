@@ -320,6 +320,15 @@ class SqlAlchemyUserRepository:
                 UserRoleModel(user_id=user_id.value, role_id=role_model.id)
             )
 
+    async def remove_role(self, user_id: UserId, role: Role) -> None:
+        role_id = select(RoleModel.id).where(RoleModel.name == role.value)
+        await self._session.execute(
+            delete(UserRoleModel).where(
+                UserRoleModel.user_id == user_id.value,
+                UserRoleModel.role_id == role_id.scalar_subquery(),
+            )
+        )
+
 
 class SqlAlchemyRefreshSessionRepository:
     def __init__(self, session: AsyncSession) -> None:

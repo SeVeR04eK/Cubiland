@@ -4,9 +4,9 @@ from typing import Protocol
 from src.modules.learning.domain import CourseContentRepository
 
 
-class CourseImportUnitOfWork(Protocol):
-    """Course content and the transaction that an import changes it in."""
+class CourseContentUnitOfWork(Protocol):
+    """Course content and the transaction in which it is changed."""
 
     content: CourseContentRepository
 
-    def transaction(self) -> AbstractAsyncContextManager[CourseImportUnitOfWork]: ...
+    def transaction(self) -> AbstractAsyncContextManager[CourseContentUnitOfWork]: ...

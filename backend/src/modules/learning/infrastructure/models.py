@@ -43,9 +43,13 @@ class CourseModel(Base):
     published_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
+    source: Mapped[str] = mapped_column(
+        String(20), nullable=False, server_default="FILES"
+    )
 
     __table_args__ = (
         CheckConstraint(_STATUS_CHECK, name="status_valid"),
+        CheckConstraint("source IN ('FILES', 'PANEL')", name="source_valid"),
         CheckConstraint(
             "skill_level IN ('BEGINNER', 'INTERMEDIATE', 'ADVANCED')",
             name="skill_level_valid",

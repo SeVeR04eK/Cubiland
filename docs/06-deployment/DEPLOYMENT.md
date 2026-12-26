@@ -69,6 +69,13 @@ docker compose up -d --wait
 docker compose exec api python scripts/import_courses.py
 ```
 
+Register on the site, and make this account an administrator. It finds the admin
+panel in its account menu then. `--remove` takes the role away again:
+
+``` bash
+docker compose exec api python scripts/set_admin.py you@example.com
+```
+
 Make the first backup now instead of finding out at night that it fails:
 
 ``` bash
@@ -186,7 +193,8 @@ docker compose exec api python scripts/show_visits.py 7
 ```
 
 This shows how many people came on each of the last 7 days, which pages they
-opened most, and which sites led them here. How they are counted is described in
+opened most, and which sites led them here. The admin panel shows the same under
+Visits. How they are counted is described in
 [INFRASTRUCTURE_AND_DEVOPS.md](../04-architecture/INFRASTRUCTURE_AND_DEVOPS.md#124-visitors).
 
 ## Commands

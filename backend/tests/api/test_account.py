@@ -125,6 +125,7 @@ def test_account_returns_what_only_its_owner_sees(client: TestClient) -> None:
         "email": "owner@example.test",
         "password_changed_at": "2026-12-01T18:00:00Z",
         "pending_email": "new@example.test",
+        "is_admin": False,
     }
 
 

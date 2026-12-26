@@ -46,7 +46,19 @@ The following points were left open and decided during implementation (2026-12-2
 
 The command is `backend/scripts/import_courses.py` and is run explicitly, after the migrations. The author guide is `backend/content/README.md`.
 
-ADR-0010 remains the direction for media storage. This record only defers it for lesson images until the admin panel is added.
+## Addition of 2026-12-26: the Admin Panel
+
+The admin panel can change every course and write new ones. The question of the single source is answered for each course on its own:
+
+- A course follows the files until it is changed in the panel. The column `source` then turns from `FILES` to `PANEL`, and the import leaves the whole course alone and says so. Archiving a course in the panel is such a change too.
+- `scripts/import_courses.py --reset COURSE_ID` gives a course back to the files. What was changed in the panel is lost then.
+- A course that was written in the panel is not in the files and is not archived by the import.
+
+One source for each course was preferred to merging both, because a text that comes partly from a pull request and partly from the panel could not be checked anywhere. Writing the changes back to the files was not selected, because the server has no access to the repository.
+
+Pictures are still files in `frontend/public/lessons/`; a lesson in the panel can name them, but not add new ones.
+
+ADR-0010 remains the direction for media storage. This record only defers it for lesson images.
 
 ## Related Documents
 

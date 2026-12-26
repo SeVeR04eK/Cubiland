@@ -26,7 +26,7 @@ usernames at login, and it exposes the authenticated user's own profile through
 `GET` and `PATCH /users/me` and the user's settings through
 `GET` and `PATCH /users/me/settings`. Learning serves the published courses, sections and
 lessons and records each user's progress in them, and Content Management imports
-them from repository files. Solving stores solves in the user's solve sessions,
+them from repository files and lets administrators change them. Solving stores solves in the user's solve sessions,
 and Statistics calculates the personal best, averages and trends from them. Practice
 stores the results of finished drills, and Algorithms the times of attempts at an
 algorithm.
@@ -175,8 +175,8 @@ Background task infrastructure is organized separately to maintain clean boundar
 
 ## 5. Backend Business Modules
 
-The following describes the target module responsibilities. All of them are
-implemented, except for the administrative operations of Content Management.
+The following describes the module responsibilities. All of them are
+implemented, except for the media of Content Management.
 
 The code is divided into these folders:
 
@@ -201,8 +201,7 @@ Main responsibilities:
 - User authentication.
 - Access Token generation.
 - Refresh Token handling.
-- Password registration, authentication, and password reset; authenticated
-  password change is planned, not implemented.
+- Password registration, authentication, reset and change.
 - Role-based authorization.
 - Account-related operations.
 - Email verification token generation, validation, and resend.
@@ -239,19 +238,19 @@ Main responsibilities:
 
 ### 5.4 Content Management
 
-Responsible for course content management. In the MVP, the module contains only the command that imports course content from repository files. The administrative operations are implemented after the MVP, together with the admin panel.
+Responsible for course content management. Content comes from the files of the repository, through the import command, and from the admin panel. `CourseImportService` and `CourseEditor` share the unit of work and the rules of publication in `application/publication.py`. The import leaves every course alone whose `source` is `PANEL`.
 
 Main responsibilities:
 
-- Importing and validating course content files (MVP).
+- Importing and validating course content files.
 - Creating and editing courses.
 - Managing course sections.
 - Creating and editing lessons.
 - Managing lesson ordering.
 - Managing publication status.
-- Managing learning materials and media references.
+- Managing learning materials and media references (follows with the object storage).
 
-Administrative operations must require appropriate permissions.
+Administrative operations must require appropriate permissions. The router takes the id of the administrator from a dependency that `src/composition/content_management.py` fills, because the module knows nothing about Identity.
 
 ### 5.5 Solving
 
@@ -394,7 +393,7 @@ that needs them).
 Examples:
 
 - Learning provides course and lesson information to the user-facing application.
-- Content Management manages course content through its import command and, after the MVP, its own administrative operations. Learning owns the course tables: Content Management imports only Learning's domain package, and `src/composition/content_management.py` supplies the repository. Learning does not depend on Content Management.
+- Content Management manages course content through its import command and its administrative operations. Learning owns the course tables: Content Management imports only Learning's domain package, and `src/composition/content_management.py` supplies the repository. Learning does not depend on Content Management.
 - Solving owns solve records.
 - Statistics uses solve data through an explicitly defined module interface: the `SolveResultRepository` and the `SolveRepository` in Solving's domain package, the only package of Solving it imports. Solving implements them and `src/composition/statistics.py` connects the two, as for Content Management and Learning. Solving applies the penalty and adds up; the formulas belong to Statistics. Solving does not depend on Statistics.
 

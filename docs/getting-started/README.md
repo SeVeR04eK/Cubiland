@@ -118,6 +118,13 @@ see the [content guide](../../backend/content/README.md):
 docker compose exec api python scripts/import_courses.py
 ```
 
+To change courses at <http://localhost:3000/admin>, register an account and make it
+an administrator:
+
+```powershell
+docker compose exec api python scripts/set_admin.py you@example.com
+```
+
 Start the email delivery worker and recovery scanner after migrations. They
 process retries and recover pending messages; the API makes the initial
 verification delivery attempt itself:

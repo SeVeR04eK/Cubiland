@@ -3,13 +3,14 @@ from dataclasses import asdict
 from uuid import UUID
 
 from pydantic import TypeAdapter
-from sqlalchemy import Select, func, select, text
+from sqlalchemy import Select, delete, func, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.modules.learning.domain import (
     Course,
     CourseSection,
+    CourseSource,
     Lesson,
     LessonContent,
     LessonProgressStatus,
@@ -73,6 +74,7 @@ class SqlAlchemyCourseContentRepository:
                     created_at=course.created_at,
                     updated_at=course.updated_at,
                     published_at=course.published_at,
+                    source=course.source.value,
                 )
             )
         # The models declare no ORM relationships, so SQLAlchemy does not know
@@ -111,6 +113,22 @@ class SqlAlchemyCourseContentRepository:
                 )
             )
         await self._session.flush()
+
+    async def delete(
+        self,
+        *,
+        courses: Sequence[UUID] = (),
+        sections: Sequence[UUID] = (),
+        lessons: Sequence[UUID] = (),
+    ) -> None:
+        # From the inside out, as the foreign keys demand.
+        for model, ids in (
+            (LessonModel, lessons),
+            (CourseSectionModel, sections),
+            (CourseModel, courses),
+        ):
+            if ids:
+                await self._session.execute(delete(model).where(model.id.in_(ids)))
 
 
 class SqlAlchemyPublishedCourseRepository:
@@ -327,6 +345,7 @@ def _course_from_model(model: CourseModel) -> Course:
         created_at=model.created_at,
         updated_at=model.updated_at,
         published_at=model.published_at,
+        source=CourseSource(model.source),
     )
 
 

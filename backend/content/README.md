@@ -27,6 +27,14 @@ poetry run python scripts/import_courses.py           # validate and import
 
 With Docker Compose, from the repository root: `docker compose exec api python scripts/import_courses.py`. Apply the migrations first. The import does not run on its own: run it after every deployment that changes the content.
 
+## Files and the admin panel
+
+An administrator can change a course at `/admin`. From then on the import leaves this course alone and says so, so changes of its files have no effect. To take the course from the files again, and lose what was changed in the panel:
+
+```bash
+poetry run python scripts/import_courses.py --reset <id of the course>
+```
+
 ## Rules
 
 - **Never change or reuse an `id`.** It is the database key that learners' progress refers to. Titles, file names, order and section can change freely. Create an id for a new entry with `python -c "import uuid; print(uuid.uuid4())"`.

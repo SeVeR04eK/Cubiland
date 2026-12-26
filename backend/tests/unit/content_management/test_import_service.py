@@ -1,8 +1,8 @@
 import asyncio
-from collections.abc import AsyncIterator, Sequence
-from contextlib import asynccontextmanager
+from collections.abc import Sequence
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
+from uuid import UUID, uuid4
 
 import pytest
 
@@ -14,54 +14,11 @@ from src.modules.content_management.application.import_service import (
     CourseImportService,
     ImportReport,
 )
-from src.modules.learning.domain import (
-    Course,
-    CourseSection,
-    Lesson,
-    PublicationStatus,
-)
+from src.modules.learning.domain import CourseSource, PublicationStatus
 from tests.unit.content_management.builders import course, lesson, section
+from tests.unit.content_management.fakes import InMemoryUnitOfWork
 
 START = datetime(2026, 1, 1, tzinfo=UTC)
-
-
-class InMemoryContent:
-    def __init__(self) -> None:
-        self.courses: dict[object, Course] = {}
-        self.sections: dict[object, CourseSection] = {}
-        self.lessons: dict[object, Lesson] = {}
-        self.locked = False
-
-    async def lock(self) -> None:
-        self.locked = True
-
-    async def list_courses(self) -> list[Course]:
-        assert self.locked, "content was read before taking the lock"
-        return list(self.courses.values())
-
-    async def list_sections(self) -> list[CourseSection]:
-        return list(self.sections.values())
-
-    async def list_lessons(self) -> list[Lesson]:
-        return list(self.lessons.values())
-
-    async def save_courses(self, courses: Sequence[Course]) -> None:
-        self.courses |= {item.id: item for item in courses}
-
-    async def save_sections(self, sections: Sequence[CourseSection]) -> None:
-        self.sections |= {item.id: item for item in sections}
-
-    async def save_lessons(self, lessons: Sequence[Lesson]) -> None:
-        self.lessons |= {item.id: item for item in lessons}
-
-
-class InMemoryUnitOfWork:
-    def __init__(self) -> None:
-        self.content = InMemoryContent()
-
-    @asynccontextmanager
-    async def transaction(self) -> AsyncIterator[InMemoryUnitOfWork]:
-        yield self
 
 
 class Importer:
@@ -76,8 +33,8 @@ class Importer:
     def now(self) -> datetime:
         return self.time
 
-    def run(self, *courses: AuthoredCourse) -> ImportReport:
-        report = asyncio.run(self._service.import_courses(courses))
+    def run(self, *courses: AuthoredCourse, reset: Sequence[UUID] = ()) -> ImportReport:
+        report = asyncio.run(self._service.import_courses(courses, reset=reset))
         self.time += timedelta(days=1)
         return report
 
@@ -238,5 +195,77 @@ def test_inconsistent_content_is_rejected_without_writing(
 ) -> None:
     with pytest.raises(InvalidCourseFilesError, match=problem):
         importer.run(*courses)
+
+    assert importer.content.courses == {}
+
+
+def test_course_that_is_edited_in_the_panel_is_left_alone(importer: Importer) -> None:
+    notation, cross = lesson("Notation"), lesson("Cross")
+    edited, other = course(section(notation)), course(section(cross), position=2)
+    importer.run(edited, other)
+    stored = replace(
+        importer.content.courses[edited.id], source=CourseSource.PANEL, title="Mine"
+    )
+    importer.content.courses[edited.id] = stored
+    changed = replace(edited, sections=(section(lesson("New")),))
+
+    report = importer.run(changed, replace(other, title="Changed"))
+
+    assert report.kept == ['course "Mine"']
+    assert report.updated == ['course "Changed"']
+    assert (report.created, report.archived) == ([], [])
+    assert importer.content.courses[edited.id] == stored
+    assert importer.content.lessons[notation.id].status is PublicationStatus.PUBLISHED
+
+
+def test_files_cannot_take_content_out_of_a_course_of_the_panel(
+    importer: Importer,
+) -> None:
+    moved, cross = lesson("Notation"), lesson("Cross")
+    edited, other = course(section(moved)), course(section(cross), position=2)
+    importer.run(edited, other)
+    importer.content.courses[edited.id] = replace(
+        importer.content.courses[edited.id], source=CourseSource.PANEL
+    )
+    sections, lessons = dict(importer.content.sections), dict(importer.content.lessons)
+
+    with pytest.raises(InvalidCourseFilesError, match=str(moved.id)):
+        importer.run(replace(other, sections=(section(cross, moved),)))
+    with pytest.raises(InvalidCourseFilesError, match=str(edited.sections[0].id)):
+        importer.run(replace(other, sections=edited.sections))
+
+    assert importer.content.sections == sections
+    assert importer.content.lessons == lessons
+
+
+def test_course_of_the_panel_is_not_archived_for_missing_in_the_files(
+    importer: Importer,
+) -> None:
+    authored, own = course(section(lesson())), course(section(lesson()), position=2)
+    importer.run(authored, own)
+    importer.content.courses[own.id] = replace(
+        importer.content.courses[own.id], source=CourseSource.PANEL
+    )
+
+    assert importer.run(authored).archived == []
+
+
+def test_reset_takes_a_course_from_the_files_again(importer: Importer) -> None:
+    authored = course(section(lesson("Notation")))
+    importer.run(authored)
+    importer.content.courses[authored.id] = replace(
+        importer.content.courses[authored.id], source=CourseSource.PANEL, title="Mine"
+    )
+
+    report = importer.run(authored, reset=[authored.id])
+
+    assert report.kept == []
+    stored = importer.content.courses[authored.id]
+    assert (stored.title, stored.source) == (authored.title, CourseSource.FILES)
+
+
+def test_course_that_is_not_in_the_files_cannot_be_reset(importer: Importer) -> None:
+    with pytest.raises(InvalidCourseFilesError, match="to reset"):
+        importer.run(course(section(lesson())), reset=[uuid4()])
 
     assert importer.content.courses == {}

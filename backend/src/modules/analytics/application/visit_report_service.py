@@ -26,13 +26,16 @@ class VisitReport:
 
 class VisitReportService:
     def __init__(
-        self, counter: VisitCounter, unit_of_work: AnalyticsUnitOfWork
+        self, counter: VisitCounter | None, unit_of_work: AnalyticsUnitOfWork
     ) -> None:
         self._counter = counter
         self._unit_of_work = unit_of_work
 
     async def save(self, today: date) -> int:
         """Store what the counter still knows, however often this runs."""
+        # Without Redis nothing is counted, such as in development.
+        if self._counter is None:
+            return 0
         counts = [
             count
             for ago in range(COUNTER_DAYS)

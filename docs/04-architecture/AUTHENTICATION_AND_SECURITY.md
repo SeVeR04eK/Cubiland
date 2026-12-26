@@ -356,9 +356,9 @@ The role is stored in PostgreSQL and enforced by backend authorization logic.
 ### 9.2 Authorization Rules
 
 - `USER` can access permitted user functionality and their own private resources.
-- `ADMIN` can access authorized administrative content-management and media operations, which are added after the MVP.
+- `ADMIN` can access administrative content-management operations and the number of visits. An administrator is a user with this additional role.
 - Users cannot change their own role.
-- Role changes are performed only through trusted administrative/backend processes.
+- Role changes are performed only with `scripts/set_admin.py` on the server. No endpoint changes roles. They apply to the next request, because the role is read from the database and is not part of the access token.
 - Ownership checks are required independently of role checks.
 - Frontend route protection is a usability measure, not an authorization boundary.
 
@@ -614,7 +614,9 @@ is used.
 Security events use the existing `structlog` pipeline. Authentication,
 authorization, password-reset completion, session rotation/revocation, reuse
 detection, logout, and rate-limit violations emit structured event names
-without passwords, tokens, cookies, CSRF values, or secrets.
+without passwords, tokens, cookies, CSRF values, or secrets. Changes of the
+course content in the admin panel are logged as `admin_content_changed` with the
+administrator who made them.
 
 Compromised-password screening uses the Pwned Passwords k-anonymity range API.
 The backend SHA-1 hashes the password locally and sends only the first five

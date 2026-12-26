@@ -1,7 +1,7 @@
 """Courses, their ordered sections, and the lessons in those sections.
 
-All three are immutable values: content changes only through an import, which
-replaces the stored state as a whole.
+All three are immutable values: content changes only through an import or in the
+admin panel, and both replace the stored state as a whole.
 """
 
 from dataclasses import dataclass
@@ -25,6 +25,16 @@ class PublicationStatus(StrEnum):
     ARCHIVED = "ARCHIVED"
 
 
+class CourseSource(StrEnum):
+    """Where the content of a course is written.
+
+    Only one place may be, or an import would undo what was changed in the panel.
+    """
+
+    FILES = "FILES"
+    PANEL = "PANEL"
+
+
 class SkillLevel(StrEnum):
     BEGINNER = "BEGINNER"
     INTERMEDIATE = "INTERMEDIATE"
@@ -44,6 +54,7 @@ class Course:
     updated_at: datetime
     # When the course was last published; kept after it is withdrawn.
     published_at: datetime | None
+    source: CourseSource = CourseSource.FILES
 
     def __post_init__(self) -> None:
         _validate_id(self.id)

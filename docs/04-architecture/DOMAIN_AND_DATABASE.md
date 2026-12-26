@@ -220,6 +220,7 @@ Candidate attributes:
 - `puzzle`
 - `skill_level` (`BEGINNER`, `INTERMEDIATE` or `ADVANCED`)
 - `status`
+- `source` (`FILES`, or `PANEL` once an administrator has changed the course)
 - `position`
 - `created_at`
 - `updated_at`
@@ -631,7 +632,7 @@ Database queries must be scoped to the authenticated user where applicable.
 
 ## 7. Course Content Management
 
-Course content is managed through the Admin Panel, which is added after the MVP. In the MVP, it is kept as files in the repository and loaded with a backend import command that creates or updates records by stable identifiers (see `decisions/ADR-0013-course-content-import.md`). The publication, ordering and validation rules below apply to both.
+Course content is kept as files in the repository and loaded with a backend import command that creates or updates records by stable identifiers. In the Admin Panel, administrators change these courses and write new ones. Each course has one source, the files or the panel, so that neither writes over the other (see `decisions/ADR-0013-course-content-import.md`). The publication, ordering and validation rules below apply to both.
 
 Administrative operations in the panel include:
 
@@ -640,8 +641,10 @@ Administrative operations in the panel include:
 - Creating and editing sections.
 - Creating and editing lessons.
 - Changing content ordering.
-- Uploading learning materials.
-- Publishing and unpublishing content.
+- Publishing, withdrawing and archiving content.
+- Deleting content that was never published. `published_at` keeps when content was published for the first time, also after it was withdrawn.
+
+Uploading learning materials follows together with the object storage.
 
 ### 7.1 Publication Status
 
@@ -661,7 +664,7 @@ Positions are not unique in the database: archived content keeps its position, w
 
 ### 7.3 Content Validation
 
-Required content fields must be validated before publication.
+Required content fields must be validated before content is stored, by the same rules for the files and for the panel. A published course has at least one published lesson.
 
 Administrative operations must enforce server-side authorization.
 

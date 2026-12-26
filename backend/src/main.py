@@ -7,7 +7,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from slowapi.errors import RateLimitExceeded
 
 from src.composition.algorithms import build_algorithms_router
+from src.composition.analytics import build_admin_visits_router
 from src.composition.client_errors import router as client_errors_router
+from src.composition.content_management import build_admin_courses_router
 from src.composition.data_export import build_data_export_router
 from src.composition.health import router as health_router
 from src.composition.learning import build_learning_router
@@ -90,6 +92,8 @@ api_router.include_router(build_algorithms_router())
 api_router.include_router(build_progression_router())
 api_router.include_router(build_shop_router())
 api_router.include_router(build_data_export_router())
+api_router.include_router(build_admin_courses_router())
+api_router.include_router(build_admin_visits_router())
 api_router.include_router(client_errors_router)
 api_router.include_router(analytics_router)
 api_app.include_router(api_router)

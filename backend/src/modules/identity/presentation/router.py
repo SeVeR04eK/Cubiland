@@ -47,6 +47,7 @@ from src.modules.identity.domain.exceptions import (
     UnverifiedUserError,
     UserNotFoundError,
 )
+from src.modules.identity.domain.value_objects.role import Role
 from src.modules.identity.presentation.cookies import (
     CSRF_COOKIE_NAME,
     REFRESH_COOKIE_PATH,
@@ -392,6 +393,7 @@ async def get_account(
         email=account.user.email.value,
         password_changed_at=account.user.password_changed_at,
         pending_email=account.pending_email.value if account.pending_email else None,
+        is_admin=Role.ADMIN in user.roles,
     )
 
 
