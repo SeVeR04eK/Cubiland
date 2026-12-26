@@ -20,7 +20,7 @@ import styles from './StartPage.module.css';
 
 /** What Cubiland is, for visitors. Nothing on it has to be loaded. */
 export function StartPage() {
-  usePageTitle();
+  usePageTitle('Learn to solve the cube');
   return (
     <main>
       <Opening />

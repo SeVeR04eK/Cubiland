@@ -11,6 +11,9 @@ COPY . .
 # Embedded into the bundle at build time; must not contain secrets.
 ARG VITE_API_BASE_URL=/api/v1
 ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
+# Address of the site, for the sitemap and the previews of links.
+ARG SITE_URL=http://localhost:8080
+ENV SITE_URL=${SITE_URL}
 RUN npm run build
 
 # Runtime stage: serve the bundle with Nginx as a non-root user.

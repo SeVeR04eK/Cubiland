@@ -4,9 +4,13 @@ import react from '@vitejs/plugin-react';
 import { loadEnv, type Plugin, type ProxyOptions } from 'vite';
 import { defineConfig } from 'vitest/config';
 
+import { publicPages } from './vite/publicPages';
+
 // 127.0.0.1 rather than localhost: Node may resolve localhost to ::1, while
 // Docker Compose publishes the API on 127.0.0.1 only.
 const DEFAULT_API_PROXY_TARGET = 'http://127.0.0.1:8000';
+const DEFAULT_SITE_URL = 'http://localhost:3000';
+const ALIAS = { '@': fileURLToPath(new URL('./src', import.meta.url)) };
 
 /**
  * Loads the text font with the page. The browser would otherwise find it only
@@ -27,9 +31,9 @@ const preloadTextFont: Plugin = {
 };
 
 export default defineConfig(({ mode }) => {
-  // These variables have no VITE_ prefix, so they configure the dev server
-  // without being exposed to browser code.
-  const env = loadEnv(mode, process.cwd(), ['API_PROXY_', 'DEV_SERVER_']);
+  // These variables have no VITE_ prefix, so they configure the dev server and
+  // the build without being exposed to browser code.
+  const env = loadEnv(mode, process.cwd(), ['API_PROXY_', 'DEV_SERVER_', 'SITE_URL']);
 
   // Docker Desktop on Windows and macOS does not forward file-change events
   // from a bind-mounted folder into the container, so the Compose service
@@ -45,12 +49,12 @@ export default defineConfig(({ mode }) => {
   };
 
   return {
-    plugins: [react(), preloadTextFont],
-    resolve: {
-      alias: {
-        '@': fileURLToPath(new URL('./src', import.meta.url)),
-      },
-    },
+    plugins: [
+      react(),
+      preloadTextFont,
+      publicPages({ siteUrl: env.SITE_URL || DEFAULT_SITE_URL, alias: ALIAS }),
+    ],
+    resolve: { alias: ALIAS },
     server: {
       // The backend's default FRONTEND_URL (used in emailed verification and
       // password-reset links) and CORS_ORIGINS both expect port 3000.

@@ -21,7 +21,7 @@ import {
 
 import { type Algorithm, ALGORITHMS, algorithmWithId } from '../lib/algorithms';
 import { arrowOutline } from '../lib/arrows';
-import { learningTextOf, othersTitleOf, setUpOf, summaryOf } from '../lib/describe';
+import { learningTextOf, othersTitleOf, setUpOf, summaryOf, titleOf } from '../lib/describe';
 import { drawnCube, drawnCubeOf, lastLayerOf, movesOnCube } from '../lib/lastLayer';
 import { casePath, drillPath, listPath } from '../lib/paths';
 import { recognitionOf } from '../lib/recognition';
@@ -33,7 +33,7 @@ import { CasePicture } from './CasePicture';
 export function AlgorithmPage() {
   const { caseId } = useParams();
   const algorithm = algorithmWithId(caseId);
-  usePageTitle(algorithm && (algorithm.set === 'PLL' ? `${algorithm.name} (PLL)` : algorithm.name));
+  usePageTitle(algorithm && titleOf(algorithm));
 
   if (!algorithm) {
     return (

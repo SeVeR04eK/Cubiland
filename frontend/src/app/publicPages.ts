@@ -1,0 +1,77 @@
+// Not from the index files of the features, because the build loads this file, and it has no browser.
+import { type Algorithm, ALGORITHMS } from '@/features/algorithms/lib/algorithms';
+import { summaryOf, titleOf } from '@/features/algorithms/lib/describe';
+import { casePath, LIST_PATHS } from '@/features/algorithms/lib/paths';
+import { BEGINNER_COURSE_ID } from '@/features/learning/lib/lessonCubes';
+import { fullTitle } from '@/shared/lib/usePageTitle';
+
+export interface PublicPage {
+  path: string;
+  /** As in the browser tab. */
+  title: string;
+  /** What search engines and link previews show below the title. */
+  description: string;
+}
+
+function describeCase(algorithm: Algorithm): string {
+  const { set, name, nickname, moves } = algorithm;
+  const what =
+    set === 'PLL'
+      ? `${name} perm: ${moves}. ${summaryOf(algorithm)}.`
+      : `${name}${nickname ? `, also called ${nickname}` : ''}: ${moves}.`;
+  return `${what} How to spot the case, and how to remember the moves.`;
+}
+
+const PAGES: PublicPage[] = [
+  {
+    path: '/courses',
+    title: 'Learn',
+    description:
+      'Free lessons for the 3×3×3 cube. Each one solves one more part, from the first turn to a full solve.',
+  },
+  {
+    path: `/courses/${BEGINNER_COURSE_ID}`,
+    title: 'Beginner 3×3×3',
+    description:
+      'Nine free lessons with the layer-by-layer method, from the white cross to your first full solve.',
+  },
+  {
+    path: LIST_PATHS.PLL,
+    title: 'PLL algorithms',
+    description:
+      'All 21 PLL cases for the last layer of the cube, each with a picture, its moves in short groups, and how to spot it.',
+  },
+  {
+    path: LIST_PATHS.OLL,
+    title: 'OLL algorithms',
+    description:
+      'All 57 OLL cases for the last layer of the cube, each with a picture, its moves in short groups, and how to spot it.',
+  },
+  ...ALGORITHMS.map((algorithm) => ({
+    path: casePath(algorithm),
+    title: titleOf(algorithm),
+    description: describeCase(algorithm),
+  })),
+  {
+    path: '/practice',
+    title: 'Practice',
+    description:
+      'Drills for the cube: name last-layer cases, repeat one algorithm against the clock, plan the white cross, and solve without stopping.',
+  },
+  {
+    path: '/timer',
+    title: 'Timer',
+    description:
+      'A timer for the 3×3×3 cube with scrambles, inspection, averages and sessions. You can use it without an account.',
+  },
+];
+
+/**
+ * The pages for visitors, except the start page, which `index.html` describes.
+ * The build writes an HTML file for each, because link previews and some search
+ * engines do not run the app (`vite/publicPages.ts`).
+ */
+export const PUBLIC_PAGES: readonly PublicPage[] = PAGES.map((page) => ({
+  ...page,
+  title: fullTitle(page.title),
+}));
