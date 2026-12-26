@@ -101,6 +101,12 @@ const PAGES: PublicPage[] = [
       'A timer for the 3×3×3 cube with scrambles, inspection, averages and sessions. You can use it without an account.',
   },
   {
+    path: '/community',
+    title: 'Leaderboards',
+    description:
+      'The fastest single solves and averages on the 3×3×3 cube, and the most stars, of everyone on Cubiland with a public profile.',
+  },
+  {
     path: '/privacy',
     title: 'Privacy',
     description:

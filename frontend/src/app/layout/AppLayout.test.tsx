@@ -85,6 +85,7 @@ describe('AppLayout', () => {
       ['Practice', '/practice'],
       ['Timer', '/timer'],
       ['Statistics', '/statistics'],
+      ['Community', '/community'],
     ]);
     expect(screen.getByRole('button', { name: 'Account menu' })).toHaveTextContent('Speedy Cuber');
     expect(screen.getByText('Account page')).toBeInTheDocument();

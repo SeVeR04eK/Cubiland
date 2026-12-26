@@ -1,4 +1,4 @@
-import { ArrowLeft, BookOpen, ChartLine, Grid3x3, Repeat2, Timer } from 'lucide-react';
+import { ArrowLeft, BookOpen, ChartLine, Grid3x3, Repeat2, Timer, Users } from 'lucide-react';
 import { useState } from 'react';
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
 
@@ -16,12 +16,14 @@ const ALGORITHMS = { to: '/algorithms', label: 'Algorithms', icon: Grid3x3 };
 const PRACTICE = { to: '/practice', label: 'Practice', icon: Repeat2 };
 const TIMER = { to: '/timer', label: 'Timer', icon: Timer };
 const STATISTICS = { to: '/statistics', label: 'Statistics', icon: ChartLine };
+const COMMUNITY = { to: '/community', label: 'Community', icon: Users };
 
 /**
  * The destinations that exist; the design's others join as their screens do. In
- * the tab bar the timer has the middle, where a thumb finds it.
+ * the tab bar the timer has the middle, where a thumb finds it. A sixth one does
+ * not fit there, so a phone has the community in the account menu.
  */
-const DESTINATIONS = [LEARN, ALGORITHMS, PRACTICE, TIMER, STATISTICS];
+const DESTINATIONS = [LEARN, ALGORITHMS, PRACTICE, TIMER, STATISTICS, COMMUNITY];
 const TAB_BAR = [LEARN, ALGORITHMS, TIMER, PRACTICE, STATISTICS];
 
 /**
@@ -95,7 +97,7 @@ function VisitorActions({ from }: { from: string }) {
         state={state}
         kind="secondary"
         size="small"
-        className={styles.largeOnly}
+        className={cx(styles.register, styles.largeOnly)}
       >
         Create account
       </ButtonLink>

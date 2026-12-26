@@ -252,6 +252,7 @@ function Footer() {
       <nav aria-label="Foot of the page" className={styles.links}>
         <Link to={`/courses/${BEGINNER_COURSE_ID}`}>Course</Link>
         <Link to="/timer">Timer</Link>
+        <Link to="/community">Community</Link>
         <Link to="/privacy">Privacy</Link>
         <Link to="/login">Sign in</Link>
       </nav>

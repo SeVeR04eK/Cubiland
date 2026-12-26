@@ -195,7 +195,9 @@ Subscription provider, billing flow, cancellation, expiration, grace periods, re
 6. System records eligible participation and results.
 7. System displays the outcome and any applicable recognition.
 
-Challenge formats, competition formats, ranking rules, anti-cheat measures, scheduling, and eligibility are TBD.
+The leaderboards are open to everyone at `/community`: the user chooses what is ranked, reads their own place, and opens the profile of anyone on the list. Users whose profile is private read why they have no place and where they can change that.
+
+Challenge formats, competition formats, scheduling, and eligibility are TBD.
 
 ## 15. Flow: Community Features
 

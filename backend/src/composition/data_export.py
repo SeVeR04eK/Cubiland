@@ -52,6 +52,7 @@ from src.modules.user_profiles.infrastructure.models import (
 )
 
 LEFT_OUT = {
+    "community_standings": "Calculated from the solves and achievements.",
     "identity_email_outbox": "Encrypted emails, which the user has received.",
     "identity_email_verification_tokens": "Only hashes of links.",
     "identity_password_reset_tokens": "Only hashes of links.",

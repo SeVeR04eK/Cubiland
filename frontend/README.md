@@ -568,6 +568,13 @@ them. Other characters come from Rubik.
 To add an item, add it to the API, to `ItemId` and `lib/items.ts`, and to
 `looks.css`.
 
+## Community
+
+`src/features/community` shows users to each other. `LeaderboardPage` at `/community`
+ranks everyone with a public profile, and is open to visitors. It asks for the
+user's own place first, because that brings their latest solves to the leaderboard.
+`PersonName` is a user in a list, with the way to their profile.
+
 ## Admin panel
 
 `src/features/admin` is for administrators. `RequireAdmin` shows everyone else the
@@ -635,7 +642,7 @@ imports from solving, never the other way round.
 ```text
 src/
 ├── app/         # App root, providers, routes and app-level pages
-├── features/    # Feature modules (admin, algorithms, identity, learning, overview, practice, profile, progression, settings, shop, solving, start, statistics, welcome)
+├── features/    # Feature modules (admin, algorithms, community, identity, learning, overview, practice, profile, progression, settings, shop, solving, start, statistics, welcome)
 ├── services/    # API client (tokens, refresh, CSRF) and other integrations
 ├── shared/
 │   ├── config/  # Environment configuration

@@ -1,25 +1,35 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from uuid import UUID
 
+from sqlalchemy import Select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.modules.community.application.unit_of_work import CommunityUnitOfWork
-from src.modules.community.domain import ReportRepository
+from src.modules.community.domain import ReportRepository, StandingRepository
 from src.modules.community.infrastructure.repositories import (
     SqlAlchemyReportRepository,
+    SqlAlchemyStandingRepository,
 )
 from src.modules.user_profiles.domain import UserProfileRepository
 
 
 class SqlAlchemyCommunityUnitOfWork:
-    """Reports and profiles sharing one AsyncSession and its transaction."""
+    """Repositories sharing one AsyncSession and its transaction."""
 
     profiles: UserProfileRepository
     reports: ReportRepository
+    standings: StandingRepository
 
-    def __init__(self, session: AsyncSession, profiles: UserProfileRepository) -> None:
+    def __init__(
+        self,
+        session: AsyncSession,
+        profiles: UserProfileRepository,
+        visible_users: Select[UUID],
+    ) -> None:
         self.profiles = profiles
         self.reports = SqlAlchemyReportRepository(session)
+        self.standings = SqlAlchemyStandingRepository(session, visible_users)
         self._session = session
 
     @asynccontextmanager

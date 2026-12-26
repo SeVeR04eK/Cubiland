@@ -14,11 +14,11 @@ It describes the platform's main sections, pages, and navigation relationships, 
 
 | Place | Signed in | Visitor |
 |---|---|---|
-| Navigation at the top (desktop) | Learn, Algorithms, Practice, Timer, Statistics, Shop | Learn, Algorithms, Practice, Timer, Statistics |
+| Navigation at the top (desktop) | Learn, Algorithms, Practice, Timer, Statistics, Community, Shop | Learn, Algorithms, Practice, Timer, Statistics, Community |
 | Right end of the navigation (desktop) | Picture and name, which open the account menu | Sign in, Create account |
 | Account menu (desktop) | Profile, Account, Timer settings, Premium, Sign out | – |
 | Tab bar at the bottom (phone) | Learn, Algorithms, Timer, Practice, Statistics | Not on the pages drawn so far |
-| Account menu (phone) | Overview, Profile and achievements, Shop, Account, Timer settings, Premium, Sign out | – |
+| Account menu (phone) | Overview, Profile and achievements, Community, Shop, Account, Timer settings, Premium, Sign out | – |
 
 From holding the timer until stopping it, no navigation is visible. On a phone, the start page, account access, lessons, drills and the session list have no tab bar.
 
@@ -135,6 +135,7 @@ A screen in the design does not mean that the page is part of the first release.
 - **The starting point** (02-02 and 02-03) is asked once, before the overview of an account without a solve and without a started lesson. 02-03 is only drawn for someone who cannot solve a cube yet; the other answers use the same page with another first step, and "12 seconds or less" goes straight to the timer.
 - **The admin panel** has no frames and was confirmed as post-MVP on 2026-12-22. It is built from the parts of the other pages: `/admin` lists the courses, `/admin/visits` shows the visits, `/admin/reports` shows the reports about profiles and the hidden ones, and a course and a lesson have a page each. Only administrators find it in the account menu; for everyone else its address does not exist.
 - **Public profiles** have no frames. `/people/:username` uses the layout of the account page (08-05): who it is on the mat, the best times and the patterns on the sheet. `/rules` looks like `/privacy`.
+- **Community** has no frames. `/community` shows the leaderboards. The tab bar of a phone has no room for a sixth place, so users find it in the account menu there, and visitors at the foot of the start page.
 
 These screens are not built yet: Premium and the checkout (11-02 and 11-03).
 
@@ -150,13 +151,12 @@ These screens are not built yet: Premium and the checkout (11-02 and 11-03).
 
 The following areas are reserved for potential future development:
 
-- Community
 - Challenges
 - Competitions
 
 These areas are not considered part of the current MVP unless explicitly included in the final product scope.
 
-The plan table on the Premium page (11-02) mentions community, competitions, challenges and a leaderboard. It is a sample, and these areas have no screens yet.
+The plan table on the Premium page (11-02) mentions community, competitions, challenges and a leaderboard. It is a sample. The leaderboards are built and free; the other areas have no screens yet.
 
 ## 7. Information Architecture Reference
 

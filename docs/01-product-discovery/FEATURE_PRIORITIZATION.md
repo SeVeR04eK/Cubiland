@@ -195,7 +195,7 @@ The table preserves the current product decisions and original prioritization. U
 - **Priority:** Nice-to-have
 - **MVP:** No
 - **Premium:** No
-- **Open decision:** Confirm whether leaderboards rank by star count, solve averages, or challenge results, and define anti-cheat requirements.
+- **Decided 2026-12-26:** There are leaderboards for the best times and for the stars. The rules are in `../02-requirements/BUSINESS_RULES.md`, section 12.
 
 ### 2.23 Achievements
 
@@ -260,7 +260,7 @@ The following decisions will be resolved during Requirements Engineering. Where 
 | 11 | Initial cosmetic item categories in the Shop | Open | Themes, profile decorations, timer appearance. |
 | 12 | Relationship between levels, stars, achievements, and any XP system | Open | |
 | 13 | Whether the Shop, Stars, and Achievements are part of the first release or later releases | **Decided 2026-11-22** | Stars, Achievements, Currency, and Shop are excluded from MVP. |
-| 14 | Leaderboard ranking metric and anti-cheat requirements | Open | Nice-to-have, MVP: No. Ranking by star count, solve averages, or challenge results is TBD. |
+| 14 | Leaderboard ranking metric and anti-cheat requirements | **Decided 2026-12-26** | Best times and stars, each on a leaderboard of its own. See `BUSINESS_RULES.md`, section 12. |
 | 15 | Whether the Admin Panel is part of the first release | **Decided 2026-12-22** | Excluded from MVP. |
 
 ## 5. Prioritization Principles

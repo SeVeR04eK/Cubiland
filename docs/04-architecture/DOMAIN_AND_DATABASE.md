@@ -538,6 +538,18 @@ Attributes:
 
 There is one report by a user about another at most; a second one takes its place. A report has no status, because it is deleted when an administrator has dealt with it, or with the account of either user.
 
+### 4.23 Standing
+
+Represents the best that a user has reached on a leaderboard.
+
+Attributes:
+
+- `user_id`
+- `board`
+- `value`
+
+The user and the board together are the primary key. `board` is `SINGLE`, `AO5`, `AO12`, `AO100` or `STARS`, and `value` is in milliseconds or in stars. Everything in it follows from the solves and achievements, so the table can be emptied at any time. Only users with a visible profile have standings, which are deleted with the account.
+
 ## 5. Entity Relationships
 
 The main relationships are:
@@ -565,6 +577,7 @@ The main relationships are:
 | Lesson → UserLessonProgress | One-to-Many |
 | Lesson → MediaAsset | Many-to-Many, by the image blocks of the content |
 | User → Report | One-to-Many (as reporter and as reported) |
+| User → Standing | One-to-Many (at most one for each leaderboard) |
 | UserProfile → MediaAsset | Zero-or-One (the profile picture) |
 
 ### 5.1 Learning Hierarchy
@@ -763,7 +776,6 @@ Potential future entities include:
 - Challenge.
 - Subscription.
 - Competition.
-- Leaderboard.
 
 These entities are not part of the initial MVP database scope unless explicitly approved later.
 
