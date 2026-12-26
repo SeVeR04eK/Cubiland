@@ -108,6 +108,11 @@
     user-select: none;
     -webkit-touch-callout: none;
   }
+
+  .typing {
+    touch-action: auto;
+    user-select: auto;
+  }
 }
 
 /* The text would reach the one below the clock. */
@@ -128,7 +133,7 @@
   .check {
     position: static;
     grid-area: net;
-    width: 156px;
+    width: min(156px, 40vw);
     margin-top: 16px;
   }
 

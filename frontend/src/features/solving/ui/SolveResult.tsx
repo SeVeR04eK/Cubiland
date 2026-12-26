@@ -6,6 +6,7 @@ import { Button } from '@/shared/ui';
 
 import type { Penalty, TimedSolve } from '../api/types';
 import type { Remark } from '../lib/remark';
+import { useTimeEntry } from '../model/timeEntry';
 import { NextHint } from './Hints';
 import { PenaltyButtons } from './PenaltyButtons';
 import styles from './SolveResult.module.css';
@@ -21,6 +22,7 @@ interface SolveResultProps {
 
 /** What there is to say about the solve that just ended, and to correct in it. */
 export function SolveResult({ solve, remark, inspects, onPenalty, onDelete }: SolveResultProps) {
+  const isTyping = useTimeEntry((state) => state.isTyped);
   const [deleting, setDeleting] = useState(false);
 
   async function remove() {
@@ -50,7 +52,7 @@ export function SolveResult({ solve, remark, inspects, onPenalty, onDelete }: So
         </Button>
       </div>
       <p className={styles.hint}>
-        <NextHint inspects={inspects} />
+        {isTyping ? 'Type the time of the next solve.' : <NextHint inspects={inspects} />}
       </p>
     </>
   );

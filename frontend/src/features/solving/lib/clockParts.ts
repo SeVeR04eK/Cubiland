@@ -6,6 +6,9 @@ export function clockParts(text: string): { whole: string; fraction: string } {
     : { whole: text.slice(0, point), fraction: text.slice(point) };
 }
 
+/** The same for a time in one size, as a field shows it. */
+export const fieldWidth = (text: string): string => `calc(${roomFor(text)})`;
+
 /** The room for a text, with the widths of the digits in use from looks.css. */
 function roomFor(text: string): string {
   const marks = [...text].filter((character) => /[.:]/.test(character)).length;

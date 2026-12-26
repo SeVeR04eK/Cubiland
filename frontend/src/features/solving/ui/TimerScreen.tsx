@@ -6,10 +6,11 @@ import { cx } from '@/shared/lib/cx';
 import { Button, CubeNet } from '@/shared/ui';
 
 import type { TimedSolve } from '../api/types';
-import { formatMeasured, formatResult, formatTime } from '../lib/formatTime';
+import { formatMeasured, formatResult, formatTime, MAX_DURATION_MS } from '../lib/formatTime';
 import { formatInspection, INSPECTION_SECONDS } from '../lib/inspection';
 import { newId } from '../lib/newId';
 import { prepareSound } from '../lib/sound';
+import { useTimeEntry } from '../model/timeEntry';
 import { useGivenScramble } from '../model/useGivenScramble';
 import { useHoldTimer } from '../model/useHoldTimer';
 import { useInspectionAlerts } from '../model/useInspectionAlerts';
@@ -19,9 +20,7 @@ import { StartHint } from './Hints';
 import { InspectionNotes, SecondStickers } from './Inspection';
 import { Scramble } from './Scramble';
 import styles from './Timer.module.css';
-
-/** The longest solve the API accepts, a day; only a forgotten timer gets there. */
-const MAX_DURATION_MS = 86_400_000;
+import { TypedTime } from './TypedTime';
 
 /** Where new solves go is added by who records them. */
 export type FinishedSolve = Omit<TimedSolve, 'session_id'>;
@@ -61,9 +60,10 @@ export function TimerScreen({
 
   const settings = useTimerSettings();
   const decimals = useTimeDecimals();
+  const isTyping = useTimeEntry((state) => state.isTyped);
   const { attempt, cancelInspection, surfaceProps, onToggleClick } = useHoldTimer({
     settings,
-    disabled: paused || moves === null,
+    disabled: paused || moves === null || isTyping,
     onInspect: ({ inspection_alerts }) => {
       if (inspection_alerts) prepareSound();
     },
@@ -81,6 +81,22 @@ export function TimerScreen({
       next();
     },
   });
+  /** It is saved even with auto-save off: whoever types a time wants to keep it. */
+  function saveTyped(durationMs: number) {
+    onSolve(
+      {
+        id: newId(),
+        duration_ms: durationMs,
+        penalty: 'NONE',
+        scramble: moves,
+        solved_at: new Date().toISOString(),
+      },
+      { ...settings, auto_save_solves: true },
+    );
+    // One that is still being prepared was not used for this solve.
+    if (scramble.status !== 'loading') next();
+  }
+
   const { phase, inspectedFrom, startedAt } = attempt;
   const running = phase === 'running';
   const inspecting = inspectedFrom !== null;
@@ -100,6 +116,15 @@ export function TimerScreen({
   }
   const isHeld = phase === 'holding' || phase === 'armed';
 
+  const atRest = lastSolve ? formatResult(lastSolve, decimals) : formatTime(0, decimals);
+  const below = lastSolve ? (
+    <div className={cx(styles.result, isRecord && styles.record)}>{result}</div>
+  ) : (
+    <p className={styles.hint}>
+      {isTyping ? 'Type your time, such as 12.34 or 1234.' : <StartHint inspects={inspects} />}
+    </p>
+  );
+
   return (
     <main className={styles.page}>
       <h1 className="visually-hidden">Timer</h1>
@@ -109,49 +134,57 @@ export function TimerScreen({
           needsReload={needsReload}
           dimmed={isChoosing}
           hasSettings={hasSettings}
+          isTyping={isTyping}
+          onTyping={(isTyped) => useTimeEntry.setState({ isTyped })}
           onNext={next}
         />
-        <div className={styles.stage}>
-          <Clock
-            phase={phase}
-            atRest={lastSolve ? formatResult(lastSolve, decimals) : formatTime(0, decimals)}
-            measured={lastSolve ? formatTime(lastSolve.duration_ms, decimals) : undefined}
-            zero={formatTime(0, shown)}
-            isRecord={isRecord}
-            live={live}
-            above={
-              inspecting &&
-              attempt.settings.inspection_countdown && (
-                <SecondStickers
-                  key={inspectedFrom}
-                  from={inspectedFrom}
-                  seconds={INSPECTION_SECONDS[attempt.settings.inspection]}
-                  hidden={isHeld}
-                />
-              )
-            }
-            below={
-              inspecting && (
-                <InspectionNotes call={call} hidden={isHeld} onCancel={cancelInspection} />
-              )
-            }
-          />
-          {/* For those who cannot hold a key or the screen; it is seen once it has the focus. */}
-          <Button
-            kind="secondary"
-            size="small"
-            aria-disabled={!running && moves === null}
-            className={styles.start}
-            onClick={onToggleClick}
-          >
-            {running ? 'Stop solve' : inspects && !inspecting ? 'Start inspection' : 'Start solve'}
-          </Button>
-          {lastSolve ? (
-            <div className={cx(styles.result, isRecord && styles.record)}>{result}</div>
+        <div className={cx(styles.stage, isTyping && styles.typing)}>
+          {isTyping ? (
+            <TypedTime atRest={atRest} isRecord={isRecord} decimals={decimals} onSave={saveTyped}>
+              {below}
+            </TypedTime>
           ) : (
-            <p className={styles.hint}>
-              <StartHint inspects={inspects} />
-            </p>
+            <>
+              <Clock
+                phase={phase}
+                atRest={atRest}
+                measured={lastSolve ? formatTime(lastSolve.duration_ms, decimals) : undefined}
+                zero={formatTime(0, shown)}
+                isRecord={isRecord}
+                live={live}
+                above={
+                  inspecting &&
+                  attempt.settings.inspection_countdown && (
+                    <SecondStickers
+                      key={inspectedFrom}
+                      from={inspectedFrom}
+                      seconds={INSPECTION_SECONDS[attempt.settings.inspection]}
+                      hidden={isHeld}
+                    />
+                  )
+                }
+                below={
+                  inspecting && (
+                    <InspectionNotes call={call} hidden={isHeld} onCancel={cancelInspection} />
+                  )
+                }
+              />
+              {/* For those who cannot hold a key or the screen; it is seen once it has the focus. */}
+              <Button
+                kind="secondary"
+                size="small"
+                aria-disabled={!running && moves === null}
+                className={styles.start}
+                onClick={onToggleClick}
+              >
+                {running
+                  ? 'Stop solve'
+                  : inspects && !inspecting
+                    ? 'Start inspection'
+                    : 'Start solve'}
+              </Button>
+              {below}
+            </>
           )}
         </div>
         <div className={cx(styles.check, moves === null && styles.unknown)}>
@@ -159,7 +192,9 @@ export function TimerScreen({
           <CubeNet state={moves ? cubeStateFromMoves(moves) : SOLVED_CUBE} className={styles.net} />
         </div>
         <p role="status" className="visually-hidden">
-          {!running && lastSolve && `Stopped at ${formatMeasured(lastSolve, decimals)}`}
+          {!running &&
+            lastSolve &&
+            `${isTyping ? 'Your time is' : 'Stopped at'} ${formatMeasured(lastSolve, decimals)}`}
         </p>
       </section>
       <aside aria-label="This session" data-ground="sheet" className={styles.sheet}>
