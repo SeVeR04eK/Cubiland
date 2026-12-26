@@ -1,3 +1,4 @@
+import time
 from collections.abc import Iterator
 
 import pytest
@@ -31,6 +32,32 @@ def test_an_error_of_a_browser_is_written_to_the_log(client: TestClient) -> None
     assert {"event": "client_error", "log_level": "error", **ERROR} in logs
 
 
+def test_tokens_and_email_addresses_are_not_written_to_the_log(
+    client: TestClient,
+) -> None:
+    error = {
+        "message": 'No answer from "/reset-password?token=secret" for ann@example.test',
+        "stack": (
+            "Error: /verify-email#token=secret&next=/timer failed\n"
+            "    at open (https://cubiland.test/assets/index.js:1:2)\n"
+            "open@https://cubiland.test/assets/index.js:1:2"
+        ),
+        "page": "/reset-password",
+    }
+    with capture_logs() as logs:
+        client.post(URL, json=error)
+
+    [entry] = [log for log in logs if log["event"] == "client_error"]
+    assert entry["message"] == (
+        'No answer from "/reset-password?[removed]" for [removed]'
+    )
+    assert entry["stack"] == (
+        "Error: /verify-email#[removed] failed\n"
+        "    at open (https://cubiland.test/assets/index.js:1:2)\n"
+        "open@https://cubiland.test/assets/index.js:1:2"
+    )
+
+
 @pytest.mark.parametrize(
     "change",
     [
@@ -43,6 +70,15 @@ def test_an_error_of_a_browser_is_written_to_the_log(client: TestClient) -> None
 )
 def test_other_content_is_refused(client: TestClient, change: dict[str, str]) -> None:
     assert client.post(URL, json=ERROR | change).status_code == 422
+
+
+@pytest.mark.parametrize("text", ["a", "?", "a@", "a.", "?=", "a@b.c "])
+def test_no_text_keeps_the_api_busy(client: TestClient, text: str) -> None:
+    started = time.perf_counter()
+
+    client.post(URL, json=ERROR | {"stack": (text * 8000)[:8000]})
+
+    assert time.perf_counter() - started < 1
 
 
 def test_one_browser_cannot_flood_the_log(client: TestClient) -> None:
