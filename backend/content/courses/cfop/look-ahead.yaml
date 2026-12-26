@@ -1,0 +1,39 @@
+id: 6fe95d28-2649-4987-9a15-94cb132a178b
+title: Look ahead
+status: PUBLISHED
+content:
+  version: 1
+  objective: Solve one pair while you look for the next.
+  blocks:
+    - type: paragraph
+      text: >-
+        After a few weeks your hands are faster than your eyes. You turn
+        quickly, stop, search and turn quickly again. The stops cost
+        more time than the turns.
+    - type: heading
+      text: Turn more slowly
+    - type: list
+      style: ordered
+      items:
+        - Before the first move of a pair, know all of its moves.
+        - While your hands do them, look away. The pair goes in without you.
+        - >-
+          Look for a white corner or for an edge without yellow. Then
+          look for its partner.
+        - When the pair is in, begin the next one without a stop.
+    - type: paragraph
+      text: >-
+        This feels slow, and at first it is. If you have to stop, you
+        turned too fast.
+    - type: heading
+      text: Keep the cube still
+    - type: paragraph
+      text: >-
+        Whenever you turn the whole cube, all pieces change places
+        before your eyes. Turn it once for a pair at most. If you can
+        choose, fill the slots at the back first. What is left is then
+        in front of you.
+    - type: practice
+      text: >-
+        Do “Slow solve” on the practice page. It is one solve without a
+        clock and without a stop.

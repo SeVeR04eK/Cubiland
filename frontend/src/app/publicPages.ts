@@ -2,7 +2,7 @@
 import { type Algorithm, ALGORITHMS } from '@/features/algorithms/lib/algorithms';
 import { summaryOf, titleOf } from '@/features/algorithms/lib/describe';
 import { casePath, LIST_PATHS } from '@/features/algorithms/lib/paths';
-import { BEGINNER_COURSE_ID } from '@/features/learning/lib/lessonCubes';
+import { BEGINNER_COURSE_ID, CFOP_COURSE_ID } from '@/features/learning/lib/lessonCubes';
 import { fullTitle } from '@/shared/lib/usePageTitle';
 
 export interface PublicPage {
@@ -34,6 +34,12 @@ const PAGES: PublicPage[] = [
     title: 'Beginner 3×3×3',
     description:
       'Nine free lessons with the layer-by-layer method, from the white cross to your first full solve.',
+  },
+  {
+    path: `/courses/${CFOP_COURSE_ID}`,
+    title: 'CFOP',
+    description:
+      'Thirteen free lessons on the method most fast solvers use: a planned cross, the first two layers in pairs, and the last layer in four short steps.',
   },
   {
     path: LIST_PATHS.PLL,

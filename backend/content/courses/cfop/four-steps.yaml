@@ -1,0 +1,48 @@
+id: de7037dc-6997-4373-ad75-551877c05708
+title: Four steps
+status: PUBLISHED
+content:
+  version: 1
+  objective: Know the four steps of CFOP and what changes for you.
+  blocks:
+    - type: heading
+      text: What the letters mean
+    - type: list
+      style: ordered
+      items:
+        - Cross. The four white edges, at the bottom from the start.
+        - >-
+          First two layers, or F2L. Four pairs of a corner and an
+          edge, each brought home at once.
+        - Orient the last layer, or OLL. The whole top becomes yellow.
+        - >-
+          Permute the last layer, or PLL. The pieces of the top go to
+          their places.
+    - type: paragraph
+      text: >-
+        You have already solved a cube through all of these states. CFOP
+        goes the same way, only with fewer stops.
+    - type: heading
+      text: What you save
+    - type: paragraph
+      text: >-
+        Layer by layer, you bring four corners home and after them four
+        edges. CFOP first joins a corner with its edge and brings both
+        home together. That is four trips instead of eight.
+    - type: paragraph
+      text: >-
+        For the last layer you have needed four steps, and you often did
+        the same moves two or three times. In this course every step
+        takes one sequence. That is called two-look OLL and two-look
+        PLL, because you look twice in each of them.
+    - type: heading
+      text: How to learn it
+    - type: paragraph
+      text: >-
+        Learn one step at a time, and solve the rest the way you are
+        used to. Your times will get worse for a while, because you have
+        to think again. That is normal, and it passes.
+    - type: practice
+      text: >-
+        Solve five cubes the way you do now and write down the average.
+        In the last lesson you will compare it.

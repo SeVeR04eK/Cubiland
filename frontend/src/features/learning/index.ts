@@ -1,7 +1,12 @@
 export { learningStreakQuery, lessonQuery } from './api/queries';
 export { coursePath, courseToContinue, lessonPath, nextLesson, startLabel } from './lib/course';
 export { lessonGuide } from './lib/lessonGuides';
-export { BEGINNER_COURSE_ID, BEGINNER_LESSONS, LESSON_IDS } from './lib/lessonCubes';
+export {
+  BEGINNER_COURSE_ID,
+  BEGINNER_LESSONS,
+  CFOP_LESSON_IDS,
+  LESSON_IDS,
+} from './lib/lessonCubes';
 export { type CourseEntry, useCourseList } from './model/useCourseList';
 export { CourseCatalogPage } from './ui/CourseCatalogPage';
 export { CoursePage } from './ui/CoursePage';

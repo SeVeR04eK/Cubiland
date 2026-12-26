@@ -1,0 +1,41 @@
+id: eecf4d43-db86-4c1f-a6ea-be35f3297015
+title: CFOP
+description: "The method most fast solvers use: cross, first two layers, last layer."
+puzzle: 3×3×3
+skill_level: INTERMEDIATE
+status: PUBLISHED
+position: 2
+sections:
+  - id: ea0a3851-b88e-4ed3-8b2a-68e26c06f431
+    title: The method
+    description: What changes when you come from the layer-by-layer method.
+    lessons:
+      - four-steps
+  - id: 5f3bca73-07c9-4322-b14e-b36c44d12a73
+    title: Cross
+    description: Build the white cross at the bottom, and plan it before you start.
+    lessons:
+      - cross-below
+      - plan-the-cross
+  - id: 7d932fb1-985f-4101-b818-357b35dcb3e9
+    title: First two layers
+    description: Bring corners and edges home in pairs.
+    lessons:
+      - ready-pairs
+      - make-a-pair
+      - white-on-top
+      - stuck-pieces
+      - look-ahead
+  - id: f76bf676-c314-4cb0-a28a-93af44361db0
+    title: Last layer
+    description: Finish the top with one sequence for each step.
+    lessons:
+      - yellow-cross-in-one
+      - yellow-face-in-one
+      - last-corners
+      - last-edges
+  - id: fc9f2332-d46b-41d3-a4db-f54a48e36993
+    title: Putting it together
+    description: Solve the whole cube with CFOP.
+    lessons:
+      - cfop-solve

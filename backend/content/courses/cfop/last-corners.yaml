@@ -1,0 +1,43 @@
+id: 91ec492e-45c4-47e7-a16b-499a61538aa4
+title: Last corners
+status: PUBLISHED
+content:
+  version: 1
+  objective: Put all four corners in place with one of two sequences.
+  blocks:
+    - type: paragraph
+      text: >-
+        The top is yellow now. Look only at the corners. Go around the
+        cube and look for a side on which both corners have the same
+        colour.
+    - type: heading
+      text: One side matches
+    - type: moves
+      notation: R U R' U' R' F R2 U' R' U' R U R' F'
+      description: >-
+        Hold the two matching corners on the left. This sequence swaps
+        the two corners on the right. After it, the corners match on
+        every side.
+    - type: heading
+      text: No side matches
+    - type: moves
+      notation: F R U' R' U' R U R' F' R U R' U' R' F R F'
+      description: >-
+        Hold the cube any way you like. This sequence swaps two corners
+        that lie across from each other.
+    - type: heading
+      text: Every side matches
+    - type: paragraph
+      text: >-
+        Then the corners are already right, and you go on with the
+        edges. This happens in one of six solves.
+    - type: paragraph
+      text: >-
+        Both sequences move two edges as well. That does not matter,
+        because the edges come last. Turn the top at the end until the
+        corners match the centres.
+    - type: practice
+      text: >-
+        Repeat both sequences until you can do them without reading. In
+        the list of algorithms they are called T and Y.
+      needs_scramble: false

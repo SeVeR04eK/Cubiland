@@ -25,11 +25,6 @@ import { LessonDialog } from './LessonDialog';
 
 /** Courses that are being written, with the part of the text that a phone has no room for. */
 const LATER = [
-  {
-    title: 'CFOP',
-    text: 'The method most fast solvers use',
-    more: ': cross, first two layers, last layer',
-  },
   { title: 'Full CFOP', text: 'All 57 OLL and 21 PLL cases', more: ', learned in groups' },
 ];
 

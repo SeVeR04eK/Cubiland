@@ -1,11 +1,7 @@
-import {
-  type CubeState,
-  cubeStateFromMoves,
-  invertMoves,
-  SOLVED_CUBE,
-} from '@/shared/lib/cubeState';
+import { type CubeState, cubeStateFromMoves } from '@/shared/lib/cubeState';
 import type { CubePose } from '@/shared/ui';
 
+import { CFOP_GUIDES } from './cfopGuides';
 import {
   CORNERS_PLACED,
   EDGES_PLACED,
@@ -25,11 +21,12 @@ export interface LessonGuide {
   cube: CubePose;
   /** Whether the reader holds that cube at the end of the lesson. */
   isResult: boolean;
-  /**
-   * The cube that every passage of moves in the text begins with, or one for each
-   * of them.
-   */
-  start: CubeState | readonly [CubeState, ...CubeState[]];
+  /** The cube that every passage of moves in the text begins with. A solved one if left out. */
+  start?: CubeState;
+  /** In place of the start: the cube that every passage of moves leads to. */
+  end?: CubeState;
+  /** Whether the pictures of its cases show the last layer from above. */
+  fromAbove?: boolean;
   /** What the reader can do after the lesson. */
   outcome?: string;
   /** What the lesson does, after "it". */
@@ -56,9 +53,6 @@ const CORNER_ABOVE = cubeStateFromMoves("U R U' R'", {
   B: 'XXXXBXBBB',
 });
 
-/** The cube that these moves make this one of. */
-const before = (moves: string, after: CubeState) => cubeStateFromMoves(invertMoves(moves), after);
-
 const UNKNOWN: LessonGuide = {
   cube: {
     state: {
@@ -71,7 +65,6 @@ const UNKNOWN: LessonGuide = {
     },
   },
   isResult: false,
-  start: SOLVED_CUBE,
 };
 
 /** By the ids in backend/content/courses, which are the same everywhere. */
@@ -79,7 +72,6 @@ const GUIDES: Record<string, LessonGuide> = {
   [LESSON_IDS.notation]: {
     cube: HALFWAY_TURN,
     isResult: false,
-    start: SOLVED_CUBE,
     outcome: 'You can read every move.',
   },
   [LESSON_IDS.whiteCross]: {
@@ -99,48 +91,45 @@ const GUIDES: Record<string, LessonGuide> = {
   [LESSON_IDS.secondLayer]: {
     cube: { state: SECOND_LAYER },
     isResult: true,
-    start: [
-      before("U R U' R' U' F' U F", SECOND_LAYER),
-      before("U' L' U L U F U' F'", SECOND_LAYER),
-    ],
+    end: SECOND_LAYER,
     outcome: 'You can solve two of the three layers.',
     purpose: 'completes the second layer',
   },
   [LESSON_IDS.yellowCross]: {
     cube: { state: YELLOW_CROSS },
     isResult: true,
-    start: before("F R U R' U' F'", YELLOW_CROSS),
+    end: YELLOW_CROSS,
     outcome: 'You can make the yellow cross.',
     purpose: 'begins the last layer with a yellow cross',
   },
   [LESSON_IDS.yellowFace]: {
     cube: { state: YELLOW_FACE },
     isResult: true,
-    start: before("R U R' U R U2 R'", YELLOW_FACE),
+    end: YELLOW_FACE,
     outcome: 'You can make the whole top yellow.',
     purpose: 'makes the whole top yellow',
   },
   [LESSON_IDS.cornerPlacement]: {
     cube: { state: CORNERS_PLACED },
     isResult: true,
-    start: before("R' F R' B2 R F' R' B2 R2", CORNERS_PLACED),
+    end: CORNERS_PLACED,
     outcome: 'You can place the last corners.',
     purpose: 'moves the last corners to their places',
   },
   [LESSON_IDS.edgePlacement]: {
     cube: { state: EDGES_PLACED },
     isResult: true,
-    start: before("R U' R U R U R U' R' U' R2", EDGES_PLACED),
+    end: EDGES_PLACED,
     outcome: 'You can solve the whole cube.',
     purpose: 'solves the last edges, and with them the cube',
   },
   [LESSON_IDS.fullSolve]: {
     cube: { state: SCRAMBLED },
     isResult: false,
-    start: SOLVED_CUBE,
     outcome: 'You can solve a cube without help.',
     purpose: 'puts all steps together',
   },
+  ...CFOP_GUIDES,
 };
 
 /** A lesson that is new in the content gets a plain cube until it has its own. */

@@ -1,0 +1,47 @@
+id: c58bf855-cba2-4199-b40c-8957310cfb0f
+title: Stuck pieces
+status: PUBLISHED
+content:
+  version: 1
+  objective: Get a corner or an edge out of the wrong place.
+  blocks:
+    - type: paragraph
+      text: >-
+        Sometimes a piece you need is not on top. It is already in a
+        slot, but in the wrong one or the wrong way round.
+    - type: heading
+      text: What always works
+    - type: paragraph
+      text: >-
+        Hold this slot at the front right and do R U R'. Both of its
+        pieces come to the top, and you go on with a pair that you know.
+    - type: paragraph
+      text: >-
+        First solve the pairs that have both pieces on top. A stuck
+        piece often comes out on the way, and you save the extra moves.
+    - type: heading
+      text: Four shortcuts
+    - type: moves
+      notation: U R U' R' U' F' U F
+      description: >-
+        The corner is home, and the edge is on top at the front, with
+        the colour of the right side up. You know these moves from the
+        second layer.
+    - type: moves
+      notation: R U R' U' R U R'
+      description: >-
+        The corner is in its slot with white to the right. The edge is
+        on top at the right, with the colour of the front up.
+    - type: moves
+      notation: R U' R' U R U' R'
+      description: >-
+        The same, but white faces the front.
+    - type: moves
+      notation: R U R' U' R U R' U' R U R'
+      description: >-
+        The edge is home, and the corner is above it with white up. The
+        same four moves again and again, until the corner is in.
+    - type: practice
+      text: >-
+        Solve the first two layers on five scrambles. Each time you meet
+        a stuck piece, look first whether one of the shortcuts fits.

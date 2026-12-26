@@ -1,0 +1,39 @@
+id: fbe093d9-197f-40eb-bba2-1cc5298b5159
+title: Yellow cross in one go
+status: PUBLISHED
+content:
+  version: 1
+  objective: Make the yellow cross from any picture with one sequence.
+  blocks:
+    - type: paragraph
+      text: >-
+        You know six moves that make a cross from a line. For an angle
+        you did them twice and for a dot three times. With one small
+        change, once is enough.
+    - type: heading
+      text: A line
+    - type: moves
+      notation: F R U R' U' F'
+      description: >-
+        Hold the line from left to right. These are the moves that you
+        know.
+    - type: heading
+      text: An angle
+    - type: moves
+      notation: f R U R' U' f'
+      description: >-
+        Hold the angle with its edges at the front and on the right. The
+        small f turns the front together with the layer behind it. The
+        four moves in between are the same.
+    - type: heading
+      text: A dot
+    - type: moves
+      notation: F R U R' U' F' f R U R' U' f'
+      description: >-
+        Hold the cube any way you like. Do the moves for the line and
+        then those for the angle, without a break. After the first six
+        the angle is where it has to be.
+    - type: practice
+      text: >-
+        Solve the first two layers of five cubes and make the cross. Say
+        line, angle or dot before you turn.
