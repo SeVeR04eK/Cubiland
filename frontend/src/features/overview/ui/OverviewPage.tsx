@@ -15,6 +15,7 @@ import { NextStep } from './NextStep';
 import { Numbers } from './Numbers';
 import { OverviewLoading } from './OverviewLoading';
 import styles from './OverviewPage.module.css';
+import { TodaysScramble } from './TodaysScramble';
 
 /**
  * Where the signed-in user left off, over all courses and sessions. A part that
@@ -77,7 +78,14 @@ export function OverviewPage() {
       <NextStep {...learning} />
       <div data-ground="sheet" className={styles.sheet}>
         <div className={styles.columns}>
-          {isWithoutSolves ? <NoSolves /> : <LastSolves solves={latest} />}
+          {isWithoutSolves ? (
+            <NoSolves />
+          ) : (
+            <div className={styles.column}>
+              <LastSolves solves={latest} />
+              <TodaysScramble />
+            </div>
+          )}
           <div className={styles.column}>
             <Numbers
               isFirstDay={isWithoutSolves}
