@@ -390,6 +390,7 @@ Attributes:
 - `last_used_at` (nullable; set when the token is used for a successful rotation)
 - `revoked_at`
 - `replaced_by_session_id` (nullable, unique reference to the replacement session record)
+- `browser` and `system` (nullable; names for the user to recognize the session by)
 
 Refresh tokens are never stored in plaintext. Only a cryptographic hash is persisted in PostgreSQL. Each successful refresh rotates the token: the presented token is invalidated and a new token hash is stored. Reuse of a previously rotated token is treated as a potential compromise and causes the associated token family/session chain to be revoked.
 

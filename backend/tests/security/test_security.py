@@ -28,6 +28,7 @@ from src.modules.identity.domain.exceptions import (
     InvalidCredentialsError,
     InvalidPasswordError,
 )
+from src.modules.identity.domain.value_objects.device import Device
 from src.modules.identity.infrastructure.compromised_password import (
     PwnedPasswordsChecker,
 )
@@ -478,7 +479,9 @@ def test_security_events_never_render_password_or_token_values() -> None:
     sentinel_csrf = "SENTINEL_CSRF_VALUE"
 
     class FailingAuth:
-        async def login(self, _identifier: str, _password: str, _ip: str) -> None:
+        async def login(
+            self, _identifier: str, _password: str, _ip: str, _device: Device
+        ) -> None:
             raise InvalidCredentialsError()
 
     try:

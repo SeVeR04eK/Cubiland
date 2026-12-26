@@ -6,6 +6,7 @@ import { ButtonLink } from '@/shared/ui';
 import styles from './AccountPage.module.css';
 import { AccountDetails } from './AccountDetails';
 import { ProfileMat } from './ProfileMat';
+import { SignedInDevices } from './SignedInDevices';
 import { SigningOut } from './SigningOut';
 
 /** What the user has told about themself, their account and their lessons. */
@@ -33,7 +34,12 @@ export function AccountPage() {
           <LessonActivity />
         </section>
         {/* Only once the list above has its height, so that these buttons never move. */}
-        {(!lessons.isPending || lessons.hasFailed) && <SigningOut />}
+        {(!lessons.isPending || lessons.hasFailed) && (
+          <>
+            <SigningOut />
+            <SignedInDevices />
+          </>
+        )}
       </div>
     </main>
   );

@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Protocol
 from uuid import UUID
 
@@ -17,6 +18,10 @@ class RefreshSessionRepository(Protocol):
         self,
         token_hash: str,
     ) -> RefreshSession | None: ...
+
+    async def list_open(self, user_id: UserId, *, at: datetime) -> list[RefreshSession]:
+        """The live end of every sign-in, the one used last first."""
+        ...
 
     async def add(self, session: RefreshSession) -> None: ...
 

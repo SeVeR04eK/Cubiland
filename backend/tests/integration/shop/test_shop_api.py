@@ -145,7 +145,7 @@ async def api(isolated_session_factory: Sessions) -> AsyncIterator[Api]:
         limiter.reset()
         api_app.dependency_overrides[get_session] = session
         api_app.dependency_overrides[get_current_user] = lambda: AuthenticatedUser(
-            id=client.user, roles=(Role.USER,)
+            id=client.user, roles=(Role.USER,), session_id=uuid4()
         )
         try:
             yield client

@@ -3,6 +3,7 @@ import secrets
 from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Annotated
+from uuid import UUID
 
 import structlog
 from fastapi import (
@@ -27,6 +28,7 @@ from src.modules.identity.application.exceptions import (
     PasswordResetOutboxPersistenceError,
     UsernameUnavailableError,
 )
+from src.modules.identity.application.session_service import SessionService
 from src.modules.identity.domain.exceptions import (
     AccountThrottleUnavailableError,
     CompromisedPasswordCheckUnavailableError,
@@ -51,6 +53,7 @@ from src.modules.identity.presentation.dependencies import (
     get_account_service,
     get_auth_service,
     get_current_user,
+    get_session_service,
     validate_cookie_request,
 )
 from src.modules.identity.presentation.schemas import (
@@ -65,8 +68,10 @@ from src.modules.identity.presentation.schemas import (
     PasswordResetRequest,
     RegisterRequest,
     ResendVerificationRequest,
+    SessionResponse,
     VerifyEmailRequest,
 )
+from src.modules.identity.presentation.user_agent import device_from_user_agent
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 security_logger = structlog.get_logger("security")
@@ -274,7 +279,8 @@ async def login(
     # so a caller cannot learn account state; only the logs tell them apart.
     try:
         ip = resolve_client_ip(request)
-        result = await auth.login(body.identifier, body.password, ip)
+        device = device_from_user_agent(request.headers.get("user-agent"))
+        result = await auth.login(body.identifier, body.password, ip, device)
     except InvalidCredentialsError:
         security_logger.warning("security_event_failed_login")
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED) from None
@@ -318,7 +324,8 @@ async def refresh(
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
 
     try:
-        result = await auth.refresh(refresh_token)
+        device = device_from_user_agent(request.headers.get("user-agent"))
+        result = await auth.refresh(refresh_token, device)
     except InvalidRefreshSessionError:
         # Return the response instead of raising HTTPException: raising would
         # discard the Set-Cookie headers that clear the dead session's cookies.
@@ -333,6 +340,38 @@ async def refresh(
         access_token=result.access_token,
         expires_in=result.access_token_expires_in,
     )
+
+
+@router.get("/sessions")
+async def list_sessions(
+    user: Annotated[AuthenticatedUser, Depends(get_current_user)],
+    sessions: Annotated[SessionService, Depends(get_session_service)],
+) -> list[SessionResponse]:
+    """Where the user is signed in, the place used last first."""
+    return [
+        SessionResponse(
+            id=session.token_family_id,
+            browser=session.device.browser,
+            system=session.device.system,
+            # Each refresh creates a new row, and a browser in use refreshes
+            # whenever its access token runs out.
+            last_used_at=session.created_at,
+            is_current=session.id == user.session_id,
+        )
+        for session in await sessions.list_sessions(user.id)
+    ]
+
+
+@router.delete("/sessions/{session_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def end_session(
+    session_id: UUID,
+    user: Annotated[AuthenticatedUser, Depends(get_current_user)],
+    sessions: Annotated[SessionService, Depends(get_session_service)],
+) -> Response:
+    """Sign out of one place. Its access token stops working at once, too."""
+    if not await sessions.end_session(user.id, session_id):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.get("/account")

@@ -3,6 +3,7 @@ from typing import Self
 from uuid import UUID, uuid4
 
 from src.modules.identity.domain.exceptions import InvalidUserStateError
+from src.modules.identity.domain.value_objects.device import Device
 from src.shared.domain import UserId
 
 
@@ -16,9 +17,11 @@ class RefreshSession:
     _last_used_at: datetime | None
     _revoked_at: datetime | None
     _replaced_by_session_id: UUID | None
+    _device: Device
 
     __slots__ = (
         "_created_at",
+        "_device",
         "_expires_at",
         "_id",
         "_last_used_at",
@@ -41,6 +44,7 @@ class RefreshSession:
         last_used_at: datetime | None = None,
         revoked_at: datetime | None = None,
         replaced_by_session_id: UUID | None = None,
+        device: Device | None = None,
     ) -> None:
         if session_id.version != 4:
             raise InvalidUserStateError("Refresh session id must be a UUID v4.")
@@ -82,6 +86,7 @@ class RefreshSession:
             "_replaced_by_session_id",
             replaced_by_session_id,
         )
+        object.__setattr__(self, "_device", device or Device())
 
     @classmethod
     def create(
@@ -92,6 +97,7 @@ class RefreshSession:
         expires_at: datetime,
         *,
         session_id: UUID | None = None,
+        device: Device | None = None,
     ) -> Self:
         return cls(
             session_id or uuid4(),
@@ -99,6 +105,7 @@ class RefreshSession:
             token_hash,
             token_family_id,
             expires_at,
+            device=device,
         )
 
     @property
@@ -136,6 +143,10 @@ class RefreshSession:
     @property
     def replaced_by_session_id(self) -> UUID | None:
         return self._replaced_by_session_id
+
+    @property
+    def device(self) -> Device:
+        return self._device
 
 
 def _as_utc(value: datetime | None, field_name: str, fallback: datetime) -> datetime:

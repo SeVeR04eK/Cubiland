@@ -10,6 +10,7 @@ from src.modules.identity.application.exceptions import (
     UsernameUnavailableError,
 )
 from src.modules.identity.domain.entities.user import User
+from src.modules.identity.domain.value_objects.device import Device
 from src.modules.identity.domain.value_objects.email import Email
 from src.modules.identity.domain.value_objects.password_hash import PasswordHash
 from src.modules.identity.presentation.dependencies import get_auth_service
@@ -34,7 +35,7 @@ class ProfilePortAuthStub:
         user = User.create(Email(email), PasswordHash("hash"), created_at=CREATED_AT)
         return user, AccountProfile(username, display_name or username)
 
-    async def login(self, identifier: str, _password: str, _client_ip: str):
+    async def login(self, identifier: str, _password: str, _ip: str, _device: Device):
         raise InvalidAccountProfileError("Invalid username.")
 
 

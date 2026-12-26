@@ -4,6 +4,7 @@ import asyncio
 from collections.abc import AsyncIterator, Coroutine
 from datetime import UTC, datetime
 from typing import Any
+from uuid import uuid4
 
 import httpx2
 import pytest
@@ -95,7 +96,7 @@ async def api(isolated_session_factory: Sessions) -> AsyncIterator[Api]:
             )
         api_app.dependency_overrides[get_session] = session
         api_app.dependency_overrides[get_current_user] = lambda: AuthenticatedUser(
-            id=client.user, roles=(Role.USER,)
+            id=client.user, roles=(Role.USER,), session_id=uuid4()
         )
         limiter.reset()
         try:

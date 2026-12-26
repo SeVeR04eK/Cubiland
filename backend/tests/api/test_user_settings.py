@@ -1,5 +1,6 @@
 from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager
+from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
@@ -81,7 +82,7 @@ def anonymous_client(settings: InMemorySettings) -> Iterator[TestClient]:
 @pytest.fixture
 def client(anonymous_client: TestClient) -> TestClient:
     api_app.dependency_overrides[get_current_user] = lambda: AuthenticatedUser(
-        id=OWNER, roles=(Role.USER,)
+        id=OWNER, roles=(Role.USER,), session_id=uuid4()
     )
     return anonymous_client
 

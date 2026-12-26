@@ -7,12 +7,13 @@ authentication is still open. Only the two together show that.
 
 import secrets
 from collections.abc import AsyncIterator
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import uuid4
 
 import httpx2
 import pytest
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from src.core.config import settings
@@ -21,6 +22,7 @@ from src.infrastructure.database import session as session_module
 from src.main import api_app
 from src.modules.identity.domain.value_objects.role import Role
 from src.modules.identity.infrastructure.models import (
+    RefreshSessionModel,
     RoleModel,
     UserModel,
     UserRoleModel,
@@ -237,3 +239,86 @@ async def test_new_email_replaces_the_old_one_once_its_link_is_opened(
 
     account = (await client.get("auth/account")).json()
     assert (account["email"], account["pending_email"]) == ("new@example.test", None)
+
+
+async def test_user_signs_out_on_another_device(client: httpx2.AsyncClient) -> None:
+    firefox = {"User-Agent": "Mozilla/5.0 (Android 16; Mobile) Firefox/146.0"}
+    async with httpx2.AsyncClient(
+        transport=httpx2.ASGITransport(app=api_app),
+        base_url="http://testserver/api/v1/",
+        headers={"Origin": ORIGIN, **firefox},
+    ) as phone:
+
+        async def use(response: httpx2.Response) -> None:
+            assert response.status_code == 200, response.text
+            token = response.json()["access_token"]
+            phone.headers["Authorization"] = f"Bearer {token}"
+
+        async def refresh() -> httpx2.Response:
+            csrf = phone.cookies.get(CSRF_COOKIE_NAME) or ""
+            return await phone.post("auth/refresh", headers={CSRF_HEADER_NAME: csrf})
+
+        await use(
+            await phone.post(
+                "auth/login", json={"identifier": EMAIL, "password": PASSWORD}
+            )
+        )
+        [seen_first, _] = (await client.get("auth/sessions")).json()
+        await use(await refresh())
+
+        [other, own] = (await client.get("auth/sessions")).json()
+        # Refreshing keeps the place in the list and counts as its use.
+        assert other["id"] == seen_first["id"]
+        assert other["last_used_at"] > seen_first["last_used_at"]
+        assert (other["browser"], other["system"]) == ("Firefox", "Android")
+        assert (own["browser"], own["system"]) == (None, None)
+        assert [other["is_current"], own["is_current"]] == [False, True]
+        assert (await phone.get("auth/sessions")).json()[0]["is_current"] is True
+
+        path = f"auth/sessions/{other['id']}"
+        assert (await client.delete(path)).status_code == 204
+        assert (await phone.get("auth/account")).status_code == 401
+        assert (await refresh()).status_code == 401
+        # Nothing is left to end there, and this browser is still signed in.
+        assert (await client.delete(path)).status_code == 404
+        assert (await client.get("auth/sessions")).json() == [own]
+
+
+async def test_user_cannot_sign_out_someone_else(
+    client: httpx2.AsyncClient, isolated_engine: AsyncEngine
+) -> None:
+    family = uuid4()
+    async with AsyncSession(isolated_engine) as session, session.begin():
+        now = datetime.now(UTC)
+        stranger = UserModel(
+            id=uuid4(),
+            email="stranger@example.test",
+            password_hash="hash",
+            is_active=True,
+            is_verified=True,
+            created_at=now,
+            updated_at=now,
+        )
+        session.add(stranger)
+        await session.flush()
+        session.add(
+            RefreshSessionModel(
+                id=uuid4(),
+                user_id=stranger.id,
+                token_hash="0" * 64,
+                token_family_id=family,
+                created_at=now,
+                expires_at=now + timedelta(days=1),
+            )
+        )
+
+    assert len((await client.get("auth/sessions")).json()) == 1
+    assert (await client.delete(f"auth/sessions/{family}")).status_code == 404
+
+    async with AsyncSession(isolated_engine) as session:
+        revoked = await session.scalar(
+            select(RefreshSessionModel.revoked_at).where(
+                RefreshSessionModel.token_family_id == family
+            )
+        )
+    assert revoked is None

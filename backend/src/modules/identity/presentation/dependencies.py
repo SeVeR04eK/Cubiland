@@ -15,6 +15,7 @@ from src.infrastructure.database.session import get_session
 from src.infrastructure.redis import get_redis_client
 from src.modules.identity.application.account_service import AccountService
 from src.modules.identity.application.auth_service import IdentityAuthService
+from src.modules.identity.application.session_service import SessionService
 from src.modules.identity.domain.entities.refresh_session import RefreshSession
 from src.modules.identity.domain.exceptions import InvalidAccessTokenError
 from src.modules.identity.domain.value_objects.role import Role
@@ -52,6 +53,7 @@ security_logger = structlog.get_logger("security")
 class AuthenticatedUser:
     id: UserId
     roles: tuple[Role, ...]
+    session_id: UUID
 
 
 async def get_auth_service(
@@ -111,6 +113,12 @@ async def get_account_service(
         ),
         frontend_url=settings.frontend_url,
     )
+
+
+async def get_session_service(
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> SessionService:
+    return SessionService(build_identity_unit_of_work(session), SystemClock())
 
 
 async def validate_cookie_request(request: Request) -> None:
@@ -207,7 +215,7 @@ async def get_current_user(
     # shares. End it here, because the units of work open their own with
     # session.begin(), which fails while another one is open.
     await session.rollback()
-    return AuthenticatedUser(id=user_id, roles=roles)
+    return AuthenticatedUser(id=user_id, roles=roles, session_id=session_uuid)
 
 
 def require_role(*allowed_roles: Role):

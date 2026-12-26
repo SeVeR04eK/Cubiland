@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, screen, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -13,6 +13,21 @@ import { useToastStore } from '@/shared/ui/Toast/toastStore';
 import { AccountPage } from './AccountPage';
 
 const EMAIL = 'speedy@example.com';
+const PHONE = {
+  id: 'phone',
+  browser: 'Firefox',
+  system: 'Android',
+  last_used_at: '2026-12-01T12:00:00Z',
+  is_current: false,
+};
+const LAPTOP = {
+  id: 'laptop',
+  browser: 'Chrome',
+  system: 'Windows',
+  last_used_at: '2026-11-30T12:00:00Z',
+  is_current: true,
+};
+const SESSIONS = [PHONE, LAPTOP];
 
 function renderAccount() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -35,7 +50,7 @@ function stubAccount(answers: Parameters<typeof stubApi>[0] = {}) {
   return stubApi(
     {
       '/auth/account': { status: 200, body: { email: EMAIL } },
-      '/auth/password/forgot': { status: 204 },
+      '/auth/sessions': { status: 200, body: SESSIONS },
       ...answers,
     },
     { opened: ['notation'] },
@@ -125,6 +140,83 @@ describe('AccountPage', () => {
       'href',
       '/account/email',
     );
+  });
+
+  describe('signed-in devices', () => {
+    const devices = async () => {
+      await screen.findByText('This device');
+      const section = screen.getByRole('region', { name: 'Signed-in devices' });
+      return within(section)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent);
+    };
+    const signOutThere = () =>
+      userEvent.click(screen.getByRole('button', { name: 'Sign out Firefox on Android' }));
+
+    it('shows this device first and the others with their last use', async () => {
+      const unknown = { ...PHONE, id: 'unknown', browser: null, system: null };
+      stubAccount({ '/auth/sessions': { status: 200, body: [...SESSIONS, unknown] } });
+      renderAccount();
+
+      const [own, phone, other] = await devices();
+      expect(own).toBe('Chrome on WindowsThis device');
+      expect(phone).toMatch(/^Firefox on AndroidLast used on 1 December/);
+      expect(other).toMatch(/^Unknown device/);
+    });
+
+    it.each([204, 404])('signs out on another device after an answer of %i', async (status) => {
+      stubAccount({ '/auth/sessions/phone': { status } });
+      renderAccount();
+      await devices();
+      await signOutThere();
+
+      await waitFor(async () => expect(await devices()).toHaveLength(1));
+      expect(screen.getByRole('heading', { name: 'Signed-in devices' })).toHaveFocus();
+      expect(useToastStore.getState().toasts).toMatchObject([
+        { title: 'Firefox on Android is signed out' },
+      ]);
+    });
+
+    it('leaves the focus alone when it has moved on', async () => {
+      stubAccount({ '/auth/sessions/phone': { status: 204 } });
+      renderAccount();
+      await devices();
+      const elsewhere = screen.getByRole('link', { name: 'Edit profile' });
+      const signOut = screen.getByRole('button', { name: 'Sign out Firefox on Android' });
+      act(() => {
+        signOut.click();
+        elsewhere.focus();
+      });
+
+      await waitFor(async () => expect(await devices()).toHaveLength(1));
+      expect(elsewhere).toHaveFocus();
+    });
+
+    it('keeps the device when it could not be signed out', async () => {
+      stubAccount({ '/auth/sessions/phone': { status: 503 } });
+      renderAccount();
+      await devices();
+      await signOutThere();
+
+      await waitFor(() =>
+        expect(useToastStore.getState().toasts).toMatchObject([
+          { title: 'Firefox on Android could not be signed out' },
+        ]),
+      );
+      expect(await devices()).toHaveLength(2);
+    });
+
+    it('loads the list again after a failure', async () => {
+      stubAccount({ '/auth/sessions': { status: 503 } });
+      renderAccount();
+      expect(await screen.findByText(/Your devices could not be loaded\./)).toBeInTheDocument();
+
+      stubAccount();
+      const section = screen.getByRole('region', { name: 'Signed-in devices' });
+      await userEvent.click(within(section).getByRole('button', { name: 'Load again' }));
+
+      expect(await devices()).toHaveLength(2);
+    });
   });
 
   describe('signing out', () => {

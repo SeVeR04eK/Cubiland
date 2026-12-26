@@ -630,7 +630,7 @@ def test_logout_all_revokes_the_sessions_of_the_caller_and_clears_cookies() -> N
     result = asyncio.run(
         logout_all(
             response,
-            AuthenticatedUser(USER_ID, (Role.USER,)),
+            AuthenticatedUser(USER_ID, (Role.USER,), uuid4()),
             AuthService(),
             None,
         )
@@ -1543,14 +1543,14 @@ def test_missing_access_session_is_invalid() -> None:
 
 
 def test_require_role_accepts_matching_postgres_loaded_role() -> None:
-    user = AuthenticatedUser(id=USER_ID, roles=(Role.ADMIN,))
+    user = AuthenticatedUser(id=USER_ID, roles=(Role.ADMIN,), session_id=uuid4())
     dependency = require_role(Role.ADMIN)
 
     assert asyncio.run(dependency(user)) is user
 
 
 def test_require_role_rejects_missing_required_role() -> None:
-    user = AuthenticatedUser(id=USER_ID, roles=(Role.USER,))
+    user = AuthenticatedUser(id=USER_ID, roles=(Role.USER,), session_id=uuid4())
     dependency = require_role(Role.ADMIN)
 
     with pytest.raises(HTTPException) as error:

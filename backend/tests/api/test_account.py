@@ -1,5 +1,6 @@
 from collections.abc import Iterator
 from datetime import UTC, datetime
+from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
@@ -102,7 +103,7 @@ def client(accounts: AccountStub) -> Iterator[TestClient]:
 
 def _sign_in(user_id: UserId) -> None:
     api_app.dependency_overrides[get_current_user] = lambda: AuthenticatedUser(
-        id=user_id, roles=(Role.USER,)
+        id=user_id, roles=(Role.USER,), session_id=uuid4()
     )
 
 

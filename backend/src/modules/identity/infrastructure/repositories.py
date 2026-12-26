@@ -14,6 +14,7 @@ from src.modules.identity.domain.entities.password_reset_token import (
 )
 from src.modules.identity.domain.entities.refresh_session import RefreshSession
 from src.modules.identity.domain.entities.user import User
+from src.modules.identity.domain.value_objects.device import Device
 from src.modules.identity.domain.value_objects.email import Email
 from src.modules.identity.domain.value_objects.password_hash import PasswordHash
 from src.modules.identity.domain.value_objects.role import Role
@@ -340,6 +341,19 @@ class SqlAlchemyRefreshSessionRepository:
         )
         return _session_from_model(model) if model is not None else None
 
+    async def list_open(self, user_id: UserId, *, at: datetime) -> list[RefreshSession]:
+        # Rotation leaves one row of each sign-in that is not revoked.
+        models = await self._session.scalars(
+            select(RefreshSessionModel)
+            .where(
+                RefreshSessionModel.user_id == user_id.value,
+                RefreshSessionModel.revoked_at.is_(None),
+                RefreshSessionModel.expires_at > at,
+            )
+            .order_by(RefreshSessionModel.created_at.desc(), RefreshSessionModel.id)
+        )
+        return [_session_from_model(model) for model in models]
+
     async def add(self, session: RefreshSession) -> None:
         self._session.add(
             RefreshSessionModel(
@@ -352,6 +366,8 @@ class SqlAlchemyRefreshSessionRepository:
                 last_used_at=session.last_used_at,
                 revoked_at=session.revoked_at,
                 replaced_by_session_id=session.replaced_by_session_id,
+                browser=session.device.browser,
+                system=session.device.system,
             )
         )
         # Flush now: revoke() runs a direct UPDATE that sets the predecessor's
@@ -498,4 +514,5 @@ def _session_from_model(model: RefreshSessionModel) -> RefreshSession:
         last_used_at=model.last_used_at,
         revoked_at=model.revoked_at,
         replaced_by_session_id=model.replaced_by_session_id,
+        device=Device(browser=model.browser, system=model.system),
     )
