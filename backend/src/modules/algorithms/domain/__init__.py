@@ -9,13 +9,19 @@ from src.modules.algorithms.domain.entities import (
     MAX_DURATION_MS,
     AlgorithmAttempt,
     CaseAttempts,
+    CaseMark,
     CaseRecord,
+    Mark,
 )
 from src.modules.algorithms.domain.exceptions import (
     AlgorithmsDomainError,
     InvalidAlgorithmAttemptError,
+    InvalidCaseMarkError,
 )
-from src.modules.algorithms.domain.repositories import AlgorithmAttemptRepository
+from src.modules.algorithms.domain.repositories import (
+    AlgorithmAttemptRepository,
+    CaseMarkRepository,
+)
 
 __all__ = [
     "CASE_IDS",
@@ -26,6 +32,10 @@ __all__ = [
     "AlgorithmAttemptRepository",
     "AlgorithmsDomainError",
     "CaseAttempts",
+    "CaseMark",
+    "CaseMarkRepository",
     "CaseRecord",
     "InvalidAlgorithmAttemptError",
+    "InvalidCaseMarkError",
+    "Mark",
 ]

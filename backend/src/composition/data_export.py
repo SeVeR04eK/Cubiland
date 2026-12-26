@@ -18,7 +18,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.composition.user_profiles import current_user_id
 from src.infrastructure.database.session import get_session
-from src.modules.algorithms.infrastructure.models import AlgorithmAttemptModel
+from src.modules.algorithms.infrastructure.models import (
+    AlgorithmAttemptModel,
+    CaseMarkModel,
+)
 from src.modules.data_export.application.export_service import ExportService
 from src.modules.data_export.infrastructure.repositories import (
     SectionQuery,
@@ -146,6 +149,14 @@ def _algorithm_attempts(user_id: UUID) -> Select[*tuple[object, ...]]:
     )
 
 
+def _algorithm_marks(user_id: UUID) -> Select[*tuple[object, ...]]:
+    return (
+        select(CaseMarkModel.case_id, CaseMarkModel.mark, CaseMarkModel.marked_at)
+        .where(CaseMarkModel.user_id == user_id)
+        .order_by(CaseMarkModel.case_id)
+    )
+
+
 def _drill_results(user_id: UUID) -> Select[*tuple[object, ...]]:
     return (
         select(
@@ -198,6 +209,7 @@ SECTIONS: dict[str, SectionQuery] = {
     "solve_sessions": _solve_sessions,
     "solves": _solves,
     "algorithm_attempts": _algorithm_attempts,
+    "algorithm_marks": _algorithm_marks,
     "drill_results": _drill_results,
     "achievements": _achievements,
     "coins": _coins,

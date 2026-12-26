@@ -11,7 +11,7 @@ export interface FilterProps {
   className?: string;
 }
 
-/** Narrows a page on the mat down to one part of its content. */
+/** Narrows a page down to one part of its content. */
 export function Filter({ selected, onSelect, children, className }: FilterProps) {
   return (
     <button

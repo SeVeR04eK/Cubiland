@@ -109,6 +109,7 @@ The formulas follow the [WCA Regulations](https://www.worldcubeassociation.org/r
 | BR-ALG-002 | The best time of a case is the shortest of all attempts at it. |
 | BR-ALG-003 | An attempt is not a solve: it does not appear in the solve history or the statistics. |
 | BR-ALG-004 | Attempts are kept until the account is deleted. They cannot be changed or deleted one by one. |
+| BR-ALG-005 | A signed-in user can mark a case as "Learning" or "Learned", and take the mark away again. Only the user changes a mark; attempts and drills do not. |
 
 ## 7. Stars
 

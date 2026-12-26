@@ -1,7 +1,10 @@
 from contextlib import AbstractAsyncContextManager
 from typing import Protocol
 
-from src.modules.algorithms.domain import AlgorithmAttemptRepository
+from src.modules.algorithms.domain import (
+    AlgorithmAttemptRepository,
+    CaseMarkRepository,
+)
 
 
 class AlgorithmsUnitOfWork(Protocol):
@@ -13,5 +16,6 @@ class AlgorithmsUnitOfWork(Protocol):
     """
 
     attempts: AlgorithmAttemptRepository
+    marks: CaseMarkRepository
 
     def transaction(self) -> AbstractAsyncContextManager[AlgorithmsUnitOfWork]: ...

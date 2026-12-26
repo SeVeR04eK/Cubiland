@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { setAuthState } from '@/features/identity/test/fixtures';
 
-import { attemptsAt, renderWithQueries, stubAttemptsApi } from '../test/fixtures';
+import { attemptsAt, renderWithQueries, stubAlgorithmsApi } from '../test/fixtures';
 import { Attempts } from './Attempts';
 
 const heading = (name: string) => screen.findByRole('heading', { name });
@@ -22,7 +22,7 @@ describe('Attempts', () => {
 
   it('shows the last twelve, from the oldest to the newest', async () => {
     const newestFirst = [3340, 3820, 3700, 4050, 3980, 4390, 4180, 4610, 4460, 5020, 4870, 5210];
-    stubAttemptsApi(attemptsAt('pll-t', [...newestFirst, 2100]));
+    stubAlgorithmsApi(attemptsAt('pll-t', [...newestFirst, 2100]));
     renderWithQueries(<Attempts caseId="pll-t" />);
 
     expect(await heading('Your last 12 attempts')).toBeVisible();
@@ -37,7 +37,7 @@ describe('Attempts', () => {
   });
 
   it('fills the places from the start', async () => {
-    stubAttemptsApi(attemptsAt('pll-t', [4000, 5000]));
+    stubAlgorithmsApi(attemptsAt('pll-t', [4000, 5000]));
     renderWithQueries(<Attempts caseId="pll-t" />);
 
     expect(await heading('Your first 2 attempts')).toBeVisible();
@@ -46,7 +46,7 @@ describe('Attempts', () => {
   });
 
   it('shows a single attempt without a chart', async () => {
-    stubAttemptsApi(attemptsAt('pll-t', [4000]));
+    stubAlgorithmsApi(attemptsAt('pll-t', [4000]));
     renderWithQueries(<Attempts caseId="pll-t" />);
 
     expect(await heading('Your first attempt')).toBeVisible();
@@ -55,7 +55,7 @@ describe('Attempts', () => {
   });
 
   it('keeps the scale when one attempt was much slower', async () => {
-    stubAttemptsApi(attemptsAt('pll-t', [3300, 95_000, 3500, 3400, 3600]));
+    stubAlgorithmsApi(attemptsAt('pll-t', [3300, 95_000, 3500, 3400, 3600]));
     renderWithQueries(<Attempts caseId="pll-t" />);
 
     await heading('Your first 5 attempts');
@@ -66,7 +66,7 @@ describe('Attempts', () => {
   });
 
   it('shows nothing before the first attempt', async () => {
-    const api = stubAttemptsApi(attemptsAt('oll-27', [1200]));
+    const api = stubAlgorithmsApi(attemptsAt('oll-27', [1200]));
     const { container } = renderWithQueries(<Attempts caseId="pll-t" />);
 
     await waitFor(() => expect(api.asked).toEqual(['/algorithms/pll-t/attempts']));
@@ -75,7 +75,7 @@ describe('Attempts', () => {
 
   it('asks for nothing without an account', () => {
     setAuthState('anonymous');
-    const api = stubAttemptsApi(attemptsAt('pll-t', [4000]));
+    const api = stubAlgorithmsApi(attemptsAt('pll-t', [4000]));
     renderWithQueries(<Attempts caseId="pll-t" />);
 
     expect(api.asked).toEqual([]);
@@ -83,7 +83,7 @@ describe('Attempts', () => {
   });
 
   it('says when they did not load, and tries again', async () => {
-    const api = stubAttemptsApi(attemptsAt('pll-t', [4000]));
+    const api = stubAlgorithmsApi(attemptsAt('pll-t', [4000]));
     api.fails = true;
     renderWithQueries(<Attempts caseId="pll-t" />);
 

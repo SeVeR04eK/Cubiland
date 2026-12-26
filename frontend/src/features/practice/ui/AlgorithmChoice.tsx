@@ -3,13 +3,12 @@ import { useSearchParams } from 'react-router';
 import type { Algorithm } from '@/features/algorithms';
 import { countOf } from '@/shared/lib/countOf';
 import { splitMoves } from '@/shared/lib/cubeState';
-import { ButtonLink } from '@/shared/ui';
+import { ButtonLink, Filter } from '@/shared/ui';
 
 import type { Drill } from '../lib/drills';
 import { CASES } from '../lib/questions';
 import { algorithmPath } from '../model/usePractisedCase';
 import { SetupChoice } from './SetupChoice';
-import { SheetFilter } from './SheetFilter';
 
 interface AlgorithmChoiceProps {
   drill: Drill;
@@ -35,13 +34,13 @@ export function AlgorithmChoice({ drill, algorithm, isPhone }: AlgorithmChoicePr
       isPhone={isPhone}
     >
       {CASES.PLL.map(({ id, name }) => (
-        <SheetFilter
+        <Filter
           key={id}
           selected={id === algorithm.id}
           onSelect={() => setParams({ case: id }, { replace: true, preventScrollReset: true })}
         >
           {name}
-        </SheetFilter>
+        </Filter>
       ))}
     </SetupChoice>
   );

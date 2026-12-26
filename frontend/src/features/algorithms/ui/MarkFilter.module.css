@@ -1,0 +1,41 @@
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 8px;
+}
+
+.label {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  vertical-align: top;
+}
+
+.count {
+  color: var(--text-quiet);
+  font-variant-numeric: tabular-nums;
+}
+
+[aria-pressed='true'] .count {
+  color: inherit;
+}
+
+/* All four in one row of most phones. */
+@media (max-width: 599px) {
+  .filter {
+    gap: 5px;
+  }
+
+  .filter > button[aria-pressed] {
+    padding-inline: 10px;
+  }
+
+  .label {
+    gap: 5px;
+  }
+
+  .count {
+    display: none;
+  }
+}

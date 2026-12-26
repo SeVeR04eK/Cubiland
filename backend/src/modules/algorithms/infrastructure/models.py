@@ -44,3 +44,20 @@ class AlgorithmAttemptModel(Base):
             "performed_at",
         ),
     )
+
+
+class CaseMarkModel(Base):
+    __tablename__ = "algorithms_case_marks"
+
+    user_id: Mapped[UUID] = mapped_column(
+        PGUUID(as_uuid=True),
+        ForeignKey("identity_users.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    case_id: Mapped[str] = mapped_column(String(10), primary_key=True)
+    mark: Mapped[str] = mapped_column(String(20), nullable=False)
+    marked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+    __table_args__ = (
+        CheckConstraint("mark IN ('LEARNING', 'LEARNED')", name="mark_valid"),
+    )

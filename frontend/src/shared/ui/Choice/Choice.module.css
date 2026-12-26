@@ -86,3 +86,10 @@
 .selected .option::before {
   content: attr(data-label);
 }
+
+/* Three words have to fit beside each other. */
+@media (max-width: 359px) {
+  .option {
+    padding-inline: 10px;
+  }
+}

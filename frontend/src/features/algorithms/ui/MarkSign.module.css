@@ -1,0 +1,17 @@
+.check {
+  flex: none;
+  color: var(--action-ground);
+}
+
+.sticker {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 2.5px;
+  background-color: var(--action-ground);
+}
+
+/* The chosen filter is dark. */
+[aria-pressed='true'] .check {
+  color: inherit;
+}

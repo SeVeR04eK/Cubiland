@@ -9,7 +9,9 @@ from src.modules.algorithms.domain import (
     MAX_DURATION_MS,
     AlgorithmAttempt,
     CaseAttempts,
+    CaseMark,
     CaseRecord,
+    Mark,
 )
 
 
@@ -80,3 +82,23 @@ class BestTimeResponse(BaseModel):
 
 class BestTimesResponse(BaseModel):
     items: list[BestTimeResponse]
+
+
+class SetMarkRequest(BaseModel):
+    # A misspelt field must not be dropped silently.
+    model_config = ConfigDict(extra="forbid")
+
+    mark: Mark
+
+
+class CaseMarkResponse(BaseModel):
+    case_id: str
+    mark: Mark
+
+    @classmethod
+    def from_mark(cls, mark: CaseMark) -> Self:
+        return cls(case_id=mark.case_id, mark=mark.mark)
+
+
+class CaseMarksResponse(BaseModel):
+    items: list[CaseMarkResponse]

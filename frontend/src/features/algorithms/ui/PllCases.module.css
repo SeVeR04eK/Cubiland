@@ -48,8 +48,22 @@
   min-width: 0;
 }
 
+.title {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
 .name {
   font: 600 20px / 24px var(--font);
+}
+
+.mark {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--text-quiet);
+  font: var(--type-small);
 }
 
 /* The whole case leads to its page. */

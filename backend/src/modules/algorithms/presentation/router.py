@@ -5,14 +5,21 @@ from fastapi import APIRouter, Depends, HTTPException, Path, Query, Response, st
 
 from src.modules.algorithms.application.attempt_service import AttemptService
 from src.modules.algorithms.application.exceptions import AttemptIdUnavailableError
+from src.modules.algorithms.application.mark_service import MarkService
 from src.modules.algorithms.domain import CASE_IDS
-from src.modules.algorithms.presentation.dependencies import get_attempt_service
+from src.modules.algorithms.presentation.dependencies import (
+    get_attempt_service,
+    get_mark_service,
+)
 from src.modules.algorithms.presentation.schemas import (
     AttemptResponse,
     BestTimeResponse,
     BestTimesResponse,
     CaseAttemptsResponse,
+    CaseMarkResponse,
+    CaseMarksResponse,
     SaveAttemptRequest,
+    SetMarkRequest,
 )
 from src.shared.domain import UserId
 
@@ -29,6 +36,7 @@ def _known_case(
 
 type CurrentUserIdDependency = Callable[..., Awaitable[UserId]]
 type Attempts = Annotated[AttemptService, Depends(get_attempt_service)]
+type Marks = Annotated[MarkService, Depends(get_mark_service)]
 type CaseId = Annotated[str, Depends(_known_case)]
 
 
@@ -52,6 +60,43 @@ def build_router(current_user_id: CurrentUserIdDependency) -> APIRouter:
         return BestTimesResponse(
             items=[BestTimeResponse.from_record(record) for record in records]
         )
+
+    @router.get(
+        "/marks",
+        description=(
+            "The cases that the user marked as learning or learned. A case "
+            "without a mark is missing."
+        ),
+    )
+    async def list_marks(
+        user_id: Annotated[UserId, Depends(current_user_id)],
+        service: Marks,
+    ) -> CaseMarksResponse:
+        marks = await service.list_marks(user_id)
+        return CaseMarksResponse(
+            items=[CaseMarkResponse.from_mark(mark) for mark in marks]
+        )
+
+    @router.put("/{case_id}/mark", status_code=status.HTTP_204_NO_CONTENT)
+    async def set_mark(
+        case_id: CaseId,
+        body: SetMarkRequest,
+        user_id: Annotated[UserId, Depends(current_user_id)],
+        service: Marks,
+    ) -> None:
+        await service.set_mark(user_id, case_id, body.mark)
+
+    @router.delete(
+        "/{case_id}/mark",
+        status_code=status.HTTP_204_NO_CONTENT,
+        description="Takes the mark away. Repeating it changes nothing.",
+    )
+    async def remove_mark(
+        case_id: CaseId,
+        user_id: Annotated[UserId, Depends(current_user_id)],
+        service: Marks,
+    ) -> None:
+        await service.remove_mark(user_id, case_id)
 
     @router.post(
         "/{case_id}/attempts",

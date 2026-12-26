@@ -1,15 +1,20 @@
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.modules.algorithms.domain import (
     AlgorithmAttempt,
     CaseAttempts,
+    CaseMark,
     CaseRecord,
+    Mark,
 )
-from src.modules.algorithms.infrastructure.models import AlgorithmAttemptModel
+from src.modules.algorithms.infrastructure.models import (
+    AlgorithmAttemptModel,
+    CaseMarkModel,
+)
 from src.shared.domain import UserId
 
 
@@ -100,6 +105,53 @@ class SqlAlchemyAlgorithmAttemptRepository:
             .returning(AlgorithmAttemptModel.id)
         )
         return inserted is not None
+
+
+class SqlAlchemyCaseMarkRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def list_of(self, user_id: UserId) -> list[CaseMark]:
+        models = await self._session.scalars(
+            select(CaseMarkModel)
+            .where(CaseMarkModel.user_id == user_id.value)
+            .order_by(CaseMarkModel.case_id)
+        )
+        return [
+            CaseMark(
+                user_id=user_id,
+                case_id=model.case_id,
+                mark=Mark(model.mark),
+                marked_at=model.marked_at,
+            )
+            for model in models
+        ]
+
+    async def put(self, mark: CaseMark) -> None:
+        added = insert(CaseMarkModel).values(
+            user_id=mark.user_id.value,
+            case_id=mark.case_id,
+            mark=mark.mark.value,
+            marked_at=mark.marked_at,
+        )
+        await self._session.execute(
+            added.on_conflict_do_update(
+                index_elements=[CaseMarkModel.user_id, CaseMarkModel.case_id],
+                set_={
+                    "mark": added.excluded.mark,
+                    "marked_at": added.excluded.marked_at,
+                },
+                where=CaseMarkModel.mark != added.excluded.mark,
+            )
+        )
+
+    async def remove(self, user_id: UserId, case_id: str) -> None:
+        await self._session.execute(
+            delete(CaseMarkModel).where(
+                CaseMarkModel.user_id == user_id.value,
+                CaseMarkModel.case_id == case_id,
+            )
+        )
 
 
 def _attempt_from_model(model: AlgorithmAttemptModel) -> AlgorithmAttempt:

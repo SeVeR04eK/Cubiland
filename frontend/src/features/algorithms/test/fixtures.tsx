@@ -8,7 +8,7 @@ import { DEFAULT_TIMER_SETTINGS } from '@/features/settings';
 import { createTestClient } from '@/features/solving/test/fixtures';
 import { Toaster } from '@/shared/ui';
 
-import type { Attempt } from '../api/types';
+import type { Attempt, Mark } from '../api/types';
 
 /** Attempts a minute apart, newest first as the API lists them. */
 export function attemptsAt(caseId: string, newestFirst: number[]): Attempt[] {
@@ -24,13 +24,13 @@ export function attemptsAt(caseId: string, newestFirst: number[]): Attempt[] {
   });
 }
 
-/** The API with all attempts of the user in memory. It fails for as long as "fails" is set. */
-export function stubAttemptsApi(attempts: Attempt[] = []) {
-  const api = { asked: [] as string[], fails: false };
+/** The API with what a user has stored in memory. It fails for as long as "fails" is set. */
+export function stubAlgorithmsApi(attempts: Attempt[] = [], marks: Record<string, Mark> = {}) {
+  const api = { asked: [] as string[], fails: false, marks: new Map(Object.entries(marks)) };
   const bestOf = (items: Attempt[]) => Math.min(...items.map(({ duration_ms }) => duration_ms));
   vi.stubGlobal(
     'fetch',
-    vi.fn<typeof fetch>(async (input) => {
+    vi.fn<typeof fetch>(async (input, init) => {
       const url = new URL(String(input), 'http://localhost');
       const path = url.pathname.replace('/api/v1', '');
       if (path === '/users/me/settings') return jsonResponse(200, DEFAULT_TIMER_SETTINGS);
@@ -42,6 +42,16 @@ export function stubAttemptsApi(attempts: Attempt[] = []) {
           return { case_id, best_ms: bestOf(own), attempt_count: own.length };
         });
         return jsonResponse(200, { items });
+      }
+      if (path === '/algorithms/marks') {
+        const items = [...api.marks].map(([case_id, mark]) => ({ case_id, mark }));
+        return jsonResponse(200, { items });
+      }
+      const [, marked] = /^\/algorithms\/(.+)\/mark$/.exec(path) ?? [];
+      if (marked) {
+        if (init?.method === 'DELETE') api.marks.delete(marked);
+        else api.marks.set(marked, (JSON.parse(String(init?.body)) as { mark: Mark }).mark);
+        return new Response(null, { status: 204 });
       }
       const [, caseId] = /^\/algorithms\/(.+)\/attempts$/.exec(path) ?? [];
       if (!caseId) return jsonResponse(404);
