@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { renderWithQueries } from '../test/fixtures';
+import { renderWithQueries, stubMedia } from '../test/fixtures';
 import { AlgorithmPage } from './AlgorithmPage';
 
 function renderAt(address: string) {
@@ -17,14 +17,6 @@ function renderAt(address: string) {
   renderWithQueries(<RouterProvider router={router} />);
   return router;
 }
-
-const stubMedia = (matching: string) =>
-  vi.stubGlobal('matchMedia', (query: string) => ({
-    matches: query.includes(matching),
-    media: query,
-    addEventListener: () => {},
-    removeEventListener: () => {},
-  }));
 
 const link = (name: string) => screen.getByRole('link', { name });
 const cube = () => screen.getByRole('img');

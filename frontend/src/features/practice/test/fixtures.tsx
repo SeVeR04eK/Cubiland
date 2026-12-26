@@ -1,4 +1,4 @@
-import type { NewAttempt, SlowCase } from '@/features/algorithms';
+import type { ChosenMoves, NewAttempt, SlowCase } from '@/features/algorithms';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import { createMemoryRouter, type InitialEntry, RouterProvider } from 'react-router';
@@ -36,6 +36,7 @@ export function stubPracticeApi(results: DrillResult[] = []) {
     /** The single times of algorithms, by the path they were sent to. */
     attempts: [] as (Omit<NewAttempt, 'caseId'> & { path: string })[],
     slowest: [] as SlowCase[],
+    choices: [] as ChosenMoves[],
     fails: false,
     /** Holds back the answers to the single times until it is done. */
     pause: Promise.resolve(),
@@ -53,6 +54,7 @@ export function stubPracticeApi(results: DrillResult[] = []) {
           api.attempts.push({ path, ...attempt });
         return jsonResponse(201, attempt);
       }
+      if (path === '/algorithms/choices') return jsonResponse(200, { items: api.choices });
       if (path === '/algorithms/slowest') return jsonResponse(200, { items: api.slowest });
       if (path === '/practice/results/latest') return jsonResponse(200, { items: api.results });
       if (path === '/practice/results' && init?.method === 'POST') {

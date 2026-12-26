@@ -71,12 +71,13 @@ describe('PracticePage', () => {
     api.fails = true;
     renderPractice();
 
-    expect(await screen.findByText('Your last results did not load')).toBeInTheDocument();
+    const message = await screen.findByText('Your last results did not load');
     expect(screen.getByRole('link', { name: 'Start ten questions' })).toBeInTheDocument();
     expect(screen.queryByText('From lesson 2')).not.toBeInTheDocument();
 
     api.fails = false;
-    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    const toast = within(message.parentElement!.parentElement!);
+    await userEvent.click(toast.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByText('Last time: 2 of 3 in one go')).toBeInTheDocument();
   });
 

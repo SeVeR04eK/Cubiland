@@ -25,8 +25,17 @@ export function attemptsAt(caseId: string, newestFirst: number[]): Attempt[] {
 }
 
 /** The API with what a user has stored in memory. It fails for as long as "fails" is set. */
-export function stubAlgorithmsApi(attempts: Attempt[] = [], marks: Record<string, Mark> = {}) {
-  const api = { asked: [] as string[], fails: false, marks: new Map(Object.entries(marks)) };
+export function stubAlgorithmsApi(
+  attempts: Attempt[] = [],
+  marks: Record<string, Mark> = {},
+  choices: Record<string, string> = {},
+) {
+  const api = {
+    asked: [] as string[],
+    fails: false,
+    marks: new Map(Object.entries(marks)),
+    choices: new Map(Object.entries(choices)),
+  };
   const bestOf = (items: Attempt[]) => Math.min(...items.map(({ duration_ms }) => duration_ms));
   vi.stubGlobal(
     'fetch',
@@ -53,6 +62,16 @@ export function stubAlgorithmsApi(attempts: Attempt[] = [], marks: Record<string
         else api.marks.set(marked, (JSON.parse(String(init?.body)) as { mark: Mark }).mark);
         return new Response(null, { status: 204 });
       }
+      if (path === '/algorithms/choices') {
+        const items = [...api.choices].map(([case_id, moves]) => ({ case_id, moves }));
+        return jsonResponse(200, { items });
+      }
+      const [, chosen] = /^\/algorithms\/(.+)\/choice$/.exec(path) ?? [];
+      if (chosen) {
+        if (init?.method === 'DELETE') api.choices.delete(chosen);
+        else api.choices.set(chosen, (JSON.parse(String(init?.body)) as { moves: string }).moves);
+        return new Response(null, { status: 204 });
+      }
       const [, caseId] = /^\/algorithms\/(.+)\/attempts$/.exec(path) ?? [];
       if (!caseId) return jsonResponse(404);
       const own = attempts.filter(({ case_id }) => case_id === caseId);
@@ -73,3 +92,12 @@ export const renderWithQueries = (children: ReactNode) =>
       <Toaster />
     </QueryClientProvider>,
   );
+
+/** Matches the media queries that have this in them. */
+export const stubMedia = (matching: string) =>
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: query.includes(matching),
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));

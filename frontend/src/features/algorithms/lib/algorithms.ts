@@ -1,8 +1,20 @@
+import { OTHER_WAYS } from './otherWays';
+
 export type AlgorithmSet = 'PLL' | 'OLL' | 'F2L';
 /** The sets whose cases show on the top of the cube. */
 export type LastLayerSet = Exclude<AlgorithmSet, 'F2L'>;
 
-export interface Algorithm {
+/** An algorithm that solves a case. */
+export interface Way {
+  moves: string;
+  /** The same moves in the few parts that are easy to remember. */
+  parts: string[];
+  /** The turn of the whole top layer that is left after the moves. */
+  lastTurn?: string;
+}
+
+/** A case with the moves that solve it. */
+export interface Algorithm extends Way {
   /** Its part of an address, such as "pll-t", "oll-27" or "f2l-4". */
   id: string;
   set: AlgorithmSet;
@@ -12,11 +24,8 @@ export interface Algorithm {
   nickname?: string;
   /** The cases that look alike. */
   group: string;
-  moves: string;
-  /** The same moves in the few parts that are easy to remember. */
-  parts: string[];
-  /** The turn of the whole top layer that is left after the moves. */
-  lastTurn?: string;
+  /** All algorithms for the case, beginning with the usual one. */
+  ways: readonly Way[];
 }
 
 /** Here a line between two moves begins a new part. */
@@ -215,15 +224,29 @@ const F2L: Record<string, Case[]> = {
 
 function algorithmsOf(set: AlgorithmSet, groups: Record<string, Case[]>): Algorithm[] {
   return Object.entries(groups).flatMap(([group, cases]) =>
-    cases.map((each) => ({
-      ...each,
-      id: `${set}-${shortNameOf(each)}`.toLowerCase(),
-      set,
-      group,
-      moves: each.moves.replaceAll(PART_END, ' '),
-      parts: each.moves.split(PART_END),
-    })),
+    cases.map(({ name, nickname, moves, lastTurn }) => {
+      const ways = [[moves, lastTurn] as const, ...(OTHER_WAYS[name] ?? [])].map(wayOf);
+      return {
+        id: `${set}-${shortNameOf({ name })}`.toLowerCase(),
+        set,
+        name,
+        nickname,
+        group,
+        ways,
+        ...ways[0]!,
+      };
+    }),
   );
+}
+
+function wayOf([moves, lastTurn]: readonly [string, string?]): Way {
+  return { moves: moves.replaceAll(PART_END, ' '), parts: moves.split(PART_END), lastTurn };
+}
+
+/** The case with other moves of its own list, or as it is when it does not have them. */
+export function withMoves(algorithm: Algorithm, moves: string | undefined): Algorithm {
+  const way = algorithm.ways.find((each) => each.moves === moves);
+  return way && way.moves !== algorithm.moves ? { ...algorithm, ...way } : algorithm;
 }
 
 /**

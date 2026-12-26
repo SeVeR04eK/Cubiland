@@ -6,7 +6,7 @@ import {
 } from '@/shared/lib/cubeState';
 import type { PlayerMove } from '@/shared/ui';
 
-import type { Algorithm } from './algorithms';
+import type { Algorithm, Way } from './algorithms';
 
 /** The cube as it is held for the last layer. */
 const YELLOW_ON_TOP: CubeState = {
@@ -55,7 +55,7 @@ export interface LastLayer {
 const reversed = (stickers: string) => [...stickers].reverse().join('');
 
 /** The moves with the last turn of the top. */
-export const allMoves = ({ moves, lastTurn = '' }: Algorithm) => `${moves} ${lastTurn}`;
+export const allMoves = ({ moves, lastTurn = '' }: Way) => `${moves} ${lastTurn}`;
 
 /** The cube before the moves of an algorithm, which leave it solved or as it is given. */
 export function cubeOf(algorithm: Algorithm, after = afterOf(algorithm)): CubeState {

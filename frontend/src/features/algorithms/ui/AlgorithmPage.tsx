@@ -19,17 +19,25 @@ import {
   type TurningCubeHandle,
 } from '@/shared/ui';
 
-import { type Algorithm, ALGORITHMS, algorithmWithId, shortNameOf } from '../lib/algorithms';
+import {
+  type Algorithm,
+  ALGORITHMS,
+  algorithmWithId,
+  shortNameOf,
+  withMoves,
+} from '../lib/algorithms';
 import { arrowOutline } from '../lib/arrows';
 import { learningTextOf, othersTitleOf, setUpOf, summaryOf, titleOf } from '../lib/describe';
 import { drawnCube, drawnCubeOf, lastLayerOf, movesOnCube } from '../lib/lastLayer';
 import { casePath, drillPath, listPath } from '../lib/paths';
 import { recognitionOf } from '../lib/recognition';
 import { useMarks } from '../model/useMarks';
+import { useOwnAlgorithms } from '../model/useOwnAlgorithms';
 import styles from './AlgorithmPage.module.css';
 import { Attempts } from './Attempts';
 import { CasePicture } from './CasePicture';
 import { MarkChoice } from './MarkChoice';
+import { WayChoice } from './WayChoice';
 
 /** One case: how it looks, how to spot it, and its moves. */
 export function AlgorithmPage() {
@@ -51,13 +59,16 @@ export function AlgorithmPage() {
   return <Case key={algorithm.id} algorithm={algorithm} />;
 }
 
-function Case({ algorithm }: { algorithm: Algorithm }) {
+function Case({ algorithm: usual }: { algorithm: Algorithm }) {
   const isPhone = usePhoneLayout();
   const [params] = useSearchParams();
   const marks = useMarks();
+  const own = useOwnAlgorithms();
+  const { moves } = own.of(usual);
+  const algorithm = useMemo(() => withMoves(usual, moves), [usual, moves]);
   const { cube, watched, isPlaying, watch } = useWatchedMoves(algorithm);
   const { id, name, set, group } = algorithm;
-  const others = ALGORITHMS.filter((other) => other.group === group && other !== algorithm);
+  const others = ALGORITHMS.filter((other) => other.group === group && other.id !== id);
   const summary = summaryOf(algorithm);
 
   return (
@@ -123,17 +134,17 @@ function Case({ algorithm }: { algorithm: Algorithm }) {
             <h2 className={styles.title}>The moves</h2>
             {marks && <MarkChoice algorithm={algorithm} marks={marks} />}
           </div>
-          <Moves algorithm={algorithm} current={watched?.index} />
-          <p className={styles.note}>{learningTextOf(algorithm)}</p>
+          <Moves algorithm={algorithm} current={watched?.index} isLoading={own.isLoading} />
+          {algorithm.ways.length > 1 && <WayChoice algorithm={algorithm} own={own} />}
         </section>
         <section>
           <h2 className={styles.title}>How to spot it</h2>
-          <Sides algorithm={algorithm} isPhone={isPhone} />
-          <p className={styles.note}>{recognitionOf(algorithm)}</p>
+          <Sides algorithm={usual} isPhone={isPhone} />
+          <p className={styles.note}>{recognitionOf(usual)}</p>
         </section>
         <SetUp algorithm={algorithm} />
         {!isPhone && <Attempts caseId={id} />}
-        <Neighbours algorithm={algorithm} params={params} />
+        <Neighbours algorithm={usual} params={params} />
       </div>
     </main>
   );
@@ -146,6 +157,16 @@ function useWatchedMoves(algorithm: Algorithm) {
   const moves = useMemo(() => movesOnCube(algorithm), [algorithm]);
   const [index, setIndex] = useState<number>();
   const [isPlaying, setIsPlaying] = useState(false);
+  const [begunWith, setBegunWith] = useState(moves);
+
+  // Other moves begin with the cube before them, as at the first visit. Until this
+  // render ends, the index still is one of the moves before.
+  const isOther = begunWith !== moves;
+  if (isOther) {
+    setBegunWith(moves);
+    setIndex(undefined);
+    setIsPlaying(false);
+  }
 
   useEffect(() => {
     const created = createMovePlayer(moves, {
@@ -161,7 +182,7 @@ function useWatchedMoves(algorithm: Algorithm) {
   return {
     cube,
     isPlaying,
-    watched: index === undefined ? undefined : { index, move: moves[index]!.move },
+    watched: isOther || index === undefined ? undefined : { index, move: moves[index]!.move },
     watch() {
       if (isPlaying) {
         player.current?.pause();
@@ -180,10 +201,38 @@ function Arrows({ algorithm }: { algorithm: Algorithm }) {
   return <path d={arrows.map((arrow) => topPath(arrowOutline(arrow))).join('')} fill="#0b0c0e" />;
 }
 
-/** The moves in the parts to learn them in. The one that the cube does is marked. */
-function Moves({ algorithm, current }: { algorithm: Algorithm; current?: number }) {
-  const parts = algorithm.parts.map(splitMoves);
+interface MovesProps {
+  algorithm: Algorithm;
+  /** The move that the cube does. */
+  current?: number;
+  isLoading: boolean;
+}
 
+/**
+ * The moves in the parts to learn them in. The other algorithms of the case lie
+ * behind them unseen, so that nothing below moves when another one is chosen.
+ */
+function Moves({ algorithm, current, isLoading }: MovesProps) {
+  return (
+    <div className={styles.ways}>
+      {algorithm.ways.map((way) => {
+        const isShown = way.moves === algorithm.moves && !isLoading;
+        return (
+          <div
+            key={way.moves}
+            aria-hidden={!isShown}
+            className={cx(styles.way, !isShown && styles.unseen)}
+          >
+            <Parts parts={way.parts.map(splitMoves)} current={isShown ? current : undefined} />
+            <p className={styles.note}>{learningTextOf(way)}</p>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function Parts({ parts, current }: { parts: string[][]; current?: number }) {
   return (
     <p className={styles.parts}>
       {parts.map((part, index) => {

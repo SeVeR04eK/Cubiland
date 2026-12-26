@@ -20,7 +20,7 @@ import { PllCases } from './PllCases';
 import { SearchField } from './SearchField';
 
 const LEADS: Record<AlgorithmSet, string> = {
-  PLL: 'The last step of CFOP: 21 ways the top pieces can be out of place, and one sequence for each.',
+  PLL: 'The last step of CFOP: 21 ways the top pieces can be out of place, and the moves for each.',
   OLL: 'Turn the whole top yellow in one go: 57 patterns, grouped by the shape you see.',
   F2L: 'Bring a corner and its edge into their slot together: 41 ways they can lie, and the moves for each.',
 };
