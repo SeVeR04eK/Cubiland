@@ -74,7 +74,8 @@ type-check, tests, the build and the Docker image build.
 ### Browser tests
 
 The tests in `e2e/` cover what only the whole application can show: signing up,
-confirming the email, signing in and out, and replacing a forgotten password.
+confirming the email, signing in and out, replacing a forgotten password, and
+what link previews and search engines read.
 Install the browser once with `npx playwright install chromium`, and keep Docker
 running.
 
@@ -101,6 +102,7 @@ Copy `.env.example` to `.env.local` to override the defaults:
 | -------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------- |
 | `VITE_API_BASE_URL`  | `/api/v1`               | API base URL used by browser code. Embedded in the bundle, so never put secrets in `VITE_` variables. |
 | `API_PROXY_TARGET`   | `http://127.0.0.1:8000` | Where the dev and preview servers send `/api` requests. Not exposed to the browser.                   |
+| `SITE_URL`           | `http://localhost:3000` | Address of the site, for the sitemap and link previews. Only the build uses it.                       |
 | `DEV_SERVER_POLLING` | unset                   | Set to `true` to detect file changes by polling, for bind mounts that do not forward file events.     |
 
 The proxy target uses `127.0.0.1` rather than `localhost` because Node may
@@ -113,6 +115,20 @@ only.
 `POST /client-errors`: those of the window, and those that a route throws
 (`RouteErrorPage`). It leaves out answers of the API and errors of browser
 extensions, and sends at most five for each page load.
+
+### Search engines and link previews
+
+Search engines run the app, but messengers and social networks read only the HTML
+of a page. So the build writes an HTML file with its own title and description for
+every page in `src/app/publicPages.ts`, for example `algorithms/pll-t.html`, and
+Nginx serves it at `/algorithms/pll-t`. The plugin `vite/publicPages.ts` does this,
+and also writes `sitemap.xml` and `robots.txt`.
+
+- Add a new page for visitors to `src/app/publicPages.ts`. Its title has to be the
+  one that the page passes to `usePageTitle`.
+- All other addresses get `index.html`, which describes the start page.
+- `public/preview.png` is the opening of the start page at 1200 × 630 pixels,
+  without the navigation and the buttons. Take it anew when the opening changes.
 
 ## Authentication
 
@@ -572,6 +588,7 @@ src/
 │   └── ui/      # Shared UI components
 └── test/        # Test setup
 e2e/             # Browser tests
+vite/            # Plugins of the build
 ```
 
 Import from `src/` with the `@/` alias, for example
@@ -658,17 +675,20 @@ docker run --rm -p 8080:8080 cubiland-frontend
 ```
 
 The image builds the bundle on Node 24 and serves it from an unprivileged
-Nginx on port 8080 (see `nginx/`). Unknown paths fall back to
-`index.html` for client-side routing, hashed files under `/assets/` are
-cached for a year, and `index.html` is never cached. Access logs record
+Nginx on port 8080 (see `nginx/`). Paths without an HTML file of their own fall
+back to `index.html` for client-side routing, hashed files under `/assets/` are
+cached for a year, and HTML files are never cached. Access logs record
 only the request path, never the query string or referrer, so tokens in
 emailed `/verify-email` and `/reset-password` links stay out of them. The
 image serves static files only. Production uses the same image with the
 configuration in `../nginx/`, which adds HTTPS and `/api`; see
-[DEPLOYMENT.md](../docs/06-deployment/DEPLOYMENT.md). Pass `--build-arg VITE_API_BASE_URL=...` to build against an API
-on another origin, and add that origin to `connect-src` in `nginx/app.conf`. Such a build can sign in, but it cannot read the CSRF
-cookie the API sets on its own host, so it cannot restore a session after a
-reload or revoke it on sign-out; use it for local experiments only.
+[DEPLOYMENT.md](../docs/06-deployment/DEPLOYMENT.md).
+
+Pass `--build-arg VITE_API_BASE_URL=...` to build against an API on another
+origin, and add that origin to `connect-src` in `nginx/app.conf`. Such a build can
+sign in, but it cannot read the CSRF cookie the API sets on its own host, so it
+cannot restore a session after a reload or revoke it on sign-out; use it for local
+experiments only.
 
 ## Design
 

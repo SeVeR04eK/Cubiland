@@ -84,6 +84,16 @@ Every container has to be up, and those with a health check healthy. Then open
 the site, create an account, and confirm it with the link in the email. The email
 shows that RabbitMQ, both Celery containers and Resend work.
 
+## Search Engines and Link Previews
+
+The pages for visitors are listed in `https://cubiland.example/sitemap.xml`. Add
+the domain in [Google Search Console](https://search.google.com/search-console)
+and in [Bing Webmaster Tools](https://www.bing.com/webmasters), and submit that
+address there once. Both also show which searches lead to the site.
+
+Send yourself the address of the site and of an algorithm in a messenger to see
+their previews. Messengers keep a preview for days, so a change shows up later.
+
 ## Update
 
 ``` bash
