@@ -72,11 +72,43 @@
   overflow-wrap: anywhere;
 }
 
-.pending {
+.detail {
   display: block;
   margin-top: 4px;
   color: var(--text-quiet);
   font: var(--type-label-quiet);
+}
+
+.devices {
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+
+.device {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 60px;
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.device button {
+  flex-shrink: 0;
+  transition: opacity var(--duration-feedback) ease;
+}
+
+.device button[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.notLoaded {
+  color: var(--text-quiet);
+  font: var(--type-reading);
 }
 
 .explanation {

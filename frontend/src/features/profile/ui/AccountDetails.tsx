@@ -18,7 +18,7 @@ export function AccountDetails({ username }: { username: string }) {
     address = (
       <>
         {email}
-        <span className={styles.pending}>
+        <span className={styles.detail}>
           Open the link that we sent to {pending} to use that address.
         </span>
       </>
