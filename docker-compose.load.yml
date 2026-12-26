@@ -1,0 +1,23 @@
+# The load test (load-test/run.sh), on top of the production file and the one for
+# the browser tests.
+name: cubiland-load
+
+services:
+  api:
+    environment:
+      # Everybody has an address of their own here, so this limit is as in production.
+      DEFAULT_API_RATE_LIMIT: 100/minute
+
+  k6:
+    image: grafana/k6:2.1.0
+    # Allows run.sh to give the container the addresses of many people.
+    user: root
+    cap_add:
+      - NET_ADMIN
+    entrypoint: ["/bin/sh", "/load-test/people.sh"]
+    environment:
+      PEOPLE: ${PEOPLE:-150}
+    volumes:
+      - ./load-test:/load-test:ro
+    networks:
+      - web
