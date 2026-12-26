@@ -14,6 +14,20 @@ export interface TimerSettings {
   auto_save_solves: boolean;
 }
 
+/** How fast the user said that they solve a cube. */
+export type StartingPoint =
+  | 'CANNOT_SOLVE'
+  | 'ONE_MINUTE'
+  | 'THIRTY_SECONDS'
+  | 'TWENTY_SECONDS'
+  | 'TWELVE_SECONDS'
+  | 'SKIPPED';
+
+export interface UserSettings extends TimerSettings {
+  /** Null until the user has answered or skipped the question. */
+  starting_point: StartingPoint | null;
+}
+
 /** The API's defaults, for visitors and while the saved settings are not known. */
 export const DEFAULT_TIMER_SETTINGS: TimerSettings = {
   inspection: 'OFF',
@@ -31,10 +45,10 @@ const PATH = '/users/me/settings';
 export const timerSettingsQuery = () =>
   queryOptions({
     queryKey: ['timer-settings'],
-    queryFn: ({ signal }) => apiRequest<TimerSettings>(PATH, { signal }),
+    queryFn: ({ signal }) => apiRequest<UserSettings>(PATH, { signal }),
   });
 
 /** A partial update: omitted settings keep their value. */
-export function updateTimerSettings(changes: Partial<TimerSettings>): Promise<TimerSettings> {
-  return apiRequest<TimerSettings>(PATH, { method: 'PATCH', body: changes });
+export function updateTimerSettings(changes: Partial<UserSettings>): Promise<UserSettings> {
+  return apiRequest<UserSettings>(PATH, { method: 'PATCH', body: changes });
 }

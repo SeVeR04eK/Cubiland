@@ -4,7 +4,7 @@ import { createMemoryRouter, type InitialEntry, RouterProvider } from 'react-rou
 import { expect, vi } from 'vitest';
 
 import { jsonResponse } from '@/features/identity/test/fixtures';
-import { DEFAULT_TIMER_SETTINGS } from '@/features/settings';
+import { DEFAULT_TIMER_SETTINGS, type UserSettings } from '@/features/settings';
 import { Toaster } from '@/shared/ui';
 import { useToastStore } from '@/shared/ui/Toast/toastStore';
 
@@ -218,7 +218,7 @@ export function stubSolvingApi(sessions = [session('session-1', 'Session 1')]) {
     /** Newest first, as the API lists them. */
     sessions,
     solves: [] as Solve[],
-    settings: DEFAULT_TIMER_SETTINGS,
+    settings: DEFAULT_TIMER_SETTINGS as typeof DEFAULT_TIMER_SETTINGS & Partial<UserSettings>,
     failures: {} as Record<string, Failure>,
     requests: [] as { request: string; body?: unknown }[],
     /** Leaves requests like this one without an answer until the returned function is called. */
@@ -234,7 +234,11 @@ export function stubSolvingApi(sessions = [session('session-1', 'Session 1')]) {
   };
 
   function answer(method: string, path: string, query: URLSearchParams, body: unknown): Response {
-    if (path === '/users/me/settings') return jsonResponse(200, api.settings);
+    if (path === '/users/me/settings') {
+      if (method === 'PATCH')
+        api.settings = { ...api.settings, ...(body as Partial<UserSettings>) };
+      return jsonResponse(200, api.settings);
+    }
     const [, collection, id, metric] = path.split('/');
     if (collection === 'solve-sessions') {
       const found = api.sessions.find((item) => item.id === id);

@@ -1,11 +1,12 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 
 import { useAuthStore } from '@/features/identity';
 import { useMounted } from '@/shared/lib/useMounted';
 import { toast, useFailureMessage } from '@/shared/ui';
 
-import { type TimerSettings, timerSettingsQuery, updateTimerSettings } from '../api/settingsApi';
+import { type TimerSettings, timerSettingsQuery } from '../api/settingsApi';
+import { useUpdateSettings } from './useUpdateSettings';
 
 const NOT_SAVED = 'The settings could not be saved';
 
@@ -44,22 +45,7 @@ export function useTimerPreferences(saved: TimerSettings | undefined): TimerPref
     setChanges(next);
   }
 
-  // One after the other, also from a form that was left and opened again, so
-  // that the answers come in the order in which the server saved them.
-  const update = useMutation({
-    mutationFn: updateTimerSettings,
-    scope: { id: 'timer-settings' },
-    networkMode: 'always',
-    onMutate: () => useAuthStore.getState().user?.id,
-    onSuccess: async (updated, _sent, userId) => {
-      // Someone else may have signed in by the time the server answers.
-      if (useAuthStore.getState().user?.id !== userId) return;
-      const { queryKey } = timerSettingsQuery();
-      // An answer from before the change must not replace this one.
-      await queryClient.cancelQueries({ queryKey });
-      queryClient.setQueryData(queryKey, updated);
-    },
-  });
+  const update = useUpdateSettings();
 
   /** A save that is still running can change what there is to save, so it comes first. */
   function save(): Promise<boolean> {
