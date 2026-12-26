@@ -641,12 +641,15 @@ A solve session is a named group of solves, such as "One-handed". Every solve be
 |---|---|---|---|
 | GET | `/solve-sessions` | List the user's sessions, newest first | Authenticated |
 | POST | `/solve-sessions` | Create a session | Authenticated |
-| PATCH | `/solve-sessions/{session_id}` | Rename a session | Owner |
+| PATCH | `/solve-sessions/{session_id}` | Rename a session, or put it into a folder | Owner |
 | DELETE | `/solve-sessions/{session_id}` | Delete a session and all its solves | Owner |
+| PATCH | `/solve-session-folders` | Rename or remove a folder | Authenticated |
 
-- A session contains `id`, `name`, `solve_count`, `best_ms`, `last_solved_at`, `created_at` and `updated_at`.
+- A session contains `id`, `name`, `folder`, `solve_count`, `best_ms`, `last_solved_at`, `created_at` and `updated_at`.
 - `solve_count` includes the DNFs. `best_ms` is the fastest time with its penalty, or `null` without a solve that is not a DNF. `last_solved_at` is `null` without solves.
-- POST and PATCH take `name`, with 1 to 50 characters. Names do not have to be unique.
+- POST and PATCH take `name`, with 1 to 50 characters. Names do not have to be unique. PATCH also takes `folder`, and changes only what is sent.
+- `folder` is a name with 1 to 50 characters, or `null` without a folder. A folder is nothing but this name: it begins with its first session and is gone with its last one.
+- `PATCH /solve-session-folders` takes `folder` and `to_folder`, and moves every session of the one into the other. So it renames a folder, or joins it with one that has the new name. With `null` as `to_folder` the sessions are in no folder. It answers 204, or 404 if no session of the user is in the folder.
 - The list is paginated like the solve history.
 - A user always has a session. If there is none, "Session 1" is created by listing the sessions or by saving a solve without a `session_id`. That also applies after the last session was deleted.
 - The API does not store which session is selected. The client sends the `session_id` with each solve.

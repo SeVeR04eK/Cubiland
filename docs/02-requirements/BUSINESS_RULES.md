@@ -68,6 +68,7 @@ A rule marked **TBD** is intentionally unresolved. It must not be implemented ba
 | BR-SLV-010 | A typed time is a solve like any other: it gets the scramble that was shown, counts in every statistic and can get a penalty. It is saved at once, also when the user saves only chosen solves. Without a point, the last two of three or more digits are the hundredths, so `10245` is `1:02.45`. |
 | BR-SLV-011 | An export holds the solves that the history shows: those of one session or of all. A penalty stands beside the measured time and is never added to it without saying so. The file for csTimer has the form of csTimer's own export, which replaces the solves and settings there; the user is told so before the download. |
 | BR-SLV-012 | An import adds the chosen sessions of a csTimer file. The solves of each go into the user's session with the same name, or into a new one. A session without a name in csTimer becomes "csTimer 1" and so on, so that it is not mixed with "Session 1". No solve is added twice. Sessions for other puzzles, and for only a part of a solve, are left out. Solves without a date, which old versions of csTimer did not keep, get one of 2016 or earlier that keeps their order. |
+| BR-SLV-013 | A session is in one folder or in none, and folders are not nested. A folder begins with its first session and is gone with its last one. Removing a folder keeps its sessions. Folders only tidy up: statistics are for one session or for all. |
 
 ### 6.1 Statistics Formulas
 

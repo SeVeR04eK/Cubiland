@@ -119,7 +119,7 @@ Algorithm notation conventions, practice modes, attempt scoring, and mastery rul
 - User records a penalty: stored as `NONE`, `PLUS_TWO`, or `DNF` alongside the raw duration. Invalid-solve handling is TBD.
 - Save fails: system informs the user, keeps the result in the browser and saves it on request, with the next solve or on the next visit.
 - User measures with another timer: the user types the time in the place of the clock. The device remembers this choice.
-- User groups solves: every solve goes into the chosen session. The user can create, rename and delete sessions; deleting one deletes its solves.
+- User groups solves: every solve goes into the chosen session. The user can create, rename and delete sessions; deleting one deletes its solves. Sessions can be put into folders.
 - User edits or deletes a solve: statistics must be recalculated or updated consistently.
 
 Penalties, inspection settings, and millisecond precision are decided in the architecture documents. Scrambles are generated in the browser with cubing.js. The timer is started by holding the spacebar or the touch screen for 0.3 seconds and releasing it, and is stopped by any key, a touch or a click. Signed-in users can change this in the settings, and can turn on an inspection: a first press or tap starts it, and it can be cancelled until the solve starts. From the hold, or from the start of the inspection, until the stop only the clock is shown, in the middle of the screen, during the inspection together with its alerts, a hint and the cancel button. Solve validation remains TBD.
