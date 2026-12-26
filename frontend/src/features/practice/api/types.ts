@@ -1,4 +1,5 @@
-export type DrillName = 'NAME_THE_CASE' | 'ONE_ALGORITHM' | 'WHITE_CROSS' | 'SLOW_SOLVE';
+export type DrillName =
+  'NAME_THE_CASE' | 'ONE_ALGORITHM' | 'SLOWEST_CASES' | 'WHITE_CROSS' | 'SLOW_SOLVE';
 
 /** What came out of a finished drill. API_DESIGN.md, section 9.2, says which values each one has. */
 export interface NewDrillResult {

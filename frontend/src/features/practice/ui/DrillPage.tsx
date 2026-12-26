@@ -5,6 +5,7 @@ import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { drillOf } from '../lib/drills';
 import { NameTheCaseDrill } from './NameTheCaseDrill';
 import { OneAlgorithmDrill } from './OneAlgorithmDrill';
+import { SlowestCasesDrill } from './SlowestCasesDrill';
 import { SlowSolveDrill } from './SlowSolveDrill';
 import { WhiteCrossDrill } from './WhiteCrossDrill';
 
@@ -18,6 +19,8 @@ export function DrillPage() {
       return <NameTheCaseDrill drill={drill} />;
     case 'ONE_ALGORITHM':
       return <OneAlgorithmDrill drill={drill} />;
+    case 'SLOWEST_CASES':
+      return <SlowestCasesDrill drill={drill} />;
     case 'WHITE_CROSS':
       return <WhiteCrossDrill drill={drill} />;
     case 'SLOW_SOLVE':

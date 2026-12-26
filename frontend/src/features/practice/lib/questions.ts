@@ -10,6 +10,8 @@ import { type CubeState, cubeStateFromMoves } from '@/shared/lib/cubeState';
 /** How many questions a drill has (BR-PRC-002). */
 export const QUESTION_COUNT = 10;
 const ANSWER_COUNT = 4;
+/** How many times a drill repeats algorithms (BR-PRC-002). */
+export const REPETITIONS = 10;
 
 const casesOf = (wanted: AlgorithmSet) => ALGORITHMS.filter(({ set }) => set === wanted);
 /** The cases to tell apart. Those of one drill belong to one set. */
@@ -46,7 +48,11 @@ function shuffled<Item>(items: readonly Item[], random: Random): Item[] {
  * Every case comes once before one comes again, and none twice in a row. Two cases
  * may do so: if they always took turns, one would know the next answer.
  */
-function drawCases(cases: readonly Algorithm[], count: number, random: Random): Algorithm[] {
+export function drawCases(
+  cases: readonly Algorithm[],
+  count: number,
+  random: Random = Math.random,
+): Algorithm[] {
   const drawn: Algorithm[] = [];
   while (drawn.length < count) {
     const round = shuffled(cases, random);
