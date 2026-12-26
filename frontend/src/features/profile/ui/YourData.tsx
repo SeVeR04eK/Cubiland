@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 import { apiRequest, LATE_ANSWER_LIMIT_MS } from '@/services/api';
 import { saveFile } from '@/shared/lib/saveFile';
-import { Button, toast } from '@/shared/ui';
+import { Button, TextLink, toast } from '@/shared/ui';
 
 import styles from './AccountPage.module.css';
 import { DeleteAccountQuestion } from './DeleteAccountQuestion';
@@ -33,7 +33,8 @@ export function YourData() {
         Your data
       </h2>
       <p className={styles.explanation}>
-        The file holds everything that we keep about you, such as your solves and lessons.
+        The file holds everything that we keep about you, such as your solves and lessons. What we
+        do with it is explained under <TextLink to="/privacy">Privacy</TextLink>.
       </p>
       <div className={styles.actions}>
         <Button

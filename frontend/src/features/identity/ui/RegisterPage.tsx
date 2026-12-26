@@ -164,6 +164,9 @@ export function RegisterPage() {
           Sign in
         </TextLink>
       </p>
+      <p className={styles.privacy}>
+        What Cubiland stores is explained under <TextLink to="/privacy">Privacy</TextLink>.
+      </p>
     </AuthPage>
   );
 }

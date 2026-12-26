@@ -1,0 +1,57 @@
+.sheet {
+  display: grid;
+  flex: 1;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 400fr) minmax(0, 792fr);
+  column-gap: clamp(40px, 6.1111vw, 88px);
+  padding: 64px var(--page-gutter) 96px;
+}
+
+.title {
+  font: var(--type-page-title);
+  letter-spacing: var(--tracking-page-title);
+}
+
+.lead {
+  margin-top: 14px;
+  font: var(--type-lead);
+}
+
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  max-width: 680px;
+  margin: 8px 0 0;
+}
+
+.question {
+  font: var(--type-row-title);
+}
+
+.answer {
+  margin: 0;
+  color: var(--text-quiet);
+}
+
+.answer > p {
+  margin-top: 8px;
+  font: var(--type-reading);
+}
+
+.answer a {
+  font: inherit;
+}
+
+@media (max-width: 959px) {
+  .sheet {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 32px 48px;
+  }
+
+  .sections {
+    gap: 28px;
+    margin-top: 32px;
+  }
+}

@@ -41,6 +41,12 @@
   font: var(--type-label-quiet);
 }
 
+.privacy {
+  margin-top: 12px;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
 /* Stands outside the centred column, which therefore keeps its place. */
 .unconfirmed {
   margin-block: 8px -32px;

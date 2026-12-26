@@ -12,4 +12,7 @@ export function resolveApiBaseUrl(value: string | undefined): string {
 
 export const env = {
   apiBaseUrl: resolveApiBaseUrl(import.meta.env.VITE_API_BASE_URL),
+  // Whoever runs this copy of Cubiland, for the page about privacy.
+  operatorName: import.meta.env.VITE_OPERATOR_NAME || 'The people behind Cubiland',
+  contactEmail: import.meta.env.VITE_CONTACT_EMAIL || 'hello@cubiland.example',
 } as const;

@@ -1,6 +1,7 @@
 # Deployment
 
-How to run Cubiland in production on one server. What the setup consists of and
+How to run Cubiland in production on one server. The checklist for the first time is
+[GOING_ONLINE.md](GOING_ONLINE.md). What the setup consists of and
 why is described in
 [INFRASTRUCTURE_AND_DEVOPS.md](../04-architecture/INFRASTRUCTURE_AND_DEVOPS.md).
 
@@ -10,7 +11,9 @@ uses a certificate that Certbot renews.
 
 ## What You Need
 
-- A server with Ubuntu 24.04, Docker Engine and Docker Compose V2. All containers
+- A server with Ubuntu 24.04. `server/setup.sh` installs Docker on it, creates the
+  user `cubiland`, and closes everything except SSH with a key and the site:
+  `scp server/setup.sh root@SERVER: && ssh root@SERVER sh setup.sh`. All containers
   together use about 600 MB of memory when idle; building the images needs more.
 - A domain with an `A` record that points to the server. Do not add an `AAAA`
   record: Docker passes IPv6 visitors on with its own address, and they would all
@@ -21,10 +24,10 @@ uses a certificate that Certbot renews.
 
 ## First Installation
 
-Get the release and create its settings:
+Sign in as the user `cubiland`, get the release, and create its settings:
 
 ``` bash
-git clone --branch main https://github.com/SeVeR04eK/Cubiland.git cubiland
+git clone --branch v1.0.0 https://github.com/SeVeR04eK/Cubiland.git cubiland
 cd cubiland
 cp .env.production.example .env
 chmod 600 .env
@@ -97,29 +100,29 @@ their previews. Messengers keep a preview for days, so a change shows up later.
 ## Update
 
 ``` bash
-git fetch && git checkout main && git pull --ff-only
-docker compose build
-docker compose run --rm api alembic upgrade head
-docker compose up -d --wait
-docker compose exec api python scripts/import_courses.py
-docker image prune --force
+server/update.sh v1.1.0
 ```
 
-Run `docker compose exec backup backup.sh` first when a release changes existing
-data. The lessons come
-last, so that new images are served before the lessons that use them.
+It gets the release with this tag, builds the images, makes a backup, changes the
+database, replaces the containers, and imports the lessons. The site is away for a
+few seconds while they are replaced. The script stops at the first step that
+fails. Until the containers are replaced, the old release goes on running. If the
+release needs a new setting, the script stops at once and names it: add it to `.env`,
+and run the same command again.
 
-Containers whose files are mounted, such as Nginx with its configuration, do not
-notice a change by themselves. After a change in `nginx/`, run
-`docker compose up -d --force-recreate nginx`.
+After a change only in `.env`, run `docker compose up -d --build --wait`.
 
 ## Go Back to an Earlier Release
 
-Check out the commit of that release and run the update without its first line,
-without the migrations and without the import: an older import would restore old
-lessons. Images of lessons that came with the newer release are missing until the
-next update. This works as long as the newer migrations only added something.
-Otherwise restore the backup from before the update.
+``` bash
+git checkout v1.0.0
+docker compose up -d --build --wait
+```
+
+This leaves the database and the lessons as they are. Images of lessons that came
+with the newer release are missing until the next update. It works as long as the
+newer migrations only added something. Otherwise restore the backup from before the
+update.
 
 ## Backups
 
@@ -172,8 +175,6 @@ that is enough for one site.
 | Heartbeat, such as [Healthchecks](https://healthchecks.io) | The Celery worker or Beat is down, so that no reset email is sent | Create a check with a period of 5 and a grace time of 10 minutes, and put its address into `HEARTBEAT_URL` |
 | Heartbeat of the backup | Last night's backup failed | Create a check with a period of 1 day and a grace time of 2 hours, and put its address into `BACKUP_PING_URL` |
 | [Sentry](https://sentry.io) | Errors in the API, in background tasks and in the browser of a user | Create a project for FastAPI, and put its DSN into `SENTRY_DSN` |
-
-Run `docker compose up -d` after a change in `.env`.
 
 A full disk stops everything at once. Let the provider of the server send an
 alarm at 80 %, or look with `df -h` and `docker system df` after every update.
