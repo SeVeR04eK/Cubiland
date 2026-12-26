@@ -3,6 +3,9 @@ from typing import Protocol
 
 from src.modules.identity.application.account_profiles import AccountProfiles
 from src.modules.identity.application.email_outbox import EmailOutboxRepository
+from src.modules.identity.domain.repositories.email_change_repository import (
+    EmailChangeRepository,
+)
 from src.modules.identity.domain.repositories.email_verification_token_repository import (
     EmailVerificationTokenRepository,
 )
@@ -21,6 +24,7 @@ class IdentityUnitOfWork(Protocol):
     sessions: RefreshSessionRepository
     email_verification_tokens: EmailVerificationTokenRepository
     password_reset_tokens: PasswordResetTokenRepository
+    email_changes: EmailChangeRepository
     email_outbox: EmailOutboxRepository
 
     async def flush(self) -> None: ...

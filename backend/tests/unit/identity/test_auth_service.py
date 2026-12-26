@@ -52,7 +52,6 @@ from src.modules.identity.domain.exceptions import (
     InvalidRefreshSessionError,
     LoginRateLimitExceededError,
     UnverifiedUserError,
-    UserNotFoundError,
 )
 from src.modules.identity.domain.value_objects.email import Email
 from src.modules.identity.domain.value_objects.password_hash import PasswordHash
@@ -408,6 +407,8 @@ class FakeUnitOfWork:
         self.sessions = sessions
         self.profiles = profiles or FakeProfiles()
         self.email_verification_tokens = FakeEmailVerificationTokens()
+        self.password_reset_tokens = AsyncMock()
+        self.email_changes = AsyncMock()
         self.email_outbox = FakeEmailOutbox()
         self.lock = asyncio.Lock()
         self.commits = 0
@@ -594,16 +595,6 @@ def test_logout_of_replaced_session_revokes_only_its_active_descendant() -> None
     assert revoked is True
     assert work.sessions.by_id[active_session.id].revoked_at == NOW
     assert work.sessions.by_id[other_device.id].revoked_at is None
-
-
-def test_get_email_returns_the_address_of_an_existing_user() -> None:
-    service, work = _service([])
-
-    assert asyncio.run(service.get_email(USER_ID)) == Email("player@example.com")
-
-    work.users.user = None
-    with pytest.raises(UserNotFoundError):
-        asyncio.run(service.get_email(USER_ID))
 
 
 def test_logout_all_revokes_only_authenticated_users_sessions() -> None:
@@ -1357,12 +1348,15 @@ def test_username_login_rehash_uses_the_locked_user_lookup() -> None:
             return PasswordHash(f"rehash:{password}")
 
     service._password_hasher = RehashingHasher()
+    changed_at = work.users.user.password_changed_at
 
     asyncio.run(service.login("player_one", "secret", client_ip="127.0.0.1"))
 
     assert work.profiles.username_lookups == ["player_one"]
     assert work.users.locked_id_lookups == [USER_ID]
     assert work.users.user.password_hash == PasswordHash("rehash:secret")
+    # It is still the same password.
+    assert work.users.user.password_changed_at == changed_at
 
 
 def test_login_uses_generic_credentials_error_for_wrong_password_or_missing_user() -> (

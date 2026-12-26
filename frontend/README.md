@@ -131,9 +131,10 @@ sends anything with that token.
 
 **Routes.** Wrap signed-in pages in the `RequireAuth` layout route; it sends
 visitors to `/login` and back to the page afterwards. `RequireGuest` keeps
-signed-in users off `/login`, `/register`, `/check-email` and
-`/resend-verification` and `/forgot-password`; the emailed links `/verify-email` and `/reset-password` open for everyone. Route guards
-only shape the UI; the API enforces authorization on every request.
+signed-in users off `/login`, `/register`, `/check-email`,
+`/resend-verification` and `/forgot-password`; the emailed links
+`/verify-email`, `/reset-password` and `/confirm-email` open for everyone.
+Route guards only shape the UI; the API enforces authorization on every request.
 
 **Screens.** The pages for signing in, creating an account and the emailed links
 are built from the frames 01 in `design/screens/03-ui-design`. `AuthPage` puts
@@ -148,16 +149,17 @@ account, the timer settings and signing out. A route's `handle` (`PageFrame` in
 `pageFrame.ts`) says when the top bar of a phone shows a way back or another
 content, and when there is no tab bar.
 
-**Account.** `src/features/profile` holds `/account`, `/account/edit` and
-`/settings`. The profile is the auth store's `user`; saving sends only the
-changed fields to `PATCH /users/me` and puts the answer back in the store, so
-the header follows. `ProfileMat` shows the picture and the names, on the edit
-page as they are typed. The email address comes from `GET /auth/account`.
-"Change" beside the password sends the link of `/forgot-password` to that
-address, because the API has no other way to change a password. Your activity is
-`LessonActivity` from the learning feature: when the user started and finished
-each lesson, the latest first. Below it the user signs out here or on every
-device (`POST /auth/logout-all`).
+**Account.** `src/features/profile` holds `/account`, `/account/edit`,
+`/account/password`, `/account/email` and `/settings`. The profile is the auth
+store's `user`; saving sends only the changed fields to `PATCH /users/me` and
+puts the answer back in the store, so the header follows. `ProfileMat` shows the
+picture and the names, on the edit page as they are typed. The email address
+comes from `GET /auth/account`. A new password ends every session, so its page
+signs the user out and leads to the message that `/reset-password` shows too. A
+new address is used once its link is opened on `/confirm-email`; until then the
+account page names it. Your activity is `LessonActivity` from the learning
+feature: when the user started and finished each lesson, the latest first. Below
+it the user signs out here or on every device (`POST /auth/logout-all`).
 
 **Timer settings.** `SettingsPage` shows the form of `src/features/settings`
 beside `SolvePreview`, which says what the settings mean for the next solve

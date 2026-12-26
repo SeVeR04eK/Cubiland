@@ -83,7 +83,6 @@ describe('AccountPage', () => {
     const { answers } = stubAccount({ '/auth/account': 'network-error' });
     renderAccount();
     expect(await row('Email').findByText('It could not be loaded.')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Change the password' })).not.toBeInTheDocument();
 
     answers['/auth/account'] = { status: 200, body: { email: EMAIL } };
     await userEvent.click(screen.getByRole('button', { name: 'Load again' }));
@@ -91,23 +90,41 @@ describe('AccountPage', () => {
     expect(await row('Email').findByText(EMAIL)).toBeInTheDocument();
   });
 
-  it('sends the link that changes the password to the address of the account', async () => {
+  it.each([
+    ['2026-12-01T12:00:00Z', /^Last changed on 1 December/],
+    [null, 'Not changed since you signed up'],
+  ])('says when the password was changed: %s', async (password_changed_at, text) => {
+    stubAccount({
+      '/auth/account': { status: 200, body: { email: EMAIL, password_changed_at } },
+    });
     renderAccount();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Change the password' }));
-
-    expect(await screen.findByText('We have sent you a link')).toBeInTheDocument();
-    const call = vi.mocked(fetch).mock.calls.find(([url]) => String(url).endsWith('/forgot'));
-    expect(call?.[1]?.body).toBe(JSON.stringify({ email: EMAIL }));
+    expect(await row('Password').findByText(text)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Change the password' })).toHaveAttribute(
+      'href',
+      '/account/password',
+    );
   });
 
-  it('says when the link could not be sent', async () => {
-    stubAccount({ '/auth/password/forgot': { status: 503 } });
+  it('shows which new address waits for its link', async () => {
+    stubAccount({
+      '/auth/account': {
+        status: 200,
+        body: { email: EMAIL, password_changed_at: null, pending_email: 'faster@example.com' },
+      },
+    });
     renderAccount();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Change the password' }));
-
-    expect(await screen.findByText('The link could not be sent')).toBeInTheDocument();
+    expect(await row('Email').findByText(EMAIL)).toBeInTheDocument();
+    expect(
+      row('Email').getByText(
+        'Open the link that we sent to faster@example.com to use that address.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Change the email' })).toHaveAttribute(
+      'href',
+      '/account/email',
+    );
   });
 
   describe('signing out', () => {

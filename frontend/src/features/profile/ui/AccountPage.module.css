@@ -66,19 +66,17 @@
   margin: 0;
 }
 
-.row button {
-  transition: opacity var(--duration-feedback) ease;
-}
-
-.row button[aria-disabled='true'] {
-  opacity: 0.5;
-  cursor: default;
-}
-
 .value {
   min-width: 0;
   font: var(--type-reading);
   overflow-wrap: anywhere;
+}
+
+.pending {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
 }
 
 .explanation {

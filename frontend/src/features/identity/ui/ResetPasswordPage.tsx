@@ -7,6 +7,7 @@ import { Button, ButtonLink, PasswordField, StatusMessage, TextLink } from '@/sh
 
 import * as authApi from '../api/authApi';
 import { PASSWORD_REFUSED, recoveryErrorMessage } from '../lib/authErrors';
+import { PASSWORD_SAVED, type PasswordSavedState } from '../lib/passwordSaved';
 import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
@@ -18,11 +19,6 @@ import styles from './AuthForm.module.css';
 import { AuthPage } from './AuthPage';
 import type { ForgotPasswordLocationState } from './ForgotPasswordPage';
 import { LinkExpired } from './LinkExpired';
-
-/** Router state that replaces the token once it has been used. */
-interface RecoveredLocationState {
-  recovered: true;
-}
 
 type SubmitState =
   | { kind: 'editing'; failure?: string }
@@ -36,7 +32,7 @@ export function ResetPasswordPage() {
   const token = searchParams.get('token');
 
   if (token) return <ResetPassword key={token} token={token} />;
-  if ((location.state as RecoveredLocationState | null)?.recovered) {
+  if ((location.state as PasswordSavedState | null)?.recovered) {
     return (
       <AuthPage
         title="Your new password is saved"
@@ -74,8 +70,7 @@ function ResetPassword({ token }: { token: string }) {
     // meanwhile. Done first, because a failed session check below replaces
     // the page.
     if (isMounted()) {
-      const recovered: RecoveredLocationState = { recovered: true };
-      await navigate('/reset-password', { replace: true, state: recovered });
+      await navigate(PASSWORD_SAVED.to, { replace: true, state: PASSWORD_SAVED.state });
     }
     // The reset ended every session of its account. If someone is signed in
     // here, check whether that was theirs.

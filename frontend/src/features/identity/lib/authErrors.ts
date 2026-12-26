@@ -53,6 +53,11 @@ export function resendErrorMessage(error: unknown): string {
   return commonMessage(error) ?? 'Email could not be sent. Wait a moment and try again.';
 }
 
+/** Message for a change of the account that was not saved. */
+export function accountErrorMessage(error: unknown): string {
+  return commonMessage(error) ?? 'Your change could not be saved. Try again in a moment.';
+}
+
 /** Message for a failed step of the password recovery. */
 export function recoveryErrorMessage(error: unknown): string {
   return commonMessage(error) ?? 'Recovery could not be completed. Try again.';

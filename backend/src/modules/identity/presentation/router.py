@@ -1,5 +1,7 @@
 import asyncio
 import secrets
+from collections.abc import Iterator
+from contextlib import contextmanager
 from typing import Annotated
 
 import structlog
@@ -15,6 +17,7 @@ from fastapi import (
 from src.core.config import settings
 from src.core.rate_limiting import client_ip as resolve_client_ip
 from src.core.rate_limiting import limiter
+from src.modules.identity.application.account_service import AccountService
 from src.modules.identity.application.auth_service import (
     IdentityAuthService,
 )
@@ -30,6 +33,7 @@ from src.modules.identity.domain.exceptions import (
     EmailAlreadyExistsError,
     InactiveUserError,
     InvalidCredentialsError,
+    InvalidEmailChangeError,
     InvalidEmailError,
     InvalidEmailVerificationTokenError,
     InvalidPasswordError,
@@ -44,6 +48,7 @@ from src.modules.identity.presentation.cookies import (
 )
 from src.modules.identity.presentation.dependencies import (
     AuthenticatedUser,
+    get_account_service,
     get_auth_service,
     get_current_user,
     validate_cookie_request,
@@ -51,8 +56,11 @@ from src.modules.identity.presentation.dependencies import (
 from src.modules.identity.presentation.schemas import (
     AccountProfileResponse,
     AccountResponse,
+    EmailChangeConfirmRequest,
+    EmailChangeRequest,
     LoginRequest,
     LoginResponse,
+    PasswordChangeRequest,
     PasswordResetConfirmRequest,
     PasswordResetRequest,
     RegisterRequest,
@@ -109,6 +117,28 @@ def _clear_auth_cookies(response: Response) -> None:
         secure=settings.environment == "production",
         samesite="lax",
     )
+
+
+@contextmanager
+def _confirmed_change() -> Iterator[None]:
+    """Translate the errors of changes that ask for the password again."""
+    try:
+        yield
+    except InvalidCredentialsError:
+        # Not 401, which tells clients that their session has ended.
+        security_logger.warning("security_event_password_confirmation_failed")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST) from None
+    except UserNotFoundError:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND) from None
+    except EmailAlreadyExistsError:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT) from None
+    except InvalidEmailError, InvalidPasswordError:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY) from None
+    except LoginRateLimitExceededError:
+        security_logger.warning("security_event_login_account_throttled")
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS) from None
+    except AccountThrottleUnavailableError, CompromisedPasswordCheckUnavailableError:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE) from None
 
 
 @router.post("/register", status_code=status.HTTP_201_CREATED)
@@ -308,14 +338,72 @@ async def refresh(
 @router.get("/account")
 async def get_account(
     user: Annotated[AuthenticatedUser, Depends(get_current_user)],
-    auth: Annotated[IdentityAuthService, Depends(get_auth_service)],
+    accounts: Annotated[AccountService, Depends(get_account_service)],
 ) -> AccountResponse:
     """What only the owner of the account sees; the profile leaves it out."""
     try:
-        email = await auth.get_email(user.id)
+        account = await accounts.get_account(user.id)
     except UserNotFoundError:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND) from None
-    return AccountResponse(email=email.value)
+    return AccountResponse(
+        email=account.user.email.value,
+        password_changed_at=account.user.password_changed_at,
+        pending_email=account.pending_email.value if account.pending_email else None,
+    )
+
+
+@router.post("/password/change", status_code=status.HTTP_204_NO_CONTENT)
+@limiter.limit(settings.login_rate_limit)
+async def change_password(
+    request: Request,
+    body: PasswordChangeRequest,
+    response: Response,
+    user: Annotated[AuthenticatedUser, Depends(get_current_user)],
+    accounts: Annotated[AccountService, Depends(get_account_service)],
+) -> Response:
+    """Change the password and end every session, this one included."""
+    with _confirmed_change():
+        await accounts.change_password(
+            user.id,
+            body.current_password,
+            body.new_password,
+            resolve_client_ip(request),
+        )
+    _clear_auth_cookies(response)
+    response.status_code = status.HTTP_204_NO_CONTENT
+    return response
+
+
+@router.post("/email/change", status_code=status.HTTP_204_NO_CONTENT)
+@limiter.limit(settings.login_rate_limit)
+async def request_email_change(
+    request: Request,
+    body: EmailChangeRequest,
+    user: Annotated[AuthenticatedUser, Depends(get_current_user)],
+    accounts: Annotated[AccountService, Depends(get_account_service)],
+) -> Response:
+    """Send a link to the new address, which replaces the old one once it is opened."""
+    with _confirmed_change():
+        await accounts.request_email_change(
+            user.id, body.new_email, body.password, resolve_client_ip(request)
+        )
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/email/confirm", status_code=status.HTTP_204_NO_CONTENT)
+@limiter.limit(settings.email_verification_rate_limit)
+async def confirm_email_change(
+    request: Request,
+    body: EmailChangeConfirmRequest,
+    accounts: Annotated[AccountService, Depends(get_account_service)],
+) -> Response:
+    try:
+        await accounts.confirm_email_change(body.token)
+    except InvalidEmailChangeError:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST) from None
+    except EmailAlreadyExistsError:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT) from None
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)

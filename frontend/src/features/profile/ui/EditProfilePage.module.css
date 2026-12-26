@@ -20,8 +20,23 @@
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   margin-top: 8px;
+}
+
+.forgotten {
+  margin-top: 28px;
+  color: var(--text-quiet);
+}
+
+.forgotten button {
+  transition: opacity var(--duration-feedback) ease;
+}
+
+.forgotten button[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: default;
 }
 
 @media (max-width: 959px) {

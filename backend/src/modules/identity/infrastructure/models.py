@@ -23,6 +23,10 @@ class UserModel(Base):
     id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True)
     email: Mapped[str] = mapped_column(String(254), nullable=False)
     password_hash: Mapped[str] = mapped_column(String(1024), nullable=False)
+    # NULL: still the password that the account was created with.
+    password_changed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
     is_active: Mapped[bool] = mapped_column(nullable=False, default=True)
     is_verified: Mapped[bool] = mapped_column(nullable=False, default=False)
     created_at: Mapped[datetime] = mapped_column(
@@ -181,6 +185,32 @@ class PasswordResetTokenModel(Base):
     consumed_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,
+    )
+
+
+class EmailChangeModel(Base):
+    __tablename__ = "identity_email_changes"
+    __table_args__ = (
+        UniqueConstraint("token_hash", name="uq_identity_email_changes_token_hash"),
+        CheckConstraint(
+            "expires_at > created_at",
+            name="expires_after_creation",
+        ),
+    )
+
+    # One at most for each user, so asking again replaces the earlier one.
+    user_id: Mapped[UUID] = mapped_column(
+        PGUUID(as_uuid=True),
+        ForeignKey("identity_users.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    new_email: Mapped[str] = mapped_column(String(254), nullable=False)
+    token_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+    expires_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
     )
 
 

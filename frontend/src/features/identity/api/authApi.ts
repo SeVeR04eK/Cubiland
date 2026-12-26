@@ -65,6 +65,35 @@ export function resetPassword(token: string, newPassword: string): Promise<void>
 }
 
 /**
+ * Changes the password of the signed-in user and ends every session, this one
+ * included. Given a long time for the same reason as resetPassword.
+ */
+export function changePassword(currentPassword: string, newPassword: string): Promise<void> {
+  return apiRequest<void>('/auth/password/change', {
+    method: 'POST',
+    body: { current_password: currentPassword, new_password: newPassword },
+    timeout: LATE_ANSWER_LIMIT_MS,
+  });
+}
+
+/** Sends a link to the new address. The old one stays until the link is opened. */
+export function requestEmailChange(newEmail: string, password: string): Promise<void> {
+  return apiRequest<void>('/auth/email/change', {
+    method: 'POST',
+    body: { new_email: newEmail, password },
+  });
+}
+
+/** Uses the new address from now on. The link also works without a session. */
+export function confirmEmailChange(token: string): Promise<void> {
+  return apiRequest<void>('/auth/email/confirm', {
+    method: 'POST',
+    body: { token },
+    auth: false,
+  });
+}
+
+/**
  * Revokes the refresh session and clears its cookies. As with logoutAll, the
  * caller clears the in-memory token.
  */

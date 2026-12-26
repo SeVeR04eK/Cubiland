@@ -11,6 +11,7 @@ class User:
     _id: UserId
     _email: Email
     _password_hash: PasswordHash
+    _password_changed_at: datetime | None
     _is_active: bool
     _is_verified: bool
     _created_at: datetime
@@ -22,6 +23,7 @@ class User:
         "_id",
         "_is_active",
         "_is_verified",
+        "_password_changed_at",
         "_password_hash",
         "_updated_at",
     )
@@ -36,6 +38,7 @@ class User:
         is_verified: bool = False,
         created_at: datetime | None = None,
         updated_at: datetime | None = None,
+        password_changed_at: datetime | None = None,
     ) -> None:
         if not isinstance(user_id, UserId):
             raise InvalidUserStateError("User id must be a UserId.")
@@ -65,6 +68,13 @@ class User:
         object.__setattr__(self, "_is_verified", is_verified)
         object.__setattr__(self, "_created_at", created)
         object.__setattr__(self, "_updated_at", updated)
+        object.__setattr__(
+            self,
+            "_password_changed_at",
+            _as_utc(password_changed_at, "password_changed_at")
+            if password_changed_at is not None
+            else None,
+        )
 
     # Plain assignment is blocked so state changes go through the domain
     # methods below, which also maintain updated_at; those methods (and
@@ -105,6 +115,11 @@ class User:
         return self._password_hash
 
     @property
+    def password_changed_at(self) -> datetime | None:
+        """When the user chose another password; None if they never did."""
+        return self._password_changed_at
+
+    @property
     def is_active(self) -> bool:
         return self._is_active
 
@@ -134,11 +149,40 @@ class User:
         object.__setattr__(self, "_is_verified", True)
         object.__setattr__(self, "_updated_at", timestamp)
 
+    def change_email(self, email: Email, *, at: datetime | None = None) -> None:
+        """Set an address that has been confirmed to belong to the user."""
+        if not isinstance(email, Email):
+            raise InvalidUserStateError("User email must be an Email.")
+        timestamp = self._transition_time(at)
+        object.__setattr__(self, "_email", email)
+        object.__setattr__(self, "_updated_at", timestamp)
+
     def change_password_hash(
         self,
         password_hash: PasswordHash,
         *,
         at: datetime | None = None,
+    ) -> bool:
+        """Set the hash of another password that the user has chosen."""
+        if not self._replace_password_hash(password_hash, at=at):
+            return False
+        object.__setattr__(self, "_password_changed_at", self._updated_at)
+        return True
+
+    def upgrade_password_hash(
+        self,
+        password_hash: PasswordHash,
+        *,
+        at: datetime | None = None,
+    ) -> bool:
+        """Set a stronger hash of the same password."""
+        return self._replace_password_hash(password_hash, at=at)
+
+    def _replace_password_hash(
+        self,
+        password_hash: PasswordHash,
+        *,
+        at: datetime | None,
     ) -> bool:
         if not isinstance(password_hash, PasswordHash):
             raise InvalidUserStateError(

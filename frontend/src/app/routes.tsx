@@ -3,6 +3,7 @@ import { type LoaderFunctionArgs, redirect, type RouteObject } from 'react-route
 import { AlgorithmPage, AlgorithmsPage, listOf, listPath } from '@/features/algorithms';
 import {
   CheckEmailPage,
+  ConfirmEmailPage,
   ForgotPasswordPage,
   LoginPage,
   RegisterPage,
@@ -19,7 +20,13 @@ import {
   LessonPage,
 } from '@/features/learning';
 import { DrillPage, DrillResultPage, PracticePage } from '@/features/practice';
-import { AccountPage, EditProfilePage, SettingsPage } from '@/features/profile';
+import {
+  AccountPage,
+  ChangeEmailPage,
+  ChangePasswordPage,
+  EditProfilePage,
+  SettingsPage,
+} from '@/features/profile';
 import { AchievementsPage, ProfileLayout, StarsPage } from '@/features/progression';
 import { CoinsPage, ShopLayout, ShopPage, TryOut, YoursPage } from '@/features/shop';
 import { TimerPage } from '@/features/solving';
@@ -75,6 +82,8 @@ export const routes: RouteObject[] = [
                 children: [
                   { path: 'account', element: <AccountPage /> },
                   { path: 'account/edit', element: <EditProfilePage /> },
+                  { path: 'account/email', element: <ChangeEmailPage /> },
+                  { path: 'account/password', element: <ChangePasswordPage /> },
                   { path: 'settings', element: <SettingsPage /> },
                   {
                     path: 'profile',
@@ -223,6 +232,7 @@ export const routes: RouteObject[] = [
       },
       // Emailed links must work whoever is signed in in this browser.
       { path: 'verify-email', element: <VerifyEmailPage /> },
+      { path: 'confirm-email', element: <ConfirmEmailPage /> },
       { path: 'reset-password', element: <ResetPasswordPage /> },
       // Component gallery for development. import.meta.env.DEV is false in
       // production builds, so the route and its lazy chunk are left out.

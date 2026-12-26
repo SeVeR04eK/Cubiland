@@ -170,7 +170,10 @@ Authentication uses JWT Access Tokens and Refresh Tokens.
 | POST | `/auth/refresh` | Rotate and refresh authentication tokens | Valid refresh session |
 | POST | `/auth/logout` | Revoke the current session | Authenticated session |
 | POST | `/auth/logout-all` | Revoke all sessions for the authenticated user | Authenticated session |
-| GET | `/auth/account` | Retrieve the authenticated user's email address | Authenticated |
+| GET | `/auth/account` | Retrieve what the authenticated user signs in with | Authenticated |
+| POST | `/auth/password/change` | Change the password | Authenticated |
+| POST | `/auth/email/change` | Request a link that confirms a new email address | Authenticated |
+| POST | `/auth/email/confirm` | Use the new address, with the token from the emailed `{FRONTEND_URL}/confirm-email?token=...` link | Public |
 
 ### 4.2 Registration and Login
 
@@ -210,8 +213,35 @@ for retry; permanent or exhausted failures are marked failed.
 Verification returns `204 No Content` on success. Invalid, expired, and
 consumed tokens all return `400 Bad Request`.
 
-`GET /auth/account` returns `{"email": "..."}`. The profile that
-`GET /users/me` returns does not contain the address.
+### 4.3 Account
+
+`GET /auth/account` returns what the user signs in with. The profile that
+`GET /users/me` returns contains none of it.
+
+```json
+{
+  "email": "cuber@example.com",
+  "password_changed_at": "2026-12-01T12:00:00Z",
+  "pending_email": null
+}
+```
+
+`password_changed_at` is `null` until the password is changed for the first
+time. `pending_email` is a new address whose link has not been opened yet.
+
+`POST /auth/password/change` accepts `current_password` and `new_password` and
+returns `204 No Content`. It ends every session, also the one that sent the
+request. `POST /auth/email/change` accepts `new_email` and `password` and
+returns `204 No Content`; the old address stays in use until
+`POST /auth/email/confirm` receives the `token` of the link.
+
+| Status | Meaning |
+|---|---|
+| `400` | The password is wrong, or the token is unknown, expired or already used |
+| `409` | Another account uses the new address, or it is the current one |
+| `422` | The new password or the new address is not accepted |
+| `429` | Too many requests, or too many wrong passwords |
+| `503` | A service that the check needs cannot be reached; nothing was changed |
 
 The API must not return password hashes or stored refresh-token hashes.
 
