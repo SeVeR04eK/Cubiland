@@ -378,7 +378,7 @@ describe('the timer with settings', () => {
   describe('without auto-save, a solve that waits for Save solve', () => {
     async function deleteSession(name: string) {
       await userEvent.click(screen.getByRole('button', { name: 'Session 2' }));
-      await userEvent.click(screen.getByRole('button', { name: 'Rename or delete' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Rename, move or delete' }));
       await userEvent.click(screen.getByRole('button', { name: `Delete ${name}` }));
       await userEvent.click(screen.getByRole('button', { name: 'Delete session' }));
     }

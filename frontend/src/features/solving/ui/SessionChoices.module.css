@@ -1,11 +1,15 @@
+.sessions,
+.inside {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 /* A cut row shows that there are more. */
 .sessions {
   max-height: min(312px, 100dvh - 260px);
-  margin: 0;
-  padding: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  list-style: none;
 }
 
 .session {

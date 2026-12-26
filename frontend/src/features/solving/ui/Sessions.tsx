@@ -1,5 +1,5 @@
 import type { UseQueryResult } from '@tanstack/react-query';
-import { Check, Pencil, Trash2, X } from 'lucide-react';
+import { Check, Folder as FolderIcon, Pencil, Trash2, X } from 'lucide-react';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 
 import { useTimeDecimals } from '@/features/settings';
@@ -18,8 +18,10 @@ import {
 } from '@/shared/ui';
 
 import type { SolveSession } from '../api/types';
+import { byFolder } from '../lib/folders';
 import { formatTime } from '../lib/formatTime';
 import { useSessionChanges } from '../model/useSessionChanges';
+import { Folder } from './Folder';
 import { NAME_MAX_LENGTH } from './sessionName';
 import { type SessionQuestion, SessionQuestions } from './SessionQuestions';
 import styles from './Sessions.module.css';
@@ -36,7 +38,8 @@ interface SessionsProps {
 }
 
 /**
- * The sessions of the user: choose one, begin a new one, rename or delete one.
+ * The sessions of the user: choose one, begin a new one, rename or delete one,
+ * or put it into a folder.
  * They stand in the sheet beside the timer; on a phone they rise over it.
  */
 export function Sessions({
@@ -94,6 +97,7 @@ export function Sessions({
       )}
       <SessionQuestions
         question={question}
+        sessions={sessions.data ?? []}
         onClose={() => setQuestion(null)}
         onDeleted={onDeleted}
       />
@@ -139,18 +143,13 @@ function SessionList({
   return (
     <>
       {sessions.data ? (
-        <ul className={styles.sessions}>
-          {sessions.data.map((session) => (
-            <SessionItem
-              key={session.id}
-              session={session}
-              isCurrent={session.id === currentId}
-              isPhone={isPhone}
-              onSelect={() => onSelect(session.id)}
-              onAsk={onAsk}
-            />
-          ))}
-        </ul>
+        <SessionItems
+          sessions={sessions.data}
+          currentId={currentId}
+          isPhone={isPhone}
+          onSelect={onSelect}
+          onAsk={onAsk}
+        />
       ) : sessions.isError ? (
         <div className={styles.failure}>
           <StatusMessage tone="error">Your sessions could not be loaded.</StatusMessage>
@@ -205,6 +204,64 @@ function SessionList({
   );
 }
 
+interface SessionItemsProps {
+  sessions: SolveSession[];
+  currentId: string | null;
+  isPhone: boolean;
+  onSelect: (sessionId: string) => void;
+  onAsk: (question: SessionQuestion) => void;
+}
+
+/** The sessions in no folder come first, and then the folders with theirs. */
+function SessionItems({ sessions, currentId, isPhone, onSelect, onAsk }: SessionItemsProps) {
+  const { loose, folders } = byFolder(sessions);
+  const itemOf = (session: SolveSession) => (
+    <SessionItem
+      key={session.id}
+      session={session}
+      isCurrent={session.id === currentId}
+      isPhone={isPhone}
+      onSelect={() => onSelect(session.id)}
+      onAsk={onAsk}
+    />
+  );
+  return (
+    <ul className={styles.sessions}>
+      {loose.map(itemOf)}
+      {folders.map((folder) => (
+        <li key={folder.name}>
+          <Folder
+            isHeading
+            name={folder.name}
+            count={folder.sessions.length}
+            startsOpen={folder.sessions.some(({ id }) => id === currentId)}
+          >
+            <div className={cx(styles.actions, styles.folderActions)}>
+              <button
+                type="button"
+                className={styles.action}
+                onClick={() => onAsk({ kind: 'renameFolder', folder: folder.name })}
+              >
+                <Pencil aria-hidden="true" size={16} />
+                Rename folder <span className="visually-hidden">{folder.name}</span>
+              </button>
+              <button
+                type="button"
+                className={styles.action}
+                onClick={() => onAsk({ kind: 'removeFolder', folder: folder.name })}
+              >
+                <X aria-hidden="true" size={16} />
+                Remove <span className="visually-hidden">folder {folder.name}</span>
+              </button>
+            </div>
+            <ul className={styles.inside}>{folder.sessions.map(itemOf)}</ul>
+          </Folder>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 interface SessionItemProps {
   session: SolveSession;
   isCurrent: boolean;
@@ -215,6 +272,7 @@ interface SessionItemProps {
 
 function SessionItem({ session, isCurrent, isPhone, onSelect, onAsk }: SessionItemProps) {
   const decimals = useTimeDecimals();
+  const Name = session.folder === null ? 'h3' : 'h4';
   const { name, solve_count: count, best_ms: best, last_solved_at: last } = session;
 
   const parts = [count === 0 ? 'No solves yet' : countOf(count, 'solve')];
@@ -224,7 +282,7 @@ function SessionItem({ session, isCurrent, isPhone, onSelect, onAsk }: SessionIt
   return (
     <li className={cx(styles.session, isCurrent && styles.current)}>
       <div className={styles.first}>
-        <h3 className={styles.name}>{name}</h3>
+        <Name className={styles.name}>{name}</Name>
         {isCurrent ? (
           <p className={styles.inUse}>
             <Check aria-hidden="true" size={18} strokeWidth={3} />
@@ -246,6 +304,14 @@ function SessionItem({ session, isCurrent, isPhone, onSelect, onAsk }: SessionIt
         >
           <Pencil aria-hidden="true" size={16} />
           Rename <span className="visually-hidden">{name}</span>
+        </button>
+        <button
+          type="button"
+          className={styles.action}
+          onClick={() => onAsk({ kind: 'move', session })}
+        >
+          <FolderIcon aria-hidden="true" size={16} />
+          Move <span className="visually-hidden">{name}</span>
         </button>
         <button
           type="button"

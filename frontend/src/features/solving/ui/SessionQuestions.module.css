@@ -1,0 +1,55 @@
+.form {
+  margin-top: 16px;
+}
+
+/* A long list scrolls, and the buttons stay on the screen. */
+.folders {
+  max-height: min(220px, 30vh);
+  margin: 20px 0 0;
+  padding: 0;
+  border-block: 1px solid var(--line);
+  overflow-y: auto;
+  list-style: none;
+}
+
+.folder {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: var(--type-reading-strong);
+  text-align: left;
+  cursor: pointer;
+}
+
+.folder:focus-visible {
+  outline-offset: -3px;
+}
+
+li + li > .folder {
+  border-top: 1px solid var(--line);
+}
+
+.none {
+  font: var(--type-reading);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .folder:hover .name {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}

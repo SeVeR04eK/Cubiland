@@ -36,6 +36,7 @@ export function session(id: string, name: string): SolveSession {
   return {
     id,
     name,
+    folder: null,
     solve_count: 0,
     best_ms: null,
     last_solved_at: null,
@@ -247,6 +248,12 @@ export function stubSolvingApi(sessions = [session('session-1', 'Session 1')]) {
       return jsonResponse(200, api.settings);
     }
     const [, collection, id, metric] = path.split('/');
+    if (collection === 'solve-session-folders') {
+      const { folder, to_folder } = body as { folder: string; to_folder: string | null };
+      const inside = api.sessions.filter((item) => item.folder === folder);
+      for (const item of inside) item.folder = to_folder;
+      return jsonResponse(inside.length > 0 ? 204 : 404);
+    }
     if (collection === 'solve-sessions') {
       const found = api.sessions.find((item) => item.id === id);
       if (method === 'GET') {
@@ -267,7 +274,7 @@ export function stubSolvingApi(sessions = [session('session-1', 'Session 1')]) {
         return jsonResponse(201, created);
       }
       if (!found) return jsonResponse(404);
-      if (method === 'PATCH') return jsonResponse(200, Object.assign(found, { name }));
+      if (method === 'PATCH') return jsonResponse(200, Object.assign(found, body));
       api.sessions = api.sessions.filter((item) => item.id !== id);
       api.solves = api.solves.filter((solve) => solve.session_id !== id);
       return jsonResponse(204);
