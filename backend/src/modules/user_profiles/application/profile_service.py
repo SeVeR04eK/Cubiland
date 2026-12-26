@@ -23,8 +23,8 @@ class ProfileChanges:
 
     A field left as ``UNSET`` keeps its current value. ``UNSET`` is distinct
     from ``None`` because ``bio=None`` is a real change: it clears the bio.
-    The avatar is deliberately absent: until media assets exist there is
-    nothing to validate an avatar reference against, so it is not editable.
+    The avatar is deliberately absent: a client uploads a picture and never
+    names one, so ``AvatarService`` changes it.
     """
 
     username: str | Unset = UNSET

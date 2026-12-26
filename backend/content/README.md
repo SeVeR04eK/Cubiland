@@ -14,7 +14,7 @@ content/courses/
 └── full-cfop/
 ```
 
-Lesson images belong in `frontend/public/lessons/<course folder>/`, because the frontend serves them.
+Lesson images belong in `frontend/public/lessons/<course folder>/`, because the frontend serves them. Pictures that were uploaded in the admin panel have paths such as `/media/<id>` and exist only on the server where they were uploaded, so do not use them here.
 
 ## Commands
 

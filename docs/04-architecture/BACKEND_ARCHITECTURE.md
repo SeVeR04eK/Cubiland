@@ -248,7 +248,6 @@ Main responsibilities:
 - Creating and editing lessons.
 - Managing lesson ordering.
 - Managing publication status.
-- Managing learning materials and media references (follows with the object storage).
 
 Administrative operations must require appropriate permissions. The router takes the id of the administrator from a dependency that `src/composition/content_management.py` fills, because the module knows nothing about Identity.
 
@@ -333,6 +332,12 @@ Responsible for the file with everything that is kept about a user. The queries 
 ### 5.12 Analytics
 
 Responsible for counting visitors without recognising them. Visits are counted in Redis, and a Celery task stores the totals of each day in PostgreSQL. Analytics uses no other module.
+
+### 5.13 Media
+
+Stores the pictures that people upload: profile pictures and lesson images. `PillowImageProcessor` draws each one anew, so that nobody gets a file that was not checked, and `S3ObjectStorage` keeps them in a bucket. Without the `S3_*` settings the module takes no pictures, and everything else works.
+
+The module knows nothing about who refers to a picture. `src/composition/media.py` gives it the queries that find the references, and User Profiles a `PictureStore`. A new module that refers to pictures needs a query in `REFERENCES` there, or its pictures are deleted after a day.
 
 ## 6. Module Boundaries and Dependencies
 

@@ -22,7 +22,10 @@ MAX_IMAGE_PATH_LENGTH = 200
 _MOVE = r"(?:[UDLRFB]w?|[udlrfbMESxyz])[2']?"
 _NOTATION = re.compile(rf"{_MOVE}(?: {_MOVE})*")
 # Lesson images are static files of the frontend: frontend/public/lessons/.
-_IMAGE_PATH = re.compile(r"/lessons/[a-z0-9-]+/[a-z0-9-]+\.(?:svg|png|webp|jpg)")
+# A file of the frontend, or an image that was uploaded in the admin panel.
+_IMAGE_PATH = re.compile(
+    r"/lessons/[a-z0-9-]+/[a-z0-9-]+\.(?:svg|png|webp|jpg)|/media/[0-9a-f-]{36}"
+)
 
 
 @dataclass(frozen=True, slots=True)

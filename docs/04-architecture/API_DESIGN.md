@@ -299,21 +299,24 @@ are implemented.
 |---|---|---|---|
 | GET | `/users/me` | Retrieve the authenticated user's profile | Authenticated |
 | PATCH | `/users/me` | Update the authenticated user's profile | Authenticated |
+| PUT | `/users/me/avatar` | Replace the profile picture | Authenticated |
+| DELETE | `/users/me/avatar` | Remove the profile picture | Authenticated |
 
-Both endpoints act only on the caller's own profile, identified by the access
+These endpoints act only on the caller's own profile, identified by the access
 token; they accept no user or profile id. They use the bearer-token
 authentication of other protected endpoints: a missing, invalid or revoked
 token returns `401 Unauthorized`, and an inactive or unverified account
 returns `403 Forbidden`.
 
-Both return the profile representation:
+All return the profile representation:
 
 | Field | Type | Description |
 |---|---|---|
 | `id` | UUID | The account's id: the registration response's `id` and the access token's subject |
 | `username` | String | Normalized (trimmed, lowercase) username |
 | `display_name` | String | Display name |
-| `avatar_media_id` | UUID or null | Avatar media reference; read-only until the Media API exists |
+| `avatar_media_id` | UUID or null | The profile picture, at `/media/{avatar_media_id}` |
+| `is_avatar_editable` | Boolean | Whether this server can store pictures |
 | `bio` | String or null | Free-text bio |
 | `created_at` | Date-time | When the profile was created |
 | `updated_at` | Date-time | When the profile last changed |
@@ -1190,31 +1193,36 @@ The newest day and the highest counts come first. Every day of the period is the
 
 ## 14. Media API
 
-Media files are stored in S3-compatible Object Storage. PostgreSQL stores media metadata and references, not the binary file itself.
+Pictures are stored in S3-compatible Object Storage. PostgreSQL stores their metadata and the references to them. Why they go through the API is described in [ADR-0014](decisions/ADR-0014-uploads-through-the-api.md).
 
 ### 14.1 Media Endpoints
 
-These endpoints serve the admin panel and follow together with the object storage (ADR-0010). Until then a picture in a lesson names a file that is delivered with the frontend.
-
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
-| POST | `/admin/media/upload-url` | Request a presigned upload URL | Admin |
-| POST | `/admin/media` | Register metadata after upload | Admin |
-| DELETE | `/admin/media/{media_id}` | Delete a media reference and eligible stored object | Admin |
+| GET | `/media/{media_id}` | Return a picture as WebP | Public |
+| POST | `/admin/media` | Store a picture for a lesson | Admin |
 
-### 14.2 Upload Flow
+A profile picture is stored with `PUT /users/me/avatar` (section 5).
 
-The admin panel uses direct-to-object-storage uploads with a backend-issued presigned URL:
+### 14.2 Uploads
 
-1. The admin requests an upload URL and supplies file metadata.
-2. The backend validates the requested file type and size and returns a short-lived presigned URL plus the required upload method/headers.
-3. The frontend uploads the file directly to object storage.
-4. The frontend calls `POST /admin/media` to register the uploaded object.
-5. The backend verifies the upload/object metadata and creates the media record.
+The body of an upload is the picture itself, without a form around it: a JPEG, PNG or WebP file of at most 1 MB and 16 million pixels, with at least 32 pixels on each side. The API recognises the format from the content and does not trust the `Content-Type`. It turns the picture upright, makes it smaller and stores it as WebP without metadata:
 
-The backend must not trust client-supplied object keys or metadata without validation.
+| Use | Size |
+|---|---|
+| Profile picture | A square of at most 384 × 384 pixels from the middle |
+| Lesson image | At most 1600 × 1600 pixels, in its own shape |
 
-Allowed file types and maximum sizes are configuration/business constraints and must be enforced server-side. A media object referenced by published content must not be deleted without first resolving those references.
+`POST /admin/media` answers with `201 Created` and the value for the `src` of an image block, such as `{"src": "/media/20bcd902-0d47-402c-aaf3-a43ad867b07a"}`.
+
+| Status | When |
+|---|---|
+| `413 Content Too Large` | The file is larger than 1 MB |
+| `422 Unprocessable Entity` | The file is no picture that is accepted |
+| `429 Too Many Requests` | The user has uploaded 20 profile pictures within an hour |
+| `503 Service Unavailable` | The object storage is not configured or does not answer |
+
+A picture never changes under its id, so `GET /media/{media_id}` lets browsers keep it for a year. Pictures that nothing refers to are deleted after a day.
 
 ## 15. Authorization Rules
 

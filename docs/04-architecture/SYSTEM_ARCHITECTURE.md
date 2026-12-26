@@ -41,7 +41,7 @@ The system consists of the following components:
 | Celery Workers | Celery | Execute queued background tasks |
 | Celery Beat | Celery Beat | Scheduled periodic tasks |
 | Email Provider | Resend | Transactional email delivery |
-| Object Storage | S3-compatible storage | Planned integration for images and learning materials |
+| Object Storage | S3-compatible storage | Profile pictures and lesson images that were uploaded |
 | Web Server / Reverse Proxy | Nginx | Static file serving, HTTPS and API routing |
 | Containerization | Docker | Application containerization |
 | Orchestration | Docker Compose | Container lifecycle management |
@@ -170,7 +170,7 @@ notifications, and other transactional email types are future capabilities.
 
 ### 6.6 Object Storage
 
-An S3-compatible Object Storage service is used for images and learning materials. Lesson images are an exception in the MVP: they are committed with the course content and served as static files by Nginx.
+An S3-compatible Object Storage service keeps the pictures that people upload. They go to it and come from it through the API. The images of the courses in the repository are static files that Nginx serves.
 
 PostgreSQL stores the relevant metadata and storage references, while the actual files are stored in Object Storage.
 
@@ -217,13 +217,13 @@ Administrators can:
 
 - Create, edit and delete courses.
 - Manage course sections and lessons.
-- Add and edit lesson content.
+- Add and edit lesson content, with pictures.
 - Change the order of sections and lessons.
 - Preview lessons.
 - Publish, withdraw and archive courses and lessons.
 - See how many people visit the site.
 
-Uploading images follows together with the object storage. All administrative operations are performed through protected backend API endpoints.
+All administrative operations are performed through protected backend API endpoints.
 
 ## 10. Infrastructure and Deployment
 
@@ -264,8 +264,8 @@ Object Storage is accessed as an external service.
 ## 12. High-Level Request Flow
 
 The following describes the intended architecture. The email verification
-flow, the course content management and solve recording are implemented; the
-upload of media follows together with the object storage.
+flow, the course content management, solve recording and the upload of pictures
+are implemented.
 
 ### 12.1 Standard API Request
 

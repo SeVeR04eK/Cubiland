@@ -80,6 +80,7 @@ cubiland/
 │   │   │   ├── data_export/
 │   │   │   ├── identity/
 │   │   │   ├── learning/
+│   │   │   ├── media/
 │   │   │   ├── practice/
 │   │   │   ├── progression/
 │   │   │   ├── shop/

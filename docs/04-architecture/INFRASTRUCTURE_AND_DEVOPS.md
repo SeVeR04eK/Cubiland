@@ -79,7 +79,7 @@ A separate staging environment is not required for the MVP. It may be introduced
 | `celery_beat` | Schedules periodic tasks when required |
 | `backup` | Saves the database every night, encrypted, to object storage |
 
-Media files are stored in an external S3-compatible Object Storage service and are not stored in the PostgreSQL container or the application container filesystem. The exception is lesson images in the MVP, which are part of the repository and served by Nginx as static files.
+Uploaded pictures are stored in an external S3-compatible Object Storage service and not in a container. Only the API and the Celery worker reach it. The images of the courses in the repository are served by Nginx as static files. For development, `docker-compose.yml` starts a storage of its own with rclone.
 
 ### 4.1 Network Exposure
 
@@ -425,7 +425,7 @@ These values are intentionally left configurable until the relevant infrastructu
 |---|---|
 | VPS provider and instance size | Select before deployment |
 | Production domain | Select before deployment |
-| S3-compatible Object Storage provider | Select before media deployment |
+| S3-compatible Object Storage provider | Select to allow uploads of pictures |
 | Exact CPU/RAM/disk limits | Set for selected VPS |
 | Provider of the storage for backups | Select before deployment |
 | SSH source-IP restrictions | Configure for deployment environment |

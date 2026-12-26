@@ -1,4 +1,11 @@
 
+# The storage below, whatever .env says.
+x-storage: &storage
+  S3_ENDPOINT: http://storage:9000
+  S3_ACCESS_KEY_ID: cubiland
+  S3_SECRET_ACCESS_KEY: cubiland-local
+  S3_BUCKET: cubiland-media
+
 services:
   # PostgreSQL
   db:
@@ -55,6 +62,20 @@ services:
       timeout: 5s
       retries: 5
 
+  # S3-compatible storage for uploaded pictures. A bucket is a folder.
+  storage:
+    image: rclone/rclone:1.74
+    container_name: cubiland-storage
+    restart: unless-stopped
+    entrypoint: sh
+    command:
+      - -c
+      - |
+        mkdir -p /data/cubiland-media
+        exec rclone serve s3 /data --addr :9000 --auth-key cubiland,cubiland-local
+    volumes:
+      - storage_data:/data
+
   # FastAPI
   api:
     build:
@@ -65,6 +86,8 @@ services:
     command: uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload
     env_file:
       - .env
+    environment:
+      <<: *storage
     ports:
       - "127.0.0.1:8000:8000"
     volumes:
@@ -84,6 +107,8 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+      storage:
+        condition: service_started
 
   # Celery Worker
   celery_worker:
@@ -95,6 +120,8 @@ services:
     command: celery -A src.infrastructure.celery_app.celery.app worker --loglevel=info --concurrency=2 --prefetch-multiplier=1
     env_file:
       - .env
+    environment:
+      <<: *storage
     volumes:
       - ./backend:/app
     depends_on:
@@ -104,6 +131,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      storage:
+        condition: service_started
 
   # Celery Beat
   celery_beat:
@@ -149,6 +178,7 @@ volumes:
   postgres_data:
   redis_data:
   rabbitmq_data:
+  storage_data:
   celery_beat_data:
   frontend_node_modules:
   frontend_npm_cache:

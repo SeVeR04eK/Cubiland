@@ -5,8 +5,8 @@ the ``AccountProfiles`` port it implements (with the port's errors). Both take
 ``UserId`` from the shared kernel (``src.shared``), which must not import any
 module. Content Management may use only Learning's domain, Statistics only
 Solving's domain, Progression only the domains it takes achievements from, the
-Shop only Progression's domain, and Learning, Solving, Practice and Algorithms
-no other module. Only the composition root (``src.composition``) may know both
+Shop only Progression's domain, and Learning, Solving, Practice, Algorithms and
+Media no other module. Only the composition root (``src.composition``) may know both
 sides.
 
 These checks read source code with ``ast`` and guard against accidental
@@ -204,6 +204,7 @@ def test_shared_kernel_imports_no_module_or_wiring(path: Path) -> None:
         "analytics",
         "content_management",
         "learning",
+        "media",
         "practice",
         "progression",
         "shop",
@@ -260,7 +261,8 @@ def test_application_code_imports_no_infrastructure(path: Path) -> None:
     ids=lambda path: str(path.relative_to(BACKEND_ROOT / "src")),
 )
 def test_domain_code_imports_no_framework(path: Path) -> None:
-    frameworks = {"fastapi", "pydantic", "sqlalchemy", "starlette", "yaml"}
+    frameworks = {"boto3", "fastapi", "PIL", "pydantic", "sqlalchemy"}
+    frameworks |= {"starlette", "yaml"}
     used = {name.partition(".")[0] for name in _imported_modules(path)}
 
     assert used & frameworks == set()

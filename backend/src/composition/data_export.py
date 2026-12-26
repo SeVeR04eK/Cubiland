@@ -54,7 +54,7 @@ LEFT_OUT = {
     "identity_email_outbox": "Encrypted emails, which the user has received.",
     "identity_email_verification_tokens": "Only hashes of links.",
     "identity_password_reset_tokens": "Only hashes of links.",
-    "identity_user_roles": "Every user has the same role; it says nothing.",
+    "identity_user_roles": "Whether they are an administrator, which they know.",
 }
 
 
@@ -91,6 +91,8 @@ def _profile(user_id: UUID) -> Select[*tuple[object, ...]]:
         UserProfileModel.username,
         UserProfileModel.display_name,
         UserProfileModel.bio,
+        # Where the picture is: /api/v1/media/<id>.
+        UserProfileModel.avatar_media_id.label("picture"),
         UserProfileModel.created_at,
         UserProfileModel.updated_at,
     ).where(UserProfileModel.user_id == user_id)

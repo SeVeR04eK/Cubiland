@@ -23,6 +23,7 @@ class UserProfileModel(Base):
     display_name: Mapped[str] = mapped_column(String(30), nullable=False)
     avatar_media_id: Mapped[UUID | None] = mapped_column(
         PGUUID(as_uuid=True),
+        ForeignKey("media_assets.id", ondelete="SET NULL"),
         nullable=True,
     )
     bio: Mapped[str | None] = mapped_column(nullable=True)
