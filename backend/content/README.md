@@ -8,7 +8,9 @@ content/courses/
 │   ├── course.yaml          the course, its sections and the order of their lessons
 │   ├── notation.yaml        one file per lesson
 │   └── ...
+├── advanced-f2l/
 ├── cfop/
+├── finger-tricks/
 └── full-cfop/
 ```
 
