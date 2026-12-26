@@ -22,6 +22,7 @@ import {
 } from '../lib/lessonDraft';
 import { adminCoursePath, adminLessonPath, STATUS_LABELS } from '../lib/publication';
 import { isConflict, useContentAction, useContentChange } from '../model/useContentChange';
+import { useIsUploading } from '../model/useIsUploading';
 import { AdminFailure, AdminLoading, AdminPage } from './AdminPage';
 import { BlockEditor } from './BlockEditor';
 import styles from './LessonEditorPage.module.css';
@@ -82,6 +83,7 @@ function LessonEditor({ course, sectionId, lesson }: LessonEditorProps) {
   const save = useContentChange<AdminLesson>();
   const status = useContentAction<AdminLesson | AdminCourseOutline>();
   const isSending = save.isPending || status.isPending;
+  const isUploading = useIsUploading();
 
   const details = detailsOf(draft);
   const isChanged =
@@ -119,7 +121,7 @@ function LessonEditor({ course, sectionId, lesson }: LessonEditorProps) {
   }
 
   function submit() {
-    if (save.isPending || !isReady()) return;
+    if (save.isPending || isUploading || !isReady()) return;
     save.mutate(
       () =>
         base ? changeLesson(base.id, details, base.updated_at) : createLesson(sectionId, details),
@@ -158,13 +160,14 @@ function LessonEditor({ course, sectionId, lesson }: LessonEditorProps) {
             label="View"
             options={VIEWS}
             value={view}
+            disabled={isUploading}
             onChange={(next) => {
               if (next === 'write' || isReady()) setView(next);
             }}
           />
           <Button
             size="small"
-            disabled={isSaved}
+            disabled={isSaved || isUploading}
             loading={save.isPending}
             loadingLabel="Saving"
             onClick={submit}
@@ -179,7 +182,7 @@ function LessonEditor({ course, sectionId, lesson }: LessonEditorProps) {
               deleteText="This cannot be undone."
               canPublish={isPublic}
               canWithdraw={!isOnlyPublic}
-              disabled={isChanged || status.isPending}
+              disabled={isChanged || isUploading || status.isPending}
               onPublish={() => changeStatus(() => setLessonStatus(lesson.id, 'publish'))}
               onWithdraw={(action) => changeStatus(() => setLessonStatus(lesson.id, action))}
               onDelete={() =>
@@ -192,13 +195,15 @@ function LessonEditor({ course, sectionId, lesson }: LessonEditorProps) {
           )}
         </div>
         <p className={styles.hint}>
-          {lesson && isChanged
-            ? 'Save your changes before you publish or withdraw the lesson.'
-            : lesson && !isPublic && lesson.status !== 'PUBLISHED'
-              ? 'The lesson can be published once its course is.'
-              : isOnlyPublic
-                ? 'This is the only public lesson of the course. Take the course offline instead.'
-                : undefined}
+          {isUploading
+            ? 'The lesson can be saved once the picture is uploaded.'
+            : lesson && isChanged
+              ? 'Save your changes before you publish or withdraw the lesson.'
+              : lesson && !isPublic && lesson.status !== 'PUBLISHED'
+                ? 'The lesson can be published once its course is.'
+                : isOnlyPublic
+                  ? 'This is the only public lesson of the course. Take the course offline instead.'
+                  : undefined}
         </p>
         {save.isError && (
           <StatusMessage tone="error" boxed>

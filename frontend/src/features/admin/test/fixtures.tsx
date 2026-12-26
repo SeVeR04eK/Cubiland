@@ -103,7 +103,11 @@ export function stubAdminApi(answers: Record<string, AdminAnswer>) {
         const { status, body } = answers[path] ?? answers[request] ?? { status: 404 };
         return Promise.resolve(jsonResponse(status, body));
       }
-      sent.push({ request, ...(init?.body ? { body: JSON.parse(String(init.body)) } : {}) });
+      const { body: data } = init ?? {};
+      sent.push({
+        request,
+        ...(data ? { body: data instanceof Blob ? data : JSON.parse(String(data)) } : {}),
+      });
       const { status, body } = answers[request] ?? { status: 500 };
       if (isContent(body)) {
         const kind = 'sections' in body ? 'courses' : 'lessons';

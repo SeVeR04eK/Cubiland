@@ -18,6 +18,11 @@ const course = (id: string) => `${COURSES}/${id}`;
 const section = (id: string) => `/admin/sections/${id}`;
 const lesson = (id: string) => `/admin/lessons/${id}`;
 
+/** Stores a picture for a lesson and returns what the lesson calls it. */
+export async function uploadPicture(picture: Blob): Promise<string> {
+  return (await apiRequest<{ src: string }>('/admin/media', { method: 'POST', body: picture })).src;
+}
+
 export async function fetchCourses(signal?: AbortSignal): Promise<AdminCourse[]> {
   return (await apiRequest<{ items: AdminCourse[] }>(COURSES, { signal })).items;
 }

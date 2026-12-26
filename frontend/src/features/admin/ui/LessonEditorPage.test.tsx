@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { setAuthState } from '@/features/identity/test/fixtures';
+import { pictureUpload, stubPictures } from '@/test/stubPictures';
 
 import {
   courseOf,
@@ -17,6 +18,8 @@ const COURSE = '/admin/courses/course-1';
 const LESSON = '/admin/lessons/a';
 const button = (name: string) => screen.getByRole('button', { name });
 const field = (name: string) => screen.getByRole('textbox', { name });
+/** At once: every single key would take its time in a page of this size. */
+const fill = (name: string, value: string) => fireEvent.change(field(name), { target: { value } });
 const part = (name: string) => within(screen.getByRole('group', { name }));
 
 async function open(
@@ -35,7 +38,10 @@ async function open(
 
 describe('LessonEditorPage', () => {
   beforeEach(() => setAuthState('authenticated'));
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
 
   it('writes a new lesson', async () => {
     const request = 'POST /admin/sections/first/lessons';
@@ -50,13 +56,13 @@ describe('LessonEditorPage', () => {
     expect(field('Title')).toHaveFocus();
     expect(sent).toEqual([]);
 
-    await userEvent.type(field('Title'), 'The first block');
-    await userEvent.type(field('What the reader can do afterwards'), 'Build a block.');
-    await userEvent.type(field('Text'), 'Begin with an edge.');
+    fill('Title', 'The first block');
+    fill('What the reader can do afterwards', 'Build a block.');
+    fill('Text', 'Begin with an edge.');
     await userEvent.click(part('Add a part').getByRole('button', { name: 'Moves' }));
     expect(field('Moves')).toHaveFocus();
-    await userEvent.type(field('Moves'), "R U R'");
-    await userEvent.type(field('What they do'), 'Brings the pair home.');
+    fill('Moves', "R U R'");
+    fill('What they do', 'Brings the pair home.');
     await userEvent.click(button('Save lesson'));
 
     await waitFor(() => expect(router.state.location.pathname).toBe(`${COURSE}/lessons/a`));
@@ -72,8 +78,7 @@ describe('LessonEditorPage', () => {
     const { sent } = await open({ [`PUT ${LESSON}`]: { status: 200, body: saved } });
     expect(button('Save lesson')).toBeDisabled();
 
-    await userEvent.clear(field('Title'));
-    await userEvent.type(field('Title'), 'New title');
+    fill('Title', 'New title');
     await userEvent.click(button('Save lesson'));
 
     expect(await screen.findByRole('heading', { level: 1, name: 'New title' })).toBeInTheDocument();
@@ -123,7 +128,7 @@ describe('LessonEditorPage', () => {
     await userEvent.click(screen.getByRole('radio', { name: 'Preview' }));
     expect(field('Text')).toHaveFocus();
 
-    await userEvent.type(field('Text'), 'Begin with two edges.');
+    fill('Text', 'Begin with two edges.');
     await userEvent.click(screen.getByRole('radio', { name: 'Preview' }));
     const reading = within(screen.getByRole('main'));
     expect(reading.getByRole('heading', { name: 'The first block' })).toBeInTheDocument();
@@ -132,6 +137,57 @@ describe('LessonEditorPage', () => {
 
     await userEvent.click(screen.getByRole('radio', { name: 'Write' }));
     expect(field('Text')).toHaveValue('Begin with two edges.');
+  });
+
+  it('uploads a picture and shows it', async () => {
+    const { drawImage } = stubPictures();
+    const request = 'POST /admin/media';
+    const src = '/media/20bcd902-0d47-402c-aaf3-a43ad867b07a';
+    const { answers, sent } = await open({ [request]: { status: 503 } });
+    await userEvent.click(part('Add a part').getByRole('button', { name: 'Picture' }));
+    const file = screen.getByLabelText('Picture file');
+
+    await userEvent.upload(file, pictureUpload('text'));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Choose a JPEG, PNG or WebP');
+    await userEvent.upload(file, pictureUpload());
+    await waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent('cannot store pictures'),
+    );
+
+    answers[request] = { status: 201, body: { src } };
+    await userEvent.upload(file, pictureUpload());
+
+    await waitFor(() => expect(field('Picture')).toHaveValue(src));
+    expect(document.querySelector(`img[src$="/api/v1${src}"]`)).toBeInTheDocument();
+    expect(sent.at(-1)).toEqual({ request, body: expect.any(Blob) });
+    // As it is, because it is no larger than a lesson shows it.
+    expect(drawImage.mock.lastCall?.slice(1)).toEqual([0, 0, 300, 100]);
+  });
+
+  it('waits for a picture before the lesson can be saved', async () => {
+    stubPictures();
+    const src = '/media/20bcd902-0d47-402c-aaf3-a43ad867b07a';
+    const { sent } = await open({ 'POST /admin/media': { status: 201, body: { src } } });
+    fill('Title', 'The new block');
+    await userEvent.click(part('Add a part').getByRole('button', { name: 'Picture' }));
+    let finish: (picture: ImageBitmap) => void = () => {};
+    vi.mocked(createImageBitmap).mockReturnValueOnce(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+
+    await userEvent.upload(screen.getByLabelText('Picture file'), pictureUpload());
+
+    expect(button('Save lesson')).toBeDisabled();
+    expect(screen.getByRole('radio', { name: 'Preview' })).toBeDisabled();
+    expect(screen.getByText(/once the picture is uploaded/)).toBeInTheDocument();
+    await userEvent.type(field('Title'), '{Enter}');
+    expect(sent).toEqual([]);
+
+    finish({ width: 300, height: 100 } as ImageBitmap);
+    await waitFor(() => expect(field('Picture')).toHaveValue(src));
+    expect(button('Save lesson')).toBeEnabled();
   });
 
   it('moves and removes parts without losing the focus', async () => {
