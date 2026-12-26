@@ -1,7 +1,12 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 
-import { type CurrentUser, DISPLAY_NAME_MAX_LENGTH, useAuthStore } from '@/features/identity';
+import {
+  type CurrentUser,
+  DISPLAY_NAME_MAX_LENGTH,
+  pictureOf,
+  useAuthStore,
+} from '@/features/identity';
 import { useMounted } from '@/shared/lib/useMounted';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { Button, ButtonLink, TextArea, TextField, toast, useFailureMessage } from '@/shared/ui';
@@ -22,6 +27,7 @@ import {
 import accountStyles from './AccountPage.module.css';
 import styles from './EditProfilePage.module.css';
 import { ProfileMat } from './ProfileMat';
+import { ProfilePicture } from './ProfilePicture';
 
 type SubmitState =
   { kind: 'editing' } | { kind: 'saving' } | { kind: 'failed'; message: ProfileFailure };
@@ -119,11 +125,10 @@ function ProfileEditor({ user }: { user: CurrentUser }) {
       <ProfileMat
         isPreview
         name={name}
+        picture={pictureOf(user)}
         username={values.username.trim().toLowerCase() || user.username}
       >
-        <p className={styles.note}>
-          Your picture is a cube face made from your name. A new name turns it into a new face.
-        </p>
+        <ProfilePicture user={user} />
       </ProfileMat>
       <div data-ground="sheet" className={accountStyles.sheet}>
         <div>

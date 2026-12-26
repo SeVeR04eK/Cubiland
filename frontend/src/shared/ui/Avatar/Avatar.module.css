@@ -1,0 +1,6 @@
+/* The corners of the cube face, in proportion to its size. */
+.picture {
+  flex: none;
+  border-radius: 14%;
+  object-fit: cover;
+}

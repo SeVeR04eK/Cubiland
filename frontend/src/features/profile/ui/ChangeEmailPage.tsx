@@ -8,6 +8,7 @@ import {
   authApi,
   type CurrentUser,
   PASSWORD_MAX_LENGTH,
+  pictureOf,
   useAuthStore,
   validateEmail,
 } from '@/features/identity';
@@ -91,7 +92,12 @@ function EmailEditor({ user }: { user: CurrentUser }) {
     request.isError && !serverErrors(request.error) ? accountErrorMessage(request.error) : null;
   return (
     <main className={accountStyles.page}>
-      <ProfileMat isPreview name={user.display_name} username={user.username}>
+      <ProfileMat
+        isPreview
+        name={user.display_name}
+        picture={pictureOf(user)}
+        username={user.username}
+      >
         <p className={styles.note}>
           We send a link to the new address. Your old one stays until you open it.
         </p>

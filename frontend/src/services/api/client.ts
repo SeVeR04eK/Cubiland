@@ -28,7 +28,7 @@ export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export interface ApiRequestOptions {
   method?: HttpMethod;
-  /** Serialized as JSON. */
+  /** Serialized as JSON, except for a file, which is sent as it is. */
   body?: unknown;
   /** Sends the in-memory access token as a bearer token. Defaults to true. */
   auth?: boolean;
@@ -50,11 +50,19 @@ export function apiUrl(path: string): string {
   return `${env.apiBaseUrl}${path}`;
 }
 
+function serialize(body: unknown): BodyInit | undefined {
+  if (body === undefined || body instanceof Blob) return body;
+  return JSON.stringify(body);
+}
+
 function buildHeaders(options: ApiRequestOptions): Headers {
   const headers = new Headers({ ...options.headers, ...(options.csrf ? csrfHeaders() : {}) });
   headers.set('Accept', 'application/json');
   if (options.body !== undefined) {
-    headers.set('Content-Type', 'application/json');
+    headers.set(
+      'Content-Type',
+      options.body instanceof Blob ? options.body.type : 'application/json',
+    );
   }
   const token = options.auth === false ? null : getAccessToken();
   if (token) {
@@ -85,7 +93,7 @@ export async function sendRequest(
     return await fetch(apiUrl(path), {
       method: options.method ?? 'GET',
       headers: buildHeaders(options),
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body: serialize(options.body),
       // The refresh and CSRF cookies must travel with auth requests; include
       // also covers an API configured on another origin.
       credentials: 'include',

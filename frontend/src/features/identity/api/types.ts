@@ -4,6 +4,8 @@ export interface CurrentUser {
   username: string;
   display_name: string;
   avatar_media_id: string | null;
+  /** False on a server that cannot store pictures. */
+  is_avatar_editable: boolean;
   bio: string | null;
   created_at: string;
   updated_at: string;

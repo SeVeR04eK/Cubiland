@@ -1,0 +1,18 @@
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: center;
+  margin-top: 20px;
+}
+
+.failure {
+  max-width: 320px;
+  margin-top: 16px;
+}
+
+@media (max-width: 959px) {
+  .actions {
+    margin-top: 12px;
+  }
+}
