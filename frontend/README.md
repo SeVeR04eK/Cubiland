@@ -8,6 +8,7 @@ React single-page app for Cubiland, built with Vite and TypeScript.
 - **React Router** for client-side routing
 - **TanStack Query** for server state, **Zustand** for shared client state
 - **Vitest** with **React Testing Library** and jsdom for tests
+- **Playwright** for tests of the whole application in a browser
 - **ESLint** and **Prettier** for linting and formatting
 
 TypeScript stays on 6.0 because typescript-eslint does not support 7.x yet.
@@ -65,9 +66,26 @@ events from Windows or macOS, so hot reload is a little slower than running
 | `npm run lint`                            | Run ESLint                                              |
 | `npm run format` / `npm run format:check` | Format with Prettier, or check formatting               |
 | `npm test` / `npm run test:watch`         | Run Vitest once, or in watch mode                       |
+| `npm run test:browser`                    | Test the whole application in Chromium, with Docker     |
 
 CI (`.github/workflows/frontend-ci.yml`) runs lint, the format check,
 type-check, tests, the build and the Docker image build.
+
+### Browser tests
+
+The tests in `e2e/` cover what only the whole application can show: signing up,
+confirming the email, signing in and out, and replacing a forgotten password.
+Install the browser once with `npx playwright install chromium`, and keep Docker
+running.
+
+`npm run test:browser` builds the production images and starts them with a
+database of their own on `https://localhost:8443` (`docker-compose.e2e.yml`).
+Emails are written to the log of the API, where the tests read their links.
+Afterwards everything is removed. A test also fails when the browser reports an
+error, for example because the Content Security Policy blocks something. Traces of
+failed tests are in `node_modules/.tmp/e2e/`.
+
+`.github/workflows/browser-tests.yml` runs them for every pull request.
 
 ## API access and configuration
 
@@ -546,6 +564,7 @@ src/
 │   ├── styles/  # Design tokens and global styles
 │   └── ui/      # Shared UI components
 └── test/        # Test setup
+e2e/             # Browser tests
 ```
 
 Import from `src/` with the `@/` alias, for example

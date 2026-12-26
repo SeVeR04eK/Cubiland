@@ -4,7 +4,7 @@ This document describes the CI/CD approach and current implementation status for
 
 ## Current Status
 
-**Backend CI and Frontend CI are implemented.**
+**Backend CI, Frontend CI and browser tests are implemented.**
 
 The backend workflow runs on pushes and Pull Requests targeting `main` or `develop`. It validates the existing backend code, tests, migration setup and Docker image build.
 
@@ -57,7 +57,17 @@ The Frontend CI workflow runs on:
 
 The job installs locked dependencies with `npm ci` on the Node version
 pinned in `frontend/.nvmrc`, runs every check from `frontend/`, and builds
-the image from `frontend/Dockerfile`.
+the image from `frontend/Dockerfile`. It also checks the production Compose file
+and the Nginx configuration.
+
+### Browser Tests Workflow
+
+The browser tests run on the same Pull Requests and pushes. They build the
+production images, start them with `docker-compose.e2e.yml`, and test signing up
+and signing in with Playwright in Chromium. When a test fails, its trace is kept
+for a week as an artifact of the run.
+
+**Workflow Location:** `.github/workflows/browser-tests.yml`
 
 ## Branch Protection Rules
 

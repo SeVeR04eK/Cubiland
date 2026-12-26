@@ -1,0 +1,51 @@
+# Turns docker-compose.prod.yml into the stack of the browser tests: the same
+# images and the same Nginx, with a certificate of its own, on port 8443.
+# frontend/e2e/stack.ts starts it, and removes it with all its data.
+
+name: cubiland-e2e
+
+services:
+  nginx:
+    ports: !override
+      - "127.0.0.1:8443:8443"
+    depends_on:
+      certbot:
+        condition: service_completed_successfully
+      api:
+        condition: service_healthy
+
+  certbot:
+    restart: "no"
+    command: !override
+      - |
+        mkdir -p /etc/letsencrypt/live/localhost && cd /etc/letsencrypt/live/localhost
+        openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=localhost \
+          -keyout privkey.pem -out fullchain.pem
+        chown -R 101:101 /etc/letsencrypt/live
+
+  api:
+    env_file: !reset []
+    environment:
+      # Only this environment writes emails to the log instead of sending them.
+      ENVIRONMENT: development
+      EMAIL_PROVIDER: console
+      FRONTEND_URL: https://localhost:8443
+      CORS_ORIGINS: https://localhost:8443
+      JWT_SECRET_KEY: only-for-the-browser-tests-on-this-computer
+      EMAIL_OUTBOX_ENCRYPTION_KEY: only-for-the-browser-tests-on-this-computer
+      # The tests must not depend on another service.
+      COMPROMISED_PASSWORD_CHECK_ENABLED: "false"
+      # All tests come from one address.
+      LOGIN_RATE_LIMIT: 1000/minute
+      REGISTER_RATE_LIMIT: 1000/minute
+      EMAIL_VERIFICATION_RATE_LIMIT: 1000/minute
+      REFRESH_RATE_LIMIT: 1000/minute
+      PASSWORD_RESET_RATE_LIMIT: 1000/minute
+      DEFAULT_API_RATE_LIMIT: 10000/minute
+
+  # Not started: the tests send waiting emails themselves.
+  celery_worker:
+    env_file: !reset []
+
+  celery_beat:
+    env_file: !reset []
