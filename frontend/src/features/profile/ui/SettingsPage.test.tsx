@@ -106,6 +106,10 @@ describe('SettingsPage', () => {
     [{}, 'Plan for 15 seconds, hold for 0.3 seconds, tap anywhere to stop.'],
     [{ hold_duration_ms: 0 }, 'Plan for 15 seconds, let go without waiting, tap anywhere to stop.'],
     [{ inspection: 'OFF' }, 'Hold for 0.3 seconds, tap anywhere to stop.'],
+    [
+      { inspection: 'OFF', timed_steps: 'CROSS_F2L_LL' },
+      'Hold for 0.3 seconds, tap anywhere after each step.',
+    ],
     [{ inspection: 'OFF', hold_duration_ms: 0 }, 'Let go without waiting, tap anywhere to stop.'],
   ])('says it in one sentence for a phone with %o', async (settings, sentence) => {
     stored = { ...stored, ...settings };

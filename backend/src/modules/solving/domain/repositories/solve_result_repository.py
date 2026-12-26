@@ -105,6 +105,15 @@ class SolveResultRepository(Protocol):
         """
         ...
 
+    async def newest_step_times(
+        self, user_id: UserId, session_id: UUID | None, *, limit: int
+    ) -> list[tuple[int, ...]]:
+        """Read how long each step took in the newest solves that have steps.
+
+        They all have as many steps as the newest of them. DNFs are left out.
+        """
+        ...
+
     async def find_milestones(
         self, user_id: UserId, *, counts: Sequence[int], limits_ms: Sequence[int]
     ) -> SolveMilestones: ...

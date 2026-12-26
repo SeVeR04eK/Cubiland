@@ -20,6 +20,7 @@ from src.modules.solving.domain import (
     MAX_RECONSTRUCTION_LENGTH,
     MAX_SCRAMBLE_LENGTH,
     MAX_SESSION_NAME_LENGTH,
+    MAX_STEPS,
     Penalty,
     SessionChanges,
     Solve,
@@ -42,6 +43,17 @@ type Scramble = Annotated[
     str,
     StringConstraints(
         strip_whitespace=True, min_length=1, max_length=MAX_SCRAMBLE_LENGTH
+    ),
+]
+type StepEnds = Annotated[
+    tuple[Annotated[int, Field(strict=True, ge=0, le=MAX_DURATION_MS)], ...],
+    Field(
+        min_length=1,
+        max_length=MAX_STEPS - 1,
+        description=(
+            "When each step ended, in order and counted from the start of the "
+            "solve. The last step ends with the solve and is left out."
+        ),
     ),
 ]
 type Note = Annotated[
@@ -79,6 +91,7 @@ class CreateSolveRequest(BaseModel):
     )
     penalty: Penalty = Penalty.NONE
     scramble: Scramble | None = None
+    step_ends_ms: StepEnds | None = None
     note: Note | None = None
     reconstruction: Reconstruction | None = None
     solved_at: UtcDatetime
@@ -95,6 +108,7 @@ class ImportedSolveRequest(BaseModel):
     )
     penalty: Penalty = Penalty.NONE
     scramble: Scramble | None = None
+    step_ends_ms: StepEnds | None = None
     note: Note | None = None
     solved_at: UtcDatetime
 
@@ -149,6 +163,7 @@ class SolveResponse(BaseModel):
     id: UUID
     session_id: UUID
     duration_ms: int = Field(description="The measured time, without any penalty.")
+    step_ends_ms: tuple[int, ...] | None
     penalty: Penalty
     scramble: str | None
     note: str | None
@@ -163,6 +178,7 @@ class SolveResponse(BaseModel):
             id=solve.id,
             session_id=solve.session_id,
             duration_ms=solve.duration_ms,
+            step_ends_ms=solve.step_ends_ms,
             penalty=solve.penalty,
             scramble=solve.scramble,
             note=solve.note,

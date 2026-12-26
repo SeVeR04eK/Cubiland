@@ -283,6 +283,66 @@ describe('the timer with settings', () => {
     expect(within(solve!).getAllByRole('cell')[0]).toHaveTextContent(`PB${after}`);
   });
 
+  describe('with steps', () => {
+    const steps = () =>
+      within(screen.getByRole('timer').closest('section')!)
+        .getAllByRole('listitem')
+        .map((step) => step.textContent);
+
+    it('ends a step with each press and the solve with the last one', async () => {
+      const { api } = await openTimer({ timed_steps: 'CROSS_F2L_LL' });
+      await start(1_000);
+      expect(steps()).toEqual(['Cross ', 'F2L ', 'Last layer ']);
+      expect(screen.getByRole('button', { name: 'End step' })).toBeInTheDocument();
+
+      await stop(3_100);
+      expect(steps()).toEqual(['Cross 2.10', 'F2L ', 'Last layer ']);
+      await stop(10_000);
+      expect(running()).toBe(true);
+      await stop(13_000);
+
+      expect(screen.queryByRole('button', { name: 'Stop solve' })).not.toBeInTheDocument();
+      expect(time()).toBe('12.00');
+      expect(steps()).toEqual(['Cross 2.10', 'F2L 6.90', 'Last layer 3.00']);
+      await waitFor(() =>
+        expect(api.solves).toMatchObject([{ duration_ms: 12_000, step_ends_ms: [2_100, 9_000] }]),
+      );
+    });
+
+    it('counts several keys that are hit at once as one press', async () => {
+      await openTimer({ timed_steps: 'CROSS_F2L_OLL_PLL' });
+      await start(1_000);
+
+      await stop(3_000);
+      await stop(3_099);
+
+      expect(steps()).toEqual(['Cross 2.00', 'F2L ', 'OLL ', 'PLL ']);
+    });
+
+    it('begins the next solve with the first step', async () => {
+      const { api } = await openTimer({ timed_steps: 'CROSS_F2L_LL' });
+      for (const at of [0, 20_000]) {
+        await start(at + 1_000);
+        for (const end of [2_000, 3_000, 4_000]) await stop(at + end);
+      }
+
+      await waitFor(() => expect(api.solves).toHaveLength(2));
+      expect(api.solves.map(({ step_ends_ms }) => step_ends_ms)).toEqual([
+        [1_000, 2_000],
+        [1_000, 2_000],
+      ]);
+    });
+  });
+
+  it('saves no steps when only the solve is timed', async () => {
+    const { api } = await openTimer({});
+
+    await timeSolve(9_000);
+
+    await waitFor(() => expect(api.solves).toMatchObject([{ step_ends_ms: null }]));
+    expect(screen.queryByText('Cross')).not.toBeInTheDocument();
+  });
+
   describe('without auto-save', () => {
     it('saves a solve only on request, with the penalty it has by then', async () => {
       const { api } = await openTimer({ auto_save_solves: false });

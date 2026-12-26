@@ -17,6 +17,7 @@ import { Distribution } from './Distribution';
 import styles from './PerformancePage.module.css';
 import { PerformanceLoading } from './PerformanceLoading';
 import { SolveTimesChart } from './SolveTimesChart';
+import { StepTimes } from './StepTimes';
 
 /** The user's saved solves in numbers and over time, of one session or of all. */
 export function PerformancePage() {
@@ -53,7 +54,7 @@ export function PerformancePage() {
   }
   if (!statistics) return <PerformanceLoading />;
 
-  const { sessionId, overview, times, trends } = statistics;
+  const { sessionId, overview, times, trends, steps } = statistics;
   const session = sessions?.find(({ id }) => id === sessionId);
   const { solve_count, dnf_count, personal_best: best, mean_ms } = overview;
   const { metrics, distribution, solve_count: covered } = times;
@@ -171,6 +172,7 @@ export function PerformancePage() {
           )}
         </div>
         {distribution && <Distribution {...distribution} />}
+        {steps.steps.length > 0 && <StepTimes {...steps} className={styles.wide} />}
       </div>
     </main>
   );

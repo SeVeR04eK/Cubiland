@@ -32,6 +32,7 @@ class NewSolve:
     solved_at: datetime
     penalty: Penalty = Penalty.NONE
     scramble: str | None = None
+    step_ends_ms: tuple[int, ...] | None = None
     note: str | None = None
     reconstruction: str | None = None
     session_id: UUID | None = None
@@ -110,6 +111,7 @@ class SolveService:
                 duration_ms=new.duration_ms,
                 penalty=new.penalty,
                 scramble=new.scramble,
+                step_ends_ms=new.step_ends_ms,
                 note=new.note,
                 reconstruction=new.reconstruction,
                 solved_at=new.solved_at,

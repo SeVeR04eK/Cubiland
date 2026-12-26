@@ -101,12 +101,18 @@ describe('TimerPreferences', () => {
 
     await choose('Hold before start', '0 s');
     await choose('Stop with', 'Spacebar');
+    await choose('Time each step', '4 steps');
     await userEvent.click(screen.getByRole('switch', { name: 'Save every solve' }));
     await save();
 
     expect(await saved()).toBeInTheDocument();
     expect(updates).toEqual([
-      { hold_duration_ms: 0, stop_trigger: 'SPACE', auto_save_solves: false },
+      {
+        hold_duration_ms: 0,
+        stop_trigger: 'SPACE',
+        timed_steps: 'CROSS_F2L_OLL_PLL',
+        auto_save_solves: false,
+      },
     ]);
 
     await choose('Smallest unit', '0.001 s');

@@ -32,6 +32,7 @@ export {
 } from './lib/averages';
 export { type Decimals, formatMeasured, formatResult, formatTime } from './lib/formatTime';
 export { newId } from './lib/newId';
+export { stepNames, stepTimes } from './lib/steps';
 export { importSessions } from './model/importSessions';
 export { saveUnsavedSolves, useUnsavedSolves } from './model/unsavedSolves';
 export { toAverage } from './model/useSessionStatistics';

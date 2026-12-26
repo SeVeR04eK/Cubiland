@@ -20,6 +20,7 @@ export interface CsTimerFile {
 const MAX_NAME = 50;
 const MAX_SCRAMBLE = 500;
 const MAX_NOTE = 1_000;
+const MAX_STEPS = 10;
 const MAX_DURATION_MS = 86_400_000;
 const PLUS_TWO_MS = 2_000;
 /** csTimer began to keep dates later than this. */
@@ -102,6 +103,16 @@ function isWholeCube({ opt, scr }: Json): boolean {
 }
 
 /**
+ * When the steps before the last one ended. The file has the latest first, behind
+ * the time of the solve.
+ */
+function readSteps(ends: unknown[], duration: number): number[] | null {
+  const steps = ends.map((end) => (typeof end === 'number' ? Math.round(end) : NaN)).toReversed();
+  const isInOrder = [...steps, duration].every((end, index) => end >= (steps[index - 1] ?? 0));
+  return steps.length > 0 && steps.length < MAX_STEPS && isInOrder ? steps : null;
+}
+
+/**
  * Each is [[penalty, milliseconds, …], scramble, comment, seconds since 1970].
  * Those without a date come after `start`, also in seconds.
  */
@@ -114,7 +125,7 @@ function readSolves(
   let last = start;
   for (const record of records) {
     if (!Array.isArray(record) || !Array.isArray(record[0])) continue;
-    const [penalty, measured] = record[0] as unknown[];
+    const [penalty, measured, ...ends] = record[0] as unknown[];
     if (typeof penalty !== 'number' || typeof measured !== 'number') continue;
     // A greater penalty than two seconds becomes a part of the time.
     const duration = Math.round(measured + Math.max(0, penalty - PLUS_TWO_MS));
@@ -133,6 +144,7 @@ function readSolves(
     );
     solves.push({
       duration_ms: duration,
+      step_ends_ms: readSteps(ends, duration),
       penalty: penalty < 0 ? 'DNF' : penalty > 0 ? 'PLUS_TWO' : 'NONE',
       scramble: scramble && scramble.length <= MAX_SCRAMBLE ? scramble : null,
       note: comment ? cut(comment, MAX_NOTE) : null,

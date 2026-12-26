@@ -83,6 +83,11 @@
   padding: 56px var(--page-gutter) 80px;
 }
 
+/* Below both of the others. */
+.wide {
+  grid-column: 1 / -1;
+}
+
 .note {
   margin-top: 16px;
   color: var(--text-quiet);

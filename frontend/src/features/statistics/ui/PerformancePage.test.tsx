@@ -220,6 +220,33 @@ describe('PerformancePage', () => {
     expect(screen.getAllByText(time, { selector: 'dd' })).toHaveLength(2);
   });
 
+  describe('the steps', () => {
+    it('have their share of the time, and the best time of each', async () => {
+      const api = stubSolvingApi([session('main', 'Session 1')]);
+      api.solves = solvesOf(twelve);
+      Object.assign(api.solves[0]!, { duration_ms: 20_000, step_ends_ms: [2_000, 14_000] });
+      Object.assign(api.solves[1]!, { duration_ms: 20_000, step_ends_ms: [4_000, 14_000] });
+      renderStatistics();
+
+      const steps = within(await screen.findByRole('region', { name: 'How long each step takes' }));
+      expect(steps.getByText(/^The means of the last 2 solves/)).toBeInTheDocument();
+      expect(steps.getAllByRole('listitem').map((step) => step.textContent)).toEqual([
+        'Cross3.0015%best 2.00',
+        'F2L11.0055%best 10.00',
+        'Last layer6.0030%best 6.00',
+      ]);
+    });
+
+    it('are not there when no solve was timed in steps', async () => {
+      const api = stubSolvingApi([session('main', 'Session 1')]);
+      api.solves = solvesOf(twelve);
+      renderStatistics();
+      await title('Your first average of 12');
+
+      expect(screen.queryByText('How long each step takes')).not.toBeInTheDocument();
+    });
+  });
+
   describe('of one session', () => {
     function stubTwoSessions() {
       const api = stubSolvingApi([session('evenings', 'Evenings'), session('main', 'Session 1')]);

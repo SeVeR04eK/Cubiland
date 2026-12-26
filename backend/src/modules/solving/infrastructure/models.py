@@ -8,10 +8,12 @@ from sqlalchemy import (
     ForeignKey,
     ForeignKeyConstraint,
     Index,
+    Integer,
     String,
     Text,
     UniqueConstraint,
 )
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -51,6 +53,9 @@ class SolveModel(Base):
     user_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), nullable=False)
     session_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), nullable=False)
     duration_ms: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    step_ends_ms: Mapped[list[int] | None] = mapped_column(
+        ARRAY(Integer), nullable=True
+    )
     penalty: Mapped[str] = mapped_column(String(20), nullable=False)
     scramble: Mapped[str | None] = mapped_column(Text, nullable=True)
     note: Mapped[str | None] = mapped_column(Text, nullable=True)

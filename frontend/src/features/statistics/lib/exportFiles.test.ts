@@ -33,7 +33,7 @@ describe('toCsv', () => {
     const solved_at = new Date(2026, 11, 26, 19, 21, 5).toISOString();
     expect(
       rows('Evenings', [
-        solve('1', { duration_ms: 12_349, solved_at }),
+        solve('1', { duration_ms: 12_349, step_ends_ms: [2_100, 9_000], solved_at }),
         solve('2', {
           duration_ms: 9_000,
           penalty: 'PLUS_TWO',
@@ -43,10 +43,10 @@ describe('toCsv', () => {
         solve('3', { duration_ms: 65_020, penalty: 'DNF', scramble: null, solved_at }),
       ]),
     ).toEqual([
-      'Session,Number,Time (s),Penalty,Result (s),Scramble,Date,Note,Solution',
-      "Evenings,1,12.349,,12.349,R U R',2026-12-26 19:21:05,,",
-      `Evenings,2,9.000,+2,11.000,R U R',2026-12-26 19:21:05,"Slow, but\nclean",`,
-      'Evenings,3,65.020,DNF,,,2026-12-26 19:21:05,,',
+      'Session,Number,Time (s),Penalty,Result (s),Steps (s),Scramble,Date,Note,Solution',
+      "Evenings,1,12.349,,12.349,2.100 + 6.900 + 3.349,R U R',2026-12-26 19:21:05,,",
+      `Evenings,2,9.000,+2,11.000,,R U R',2026-12-26 19:21:05,"Slow, but\nclean",`,
+      'Evenings,3,65.020,DNF,,,,2026-12-26 19:21:05,,',
     ]);
   });
 
@@ -69,7 +69,7 @@ describe('toCsTimer', () => {
       {
         name: 'Evenings',
         solves: [
-          solve('1', { duration_ms: 12_349, ...at }),
+          solve('1', { duration_ms: 12_349, step_ends_ms: [2_100, 9_000], ...at }),
           solve('2', { duration_ms: 9_000, penalty: 'PLUS_TWO', ...at }),
         ],
       },
@@ -81,7 +81,7 @@ describe('toCsTimer', () => {
     const { properties, ...sessions } = JSON.parse(file);
     expect(sessions).toEqual({
       session1: [
-        [[0, 12_349], "R U R'", '', 1_798_312_865],
+        [[0, 12_349, 9_000, 2_100], "R U R'", '', 1_798_312_865],
         [[2_000, 9_000], "R U R'", '', 1_798_312_865],
       ],
       session2: [[[-1, 12_340], '', '', 1_798_312_865]],

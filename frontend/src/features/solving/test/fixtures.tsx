@@ -23,6 +23,7 @@ import {
   METRICS,
   resultOf,
 } from '../lib/averages';
+import { stepTimes } from '../lib/steps';
 import { useSelectedSession } from '../model/selectedSession';
 import { useTimeEntry } from '../model/timeEntry';
 import { useUnsavedSolves } from '../model/unsavedSolves';
@@ -50,6 +51,7 @@ export function storedSolve(id: string, sessionId: string, changes: Partial<Solv
     id,
     session_id: sessionId,
     duration_ms: 12_340,
+    step_ends_ms: null,
     penalty: 'NONE',
     scramble: "R U R'",
     note: null,
@@ -218,6 +220,25 @@ function bestSolvesOf(metric: string | undefined, solves: Solve[]): unknown {
 
 type Failure = { status: number; field?: string } | 'network-error' | 'pending';
 
+/** Those of the solves with as many steps as the newest that has any. */
+function stepsOf(solves: Solve[]) {
+  const all = solves
+    .toSorted(byNewest)
+    .map(stepTimes)
+    .filter((times) => times.length > 0);
+  const same = all.filter((times) => times.length === all[0]!.length);
+  return {
+    solve_count: same.length,
+    steps: (all[0] ?? []).map((_, step) => {
+      const times = same.map((lengths) => lengths[step]!);
+      return {
+        mean_ms: Math.round(times.reduce((sum, time) => sum + time, 0) / times.length),
+        best_ms: Math.min(...times),
+      };
+    }),
+  };
+}
+
 /**
  * A small solving API that keeps its data in memory. Requests listed in
  * failures, such as "POST /solves", fail until they are taken out again.
@@ -285,6 +306,7 @@ export function stubSolvingApi(sessions = [session('session-1', 'Session 1')]) {
     if (collection === 'statistics') {
       const sessionId = query.get('session_id');
       const solves = api.solves.filter((solve) => !sessionId || solve.session_id === sessionId);
+      if (id === 'steps') return jsonResponse(200, stepsOf(solves));
       return jsonResponse(200, metric ? bestSolvesOf(metric, solves) : statisticsOf(id, solves));
     }
 

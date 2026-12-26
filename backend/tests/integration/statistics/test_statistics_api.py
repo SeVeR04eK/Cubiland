@@ -27,6 +27,8 @@ from src.shared.domain import UserId
 type Sessions = async_sessionmaker[AsyncSession]
 # A measured time, or one with its penalty.
 type Attempt = int | tuple[int, str]
+# The ends of its steps, and how long the solve was.
+type Steps = tuple[list[int], int]
 
 pytestmark = pytest.mark.anyio
 
@@ -464,7 +466,9 @@ async def test_the_solve_id_decides_which_session_has_the_newest_solve(
     assert (await api.metric("MO3"))["current"] is None
 
 
-@pytest.mark.parametrize("name", ["overview", "times", "times/SINGLE/best", "trends"])
+@pytest.mark.parametrize(
+    "name", ["overview", "times", "times/SINGLE/best", "trends", "steps"]
+)
 async def test_solves_of_another_user_never_count(api: Api, name: str) -> None:
     empty = await api.statistics(name)
     foreign = await api.add_session(api.other_user)
@@ -610,3 +614,69 @@ async def test_times_cover_only_the_newest_solves_of_a_huge_history(
 
     assert (times["solve_count"], times["mean_ms"]) == (3, 12_000)
     assert _result((await api.metric("SINGLE"))["best"]) == _time(11_000)
+
+
+async def _add_steps(api: Api, session_id: UUID, *solves: Steps) -> list[UUID]:
+    """Store solves with steps, oldest first."""
+    ids = await api.add_solves(session_id, [duration_ms for _, duration_ms in solves])
+    async with api.sessions.begin() as database:
+        for solve_id, (ends, _) in zip(ids, solves, strict=True):
+            solve = await database.get_one(SolveModel, solve_id)
+            solve.step_ends_ms = ends
+    return ids
+
+
+async def test_steps_have_their_mean_and_best_time(api: Api) -> None:
+    session_id = await api.add_session()
+    await _add_steps(
+        api, session_id, ([2_000, 9_000], 12_000), ([3_001, 9_000], 12_500)
+    )
+    # The newest solve has no steps, which leaves the others as they are.
+    await api.add_solves(session_id, [8_000], start=NOW + timedelta(hours=1))
+
+    assert await api.statistics("steps") == {
+        "solve_count": 2,
+        "steps": [
+            {"mean_ms": 2_501, "best_ms": 2_000},
+            {"mean_ms": 6_500, "best_ms": 5_999},
+            {"mean_ms": 3_250, "best_ms": 3_000},
+        ],
+    }
+
+
+async def test_steps_are_those_of_the_newest_solve_that_has_any(api: Api) -> None:
+    session_id = await api.add_session()
+    other_session_id = await api.add_session()
+    ids = await _add_steps(
+        api,
+        session_id,
+        ([2_000, 9_000, 10_000], 12_000),
+        ([1_000, 8_000], 11_000),
+        ([1_500], 11_000),
+        ([3_000, 8_000], 13_000),
+        # A DNF says nothing about how fast a step is.
+        ([100], 200),
+    )
+    async with api.sessions.begin() as database:
+        (await database.get_one(SolveModel, ids[-1])).penalty = "DNF"
+
+    statistics = await api.statistics("steps", session_id)
+
+    assert statistics["solve_count"] == 2
+    assert [step["best_ms"] for step in statistics["steps"]] == [1_000, 5_000, 3_000]
+    empty = {"solve_count": 0, "steps": []}
+    assert await api.statistics("steps", other_session_id) == empty
+
+
+async def test_steps_are_about_the_newest_solves(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(statistics_service, "MAX_SOLVES_WITH_STEPS", 2)
+    session_id = await api.add_session()
+    solves: list[Steps] = [([1_000], 5_000), ([2_000], 5_000), ([4_000], 5_000)]
+    await _add_steps(api, session_id, *solves)
+
+    statistics = await api.statistics("steps")
+
+    assert statistics["solve_count"] == 2
+    assert statistics["steps"][0] == {"mean_ms": 3_000, "best_ms": 2_000}

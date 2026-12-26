@@ -9,6 +9,7 @@ import {
   type Penalty,
   PenaltyButtons,
   type Solve,
+  stepTimes,
 } from '@/features/solving';
 import { cubeStateFromMoves, splitMoves } from '@/shared/lib/cubeState';
 import { cx } from '@/shared/lib/cx';
@@ -19,6 +20,7 @@ import { Button, CubeNet, RecordTag, Skeleton, TextLink } from '@/shared/ui';
 import { useAveragesOf } from '../model/useAveragesOf';
 import styles from './SolveDetails.module.css';
 import { SolveNotes } from './SolveNotes';
+import { StepBars } from './StepBars';
 
 interface SolveDetailsProps {
   solve: Solve;
@@ -53,6 +55,7 @@ export function SolveDetails({
   const isPhone = usePhoneLayout();
   const Heading = isPhone ? 'h1' : 'h2';
   const { penalty, scramble, solved_at } = solve;
+  const steps = stepTimes(solve);
 
   return (
     <article>
@@ -93,6 +96,14 @@ export function SolveDetails({
           <p className={styles.measured}>The clock stopped at {formatMeasured(solve, decimals)}.</p>
         )}
       </div>
+      {steps.length > 0 && (
+        <section aria-labelledby="steps" className={styles.part}>
+          <h3 id="steps" className={styles.heading}>
+            Steps
+          </h3>
+          <StepBars times={steps} />
+        </section>
+      )}
       <SolveNotes key={solve.id} solve={solve} />
       {!isPhone && <Averages solve={solve} sessionId={sessionId} search={search} />}
     </article>
@@ -110,7 +121,7 @@ function Averages({
   if (averages.length === 0) return null;
 
   return (
-    <section aria-labelledby="averages" className={styles.averages}>
+    <section aria-labelledby="averages" className={cx(styles.part, styles.averages)}>
       <h3 id="averages" className={styles.heading}>
         Averages it belongs to
       </h3>

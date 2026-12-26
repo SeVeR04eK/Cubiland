@@ -12,6 +12,7 @@ from src.modules.user_profiles.domain import (
     Inspection,
     StartingPoint,
     StopTrigger,
+    TimedSteps,
     TimePenalties,
     TimePrecision,
     UserProfile,
@@ -104,6 +105,7 @@ class UserSettingsResponse(BaseModel):
     time_penalties: TimePenalties
     hold_duration_ms: HoldDurationMs
     stop_trigger: StopTrigger
+    timed_steps: TimedSteps
     time_precision: TimePrecision
     auto_save_solves: bool
     starting_point: StartingPoint | None = Field(
@@ -143,6 +145,10 @@ class UpdateUserSettingsRequest(BaseModel):
     )
     stop_trigger: StopTrigger | None = _setting(
         "Which keys stop the timer. A touch always stops it."
+    )
+    timed_steps: TimedSteps | None = _setting(
+        "The steps of a solve that are timed one by one. Each press ends a step, "
+        "and the last one stops the timer."
     )
     time_precision: TimePrecision | None = _setting(
         "The smallest unit shown. It does not change how times are measured and stored."

@@ -10,6 +10,7 @@ import { formatMeasured, formatResult, formatTime, MAX_DURATION_MS } from '../li
 import { formatInspection, INSPECTION_SECONDS } from '../lib/inspection';
 import { newId } from '../lib/newId';
 import { prepareSound } from '../lib/sound';
+import { lengthsOf, STEP_COUNTS, stepTimes } from '../lib/steps';
 import { useTimeEntry } from '../model/timeEntry';
 import { useGivenScramble } from '../model/useGivenScramble';
 import { useHoldTimer } from '../model/useHoldTimer';
@@ -19,6 +20,7 @@ import { Clock } from './Clock';
 import { StartHint } from './Hints';
 import { InspectionNotes, SecondStickers } from './Inspection';
 import { Scramble } from './Scramble';
+import { StepRow } from './StepRow';
 import styles from './Timer.module.css';
 import { TypedTime } from './TypedTime';
 
@@ -67,11 +69,13 @@ export function TimerScreen({
     onInspect: ({ inspection_alerts }) => {
       if (inspection_alerts) prepareSound();
     },
-    onFinish: ({ durationMs, penalty, settings }) => {
+    onFinish: ({ durationMs, stepEnds, penalty, settings }) => {
+      const atMost = (ms: number) => Math.min(ms, MAX_DURATION_MS);
       onSolve(
         {
           id: newId(),
-          duration_ms: Math.min(durationMs, MAX_DURATION_MS),
+          duration_ms: atMost(durationMs),
+          step_ends_ms: stepEnds.length > 0 ? stepEnds.map(atMost) : null,
           penalty,
           scramble: moves,
           solved_at: new Date().toISOString(),
@@ -97,7 +101,7 @@ export function TimerScreen({
     if (scramble.status !== 'loading') next();
   }
 
-  const { phase, inspectedFrom, startedAt } = attempt;
+  const { phase, inspectedFrom, startedAt, stepEnds } = attempt;
   const running = phase === 'running';
   const inspecting = inspectedFrom !== null;
   const inspects = settings.inspection !== 'OFF';
@@ -115,10 +119,17 @@ export function TimerScreen({
     };
   }
   const isHeld = phase === 'holding' || phase === 'armed';
+  const stepCount = STEP_COUNTS[attempt.settings.timed_steps];
+  const lastSteps = lastSolve ? stepTimes(lastSolve) : [];
 
   const atRest = lastSolve ? formatResult(lastSolve, decimals) : formatTime(0, decimals);
   const below = lastSolve ? (
-    <div className={cx(styles.result, isRecord && styles.record)}>{result}</div>
+    <>
+      {lastSteps.length > 0 && (
+        <StepRow count={lastSteps.length} times={lastSteps} decimals={decimals} />
+      )}
+      <div className={cx(styles.result, isRecord && styles.record)}>{result}</div>
+    </>
   ) : (
     <p className={styles.hint}>
       {isTyping ? 'Type your time, such as 12.34 or 1234.' : <StartHint inspects={inspects} />}
@@ -164,8 +175,13 @@ export function TimerScreen({
                   )
                 }
                 below={
-                  inspecting && (
+                  inspecting ? (
                     <InspectionNotes call={call} hidden={isHeld} onCancel={cancelInspection} />
+                  ) : (
+                    running &&
+                    stepCount > 1 && (
+                      <StepRow count={stepCount} times={lengthsOf(stepEnds)} decimals={shown} />
+                    )
                   )
                 }
               />
@@ -178,7 +194,9 @@ export function TimerScreen({
                 onClick={onToggleClick}
               >
                 {running
-                  ? 'Stop solve'
+                  ? stepEnds.length + 1 < stepCount
+                    ? 'End step'
+                    : 'Stop solve'
                   : inspects && !inspecting
                     ? 'Start inspection'
                     : 'Start solve'}

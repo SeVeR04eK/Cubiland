@@ -11,6 +11,7 @@ from src.modules.statistics.application.statistics_service import (
     MetricTimes,
     SolveOfAverage,
     StatisticsOverview,
+    StepStatistics,
     TimeStatistics,
     TrendPoint,
 )
@@ -247,3 +248,28 @@ class TrendResponse(BaseModel):
         description="At most 100, oldest first, each with the same number of solves; "
         "only the last can have fewer."
     )
+
+
+class StepTimesResponse(BaseModel):
+    mean_ms: int
+    best_ms: int
+
+
+class StepStatisticsResponse(BaseModel):
+    solve_count: int = Field(
+        description="At most 100: the newest solves with as many steps as the newest "
+        "one that has any. DNFs are left out."
+    )
+    steps: list[StepTimesResponse] = Field(
+        description="In the order of the solve. Empty without solves that have steps."
+    )
+
+    @classmethod
+    def from_statistics(cls, statistics: StepStatistics) -> Self:
+        return cls(
+            solve_count=statistics.solve_count,
+            steps=[
+                StepTimesResponse(mean_ms=step.mean_ms, best_ms=step.best_ms)
+                for step in statistics.steps
+            ],
+        )

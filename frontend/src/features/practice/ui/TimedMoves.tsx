@@ -52,7 +52,7 @@ export function TimedMoves({
   // It starts as the user is used to. There is nothing to inspect, and any key ends it.
   const settings = useTimerSettings();
   const { attempt, onToggleClick } = useHoldTimer({
-    settings: { ...settings, inspection: 'OFF', stop_trigger: 'ANY_KEY' },
+    settings: { ...settings, inspection: 'OFF', stop_trigger: 'ANY_KEY', timed_steps: 'OFF' },
     disabled: isDone,
     onInspect: () => {},
     onFinish: ({ durationMs }) =>

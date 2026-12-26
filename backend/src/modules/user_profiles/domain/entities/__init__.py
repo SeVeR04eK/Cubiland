@@ -9,6 +9,7 @@ from src.modules.user_profiles.domain.entities.user_settings import (
     SettingsData,
     StartingPoint,
     StopTrigger,
+    TimedSteps,
     TimePenalties,
     TimePrecision,
     UserSettings,
@@ -24,6 +25,7 @@ __all__ = [
     "StopTrigger",
     "TimePenalties",
     "TimePrecision",
+    "TimedSteps",
     "UserProfile",
     "UserSettings",
 ]

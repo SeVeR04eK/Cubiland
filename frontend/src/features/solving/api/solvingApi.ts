@@ -39,13 +39,15 @@ async function patiently<T>(request: () => Promise<T>): Promise<T> {
  * stored solve, unchanged.
  */
 export function createSolve(solve: TimedSolve & Partial<SolveNotes>): Promise<Solve> {
-  const { id, session_id, duration_ms, penalty, scramble, note, reconstruction, solved_at } = solve;
+  const { id, session_id, duration_ms, step_ends_ms, penalty, scramble, solved_at } = solve;
+  const { note, reconstruction } = solve;
   return apiRequest<Solve>('/solves', {
     method: 'POST',
     body: {
       id,
       session_id,
       duration_ms,
+      step_ends_ms,
       penalty,
       scramble,
       note,

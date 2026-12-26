@@ -7,6 +7,7 @@ from src.modules.user_profiles.domain import (
     SettingsData,
     StartingPoint,
     StopTrigger,
+    TimedSteps,
     TimePenalties,
     TimePrecision,
     UserSettings,
@@ -28,6 +29,7 @@ class SettingsChanges:
     time_penalties: TimePenalties | None = None
     hold_duration_ms: int | None = None
     stop_trigger: StopTrigger | None = None
+    timed_steps: TimedSteps | None = None
     time_precision: TimePrecision | None = None
     auto_save_solves: bool | None = None
     starting_point: StartingPoint | None = None

@@ -9,6 +9,7 @@ from src.modules.statistics.domain import Metric
 from src.modules.statistics.presentation.schemas import (
     BestSolvesResponse,
     StatisticsOverviewResponse,
+    StepStatisticsResponse,
     TimeStatisticsResponse,
     TrendPointResponse,
     TrendResponse,
@@ -77,6 +78,16 @@ def build_router(
         points = await service.get_trend(user_id, session_id)
         return TrendResponse(
             points=[TrendPointResponse.from_point(point) for point in points]
+        )
+
+    @router.get("/steps")
+    async def get_steps(
+        user_id: Annotated[UserId, Depends(current_user_id)],
+        service: Annotated[StatisticsService, Depends(statistics_service)],
+        session_id: SessionId = None,
+    ) -> StepStatisticsResponse:
+        return StepStatisticsResponse.from_statistics(
+            await service.get_steps(user_id, session_id)
         )
 
     return router

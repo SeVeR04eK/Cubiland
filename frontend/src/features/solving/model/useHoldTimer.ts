@@ -11,6 +11,7 @@ import type { TimerSettings } from '@/features/settings';
 
 import type { Penalty } from '../api/types';
 import { inspectionPenalty } from '../lib/inspection';
+import { STEP_COUNTS } from '../lib/steps';
 
 /**
  * ready → holding (too short to start) → armed (starts on release) → running → ready
@@ -28,6 +29,8 @@ interface Attempt {
   inspectedFrom: number | null;
   /** When the solve began. */
   startedAt: number;
+  /** When its finished steps ended, in whole milliseconds since then. */
+  stepEnds: number[];
   /** For starting too late after the inspection. */
   penalty: Penalty;
 }
@@ -35,9 +38,14 @@ interface Attempt {
 export interface FinishedAttempt {
   /** The measured time in whole milliseconds, without the penalty. */
   durationMs: number;
+  /** When each step but the last one ended. Empty if only the solve is timed. */
+  stepEnds: number[];
   penalty: Penalty;
   settings: TimerSettings;
 }
+
+/** Hands that come down on several keys are one press. No step is this short. */
+const SHORTEST_STEP_MS = 100;
 
 const FIELDS = 'input, select, textarea, [contenteditable]';
 const CONTROLS = `a, button, ${FIELDS}`;
@@ -58,6 +66,8 @@ interface HoldTimerOptions {
  * Measures a solve: hold the spacebar or the touch surface, release to start,
  * and press any key, touch the screen or click to stop. The settings decide how
  * long to hold, what stops it, and whether a press starts an inspection first.
+ * They can also divide the solve into steps: then each press ends a step, and only
+ * that of the last one stops the timer.
  *
  * Times come from the input events, not from when their handlers run, so a
  * busy page does not make a solve longer.
@@ -68,6 +78,7 @@ export function useHoldTimer({ settings, disabled, onInspect, onFinish }: HoldTi
     settings,
     inspectedFrom: null,
     startedAt: 0,
+    stepEnds: [],
     penalty: 'NONE',
   });
   // The attempt as the events see it: two of them can come before a render.
@@ -114,6 +125,7 @@ export function useHoldTimer({ settings, disabled, onInspect, onFinish }: HoldTi
     const { inspectedFrom, settings: chosen } = current.current;
     move('running', {
       startedAt: time,
+      stepEnds: [],
       inspectedFrom: null,
       penalty: inspectedFrom === null ? 'NONE' : inspectionPenalty(chosen, time - inspectedFrom),
     });
@@ -134,15 +146,19 @@ export function useHoldTimer({ settings, disabled, onInspect, onFinish }: HoldTi
     }
   }
 
+  /** Ends the step, and with the last one the solve. */
   function stop(time: number) {
-    const { phase, startedAt, penalty, settings: chosen } = current.current;
+    const { phase, startedAt, stepEnds, penalty, settings: chosen } = current.current;
     if (phase !== 'running') return;
+    const durationMs = Math.max(0, Math.floor(time - startedAt));
+    const steps = STEP_COUNTS[chosen.timed_steps];
+    if (steps > 1 && durationMs - (stepEnds.at(-1) ?? 0) < SHORTEST_STEP_MS) return;
+    if (stepEnds.length + 1 < steps) {
+      move('running', { stepEnds: [...stepEnds, durationMs] });
+      return;
+    }
     reset();
-    onFinish({
-      durationMs: Math.max(0, Math.floor(time - startedAt)),
-      penalty,
-      settings: chosen,
-    });
+    onFinish({ durationMs, stepEnds, penalty, settings: chosen });
   }
 
   const handleKeyDown = useEffectEvent((event: KeyboardEvent, focusedByPointer: boolean) => {

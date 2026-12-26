@@ -34,6 +34,8 @@ MAX_SOLVES_FOR_TIMES = 50_000
 MAX_BEST_READS = 3
 # As many as a chart can show apart from each other.
 MAX_TREND_POINTS = 100
+# The times of the steps should say how the user solves now, not a year ago.
+MAX_SOLVES_WITH_STEPS = 100
 # The averages that a trend shows at each of its points.
 TREND_METRICS = tuple(metric for metric in Metric if metric is not Metric.SINGLE)
 
@@ -101,6 +103,19 @@ class TrendPoint:
     best_ms: int | None
     # Those that end with the last solve; None with too few solves.
     averages: Mapping[Metric, Result | None]
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class StepTimes:
+    mean_ms: int
+    best_ms: int
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class StepStatistics:
+    solve_count: int
+    # In the order of the solve; empty without a solve that has steps.
+    steps: list[StepTimes]
 
 
 class StatisticsService:
@@ -239,3 +254,21 @@ class StatisticsService:
             )
             for group in groups
         ]
+
+    async def get_steps(
+        self, user_id: UserId, session_id: UUID | None
+    ) -> StepStatistics:
+        """Compare the steps of the newest solves that were timed step by step."""
+        solves = await self._results.newest_step_times(
+            user_id, session_id, limit=MAX_SOLVES_WITH_STEPS
+        )
+        return StepStatistics(
+            solve_count=len(solves),
+            steps=[
+                StepTimes(
+                    mean_ms=mean_ms(sum(times_ms), len(times_ms)) or 0,
+                    best_ms=min(times_ms),
+                )
+                for times_ms in zip(*solves, strict=True)
+            ],
+        )
