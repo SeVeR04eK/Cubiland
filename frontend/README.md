@@ -160,6 +160,7 @@ new address is used once its link is opened on `/confirm-email`; until then the
 account page names it. Your activity is `LessonActivity` from the learning
 feature: when the user started and finished each lesson, the latest first. Below
 it the user signs out here or on every device (`POST /auth/logout-all`).
+`SignedInDevices` lists the open sessions and ends one of the others.
 
 **Timer settings.** `SettingsPage` shows the form of `src/features/settings`
 beside `SolvePreview`, which says what the settings mean for the next solve

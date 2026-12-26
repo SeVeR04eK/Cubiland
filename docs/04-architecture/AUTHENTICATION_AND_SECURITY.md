@@ -331,10 +331,14 @@ Each device/session has its own Refresh Token and session record.
 | POST | `/auth/logout` | Revoke the current session |
 | POST | `/auth/logout-all` | Revoke all sessions belonging to the authenticated user |
 | POST | `/auth/refresh` | Rotate the current session's Refresh Token |
+| GET | `/auth/sessions` | List the open sessions of the user |
+| DELETE | `/auth/sessions/{session_id}` | Revoke one open session of the user |
 
 Logout must revoke the current server-side session and clear the Refresh Token Cookie.
 
 Logout-all must revoke all active sessions for the authenticated user and clear the current Refresh Token Cookie.
+
+So that users recognize their sessions, each one keeps the name of the browser and of the system, such as "Firefox" and "Android". They are read from the `User-Agent` header at sign-in and at every refresh. The header itself, the IP address and the location are not stored.
 
 Password reset and password change revoke all active sessions. The user must authenticate again on each device.
 

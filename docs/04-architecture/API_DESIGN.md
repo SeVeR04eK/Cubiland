@@ -170,6 +170,8 @@ Authentication uses JWT Access Tokens and Refresh Tokens.
 | POST | `/auth/refresh` | Rotate and refresh authentication tokens | Valid refresh session |
 | POST | `/auth/logout` | Revoke the current session | Authenticated session |
 | POST | `/auth/logout-all` | Revoke all sessions for the authenticated user | Authenticated session |
+| GET | `/auth/sessions` | List where the user is signed in | Authenticated |
+| DELETE | `/auth/sessions/{session_id}` | Sign out in one of these places | Authenticated |
 | GET | `/auth/account` | Retrieve what the authenticated user signs in with | Authenticated |
 | POST | `/auth/password/change` | Change the password | Authenticated |
 | POST | `/auth/email/change` | Request a link that confirms a new email address | Authenticated |
@@ -228,6 +230,26 @@ consumed tokens all return `400 Bad Request`.
 
 `password_changed_at` is `null` until the password is changed for the first
 time. `pending_email` is a new address whose link has not been opened yet.
+
+`GET /auth/sessions` returns the open sessions, the one used last first. Its
+`id` stays the same while the session is refreshed. `browser` and `system` are
+`null` when the browser does not say them.
+
+```json
+[
+  {
+    "id": "4b1f0c7e-2d57-4f0e-9a51-0b8f6f1f9a11",
+    "browser": "Firefox",
+    "system": "Android",
+    "last_used_at": "2026-12-26T10:02:00Z",
+    "is_current": false
+  }
+]
+```
+
+`last_used_at` is the time of the last refresh, so it can be as old as an access
+token lives. `DELETE /auth/sessions/{session_id}` returns `204 No Content`, or
+`404 Not Found` when the user has no such open session.
 
 `POST /auth/password/change` accepts `current_password` and `new_password` and
 returns `204 No Content`. It ends every session, also the one that sent the
