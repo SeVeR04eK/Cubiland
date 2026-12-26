@@ -4,6 +4,7 @@ from uuid import UUID
 from sqlalchemy import ColumnElement, delete, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import InstrumentedAttribute
 
 from src.modules.identity.domain.entities.email_change import EmailChange
 from src.modules.identity.domain.entities.email_verification_token import (
@@ -103,6 +104,11 @@ class SqlAlchemyEmailVerificationTokenRepository:
         if model is not None:
             model.consumed_at = token.consumed_at
 
+    async def delete_expired(self, *, at: datetime) -> int:
+        return await _delete_expired(
+            self._session, EmailVerificationTokenModel.expires_at, at
+        )
+
 
 class SqlAlchemyPasswordResetTokenRepository:
     def __init__(self, session: AsyncSession) -> None:
@@ -170,6 +176,11 @@ class SqlAlchemyPasswordResetTokenRepository:
         token.consume(at=consumed_at)
         return True
 
+    async def delete_expired(self, *, at: datetime) -> int:
+        return await _delete_expired(
+            self._session, PasswordResetTokenModel.expires_at, at
+        )
+
 
 class SqlAlchemyEmailChangeRepository:
     def __init__(self, session: AsyncSession) -> None:
@@ -214,6 +225,9 @@ class SqlAlchemyEmailChangeRepository:
         await self._session.execute(
             delete(EmailChangeModel).where(EmailChangeModel.user_id == user_id.value)
         )
+
+    async def delete_expired(self, *, at: datetime) -> int:
+        return await _delete_expired(self._session, EmailChangeModel.expires_at, at)
 
 
 class SqlAlchemyUserRepository:
@@ -465,6 +479,16 @@ class SqlAlchemyRefreshSessionRepository:
             )
             revoked_count += int(getattr(result, "rowcount", 0))
         return revoked_count
+
+    async def delete_expired(self, *, at: datetime) -> int:
+        return await _delete_expired(self._session, RefreshSessionModel.expires_at, at)
+
+
+async def _delete_expired(
+    session: AsyncSession, expires_at: InstrumentedAttribute[datetime], at: datetime
+) -> int:
+    result = await session.execute(delete(expires_at.class_).where(expires_at <= at))
+    return int(getattr(result, "rowcount", 0))
 
 
 def _user_from_model(model: UserModel) -> User:

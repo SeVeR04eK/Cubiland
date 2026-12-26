@@ -514,7 +514,18 @@ Logs should include useful event metadata without recording sensitive credential
 - Users cannot grant themselves administrative privileges.
 - Deleting an account asks for the password, like the changes in Section 7. The account's row is deleted in one transaction, and the database deletes every row that references it. Access tokens stop working at once, because each request loads the account.
 
-The data-retention policy remains a separate product/security decision and is not defined by this document.
+### 14.1 Retention
+
+What an account no longer needs is deleted every night at 02:30 UTC by the Celery Beat task `identity.cleanup.delete_expired`:
+
+| Data | Deleted |
+|---|---|
+| Refresh Sessions, also those that were revoked or replaced | When they expire |
+| Verification links, reset links and email changes | When they expire |
+| Emails in the Outbox that were sent | 7 days after sending |
+| Emails in the Outbox that failed for good | 30 days after they were given up |
+
+A Refresh Session stays until it expires even after it was replaced, because its token shows that somebody has stolen it. Afterwards no browser can send the token any more: the cookie expires together with it. Everything else is kept until the user deletes it or the account.
 
 ## 15. Security Configuration Summary
 
@@ -613,7 +624,6 @@ The following items remain environment-, product- or deployment-specific:
 | Resend domain verification and DNS records | Set during deployment |
 | Exact MIME types and email templates | Define during implementation |
 | Exact rate-limit thresholds | Review against production usage |
-| Account deletion and data-retention policy | Separate product/security decision |
 | Password-change re-authentication UX | Define during implementation |
 
 ## 17. Related Documents

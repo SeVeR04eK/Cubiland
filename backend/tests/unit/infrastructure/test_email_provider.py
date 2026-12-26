@@ -329,6 +329,18 @@ def test_email_tasks_are_registered_with_reliable_worker_settings() -> None:
     assert "scan-pending-email-outbox" in app.conf.beat_schedule
 
 
+def test_cleanup_runs_once_a_day() -> None:
+    from importlib import import_module
+
+    from src.infrastructure.celery_app.celery import app
+
+    import_module("src.infrastructure.celery_app.cleanup_tasks")
+    entry = app.conf.beat_schedule["delete-expired-identity-data"]
+
+    assert entry["task"] in app.tasks
+    assert (entry["schedule"].hour, entry["schedule"].minute) == ({2}, {30})
+
+
 def test_email_scheduler_publishes_only_the_stable_outbox_id(monkeypatch) -> None:
     from uuid import uuid4
 

@@ -52,3 +52,9 @@ class EmailOutboxRepository(Protocol):
         next_attempt_at: datetime | None,
         error_code: str,
     ) -> bool: ...
+
+    async def delete_finished(
+        self, *, sent_before: datetime, failed_before: datetime
+    ) -> int:
+        """Delete emails that nobody will send again; return how many."""
+        ...
