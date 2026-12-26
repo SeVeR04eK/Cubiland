@@ -338,7 +338,7 @@ The solve duration is stored as an integer number of milliseconds (`duration_ms`
 
 Penalty is represented by a dedicated enum with `NONE`, `PLUS_TWO`, and `DNF` values. The raw measured duration remains unchanged; the penalty is applied by statistics calculations rather than by overwriting the measured duration.
 
-A solve may have a scramble, which is generated in the browser with cubing.js and stored as text. Every solve belongs to a `SolveSession`, which groups solves into user-owned practice sessions. Clients may choose the solve's `id`, so that a repeated save does not store it twice. Device metadata is not required for the MVP. The Statistics domain logic implements the calculation rules in section 6.1 of `../02-requirements/BUSINESS_RULES.md`.
+A solve may have a scramble, which is generated in the browser with cubing.js and stored as text. Every solve belongs to a `SolveSession`, which groups solves into user-owned practice sessions. Clients may choose the solve's `id`, so that a repeated save does not store it twice. Users can write a note and a reconstruction, which is the solution as text, to a saved solve. Device metadata is not required for the MVP. The Statistics domain logic implements the calculation rules in section 6.1 of `../02-requirements/BUSINESS_RULES.md`.
 
 ### 4.10 MediaAsset
 
