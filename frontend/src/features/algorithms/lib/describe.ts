@@ -10,6 +10,9 @@ const LAST_WORD = 21;
 /** The moves that turn a layer, and not the whole cube. */
 const turnsOf = (moves: string) => splitMoves(moves).filter((move) => !/^[xyz]/.test(move));
 
+/** The name in the browser tab. The names of OLL already say their set. */
+export const titleOf = ({ set, name }: Algorithm) => (set === 'PLL' ? `${name} (PLL)` : name);
+
 /** What an algorithm does with the pieces, or where a case of OLL belongs. */
 export function summaryOf(algorithm: Algorithm): string {
   const { set, nickname, group } = algorithm;

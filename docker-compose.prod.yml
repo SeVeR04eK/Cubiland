@@ -40,6 +40,8 @@ services:
     image: cubiland-frontend
     build:
       context: ./frontend
+      args:
+        SITE_URL: https://${DOMAIN:?}
     environment:
       DOMAIN: ${DOMAIN:?}
       # Leaves the variables of Nginx itself alone.
