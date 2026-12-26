@@ -10,6 +10,7 @@ import {
   SquarePen,
   Star,
   User,
+  Users,
   X,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -37,6 +38,7 @@ interface MenuLink {
 const LINKS: MenuLink[] = [
   { to: '/', label: 'Overview', icon: House, phoneOnly: true },
   { to: '/profile', label: 'Profile', phoneLabel: 'Profile and achievements', icon: Star },
+  { to: '/community', label: 'Community', icon: Users, phoneOnly: true },
   { to: '/shop', label: 'Shop', icon: ShoppingBag, phoneOnly: true },
   { to: '/account', label: 'Account', icon: User },
   { to: '/settings', label: 'Timer settings', icon: Settings },

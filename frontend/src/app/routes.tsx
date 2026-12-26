@@ -21,6 +21,7 @@ import {
   LessonPage,
 } from '@/features/learning';
 import { DrillPage, DrillResultPage, PracticePage } from '@/features/practice';
+import { LeaderboardPage } from '@/features/community';
 import {
   AccountPage,
   ChangeEmailPage,
@@ -249,6 +250,7 @@ export const routes: RouteObject[] = [
               { path: 'practice/:drill/result', element: <DrillResultPage /> },
               // Where the solve history was before.
               { path: 'timer/history/:solveId?', loader: toStatistics },
+              { path: 'community', element: <LeaderboardPage /> },
               { path: 'people/:username', element: <PersonPage /> },
               { path: 'privacy', element: <PrivacyPage /> },
               { path: 'rules', element: <RulesPage /> },

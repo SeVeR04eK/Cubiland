@@ -1,0 +1,46 @@
+.person {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  min-width: 0;
+}
+
+.person > :first-child {
+  flex: none;
+}
+
+.names {
+  display: grid;
+  min-width: 0;
+}
+
+.name,
+.username {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name {
+  color: var(--ink);
+  font: var(--type-reading-strong);
+  text-decoration: none;
+}
+
+.username {
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .name:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+@media (max-width: 959px) {
+  .person {
+    gap: 12px;
+  }
+}

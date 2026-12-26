@@ -48,8 +48,9 @@ const SECTIONS: TextSection[] = [
     answer: (
       <p>
         Nothing, unless you make your profile public on your account page. Then everyone sees your
-        picture, names, bio, best times, stars and patterns, but neither your email address nor your
-        single solves. If you report someone, only administrators learn who it was.
+        picture, names, bio, best times, stars and patterns, and your place on the leaderboards, but
+        neither your email address nor your single solves. If you report someone, only
+        administrators learn who it was.
       </p>
     ),
   },

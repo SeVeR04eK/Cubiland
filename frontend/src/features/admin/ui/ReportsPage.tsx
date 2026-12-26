@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { pictureOf } from '@/features/identity';
 import { formatRecentDay } from '@/shared/lib/formatDate';
 import { loadFailure } from '@/shared/lib/loadFailure';
+import { personPath } from '@/shared/lib/personPath';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { Avatar, Button, TextLink, toast } from '@/shared/ui';
 
@@ -132,7 +133,7 @@ function Person({ person, children }: { person: ModeratedPerson; children: React
           {person.hidden_at ? (
             `@${person.username}`
           ) : (
-            <TextLink to={`/people/${person.username}`}>@{person.username}</TextLink>
+            <TextLink to={personPath(person.username)}>@{person.username}</TextLink>
           )}
         </p>
         {person.bio && <p className={styles.bio}>{person.bio}</p>}

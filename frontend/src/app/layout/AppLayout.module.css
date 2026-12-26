@@ -146,13 +146,40 @@
   outline: none;
 }
 
-@media (max-width: 1099px) {
+@media (max-width: 1239px) {
   .home {
     width: auto;
+    margin-right: 40px;
   }
 
   .navigation {
-    gap: 28px;
+    gap: 24px;
+  }
+
+  .account {
+    padding-left: 20px;
+  }
+}
+
+@media (max-width: 1099px) {
+  .home {
+    margin-right: 28px;
+  }
+
+  .navigation,
+  .account {
+    gap: 16px;
+  }
+
+  .account {
+    padding-left: 16px;
+  }
+}
+
+/* The page for signing in leads there, too. */
+@media (max-width: 1019px) {
+  .register {
+    display: none;
   }
 }
 

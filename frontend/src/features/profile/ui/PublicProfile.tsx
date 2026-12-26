@@ -2,10 +2,10 @@ import { useMutation } from '@tanstack/react-query';
 
 import { type CurrentUser, useAuthStore } from '@/features/identity';
 import { env } from '@/shared/config/env';
+import { personPath } from '@/shared/lib/personPath';
 import { LinkButton, Switch, TextLink, toast } from '@/shared/ui';
 
 import { updateProfile } from '../api/profileApi';
-import { personPath } from '../lib/personPath';
 import styles from './AccountPage.module.css';
 
 /** Whether others see the profile, and what they see. */
@@ -49,9 +49,9 @@ export function PublicProfile({ user }: { user: CurrentUser }) {
         />
       </div>
       <p id="public-profile-text" className={styles.explanation}>
-        If on, everyone can see your picture, names, bio, best times, stars and patterns. Your
-        email, sessions and single solves stay private. The{' '}
-        <TextLink to="/rules">community rules</TextLink> apply.
+        If on, everyone can see your picture, names, bio, best times, stars and patterns, and you
+        have a place on the <TextLink to="/community">leaderboards</TextLink>. Your email, sessions
+        and single solves stay private. The <TextLink to="/rules">community rules</TextLink> apply.
       </p>
       {user.is_hidden && (
         <p className={styles.explanation}>
