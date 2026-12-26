@@ -390,7 +390,7 @@ The backend validates allowed values. The frontend must not be treated as the so
 |---|---|---|---|
 | GET | `/users/me/data` | Download everything that is kept about the user | Authenticated |
 
-The answer is one JSON object, sent as the attachment `cubiland-data.json`. `exported_at` is the time of the download. Every other member is a list of records, also where there is only one: `account`, `email_changes`, `sign_ins`, `profile`, `settings`, `lessons`, `solve_sessions`, `solves`, `algorithm_attempts`, `drill_results`, `achievements`, `coins`, and `look`.
+The answer is one JSON object, sent as the attachment `cubiland-data.json`. `exported_at` is the time of the download. Every other member is a list of records, also where there is only one: `account`, `email_changes`, `sign_ins`, `profile`, `settings`, `lessons`, `solve_sessions`, `solves`, `algorithm_attempts`, `algorithm_marks`, `drill_results`, `achievements`, `coins`, and `look`.
 
 All lists describe the same moment. Hashes of passwords and tokens are left out, and so are the emails that were sent to the user. The answer is sent while it is read from the database, so a failure in the middle ends it early and the JSON is then not complete.
 
@@ -852,7 +852,7 @@ A result has exactly the values that its drill measures:
 
 ## 10. Algorithms API
 
-The cases of the last layer, with their moves and pictures, are content of the frontend. The backend stores how long a user took to do the moves of a case, so that the lists can show the best time and the page of a case the last attempts.
+The cases of the last layer, with their moves and pictures, are content of the frontend. The backend stores how long a user took to do the moves of a case, so that the lists can show the best time and the page of a case the last attempts. It also stores which cases the user is learning or has learned.
 
 ### 10.1 Algorithm Endpoints
 
@@ -861,6 +861,9 @@ The cases of the last layer, with their moves and pictures, are content of the f
 | POST | `/algorithms/{case_id}/attempts` | Save an attempt at a case | Authenticated |
 | GET | `/algorithms/{case_id}/attempts` | Newest attempts at a case, with the best time | Authenticated |
 | GET | `/algorithms/best-times` | Best time of every case the user has tried | Authenticated |
+| GET | `/algorithms/marks` | Cases that the user marked as learning or learned | Authenticated |
+| PUT | `/algorithms/{case_id}/mark` | Mark a case | Authenticated |
+| DELETE | `/algorithms/{case_id}/mark` | Take the mark away | Authenticated |
 
 `case_id` is the set and the name of a last-layer case in lower case, such as `pll-t` or `oll-27`. There are 21 cases of PLL and 57 of OLL; any other `case_id` is answered with 404.
 
@@ -905,6 +908,12 @@ Example:
 ### 10.4 Best Times
 
 `GET /algorithms/best-times` returns `items` with `case_id`, `best_ms` and `attempt_count` of every case the user has tried, in the order of `case_id`. A case without an attempt is missing from the list.
+
+### 10.5 Marks
+
+`GET /algorithms/marks` returns `items` with `case_id` and `mark`, which is `LEARNING` or `LEARNED`. A case without a mark is missing from the list.
+
+`PUT /algorithms/{case_id}/mark` with `{"mark": "LEARNING"}` sets or changes a mark, and `DELETE` takes it away. Both are answered with 204, also when they change nothing.
 
 ## 11. Progression API
 
