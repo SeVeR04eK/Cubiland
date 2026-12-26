@@ -9,6 +9,7 @@ import { sessionsQuery } from '../api/sessionsApi';
 import styles from './AccountPage.module.css';
 import { AccountDetails } from './AccountDetails';
 import { ProfileMat } from './ProfileMat';
+import { PublicProfile } from './PublicProfile';
 import { SignedInDevices } from './SignedInDevices';
 import { SigningOut } from './SigningOut';
 import { YourData } from './YourData';
@@ -32,6 +33,7 @@ export function AccountPage() {
       </ProfileMat>
       <div data-ground="sheet" className={styles.sheet}>
         <AccountDetails username={user.username} />
+        <PublicProfile user={user} />
         <section aria-labelledby="activity">
           <h2 id="activity" className={styles.heading}>
             Your activity

@@ -7,6 +7,10 @@ export interface CurrentUser {
   /** False on a server that cannot store pictures. */
   is_avatar_editable: boolean;
   bio: string | null;
+  /** Whether the user lets everyone see the profile. */
+  is_public: boolean;
+  /** Whether an administrator keeps others from seeing it all the same. */
+  is_hidden: boolean;
   created_at: string;
   updated_at: string;
 }

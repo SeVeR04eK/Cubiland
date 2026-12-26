@@ -6,6 +6,7 @@ export interface ProfileChanges {
   username?: string;
   display_name?: string;
   bio?: string | null;
+  is_public?: boolean;
 }
 
 /** Replaces the picture of the user. */

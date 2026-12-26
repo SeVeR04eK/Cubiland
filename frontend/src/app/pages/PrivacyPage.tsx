@@ -1,12 +1,9 @@
-import type { ReactNode } from 'react';
-
 import { env } from '@/shared/config/env';
-import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { TextLink } from '@/shared/ui';
 
-import styles from './PrivacyPage.module.css';
+import { TextPage, type TextSection } from './TextPage';
 
-const SECTIONS: { question: string; answer: ReactNode }[] = [
+const SECTIONS: TextSection[] = [
   {
     question: 'Who runs Cubiland?',
     answer: (
@@ -44,6 +41,16 @@ const SECTIONS: { question: string; answer: ReactNode }[] = [
           last used, so that you can recognise it.
         </p>
       </>
+    ),
+  },
+  {
+    question: 'What do others see of me?',
+    answer: (
+      <p>
+        Nothing, unless you make your profile public on your account page. Then everyone sees your
+        picture, names, bio, best times, stars and patterns, but neither your email address nor your
+        single solves. If you report someone, only administrators learn who it was.
+      </p>
     ),
   },
   {
@@ -109,21 +116,11 @@ const SECTIONS: { question: string; answer: ReactNode }[] = [
 
 /** What happens with the data of the people who use Cubiland. */
 export function PrivacyPage() {
-  usePageTitle('Privacy');
   return (
-    <main data-ground="sheet" className={styles.sheet}>
-      <div className={styles.head}>
-        <h1 className={styles.title}>Privacy</h1>
-        <p className={styles.lead}>What Cubiland knows about you, and how to get rid of it.</p>
-      </div>
-      <dl className={styles.sections}>
-        {SECTIONS.map(({ question, answer }) => (
-          <div key={question}>
-            <dt className={styles.question}>{question}</dt>
-            <dd className={styles.answer}>{answer}</dd>
-          </div>
-        ))}
-      </dl>
-    </main>
+    <TextPage
+      title="Privacy"
+      lead="What Cubiland knows about you, and how to get rid of it."
+      sections={SECTIONS}
+    />
   );
 }

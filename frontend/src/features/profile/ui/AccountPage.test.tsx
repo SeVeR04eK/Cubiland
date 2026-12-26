@@ -97,6 +97,41 @@ describe('AccountPage', () => {
     expect(within(activity).getByText('Lesson 1 started')).toBeInTheDocument();
   });
 
+  it('makes the profile public, and copies its link', async () => {
+    // This also puts a clipboard in the browser.
+    const user = userEvent.setup();
+    const { answers } = stubAccount({ '/users/me': 'network-error' });
+    renderAccount();
+    const profile = within(screen.getByRole('region', { name: 'Public profile' }));
+    const isPublic = profile.getByRole('switch', { name: 'Public profile' });
+    expect(isPublic).not.toBeChecked();
+    expect(profile.getByRole('link', { name: 'See your profile' })).toHaveAttribute(
+      'href',
+      '/people/speedy',
+    );
+
+    await user.click(isPublic);
+    expect(await screen.findByText('Your profile was not changed')).toBeInTheDocument();
+    expect(isPublic).not.toBeChecked();
+    expect(profile.queryByRole('button', { name: 'Copy the link' })).not.toBeInTheDocument();
+
+    answers['/users/me'] = { status: 200, body: { ...testUser, is_public: true } };
+    await user.click(isPublic);
+    await user.click(await profile.findByRole('button', { name: 'Copy the link' }));
+
+    expect(isPublic).toBeChecked();
+    expect(await navigator.clipboard.readText()).toBe('http://localhost:3000/people/speedy');
+    expect(await screen.findByText('Link copied')).toBeInTheDocument();
+  });
+
+  it('tells users that an administrator has hidden their profile', () => {
+    setAuthState('authenticated', { ...testUser, is_public: true, is_hidden: true });
+    renderAccount();
+
+    expect(screen.getByText(/^An administrator has hidden your profile/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Copy the link' })).not.toBeInTheDocument();
+  });
+
   it('loads the email address again when it is missing', async () => {
     const { answers } = stubAccount({ '/auth/account': 'network-error' });
     renderAccount();

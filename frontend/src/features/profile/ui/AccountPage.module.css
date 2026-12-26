@@ -117,6 +117,21 @@
   font: var(--type-reading);
 }
 
+.switchRow {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 16px;
+  font: var(--type-label);
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
