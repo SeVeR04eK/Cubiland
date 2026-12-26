@@ -1,6 +1,6 @@
 import { useSearchParams } from 'react-router';
 
-import { type Algorithm, ALGORITHMS } from '@/features/algorithms';
+import { type Algorithm, ALGORITHMS, useOwnAlgorithms } from '@/features/algorithms';
 
 import { drillPath } from '../lib/drills';
 
@@ -14,8 +14,14 @@ export function algorithmPath(slug: string, algorithm: Algorithm, part?: 'run'):
   return `${drillPath(slug, part)}?case=${algorithm.id}`;
 }
 
-/** The case in the address, otherwise the one of the last time if there was one. */
+/**
+ * The case in the address, otherwise the one of the last time if there was one,
+ * with the moves that the user has chosen for it.
+ */
 export function usePractisedCase(lastCaseId?: string | null): Algorithm {
   const [params] = useSearchParams();
-  return algorithmOf(params.get('case')) ?? algorithmOf(lastCaseId) ?? algorithmOf(FIRST_CASE)!;
+  const own = useOwnAlgorithms();
+  return own.of(
+    algorithmOf(params.get('case')) ?? algorithmOf(lastCaseId) ?? algorithmOf(FIRST_CASE)!,
+  );
 }

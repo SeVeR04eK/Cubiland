@@ -47,6 +47,14 @@ describe('learningTextOf', () => {
   });
 });
 
+describe('learningTextOf another algorithm', () => {
+  it('explains the turn of the whole cube that it has', () => {
+    expect(learningTextOf(named('E').ways[1]!)).toBe(
+      "Learn it in these five groups. Nineteen moves in all. The y turns the whole cube the way U does. Then U' brings the top into line.",
+    );
+  });
+});
+
 describe('setUpOf', () => {
   it('uses the algorithm itself if it undoes itself', () => {
     expect(setUpOf(named('T'))).toEqual({

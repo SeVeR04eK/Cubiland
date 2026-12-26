@@ -9,6 +9,7 @@ from src.infrastructure.database.base import Base
 from src.modules.algorithms.infrastructure.models import (
     AlgorithmAttemptModel,
     CaseMarkModel,
+    ChosenAlgorithmModel,
 )
 from src.modules.analytics.infrastructure.models import DailyCountModel
 from src.modules.identity.infrastructure.models import (
@@ -41,6 +42,7 @@ __all__ = [
     "AlgorithmAttemptModel",
     "Base",
     "CaseMarkModel",
+    "ChosenAlgorithmModel",
     "CoinEntryModel",
     "CourseModel",
     "CourseSectionModel",

@@ -40,6 +40,7 @@ const hasMoves = (moves: string, part: string) => ` ${moves}`.includes(` ${part}
 /**
  * The cases that are called what was typed, or that have these moves. The best
  * kind of match decides: "T" is the case T, and not every name with a T in it.
+ * Moves are looked for in all algorithms of a case.
  */
 export function findAlgorithms(typed: string): readonly Algorithm[] {
   const query = plain(typed);
@@ -56,10 +57,11 @@ export function findAlgorithms(typed: string): readonly Algorithm[] {
     (algorithm) => namesOf(algorithm).some((each) => isWhole(each, name)),
     // "F2" is a move, although the names of F2L begin with it.
     (algorithm) => name !== 'f2' && namesOf(algorithm).some((each) => isBeginning(each, name)),
-    (algorithm) => moves !== undefined && hasMoves(algorithm.moves, moves),
+    ({ ways }) => moves !== undefined && ways.some((way) => hasMoves(way.moves, moves)),
     // "r" is another move than "R", but not everyone types it so.
-    (algorithm) =>
-      moves !== undefined && hasMoves(algorithm.moves.toLowerCase(), moves.toLowerCase()),
+    ({ ways }) =>
+      moves !== undefined &&
+      ways.some((way) => hasMoves(way.moves.toLowerCase(), moves.toLowerCase())),
   ];
   for (const matches of kinds) {
     const found = all.filter(matches);

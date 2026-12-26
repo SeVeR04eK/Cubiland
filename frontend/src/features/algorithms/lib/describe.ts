@@ -1,7 +1,7 @@
 import { cubeStateFromMoves, invertMoves, SOLVED_CUBE, splitMoves } from '@/shared/lib/cubeState';
 import { numberWord, numberWordCapital } from '@/shared/lib/numberWords';
 
-import type { Algorithm } from './algorithms';
+import type { Algorithm, Way } from './algorithms';
 import { allMoves, lastLayerOf } from './lastLayer';
 
 /** Enough for the longest algorithm. */
@@ -36,13 +36,20 @@ export function summaryOf(algorithm: Algorithm): string {
   return `${pieces.charAt(0).toUpperCase()}${pieces.slice(1)} ${isSwap ? 'swap' : 'go round'}`;
 }
 
+const WHOLE_TURNS = [
+  { turn: 'x', like: 'R' },
+  { turn: 'y', like: 'U' },
+];
+
 /** How to learn the moves: in their parts, and what else is to know about them. */
-export function learningTextOf({ moves, parts, lastTurn }: Algorithm): string {
+export function learningTextOf({ moves, parts, lastTurn }: Way): string {
   const count = turnsOf(moves).length;
   return [
     parts.length > 1 && `Learn it in these ${numberWord(parts.length)} groups.`,
     `${numberWordCapital(count, LAST_WORD)} moves in all.`,
-    /[xyz]/.test(moves) && 'The x turns the whole cube the way R does.',
+    ...WHOLE_TURNS.filter(({ turn }) => moves.includes(turn)).map(
+      ({ turn, like }) => `The ${turn} turns the whole cube the way ${like} does.`,
+    ),
     lastTurn && `Then ${lastTurn} brings the top into line.`,
   ]
     .filter(Boolean)

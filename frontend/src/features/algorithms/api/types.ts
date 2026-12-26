@@ -18,6 +18,12 @@ export interface CaseAttempts {
 /** What the user says about a case. A case that is not begun has no mark. */
 export type Mark = 'LEARNING' | 'LEARNED';
 
+/** The moves that the user chose in place of the usual ones. */
+export interface ChosenMoves {
+  case_id: string;
+  moves: string;
+}
+
 export interface CaseMark {
   case_id: string;
   mark: Mark;

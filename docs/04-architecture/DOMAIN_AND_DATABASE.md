@@ -449,6 +449,8 @@ Attributes:
 
 The best time of a case is calculated from its attempts and not stored. Attempts never change and are deleted with the account.
 
+Two more tables have at most one row per user and case, and are deleted with the account too. A `CaseMark` (`algorithms_case_marks`) says whether the user is learning a case or has learned it. A `ChosenAlgorithm` (`algorithms_chosen_algorithms`) holds the moves that the user chose in place of the usual ones. It stores the moves and not a number, so that a choice means the same after the list of algorithms has changed.
+
 ### 4.17 AchievementAward
 
 Represents an achievement that a user has earned.

@@ -361,6 +361,11 @@ the server.
 - **One case:** `/algorithms/pll-t` shows a case from all sides, with its moves and
   a cube that does them (`createMovePlayer`, shared with the lessons). It keeps the
   `?q=` of the list for the way back.
+- **Other algorithms:** `lib/otherWays.ts` has further algorithms for most cases, each
+  written so that it solves the case as it is held. A test proves this for all of
+  them. `useOwnAlgorithms().of(case)` gives a case with the moves that the user has
+  chosen, and every place that shows moves uses it. A visitor's choice stays in
+  memory.
 - **Times:** a signed-in user sees the best time of each case of PLL in the list, and
   the last twelve attempts on the page of a case. The keys of both queries begin with
   `['algorithms', 'attempts']`, so whatever saves an attempt refreshes them together.

@@ -95,6 +95,18 @@ describe('One algorithm, ten times', () => {
       expect(await heading('Jb')).toBeInTheDocument();
     });
 
+    it('has the moves that the user has chosen', async () => {
+      const api = stubPracticeApi();
+      api.choices = [{ case_id: 'pll-t', moves: "R2 U R2 U' R2 U' D R2 U' R2 U R2 D'" }];
+      renderPractice('/practice/one-algorithm');
+
+      expect(await screen.findByText('T, 13 moves')).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('link', { name: 'Start ten times' }));
+      expect(await screen.findByLabelText('The moves of T')).toHaveTextContent(
+        "R2 U R2 U' R2 U' D R2 U' R2 U R2 D'",
+      );
+    });
+
     it('goes on with the case of the last time', async () => {
       stubPracticeApi([lastRun]);
       renderPractice('/practice/one-algorithm');

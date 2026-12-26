@@ -4,6 +4,7 @@ from typing import Protocol
 from src.modules.algorithms.domain import (
     AlgorithmAttemptRepository,
     CaseMarkRepository,
+    ChosenAlgorithmRepository,
 )
 
 
@@ -17,5 +18,6 @@ class AlgorithmsUnitOfWork(Protocol):
 
     attempts: AlgorithmAttemptRepository
     marks: CaseMarkRepository
+    choices: ChosenAlgorithmRepository
 
     def transaction(self) -> AbstractAsyncContextManager[AlgorithmsUnitOfWork]: ...

@@ -4,11 +4,13 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Response, status
 
 from src.modules.algorithms.application.attempt_service import AttemptService
+from src.modules.algorithms.application.choice_service import ChoiceService
 from src.modules.algorithms.application.exceptions import AttemptIdUnavailableError
 from src.modules.algorithms.application.mark_service import MarkService
 from src.modules.algorithms.domain import CASE_IDS
 from src.modules.algorithms.presentation.dependencies import (
     get_attempt_service,
+    get_choice_service,
     get_mark_service,
 )
 from src.modules.algorithms.presentation.schemas import (
@@ -18,6 +20,9 @@ from src.modules.algorithms.presentation.schemas import (
     CaseAttemptsResponse,
     CaseMarkResponse,
     CaseMarksResponse,
+    ChooseAlgorithmRequest,
+    ChosenAlgorithmResponse,
+    ChosenAlgorithmsResponse,
     SaveAttemptRequest,
     SetMarkRequest,
     SlowCaseResponse,
@@ -39,6 +44,7 @@ def _known_case(
 type CurrentUserIdDependency = Callable[..., Awaitable[UserId]]
 type Attempts = Annotated[AttemptService, Depends(get_attempt_service)]
 type Marks = Annotated[MarkService, Depends(get_mark_service)]
+type Choices = Annotated[ChoiceService, Depends(get_choice_service)]
 type CaseId = Annotated[str, Depends(_known_case)]
 
 
@@ -115,6 +121,43 @@ def build_router(current_user_id: CurrentUserIdDependency) -> APIRouter:
         service: Marks,
     ) -> None:
         await service.remove_mark(user_id, case_id)
+
+    @router.get(
+        "/choices",
+        description=(
+            "The algorithms that the user chose in place of the usual ones. A "
+            "case that is solved with its usual algorithm is missing."
+        ),
+    )
+    async def list_choices(
+        user_id: Annotated[UserId, Depends(current_user_id)],
+        service: Choices,
+    ) -> ChosenAlgorithmsResponse:
+        choices = await service.list_choices(user_id)
+        return ChosenAlgorithmsResponse(
+            items=[ChosenAlgorithmResponse.from_choice(chosen) for chosen in choices]
+        )
+
+    @router.put("/{case_id}/choice", status_code=status.HTTP_204_NO_CONTENT)
+    async def choose_algorithm(
+        case_id: CaseId,
+        body: ChooseAlgorithmRequest,
+        user_id: Annotated[UserId, Depends(current_user_id)],
+        service: Choices,
+    ) -> None:
+        await service.choose(user_id, case_id, body.moves)
+
+    @router.delete(
+        "/{case_id}/choice",
+        status_code=status.HTTP_204_NO_CONTENT,
+        description="Goes back to the usual algorithm. Repeating it changes nothing.",
+    )
+    async def remove_choice(
+        case_id: CaseId,
+        user_id: Annotated[UserId, Depends(current_user_id)],
+        service: Choices,
+    ) -> None:
+        await service.remove_choice(user_id, case_id)
 
     @router.post(
         "/{case_id}/attempts",

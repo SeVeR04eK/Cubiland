@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Navigate } from 'react-router';
 
+import { useOwnAlgorithms } from '@/features/algorithms';
 import { useTimeDecimals } from '@/features/settings';
 
 import { type Drill, drillPath } from '../lib/drills';
@@ -34,12 +35,13 @@ function Repetitions({ drill, cases }: { drill: Drill; cases: readonly SlowCase[
       REPETITIONS,
     ),
   );
+  const own = useOwnAlgorithms();
   const slowCase = (caseId: string) => cases.find(({ algorithm }) => algorithm.id === caseId)!;
 
   return (
     <TimedMoves
       drill={drill}
-      cases={drawn}
+      cases={drawn.map(own.of)}
       reminder="Only the moves count, so begin with any cube. The next case comes after each time."
       comparison={({ caseId }) => {
         const { algorithm, usualMs } = slowCase(caseId);

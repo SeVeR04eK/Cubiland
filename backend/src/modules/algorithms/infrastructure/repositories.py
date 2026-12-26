@@ -9,12 +9,14 @@ from src.modules.algorithms.domain import (
     CaseAttempts,
     CaseMark,
     CaseRecord,
+    ChosenAlgorithm,
     Mark,
     RecentAverage,
 )
 from src.modules.algorithms.infrastructure.models import (
     AlgorithmAttemptModel,
     CaseMarkModel,
+    ChosenAlgorithmModel,
 )
 from src.shared.domain import UserId
 
@@ -185,6 +187,56 @@ class SqlAlchemyCaseMarkRepository:
             delete(CaseMarkModel).where(
                 CaseMarkModel.user_id == user_id.value,
                 CaseMarkModel.case_id == case_id,
+            )
+        )
+
+
+class SqlAlchemyChosenAlgorithmRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def list_of(self, user_id: UserId) -> list[ChosenAlgorithm]:
+        models = await self._session.scalars(
+            select(ChosenAlgorithmModel)
+            .where(ChosenAlgorithmModel.user_id == user_id.value)
+            .order_by(ChosenAlgorithmModel.case_id)
+        )
+        return [
+            ChosenAlgorithm(
+                user_id=user_id,
+                case_id=model.case_id,
+                moves=model.moves,
+                chosen_at=model.chosen_at,
+            )
+            for model in models
+        ]
+
+    async def put(self, chosen: ChosenAlgorithm) -> None:
+        added = insert(ChosenAlgorithmModel).values(
+            user_id=chosen.user_id.value,
+            case_id=chosen.case_id,
+            moves=chosen.moves,
+            chosen_at=chosen.chosen_at,
+        )
+        await self._session.execute(
+            added.on_conflict_do_update(
+                index_elements=[
+                    ChosenAlgorithmModel.user_id,
+                    ChosenAlgorithmModel.case_id,
+                ],
+                set_={
+                    "moves": added.excluded.moves,
+                    "chosen_at": added.excluded.chosen_at,
+                },
+                where=ChosenAlgorithmModel.moves != added.excluded.moves,
+            )
+        )
+
+    async def remove(self, user_id: UserId, case_id: str) -> None:
+        await self._session.execute(
+            delete(ChosenAlgorithmModel).where(
+                ChosenAlgorithmModel.user_id == user_id.value,
+                ChosenAlgorithmModel.case_id == case_id,
             )
         )
 

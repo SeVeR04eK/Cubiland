@@ -140,6 +140,18 @@
   }
 }
 
+.ways {
+  display: grid;
+}
+
+.way {
+  grid-area: 1 / 1;
+}
+
+.unseen {
+  visibility: hidden;
+}
+
 .parts {
   display: flex;
   flex-wrap: wrap;

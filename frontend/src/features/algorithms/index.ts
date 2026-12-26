@@ -1,6 +1,6 @@
 export { type NewAttempt, refreshAttempts, saveAttempts } from './api/attemptsApi';
 export { slowestCasesQuery } from './api/queries';
-export type { SlowCase } from './api/types';
+export type { ChosenMoves, SlowCase } from './api/types';
 export {
   type Algorithm,
   type AlgorithmGroup,
@@ -14,6 +14,7 @@ export {
 export { cubeOf, drawnCubeOf, lastLayerOf } from './lib/lastLayer';
 export { listOf, listPath } from './lib/paths';
 export { recognitionOf } from './lib/recognition';
+export { useOwnAlgorithms } from './model/useOwnAlgorithms';
 export { AlgorithmPage } from './ui/AlgorithmPage';
 export { AlgorithmsPage } from './ui/AlgorithmsPage';
 export { CasePicture } from './ui/CasePicture';

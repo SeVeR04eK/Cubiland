@@ -14,6 +14,7 @@ import { labelOf, stateOf } from '../lib/marks';
 import { casePath } from '../lib/paths';
 import { holdingOf, recognitionOf } from '../lib/recognition';
 import type { CaseMarks } from '../model/useMarks';
+import { useOwnAlgorithms } from '../model/useOwnAlgorithms';
 import { CasePicture } from './CasePicture';
 import { MarkChoice } from './MarkChoice';
 import { MarkSign } from './MarkSign';
@@ -126,7 +127,8 @@ interface ChosenCaseProps {
 }
 
 function ChosenCase({ algorithm, path, marks }: ChosenCaseProps) {
-  const { set, name, nickname, moves } = algorithm;
+  const { set, name, nickname } = algorithm;
+  const { moves } = useOwnAlgorithms().of(algorithm);
 
   return (
     <aside data-ground="mat" aria-label="Chosen case" className={styles.panel}>

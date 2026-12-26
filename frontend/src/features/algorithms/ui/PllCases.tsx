@@ -12,6 +12,7 @@ import { type Algorithm, groupsOf } from '../lib/algorithms';
 import { labelOf, stateOf } from '../lib/marks';
 import { casePath } from '../lib/paths';
 import { useBestTimes } from '../model/useBestTimes';
+import { useOwnAlgorithms } from '../model/useOwnAlgorithms';
 import type { CaseMarks } from '../model/useMarks';
 import { CasePicture } from './CasePicture';
 import { MarkSign } from './MarkSign';
@@ -30,6 +31,7 @@ export interface CasesProps {
 /** The cases of PLL with their moves, by what the moves change. */
 export function PllCases({ algorithms, shown, marks, filter }: CasesProps) {
   const bestOf = useBestTimes();
+  const own = useOwnAlgorithms();
 
   return (
     <div data-ground="sheet" className={styles.sheet}>
@@ -55,7 +57,7 @@ export function PllCases({ algorithms, shown, marks, filter }: CasesProps) {
                     </h3>
                     <CaseMark mark={marks?.of(algorithm.id)} />
                   </div>
-                  <p className={styles.moves}>{spacedMoves(algorithm.moves)}</p>
+                  <p className={styles.moves}>{spacedMoves(own.of(algorithm).moves)}</p>
                   <BestTime ms={bestOf(algorithm.id)} />
                 </div>
               </li>

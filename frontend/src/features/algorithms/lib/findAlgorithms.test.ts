@@ -63,6 +63,10 @@ describe('findAlgorithms', () => {
     expect(names("U' R' U' R U R' F")).toContain('T');
   });
 
+  it('finds the moves of any algorithm of a case', () => {
+    expect(names("R2 U R2 U' R2 U' D")).toEqual(['T']);
+  });
+
   it('tells a wide move from a turn of one layer', () => {
     const wide = names("r U R' U'");
 
