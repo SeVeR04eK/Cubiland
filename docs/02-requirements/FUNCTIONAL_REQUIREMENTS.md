@@ -137,10 +137,10 @@ The statistics are the personal best, the mean, the current and best Single, Mo3
 | FR-GAM-006 | The system MUST record currency grants and deductions as traceable transactions. | TBD (Post-MVP) |
 | FR-GAM-007 | The system MUST grant currency only for approved reward events. | TBD (Post-MVP) |
 | FR-GAM-008 | The system SHOULD display user progression level and relevant progress. | TBD (Post-MVP) |
-| FR-GAM-009 | The system MUST apply approved leaderboard eligibility and ranking rules when displaying rankings. | TBD (Post-MVP) |
+| FR-GAM-009 | The system MUST apply approved leaderboard eligibility and ranking rules when displaying rankings. | MUST |
 | FR-GAM-010 | The system MUST prevent cosmetic purchases from changing gameplay outcomes or competitive performance. | TBD (Post-MVP) |
 
-The achievements, their stars and the levels are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), sections 7 and 9, and the coins in section 8. Leaderboard rules are TBD.
+The achievements, their stars and the levels are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), sections 7 and 9, and the coins in section 8. The rules of the leaderboards are in section 12.
 
 ## 10. Cosmetic Shop
 
@@ -166,11 +166,11 @@ The items, their prices and the rules for using them are defined in [BUSINESS_RU
 | FR-CHL-001 | The system COULD display published challenges and their participation rules. | COULD |
 | FR-CHL-002 | The system COULD record eligible challenge participation and results. | COULD |
 | FR-CMP-001 | The system MAY support competitions with defined eligibility, time windows, and result rules. | TBD |
-| FR-CMP-002 | The system MAY provide leaderboards based on approved ranking rules. | TBD |
+| FR-CMP-002 | The system SHOULD provide leaderboards for the best times and the stars. | SHOULD |
 | FR-COM-001 | The system MAY provide community discussion or chat capabilities. | TBD |
 | FR-COM-002 | If community features are released, the system MUST provide an approved moderation and reporting mechanism. | MUST |
 
-Competition formats and anti-cheat controls are TBD. Reports and moderation are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), section 13.
+Competition formats are TBD. The rules of the leaderboards are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), section 12, and reports and moderation are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), section 13.
 
 ## 12. Content Discovery and Localisation
 

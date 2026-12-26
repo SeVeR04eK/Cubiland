@@ -346,10 +346,13 @@ Responsible for what users see of each other.
 Main responsibilities:
 
 - Showing public profiles with the best times and achievements.
+- Ranking users on the leaderboards.
 - Taking reports about profiles.
 - Letting administrators hide a profile and show it again.
 
 Community reads what other modules have stored and uses only their domains; `src/composition/community.py` supplies the repositories. Whether a profile is visible is decided by `UserProfile.is_visible` alone. Everything that shows a user to others has to respect it.
+
+The best average of a user can be anywhere in their history, so the standings are stored. The Celery task `community.renew_leaderboards` renews them every hour, and `LeaderboardService.get_own_place` those of the user who looks at a leaderboard.
 
 ## 6. Module Boundaries and Dependencies
 

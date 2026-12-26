@@ -1274,6 +1274,31 @@ A profile that is private or hidden answers with `404 Not Found`, just like one 
 
 A report is `{"text": "…"}` with 1 to 500 characters, and answers with `204 No Content`. Another one about the same profile takes the place of the first. A user can send ten in an hour and cannot report themself (`422 Unprocessable Entity`).
 
+### 15.2 Leaderboards
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| GET | `/leaderboards/{board}` | List the first hundred places | Public |
+| GET | `/leaderboards/{board}/me` | Retrieve one's own place | Authenticated |
+
+`board` is `SINGLE`, `AO5`, `AO12`, `AO100` or `STARS`.
+
+```json
+{
+  "items": [
+    {
+      "place": 1,
+      "value": 7340,
+      "person": { "username": "marta_cubes", "display_name": "Marta", "avatar_media_id": null }
+    }
+  ]
+}
+```
+
+`value` is in milliseconds, or in stars for `STARS`. Users with the same value share a place.
+
+One's own place takes the latest solves into account, and brings them to the leaderboard as well: `{"is_visible": true, "place": 14, "value": 9120}`. `place` and `value` are `null` without anything to rank, and also when `is_visible` is `false`, because others do not see the profile.
+
 ## 16. Authorization Rules
 
 The API uses role-based access control with the roles `USER` and `ADMIN`.

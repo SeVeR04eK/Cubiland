@@ -127,10 +127,10 @@ The formulas follow the [WCA Regulations](https://www.worldcubeassociation.org/r
 |---|---|
 | BR-STR-001 | Stars are an achievement or score metric. |
 | BR-STR-002 | Stars are not spendable currency. |
-| BR-STR-003 | Stars may contribute to leaderboards. |
+| BR-STR-003 | Stars have a leaderboard of their own. They do not change the place on another one. |
 | BR-STR-004 | **Decided 2026-12-26:** Stars come only from achievements. Each achievement is worth a fixed number of them, listed in section 9. |
 | BR-STR-005 | **Decided 2026-12-26:** Stars are never lost. An achievement stays when the solve that brought it is deleted or gets a penalty. |
-| BR-STR-006 | Leaderboard eligibility, ranking, tie-breaking, and season rules are **TBD**. |
+| BR-STR-006 | The rules of the leaderboards are in section 12. |
 
 ## 8. In-Game Currency
 
@@ -246,8 +246,10 @@ The digits change every large time, the mat the dark ground of every page, and t
 | BR-CHL-001 | Challenges must have published participation conditions before users can join. |
 | BR-CHL-002 | Challenge scoring and reward rules are **TBD**. |
 | BR-CMP-001 | Competitions must define eligibility, timing, result validation, and ranking rules before launch. |
-| BR-CMP-002 | Anti-cheat and dispute-handling policies are **TBD**. |
-| BR-CMP-003 | Whether leaderboards are global, friends-only, seasonal, method-specific, or otherwise segmented is **TBD**. |
+| BR-CMP-002 | **Decided 2026-12-26:** Times are what users have saved themselves, whether measured, typed in or imported. Nobody checks them, and the pages that rank them say so. Solves under 2.50 seconds are left out of every ranking, because nobody has ever been that fast; most often the timer was stopped by accident. Whoever is not honest can be reported like any other profile (section 13). |
+| BR-CMP-003 | **Decided 2026-12-26:** There are leaderboards for the best single, Ao5, Ao12 and Ao100, and for the stars. They hold all users with a visible profile and cover all time. |
+| BR-CMP-004 | **Decided 2026-12-26:** Users with the same value share a place, and the places after it are left out: 1, 1, 3. A leaderboard shows the first hundred places, and to signed-in users their own. |
+| BR-CMP-005 | **Decided 2026-12-26:** The places are renewed every hour, and those of a user when they look at a leaderboard. A profile that is no longer visible leaves the leaderboards at once. |
 
 ## 13. Community Rules
 
@@ -271,7 +273,7 @@ The digits change every large time, the mat the dark ground of every page, and t
 |---|---|---|
 | DEC-001 | CFOP versus Full CFOP scope | **Decided 2026-11-22** | Both excluded from MVP. |
 | DEC-002 | Lesson Reminders schedule, cadence, and notification channels | TBD |
-| DEC-003 | Stars earning formula and leaderboard impact | **Decided 2026-12-26** — see BR-STR-004 and BR-STR-005. The impact on leaderboards is TBD. |
+| DEC-003 | Stars earning formula and leaderboard impact | **Decided 2026-12-26** — see BR-STR-003 to BR-STR-005. |
 | DEC-005 | Currency earning/spending rules | **Decided 2026-12-26** — see section 8 |
 | DEC-006 | Achievement catalogue and rewards | **Decided 2026-12-26** — see section 9 |
 | DEC-007 | Level and XP model | **Decided 2026-12-26** — see BR-LVL-002 and BR-LVL-003 |

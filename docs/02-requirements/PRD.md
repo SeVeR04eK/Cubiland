@@ -234,7 +234,7 @@ The following questions are tracked as TBD decisions. Where a decision has alrea
 | 4 | Which statistics are available to free users, and which require Premium? | Open | Original notation `50/50` retained. |
 | 5 | Which challenges or tasks are included in the initial release? | **Decided 2026-11-22** | Practice challenges are excluded from MVP. |
 | 6 | How are user levels calculated, and what do they unlock? | **Decided 2026-12-26** | From the stars alone. A level unlocks nothing. |
-| 7 | How are stars awarded, and exactly how do they affect leaderboards? | **Decided 2026-12-26** | Each achievement brings a fixed number of stars. Their effect on leaderboards is TBD. |
+| 7 | How are stars awarded, and exactly how do they affect leaderboards? | **Decided 2026-12-26** | Each achievement brings a fixed number of stars. The stars have a leaderboard of their own. |
 | 8 | Which achievements exist, and which achievements award currency? | **Decided 2026-12-26** | The 14 achievements of `BUSINESS_RULES.md`, section 9. All but the two for lessons bring coins, as listed in section 8. |
 | 9 | What are the currency earning and spending rules? | **Decided 2026-12-26** | See `BUSINESS_RULES.md`, sections 8 and 10. |
 | 10 | Which cosmetic items are available in the shop at launch? | **Decided 2026-12-26** | Four kinds of timer digits, five mats and four sticker sets. |
