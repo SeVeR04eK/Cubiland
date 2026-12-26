@@ -14,9 +14,11 @@ from fastapi.testclient import TestClient
 from src.core.rate_limiting import limiter
 from src.main import api_app
 from src.modules.algorithms.application.attempt_service import AttemptService
+from src.modules.algorithms.application.choice_service import ChoiceService
 from src.modules.algorithms.application.mark_service import MarkService
 from src.modules.algorithms.presentation.dependencies import (
     get_attempt_service,
+    get_choice_service,
     get_mark_service,
 )
 from src.modules.identity.domain.value_objects.role import Role
@@ -31,6 +33,8 @@ BEST_TIMES = "/api/v1/algorithms/best-times"
 SLOWEST = "/api/v1/algorithms/slowest"
 MARKS = "/api/v1/algorithms/marks"
 MARK = "/api/v1/algorithms/pll-t/mark"
+CHOICES = "/api/v1/algorithms/choices"
+CHOICE = "/api/v1/algorithms/pll-t/choice"
 VALID_ATTEMPT = {
     "id": str(uuid4()),
     "duration_ms": 3_340,
@@ -45,6 +49,7 @@ def anonymous_client() -> Iterator[TestClient]:
         AttemptService
     )
     api_app.dependency_overrides[get_mark_service] = lambda: AsyncMock(MarkService)
+    api_app.dependency_overrides[get_choice_service] = lambda: AsyncMock(ChoiceService)
     limiter.reset()
     with_client = TestClient(api_app, raise_server_exceptions=False)
     try:
@@ -73,6 +78,9 @@ def client(anonymous_client: TestClient) -> TestClient:
         ("GET", MARKS),
         ("PUT", MARK),
         ("DELETE", MARK),
+        ("GET", CHOICES),
+        ("PUT", CHOICE),
+        ("DELETE", CHOICE),
     ],
 )
 def test_every_endpoint_needs_a_signed_in_user(
@@ -132,6 +140,20 @@ def test_unknown_case_cannot_be_marked(client: TestClient, method: str) -> None:
 )
 def test_only_the_two_marks_can_be_set(client: TestClient, body: Any) -> None:
     assert client.put(MARK, json=body).status_code == 422
+
+
+@pytest.mark.parametrize("method", ["PUT", "DELETE"])
+def test_unknown_case_has_no_choice(client: TestClient, method: str) -> None:
+    body = {"moves": "R U R'"} if method == "PUT" else None
+
+    response = client.request(method, "/api/v1/algorithms/pll-q/choice", json=body)
+
+    assert response.status_code == 404
+
+
+@pytest.mark.parametrize("moves", [None, "", "R U Q", "R U\n", "R " * 60 + "R"])
+def test_only_moves_can_be_chosen(client: TestClient, moves: Any) -> None:
+    assert client.put(CHOICE, json={"moves": moves}).status_code == 422
 
 
 @pytest.mark.parametrize("limit", ["0", "101", "many"])

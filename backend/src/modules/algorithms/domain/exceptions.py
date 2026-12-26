@@ -8,3 +8,7 @@ class InvalidAlgorithmAttemptError(AlgorithmsDomainError):
 
 class InvalidCaseMarkError(AlgorithmsDomainError):
     """Raised when a mark is built with an invalid value."""
+
+
+class InvalidChosenAlgorithmError(AlgorithmsDomainError):
+    """Raised when a choice is built with an invalid value."""

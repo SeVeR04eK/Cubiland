@@ -77,6 +77,18 @@ class Api(httpx2.AsyncClient):
         assert response.status_code == 200, response.text
         return {item["case_id"]: item["mark"] for item in response.json()["items"]}
 
+    async def choose(self, case_id: str, moves: str | None) -> None:
+        path = f"{ALGORITHMS}/{case_id}/choice"
+        response = await (
+            self.put(path, json={"moves": moves}) if moves else self.delete(path)
+        )
+        assert response.status_code == 204, response.text
+
+    async def choices(self) -> dict[str, str]:
+        response = await self.get(f"{ALGORITHMS}/choices")
+        assert response.status_code == 200, response.text
+        return {item["case_id"]: item["moves"] for item in response.json()["items"]}
+
 
 def _body(**values: Any) -> dict[str, Any]:
     return {
@@ -325,6 +337,39 @@ async def test_marks_of_another_user_are_neither_shown_nor_changed(api: Api) -> 
 
     api.user, api.other_user = api.other_user, api.user
     assert await api.marks() == {"pll-t": "LEARNING"}
+
+
+async def test_a_case_has_the_algorithm_that_was_chosen_last(api: Api) -> None:
+    assert await api.choices() == {}
+
+    await api.choose("pll-t", "R U R'")
+    await api.choose("f2l-1", "R' F R F'")
+    await api.choose("pll-t", "R2 U R2")
+
+    assert await api.choices() == {"f2l-1": "R' F R F'", "pll-t": "R2 U R2"}
+
+
+async def test_a_choice_can_be_taken_back_more_than_once(api: Api) -> None:
+    await api.choose("pll-t", "R U R'")
+    await api.choose("pll-y", "F R' F")
+
+    await api.choose("pll-t", None)
+    await api.choose("pll-t", None)
+
+    assert await api.choices() == {"pll-y": "F R' F"}
+
+
+async def test_choices_of_another_user_are_neither_shown_nor_changed(
+    api: Api,
+) -> None:
+    await api.choose("pll-t", "R U R'")
+    api.user, api.other_user = api.other_user, api.user
+
+    assert await api.choices() == {}
+    await api.choose("pll-t", None)
+
+    api.user, api.other_user = api.other_user, api.user
+    assert await api.choices() == {"pll-t": "R U R'"}
 
 
 async def _count(sessions: Sessions, user: UserId) -> int:

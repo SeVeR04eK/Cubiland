@@ -7,8 +7,11 @@ import pytest
 from src.modules.algorithms.domain import (
     CASE_IDS,
     MAX_DURATION_MS,
+    MAX_MOVES_LENGTH,
     AlgorithmAttempt,
+    ChosenAlgorithm,
     InvalidAlgorithmAttemptError,
+    InvalidChosenAlgorithmError,
 )
 from src.shared.domain import UserId
 
@@ -64,3 +67,39 @@ def test_attempt_accepts_the_limits(changes: dict[str, Any]) -> None:
 def test_attempt_rejects_invalid_values(changes: dict[str, Any]) -> None:
     with pytest.raises(InvalidAlgorithmAttemptError):
         _attempt(**changes)
+
+
+def _choice(**changes: Any) -> ChosenAlgorithm:
+    values: dict[str, Any] = {
+        "user_id": UserId.new(),
+        "case_id": "pll-t",
+        "moves": "R U R' U'",
+        "chosen_at": NOW,
+    }
+    return ChosenAlgorithm(**(values | changes))
+
+
+@pytest.mark.parametrize(
+    "moves",
+    ["U", "x R' U R' D2 R U' R' D2 R2 x'", "S R U R' U' R' F R f'", "M2 E u2 y"],
+)
+def test_choice_accepts_the_moves_of_a_cube(moves: str) -> None:
+    assert _choice(moves=moves).moves == moves
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"case_id": "pll-q"},
+        {"moves": ""},
+        {"moves": "R U Q"},
+        {"moves": "R  U"},
+        {"moves": "R U\n"},
+        {"moves": "R3"},
+        {"moves": " ".join(["R"] * (MAX_MOVES_LENGTH // 2 + 1))},
+        {"chosen_at": NOW.replace(tzinfo=None)},
+    ],
+)
+def test_choice_rejects_invalid_values(changes: dict[str, Any]) -> None:
+    with pytest.raises(InvalidChosenAlgorithmError):
+        _choice(**changes)

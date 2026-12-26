@@ -61,3 +61,16 @@ class CaseMarkModel(Base):
     __table_args__ = (
         CheckConstraint("mark IN ('LEARNING', 'LEARNED')", name="mark_valid"),
     )
+
+
+class ChosenAlgorithmModel(Base):
+    __tablename__ = "algorithms_chosen_algorithms"
+
+    user_id: Mapped[UUID] = mapped_column(
+        PGUUID(as_uuid=True),
+        ForeignKey("identity_users.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    case_id: Mapped[str] = mapped_column(String(10), primary_key=True)
+    moves: Mapped[str] = mapped_column(String(120), nullable=False)
+    chosen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

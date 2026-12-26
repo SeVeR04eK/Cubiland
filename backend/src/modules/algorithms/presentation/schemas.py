@@ -7,10 +7,13 @@ from pydantic import UUID4, BaseModel, ConfigDict, Field
 from src.core.schema_types import UtcDatetime
 from src.modules.algorithms.domain import (
     MAX_DURATION_MS,
+    MAX_MOVES_LENGTH,
+    MOVES_PATTERN,
     AlgorithmAttempt,
     CaseAttempts,
     CaseMark,
     CaseRecord,
+    ChosenAlgorithm,
     Mark,
     RecentAverage,
 )
@@ -116,3 +119,27 @@ class CaseMarkResponse(BaseModel):
 
 class CaseMarksResponse(BaseModel):
     items: list[CaseMarkResponse]
+
+
+class ChooseAlgorithmRequest(BaseModel):
+    # A misspelt field must not be dropped silently.
+    model_config = ConfigDict(extra="forbid")
+
+    moves: str = Field(
+        max_length=MAX_MOVES_LENGTH,
+        pattern=MOVES_PATTERN,
+        examples=["R2 U R2 U' R2 U' D R2 U' R2 U R2 D'"],
+    )
+
+
+class ChosenAlgorithmResponse(BaseModel):
+    case_id: str
+    moves: str
+
+    @classmethod
+    def from_choice(cls, chosen: ChosenAlgorithm) -> Self:
+        return cls(case_id=chosen.case_id, moves=chosen.moves)
+
+
+class ChosenAlgorithmsResponse(BaseModel):
+    items: list[ChosenAlgorithmResponse]
