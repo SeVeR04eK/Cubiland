@@ -1,6 +1,6 @@
 import { Outlet } from 'react-router';
 
-import { useAuthStore } from '@/features/identity';
+import { pictureOf, useAuthStore } from '@/features/identity';
 import { courseToContinue, useCourseList } from '@/features/learning';
 import { formatFullDay } from '@/shared/lib/formatDate';
 import { Avatar, ButtonLink, Tabs } from '@/shared/ui';
@@ -26,7 +26,12 @@ export function ProfileLayout() {
     <main className={styles.page}>
       <div data-ground="mat" className={styles.head}>
         <div className={styles.user}>
-          <Avatar name={user.display_name} size={96} className={styles.picture} />
+          <Avatar
+            name={user.display_name}
+            picture={pictureOf(user)}
+            size={96}
+            className={styles.picture}
+          />
           <div className={styles.about}>
             <h1 className={styles.name}>{user.display_name}</h1>
             <p className={styles.since}>

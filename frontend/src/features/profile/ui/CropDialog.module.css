@@ -1,0 +1,37 @@
+/* As wide as the dialog, and on a low screen no higher than leaves room for the rest. */
+.area {
+  display: grid;
+  gap: 12px;
+  width: min(100%, 50dvh);
+  margin-top: 20px;
+}
+
+/* The corners of the picture beside the name. */
+.picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14%;
+  background: var(--soft);
+  cursor: grab;
+  touch-action: none;
+}
+
+.picture:active {
+  cursor: grabbing;
+}
+
+.zoom {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  font: var(--type-label-strong);
+}
+
+.zoom input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--action-ground);
+}

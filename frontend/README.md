@@ -202,7 +202,10 @@ content, and when there is no tab bar.
 `/account/password`, `/account/email` and `/settings`. The profile is the auth
 store's `user`; saving sends only the changed fields to `PATCH /users/me` and
 puts the answer back in the store, so the header follows. `ProfileMat` shows the
-picture and the names, on the edit page as they are typed. The email address
+picture and the names, on the edit page as they are typed. There, `ProfilePicture`
+lets the user choose their own picture and `CropDialog` the part to show. The
+canvas that they see is what is sent, so the file is small however large the photo
+is. `pictureOf` says where the picture of a user is. The email address
 comes from `GET /auth/account`. A new password ends every session, so its page
 signs the user out and leads to the message that `/reset-password` shows too. A
 new address is used once its link is opened on `/confirm-email`; until then the
@@ -705,7 +708,7 @@ it once, with a name that also fits while the page is loading.
 | `MatPage`                                       | A page that says what has happened and where to go on, such as a failed load or a wrong address                                                                                         |
 | `Skeleton`                                      | A gray shape where content is loading; say what is loading in a text for screen readers                                                                                                 |
 | `Cube`, `TurningCube`, `CubeNet`, `StickerFace` | A 3×3×3 cube in any state, one that turns its layers, all six sides unfolded for a scramble, and one face from the front                                                                |
-| `Avatar`, `RecordTag`, `Logo`                   | The picture made from a name, the mark of a personal best, and the logo                                                                                                                 |
+| `Avatar`, `RecordTag`, `Logo`                   | The user's own picture or the one made from the name, the mark of a personal best, and the logo                                                                                         |
 | `TopBarEnd`                                     | Puts something at the end of the top bar of a phone                                                                                                                                     |
 
 Toasts render behind an open modal dialog, which sits in the browser's top

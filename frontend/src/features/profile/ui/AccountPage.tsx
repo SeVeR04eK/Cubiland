@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { useAuthStore } from '@/features/identity';
+import { pictureOf, useAuthStore } from '@/features/identity';
 import { LessonActivity, useCourseList } from '@/features/learning';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { ButtonLink } from '@/shared/ui';
@@ -24,7 +24,7 @@ export function AccountPage() {
 
   return (
     <main className={styles.page}>
-      <ProfileMat name={user.display_name} username={user.username}>
+      <ProfileMat name={user.display_name} picture={pictureOf(user)} username={user.username}>
         {user.bio && <p className={styles.bio}>{user.bio}</p>}
         <ButtonLink to="/account/edit" kind="secondary" className={styles.edit}>
           Edit profile

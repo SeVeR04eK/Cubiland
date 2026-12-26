@@ -3,6 +3,7 @@ import { Fragment, type ReactNode } from 'react';
 import { TextLink } from '@/shared/ui';
 
 import type { LessonBlock } from '../api/types';
+import { imageUrl } from '../lib/imageUrl';
 import styles from './LessonBlocks.module.css';
 
 interface LessonBlocksProps {
@@ -57,7 +58,7 @@ function Block({ block }: { block: LessonBlock }) {
     case 'image':
       return (
         <figure className={styles.figure}>
-          <img src={block.src} alt={block.alt} />
+          <img src={imageUrl(block.src)} alt={block.alt} />
           {block.caption && <figcaption>{block.caption}</figcaption>}
         </figure>
       );

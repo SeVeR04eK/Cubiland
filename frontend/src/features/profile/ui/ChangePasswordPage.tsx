@@ -11,6 +11,7 @@ import {
   PASSWORD_MIN_LENGTH,
   PASSWORD_REFUSED,
   PASSWORD_SAVED,
+  pictureOf,
   useAuthStore,
   validateNewPassword,
 } from '@/features/identity';
@@ -105,7 +106,12 @@ function PasswordEditor({ user }: { user: CurrentUser }) {
 
   return (
     <main className={accountStyles.page}>
-      <ProfileMat isPreview name={user.display_name} username={user.username}>
+      <ProfileMat
+        isPreview
+        name={user.display_name}
+        picture={pictureOf(user)}
+        username={user.username}
+      >
         <p className={styles.note}>
           With a new password you are signed out everywhere. Sign in again on each device you use.
         </p>

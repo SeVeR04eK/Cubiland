@@ -27,7 +27,11 @@ const MAX_NOTATION_LENGTH = 200;
 const MAX_PATH_LENGTH = 200;
 const MOVE = "(?:[UDLRFB]w?|[udlrfbMESxyz])[2']?";
 const NOTATION = new RegExp(`^${MOVE}(?: ${MOVE})*$`);
-const PICTURE = /^\/lessons\/[a-z0-9-]+\/[a-z0-9-]+\.(?:svg|png|webp|jpg)$/;
+const PICTURE =
+  /^(?:\/lessons\/[a-z0-9-]+\/[a-z0-9-]+\.(?:svg|png|webp|jpg)|\/media\/[0-9a-f-]{36})$/;
+
+/** Whether a lesson can show what the author has entered. */
+export const isPicture = (src: string) => src.length <= MAX_PATH_LENGTH && PICTURE.test(src);
 
 export const BLOCK_LABELS: Record<BlockType, string> = {
   paragraph: 'Text',
@@ -128,8 +132,9 @@ export function problemsOf(draft: LessonDraft): Problems {
         check(at('description'), block.description, MAX_TEXT_LENGTH, 'Say what the moves do.');
         break;
       case 'image':
-        if (block.src.length > MAX_PATH_LENGTH || !PICTURE.test(block.src)) {
-          problems[at('src')] = 'Enter a path such as /lessons/cfop/cross.svg.';
+        if (!isPicture(block.src)) {
+          problems[at('src')] =
+            'Upload a picture, or enter a path such as /lessons/cfop/cross.svg.';
         }
         check(at('alt'), block.alt, MAX_TEXT_LENGTH, 'Describe the picture.');
         break;

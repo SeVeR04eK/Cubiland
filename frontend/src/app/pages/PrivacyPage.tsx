@@ -31,8 +31,9 @@ const SECTIONS: { question: string; answer: ReactNode }[] = [
     answer: (
       <>
         <p>
-          Your email address, your username, and what you add to your profile. Your password is
-          stored only as a hash, from which nobody can read it.
+          Your email address, your username, and what you add to your profile. Of a picture, only
+          what it shows is kept, not where or with what it was taken. Your password is stored only
+          as a hash, from which nobody can read it.
         </p>
         <p>
           What you do here: finished lessons, solves with their scrambles and your notes, practice
@@ -72,7 +73,8 @@ const SECTIONS: { question: string; answer: ReactNode }[] = [
       <>
         <p>
           The company whose server Cubiland runs on, and Resend, which delivers the emails and so
-          gets your email address. Backups are encrypted before another company stores them.
+          gets your email address. Other companies store the profile pictures, and the backups,
+          which are encrypted first.
         </p>
         <p>
           When you choose a password, Cubiland asks Have I Been Pwned whether it is known from a
@@ -86,10 +88,10 @@ const SECTIONS: { question: string; answer: ReactNode }[] = [
     question: 'How long is it kept?',
     answer: (
       <p>
-        Until you delete your account, which works at once. Backups that still contain it are gone
-        after four weeks. Sent emails are deleted after a week, and a device that is not used for 30
-        days is signed out. The log of the server holds IP addresses and requested pages, and is
-        overwritten when it is full.
+        Until you delete your account, which works at once. Your picture follows within about a day.
+        Backups that still contain your data are gone after four weeks. Sent emails are deleted
+        after a week, and a device that is not used for 30 days is signed out. The log of the server
+        holds IP addresses and requested pages, and is overwritten when it is full.
       </p>
     ),
   },

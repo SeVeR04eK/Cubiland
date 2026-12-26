@@ -8,6 +8,15 @@ export interface ProfileChanges {
   bio?: string | null;
 }
 
+/** Replaces the picture of the user. */
+export function uploadPicture(picture: Blob): Promise<CurrentUser> {
+  return apiRequest<CurrentUser>('/users/me/avatar', { method: 'PUT', body: picture });
+}
+
+export function removePicture(): Promise<CurrentUser> {
+  return apiRequest<CurrentUser>('/users/me/avatar', { method: 'DELETE' });
+}
+
 export function updateProfile(changes: ProfileChanges): Promise<CurrentUser> {
   return apiRequest<CurrentUser>('/users/me', { method: 'PATCH', body: changes });
 }

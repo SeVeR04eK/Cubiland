@@ -15,7 +15,7 @@ import {
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
-import { accountQuery, useAuthStore } from '@/features/identity';
+import { accountQuery, pictureOf, useAuthStore } from '@/features/identity';
 import { achievementsQuery } from '@/features/progression';
 import { coinsQuery } from '@/features/shop';
 import { countOf } from '@/shared/lib/countOf';
@@ -52,6 +52,7 @@ export function AccountMenu() {
   const isPhone = usePhoneLayout();
   const name = useAuthStore((state) => state.user?.display_name) ?? '';
   const username = useAuthStore((state) => state.user?.username) ?? '';
+  const picture = useAuthStore((state) => state.user && pictureOf(state.user)) ?? undefined;
   const logout = useAuthStore((state) => state.logout);
   const { open, setOpen, rootRef, handleBlur, toggleRef, id, presence } = usePopover();
   const { ref: menuRef, present, state } = presence;
@@ -93,7 +94,7 @@ export function AccountMenu() {
         onFocus={loadAccount}
         onClick={() => setOpen(!open)}
       >
-        <Avatar name={name} size={36} className={styles.picture} />
+        <Avatar name={name} picture={picture} size={36} className={styles.picture} />
         <span className={styles.name} title={name}>
           {name}
         </span>
@@ -103,7 +104,7 @@ export function AccountMenu() {
       {present && (
         <div ref={menuRef} id={id} data-state={state} inert={!open} className={styles.menu}>
           <div className={styles.head}>
-            <Avatar name={name} size={44} className={styles.headPicture} />
+            <Avatar name={name} picture={picture} size={44} className={styles.headPicture} />
             <div className={styles.headText}>
               <p className={styles.headName} title={name}>
                 {name}

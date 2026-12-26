@@ -25,6 +25,7 @@ import { moveButtonIds } from '../lib/moveButtonId';
 import { useFocusAfter } from '../model/useFocusAfter';
 import styles from './BlockEditor.module.css';
 import { MoveButtons } from './MoveButtons';
+import { PictureUpload } from './PictureUpload';
 
 const TYPES = Object.keys(BLOCK_LABELS) as BlockType[];
 /** The field that a new part begins with. */
@@ -229,8 +230,13 @@ function BlockFields({ item: { key, block }, problems, readOnly, onChange }: Blo
             label="Picture"
             autoCapitalize="none"
             spellCheck={false}
-            hint="The path of a file that is in frontend/public already, such as /lessons/cfop/cross.svg."
+            hint="Upload one, or enter the path of a file in frontend/public, such as /lessons/cfop/cross.svg."
             {...field('src', block.src, (src) => ({ ...block, src }))}
+          />
+          <PictureUpload
+            src={block.src}
+            disabled={readOnly}
+            onUploaded={(src) => onChange({ ...block, src })}
           />
           <TextField
             label="What it shows"

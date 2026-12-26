@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -10,7 +11,14 @@ import { useToastStore } from '@/shared/ui/Toast/toastStore';
 import { EditProfilePage } from './EditProfilePage';
 
 const routes = [
-  { path: '/account/edit', element: <EditProfilePage /> },
+  {
+    path: '/account/edit',
+    element: (
+      <QueryClientProvider client={new QueryClient()}>
+        <EditProfilePage />
+      </QueryClientProvider>
+    ),
+  },
   { path: '/account', element: <p>Account</p> },
   { path: '/settings', element: <p>Settings</p> },
 ];

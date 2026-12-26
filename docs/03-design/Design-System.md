@@ -273,7 +273,8 @@ countdown stands 21 px higher; the app differs, so that the digits do not jump.
   used for lessons and as a picture only. Here the app differs from the frames.
 - **Stickers count:** Cubiland counts stickers instead of drawing rings and
   bars. One sticker is one lesson, one solve, one second or one question.
-- **User picture:** a cube face made from the user's name.
+- **User picture:** a cube face made from the user's name, or a picture that the user
+  has uploaded, with the same corners. The frames show only the cube face.
 
 ## 10. Responsive Design
 

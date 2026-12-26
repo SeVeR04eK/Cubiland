@@ -37,6 +37,7 @@ A rule marked **TBD** is intentionally unresolved. It must not be implemented ba
 | BR-ACC-004 | Account suspension policies must be defined before public launch. **TBD** |
 | BR-ACC-005 | **Decided 2026-12-26:** Users can delete their account themselves, with their password. It takes effect at once and cannot be undone. Everything that belongs to the account is deleted with it, and the username and the email address are free again. |
 | BR-ACC-006 | **Decided 2026-12-26:** Users can download everything that is kept about them as one JSON file. |
+| BR-ACC-007 | **Decided 2026-12-26:** A profile shows a cube face that is made from the name, or a picture that the user has uploaded. Uploaded pictures are drawn anew, so that they contain nothing but the picture. A picture that was replaced or removed, or whose account was deleted, is deleted within about a day. |
 
 ## 5. Learning and Course Rules
 
