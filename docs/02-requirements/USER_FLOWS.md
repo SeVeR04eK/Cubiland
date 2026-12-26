@@ -246,7 +246,7 @@ The following journey-related policies are tracked as TBD.
 | # | Flow Area | Decision | Status |
 |---|---|---|---|
 | 1 | Authentication | Registration fields and verification policy | **Decided** — see `../04-architecture/AUTHENTICATION_AND_SECURITY.md` |
-| 2 | Onboarding | Onboarding questions and learning-path selection logic | Open |
+| 2 | Onboarding | Onboarding questions and learning-path selection logic | **Decided 2026-12-26** — one question, how fast the user solves a cube, asked once and stored with the settings (`../04-architecture/API_DESIGN.md`, section 5.2). The answer only picks what is shown first; everything stays open |
 | 3 | Learning | Lesson completion and course progression rules | **Decided** — see BR-LRN-004 in `BUSINESS_RULES.md` |
 | 4 | Practice | Algorithm practice modes and mastery criteria | Open |
 | 5 | Timer | Full offline support (controls decided in section 9, inspection and timer settings in `../04-architecture/API_DESIGN.md`, section 5.2, penalties decided in `../04-architecture/DOMAIN_AND_DATABASE.md`, scramble source in `../04-architecture/SYSTEM_ARCHITECTURE.md`) | Open |

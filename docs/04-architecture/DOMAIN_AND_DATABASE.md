@@ -179,7 +179,7 @@ Stores user-specific application preferences.
 
 Settings are limited to the features approved for the MVP.
 
-MVP settings are stored as structured JSONB in `settings_data`, validated by the backend against a defined settings schema. They cover the timer: inspection with its alerts, countdown and penalties, the hold duration, what stops the timer, the shown precision and saving solves automatically. Their values, defaults and effects are listed in `API_DESIGN.md`, section 5.2.
+MVP settings are stored as structured JSONB in `settings_data`, validated by the backend against a defined settings schema. They cover the timer: inspection with its alerts, countdown and penalties, the hold duration, what stops the timer, the shown precision and saving solves automatically. The starting point, the answer to the question after signing up, is stored with them. Their values, defaults and effects are listed in `API_DESIGN.md`, section 5.2.
 
 Attributes (`user_profile_settings`):
 

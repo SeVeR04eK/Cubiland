@@ -50,7 +50,6 @@ The design marks these points as not decided or as samples:
 
 | Area | Open point |
 |---|---|
-| Account access | The five answers on the starting point page and what each one opens |
 | Statistics | Which long-term trends belong to Premium |
 | Profile | Achievements, stars, stars for each level and coin amounts are samples |
 | Shop and Premium | All items and prices, and what belongs to Free or Premium, are samples; Stripe as the payment service is not final |

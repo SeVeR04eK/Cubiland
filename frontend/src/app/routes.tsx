@@ -27,6 +27,7 @@ import {
   SolveHistoryPage,
   StatisticsLayout,
 } from '@/features/statistics';
+import { FirstStepPage, StartingPointPage } from '@/features/welcome';
 
 import { AppLayout } from './layout/AppLayout';
 import { BareLayout } from './layout/BareLayout';
@@ -169,6 +170,15 @@ export const routes: RouteObject[] = [
               { path: '*', element: <NotFoundPage /> },
             ],
           },
+        ],
+      },
+      // What a new user is asked before they see the navigation.
+      {
+        path: 'welcome',
+        element: <RequireAuth />,
+        children: [
+          { index: true, element: <StartingPointPage /> },
+          { path: ':answer', element: <FirstStepPage /> },
         ],
       },
       // A drill has the screen to itself, without the navigation.

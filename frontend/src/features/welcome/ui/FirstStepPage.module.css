@@ -1,0 +1,133 @@
+.page {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 860fr) minmax(0, 580fr);
+  min-height: 100dvh;
+}
+
+.first {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 32px 40px 0 max(var(--page-margin), (100vw - var(--page-width)) / 2);
+  overflow: hidden;
+}
+
+.title {
+  max-width: 700px;
+  margin-top: 66px;
+  font: var(--type-lesson-title);
+  letter-spacing: var(--tracking-lesson-title);
+}
+
+.lead {
+  max-width: 520px;
+  margin-top: 12px;
+  color: var(--text-light);
+  font: var(--type-lead);
+}
+
+.action {
+  margin-top: 32px;
+}
+
+/* The cube leaves the mat at the foot, whatever the height of the window. */
+.picture {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 300px;
+}
+
+.cube {
+  position: absolute;
+  top: clamp(32px, 11vh, 112px);
+  left: 12.5%;
+  width: min(704px, 48.9vw);
+  height: auto;
+}
+
+.timer {
+  padding: 132px max(var(--page-margin), (100vw - var(--page-width)) / 2) 60px 64px;
+  background-color: var(--mat-raised);
+}
+
+.overview {
+  position: absolute;
+  top: 37px;
+  right: max(var(--page-margin), (100vw - var(--page-width)) / 2);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.timerTitle {
+  font: var(--type-page-title);
+  letter-spacing: var(--tracking-page-title);
+}
+
+.clock {
+  margin-top: 72px;
+}
+
+.timer .action {
+  margin-top: 80px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .overview:hover {
+    text-decoration: underline;
+  }
+}
+
+@media (max-width: 959px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(480px, 1fr) auto;
+  }
+
+  .first {
+    padding: 16px var(--page-gutter) 0;
+  }
+
+  .title {
+    margin-top: 28px;
+  }
+
+  .action {
+    margin-top: 24px;
+  }
+
+  .picture {
+    min-height: 200px;
+  }
+
+  .cube {
+    top: 32px;
+    left: 50%;
+    width: min(320px, 82vw);
+    translate: -50%;
+  }
+
+  .timer {
+    padding: 28px var(--page-gutter) calc(28px + env(safe-area-inset-bottom));
+  }
+
+  .overview {
+    top: 18px;
+    right: var(--page-gutter);
+  }
+
+  .timerTitle {
+    font: var(--type-section-title);
+    letter-spacing: var(--tracking-section-title);
+  }
+
+  .clock {
+    display: none;
+  }
+
+  .timer .action {
+    margin-top: 20px;
+  }
+}

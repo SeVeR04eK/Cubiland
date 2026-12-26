@@ -8,6 +8,7 @@ import { useAuthStore } from '@/features/identity';
 import { setAuthState } from '@/features/identity/test/fixtures';
 import { LESSON_IDS, LessonCompletionPage, LessonPage } from '@/features/learning';
 import { course, stubApi } from '@/features/learning/test/fixtures';
+import { DEFAULT_TIMER_SETTINGS, type StartingPoint } from '@/features/settings';
 import type { Solve } from '@/features/solving/api/types';
 import { useUnsavedSolves } from '@/features/solving/model/unsavedSolves';
 import {
@@ -17,6 +18,7 @@ import {
   storedSolve,
   stubSolvingApi,
 } from '@/features/solving/test/fixtures';
+import { useAsked } from '@/features/welcome';
 import { Toaster } from '@/shared/ui';
 import { useToastStore } from '@/shared/ui/Toast/toastStore';
 
@@ -62,6 +64,7 @@ const streak = (day_count: number, includes_today: boolean) => ({
 function renderPage(client = createTestClient()) {
   const router = createMemoryRouter([
     { path: '/', element: <OverviewPage /> },
+    { path: '/welcome', element: <h1>How fast do you solve a cube?</h1> },
     { path: '/courses/:courseId/lessons/:lessonId', element: <LessonPage /> },
     { path: '/courses/:courseId/lessons/:lessonId/complete', element: <LessonCompletionPage /> },
   ]);
@@ -92,11 +95,69 @@ describe('OverviewPage', () => {
     resetSolvingStores();
     useToastStore.setState({ toasts: [] });
     setAuthState('authenticated');
+    useAsked.setState({ userId: null });
   });
 
   afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
+  });
+
+  describe('for someone who has not started', () => {
+    function stubNewUser(
+      starting_point: StartingPoint | null,
+      ...learningOptions: Parameters<typeof stubApi>
+    ) {
+      const { solving } = stubApis(...learningOptions);
+      solving.settings = { ...DEFAULT_TIMER_SETTINGS, starting_point };
+      return solving;
+    }
+
+    it('asks once how fast they are', async () => {
+      stubNewUser(null);
+      const router = renderPage();
+
+      await title('How fast do you solve a cube?');
+      expect(router.state.location.pathname).toBe('/welcome');
+
+      act(() => useAsked.setState({ userId: useAuthStore.getState().user!.id }));
+      await act(() => router.navigate('/'));
+      await title('Notation');
+    });
+
+    it.each<[string, () => void]>([
+      ['a solve', () => (stubNewUser(null).solves = solves(58_410))],
+      ['a started lesson', () => stubNewUser(null, {}, { opened: ['notation'] })],
+      ['skipped the question', () => stubNewUser('SKIPPED')],
+      ['answered that they cannot solve it', () => stubNewUser('CANNOT_SOLVE')],
+    ])('goes on with the lessons for a user who has %s', async (_what, stub) => {
+      stub();
+      const router = renderPage();
+
+      await title('Notation');
+      expect(router.state.location.pathname).toBe('/');
+    });
+
+    it.each<[StartingPoint, string, string]>([
+      ['ONE_MINUTE', 'Your first PLL cases', 'See the PLL cases'],
+      ['THIRTY_SECONDS', 'Name all 21 PLL cases', 'Start ten questions'],
+      ['TWENTY_SECONDS', 'Complete your OLL', 'See the OLL cases'],
+      ['TWELVE_SECONDS', 'Ready for a solve?', 'Time a solve'],
+    ])('leads with what fits the answer %s', async (point, name, action) => {
+      stubNewUser(point);
+      renderPage();
+
+      await title(name);
+      expect(link(action)).toBeInTheDocument();
+    });
+
+    it('leads with the lessons again once one is started', async () => {
+      stubNewUser('THIRTY_SECONDS', {}, { opened: ['notation'] });
+      renderPage();
+
+      await title('Notation');
+      expect(link('Continue lesson')).toBeInTheDocument();
+    });
   });
 
   it('shows where the user left off', async () => {

@@ -303,7 +303,7 @@ Email changes, if supported later, must use a separate verified account-security
 
 Both endpoints return `200 OK` with all settings of the authenticated user. `PATCH` accepts any subset of them and leaves the others unchanged. A user who has not changed any setting gets the defaults.
 
-The API only stores the settings; the timer in the frontend applies them. A change takes effect with the next solve, never during one.
+The API only stores the settings; the frontend applies them. A change to the timer takes effect with the next solve, never during one.
 
 | Field | Values | Default | Effect |
 |---|---|---|---|
@@ -315,6 +315,7 @@ The API only stores the settings; the timer in the frontend applies them. A chan
 | `stop_trigger` | `ANY_KEY`, `SPACE` | `ANY_KEY` | `ANY_KEY`: any key, a touch or a click stops the timer. `SPACE`: only the spacebar or a touch does |
 | `time_precision` | `SECONDS`, `CENTISECONDS`, `MILLISECONDS` | `CENTISECONDS` | The smallest unit shown. Times are measured and stored in milliseconds regardless |
 | `auto_save_solves` | boolean | `true` | Saves every solve when it ends. If it is off, a solve is saved only on request |
+| `starting_point` | `CANNOT_SOLVE`, `ONE_MINUTE`, `THIRTY_SECONDS`, `TWENTY_SECONDS`, `TWELVE_SECONDS`, `SKIPPED` | `null` | How fast the user solves a cube, asked once after signing up. It decides what the app shows first. `null` means that the user has not been asked yet; it cannot be sent |
 
 The three settings after `inspection` have an effect only while inspection is on. The defaults are how the timer works for visitors, who have no settings.
 

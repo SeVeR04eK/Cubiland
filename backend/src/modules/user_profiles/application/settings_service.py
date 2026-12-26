@@ -5,6 +5,7 @@ from src.modules.user_profiles.application.unit_of_work import UserProfilesUnitO
 from src.modules.user_profiles.domain import (
     Inspection,
     SettingsData,
+    StartingPoint,
     StopTrigger,
     TimePenalties,
     TimePrecision,
@@ -17,8 +18,8 @@ from src.shared.domain import UserId
 class SettingsChanges:
     """The settings a partial update supplies.
 
-    ``None`` keeps the current value. It cannot be mistaken for a choice,
-    because every setting always has a value.
+    ``None`` keeps the current value. It cannot be mistaken for a choice: only
+    the starting point can have no value, and nobody can choose that.
     """
 
     inspection: Inspection | None = None
@@ -29,6 +30,7 @@ class SettingsChanges:
     stop_trigger: StopTrigger | None = None
     time_precision: TimePrecision | None = None
     auto_save_solves: bool | None = None
+    starting_point: StartingPoint | None = None
 
     def apply_to(self, data: SettingsData) -> SettingsData:
         supplied = {

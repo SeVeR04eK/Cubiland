@@ -1,0 +1,175 @@
+.page {
+  min-height: 100dvh;
+  padding: 32px var(--page-gutter) 60px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.skip {
+  color: var(--text-quiet);
+  text-decoration: none;
+}
+
+.title {
+  margin-top: 48px;
+  font: var(--type-lesson-title);
+  letter-spacing: var(--tracking-lesson-title);
+}
+
+.lead {
+  margin-top: 12px;
+  color: var(--text-light);
+  font: var(--type-lead);
+}
+
+/* The first answer is a little wider, for its cube. */
+.answers {
+  display: grid;
+  grid-template-columns: minmax(0, 1.11fr) repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 44px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.answer {
+  display: grid;
+  grid-template-rows: minmax(180px, 1fr) auto auto;
+  gap: 8px;
+  min-height: 400px;
+  padding: 28px 24px;
+  border-radius: 12px;
+  background-color: var(--mat-raised);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color var(--duration-feedback) ease;
+}
+
+.chosen {
+  background-color: var(--ground);
+}
+
+.answer:has(:focus-visible) {
+  outline: 3px solid var(--brand-azure);
+  outline-offset: 3px;
+}
+
+/* Four figures fill the width of their answer on every screen. */
+.picture {
+  font: 500 min(84px, 5.8334vw) / 1 var(--font);
+  letter-spacing: -0.035em;
+}
+
+.cube {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.name {
+  font: var(--type-row-title);
+}
+
+.text {
+  min-height: 48px;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.foot {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 36px;
+}
+
+.note {
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.failed {
+  color: var(--error);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .answer:not(.chosen):hover {
+    background-color: var(--mat-control);
+  }
+
+  .skip:hover {
+    color: var(--ink);
+  }
+}
+
+@media (max-width: 959px) {
+  .page {
+    padding-block: 16px calc(20px + env(safe-area-inset-bottom));
+  }
+
+  .title {
+    margin-top: 24px;
+    font: var(--type-page-title);
+    letter-spacing: var(--tracking-page-title);
+  }
+
+  .largeOnly {
+    display: none;
+  }
+
+  .lead {
+    margin-top: 8px;
+    font: var(--type-reading);
+  }
+
+  .answers {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  .answer {
+    grid-template:
+      'picture .' 1fr
+      'picture name' auto
+      'picture text' auto
+      'picture .' 1fr / 84px minmax(0, 1fr);
+    gap: 0 16px;
+    min-height: 100px;
+    padding: 8px 16px;
+    border-radius: 10px;
+  }
+
+  .picture {
+    grid-area: picture;
+    align-self: center;
+    font-size: 40px;
+  }
+
+  .name {
+    grid-area: name;
+    font: var(--type-label-strong);
+  }
+
+  .text {
+    grid-area: text;
+    min-height: 0;
+    font: var(--type-small);
+  }
+
+  .foot {
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+    margin-top: 16px;
+  }
+
+  .note:not(.failed) {
+    display: none;
+  }
+}

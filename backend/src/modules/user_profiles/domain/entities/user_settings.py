@@ -41,6 +41,18 @@ class TimePrecision(StrEnum):
     MILLISECONDS = "MILLISECONDS"
 
 
+class StartingPoint(StrEnum):
+    """How fast the user said that they solve a cube when they were new."""
+
+    CANNOT_SOLVE = "CANNOT_SOLVE"
+    ONE_MINUTE = "ONE_MINUTE"
+    THIRTY_SECONDS = "THIRTY_SECONDS"
+    TWENTY_SECONDS = "TWENTY_SECONDS"
+    TWELVE_SECONDS = "TWELVE_SECONDS"
+    # They did not want to say, and are not asked again.
+    SKIPPED = "SKIPPED"
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class SettingsData:
     """The values a user can choose, with the default of each.
@@ -57,6 +69,8 @@ class SettingsData:
     stop_trigger: StopTrigger = StopTrigger.ANY_KEY
     time_precision: TimePrecision = TimePrecision.CENTISECONDS
     auto_save_solves: bool = True
+    # None until the user has answered or skipped the question.
+    starting_point: StartingPoint | None = None
 
     def __post_init__(self) -> None:
         if self.hold_duration_ms not in HOLD_DURATIONS_MS:

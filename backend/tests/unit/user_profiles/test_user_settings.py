@@ -83,6 +83,7 @@ def test_defaults_keep_the_timer_as_it_is_without_settings() -> None:
         stop_trigger=StopTrigger.ANY_KEY,
         time_precision=TimePrecision.CENTISECONDS,
         auto_save_solves=True,
+        starting_point=None,
     )
 
 
