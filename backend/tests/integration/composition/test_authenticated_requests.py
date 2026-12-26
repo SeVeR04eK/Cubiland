@@ -13,12 +13,14 @@ from uuid import uuid4
 
 import httpx2
 import pytest
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
+from src.composition.data_export import SECTIONS
 from src.core.config import settings
 from src.core.rate_limiting import limiter
 from src.infrastructure.database import session as session_module
+from src.infrastructure.database.base import Base
 from src.main import api_app
 from src.modules.identity.domain.value_objects.role import Role
 from src.modules.identity.infrastructure.models import (
@@ -322,3 +324,60 @@ async def test_user_cannot_sign_out_someone_else(
             )
         )
     assert revoked is None
+
+
+async def test_download_holds_the_data_of_every_module(
+    client: httpx2.AsyncClient,
+) -> None:
+    now = datetime.now(UTC).isoformat()
+    for path, body in (
+        ("solves", {"duration_ms": 12_000, "scramble": "R U", "solved_at": now}),
+        (
+            "algorithms/pll-t/attempts",
+            {"id": str(uuid4()), "duration_ms": 3_340, "performed_at": now},
+        ),
+    ):
+        assert (await client.post(path, json=body)).status_code == 201
+    await client.post(f"lessons/{LESSON.id}/complete")
+    await client.patch("users/me/settings", json={"inspection": "15S"})
+    await client.get("progression/achievements")
+
+    response = await client.get("users/me/data")
+
+    assert response.status_code == 200, response.text
+    assert "cubiland-data.json" in response.headers["content-disposition"]
+    assert response.headers["cache-control"] == "no-store"
+    data = response.json()
+    assert set(data) == {"exported_at", *SECTIONS}
+    assert data["account"][0]["email"] == EMAIL
+    assert data["profile"][0]["username"] == "player_one"
+    assert data["settings"][0]["settings"]["inspection"] == "15S"
+    assert data["lessons"][0]["lesson"] == "Notation"
+    assert data["solves"][0]["scramble"] == "R U"
+    assert data["solves"][0]["session_id"] == data["solve_sessions"][0]["id"]
+    assert data["algorithm_attempts"][0]["case_id"] == "pll-t"
+    assert len(data["sign_ins"]) == 1
+
+
+async def test_deleted_account_leaves_nothing_behind(
+    client: httpx2.AsyncClient, isolated_engine: AsyncEngine
+) -> None:
+    now = datetime.now(UTC).isoformat()
+    await client.post("solves", json={"duration_ms": 12_000, "solved_at": now})
+    await client.post(f"lessons/{LESSON.id}/complete")
+    password = {"password": PASSWORD}
+
+    wrong = await client.post("auth/account/delete", json={"password": "a guess"})
+    assert wrong.status_code == 400
+    assert (await client.post("auth/account/delete", json=password)).status_code == 204
+
+    assert (await client.get("auth/account")).status_code == 403
+    signed_in = await client.post(
+        "auth/login", json={"identifier": EMAIL, "password": PASSWORD}
+    )
+    assert signed_in.status_code == 401
+    async with AsyncSession(isolated_engine) as session:
+        for table in Base.metadata.sorted_tables:
+            if table.name == "identity_users" or "user_id" in table.columns:
+                rows = await session.scalar(select(func.count()).select_from(table))
+                assert rows == 0, table.name

@@ -33,6 +33,8 @@ class Settings(BaseSettings):
     email_verification_rate_limit: str = "5/hour"
     refresh_rate_limit: str = "10/minute"
     password_reset_rate_limit: str = "3/hour"
+    # The download reads everything that a user has.
+    data_export_rate_limit: str = "10/hour"
     default_api_rate_limit: str = "100/minute"
     login_abuse_limit: int = Field(default=5, ge=2)
     login_abuse_window_seconds: int = Field(default=900, ge=60)
