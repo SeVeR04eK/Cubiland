@@ -116,6 +116,7 @@ Timing precision (integer milliseconds), penalties (`NONE`, `PLUS_TWO`, `DNF`), 
 | FR-STA-005 | The system SHOULD present performance trends over time. | SHOULD |
 | FR-STA-006 | The system MUST apply entitlement checks to Premium-restricted statistics. | MUST |
 | FR-STA-007 | The system MUST update or recalculate affected statistics after a solve record is created, edited, or deleted. | MUST |
+| FR-STA-008 | The system SHOULD let a user set goals for their times and for the number of solves each day, and SHOULD show how far each one is. | SHOULD |
 
 The statistics are the personal best, the mean, the current and best Single, Mo3, Ao5, Ao12, Ao25, Ao50 and Ao100, and the solve times over time. They cover all solves or one session; the current and best results cover at most the newest 50,000 of them. The formulas, this limit and the treatment of penalties are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), section 6.1. Filtering by a time range and the Free/Premium split are TBD.
 

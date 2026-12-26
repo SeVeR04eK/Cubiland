@@ -308,13 +308,14 @@ The cases, their moves and their pictures are content of the frontend. The modul
 
 ### 5.9 Progression
 
-Responsible for the achievements and the level of a user.
+Responsible for the achievements, the level and the goals of a user.
 
 Main responsibilities:
 
 - Deciding which achievements a user has reached, from what Algorithms, Learning, Practice and Solving have stored.
 - Keeping the day on which an achievement was reached first.
 - Calculating the level.
+- Keeping the goals that a user sets.
 
 ### 5.10 Shop
 

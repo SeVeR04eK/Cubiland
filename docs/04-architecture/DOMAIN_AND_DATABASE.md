@@ -64,7 +64,7 @@ The core domain is divided into the following areas:
 | Statistics | Derived statistics based on Solve records |
 | Practice | DrillResult |
 | Algorithms | AlgorithmAttempt |
-| Progression | AchievementAward |
+| Progression | AchievementAward, Goal |
 | Shop | CoinEntry, Look |
 | Analytics | DailyCount |
 
@@ -516,6 +516,19 @@ Attributes:
 
 `kind` is `VISITORS`, `PAGE` or `REFERRER`. `name` is the path of the page or the host of the site that led here, and empty for visitors. The three together are the primary key. The table has no reference to a user, because nothing in it is about one.
 
+### 4.21 Goal
+
+Represents a time that a user wants to beat, or a number of solves for each day.
+
+Attributes:
+
+- `user_id`
+- `kind`
+- `target`
+- `set_at`
+
+The user and the kind together are the primary key, so that there is one goal of each kind at most. `kind` is `SINGLE`, `AO5`, `AO12`, `AO100` or `SOLVES_A_DAY`, and `target` is in milliseconds or in solves. Whether a goal is reached is not stored, because it follows from the solves. Goals are deleted with the account.
+
 ## 5. Entity Relationships
 
 The main relationships are:
@@ -534,6 +547,7 @@ The main relationships are:
 | User → DrillResult | One-to-Many |
 | User → AlgorithmAttempt | One-to-Many |
 | User → AchievementAward | One-to-Many |
+| User → Goal | One-to-Many |
 | User → CoinEntry | One-to-Many |
 | User → Look | One-to-One (optional) |
 | User → UserLessonProgress | One-to-Many |
