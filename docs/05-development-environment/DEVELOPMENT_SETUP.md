@@ -307,6 +307,7 @@ variables:
 -   `EMAIL_VERIFICATION_RATE_LIMIT`: SlowAPI email-verification limit, default `5/hour`
 -   `PASSWORD_RESET_RATE_LIMIT`: SlowAPI forgot/reset-password limit, default `3/hour`
 -   `REFRESH_RATE_LIMIT`: SlowAPI refresh limit, default `10/minute`
+-   `DATA_EXPORT_RATE_LIMIT`: SlowAPI limit for downloading all data of a user, default `10/hour`
 -   `DEFAULT_API_RATE_LIMIT`: default API limit, default `100/minute`
 -   `LOGIN_ABUSE_LIMIT`: failed login count that triggers account throttling
 -   `LOGIN_ABUSE_WINDOW_SECONDS`: account-throttle TTL

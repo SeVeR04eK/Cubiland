@@ -3,12 +3,13 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useAuthStore } from '@/features/identity';
+import { RequireAuth, useAuthStore } from '@/features/identity';
 import { setAuthState, testUser } from '@/features/identity/test/fixtures';
 import { renderRoutes } from '@/features/identity/test/renderRoutes';
 import { stubApi } from '@/features/learning/test/fixtures';
 import { ApiError } from '@/services/api';
 import { useToastStore } from '@/shared/ui/Toast/toastStore';
+import { setCsrfCookie } from '@/test/cookies';
 
 import { AccountPage } from './AccountPage';
 
@@ -38,7 +39,9 @@ function renderAccount() {
   );
   return renderRoutes(
     [
-      { path: '/account', element },
+      // Its redirect must not win over the page that a deleted account leads to.
+      { element: <RequireAuth />, children: [{ path: '/account', element }] },
+      { path: '/', element: <p>Start page</p> },
       { path: '/login', element: <p>Sign-in page</p> },
     ],
     '/account',
@@ -216,6 +219,107 @@ describe('AccountPage', () => {
       await userEvent.click(within(section).getByRole('button', { name: 'Load again' }));
 
       expect(await devices()).toHaveLength(2);
+    });
+  });
+
+  describe('your data', () => {
+    const saved: { name: string; text: string }[] = [];
+
+    beforeEach(() => {
+      saved.length = 0;
+      let blob: Blob;
+      vi.stubGlobal(
+        'URL',
+        Object.assign(URL, {
+          createObjectURL: (created: Blob) => {
+            blob = created;
+            return 'blob:data';
+          },
+          revokeObjectURL: vi.fn(),
+        }),
+      );
+      vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+        this: HTMLAnchorElement,
+      ) {
+        const name = this.download;
+        void blob.text().then((text) => saved.push({ name, text }));
+      });
+    });
+    afterEach(() => {
+      setCsrfCookie(null);
+      vi.restoreAllMocks();
+    });
+
+    const press = async (name: string) =>
+      userEvent.click(await screen.findByRole('button', { name }));
+
+    it('saves the data as a file', async () => {
+      stubAccount({ '/users/me/data': { status: 200, body: { solves: [{ duration_ms: 1 }] } } });
+      renderAccount();
+      await press('Download your data');
+
+      await waitFor(() => expect(saved).toHaveLength(1));
+      expect(saved[0]?.name).toMatch(/^cubiland-data-\d{4}-\d{2}-\d{2}\.json$/);
+      expect(JSON.parse(saved[0]?.text ?? '')).toEqual({ solves: [{ duration_ms: 1 }] });
+    });
+
+    it('says when the data could not be downloaded', async () => {
+      stubAccount({ '/users/me/data': { status: 429 } });
+      renderAccount();
+      await press('Download your data');
+
+      await waitFor(() =>
+        expect(useToastStore.getState().toasts).toMatchObject([
+          { title: 'Your data could not be downloaded' },
+        ]),
+      );
+      expect(saved).toHaveLength(0);
+    });
+
+    async function deleteWith(password: string) {
+      await press('Delete account');
+      const dialog = screen.getByRole('dialog', { name: 'Delete your account?' });
+      const field = within(dialog).getByLabelText('Password');
+      expect(field).toHaveFocus();
+      if (password) await userEvent.type(field, password);
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Delete account' }));
+      return field;
+    }
+
+    it('deletes the account with its password and leads to the start page', async () => {
+      stubAccount({ '/auth/account/delete': { status: 204 } });
+      renderAccount();
+      await deleteWith('a passphrase');
+
+      expect(await screen.findByText('Start page')).toBeInTheDocument();
+      const [, init] =
+        vi.mocked(fetch).mock.calls.find(([url]) => String(url).endsWith('/account/delete')) ?? [];
+      expect(init?.body).toBe('{"password":"a passphrase"}');
+      expect(useAuthStore.getState().status).toBe('anonymous');
+      expect(useToastStore.getState().toasts).toMatchObject([{ title: 'Your account is deleted' }]);
+    });
+
+    it.each([
+      ['', 'Enter your password.'],
+      ['a guess', 'This is not your password.'],
+    ])('keeps the account without its password: %j', async (password, message) => {
+      stubAccount({ '/auth/account/delete': { status: 400 } });
+      renderAccount();
+      const field = await deleteWith(password);
+
+      expect(await screen.findByText(message)).toBeInTheDocument();
+      expect(field).toHaveFocus();
+      expect(useAuthStore.getState().status).toBe('authenticated');
+    });
+
+    it('says that the account may be gone when no answer comes', async () => {
+      setCsrfCookie('csrf-1');
+      stubAccount({ '/auth/account/delete': 'network-error', '/auth/refresh': { status: 503 } });
+      renderAccount();
+      await deleteWith('a passphrase');
+
+      expect(await screen.findByText(/Your account may already be deleted\./)).toBeInTheDocument();
+      expect(useAuthStore.getState().status).toBe('authenticated');
     });
   });
 

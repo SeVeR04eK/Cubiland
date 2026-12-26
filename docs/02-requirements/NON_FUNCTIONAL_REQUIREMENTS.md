@@ -72,7 +72,7 @@ Detailed threat model, security testing standard, encryption/key-management poli
 | NFR-PRIV-005 | Data export and account deletion requirements MUST be assessed and implemented as applicable before public launch. | MUST |
 | NFR-PRIV-006 | Analytics SHOULD use data minimisation and avoid collecting unnecessary direct identifiers. | SHOULD |
 
-Applicable jurisdictions, legal basis, retention periods, export format, deletion exceptions, and analytics consent policy require legal/product review. The intended age positioning is broad accessibility; age-related privacy and consent requirements (including COPPA and GDPR-K) must be assessed for every launch jurisdiction.
+The export format and the deletion of an account are decided in `BUSINESS_RULES.md` (BR-ACC-005 and BR-ACC-006). Applicable jurisdictions, legal basis, retention periods, and analytics consent policy require legal/product review. The intended age positioning is broad accessibility; age-related privacy and consent requirements (including COPPA and GDPR-K) must be assessed for every launch jurisdiction.
 
 ## 7. Usability and Accessibility
 

@@ -100,7 +100,7 @@ From holding the timer until stopping it, no navigation is visible. On a phone, 
 | 08-01 | Profile with achievements | Yes |
 | 08-02 | Coins | No |
 | 08-03 | Stars and level | No |
-| 08-05 | Account: email, username, password, plan, activity, signing out, signed-in devices | Account menu only |
+| 08-05 | Account: email, username, password, plan, activity, signing out, signed-in devices, downloading data, deleting the account | Account menu only |
 | 08-06 | Edit profile | No |
 | – | Change password and change email, built from 08-06 | No |
 | 08-07 | Timer settings | Yes |

@@ -214,7 +214,7 @@ Community chat scope, moderation roles, blocking, reporting, retention, and noti
 4. System validates and saves the change.
 5. System confirms the update or explains the validation error.
 
-The exact profile fields, privacy controls, language settings, notification settings, and account deletion process are TBD.
+The exact profile fields, privacy controls, language settings, and notification settings are TBD.
 
 ## 17. Flow: Administrator Content Management
 
@@ -254,7 +254,7 @@ The following journey-related policies are tracked as TBD.
 | 8 | Shop | Shop catalogue, purchase confirmation, and refund policy | **Decided 2026-12-26** — see `BUSINESS_RULES.md`, section 10. A purchase is confirmed in a dialog, and there are no refunds |
 | 9 | Monetisation | Free/Premium entitlement matrix and subscription lifecycle | **Decided 2026-11-22** | Excluded from MVP; retained for future phase. |
 | 10 | Social | Challenge, competition, and community scope | Open |
-| 11 | Settings | Privacy and account deletion (timer settings decided in `../04-architecture/API_DESIGN.md`, section 5.2) | Open |
+| 11 | Settings | Privacy (account deletion decided in `BUSINESS_RULES.md`, BR-ACC-005; timer settings decided in `../04-architecture/API_DESIGN.md`, section 5.2) | Open |
 | 12 | Administration | Administrator permissions and content workflows | **Decided 2026-12-22** | Excluded from MVP; retained for future phase. |
 
 **Document status:** Initial Draft.

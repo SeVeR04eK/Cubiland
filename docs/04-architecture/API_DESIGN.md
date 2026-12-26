@@ -175,6 +175,7 @@ Authentication uses JWT Access Tokens and Refresh Tokens.
 | GET | `/auth/account` | Retrieve what the authenticated user signs in with | Authenticated |
 | POST | `/auth/password/change` | Change the password | Authenticated |
 | POST | `/auth/email/change` | Request a link that confirms a new email address | Authenticated |
+| POST | `/auth/account/delete` | Delete the account with everything that belongs to it | Authenticated |
 | POST | `/auth/email/confirm` | Use the new address, with the token from the emailed `{FRONTEND_URL}/confirm-email?token=...` link | Public |
 
 ### 4.2 Registration and Login
@@ -256,6 +257,7 @@ returns `204 No Content`. It ends every session, also the one that sent the
 request. `POST /auth/email/change` accepts `new_email` and `password` and
 returns `204 No Content`; the old address stays in use until
 `POST /auth/email/confirm` receives the `token` of the link.
+`POST /auth/account/delete` accepts `password` and returns `204 No Content`.
 
 | Status | Meaning |
 |---|---|
@@ -381,6 +383,16 @@ The three settings after `inspection` have an effect only while inspection is on
 Updates of the same user's settings sent at the same time are applied one after the other, so none loses the changes of another.
 
 The backend validates allowed values. The frontend must not be treated as the source of truth for validation.
+
+### 5.3 Data Download
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| GET | `/users/me/data` | Download everything that is kept about the user | Authenticated |
+
+The answer is one JSON object, sent as the attachment `cubiland-data.json`. `exported_at` is the time of the download. Every other member is a list of records, also where there is only one: `account`, `email_changes`, `sign_ins`, `profile`, `settings`, `lessons`, `solve_sessions`, `solves`, `algorithm_attempts`, `drill_results`, `achievements`, `coins`, and `look`.
+
+All lists describe the same moment. Hashes of passwords and tokens are left out, and so are the emails that were sent to the user. The answer is sent while it is read from the database, so a failure in the middle ends it early and the JSON is then not complete.
 
 ## 6. Learning API
 

@@ -43,6 +43,10 @@ class EmailChangeRequest(BaseModel):
     password: str = Field(min_length=1, max_length=128)
 
 
+class AccountDeletionRequest(BaseModel):
+    password: str = Field(min_length=1, max_length=128)
+
+
 class EmailChangeConfirmRequest(BaseModel):
     token: str = Field(min_length=1, max_length=256)
 

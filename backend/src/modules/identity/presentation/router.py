@@ -57,6 +57,7 @@ from src.modules.identity.presentation.dependencies import (
     validate_cookie_request,
 )
 from src.modules.identity.presentation.schemas import (
+    AccountDeletionRequest,
     AccountProfileResponse,
     AccountResponse,
     EmailChangeConfirmRequest,
@@ -427,6 +428,25 @@ async def request_email_change(
             user.id, body.new_email, body.password, resolve_client_ip(request)
         )
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/account/delete", status_code=status.HTTP_204_NO_CONTENT)
+@limiter.limit(settings.login_rate_limit)
+async def delete_account(
+    request: Request,
+    body: AccountDeletionRequest,
+    response: Response,
+    user: Annotated[AuthenticatedUser, Depends(get_current_user)],
+    accounts: Annotated[AccountService, Depends(get_account_service)],
+) -> Response:
+    """Delete the account with everything that belongs to it."""
+    with _confirmed_change():
+        await accounts.delete_account(
+            user.id, body.password, resolve_client_ip(request)
+        )
+    _clear_auth_cookies(response)
+    response.status_code = status.HTTP_204_NO_CONTENT
+    return response
 
 
 @router.post("/email/confirm", status_code=status.HTTP_204_NO_CONTENT)

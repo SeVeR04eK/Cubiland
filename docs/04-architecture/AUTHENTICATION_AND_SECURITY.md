@@ -512,8 +512,9 @@ Logs should include useful event metadata without recording sensitive credential
 - Email changes require the password and a link sent to the new address (Section 7.4); they are not ordinary profile updates.
 - The account email used for identity belongs to `User`; user-facing usernames belong to `UserProfile` in the User Profiles module.
 - Users cannot grant themselves administrative privileges.
+- Deleting an account asks for the password, like the changes in Section 7. The account's row is deleted in one transaction, and the database deletes every row that references it. Access tokens stop working at once, because each request loads the account.
 
-The exact account deletion and data-retention policy remains a separate product/security decision and is not defined by this document.
+The data-retention policy remains a separate product/security decision and is not defined by this document.
 
 ## 15. Security Configuration Summary
 
@@ -564,7 +565,8 @@ The configured limits are:
   (`EMAIL_VERIFICATION_RATE_LIMIT`).
 - `POST /auth/resend-verification`: 3 requests per hour per client IP.
 - `POST /auth/password/forgot` and `/auth/password/reset`: 3 requests per hour per client IP each.
-- `POST /auth/login`, `/auth/password/change` and `/auth/email/change`: 5 requests per minute each.
+- `POST /auth/login`, `/auth/password/change`, `/auth/email/change` and `/auth/account/delete`: 5 requests per minute each.
+- `GET /users/me/data`: 10 requests per hour (`DATA_EXPORT_RATE_LIMIT`).
 - `POST /auth/email/confirm`: 5 requests per hour per client IP
   (`EMAIL_VERIFICATION_RATE_LIMIT`).
 - `POST /auth/refresh`: 10 requests per minute.

@@ -1,0 +1,55 @@
+import { useMutation } from '@tanstack/react-query';
+import { useState } from 'react';
+
+import { apiRequest, LATE_ANSWER_LIMIT_MS } from '@/services/api';
+import { saveFile } from '@/shared/lib/saveFile';
+import { Button, toast } from '@/shared/ui';
+
+import styles from './AccountPage.module.css';
+import { DeleteAccountQuestion } from './DeleteAccountQuestion';
+
+async function downloadData() {
+  // Read as JSON, so that an answer that breaks off is not saved as a file.
+  const data = await apiRequest<unknown>('/users/me/data', { timeout: LATE_ANSWER_LIMIT_MS });
+  const day = new Date().toISOString().slice(0, 10);
+  saveFile(`cubiland-data-${day}.json`, 'application/json', JSON.stringify(data, null, 2));
+}
+
+/** Everything that is kept about the user: as a file, or gone for good. */
+export function YourData() {
+  const [deleting, setDeleting] = useState(false);
+  const download = useMutation({
+    mutationFn: downloadData,
+    onError: () => {
+      toast.error('Your data could not be downloaded', {
+        description: 'Try again in a few minutes.',
+      });
+    },
+  });
+
+  return (
+    <section aria-labelledby="your-data">
+      <h2 id="your-data" className={styles.signOutHeading}>
+        Your data
+      </h2>
+      <p className={styles.explanation}>
+        The file holds everything that we keep about you, such as your solves and lessons.
+      </p>
+      <div className={styles.actions}>
+        <Button
+          kind="secondary"
+          size="small"
+          loading={download.isPending}
+          loadingLabel="Downloading"
+          onClick={() => download.mutate()}
+        >
+          Download your data
+        </Button>
+        <Button kind="secondary" size="small" onClick={() => setDeleting(true)}>
+          Delete account
+        </Button>
+      </div>
+      <DeleteAccountQuestion open={deleting} onClose={() => setDeleting(false)} />
+    </section>
+  );
+}

@@ -1,6 +1,7 @@
 import asyncio
 import re
 from datetime import UTC, datetime, timedelta
+from unittest.mock import AsyncMock
 
 import pytest
 
@@ -207,6 +208,29 @@ def test_email_change_is_refused_when_another_device_changed_the_password() -> N
 
     assert work.email_changes.change is None
     assert _messages(work) == []
+
+
+def test_account_is_deleted_only_with_its_password() -> None:
+    service, work = _account()
+    work.users.delete = AsyncMock()
+
+    with pytest.raises(InvalidCredentialsError):
+        asyncio.run(service.delete_account(USER_ID, "a wrong passphrase", IP))
+    work.users.delete.assert_not_awaited()
+
+    asyncio.run(service.delete_account(USER_ID, CURRENT, IP))
+    work.users.delete.assert_awaited_once_with(USER_ID)
+
+
+def test_account_is_kept_when_another_device_changed_the_password() -> None:
+    service, work = _account()
+    work.users.delete = AsyncMock()
+    _change_password_meanwhile(work)
+
+    with pytest.raises(InvalidCredentialsError):
+        asyncio.run(service.delete_account(USER_ID, CURRENT, IP))
+
+    work.users.delete.assert_not_awaited()
 
 
 def _change_password_meanwhile(work) -> None:
