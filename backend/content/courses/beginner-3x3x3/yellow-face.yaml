@@ -1,0 +1,45 @@
+id: b2fb2a6d-717d-4ed5-adaa-2a48beabdca8
+title: Yellow face
+status: PUBLISHED
+content:
+  version: 1
+  objective: Turn the four corners until the whole top is yellow.
+  blocks:
+    - type: heading
+      text: Count the yellow corners
+    - type: paragraph
+      text: >-
+        Count the corners that show yellow on top. There are none, one, two or
+        four. With four, the step is done. The number tells you how to hold the
+        cube.
+    - type: list
+      style: unordered
+      items:
+        - "One: hold the cube so that it is at the front left of the top."
+        - >-
+          Two: hold the cube so that the front face shows a yellow sticker at its
+          top left.
+        - >-
+          None: hold the cube so that the left face shows a yellow sticker at the
+          corner next to the front.
+    - type: heading
+      text: Turn the corners
+    - type: moves
+      notation: R U R' U R U2 R'
+      description: >-
+        Do these seven moves. Then count again, hold the cube as the new number
+        says, and repeat. It never takes more than three rounds.
+    - type: paragraph
+      text: >-
+        The yellow cross stays whole. The top edges change places, but that is no
+        problem, because they come last.
+    - type: heading
+      text: Three yellow corners
+    - type: paragraph
+      text: >-
+        This cannot happen on a cube that only turns. The fourth corner was twisted
+        in its place, for example when the cube fell down. Twist it back by hand.
+    - type: practice
+      text: >-
+        Make the whole top yellow on three fresh scrambles. Try to choose how to
+        hold the cube without looking at the list.

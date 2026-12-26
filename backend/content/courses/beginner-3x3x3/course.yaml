@@ -17,3 +17,21 @@ sections:
     lessons:
       - white-cross
       - first-layer-corners
+  - id: e3f5ea8b-2d87-428d-8aff-4d2b54234f65
+    title: Second layer
+    description: Bring the edges between the side centres home.
+    lessons:
+      - second-layer
+  - id: a3d776e2-6b35-4e0a-b106-1cd096981755
+    title: Last layer
+    description: Make the top yellow, then move its corners and edges to their places.
+    lessons:
+      - yellow-cross
+      - yellow-face
+      - corner-placement
+      - edge-placement
+  - id: 8dde6381-0596-4899-8b42-70aca7ce69b2
+    title: All together
+    description: Solve the whole cube without help.
+    lessons:
+      - full-solve

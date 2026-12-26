@@ -44,3 +44,5 @@ With Docker Compose, from the repository root: `docker compose exec api python s
 | `practice` | `text`, optional `needs_scramble` | Exercise on the learner's own cube. It links to a scramble in the timer, unless `needs_scramble` is `false` |
 
 The schema is defined in `src/modules/learning/domain/lesson_content.py`. Try algorithms on a cube before publishing them: the import checks their notation, not what they do.
+
+The frontend shows the moves on a cube. Which one they begin with, and what the lesson page says at the end, is in `frontend/src/features/learning/lib/lessonGuides.ts`, by the id of the lesson. A lesson without an entry there begins with a solved cube.

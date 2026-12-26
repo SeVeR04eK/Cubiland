@@ -1,0 +1,46 @@
+id: 80bd99c2-429b-4004-a1ff-dbe2eaa8c8fd
+title: Yellow cross
+status: PUBLISHED
+content:
+  version: 1
+  objective: Turn the four top edges until they show a yellow cross.
+  blocks:
+    - type: heading
+      text: See what you have
+    - type: paragraph
+      text: >-
+        Look only at the four edges of the top and at the yellow centre. The
+        corners do not matter yet. You see one of four pictures.
+    - type: list
+      style: unordered
+      items:
+        - "A cross: this step is already done."
+        - "A line: two yellow edges, opposite each other."
+        - "An angle: two yellow edges beside each other."
+        - "A dot: no yellow edge, only the centre."
+    - type: heading
+      text: Make the cross
+    - type: moves
+      notation: F R U R' U' F'
+      description: >-
+        Hold a line so that it runs from left to right, then do these six moves.
+        The line becomes a cross.
+    - type: paragraph
+      text: >-
+        Hold an angle so that its two edges are at the back and on the left, and do
+        the same moves. The angle becomes a line that already runs from left to
+        right. Do the moves once more.
+    - type: paragraph
+      text: >-
+        With a dot, do the moves from any side. The dot becomes an angle. Turn the
+        top until it is at the back and on the left, and go on from there.
+    - type: heading
+      text: One yellow edge, or three
+    - type: paragraph
+      text: >-
+        This cannot happen on a cube that only turns. An edge was twisted out and
+        put back the wrong way round. Take it out and turn it over.
+    - type: practice
+      text: >-
+        Make the yellow cross on three fresh scrambles. Say the name of the picture
+        before you start to turn.

@@ -1,0 +1,48 @@
+id: 096882fa-cfee-4dba-9be5-012b5acc54c2
+title: Second layer
+status: PUBLISHED
+content:
+  version: 1
+  objective: Bring the four middle edges home and finish two thirds of the cube.
+  blocks:
+    - type: heading
+      text: Find an edge
+    - type: paragraph
+      text: >-
+        Keep the white face at the bottom. Look for an edge in the top layer that
+        has no yellow sticker. Its two colours are those of the two sides it
+        belongs between.
+    - type: paragraph
+      text: >-
+        Turn the top until the side sticker of this edge is above the centre of the
+        same colour. Hold that side in front of you. Now the colour on top of the
+        edge tells you whether it goes down to the right or to the left.
+    - type: heading
+      text: To the right
+    - type: moves
+      notation: U R U' R' U' F' U F
+      description: >-
+        Use these moves when the colour on top is that of the right side. The first
+        turn takes the edge away from its place, and the last one brings it home.
+    - type: heading
+      text: To the left
+    - type: moves
+      notation: U' L' U L U F U' F'
+      description: >-
+        The same moves in a mirror, for an edge that belongs between the front and
+        the left side.
+    - type: paragraph
+      text: >-
+        Both take a corner of the first layer out and put it back with its edge.
+        So the white face looks broken on the way and is whole again at the end.
+    - type: heading
+      text: No edge without yellow on top
+    - type: paragraph
+      text: >-
+        Then the missing edge is in the middle layer, in the wrong place or turned
+        around. Hold the cube with that edge at the front right and do the moves to
+        the right once. The edge comes out to the top, and you can bring it home.
+    - type: practice
+      text: >-
+        Solve the first two layers on three fresh scrambles. When you finish, only
+        the top layer is still mixed.

@@ -1,0 +1,40 @@
+id: 17f40e79-13af-40aa-9464-14ce0ea27334
+title: Edge placement
+status: PUBLISHED
+content:
+  version: 1
+  objective: Move the last edges home. The cube is solved.
+  blocks:
+    - type: heading
+      text: Look for a finished side
+    - type: paragraph
+      text: >-
+        Only edges of the top layer can still be wrong. If one side is all in one
+        colour, hold it at the back. The other three edges have to change places in
+        a circle.
+    - type: heading
+      text: Move the edges in a circle
+    - type: moves
+      notation: R U' R U R U R U' R' U' R2
+      description: >-
+        These eleven moves take the front edge to the right, the right one to the
+        left and the left one to the front. The finished side stays as it is.
+    - type: paragraph
+      text: >-
+        Look at the top edge in front of you before you start. If it has the colour
+        of the right side, you need one round. If it has the colour of the left
+        side, you need two, with the same side at the back.
+    - type: heading
+      text: No finished side
+    - type: paragraph
+      text: >-
+        Then do the moves once from any side. Afterwards one side is finished. Hold
+        it at the back and go on as above.
+    - type: paragraph
+      text: >-
+        A single pair of edges that is still wrong cannot happen on a cube that
+        only turns. Take the two edges out and put each into the place of the other.
+    - type: practice
+      text: >-
+        Solve the whole cube on two fresh scrambles. You may look at the earlier
+        lessons as often as you like.
