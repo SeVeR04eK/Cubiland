@@ -5,11 +5,20 @@ import { generateScramble } from '../lib/generateScramble';
 export type ScrambleState =
   { status: 'loading' } | { status: 'ready'; moves: string } | { status: 'error' };
 
+export interface Scrambles {
+  scramble: ScrambleState;
+  /** A generator that could not start keeps failing until the page is loaded again. */
+  needsReload: boolean;
+  /** Whether there can be another scramble instead of this one. */
+  canSkip: boolean;
+  next: () => void;
+}
+
 /**
  * The scramble to solve now. The following one is generated in the background,
  * so that it is there as soon as the solve ends. A first one can be given.
  */
-export function useScrambles(first?: string) {
+export function useScrambles(first?: string): Scrambles {
   const [scramble, setScramble] = useState<ScrambleState>(
     first ? { status: 'ready', moves: first } : { status: 'loading' },
   );
@@ -62,8 +71,8 @@ export function useScrambles(first?: string) {
 
   return {
     scramble,
-    /** A generator that could not start keeps failing until the page is loaded again. */
     needsReload: !generates && failures > 1,
+    canSkip: true,
     next,
   };
 }

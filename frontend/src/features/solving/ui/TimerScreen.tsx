@@ -12,10 +12,9 @@ import { newId } from '../lib/newId';
 import { prepareSound } from '../lib/sound';
 import { lengthsOf, STEP_COUNTS, stepTimes } from '../lib/steps';
 import { useTimeEntry } from '../model/timeEntry';
-import { useGivenScramble } from '../model/useGivenScramble';
 import { useHoldTimer } from '../model/useHoldTimer';
 import { useInspectionAlerts } from '../model/useInspectionAlerts';
-import { useScrambles } from '../model/useScrambles';
+import type { Scrambles } from '../model/useScrambles';
 import { Clock } from './Clock';
 import { StartHint } from './Hints';
 import { InspectionNotes, SecondStickers } from './Inspection';
@@ -28,16 +27,21 @@ import { TypedTime } from './TypedTime';
 export type FinishedSolve = Omit<TimedSolve, 'session_id'>;
 
 interface TimerScreenProps {
+  title?: string;
+  scrambles: Scrambles;
   /** The solve that just ended; its time stays until the next one starts. */
   lastSolve: TimedSolve | null;
   /** Shows the last time as a personal best. */
   isRecord?: boolean;
   /** The settings are those the solve began with. */
   onSolve: (solve: FinishedSolve, settings: TimerSettings) => void;
+  /** Stands in place of how to start, before there is a last solve. */
+  hint?: ReactNode;
   /** What there is to say and to do about the last solve. */
   result: ReactNode;
   /** The solves of the session, on a sheet beside the timer. */
   sheet: ReactNode;
+  sheetLabel?: string;
   /** Keeps the spacebar from starting the timer behind a dialog. */
   paused?: boolean;
   /** Whether the user is choosing a session, which on a phone covers the clock. */
@@ -48,16 +52,19 @@ interface TimerScreenProps {
 
 /** The timer itself: scramble, clock and the scrambled cube. What happens to a solve is up to the caller. */
 export function TimerScreen({
+  title = 'Timer',
+  scrambles: { scramble, needsReload, canSkip, next },
   lastSolve,
   isRecord,
   onSolve,
+  hint,
   result,
   sheet,
+  sheetLabel = 'This session',
   paused = false,
   isChoosing = false,
   hasSettings = false,
 }: TimerScreenProps) {
-  const { scramble, needsReload, next } = useScrambles(useGivenScramble());
   const moves = scramble.status === 'ready' ? scramble.moves : null;
 
   const settings = useTimerSettings();
@@ -131,14 +138,15 @@ export function TimerScreen({
       <div className={cx(styles.result, isRecord && styles.record)}>{result}</div>
     </>
   ) : (
-    <p className={styles.hint}>
-      {isTyping ? 'Type your time, such as 12.34 or 1234.' : <StartHint inspects={inspects} />}
-    </p>
+    <div className={styles.hint}>
+      {hint ||
+        (isTyping ? 'Type your time, such as 12.34 or 1234.' : <StartHint inspects={inspects} />)}
+    </div>
   );
 
   return (
     <main className={styles.page}>
-      <h1 className="visually-hidden">Timer</h1>
+      <h1 className="visually-hidden">{title}</h1>
       <section aria-label="Solve timer" data-ground="mat" className={styles.mat} {...surfaceProps}>
         <Scramble
           scramble={scramble}
@@ -148,6 +156,7 @@ export function TimerScreen({
           isTyping={isTyping}
           onTyping={(isTyped) => useTimeEntry.setState({ isTyped })}
           onNext={next}
+          canSkip={canSkip}
         />
         <div className={cx(styles.stage, isTyping && styles.typing)}>
           {isTyping ? (
@@ -215,7 +224,7 @@ export function TimerScreen({
             `${isTyping ? 'Your time is' : 'Stopped at'} ${formatMeasured(lastSolve, decimals)}`}
         </p>
       </section>
-      <aside aria-label="This session" data-ground="sheet" className={styles.sheet}>
+      <aside aria-label={sheetLabel} data-ground="sheet" className={styles.sheet}>
         <div className={styles.sheetContent}>{sheet}</div>
       </aside>
     </main>

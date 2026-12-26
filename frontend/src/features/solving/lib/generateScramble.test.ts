@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { generateScramble, SCRAMBLE_TIMEOUT_MS } from './generateScramble';
+import { generateScramble } from './generateScramble';
+import { SCRAMBLE_TIMEOUT_MS } from './inTime';
 
 // jsdom has no web workers, so the generator itself is checked in a browser.
 const { randomScrambleForEvent } = vi.hoisted(() => ({ randomScrambleForEvent: vi.fn() }));

@@ -1,0 +1,112 @@
+.loading {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.tooFast {
+  max-width: 440px;
+  margin-inline: auto;
+  text-align: left;
+}
+
+.remark {
+  color: var(--ink);
+  font: 600 20px / 28px var(--font);
+  text-wrap: balance;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 28px;
+}
+
+.next {
+  margin-top: 28px;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.heading {
+  font: var(--type-row-title);
+}
+
+.solves {
+  margin: 20px 0 0;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+
+.solve {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+  padding-inline: 12px;
+  border-top: 1px solid var(--line);
+  font: var(--type-row-title);
+  font-variant-numeric: tabular-nums;
+}
+
+.current {
+  background-color: var(--soft);
+}
+
+.number {
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.none {
+  color: var(--text-quiet);
+}
+
+.rule {
+  margin-top: 20px;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.back {
+  margin-top: 16px;
+}
+
+/* The five stand side by side, because the clock needs the room. */
+@media (max-width: 959px) {
+  .actions {
+    margin-top: 20px;
+  }
+
+  .next {
+    margin-top: 12px;
+  }
+
+  /* The way back stands at the top. */
+  .heading,
+  .rule,
+  .back {
+    display: none;
+  }
+
+  .solves {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin: 0;
+    border: 0;
+  }
+
+  .solve {
+    flex-direction: column;
+    gap: 2px;
+    justify-content: center;
+    height: 56px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-control);
+    font: var(--type-label);
+  }
+}

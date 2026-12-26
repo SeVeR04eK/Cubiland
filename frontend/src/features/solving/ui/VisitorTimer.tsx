@@ -10,6 +10,8 @@ import type { TimedSolve } from '../api/types';
 import { calculateStatistics, resultOf } from '../lib/averages';
 import { remarkOn, type Standing } from '../lib/remark';
 import { useUnsavedSolves } from '../model/unsavedSolves';
+import { useGivenScramble } from '../model/useGivenScramble';
+import { useScrambles } from '../model/useScrambles';
 import { fastestOf } from '../model/useSessionStatistics';
 import {
   addVisitorSolve,
@@ -30,6 +32,7 @@ const FIRST_METRICS = ['SINGLE', 'MO3', 'AO5'];
 
 /** The timer without an account: solves stay in this tab until it is reloaded. */
 export function VisitorTimer() {
+  const scrambles = useScrambles(useGivenScramble());
   const solves = useVisitorSolves((state) => state.solves);
   // Left by a session that ended before its solves were saved.
   const waiting = useUnsavedSolves((state) => state.solves.length);
@@ -60,6 +63,7 @@ export function VisitorTimer() {
 
   return (
     <TimerScreen
+      scrambles={scrambles}
       lastSolve={lastSolve}
       isRecord={remark?.kind === 'record'}
       onSolve={(solve) => {
