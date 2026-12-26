@@ -28,7 +28,7 @@ from src.shared.domain import UserId
 
 def _known_case(
     case_id: Annotated[
-        str, Path(description="A case of the last layer, such as pll-t or oll-27.")
+        str, Path(description="A case, such as pll-t, oll-27 or f2l-4.")
     ],
 ) -> str:
     if case_id not in CASE_IDS:

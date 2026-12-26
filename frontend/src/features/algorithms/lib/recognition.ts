@@ -1,5 +1,6 @@
 import type { Algorithm } from './algorithms';
 import { type LastLayer, lastLayerOf } from './lastLayer';
+import { pairOf } from './pair';
 
 /** The places of the top, of 0 to 8, as the hands hold them. */
 const CORNERS: Record<number, string> = {
@@ -197,8 +198,25 @@ function sidesOf(layer: LastLayer): string {
 
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
+/** Where the two pieces of an F2L case are. The front and the right have the colours of the slot. */
+function piecesOf(algorithm: Algorithm): string {
+  const { isCornerInSlot, white, edge, edgeColor } = pairOf(algorithm);
+  const looks = {
+    down: 'white down, as it should be',
+    up: 'white up',
+    front: 'white to the front',
+    right: 'white to the right',
+  }[white];
+  const corner = `The corner is ${isCornerInSlot ? 'in' : 'above'} its slot, with ${looks}.`;
+  if (edge === 'slot') {
+    return `${corner} The edge is in its slot, ${edgeColor === 'front' ? 'the right way round' : 'but the wrong way round'}.`;
+  }
+  return `${corner} The edge is on top at the ${edge}, with the colour of the ${edgeColor === 'front' ? 'front' : 'right side'} up.`;
+}
+
 /** How to tell a case from all others, held as its picture shows it. */
 export function recognitionOf(algorithm: Algorithm): string {
+  if (algorithm.set === 'F2L') return piecesOf(algorithm);
   const layer = lastLayerOf(algorithm);
   if (algorithm.set === 'PLL') return sidesOf(layer);
   return [holdingOf(algorithm), cornersBeside(layer)].filter(Boolean).join(' ');

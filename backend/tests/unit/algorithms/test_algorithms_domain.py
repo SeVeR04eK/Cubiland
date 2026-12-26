@@ -27,9 +27,10 @@ def _attempt(**changes: Any) -> AlgorithmAttempt:
     return AlgorithmAttempt(**(values | changes))
 
 
-def test_there_are_21_cases_of_pll_and_57_of_oll() -> None:
+def test_every_set_has_all_of_its_cases() -> None:
     assert sum(case_id.startswith("pll-") for case_id in CASE_IDS) == 21
     assert sum(case_id.startswith("oll-") for case_id in CASE_IDS) == 57
+    assert sum(case_id.startswith("f2l-") for case_id in CASE_IDS) == 41
 
 
 @pytest.mark.parametrize(

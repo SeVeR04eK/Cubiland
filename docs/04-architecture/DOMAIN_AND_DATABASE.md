@@ -430,11 +430,11 @@ Attributes:
 
 `drill` is one of `NAME_THE_CASE`, `ONE_ALGORITHM`, `SLOWEST_CASES`, `WHITE_CROSS` and `SLOW_SOLVE`. It decides which of `case_id`, `success_count` and `average_ms` a result has; `API_DESIGN.md`, section 9.2, lists them. The domain checks this rule, so that a new drill needs no migration. The single answers and times of a drill are not part of its result.
 
-`case_id` names a last-layer case, such as `pll-t`. It has no foreign key, because the cases are content of the frontend. As with solves, clients choose the `id`, so that a repeated save does not store a result twice. Results never change and are deleted with the account.
+`case_id` names a case, such as `pll-t`. It has no foreign key, because the cases are content of the frontend. As with solves, clients choose the `id`, so that a repeated save does not store a result twice. Results never change and are deleted with the account.
 
 ### 4.16 AlgorithmAttempt
 
-Represents one time a user did the moves of a last-layer case.
+Represents one time a user did the moves of a case.
 
 Attributes:
 
@@ -445,7 +445,7 @@ Attributes:
 - `performed_at`
 - `created_at`
 
-`case_id` names one of the 21 cases of PLL or the 57 of OLL, such as `pll-t`. The domain knows these ids; there is no table of cases, because their moves and pictures are content of the frontend. As with solves, clients choose the `id`, so that a repeated save does not store an attempt twice.
+`case_id` names one of the 21 cases of PLL, the 57 of OLL or the 41 of F2L, such as `pll-t`. The domain knows these ids; there is no table of cases, because their moves and pictures are content of the frontend. As with solves, clients choose the `id`, so that a repeated save does not store an attempt twice.
 
 The best time of a case is calculated from its attempts and not stored. Attempts never change and are deleted with the account.
 

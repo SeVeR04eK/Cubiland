@@ -86,7 +86,7 @@ The backend is organized into business-oriented modules.
 | Solving | Implemented solve records, solve history and solve sessions |
 | Statistics | Implemented personal best, averages and trends of all solves or one session |
 | Practice | Implemented the last results of the drills |
-| Algorithms | Implemented the times of a user for each last-layer case |
+| Algorithms | Implemented the times of a user for each case of F2L, OLL and PLL |
 | Data Export | Implemented download of everything that is kept about a user, read from the tables of the other modules by queries in the composition root |
 | Progression | Implemented achievements, stars and levels, derived from what the other modules store |
 | Shop | Implemented coins for lessons and achievements, and the looks that they buy |

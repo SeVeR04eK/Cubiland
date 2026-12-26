@@ -71,7 +71,7 @@ def test_every_endpoint_needs_a_signed_in_user(
         ("id", None),
         ("id", "00000000-0000-1000-8000-000000000000"),
         ("drill", "JUGGLING"),
-        ("case_id", "f2l-1"),
+        ("case_id", "cross-1"),
         ("attempt_count", 0),
         ("attempt_count", 101),
         ("attempt_count", "10"),

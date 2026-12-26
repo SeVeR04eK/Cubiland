@@ -1,11 +1,11 @@
 import { memo } from 'react';
 
 import { cx } from '@/shared/lib/cx';
-import { STICKER_COLORS } from '@/shared/ui';
+import { Cube, STICKER_COLORS } from '@/shared/ui';
 
 import type { Algorithm } from '../lib/algorithms';
 import { arrowOutline } from '../lib/arrows';
-import { type Arrow, type LastLayer, lastLayerOf } from '../lib/lastLayer';
+import { type Arrow, drawnCubeOf, type LastLayer, lastLayerOf } from '../lib/lastLayer';
 import styles from './CasePicture.module.css';
 
 /** The proportions of the design, where the picture is 82 wide. */
@@ -92,8 +92,21 @@ export interface CasePictureProps {
   chosen?: boolean;
 }
 
-/** The last layer from above, as the case looks before its algorithm. */
+/**
+ * How the case looks before its algorithm: the last layer from above, or for F2L
+ * the cube with the slot in the middle.
+ */
 export const CasePicture = memo(function CasePicture({ algorithm, chosen }: CasePictureProps) {
+  if (algorithm.set === 'F2L') {
+    return (
+      <Cube
+        state={drawnCubeOf(algorithm)}
+        // Also on a light ground: beside light grey pieces, the white sticker is hard to see.
+        ground="mat"
+        className={cx(styles.cube, chosen && styles.chosenCube)}
+      />
+    );
+  }
   // Until the top is yellow, only yellow stickers matter.
   return (
     <Picture layer={lastLayerOf(algorithm)} onlyYellow={algorithm.set === 'OLL'} chosen={chosen} />

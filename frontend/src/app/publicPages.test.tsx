@@ -37,6 +37,7 @@ describe('PUBLIC_PAGES', () => {
       '/courses',
       '/algorithms',
       '/algorithms/oll',
+      '/algorithms/f2l',
       '/algorithms/pll-t',
       '/algorithms/oll-27',
     ].concat(['/practice', '/timer', '/privacy']),

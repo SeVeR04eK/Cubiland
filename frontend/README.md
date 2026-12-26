@@ -342,20 +342,22 @@ missing course says so at once.
 
 ## Algorithms
 
-`src/features/algorithms` shows the cases of the last layer at `/algorithms` (PLL)
-and `/algorithms/oll`. Both are open to everyone. Only the user's own times come from
+`src/features/algorithms` shows the cases of PLL at `/algorithms`, and those of OLL
+and F2L at `/algorithms/oll` and `/algorithms/f2l`. They are open to everyone. Only the user's own times come from
 the server.
 
-- **Cases:** `lib/algorithms.ts` has the name, the group and the moves of all 78.
+- **Cases:** `lib/algorithms.ts` has the name, the group and the moves of all 119.
   Everything else is worked out from the moves on a simulated cube: the pictures,
   the arrows and the texts on how to hold, spot and set up a case. So change only
   the moves. A `|` between two moves begins a new part to learn. The order in this
   file is the order on the page.
-- **Search:** `findAlgorithms` looks in both lists by name ("T", "T perm", "Sune",
+- **Search:** `findAlgorithms` looks in all lists by name ("T", "T perm", "Sune",
   "27", "Fish") or by some of the moves ("R U R'"). The best kind of match decides.
   The search stands in the address as `?q=`, so it is there again on the way back.
-- **OLL:** on a large screen the chosen case lies beside the pictures, and stands in
+- **OLL and F2L:** on a large screen the chosen case lies beside the pictures, and stands in
   the address as `?case=oll-27`.
+- **F2L:** every case has its slot at the front right. The pieces on top are grey, except
+  for the pair. Sites do not agree on the numbers of these cases.
 - **One case:** `/algorithms/pll-t` shows a case from all sides, with its moves and
   a cube that does them (`createMovePlayer`, shared with the lessons). It keeps the
   `?q=` of the list for the way back.

@@ -15,6 +15,7 @@ function renderAt(address: string) {
         children: [
           { index: true, element: null },
           { path: 'oll', element: null },
+          { path: 'f2l', element: null },
         ],
       },
     ],
@@ -128,6 +129,35 @@ describe('AlgorithmsPage', () => {
 
     expect(headings(3)).toHaveLength(21);
     await waitFor(() => expect(router.state.location.search).toBe(''));
+  });
+
+  it('shows the cases of F2L with the pieces where they are', async () => {
+    const router = renderAt('/algorithms/f2l');
+    const panel = within(screen.getByRole('complementary', { name: 'Chosen case' }));
+
+    expect(screen.getAllByRole('radio')).toHaveLength(41);
+    expect(tab(/F2L 41/)).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('radio', { name: 'F2L 4' })).toBeChecked();
+    expect(panel.getByText(/^The corner is above its slot, with white to the right/)).toBeVisible();
+
+    await userEvent.click(screen.getByRole('radio', { name: 'F2L 25' }));
+
+    expect(panel.getByRole('heading', { name: 'F2L 25' })).toBeVisible();
+    expect(router.state.location.search).toBe('?case=f2l-25');
+    expect(panel.getByRole('link', { name: 'Open the case' })).toHaveAttribute(
+      'href',
+      '/algorithms/f2l-25',
+    );
+  });
+
+  it('leads to every other list that has a case', () => {
+    renderAt('/algorithms?q=27');
+
+    expect(screen.getByText('One OLL case and one F2L case match.')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Show it in F2L' })).toHaveAttribute(
+      'href',
+      '/algorithms/f2l?q=27',
+    );
   });
 
   it('leads to the other list when only that one has a case', async () => {

@@ -8,6 +8,8 @@ export {
   type AlgorithmSet,
   algorithmWithId,
   groupsOf,
+  LAST_LAYER,
+  type LastLayerSet,
 } from './lib/algorithms';
 export { cubeOf, drawnCubeOf, lastLayerOf } from './lib/lastLayer';
 export { listOf, listPath } from './lib/paths';

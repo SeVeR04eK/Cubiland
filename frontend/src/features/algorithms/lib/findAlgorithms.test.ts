@@ -21,7 +21,9 @@ describe('findAlgorithms', () => {
     ['tperm', ['T']],
     ['j-perm', ['Ja', 'Jb']],
     ['PLL T', ['T']],
-    ['27', ['OLL 27']],
+    ['27', ['OLL 27', 'F2L 27']],
+    ['F2L 4', ['F2L 4']],
+    ['f2l4', ['F2L 4']],
     ['OLL 2', ['OLL 2']],
     ['oll27', ['OLL 27']],
     ['Sune', ['OLL 26', 'OLL 27']],
@@ -48,6 +50,12 @@ describe('findAlgorithms', () => {
     ["R U R' U' R' F R2'"],
   ])('finds the moves "%s"', (query) => {
     expect(names(query)).toEqual(['T', 'F', 'Jb', 'Na', 'OLL 9']);
+  });
+
+  it('takes "F2" for the move and "F2L" for the set', () => {
+    const withMove = ALGORITHMS.filter(({ moves }) => moves.split(' ').includes('F2'));
+    expect(names('F2')).toEqual(withMove.map(({ name }) => name));
+    expect(names('f2l')).toHaveLength(41);
   });
 
   it('finds moves whose last one is not complete yet', () => {

@@ -8,20 +8,20 @@ import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
 import { ButtonLink, Cube } from '@/shared/ui';
 
 import type { Mark } from '../api/types';
-import { type Algorithm, type AlgorithmGroup, groupsOf } from '../lib/algorithms';
+import { type Algorithm, type AlgorithmGroup, groupsOf, shortNameOf } from '../lib/algorithms';
 import { drawnCubeOf } from '../lib/lastLayer';
 import { labelOf, stateOf } from '../lib/marks';
 import { casePath } from '../lib/paths';
-import { holdingOf } from '../lib/recognition';
+import { holdingOf, recognitionOf } from '../lib/recognition';
 import type { CaseMarks } from '../model/useMarks';
 import { CasePicture } from './CasePicture';
 import { MarkChoice } from './MarkChoice';
 import { MarkSign } from './MarkSign';
-import styles from './OllCases.module.css';
+import styles from './PictureCases.module.css';
 import type { CasesProps } from './PllCases';
 
-/** The case that is open at first: the one that most people learn first. */
-const FIRST = 'oll-27';
+/** The cases that are open at first: those that most people learn first. */
+const FIRST = ['oll-27', 'f2l-4'];
 
 /** Two groups of up to two cases stand side by side, in the place of one. */
 function inBlocks(groups: AlgorithmGroup[]): AlgorithmGroup[][] {
@@ -36,17 +36,20 @@ function inBlocks(groups: AlgorithmGroup[]): AlgorithmGroup[][] {
 }
 
 /**
- * The cases of OLL by the shape that is already yellow. On a large screen the
+ * Cases that are told apart by their pictures: those of OLL by the shape that is
+ * already yellow, those of F2L by where the two pieces are. On a large screen the
  * chosen one lies on the mat beside them, with its moves.
  */
-export function OllCases({ algorithms, shown, marks, filter }: CasesProps) {
+export function PictureCases({ algorithms, shown, marks, filter }: CasesProps) {
   const isPhone = usePhoneLayout();
   const id = useId();
   const [chosenId, choose] = useAddressState('case');
   // A space would make two ids of one.
   const headingId = (group: string) => `${id}-${group.replaceAll(' ', '-')}`;
-  const withId = (wanted: string) => algorithms.find((algorithm) => algorithm.id === wanted);
-  const chosen = withId(chosenId || FIRST) ?? algorithms[0]!;
+  const chosen =
+    algorithms.find((algorithm) => algorithm.id === chosenId) ??
+    algorithms.find((algorithm) => FIRST.includes(algorithm.id)) ??
+    algorithms[0]!;
 
   return (
     <div className={styles.columns}>
@@ -102,7 +105,7 @@ export function OllCases({ algorithms, shown, marks, filter }: CasesProps) {
   );
 }
 
-/** Only the number is seen, because every case here is called OLL. */
+/** Only the number is seen, because every case here has the name of the set. */
 function CaseNumber({ algorithm, mark }: { algorithm: Algorithm; mark: Mark | undefined }) {
   return (
     <span className={styles.number}>
@@ -111,7 +114,7 @@ function CaseNumber({ algorithm, mark }: { algorithm: Algorithm; mark: Mark | un
         {algorithm.name}
         {mark && `, ${labelOf(stateOf(mark))}`}
       </span>
-      <span aria-hidden="true">{algorithm.name.replace('OLL ', '')}</span>
+      <span aria-hidden="true">{shortNameOf(algorithm)}</span>
     </span>
   );
 }
@@ -123,7 +126,7 @@ interface ChosenCaseProps {
 }
 
 function ChosenCase({ algorithm, path, marks }: ChosenCaseProps) {
-  const { name, nickname, moves } = algorithm;
+  const { set, name, nickname, moves } = algorithm;
 
   return (
     <aside data-ground="mat" aria-label="Chosen case" className={styles.panel}>
@@ -137,7 +140,9 @@ function ChosenCase({ algorithm, path, marks }: ChosenCaseProps) {
               <span key={index}>{move} </span>
             ))}
           </p>
-          <p className={styles.holding}>{holdingOf(algorithm)}</p>
+          <p className={styles.holding}>
+            {set === 'OLL' ? holdingOf(algorithm) : recognitionOf(algorithm)}
+          </p>
         </div>
         {marks && <MarkChoice algorithm={algorithm} marks={marks} className={styles.mark} />}
         <ButtonLink to={path} kind="secondary" className={styles.open}>

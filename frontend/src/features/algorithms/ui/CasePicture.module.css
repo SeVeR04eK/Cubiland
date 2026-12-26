@@ -5,3 +5,15 @@
 .chosen {
   fill: var(--action-ground);
 }
+
+.cube {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The body of the cube, between the stickers. */
+.chosenCube [fill='#0b0c0e'] {
+  fill: var(--action-ground);
+  stroke: var(--action-ground);
+}

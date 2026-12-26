@@ -296,7 +296,7 @@ The drills themselves run on the frontend, like the timer. Practice uses no othe
 
 ### 5.8 Algorithms
 
-Responsible for the times a user takes to do the algorithms of the last layer.
+Responsible for the times a user takes to do the algorithms of the first two layers and the last one.
 
 Main responsibilities:
 

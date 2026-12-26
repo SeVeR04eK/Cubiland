@@ -4,6 +4,7 @@ import {
   type AlgorithmSet,
   cubeOf,
   groupsOf,
+  type LastLayerSet,
 } from '@/features/algorithms';
 import { type CubeState, cubeStateFromMoves } from '@/shared/lib/cubeState';
 
@@ -15,10 +16,10 @@ export const REPETITIONS = 10;
 
 const casesOf = (wanted: AlgorithmSet) => ALGORITHMS.filter(({ set }) => set === wanted);
 /** The cases to tell apart. Those of one drill belong to one set. */
-export const CASES = { PLL: casesOf('PLL'), OLL: casesOf('OLL') };
+export const CASES = { PLL: casesOf('PLL'), OLL: casesOf('OLL'), F2L: casesOf('F2L') };
 
 /** With the corners in their names only, as the edges tell no two groups apart. */
-const groupsIn = (set: AlgorithmSet) =>
+const groupsIn = (set: LastLayerSet) =>
   groupsOf(CASES[set]).map(({ name }) => ({ name, label: name.split(',')[0]! }));
 export const CASE_GROUPS = { PLL: groupsIn('PLL'), OLL: groupsIn('OLL') };
 

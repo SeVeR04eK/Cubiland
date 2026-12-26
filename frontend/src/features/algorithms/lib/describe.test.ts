@@ -28,6 +28,7 @@ describe('summaryOf', () => {
     ['Gc', 'Three corners and three edges go round'],
     ['OLL 27', 'Also called Sune'],
     ['OLL 44', 'Group: P'],
+    ['F2L 27', 'Group: Corner in its slot'],
   ])('says what %s is', (name, text) => {
     expect(summaryOf(named(name))).toBe(text);
   });
@@ -55,7 +56,7 @@ describe('setUpOf', () => {
 
   it.each(ALGORITHMS)('brings $name onto a solved cube', (algorithm) => {
     const { moves = algorithm.moves } = setUpOf(algorithm);
-    expect(cubeStateFromMoves(moves, SOLVED)).toEqual(cubeOf(algorithm));
+    expect(cubeStateFromMoves(moves, SOLVED)).toEqual(cubeOf(algorithm, SOLVED));
   });
 });
 
@@ -63,6 +64,7 @@ describe('othersTitleOf', () => {
   it('names what the other cases have in common', () => {
     expect(othersTitleOf(named('T'))).toBe('Others with two neighbouring corners');
     expect(othersTitleOf(named('OLL 9'))).toBe('Others in the group Fish');
+    expect(othersTitleOf(named('F2L 37'))).toBe('Others in this group');
     for (const algorithm of ALGORITHMS) expect(othersTitleOf(algorithm)).not.toMatch(/undefined/);
   });
 });

@@ -120,7 +120,34 @@ describe('recognitionOf', () => {
   it('tells every case from every other one', () => {
     const texts = ALGORITHMS.map(recognitionOf);
 
-    expect(new Set(texts).size).toBe(78);
+    expect(new Set(texts).size).toBe(119);
     for (const text of texts) expect(text).toMatch(/^([A-Z][a-z ,]+\. ?)+$/);
+  });
+});
+
+describe('recognitionOf a case of F2L', () => {
+  it.each([
+    [
+      4,
+      'The corner is above its slot, with white to the right. The edge is on top at the back, with the colour of the front up.',
+    ],
+    [
+      17,
+      'The corner is above its slot, with white up. The edge is on top at the right, with the colour of the front up.',
+    ],
+    [
+      25,
+      'The corner is in its slot, with white down, as it should be. The edge is on top at the right, with the colour of the front up.',
+    ],
+    [
+      32,
+      'The corner is above its slot, with white up. The edge is in its slot, the right way round.',
+    ],
+    [
+      37,
+      'The corner is in its slot, with white down, as it should be. The edge is in its slot, but the wrong way round.',
+    ],
+  ])('says where the pieces of F2L %i are', (number, text) => {
+    expect(recognitionOf(named(`F2L ${number}`))).toBe(text);
   });
 });
