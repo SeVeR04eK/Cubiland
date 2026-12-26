@@ -85,6 +85,9 @@ The backend is organized into business-oriented modules.
 | Content Management | Implemented course content import; administrative course and lesson management follows after the MVP |
 | Solving | Implemented solve records, solve history and solve sessions |
 | Statistics | Implemented personal best, averages and trends of all solves or one session |
+| Practice | Implemented the last results of the drills |
+| Algorithms | Implemented the times of a user for each last-layer case |
+| Progression | Implemented achievements, stars and levels, derived from what the other modules store |
 
 Modules should maintain clear boundaries and communicate through well-defined interfaces.
 

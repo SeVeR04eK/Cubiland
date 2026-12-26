@@ -46,6 +46,16 @@ const PLAIN_TONES: Record<CubeGround, Tones> = {
   sheet: ['#e3e7ed', '#cdd3dc', '#b3bac6'],
 };
 
+/** The colours of a pattern that is still to be earned. */
+const PALE_TONES: Record<string, Tones> = {
+  W: ['#ffffff', '#f3f5f8', '#e9ecf1'],
+  Y: ['#e6eaef', '#dadfe6', '#d0d6df'],
+  O: ['#d6dbe3', '#ccd2db', '#c3cad4'],
+  G: ['#cdd3dc', '#c3cad4', '#b9c1cc'],
+  B: ['#bcc4cf', '#b2bac6', '#a8b1be'],
+  R: ['#afb8c4', '#a5aebb', '#9aa4b2'],
+};
+
 export type CubeGround = 'mat' | 'sheet';
 
 /** A turn that is under way: 0 has not begun, 1 is complete. */
@@ -174,7 +184,12 @@ function isVisible(normal: Point): boolean {
  * from the positive end of every axis, so drawing the layers along the axis of
  * the turn in order puts the nearer ones on top.
  */
-export function cubeShapes(state: CubeState, ground: CubeGround, turn?: TurnInProgress): Shape[] {
+export function cubeShapes(
+  state: CubeState,
+  ground: CubeGround,
+  turn?: TurnInProgress,
+  isPale = false,
+): Shape[] {
   const axis: Axis = turn?.axis ?? 1;
   const angle = turn ? (turn.quarters * turn.progress * Math.PI) / 2 : 0;
   const shapes: Shape[] = [];
@@ -216,7 +231,7 @@ export function cubeShapes(state: CubeState, ground: CubeGround, turn?: TurnInPr
       [...state[face]].forEach((color, index) => {
         const point = STICKER_POINTS[face](Math.floor(index / 3), index % 3);
         const layer = Math.max(-1, Math.min(1, point[axis])) as Layer;
-        const tones = color === 'X' ? PLAIN_TONES[ground] : TONES[color];
+        const tones = color === 'X' ? PLAIN_TONES[ground] : (isPale ? PALE_TONES : TONES)[color];
         if (!tones || !layers.includes(layer)) return;
 
         const side = point.findIndex((value) => Math.abs(value) === 2) as Axis;

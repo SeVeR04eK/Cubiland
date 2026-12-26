@@ -1,4 +1,4 @@
-from collections.abc import AsyncIterator, Sequence
+from collections.abc import AsyncIterator, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Protocol
@@ -51,6 +51,22 @@ class SessionTimes:
     solved_at: Sequence[datetime]
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
+class SolveMilestones:
+    """When a user's solves reached a number or first beat a time.
+
+    What has not happened yet is missing from the mappings.
+    """
+
+    solve_count: int
+    # None without a solve that is not a DNF.
+    best_ms: int | None
+    # By number: 100 has the time of the hundredth solve.
+    reached_at: Mapping[int, datetime]
+    # By limit in milliseconds, which the time has to be below.
+    beaten_at: Mapping[int, datetime]
+
+
 class SolveResultRepository(Protocol):
     """Reads solves as results, for other modules to calculate with.
 
@@ -88,3 +104,7 @@ class SolveResultRepository(Protocol):
         The session with the newest solve comes first.
         """
         ...
+
+    async def find_milestones(
+        self, user_id: UserId, *, counts: Sequence[int], limits_ms: Sequence[int]
+    ) -> SolveMilestones: ...

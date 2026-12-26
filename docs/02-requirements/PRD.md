@@ -153,9 +153,9 @@ Detailed rules are specified in `BUSINESS_RULES.md`.
 - Achievements recognise defined user milestones or accomplishments.
 - Selected achievements may award in-game currency.
 - Levels are part of the progression experience.
-- The exact relationship between levels, experience points, stars, achievements, course access, and rewards is TBD.
+- Achievements bring stars, and stars decide the level. There are no experience points, and a level does not restrict access to courses.
 
-**Decision confirmed 2026-11-22:** Stars, achievements, and progression levels are explicitly excluded from the MVP and will be considered for a later phase.
+**Decision confirmed 2026-11-22:** Stars, achievements, and progression levels are explicitly excluded from the MVP. They are built since 2026-12-26; the rules are in [BUSINESS_RULES.md](BUSINESS_RULES.md), sections 7 and 9.
 
 ## 10. Monetisation
 
@@ -233,9 +233,9 @@ The following questions are tracked as TBD decisions. Where a decision has alrea
 | 3 | What is the intended schedule, cadence, and notification channels for Lesson Reminders? | Open | Reminder functionality is intended as a cron-style reminder for users to take lessons. |
 | 4 | Which statistics are available to free users, and which require Premium? | Open | Original notation `50/50` retained. |
 | 5 | Which challenges or tasks are included in the initial release? | **Decided 2026-11-22** | Practice challenges are excluded from MVP. |
-| 6 | How are user levels calculated, and what do they unlock? | **Decided 2026-11-22** | Levels are excluded from MVP. |
-| 7 | How are stars awarded, and exactly how do they affect leaderboards? | **Decided 2026-11-22** | Stars are excluded from MVP. |
-| 8 | Which achievements exist, and which achievements award currency? | **Decided 2026-11-22** | Achievements are excluded from MVP. |
+| 6 | How are user levels calculated, and what do they unlock? | **Decided 2026-12-26** | From the stars alone. A level unlocks nothing. |
+| 7 | How are stars awarded, and exactly how do they affect leaderboards? | **Decided 2026-12-26** | Each achievement brings a fixed number of stars. Their effect on leaderboards is TBD. |
+| 8 | Which achievements exist, and which achievements award currency? | **Decided 2026-12-26** | The 14 achievements of `BUSINESS_RULES.md`, section 9. Which of them award currency is TBD. |
 | 9 | What are the currency earning and spending rules? | **Decided 2026-11-22** | Currency is excluded from MVP. |
 | 10 | Which cosmetic items are available in the shop at launch? | **Decided 2026-11-22** | Shop is excluded from MVP. |
 | 11 | What is the exact Free/Premium feature and content split? | Open | Premium is excluded from MVP. |

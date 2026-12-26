@@ -1,4 +1,5 @@
 from collections.abc import AsyncIterator, Sequence
+from datetime import datetime
 from itertools import groupby
 from operator import itemgetter
 from typing import Any
@@ -27,6 +28,7 @@ from src.modules.solving.domain import (
     Solve,
     SolveFilter,
     SolveGroup,
+    SolveMilestones,
     SolveSession,
     SolveSort,
     SolveSummary,
@@ -264,6 +266,47 @@ class SqlAlchemySolveResultRepository:
             for row in rows
         ]
 
+    async def find_milestones(
+        self, user_id: UserId, *, counts: Sequence[int], limits_ms: Sequence[int]
+    ) -> SolveMilestones:
+        solves = (
+            select(
+                SolveModel.solved_at,
+                _RESULT_MS.label("result_ms"),
+                func.row_number()
+                .over(order_by=(SolveModel.solved_at, SolveModel.id))
+                .label("number"),
+            )
+            .where(*_conditions(user_id, SolveFilter()))
+            .subquery()
+        )
+        first_solved_at = func.min(solves.c.solved_at)
+        # One statement, so that every part sees the same solves.
+        row = (
+            await self._session.execute(
+                select(
+                    func.count(),
+                    func.min(solves.c.result_ms),
+                    *(
+                        first_solved_at.filter(solves.c.number == count)
+                        for count in counts
+                    ),
+                    *(
+                        first_solved_at.filter(solves.c.result_ms < limit_ms)
+                        for limit_ms in limits_ms
+                    ),
+                )
+            )
+        ).one()
+        solve_count, best_ms, *times = row
+        reached, beaten = times[: len(counts)], times[len(counts) :]
+        return SolveMilestones(
+            solve_count=solve_count,
+            best_ms=best_ms,
+            reached_at=_without_none(counts, reached),
+            beaten_at=_without_none(limits_ms, beaten),
+        )
+
     async def newest_times(
         self, user_id: UserId, session_id: UUID | None, *, limit: int
     ) -> AsyncIterator[SessionTimes]:
@@ -432,6 +475,14 @@ class SqlAlchemySolveSessionRepository:
             .returning(SolveSessionModel.id)
         )
         return deleted is not None
+
+
+def _without_none(
+    keys: Sequence[int], times: Sequence[datetime | None]
+) -> dict[int, datetime]:
+    return {
+        key: time for key, time in zip(keys, times, strict=True) if time is not None
+    }
 
 
 def _conditions(

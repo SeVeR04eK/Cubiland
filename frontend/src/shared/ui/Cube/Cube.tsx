@@ -12,6 +12,8 @@ export interface CubeProps extends CubePose, CubeFrameProps {
   ground?: CubeGround;
   /** Draws an arrow in the direction of the move. */
   arrow?: boolean;
+  /** Shows the colours as greys, for a pattern that is still to be earned. */
+  pale?: boolean;
 }
 
 /**
@@ -24,10 +26,11 @@ export const Cube = memo(function Cube({
   progress = 0,
   ground = 'mat',
   arrow = false,
+  pale = false,
   ...frame
 }: CubeProps) {
   const turn = move ? parseMove(move) : undefined;
-  const shapes = cubeShapes(state, ground, turn && { ...turn, progress });
+  const shapes = cubeShapes(state, ground, turn && { ...turn, progress }, pale);
 
   return (
     <CubeFrame {...frame}>

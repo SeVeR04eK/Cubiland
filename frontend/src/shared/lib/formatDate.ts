@@ -35,6 +35,11 @@ export function formatLongDay(iso: string, now = new Date()): string {
   return (date.getFullYear() === now.getFullYear() ? LONG_DAY : LONG_DAY_AND_YEAR).format(date);
 }
 
+/** "7 December 2026" in the user's time zone. */
+export function formatFullDay(iso: string): string {
+  return LONG_DAY_AND_YEAR.format(new Date(iso));
+}
+
 export function isToday(iso: string, now = new Date()): boolean {
   return new Date(iso).toDateString() === now.toDateString();
 }

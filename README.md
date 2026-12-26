@@ -84,6 +84,7 @@ cubiland/
 │   │   │   ├── identity/
 │   │   │   ├── learning/
 │   │   │   ├── practice/
+│   │   │   ├── progression/
 │   │   │   ├── solving/
 │   │   │   ├── statistics/
 │   │   │   └── user_profiles/

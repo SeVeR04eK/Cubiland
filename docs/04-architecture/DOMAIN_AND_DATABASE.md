@@ -64,6 +64,7 @@ The core domain is divided into the following areas:
 | Statistics | Derived statistics based on Solve records |
 | Practice | DrillResult |
 | Algorithms | AlgorithmAttempt |
+| Progression | AchievementAward |
 
 ## 4. Core Entities
 
@@ -444,6 +445,21 @@ Attributes:
 
 The best time of a case is calculated from its attempts and not stored. Attempts never change and are deleted with the account.
 
+### 4.17 AchievementAward
+
+Represents an achievement that a user has earned.
+
+Attributes:
+
+- `user_id`
+- `achievement`
+- `earned_at`
+- `created_at`
+
+The user and the achievement together are the primary key, so that an achievement is never awarded twice. `achievement` is a name such as `FIRST_SOLVE`. The domain knows the achievements, what they ask for and how many stars they are worth; there is no table of them.
+
+`earned_at` is the moment of the solve, lesson, drill or attempt that brought the achievement. The award has no reference to it, because it stays when a solve is deleted. Stars and levels are calculated from the awards and not stored. Awards never change and are deleted with the account.
+
 ## 5. Entity Relationships
 
 The main relationships are:
@@ -460,6 +476,8 @@ The main relationships are:
 | User → SolveSession | One-to-Many |
 | SolveSession → Solve | One-to-Many |
 | User → DrillResult | One-to-Many |
+| User → AlgorithmAttempt | One-to-Many |
+| User → AchievementAward | One-to-Many |
 | User → UserLessonProgress | One-to-Many |
 | Course → CourseSection | One-to-Many |
 | CourseSection → Lesson | One-to-Many |
@@ -516,6 +534,7 @@ The following uniqueness requirements apply:
 - A user must have at most one profile record.
 - A user must have at most one settings record.
 - A user must have at most one progress record per lesson.
+- A user must have at most one award per achievement.
 - Role identifiers must be unique.
 - Refresh-token hashes must be unique.
 - A session must belong to exactly one user.
@@ -655,8 +674,6 @@ Potential future entities include:
 - Exercise.
 - TrainingSession.
 - Challenge.
-- Achievement.
-- UserAchievement.
 - CurrencyTransaction.
 - CosmeticItem.
 - UserCosmeticItem.

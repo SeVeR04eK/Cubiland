@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from datetime import datetime
 
 from src.modules.algorithms.domain.entities.algorithm_attempt import AlgorithmAttempt
 
@@ -10,6 +11,7 @@ class CaseRecord:
     case_id: str
     best_ms: int
     attempt_count: int
+    first_performed_at: datetime
 
 
 @dataclass(frozen=True, slots=True)

@@ -114,7 +114,7 @@ The statistics are the personal best, the mean, the current and best Single, Mo3
 
 ## 9. Progression, Stars, and Achievements
 
-**Decision confirmed 2026-11-22:** Stars, achievements, progression levels, and leaderboards are explicitly excluded from the MVP. The requirements in this section are retained for future phase planning.
+**Decision confirmed 2026-11-22:** Stars, achievements, progression levels, and leaderboards are explicitly excluded from the MVP. Stars, achievements and levels are built since 2026-12-26; the other requirements in this section are retained for future phase planning.
 
 | ID | Requirement | Priority |
 |---|---|---|
@@ -129,7 +129,7 @@ The statistics are the personal best, the mean, the current and best Single, Mo3
 | FR-GAM-009 | The system MUST apply approved leaderboard eligibility and ranking rules when displaying rankings. | TBD (Post-MVP) |
 | FR-GAM-010 | The system MUST prevent cosmetic purchases from changing gameplay outcomes or competitive performance. | TBD (Post-MVP) |
 
-Level formula, XP existence, star-award rules, achievement catalogue, reward values, and leaderboard rules are TBD.
+The achievements, their stars and the levels are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), sections 7 and 9. Currency rewards and leaderboard rules are TBD.
 
 ## 10. Cosmetic Shop
 

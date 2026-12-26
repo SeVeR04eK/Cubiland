@@ -13,7 +13,6 @@ _PLL_NAMES = (
 )
 _OLL_COUNT = 57
 
-CASE_IDS = frozenset(
-    [f"pll-{name}" for name in _PLL_NAMES]
-    + [f"oll-{number}" for number in range(1, _OLL_COUNT + 1)]
-)
+PLL_CASE_IDS = frozenset(f"pll-{name}" for name in _PLL_NAMES)
+OLL_CASE_IDS = frozenset(f"oll-{number}" for number in range(1, _OLL_COUNT + 1))
+CASE_IDS = PLL_CASE_IDS | OLL_CASE_IDS

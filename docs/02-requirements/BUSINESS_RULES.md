@@ -115,8 +115,8 @@ The formulas follow the [WCA Regulations](https://www.worldcubeassociation.org/r
 | BR-STR-001 | Stars are an achievement or score metric. |
 | BR-STR-002 | Stars are not spendable currency. |
 | BR-STR-003 | Stars may contribute to leaderboards. |
-| BR-STR-004 | The events, thresholds, and formulas used to award stars are **TBD**. |
-| BR-STR-005 | Whether stars can be lost, reset, or adjusted after a correction is **TBD**. |
+| BR-STR-004 | **Decided 2026-12-26:** Stars come only from achievements. Each achievement is worth a fixed number of them, listed in section 9. |
+| BR-STR-005 | **Decided 2026-12-26:** Stars are never lost. An achievement stays when the solve that brought it is deleted or gets a penalty. |
 | BR-STR-006 | Leaderboard eligibility, ranking, tie-breaking, and season rules are **TBD**. |
 
 ## 8. In-Game Currency
@@ -137,17 +137,36 @@ The formulas follow the [WCA Regulations](https://www.worldcubeassociation.org/r
 
 ## 9. Achievements and Levels
 
-**Decision confirmed 2026-11-22:** Stars, achievements, and progression levels are explicitly excluded from the MVP. The rules in this section are retained for future phase planning.
+**Decision confirmed 2026-11-22:** Stars, achievements, and progression levels are explicitly excluded from the MVP. They are built since 2026-12-26.
 
 | ID | Rule |
 |---|---|
 | BR-ACH-001 | Achievements recognise defined user milestones or accomplishments. |
 | BR-ACH-002 | Selected achievements may award in-game currency. |
-| BR-ACH-003 | Achievement definitions, conditions, repeatability, and reward values are **TBD**. |
+| BR-ACH-003 | **Decided 2026-12-26:** The achievements are those of the table below. Each can be earned once, and is dated with the moment its condition was met. |
 | BR-ACH-004 | A one-time achievement reward may be granted only once per eligible user and achievement. |
+| BR-ACH-005 | An achievement is awarded when the user next opens the account menu or the profile. What they did before counts as well, but a solve that is deleted by then brings nothing, such as that of a timer stopped by mistake. |
+| BR-ACH-006 | Only saved solves count. A solve with a time limit needs a time, so a DNF does not meet it, and a +2 counts with its two seconds. |
 | BR-LVL-001 | Levels are part of the user progression experience. |
-| BR-LVL-002 | The relationship between levels, XP, stars, achievements, and course access is **TBD**. |
-| BR-LVL-003 | Level thresholds, maximum level, resets, and level rewards are **TBD**. |
+| BR-LVL-002 | **Decided 2026-12-26:** The level follows from the stars alone. There is no XP, and a level opens or closes nothing: courses, drills and the timer are the same on every level. |
+| BR-LVL-003 | **Decided 2026-12-26:** There are six levels, one for each face of the cube, and each has nine stickers. A sticker costs five stars on level 1 and five more on each further level. The levels start at 0, 45, 135, 270, 450 and 675 stars; with 945 stars the cube is complete. Levels are never reset. |
+
+| Achievement | Condition | Stars |
+|---|---|---|
+| First solve | One saved solve | 10 |
+| Off the ground | The first lesson of the beginner course is completed | 10 |
+| Sub 60 | A solve under 60 seconds | 20 |
+| Century | 100 saved solves | 30 |
+| Sharp eye | All ten answers right in one drill of "Name the case" | 30 |
+| Sub 30 | A solve under 30 seconds | 50 |
+| Full PLL | A time for each of the 21 PLL cases | 50 |
+| Half a thousand | 500 saved solves | 60 |
+| Beginner graduate | All lessons of the beginner course are completed | 100 |
+| Sub 20 | A solve under 20 seconds | 100 |
+| Full OLL | A time for each of the 57 OLL cases | 100 |
+| Thousand | 1,000 saved solves | 100 |
+| Sub 15 | A solve under 15 seconds | 150 |
+| Sub 10 | A solve under 10 seconds | 200 |
 
 ## 10. Cosmetic Shop
 
@@ -207,10 +226,10 @@ The formulas follow the [WCA Regulations](https://www.worldcubeassociation.org/r
 |---|---|---|
 | DEC-001 | CFOP versus Full CFOP scope | **Decided 2026-11-22** | Both excluded from MVP. |
 | DEC-002 | Lesson Reminders schedule, cadence, and notification channels | TBD |
-| DEC-003 | Stars earning formula and leaderboard impact | **Decided 2026-11-22** | Excluded from MVP. |
+| DEC-003 | Stars earning formula and leaderboard impact | **Decided 2026-12-26** — see BR-STR-004 and BR-STR-005. The impact on leaderboards is TBD. |
 | DEC-005 | Currency earning/spending rules | **Decided 2026-11-22** | Excluded from MVP. |
-| DEC-006 | Achievement catalogue and rewards | **Decided 2026-11-22** | Excluded from MVP. |
-| DEC-007 | Level and XP model | **Decided 2026-11-22** | Excluded from MVP. |
+| DEC-006 | Achievement catalogue and rewards | **Decided 2026-12-26** — see section 9 |
+| DEC-007 | Level and XP model | **Decided 2026-12-26** — see BR-LVL-002 and BR-LVL-003 |
 | DEC-008 | Free/Premium feature matrix | **Decided 2026-11-22** | Premium excluded from MVP. |
 | DEC-009 | Statistics included in Free and Premium | TBD |
 | DEC-010 | Shop catalogue and prices | **Decided 2026-11-22** | Excluded from MVP. |
