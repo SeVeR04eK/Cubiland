@@ -134,6 +134,8 @@ def _solves(user_id: UUID) -> Select[*tuple[object, ...]]:
             SolveModel.duration_ms,
             SolveModel.penalty,
             SolveModel.scramble,
+            SolveModel.note,
+            SolveModel.reconstruction,
             SolveModel.solved_at,
         )
         .where(SolveModel.user_id == user_id)

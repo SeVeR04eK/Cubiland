@@ -25,17 +25,25 @@ describe('readCsTimerFile', () => {
         [[-1, 20_000], '', '', AT + 120],
       ),
     ).toEqual([
-      { duration_ms: 12_345, penalty: 'NONE', scramble: "R U R'", solved_at: DATE },
+      {
+        duration_ms: 12_345,
+        penalty: 'NONE',
+        scramble: "R U R'",
+        note: 'lucky',
+        solved_at: DATE,
+      },
       {
         duration_ms: 9_870,
         penalty: 'PLUS_TWO',
         scramble: 'F2',
+        note: null,
         solved_at: '2026-12-26T19:22:05.000Z',
       },
       {
         duration_ms: 20_000,
         penalty: 'DNF',
         scramble: null,
+        note: null,
         solved_at: '2026-12-26T19:23:05.000Z',
       },
     ]);
@@ -44,6 +52,12 @@ describe('readCsTimerFile', () => {
   it('adds what a penalty has above two seconds to the time', () => {
     expect(solvesIn([[4000, 10_000], '', '', AT])).toMatchObject([
       { duration_ms: 12_000, penalty: 'PLUS_TWO' },
+    ]);
+  });
+
+  it('shortens a comment without breaking an emoji', () => {
+    expect(solvesIn([[0, 12_345], '', `${'a'.repeat(999)}😀`, AT])).toMatchObject([
+      { note: 'a'.repeat(999) },
     ]);
   });
 
@@ -135,7 +149,12 @@ describe('readCsTimerFile', () => {
 
   it('reads what Cubiland exports for csTimer', () => {
     const solves = [
-      storedSolve('1', 'one', { penalty: 'PLUS_TWO', solved_at: '2026-12-26T19:21:05.900Z' }),
+      storedSolve('1', 'one', {
+        penalty: 'PLUS_TWO',
+        note: 'Easy cross',
+        reconstruction: "R U' R'",
+        solved_at: '2026-12-26T19:21:05.900Z',
+      }),
     ];
     const text = toCsTimer(bySession(solves, [session('one', 'Evenings')]));
     expect(readCsTimerFile(text)?.sessions).toEqual([
@@ -143,7 +162,15 @@ describe('readCsTimerFile', () => {
         id: 1,
         name: 'Evenings',
         isUsable: true,
-        solves: [{ duration_ms: 12_340, penalty: 'PLUS_TWO', scramble: "R U R'", solved_at: DATE }],
+        solves: [
+          {
+            duration_ms: 12_340,
+            penalty: 'PLUS_TWO',
+            scramble: "R U R'",
+            note: "Easy cross\n\nR U' R'",
+            solved_at: DATE,
+          },
+        ],
       },
     ]);
   });

@@ -331,7 +331,15 @@ async def test_download_holds_the_data_of_every_module(
 ) -> None:
     now = datetime.now(UTC).isoformat()
     for path, body in (
-        ("solves", {"duration_ms": 12_000, "scramble": "R U", "solved_at": now}),
+        (
+            "solves",
+            {
+                "duration_ms": 12_000,
+                "scramble": "R U",
+                "note": "Lucky",
+                "solved_at": now,
+            },
+        ),
         (
             "algorithms/pll-t/attempts",
             {"id": str(uuid4()), "duration_ms": 3_340, "performed_at": now},
@@ -356,6 +364,7 @@ async def test_download_holds_the_data_of_every_module(
     assert data["settings"][0]["settings"]["inspection"] == "15S"
     assert data["lessons"][0]["lesson"] == "Notation"
     assert data["solves"][0]["scramble"] == "R U"
+    assert data["solves"][0]["note"] == "Lucky"
     assert data["solves"][0]["session_id"] == data["solve_sessions"][0]["id"]
     assert data["algorithm_attempts"][0]["case_id"] == "pll-t"
     assert data["algorithm_marks"][0]["mark"] == "LEARNED"

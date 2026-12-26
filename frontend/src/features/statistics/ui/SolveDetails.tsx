@@ -18,6 +18,7 @@ import { Button, CubeNet, RecordTag, Skeleton, TextLink } from '@/shared/ui';
 
 import { useAveragesOf } from '../model/useAveragesOf';
 import styles from './SolveDetails.module.css';
+import { SolveNotes } from './SolveNotes';
 
 interface SolveDetailsProps {
   solve: Solve;
@@ -92,6 +93,7 @@ export function SolveDetails({
           <p className={styles.measured}>The clock stopped at {formatMeasured(solve, decimals)}.</p>
         )}
       </div>
+      <SolveNotes key={solve.id} solve={solve} />
       {!isPhone && <Averages solve={solve} sessionId={sessionId} search={search} />}
     </article>
   );

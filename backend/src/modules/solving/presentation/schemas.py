@@ -16,11 +16,14 @@ from src.modules.solving.application.session_service import SessionOverview
 from src.modules.solving.domain import (
     MAX_DURATION_MS,
     MAX_FOLDER_NAME_LENGTH,
+    MAX_NOTE_LENGTH,
+    MAX_RECONSTRUCTION_LENGTH,
     MAX_SCRAMBLE_LENGTH,
     MAX_SESSION_NAME_LENGTH,
     Penalty,
     SessionChanges,
     Solve,
+    SolveChanges,
 )
 
 type SessionName = Annotated[
@@ -39,6 +42,16 @@ type Scramble = Annotated[
     str,
     StringConstraints(
         strip_whitespace=True, min_length=1, max_length=MAX_SCRAMBLE_LENGTH
+    ),
+]
+type Note = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_NOTE_LENGTH),
+]
+type Reconstruction = Annotated[
+    str,
+    StringConstraints(
+        strip_whitespace=True, min_length=1, max_length=MAX_RECONSTRUCTION_LENGTH
     ),
 ]
 
@@ -66,6 +79,8 @@ class CreateSolveRequest(BaseModel):
     )
     penalty: Penalty = Penalty.NONE
     scramble: Scramble | None = None
+    note: Note | None = None
+    reconstruction: Reconstruction | None = None
     solved_at: UtcDatetime
 
 
@@ -80,6 +95,7 @@ class ImportedSolveRequest(BaseModel):
     )
     penalty: Penalty = Penalty.NONE
     scramble: Scramble | None = None
+    note: Note | None = None
     solved_at: UtcDatetime
 
 
@@ -98,13 +114,35 @@ class ImportSolvesResponse(BaseModel):
 
 
 class UpdateSolveRequest(BaseModel):
-    """Corrects the penalty, the only part of a solve that can change."""
+    """Changes only the fields that are sent."""
 
     # Rejecting unknown fields also tells a client that the measured time, the
     # scramble and the date cannot be edited.
     model_config = ConfigDict(extra="forbid")
 
-    penalty: Penalty
+    penalty: Penalty | None = Field(
+        default=None, json_schema_extra=omit_null_from_schema
+    )
+    note: Note | None = Field(default=None, description="With null it has none.")
+    reconstruction: Reconstruction | None = Field(
+        default=None,
+        description="The moves of the solution as text. With null it has none.",
+    )
+
+    @field_validator("penalty")
+    @classmethod
+    def _reject_null(cls, value: Penalty | None) -> Penalty:
+        return reject_null(value)
+
+    def to_changes(self) -> SolveChanges:
+        changes = SolveChanges()
+        if self.penalty is not None:
+            changes["penalty"] = self.penalty
+        if "note" in self.model_fields_set:
+            changes["note"] = self.note
+        if "reconstruction" in self.model_fields_set:
+            changes["reconstruction"] = self.reconstruction
+        return changes
 
 
 class SolveResponse(BaseModel):
@@ -113,6 +151,8 @@ class SolveResponse(BaseModel):
     duration_ms: int = Field(description="The measured time, without any penalty.")
     penalty: Penalty
     scramble: str | None
+    note: str | None
+    reconstruction: str | None
     solved_at: datetime
     created_at: datetime
     updated_at: datetime
@@ -125,6 +165,8 @@ class SolveResponse(BaseModel):
             duration_ms=solve.duration_ms,
             penalty=solve.penalty,
             scramble=solve.scramble,
+            note=solve.note,
+            reconstruction=solve.reconstruction,
             solved_at=solve.solved_at,
             created_at=solve.created_at,
             updated_at=solve.updated_at,

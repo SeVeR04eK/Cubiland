@@ -122,8 +122,9 @@ The overview (03-01) also suggests practice from the finished lessons.
 1. The user opens Statistics and chooses History (07-01), or follows "All solves" from the timer.
 2. Solves are grouped by day and can be filtered by session.
 3. A solve opens in the list on a desktop (07-01) and on its own page on a phone (07-02).
-4. Deleting a solve asks first (13-01) and works out the averages again.
-5. "Export" beside the title saves the solves of the chosen sessions as a file, and "Import" adds those of a file from csTimer. Before the first solve the empty page leads to the import as well. Both have no frame; the dialogs look like those of 13-01.
+4. Below the penalty the user can write a note and the solution (no frame). The solution is shown step by step, with the cube after the chosen one.
+5. Deleting a solve asks first (13-01) and works out the averages again.
+6. "Export" beside the title saves the solves of the chosen sessions as a file, and "Import" adds those of a file from csTimer. Before the first solve the empty page leads to the import as well. Both have no frame; the dialogs look like those of 13-01.
 
 ### UF-07 — Statistics & Progress
 

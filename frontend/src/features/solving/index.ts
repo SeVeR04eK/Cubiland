@@ -16,6 +16,7 @@ export type {
   ImportedSolve,
   Penalty,
   Solve,
+  SolveNotes,
   SolveSession,
   StatisticsResult,
   StatisticsTimes,
@@ -37,7 +38,7 @@ export { toAverage } from './model/useSessionStatistics';
 export type { TimerLocationState } from './model/useGivenScramble';
 export { useHoldTimer } from './model/useHoldTimer';
 export { type ScrambleState, useScrambles } from './model/useScrambles';
-export { useSolveChanges } from './model/useSolveChanges';
+export { useSolveChanges, useSolveNotes } from './model/useSolveChanges';
 export { BigTime } from './ui/BigTime';
 export { ForKeyboard, ForTouch } from './ui/Hints';
 export { PenaltyButtons } from './ui/PenaltyButtons';

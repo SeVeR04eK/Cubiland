@@ -144,8 +144,10 @@ class SqlAlchemySolveRepository:
         model = await self._session.get(SolveModel, solve.id)
         if model is None:
             return
-        # Only what a correction may change.
+        # Only what SolveChanges has.
         model.penalty = solve.penalty.value
+        model.note = solve.note
+        model.reconstruction = solve.reconstruction
         model.updated_at = solve.updated_at
         await self._session.flush()
 
@@ -548,6 +550,8 @@ def _values_of(solve: Solve) -> dict[str, Any]:
         "duration_ms": solve.duration_ms,
         "penalty": solve.penalty.value,
         "scramble": solve.scramble,
+        "note": solve.note,
+        "reconstruction": solve.reconstruction,
         "solved_at": solve.solved_at,
         "created_at": solve.created_at,
         "updated_at": solve.updated_at,
@@ -562,6 +566,8 @@ def _solve_from_model(model: SolveModel) -> Solve:
         duration_ms=model.duration_ms,
         penalty=Penalty(model.penalty),
         scramble=model.scramble,
+        note=model.note,
+        reconstruction=model.reconstruction,
         solved_at=model.solved_at,
         created_at=model.created_at,
         updated_at=model.updated_at,

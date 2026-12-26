@@ -1,0 +1,104 @@
+.notes {
+  margin-top: 36px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.heading {
+  font: var(--type-row-title);
+}
+
+.note {
+  margin-top: 12px;
+  color: var(--text-light);
+  font: var(--type-reading);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.count {
+  margin-top: 20px;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.solution {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  margin-top: 8px;
+}
+
+.steps {
+  flex: 1;
+  min-width: 0;
+  margin: 0 0 0 -12px;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--ink);
+  text-align: left;
+}
+
+button.step {
+  cursor: pointer;
+}
+
+.chosen {
+  background-color: var(--mat-control);
+}
+
+.name {
+  color: var(--text-light);
+  font: var(--type-small);
+  overflow-wrap: anywhere;
+}
+
+.moves {
+  font: var(--type-reading-strong);
+}
+
+/* It stays in sight beside many steps. */
+.net {
+  position: sticky;
+  top: 24px;
+  flex: none;
+  width: 200px;
+  margin-top: 8px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button.step:not(.chosen):hover {
+    background-color: var(--mat-raised);
+  }
+}
+
+@media (max-width: 1199px) {
+  .solution {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .net {
+    position: static;
+    width: min(240px, 100%);
+  }
+}

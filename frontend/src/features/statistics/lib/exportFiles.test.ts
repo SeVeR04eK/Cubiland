@@ -34,14 +34,19 @@ describe('toCsv', () => {
     expect(
       rows('Evenings', [
         solve('1', { duration_ms: 12_349, solved_at }),
-        solve('2', { duration_ms: 9_000, penalty: 'PLUS_TWO', solved_at }),
+        solve('2', {
+          duration_ms: 9_000,
+          penalty: 'PLUS_TWO',
+          solved_at,
+          note: 'Slow, but\nclean',
+        }),
         solve('3', { duration_ms: 65_020, penalty: 'DNF', scramble: null, solved_at }),
       ]),
     ).toEqual([
-      'Session,Number,Time (s),Penalty,Result (s),Scramble,Date',
-      "Evenings,1,12.349,,12.349,R U R',2026-12-26 19:21:05",
-      "Evenings,2,9.000,+2,11.000,R U R',2026-12-26 19:21:05",
-      'Evenings,3,65.020,DNF,,,2026-12-26 19:21:05',
+      'Session,Number,Time (s),Penalty,Result (s),Scramble,Date,Note,Solution',
+      "Evenings,1,12.349,,12.349,R U R',2026-12-26 19:21:05,,",
+      `Evenings,2,9.000,+2,11.000,R U R',2026-12-26 19:21:05,"Slow, but\nclean",`,
+      'Evenings,3,65.020,DNF,,,2026-12-26 19:21:05,,',
     ]);
   });
 

@@ -33,7 +33,7 @@ const PENALTIES = { NONE: '', PLUS_TWO: '+2', DNF: 'DNF' };
 /** One line for each solve. The mark at the beginning tells Excel that it is UTF-8. */
 export function toCsv(sessions: SessionToExport[]): string {
   const lines = sessions.flatMap(({ name, solves }) =>
-    solves.map(({ duration_ms, penalty, scramble, solved_at }, index) =>
+    solves.map(({ duration_ms, penalty, scramble, note, reconstruction, solved_at }, index) =>
       [
         cell(name),
         index + 1,
@@ -42,10 +42,12 @@ export function toCsv(sessions: SessionToExport[]): string {
         penalty === 'DNF' ? '' : inSeconds(duration_ms + (penalty === 'PLUS_TWO' ? 2_000 : 0)),
         cell(scramble ?? ''),
         forSpreadsheet(solved_at),
+        cell(note ?? ''),
+        cell(reconstruction ?? ''),
       ].join(),
     ),
   );
-  const head = 'Session,Number,Time (s),Penalty,Result (s),Scramble,Date';
+  const head = 'Session,Number,Time (s),Penalty,Result (s),Scramble,Date,Note,Solution';
   return `\uFEFF${[head, ...lines].join('\r\n')}\r\n`;
 }
 
@@ -59,10 +61,11 @@ const CSTIMER_PENALTIES = { NONE: 0, PLUS_TWO: 2_000, DNF: -1 };
 export function toCsTimer(sessions: SessionToExport[]): string {
   const solves = sessions.map(({ solves }, index) => [
     `session${index + 1}`,
-    solves.map(({ duration_ms, penalty, scramble, solved_at }) => [
+    solves.map(({ duration_ms, penalty, scramble, note, reconstruction, solved_at }) => [
       [CSTIMER_PENALTIES[penalty], duration_ms],
       scramble ?? '',
-      '',
+      // It has only one text for each solve.
+      [note, reconstruction].filter(Boolean).join('\n\n'),
       Math.floor(Date.parse(solved_at) / 1000),
     ]),
   ]);

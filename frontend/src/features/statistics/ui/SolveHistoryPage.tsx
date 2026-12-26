@@ -1,5 +1,5 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { ChevronRight, Download, Upload } from 'lucide-react';
+import { ChevronRight, Download, Upload, NotebookPen } from 'lucide-react';
 import {
   type ReactNode,
   type Ref,
@@ -475,6 +475,12 @@ function DayOfSolves({
                 <span className={cx(styles.time, solve.penalty === 'DNF' && styles.dnf)}>
                   {formatResult(solve, decimals)}
                   {solve.id === personalBestId && <PersonalBestBadge />}
+                  {(solve.note || solve.reconstruction) && (
+                    <>
+                      <NotebookPen aria-hidden="true" size={16} className={styles.noted} />
+                      <span className="visually-hidden">with notes</span>
+                    </>
+                  )}
                 </span>
                 <span aria-hidden="true" className={styles.scramble}>
                   {solve.scramble && spacedMoves(solve.scramble)}

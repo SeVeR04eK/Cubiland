@@ -53,6 +53,8 @@ class SolveModel(Base):
     duration_ms: Mapped[int] = mapped_column(BigInteger, nullable=False)
     penalty: Mapped[str] = mapped_column(String(20), nullable=False)
     scramble: Mapped[str | None] = mapped_column(Text, nullable=True)
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    reconstruction: Mapped[str | None] = mapped_column(Text, nullable=True)
     solved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False

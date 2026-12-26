@@ -3,8 +3,8 @@ import { ApiError, apiRequest } from '@/services/api';
 import type {
   ImportedSolve,
   Page,
-  Penalty,
   Solve,
+  SolveNotes,
   SolveSession,
   StatisticsOverview,
   StatisticsTimes,
@@ -34,19 +34,35 @@ async function patiently<T>(request: () => Promise<T>): Promise<T> {
   }
 }
 
-/** Saves a solve. Sending it again returns the stored solve, unchanged. */
-export function createSolve(solve: TimedSolve): Promise<Solve> {
-  const { id, session_id, duration_ms, penalty, scramble, solved_at } = solve;
+/**
+ * Saves a solve, also a deleted one that had notes. Sending it again returns the
+ * stored solve, unchanged.
+ */
+export function createSolve(solve: TimedSolve & Partial<SolveNotes>): Promise<Solve> {
+  const { id, session_id, duration_ms, penalty, scramble, note, reconstruction, solved_at } = solve;
   return apiRequest<Solve>('/solves', {
     method: 'POST',
-    body: { id, session_id, duration_ms, penalty, scramble, solved_at },
+    body: {
+      id,
+      session_id,
+      duration_ms,
+      penalty,
+      scramble,
+      note,
+      reconstruction,
+      solved_at,
+    },
   });
 }
 
-export function updatePenalty(solveId: string, penalty: Penalty): Promise<Solve> {
+/** Changes only what is given. */
+export function updateSolve(
+  solveId: string,
+  changes: Partial<Pick<Solve, 'penalty' | keyof SolveNotes>>,
+): Promise<Solve> {
   return apiRequest<Solve>(`/solves/${encodeURIComponent(solveId)}`, {
     method: 'PATCH',
-    body: { penalty },
+    body: changes,
   });
 }
 

@@ -100,6 +100,7 @@ Supported notation, algorithm metadata, practice modes, and mastery calculation 
 | FR-TMR-014 | The system SHOULD let a user save their solves as a file for a spreadsheet and as one for csTimer. | SHOULD |
 | FR-TMR-015 | The system SHOULD let a user import their solves from the file that csTimer exports. | SHOULD |
 | FR-TMR-016 | The system SHOULD let a user put solve sessions into folders. | SHOULD |
+| FR-TMR-017 | The system SHOULD let a user write a note and the moves of the solution to a solve, and SHOULD show the cube after each step of the solution. | SHOULD |
 
 Timing precision (integer milliseconds), penalties (`NONE`, `PLUS_TWO`, `DNF`), inspection settings, and optional scrambles are decided in `../04-architecture/DOMAIN_AND_DATABASE.md` and `../04-architecture/API_DESIGN.md`. Scrambles are generated in the browser with cubing.js (see `../04-architecture/SYSTEM_ARCHITECTURE.md`). Timer input methods are described in [USER_FLOWS.md](USER_FLOWS.md), section 9. Offline mode remains TBD.
 

@@ -13,15 +13,25 @@ export interface TimedSolve {
   solved_at: string;
 }
 
+/** What the user has written about a solve. */
+export interface SolveNotes {
+  note: string | null;
+  /** The moves of the solution as text, with a step in each line. */
+  reconstruction: string | null;
+}
+
 /** A solve as the API returns it. */
-export interface Solve extends TimedSolve {
+export interface Solve extends TimedSolve, SolveNotes {
   session_id: string;
   created_at: string;
   updated_at: string;
 }
 
 /** A solve from the file of another timer. */
-export type ImportedSolve = Pick<TimedSolve, 'duration_ms' | 'penalty' | 'scramble' | 'solved_at'>;
+export type ImportedSolve = Pick<
+  Solve,
+  'duration_ms' | 'penalty' | 'scramble' | 'note' | 'solved_at'
+>;
 
 export interface SolveSession {
   id: string;
