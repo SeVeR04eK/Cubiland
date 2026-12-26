@@ -42,6 +42,7 @@ The product scope and interface are being developed alongside the technical impl
 - **TanStack Query** — server-state management
 - **Zustand** — client-side state management
 - **Vitest** and **React Testing Library** — tests
+- **Playwright** — browser tests of the whole application
 - **ESLint** and **Prettier** — linting and formatting
 
 ### Development & Infrastructure
