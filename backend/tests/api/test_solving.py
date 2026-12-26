@@ -121,7 +121,7 @@ def test_update_rejects_null_penalty_and_measured_values(
     ("query", "field"),
     [
         ({"limit": 0}, "limit"),
-        ({"limit": 101}, "limit"),
+        ({"limit": 1_001}, "limit"),
         ({"offset": -1}, "offset"),
         ({"offset": 2**63}, "offset"),
         ({"sort_by": "penalty"}, "sort_by"),

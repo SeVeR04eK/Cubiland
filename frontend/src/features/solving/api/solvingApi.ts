@@ -10,8 +10,9 @@ import type {
   TimedSolve,
 } from './types';
 
-/** The API's largest page. */
+/** The API's largest page, and that of the solves. */
 const MAX_PAGE = 100;
+const MAX_SOLVES = 1_000;
 
 /** Saves a solve. Sending it again returns the stored solve, unchanged. */
 export function createSolve(solve: TimedSolve): Promise<Solve> {
@@ -53,6 +54,32 @@ export function fetchSolves(
   const query = new URLSearchParams({ limit: String(limit), offset: String(offset), ...period });
   if (sessionId !== null) query.set('session_id', sessionId);
   return apiRequest<Page<Solve>>(`/solves?${query}`, { signal });
+}
+
+/** Every solve of the user, or of one session, oldest first. */
+export async function fetchAllSolves(
+  sessionId: string | null,
+  signal?: AbortSignal,
+): Promise<Solve[]> {
+  // By id, because an older solve that is added meanwhile moves the others down.
+  const solves = new Map<string, Solve>();
+  let total = 0;
+  for (let offset = 0; ; offset += MAX_SOLVES) {
+    const query = new URLSearchParams({
+      limit: String(MAX_SOLVES),
+      offset: String(offset),
+      sort_order: 'asc',
+    });
+    if (sessionId !== null) query.set('session_id', sessionId);
+    const { items, pagination } = await apiRequest<Page<Solve>>(`/solves?${query}`, { signal });
+    if (pagination.total < total) {
+      // One that is deleted moves the others up, past the part that comes next.
+      return fetchAllSolves(sessionId, signal);
+    }
+    total = pagination.total;
+    for (const solve of items) solves.set(solve.id, solve);
+    if (items.length < MAX_SOLVES) return [...solves.values()];
+  }
 }
 
 /** Every session of the user, newest first. The API creates the first one. */

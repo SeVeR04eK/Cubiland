@@ -11,6 +11,7 @@ export {
   solvesTodayQuery,
   timesQuery,
 } from './api/queries';
+export { fetchAllSolves } from './api/solvingApi';
 export type {
   Penalty,
   Solve,

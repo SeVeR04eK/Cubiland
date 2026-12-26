@@ -42,6 +42,8 @@ type CurrentUserIdDependency = Callable[..., Awaitable[UserId]]
 type Solves = Annotated[SolveService, Depends(get_solve_service)]
 type Sessions = Annotated[SolveSessionService, Depends(get_solve_session_service)]
 type Limit = Annotated[int, Query(ge=1, le=100)]
+# More than elsewhere, because an export reads all of them, often thousands.
+type SolveLimit = Annotated[int, Query(ge=1, le=1_000)]
 # The upper bound is PostgreSQL's bigint, which OFFSET is sent as.
 type Offset = Annotated[int, Query(ge=0, le=2**63 - 1)]
 
@@ -89,7 +91,7 @@ def build_router(current_user_id: CurrentUserIdDependency) -> APIRouter:
         solved_to: Annotated[UtcDatetime | None, Query(alias="to")] = None,
         sort_by: SolveSort = SolveSort.SOLVED_AT,
         sort_order: SortOrder = SortOrder.DESC,
-        limit: Limit = 20,
+        limit: SolveLimit = 20,
         offset: Offset = 0,
     ) -> SolveListResponse:
         if solved_from and solved_to and solved_from > solved_to:

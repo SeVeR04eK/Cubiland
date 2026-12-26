@@ -124,7 +124,7 @@ Paginated collection endpoints use a consistent response structure:
 
 MVP pagination uses offset-based pagination:
 
-- `limit`: number of items to return; default `20`, maximum `100`.
+- `limit`: number of items to return; default `20`, maximum `100`, and `1000` for solves.
 - `offset`: number of items to skip; default `0`.
 - `total`: total number of matching records.
 
@@ -624,6 +624,7 @@ For MVP:
 - `from` and `to` are inclusive ISO 8601 date-time boundaries.
 - To count the solves of today, a client sends its local day as `from` and `to` with `limit=1` and reads `pagination.total`. The API does not know the time zone of the user. `to` is one millisecond before the next local midnight, which is not always 24 hours after the last one, because the clocks change. Without `to`, solves from a device whose clock is ahead could count too early.
 - The API validates limits and filter values.
+- `limit` is at most 1,000 here. The export of the solves reads all of them, and the browser writes the file.
 
 ### 7.4 Solve Sessions
 
@@ -1145,7 +1146,7 @@ Collection endpoints use offset pagination where the result set can grow.
 
 | Parameter | Description |
 |---|---|
-| `limit` | Maximum number of returned records; default `20`, maximum `100` |
+| `limit` | Maximum number of returned records; default `20`, maximum `100` (solves: `1000`) |
 | `offset` | Number of records to skip; default `0` |
 | `sort_by` | Supported field to sort by, where applicable |
 | `sort_order` | `asc` or `desc` |
