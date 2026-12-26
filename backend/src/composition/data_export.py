@@ -23,7 +23,10 @@ from src.modules.algorithms.infrastructure.models import (
     CaseMarkModel,
     ChosenAlgorithmModel,
 )
-from src.modules.community.infrastructure.models import ReportModel
+from src.modules.community.infrastructure.models import (
+    CompetitionEntryModel,
+    ReportModel,
+)
 from src.modules.data_export.application.export_service import ExportService
 from src.modules.data_export.infrastructure.repositories import (
     SectionQuery,
@@ -229,6 +232,20 @@ def _challenges(user_id: UUID) -> Select[*tuple[object, ...]]:
     )
 
 
+def _competitions(user_id: UUID) -> Select[*tuple[object, ...]]:
+    return (
+        select(
+            CompetitionEntryModel.week,
+            CompetitionEntryModel.durations_ms,
+            CompetitionEntryModel.penalties,
+            CompetitionEntryModel.average_ms,
+            CompetitionEntryModel.finished_at,
+        )
+        .where(CompetitionEntryModel.user_id == user_id)
+        .order_by(CompetitionEntryModel.week)
+    )
+
+
 def _coins(user_id: UUID) -> Select[*tuple[object, ...]]:
     return (
         select(
@@ -277,6 +294,7 @@ SECTIONS: dict[str, SectionQuery] = {
     "achievements": _achievements,
     "goals": _goals,
     "challenges": _challenges,
+    "competitions": _competitions,
     "coins": _coins,
     "look": _look,
     "reports": _reports,

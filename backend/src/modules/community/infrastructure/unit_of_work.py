@@ -6,8 +6,13 @@ from sqlalchemy import Select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.modules.community.application.unit_of_work import CommunityUnitOfWork
-from src.modules.community.domain import ReportRepository, StandingRepository
+from src.modules.community.domain import (
+    CompetitionRepository,
+    ReportRepository,
+    StandingRepository,
+)
 from src.modules.community.infrastructure.repositories import (
+    SqlAlchemyCompetitionRepository,
     SqlAlchemyReportRepository,
     SqlAlchemyStandingRepository,
 )
@@ -20,6 +25,7 @@ class SqlAlchemyCommunityUnitOfWork:
     profiles: UserProfileRepository
     reports: ReportRepository
     standings: StandingRepository
+    competitions: CompetitionRepository
 
     def __init__(
         self,
@@ -30,6 +36,7 @@ class SqlAlchemyCommunityUnitOfWork:
         self.profiles = profiles
         self.reports = SqlAlchemyReportRepository(session)
         self.standings = SqlAlchemyStandingRepository(session, visible_users)
+        self.competitions = SqlAlchemyCompetitionRepository(session, visible_users)
         self._session = session
 
     @asynccontextmanager

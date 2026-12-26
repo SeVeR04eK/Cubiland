@@ -7,3 +7,15 @@ class PersonNotFoundError(Exception):
 
 class ReportNotFoundError(Exception):
     """Raised when a report does not exist, or no longer."""
+
+
+class CompetitionNotFoundError(Exception):
+    """Raised for a week without a competition, such as one to come."""
+
+
+class CompetitionOverError(Exception):
+    """Raised when a solve arrives for another week than the current one."""
+
+
+class SolveOutOfOrderError(Exception):
+    """Raised when another solve has to be done now than the one that was sent."""

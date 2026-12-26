@@ -1,27 +1,51 @@
 """Framework-independent Community domain model."""
 
 from src.modules.community.domain.entities import (
+    COMPETITION_SOLVES,
     FASTEST_COUNTED_MS,
+    FIRST_COMPETITION,
     MAX_REPORT_LENGTH,
     Board,
+    Competition,
+    CompetitionEntry,
+    CompetitionSolve,
+    CubeState,
+    InvalidCompetitionSolveError,
     InvalidReportError,
+    Pieces,
     Place,
+    PlacedEntry,
     Report,
     Standing,
+    draw_competition,
+    draw_cube,
 )
 from src.modules.community.domain.repositories import (
+    CompetitionRepository,
     ReportRepository,
     StandingRepository,
 )
 
 __all__ = [
+    "COMPETITION_SOLVES",
     "FASTEST_COUNTED_MS",
+    "FIRST_COMPETITION",
     "MAX_REPORT_LENGTH",
     "Board",
+    "Competition",
+    "CompetitionEntry",
+    "CompetitionRepository",
+    "CompetitionSolve",
+    "CubeState",
+    "InvalidCompetitionSolveError",
     "InvalidReportError",
+    "Pieces",
     "Place",
+    "PlacedEntry",
     "Report",
     "ReportRepository",
     "Standing",
     "StandingRepository",
+    "draw_competition",
+    "draw_cube",
 ]

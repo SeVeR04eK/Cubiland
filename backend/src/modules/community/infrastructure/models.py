@@ -1,7 +1,10 @@
-from datetime import datetime
+from datetime import date, datetime
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import (
+    BigInteger,
+    Date,
     DateTime,
     ForeignKey,
     Index,
@@ -10,6 +13,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
 )
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -57,3 +61,41 @@ class StandingModel(Base):
     value: Mapped[int] = mapped_column(Integer, nullable=False)
 
     __table_args__ = (Index("ix_community_standings_board_value", "board", "value"),)
+
+
+class CompetitionModel(Base):
+    __tablename__ = "community_competitions"
+
+    # Its Monday.
+    week: Mapped[date] = mapped_column(Date, primary_key=True)
+    cubes: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, nullable=False)
+
+
+class CompetitionEntryModel(Base):
+    __tablename__ = "community_competition_entries"
+    __table_args__ = (
+        Index(
+            "ix_community_competition_entries_week_average_best",
+            "week",
+            "average_ms",
+            "best_ms",
+        ),
+    )
+
+    # Both together are the key, so a user has one entry in a week.
+    user_id: Mapped[UUID] = mapped_column(
+        PGUUID(as_uuid=True),
+        ForeignKey("identity_users.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    week: Mapped[date] = mapped_column(Date, primary_key=True)
+    # Of each solve, in the order of the cubes.
+    durations_ms: Mapped[list[int]] = mapped_column(ARRAY(BigInteger), nullable=False)
+    penalties: Mapped[list[str]] = mapped_column(ARRAY(String(20)), nullable=False)
+    finished_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    # Both follow from the solves and are stored to rank the entries. NULL stands
+    # for a DNF, or for an entry that is not finished.
+    average_ms: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    best_ms: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
