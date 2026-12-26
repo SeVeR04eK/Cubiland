@@ -394,6 +394,14 @@ The answer is one JSON object, sent as the attachment `cubiland-data.json`. `exp
 
 All lists describe the same moment. Hashes of passwords and tokens are left out, and so are the emails that were sent to the user. The answer is sent while it is read from the database, so a failure in the middle ends it early and the JSON is then not complete.
 
+### 5.4 Errors in the Browser
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| POST | `/client-errors` | Report an unexpected error of the frontend | Public |
+
+The body holds `message` (up to 500 characters), `stack` (optional, up to 8000) and `page`, the path without its query. The answer is `204`. The error is written to the log. One address can send 10 reports per minute.
+
 ## 6. Learning API
 
 The Learning API exposes published courses, sections, lessons and the authenticated user's learning progress.

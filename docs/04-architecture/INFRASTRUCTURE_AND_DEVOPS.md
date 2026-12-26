@@ -306,7 +306,7 @@ The backup schedule and retention policy should be reviewed as data volume and r
 
 ## 12. Monitoring and Logging
 
-MVP monitoring uses built-in service health checks and logs rather than a dedicated Prometheus/Grafana stack.
+MVP monitoring uses built-in service health checks, logs, error reports and calls from outside rather than a dedicated Prometheus/Grafana stack. How to set up the services for it is in [`DEPLOYMENT.md`](../06-deployment/DEPLOYMENT.md#monitoring).
 
 ### 12.1 Health Checks
 
@@ -316,12 +316,15 @@ MVP monitoring uses built-in service health checks and logs rather than a dedica
 - Check with `GET /health/ready` that the API can reach PostgreSQL, Redis, and
   RabbitMQ. It answers 200 or 503, with the status of each, within about three
   seconds. Use it to decide whether to send requests to a container.
-- Send both to the API container itself. Nginx does not pass them on, so they
-  are not public. They are exempt from the rate limit.
+- Nginx passes only `/health/ready` on, for a service that watches the site from
+  outside. Send `/health/live` to the API container itself. Both are exempt from
+  the rate limit.
 - Ensure PostgreSQL health checks verify database readiness.
 - Ensure Redis health checks verify that Redis responds.
 - Ensure RabbitMQ health checks verify that the broker is accepting connections.
-- Ensure Celery workers are running and able to process tasks.
+- Notice that Celery stopped: the task `monitoring.heartbeat` calls
+  `HEARTBEAT_URL` every five minutes, and the service behind it raises the alarm
+  when the call does not come.
 - Use health status during manual deployment verification.
 
 ### 12.2 Logging
@@ -334,11 +337,17 @@ MVP monitoring uses built-in service health checks and logs rather than a dedica
 - Set appropriate log levels per environment.
 - Avoid logging passwords, tokens, cookies, API keys or other secrets.
 
-### 12.3 Additional Monitoring
+### 12.3 Error Tracking
 
-Sentry, Prometheus and Grafana are not required for the initial MVP.
+Unhandled exceptions and entries of the level "error" go to Sentry when `SENTRY_DSN` is set. Without it, they are only in the log.
 
-They may be introduced later when error tracking, metrics, alerting or operational visibility justify the additional services.
+The browser does not talk to Sentry. It sends unexpected errors to `POST /api/v1/client-errors`, which writes them to the log, and they take the same way from there. So the Content Security Policy stays strict, and no script of a third party is loaded.
+
+A report holds the type of the error, where in the code it happened, and the path that was requested. It holds no headers, cookies, bodies, queries or variables, and nothing about the user, because all of these can contain personal data. The same is true for the message of an exception in the backend, which can quote the database. The message of an error in the browser is kept, because its minified code says little by itself, but the API first removes queries and email addresses from it.
+
+### 12.4 Additional Monitoring
+
+Prometheus and Grafana are not required for the initial MVP. They may be introduced later when metrics justify the additional services.
 
 ## 13. Server Security
 
@@ -388,7 +397,7 @@ If traffic or availability requirements increase, consider multiple API instance
 | Production CD | Manual controlled release | Automated deployment via GHCR and SSH |
 | Database migrations | Alembic, explicit deployment step | Automated controlled migration stage |
 | Backups | Daily + weekly retention, off-VPS | Reassess RPO/RTO and backup strategy |
-| Monitoring | Health checks and logs | Add Sentry/metrics/alerting if justified |
+| Monitoring | Health checks, logs, Sentry and heartbeats | Add metrics if justified |
 | Background jobs | Celery + RabbitMQ for email tasks | Additional task types if required |
 
 ## 16. Remaining Deployment Decisions
@@ -404,7 +413,7 @@ These values are intentionally left configurable until the relevant infrastructu
 | Provider of the storage for backups | Select before deployment |
 | SSH source-IP restrictions | Configure for deployment environment |
 | Exact application worker and DB pool sizes | Tune against VPS resources |
-| Production alerting destination | Define if/when alerting is introduced |
+| Production alerting destination | Emails of the services in `DEPLOYMENT.md`, section Monitoring |
 
 ## 17. Related Documents
 

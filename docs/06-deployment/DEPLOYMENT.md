@@ -151,6 +151,23 @@ database with `docker compose up -d --wait db`, and restore the backup as
 not part of a backup: keep a copy of them in the password manager. With another
 `JWT_SECRET_KEY`, everybody has to sign in again.
 
+## Monitoring
+
+Four things together show when something is wrong. All of them have a free plan
+that is enough for one site.
+
+| What | Notices | Set up |
+|---|---|---|
+| Uptime monitor, such as [UptimeRobot](https://uptimerobot.com) | The site, the API, PostgreSQL, Redis or RabbitMQ is down; the certificate expires | Let it open `https://cubiland.example/health/ready` every five minutes. The answer is 200, or 503 when a dependency is down |
+| Heartbeat, such as [Healthchecks](https://healthchecks.io) | The Celery worker or Beat is down, so that no reset email is sent | Create a check with a period of 5 and a grace time of 10 minutes, and put its address into `HEARTBEAT_URL` |
+| Heartbeat of the backup | Last night's backup failed | Create a check with a period of 1 day and a grace time of 2 hours, and put its address into `BACKUP_PING_URL` |
+| [Sentry](https://sentry.io) | Errors in the API, in background tasks and in the browser of a user | Create a project for FastAPI, and put its DSN into `SENTRY_DSN` |
+
+Run `docker compose up -d` after a change in `.env`.
+
+A full disk stops everything at once. Let the provider of the server send an
+alarm at 80 %, or look with `df -h` and `docker system df` after every update.
+
 ## Commands
 
 | Task | Command |
