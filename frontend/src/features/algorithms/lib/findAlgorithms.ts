@@ -11,7 +11,8 @@ const withoutSpaces = (text: string) => text.replaceAll(' ', '');
 /** What a case can be found by. "OLL 27" also stands for "27", and "PLL T" for "T". */
 function namesOf({ set, name, nickname, group }: Algorithm): string[] {
   if (set === 'PLL') return [plain(`PLL ${name}`)];
-  // The shapes of OLL are names that cubers use; the groups of PLL are only headings.
+  if (set === 'F2L') return [plain(name)];
+  // The shapes of OLL are names that cubers use; the groups of the others are only headings.
   return [name, nickname ?? '', group].map(plain);
 }
 
@@ -53,7 +54,8 @@ export function findAlgorithms(typed: string): readonly Algorithm[] {
   const moves = movesIn(typed);
   const kinds: ((algorithm: Algorithm) => boolean)[] = [
     (algorithm) => namesOf(algorithm).some((each) => isWhole(each, name)),
-    (algorithm) => namesOf(algorithm).some((each) => isBeginning(each, name)),
+    // "F2" is a move, although the names of F2L begin with it.
+    (algorithm) => name !== 'f2' && namesOf(algorithm).some((each) => isBeginning(each, name)),
     (algorithm) => moves !== undefined && hasMoves(algorithm.moves, moves),
     // "r" is another move than "R", but not everyone types it so.
     (algorithm) =>

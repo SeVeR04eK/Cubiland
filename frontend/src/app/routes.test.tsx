@@ -156,6 +156,7 @@ describe('routes', () => {
     it.each([
       ['/algorithms', 'PLL 21'],
       ['/algorithms/oll', 'OLL 57'],
+      ['/algorithms/f2l', 'F2L 41'],
     ])('opens %s for users and for visitors', (path, tab) => {
       for (const status of ['anonymous', 'authenticated'] as const) {
         setAuthState(status);

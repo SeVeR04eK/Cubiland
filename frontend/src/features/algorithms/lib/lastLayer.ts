@@ -18,6 +18,19 @@ const YELLOW_ON_TOP: CubeState = {
   D: 'WWWWWWWWW',
 };
 
+/** The same without the colours of the pieces on top, which come later. */
+const FIRST_TWO_LAYERS: CubeState = {
+  ...YELLOW_ON_TOP,
+  U: 'XXXXYXXXX',
+  F: 'XXXGGGGGG',
+  R: 'XXXOOOOOO',
+  B: 'XXXBBBBBB',
+  L: 'XXXRRRRRR',
+};
+
+/** What an algorithm leaves behind. */
+const afterOf = ({ set }: Algorithm) => (set === 'F2L' ? FIRST_TWO_LAYERS : YELLOW_ON_TOP);
+
 /** A piece that the moves bring from one place of the top to another, of 0 to 8. */
 export interface Arrow {
   from: number;
@@ -45,13 +58,13 @@ const reversed = (stickers: string) => [...stickers].reverse().join('');
 export const allMoves = ({ moves, lastTurn = '' }: Algorithm) => `${moves} ${lastTurn}`;
 
 /** The cube before the moves of an algorithm, which leave it solved or as it is given. */
-export function cubeOf(algorithm: Algorithm, after = YELLOW_ON_TOP): CubeState {
+export function cubeOf(algorithm: Algorithm, after = afterOf(algorithm)): CubeState {
   return cubeStateFromMoves(invertMoves(allMoves(algorithm)), after);
 }
 
-/** A cube as it is drawn for a case: until its top is yellow, only yellow matters. */
+/** A cube as it is drawn for a case. For OLL, only yellow matters. */
 export function drawnCube({ set }: Algorithm, cube: CubeState): CubeState {
-  if (set === 'PLL') return cube;
+  if (set !== 'OLL') return cube;
   const faces = Object.entries(cube).map(([face, stickers]) => [
     face,
     stickers.replace(/[^Y]/g, 'X'),

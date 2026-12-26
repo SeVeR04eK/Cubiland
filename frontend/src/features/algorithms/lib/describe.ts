@@ -10,13 +10,13 @@ const LAST_WORD = 21;
 /** The moves that turn a layer, and not the whole cube. */
 const turnsOf = (moves: string) => splitMoves(moves).filter((move) => !/^[xyz]/.test(move));
 
-/** The name in the browser tab. The names of OLL already say their set. */
+/** The name in the browser tab. The other names already say their set. */
 export const titleOf = ({ set, name }: Algorithm) => (set === 'PLL' ? `${name} (PLL)` : name);
 
-/** What an algorithm does with the pieces, or where a case of OLL belongs. */
+/** What an algorithm of PLL does with the pieces, or where another case belongs. */
 export function summaryOf(algorithm: Algorithm): string {
   const { set, nickname, group } = algorithm;
-  if (set === 'OLL') return nickname ? `Also called ${nickname}` : `Group: ${group}`;
+  if (set !== 'PLL') return nickname ? `Also called ${nickname}` : `Group: ${group}`;
 
   const { arrows } = lastLayerOf(algorithm);
   // The corners are the even places of the top.
@@ -82,5 +82,6 @@ const OTHERS: Record<string, string> = {
 
 /** The heading over the other cases of the same group. */
 export function othersTitleOf({ set, group }: Algorithm): string {
+  if (set === 'F2L') return 'Others in this group';
   return set === 'PLL' ? `Others with ${OTHERS[group]}` : `Others in the group ${group}`;
 }

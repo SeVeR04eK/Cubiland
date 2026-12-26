@@ -19,7 +19,7 @@ import {
   type TurningCubeHandle,
 } from '@/shared/ui';
 
-import { type Algorithm, ALGORITHMS, algorithmWithId } from '../lib/algorithms';
+import { type Algorithm, ALGORITHMS, algorithmWithId, shortNameOf } from '../lib/algorithms';
 import { arrowOutline } from '../lib/arrows';
 import { learningTextOf, othersTitleOf, setUpOf, summaryOf, titleOf } from '../lib/describe';
 import { drawnCube, drawnCubeOf, lastLayerOf, movesOnCube } from '../lib/lastLayer';
@@ -31,7 +31,7 @@ import { Attempts } from './Attempts';
 import { CasePicture } from './CasePicture';
 import { MarkChoice } from './MarkChoice';
 
-/** One case of the last layer: how it looks, how to spot it, and its moves. */
+/** One case: how it looks, how to spot it, and its moves. */
 export function AlgorithmPage() {
   const { caseId } = useParams();
   const algorithm = algorithmWithId(caseId);
@@ -42,7 +42,7 @@ export function AlgorithmPage() {
       <MatPage
         cube="lostCorner"
         title="There is no such case"
-        text="The address may have a typing error. The lists have all 78 cases of the last layer."
+        text="The address may have a typing error. The lists have all cases there are."
         actions={<ButtonLink to="/algorithms">See all algorithms</ButtonLink>}
       />
     );
@@ -85,7 +85,7 @@ function Case({ algorithm }: { algorithm: Algorithm }) {
         <div className={styles.actions}>
           <ButtonLink to={drillPath(algorithm)}>
             {/* "OLL 27" leaves no room for the button beside it. */}
-            {isPhone && set === 'OLL' ? 'Practise it' : `Practise ${name}`}
+            {isPhone && set !== 'PLL' ? 'Practise it' : `Practise ${name}`}
           </ButtonLink>
           <Button
             kind="secondary"
@@ -109,7 +109,7 @@ function Case({ algorithm }: { algorithm: Algorithm }) {
                 <li key={other.id}>
                   <Link to={casePath(other, params)} className={styles.other}>
                     <CasePicture algorithm={other} />
-                    {other.name.replace('OLL ', '')}
+                    {shortNameOf(other)}
                   </Link>
                 </li>
               ))}
@@ -220,7 +220,11 @@ function Sides({ algorithm, isPhone }: { algorithm: Algorithm; isPhone: boolean 
     <ul className={styles.sides}>
       {VIEWS.filter(({ side }) => !(isPhone && side === 'back')).map(({ side, turn }) => (
         <li key={side}>
-          <Cube state={cubeStateFromMoves(turn, state)} ground="sheet" className={styles.side} />
+          <Cube
+            state={cubeStateFromMoves(turn, state)}
+            ground={algorithm.set === 'F2L' ? 'mat' : 'sheet'}
+            className={styles.side}
+          />
           From the {side}
         </li>
       ))}

@@ -1,6 +1,6 @@
 import { Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { useMatch } from 'react-router';
+import { useLocation } from 'react-router';
 
 import { useAddressState } from '@/shared/lib/useAddressState';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
@@ -15,20 +15,24 @@ import { useMarks } from '../model/useMarks';
 import styles from './AlgorithmsPage.module.css';
 import { MarkFilter } from './MarkFilter';
 import { NothingFound } from './NothingFound';
-import { OllCases } from './OllCases';
+import { PictureCases } from './PictureCases';
 import { PllCases } from './PllCases';
 import { SearchField } from './SearchField';
 
 const LEADS: Record<AlgorithmSet, string> = {
   PLL: 'The last step of CFOP: 21 ways the top pieces can be out of place, and one sequence for each.',
   OLL: 'Turn the whole top yellow in one go: 57 patterns, grouped by the shape you see.',
+  F2L: 'Bring a corner and its edge into their slot together: 41 ways they can lie, and the moves for each.',
 };
 
-/** Every case of the last layer, in two lists that are searched together. */
+/** In the order of the tabs. */
+const SETS = Object.keys(LEADS) as AlgorithmSet[];
+
+/** Every case, in three lists that are searched together. */
 export function AlgorithmsPage() {
   const isPhone = usePhoneLayout();
-  const set: AlgorithmSet = useMatch(LIST_PATHS.OLL) ? 'OLL' : 'PLL';
-  const other: AlgorithmSet = set === 'PLL' ? 'OLL' : 'PLL';
+  const { pathname } = useLocation();
+  const set = SETS.find((name) => LIST_PATHS[name] === pathname) ?? 'PLL';
   const [query, setQuery] = useAddressState('q');
   const [show, setShow] = useAddressState('show');
   const marks = useMarks();
@@ -40,13 +44,13 @@ export function AlgorithmsPage() {
   const found = useMemo(() => {
     const algorithms = findAlgorithms(query);
     const of = (name: AlgorithmSet) => algorithms.filter((algorithm) => algorithm.set === name);
-    return { PLL: of('PLL'), OLL: of('OLL') };
+    return { PLL: of('PLL'), OLL: of('OLL'), F2L: of('F2L') };
   }, [query]);
   // A visitor has no marks, also if the address asks for some.
   const state = marks && isMarkState(show) ? show : undefined;
   const shownOf = (name: AlgorithmSet) =>
     state ? found[name].filter(({ id }) => stateOf(marks?.of(id)) === state) : found[name];
-  const hasMarks = marks && [...found.PLL, ...found.OLL].some(({ id }) => marks.of(id));
+  const hasMarks = marks && SETS.some((name) => found[name].some(({ id }) => marks.of(id)));
 
   const shown = new URLSearchParams({ ...(query && { q: query }), ...(state && { show: state }) });
   const pathTo = (name: AlgorithmSet) => LIST_PATHS[name] + (shown.size > 0 ? `?${shown}` : '');
@@ -93,27 +97,36 @@ export function AlgorithmsPage() {
         )}
         <Tabs
           label="Algorithms"
-          tabs={[
-            { to: pathTo('PLL'), label: 'PLL', count: shownOf('PLL').length, end: true },
-            { to: pathTo('OLL'), label: 'OLL', count: shownOf('OLL').length },
-          ]}
+          tabs={SETS.map((name) => ({
+            to: pathTo(name),
+            label: name,
+            count: shownOf(name).length,
+            end: name === 'PLL',
+          }))}
           className={styles.tabs}
         />
       </div>
       <p role="status" className="visually-hidden">
-        {(query || state) && `Found: ${shownOf('PLL').length} PLL, ${shownOf('OLL').length} OLL`}
+        {(query || state) &&
+          `Found: ${SETS.map((name) => `${shownOf(name).length} ${name}`).join(', ')}`}
       </p>
       {cases.algorithms.length === 0 ? (
         <NothingFound
           query={query.trim()}
           state={state && labelOf(state)}
           set={set}
-          elsewhere={{ set: other, count: shownOf(other).length, path: pathTo(other) }}
+          elsewhere={SETS.filter((name) => name !== set && shownOf(name).length > 0).map(
+            (name) => ({
+              set: name,
+              count: shownOf(name).length,
+              path: pathTo(name),
+            }),
+          )}
         />
       ) : set === 'PLL' ? (
         <PllCases {...cases} />
       ) : (
-        <OllCases {...cases} />
+        <PictureCases {...cases} />
       )}
     </main>
   );

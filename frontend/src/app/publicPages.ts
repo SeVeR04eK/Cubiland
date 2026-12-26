@@ -47,6 +47,12 @@ const PAGES: PublicPage[] = [
     description:
       'All 57 OLL cases for the last layer of the cube, each with a picture, its moves in short groups, and how to spot it.',
   },
+  {
+    path: LIST_PATHS.F2L,
+    title: 'F2L algorithms',
+    description:
+      'All 41 F2L cases for the first two layers of the cube, each with a picture, its moves in short groups, and how to spot it.',
+  },
   ...ALGORITHMS.map((algorithm) => ({
     path: casePath(algorithm),
     title: titleOf(algorithm),

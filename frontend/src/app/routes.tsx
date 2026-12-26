@@ -176,6 +176,7 @@ export const routes: RouteObject[] = [
                   { index: true, element: null },
                   // The search goes on when the other list opens.
                   { path: 'oll', element: null },
+                  { path: 'f2l', element: null },
                 ],
               },
               {

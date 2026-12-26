@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { ALGORITHMS, CasePicture } from '@/features/algorithms';
+import { CasePicture, LAST_LAYER } from '@/features/algorithms';
 import { spacedMoves } from '@/shared/lib/cubeState';
 import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
 
@@ -9,13 +9,13 @@ import styles from './Algorithms.module.css';
 /** Every case of the last layer. On a large screen the one pointed at tells its moves. */
 export function Algorithms() {
   const isPhone = usePhoneLayout();
-  const [chosen, setChosen] = useState(ALGORITHMS.find(({ name }) => name === 'T')!);
+  const [chosen, setChosen] = useState(LAST_LAYER.find(({ name }) => name === 'T')!);
 
   return (
     <section data-ground="mat" className={styles.algorithms}>
       <div className={styles.head}>
         <div>
-          <h2 className={styles.title}>All {ALGORITHMS.length} algorithms for the last layer</h2>
+          <h2 className={styles.title}>All {LAST_LAYER.length} algorithms for the last layer</h2>
           <p className={styles.lead}>
             Find a case by its picture, then drill it until you know its name.
           </p>
@@ -30,16 +30,16 @@ export function Algorithms() {
       {isPhone ? (
         <div
           role="img"
-          aria-label={`Pictures of the ${ALGORITHMS.length} cases`}
+          aria-label={`Pictures of the ${LAST_LAYER.length} cases`}
           className={styles.cases}
         >
-          {ALGORITHMS.map((algorithm) => (
+          {LAST_LAYER.map((algorithm) => (
             <CasePicture key={algorithm.name} algorithm={algorithm} />
           ))}
         </div>
       ) : (
         <div role="radiogroup" aria-label="Case" className={styles.cases}>
-          {ALGORITHMS.map((algorithm) => (
+          {LAST_LAYER.map((algorithm) => (
             <label
               key={algorithm.name}
               title={algorithm.name}

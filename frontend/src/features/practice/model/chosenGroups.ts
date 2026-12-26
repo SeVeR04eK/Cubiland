@@ -1,15 +1,15 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-import type { AlgorithmSet } from '@/features/algorithms';
+import type { LastLayerSet } from '@/features/algorithms';
 
 import { CASE_GROUPS, CASES } from '../lib/questions';
 
 interface ChosenGroups {
   /** The set that is asked for. The groups of the other one are kept. */
-  set: AlgorithmSet;
+  set: LastLayerSet;
   /** The names of the groups whose cases are asked for. */
-  groups: Record<AlgorithmSet, string[]>;
+  groups: Record<LastLayerSet, string[]>;
 }
 
 /** The ones that a beginner meets first. */
@@ -40,7 +40,7 @@ export function useChosenGroups() {
   };
 }
 
-export const chooseSet = (set: AlgorithmSet) => useStoredGroups.setState({ set });
+export const chooseSet = (set: LastLayerSet) => useStoredGroups.setState({ set });
 
 /** Adds a group of the chosen set, or takes it away. */
 export function toggleGroup(group: string): void {

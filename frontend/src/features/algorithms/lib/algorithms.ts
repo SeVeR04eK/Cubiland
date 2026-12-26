@@ -1,10 +1,12 @@
-export type AlgorithmSet = 'PLL' | 'OLL';
+export type AlgorithmSet = 'PLL' | 'OLL' | 'F2L';
+/** The sets whose cases show on the top of the cube. */
+export type LastLayerSet = Exclude<AlgorithmSet, 'F2L'>;
 
 export interface Algorithm {
-  /** Its part of an address, such as "pll-t" or "oll-27". */
+  /** Its part of an address, such as "pll-t", "oll-27" or "f2l-4". */
   id: string;
   set: AlgorithmSet;
-  /** What cubers call the case: "T", or "OLL 27". */
+  /** What cubers call the case: "T", "OLL 27" or "F2L 4". */
   name: string;
   /** Another name that many cubers use, such as "Sune". */
   nickname?: string;
@@ -21,6 +23,9 @@ export interface Algorithm {
 type Case = Pick<Algorithm, 'name' | 'nickname' | 'moves' | 'lastTurn'>;
 
 const PART_END = ' | ';
+
+/** The name where the set is known: "T", or only the number of "OLL 27". */
+export const shortNameOf = ({ name }: Pick<Algorithm, 'name'>) => name.replace(/^(OLL|F2L) /, '');
 
 /** The cases that put the pieces of the last layer in place, by what they move. */
 const PLL: Record<string, Case[]> = {
@@ -148,11 +153,71 @@ const OLL: Record<string, Case[]> = {
   ],
 };
 
+/**
+ * The cases of the first two layers, by where the corner and its edge are. Every
+ * one has its slot at the front right and, if the corner is on top, the corner above it.
+ */
+const F2L: Record<string, Case[]> = {
+  'Ready to go in': [
+    { name: 'F2L 1', moves: "U R U' R'" },
+    { name: 'F2L 2', moves: "F R' F' R" },
+    { name: 'F2L 3', moves: "F' U' F" },
+    { name: 'F2L 4', moves: "R U R'" },
+  ],
+  'Both on top, white to the side': [
+    { name: 'F2L 5', moves: "U' R U R' | U2 R U' R'" },
+    { name: 'F2L 6', moves: "U F' U' F | U2 F' U F" },
+    { name: 'F2L 7', moves: "U' R U2 R' | U2 R U' R'" },
+    { name: 'F2L 8', moves: "U F' U2 F | U2 F' U F" },
+    { name: 'F2L 9', moves: "U' R U' R' | U F' U' F" },
+    { name: 'F2L 10', moves: "U' R U R' | U R U R'" },
+    { name: 'F2L 11', moves: "U' R U2 R' | U F' U' F" },
+    { name: 'F2L 12', moves: "R U' R' U | R U' R' | U2 R U' R'" },
+    { name: 'F2L 13', moves: "U F' U F | U' F' U' F" },
+    { name: 'F2L 14', moves: "U' R U' R' | U R U R'" },
+    { name: 'F2L 15', moves: "F' U F | U2 R U R'" },
+    { name: 'F2L 16', moves: "R U' R' | U2 F' U' F" },
+  ],
+  'Both on top, white up': [
+    { name: 'F2L 17', moves: "R U2 R' | U' R U R'" },
+    { name: 'F2L 18', moves: "F' U2 F | U F' U' F" },
+    { name: 'F2L 19', moves: "U R U2 R' | U R U' R'" },
+    { name: 'F2L 20', moves: "U' F' U2 F | U' F' U F" },
+    { name: 'F2L 21', moves: "R U' R' | U2 R U R'" },
+    { name: 'F2L 22', moves: "F' U F | U2 F' U' F" },
+    { name: 'F2L 23', moves: "U R U' R' | U' R U' R' | U R U' R'" },
+    { name: 'F2L 24', moves: "U' F' U F | U F' U F | U' F' U F" },
+  ],
+  'Corner in its slot': [
+    { name: 'F2L 25', moves: "U' F' U F | U R U' R'" },
+    { name: 'F2L 26', moves: "U R U' R' | U' F' U F" },
+    { name: 'F2L 27', moves: "R U' R' | U R U' R'" },
+    { name: 'F2L 28', moves: "F' U F | U' F' U F" },
+    { name: 'F2L 29', moves: "F' U' F | U F' U' F" },
+    { name: 'F2L 30', moves: "R U R' | U' R U R'" },
+  ],
+  'Edge in its slot': [
+    { name: 'F2L 31', moves: "U' R' F R F' | R U' R'" },
+    { name: 'F2L 32', moves: "U R U' R' | U R U' R' | U R U' R'" },
+    { name: 'F2L 33', moves: "U' R U' R' | U2 R U' R'" },
+    { name: 'F2L 34', moves: "U R U R' | U2 R U R'" },
+    { name: 'F2L 35', moves: "U' R U R' | U F' U' F" },
+    { name: 'F2L 36', moves: "U F' U' F | U' R U R'" },
+  ],
+  'Both in the slot': [
+    { name: 'F2L 37', moves: "R2 U2 | F R2 F' | U2 R' U R'" },
+    { name: 'F2L 38', moves: "R U' R' | U' R U R' | U2 R U' R'" },
+    { name: 'F2L 39', moves: "R U' R' | U R U2 R' | U R U' R'" },
+    { name: 'F2L 40', moves: "r U' r' | U2 r U r' | R U R'" },
+    { name: 'F2L 41', moves: "R U' R' | r U' r' | U2 r U r'" },
+  ],
+};
+
 function algorithmsOf(set: AlgorithmSet, groups: Record<string, Case[]>): Algorithm[] {
   return Object.entries(groups).flatMap(([group, cases]) =>
     cases.map((each) => ({
       ...each,
-      id: `${set}-${each.name.replace('OLL ', '')}`.toLowerCase(),
+      id: `${set}-${shortNameOf(each)}`.toLowerCase(),
       set,
       group,
       moves: each.moves.replaceAll(PART_END, ' '),
@@ -165,10 +230,13 @@ function algorithmsOf(set: AlgorithmSet, groups: Record<string, Case[]>): Algori
  * The cases of the last layer, in the order in which the app shows them. Their
  * pictures are worked out from the moves, so the two always belong together.
  */
-export const ALGORITHMS: readonly Algorithm[] = [
+export const LAST_LAYER: readonly Algorithm[] = [
   ...algorithmsOf('PLL', PLL),
   ...algorithmsOf('OLL', OLL),
 ];
+
+/** All cases, beginning with those of the last layer. */
+export const ALGORITHMS: readonly Algorithm[] = [...LAST_LAYER, ...algorithmsOf('F2L', F2L)];
 
 /** The case with this id, if there is one. */
 export function algorithmWithId(id: string | undefined): Algorithm | undefined {

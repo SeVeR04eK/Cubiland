@@ -45,7 +45,8 @@ describe('movesOnCube', () => {
     const { state, move } = movesOnCube(algorithm).at(-1)!;
 
     for (const face of Object.values(cubeStateFromMoves(move, state))) {
-      expect(new Set(face).size).toBe(1);
+      // The top of a case of F2L has no colours.
+      expect(new Set(face.replaceAll('X', '')).size).toBe(1);
     }
   });
 });
@@ -56,5 +57,15 @@ describe('drawnCubeOf', () => {
       new Set(['Y', 'X']),
     );
     expect(drawnCubeOf(named('T')).F).toBe('GGOGGGGGG');
+  });
+
+  it('shows only the pair of F2L on top of the other pieces', () => {
+    const { U, F, R, B, L, D } = drawnCubeOf(named('F2L 4'));
+    expect(U).toBe('XGXXYXXXO');
+    expect(F).toBe('XXGGGXGGX');
+    expect(R).toBe('WXXXOOXOO');
+    expect(B).toBe('XOXBBBBBB');
+    expect(L).toBe('XXXRRRRRR');
+    expect(D).toBe('WWXWWWWWW');
   });
 });

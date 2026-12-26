@@ -1,4 +1,4 @@
-import { ALGORITHMS, type AlgorithmSet, cubeOf } from '@/features/algorithms';
+import { ALGORITHMS, cubeOf, type LastLayerSet } from '@/features/algorithms';
 import { BEGINNER_LESSONS, LESSON_IDS, lessonGuide } from '@/features/learning';
 import type { Decimals } from '@/features/solving';
 import { type CubeState, cubeStateFromMoves } from '@/shared/lib/cubeState';
@@ -41,7 +41,7 @@ const DURING_A_SOLVE: CubePose = {
 };
 
 /** A case of each set, as "Name the case" shows it. */
-export const CASE_EXAMPLES: Record<AlgorithmSet, CubeState> = {
+export const CASE_EXAMPLES: Record<LastLayerSet, CubeState> = {
   PLL: caseOnCube(caseOf('pll-t')!, 0, 1),
   OLL: caseOnCube(caseOf('oll-27')!, 0, 1, cubeOf(caseOf('pll-t')!)),
 };
