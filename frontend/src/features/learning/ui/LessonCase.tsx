@@ -19,10 +19,16 @@ interface LessonCaseProps {
 
 /** A case in the text of a lesson, with its picture. Its moves can be played on the cube. */
 export function LessonCase({ moves, text, fromAbove, isShown, onShow }: LessonCaseProps) {
+  const notation = moves.map(({ move }) => move).join(' ');
   return (
     <div className={styles.case}>
       <div className={cx(styles.picture, fromAbove && styles.fromAbove)}>
-        <CubePicture cube={moves[0]!.state} fromAbove={fromAbove} chosen={isShown} />
+        <CubePicture
+          cube={moves[0]!.state}
+          moves={notation}
+          fromAbove={fromAbove}
+          chosen={isShown}
+        />
       </div>
       <button
         type="button"
@@ -32,8 +38,7 @@ export function LessonCase({ moves, text, fromAbove, isShown, onShow }: LessonCa
       >
         <Play size={16} aria-hidden="true" className={styles.icon} />
         <span>
-          <span className="visually-hidden">Play</span>{' '}
-          {spacedMoves(moves.map(({ move }) => move).join(' '))}
+          <span className="visually-hidden">Play</span> {spacedMoves(notation)}
         </span>
       </button>
       <p className={styles.text}>{text}</p>

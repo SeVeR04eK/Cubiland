@@ -95,15 +95,17 @@ function Picture({ layer, onlyYellow = false, chosen = false }: PictureProps) {
 
 interface CubePictureProps {
   cube: CubeState;
+  /** What the user does next. */
+  moves: string;
   /** Shows the last layer from above. Otherwise the front, the right and the top are seen. */
   fromAbove?: boolean;
   chosen?: boolean;
 }
 
 /** A cube in the way the pictures of the cases show it. */
-export function CubePicture({ cube, fromAbove = false, chosen }: CubePictureProps) {
+export function CubePicture({ cube, moves, fromAbove = false, chosen }: CubePictureProps) {
   if (fromAbove) {
-    const layer = lastLayerIn(cube);
+    const layer = lastLayerIn(cube, moves);
     return <Picture layer={layer} onlyYellow={/[^Y]/.test(layer.top)} chosen={chosen} />;
   }
   return (
@@ -128,7 +130,7 @@ export interface CasePictureProps {
  */
 export const CasePicture = memo(function CasePicture({ algorithm, chosen }: CasePictureProps) {
   if (algorithm.set === 'F2L') {
-    return <CubePicture cube={drawnCubeOf(algorithm)} chosen={chosen} />;
+    return <CubePicture cube={drawnCubeOf(algorithm)} moves={algorithm.moves} chosen={chosen} />;
   }
   // Until the top is yellow, only yellow stickers matter.
   return (
