@@ -255,6 +255,26 @@ describe('SolveHistoryPage', () => {
       expect(await details().findByText(/solve 3,/)).toBeInTheDocument();
     });
 
+    it('shows how long each step took, if it was timed in steps', async () => {
+      const api = stubHistory();
+      const [newest] = api.solves;
+      Object.assign(newest!, { step_ends_ms: [10_000, 30_000, 45_000] });
+      renderStatistics(HISTORY);
+      await openTime('50.00');
+
+      const steps = within(details().getByRole('region', { name: 'Steps' }));
+      expect(steps.getAllByRole('listitem').map((step) => step.textContent)).toEqual([
+        'Cross10.0020%',
+        'F2L20.0040%',
+        'OLL15.0030%',
+        'PLL5.0010%',
+      ]);
+
+      await userEvent.click(await row('48'));
+      expect(await openTime('48.61')).toBeInTheDocument();
+      expect(details().queryByRole('region', { name: 'Steps' })).not.toBeInTheDocument();
+    });
+
     it('names the best averages that it is part of', async () => {
       const api = stubSolvingApi([session('main', 'Session 1')]);
       api.solves = solvesOf([20_000, 12_000, 14_000, 13_000, 11_000]);

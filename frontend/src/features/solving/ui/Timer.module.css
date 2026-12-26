@@ -8,6 +8,7 @@
 /* What stands on the mat keeps its place; the text below the clock changes. */
 .mat {
   --start: max(var(--page-margin), (100vw - var(--page-width)) / 2);
+  --net: clamp(200px, 15vw, 264px);
 
   position: relative;
   display: grid;
@@ -43,6 +44,11 @@
   margin-top: 41px;
 }
 
+/* Closer below the steps, which take the room of their own that is left. */
+ol + .result {
+  margin-top: 16px;
+}
+
 .start {
   position: absolute;
   top: calc(100% + 24px);
@@ -70,9 +76,21 @@
   position: absolute;
   bottom: 44px;
   left: calc(var(--start) + 1px);
-  width: clamp(200px, 15vw, 264px);
+  width: var(--net);
   color: var(--text-quiet);
   font: var(--type-label-quiet);
+}
+
+/* A long remark breaks before it reaches the net beside it. */
+@media (min-width: 1240px) {
+  /* The second line takes room from the foot, so that the page still fits the window. */
+  .mat {
+    padding-bottom: 16px;
+  }
+
+  .result > p {
+    max-width: calc(100% - 2 * (var(--start) + var(--net)));
+  }
 }
 
 /* Above the net, which so keeps its place when the text goes. */
@@ -172,6 +190,11 @@
     min-height: 116px;
     margin-top: 22px;
     padding-inline: var(--page-margin);
+  }
+
+  ol + .result {
+    min-height: 0;
+    margin-top: 10px;
   }
 
   .sheet {

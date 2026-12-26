@@ -1,4 +1,4 @@
-import type { Solve, SolveSession } from '@/features/solving';
+import { type Solve, type SolveSession, stepTimes } from '@/features/solving';
 
 /** The solves of a session, oldest first, as programs for spreadsheets and timers list them. */
 export interface SessionToExport {
@@ -33,21 +33,23 @@ const PENALTIES = { NONE: '', PLUS_TWO: '+2', DNF: 'DNF' };
 /** One line for each solve. The mark at the beginning tells Excel that it is UTF-8. */
 export function toCsv(sessions: SessionToExport[]): string {
   const lines = sessions.flatMap(({ name, solves }) =>
-    solves.map(({ duration_ms, penalty, scramble, note, reconstruction, solved_at }, index) =>
-      [
+    solves.map((solve, index) => {
+      const { duration_ms, penalty, scramble, note, reconstruction, solved_at } = solve;
+      return [
         cell(name),
         index + 1,
         inSeconds(duration_ms),
         PENALTIES[penalty],
         penalty === 'DNF' ? '' : inSeconds(duration_ms + (penalty === 'PLUS_TWO' ? 2_000 : 0)),
+        stepTimes(solve).map(inSeconds).join(' + '),
         cell(scramble ?? ''),
         forSpreadsheet(solved_at),
         cell(note ?? ''),
         cell(reconstruction ?? ''),
-      ].join(),
-    ),
+      ].join();
+    }),
   );
-  const head = 'Session,Number,Time (s),Penalty,Result (s),Scramble,Date,Note,Solution';
+  const head = 'Session,Number,Time (s),Penalty,Result (s),Steps (s),Scramble,Date,Note,Solution';
   return `\uFEFF${[head, ...lines].join('\r\n')}\r\n`;
 }
 
@@ -55,18 +57,23 @@ const CSTIMER_PENALTIES = { NONE: 0, PLUS_TWO: 2_000, DNF: -1 };
 
 /**
  * The file that csTimer writes itself. Every solve is
- * [[penalty, milliseconds], scramble, comment, seconds since 1970]. Other
+ * [[penalty, milliseconds, …], scramble, comment, seconds since 1970]. Behind the
+ * time follow the ends of the steps before the last one, the latest first. Other
  * programs know such a file by "session1" at its beginning.
  */
 export function toCsTimer(sessions: SessionToExport[]): string {
   const solves = sessions.map(({ solves }, index) => [
     `session${index + 1}`,
-    solves.map(({ duration_ms, penalty, scramble, note, reconstruction, solved_at }) => [
-      [CSTIMER_PENALTIES[penalty], duration_ms],
-      scramble ?? '',
+    solves.map((solve) => [
+      [
+        CSTIMER_PENALTIES[solve.penalty],
+        solve.duration_ms,
+        ...(solve.step_ends_ms ?? []).toReversed(),
+      ],
+      solve.scramble ?? '',
       // It has only one text for each solve.
-      [note, reconstruction].filter(Boolean).join('\n\n'),
-      Math.floor(Date.parse(solved_at) / 1000),
+      [solve.note, solve.reconstruction].filter(Boolean).join('\n\n'),
+      Math.floor(Date.parse(solve.solved_at) / 1000),
     ]),
   ]);
   const names = sessions.map(({ name }, index) => [index + 1, { name, opt: {}, rank: index + 1 }]);

@@ -27,6 +27,7 @@ describe('readCsTimerFile', () => {
     ).toEqual([
       {
         duration_ms: 12_345,
+        step_ends_ms: null,
         penalty: 'NONE',
         scramble: "R U R'",
         note: 'lucky',
@@ -34,6 +35,7 @@ describe('readCsTimerFile', () => {
       },
       {
         duration_ms: 9_870,
+        step_ends_ms: null,
         penalty: 'PLUS_TWO',
         scramble: 'F2',
         note: null,
@@ -41,17 +43,12 @@ describe('readCsTimerFile', () => {
       },
       {
         duration_ms: 20_000,
+        step_ends_ms: null,
         penalty: 'DNF',
         scramble: null,
         note: null,
         solved_at: '2026-12-26T19:23:05.000Z',
       },
-    ]);
-  });
-
-  it('adds what a penalty has above two seconds to the time', () => {
-    expect(solvesIn([[4000, 10_000], '', '', AT])).toMatchObject([
-      { duration_ms: 12_000, penalty: 'PLUS_TWO' },
     ]);
   });
 
@@ -61,9 +58,15 @@ describe('readCsTimerFile', () => {
     ]);
   });
 
-  it('takes the first of several times, which is the whole one', () => {
+  it('adds what a penalty has above two seconds to the time', () => {
+    expect(solvesIn([[4000, 10_000], '', '', AT])).toMatchObject([
+      { duration_ms: 12_000, penalty: 'PLUS_TWO' },
+    ]);
+  });
+
+  it('reads when the steps ended, which it has from the last one on', () => {
     expect(solvesIn([[0, 12_345, 8_000, 3_000], '', '', AT])).toMatchObject([
-      { duration_ms: 12_345 },
+      { duration_ms: 12_345, step_ends_ms: [3_000, 8_000] },
     ]);
   });
 
@@ -137,6 +140,17 @@ describe('readCsTimerFile', () => {
     ]);
   });
 
+  it.each([
+    ['end after the solve', [13_000, 3_000]],
+    ['do not follow each other', [3_000, 8_000]],
+    ['are too many', Array.from({ length: 10 }, () => 1_000)],
+    ['are no numbers', ['late']],
+  ])('leaves out steps that %s', (_what, ends) => {
+    expect(solvesIn([[0, 12_345, ...ends], '', '', AT])).toMatchObject([
+      { duration_ms: 12_345, step_ends_ms: null },
+    ]);
+  });
+
   it('reads the files of old versions, which have texts inside the text', () => {
     const file = readCsTimerFile(
       `\uFEFF${JSON.stringify({
@@ -150,6 +164,7 @@ describe('readCsTimerFile', () => {
   it('reads what Cubiland exports for csTimer', () => {
     const solves = [
       storedSolve('1', 'one', {
+        step_ends_ms: [2_000, 9_000],
         penalty: 'PLUS_TWO',
         note: 'Easy cross',
         reconstruction: "R U' R'",
@@ -165,6 +180,7 @@ describe('readCsTimerFile', () => {
         solves: [
           {
             duration_ms: 12_340,
+            step_ends_ms: [2_000, 9_000],
             penalty: 'PLUS_TWO',
             scramble: "R U R'",
             note: "Easy cross\n\nR U' R'",

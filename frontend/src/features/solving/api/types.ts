@@ -8,6 +8,11 @@ export interface TimedSolve {
   session_id: string | null;
   /** The measured time. The penalty is kept beside it and never added to it. */
   duration_ms: number;
+  /**
+   * When each step ended, counted from the start. The last one ends with the solve
+   * and is left out. Missing without steps.
+   */
+  step_ends_ms?: number[] | null;
   penalty: Penalty;
   scramble: string | null;
   solved_at: string;
@@ -30,7 +35,7 @@ export interface Solve extends TimedSolve, SolveNotes {
 /** A solve from the file of another timer. */
 export type ImportedSolve = Pick<
   Solve,
-  'duration_ms' | 'penalty' | 'scramble' | 'note' | 'solved_at'
+  'duration_ms' | 'step_ends_ms' | 'penalty' | 'scramble' | 'note' | 'solved_at'
 >;
 
 export interface SolveSession {

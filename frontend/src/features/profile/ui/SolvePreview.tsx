@@ -62,7 +62,9 @@ function Steps({ settings }: { settings: TimerSettings }) {
           className={cx(styles.time, styles.clock)}
         />
         <p className={styles.text}>
-          {settings.stop_trigger === 'ANY_KEY' ? 'Any key' : 'The spacebar'} stops the clock
+          {settings.stop_trigger === 'ANY_KEY' ? 'Any key' : 'The spacebar'}
+          {settings.timed_steps === 'OFF' ? ' ' : ' ends a step, and after the last one it '}
+          stops the clock
           {settings.auto_save_solves ? ' and saves the time.' : ', you save the time.'}
         </p>
       </li>
@@ -82,12 +84,13 @@ function StepsLoading() {
 }
 
 /** The same in one sentence, for a phone. A touch always stops the clock. */
-function inShort({ inspection, hold_duration_ms }: TimerSettings): string {
+function inShort({ inspection, hold_duration_ms, timed_steps }: TimerSettings): string {
   const seconds = PLANNING_SECONDS[inspection];
   const hold = hold_duration_ms / 1000;
+  const end = `tap anywhere ${timed_steps === 'OFF' ? 'to stop' : 'after each step'}.`;
   if (!seconds) {
-    return `${hold ? `Hold for ${hold} seconds` : 'Let go without waiting'}, tap anywhere to stop.`;
+    return `${hold ? `Hold for ${hold} seconds` : 'Let go without waiting'}, ${end}`;
   }
   const start = hold ? `hold for ${hold} seconds` : 'let go without waiting';
-  return `Plan for ${seconds} seconds, ${start}, tap anywhere to stop.`;
+  return `Plan for ${seconds} seconds, ${start}, ${end}`;
 }

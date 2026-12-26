@@ -10,6 +10,8 @@ export interface TimerSettings {
   time_penalties: 'INSPECTION_AND_MANUAL' | 'MANUAL';
   hold_duration_ms: 0 | 300 | 550;
   stop_trigger: 'ANY_KEY' | 'SPACE';
+  /** The steps of a solve that are timed one by one. Each press ends a step. */
+  timed_steps: 'OFF' | 'CROSS_F2L_LL' | 'CROSS_F2L_OLL_PLL';
   time_precision: 'SECONDS' | 'CENTISECONDS' | 'MILLISECONDS';
   auto_save_solves: boolean;
 }
@@ -36,6 +38,7 @@ export const DEFAULT_TIMER_SETTINGS: TimerSettings = {
   time_penalties: 'INSPECTION_AND_MANUAL',
   hold_duration_ms: 300,
   stop_trigger: 'ANY_KEY',
+  timed_steps: 'OFF',
   time_precision: 'CENTISECONDS',
   auto_save_solves: true,
 };

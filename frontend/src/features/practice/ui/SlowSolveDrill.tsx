@@ -26,7 +26,7 @@ export function SlowSolveDrill({ drill }: { drill: Drill }) {
   // It starts as the user is used to. There is nothing to inspect against, and any key ends it.
   const settings = useTimerSettings();
   const { attempt, onToggleClick } = useHoldTimer({
-    settings: { ...settings, inspection: 'OFF', stop_trigger: 'ANY_KEY' },
+    settings: { ...settings, inspection: 'OFF', stop_trigger: 'ANY_KEY', timed_steps: 'OFF' },
     disabled: moves === null || solvedIn !== null,
     onInspect: () => {},
     onFinish: ({ durationMs }) => setSolvedIn(Math.min(durationMs, MAX_DURATION_MS)),

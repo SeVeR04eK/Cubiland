@@ -1,0 +1,60 @@
+/* During the solve it is in the row below the time, like the notes of the inspection. */
+.steps {
+  display: flex;
+  grid-row: 3;
+  gap: 8px;
+  justify-content: center;
+  align-self: start;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps > li {
+  min-width: 96px;
+  text-align: center;
+}
+
+.name,
+.time {
+  display: block;
+}
+
+.name {
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+/* The one that is being solved. */
+[aria-current] > .name {
+  color: var(--ink);
+  font: var(--type-label-strong);
+}
+
+/* Keeps its height, so that nothing moves when a step ends. */
+.time {
+  min-height: 28px;
+  color: var(--ink);
+  font: var(--type-row-title-quiet);
+}
+
+@media (max-height: 959px) {
+  .steps {
+    margin-top: 16px;
+  }
+}
+
+@media (max-width: 959px) {
+  .steps {
+    gap: 4px;
+    margin-top: 16px;
+  }
+
+  .steps > li {
+    min-width: 72px;
+  }
+
+  .time {
+    min-height: 26px;
+  }
+}

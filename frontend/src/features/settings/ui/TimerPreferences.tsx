@@ -32,6 +32,11 @@ const STOP_TRIGGERS_ON_PHONE: Options<'stop_trigger'> = [
   { value: 'ANY_KEY', label: 'Any key or touch' },
   { value: 'SPACE', label: 'Spacebar' },
 ];
+const TIMED_STEPS: Options<'timed_steps'> = [
+  { value: 'OFF', label: 'Off' },
+  { value: 'CROSS_F2L_LL', label: '3 steps' },
+  { value: 'CROSS_F2L_OLL_PLL', label: '4 steps' },
+];
 const PRECISIONS: Options<'time_precision'> = [
   { value: 'SECONDS', label: '1 s' },
   { value: 'CENTISECONDS', label: '0.01 s' },
@@ -149,6 +154,25 @@ export function TimerPreferences({ form }: { form: TimerPreferencesForm }) {
                 value={values.stop_trigger}
                 className={styles.choice}
                 onChange={(stop_trigger) => change({ stop_trigger })}
+              />
+            )
+          }
+        </Setting>
+        <Setting
+          title="Time each step"
+          text="Press after the cross, F2L and the last layer, or after OLL and PLL."
+          textOnPhone="Press after the cross, F2L and the last layer, or after OLL and PLL."
+          isWide
+        >
+          {(describedBy) =>
+            values && (
+              <Choice
+                label="Time each step"
+                describedBy={describedBy}
+                options={TIMED_STEPS}
+                value={values.timed_steps}
+                className={styles.choice}
+                onChange={(timed_steps) => change({ timed_steps })}
               />
             )
           }

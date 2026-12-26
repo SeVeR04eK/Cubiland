@@ -1,11 +1,14 @@
 /* Keeps its height without a remark, so that the buttons stay in place. */
 .remark {
   min-height: 32px;
+  padding-block: 2px;
   color: var(--ink);
-  font: 600 20px / 32px var(--font);
+  font: 600 20px / 28px var(--font);
+  text-wrap: balance;
 }
 
 .plain {
+  padding-block: 0;
   color: var(--text-quiet);
   font: var(--type-lead);
 }
@@ -54,9 +57,17 @@
   font: var(--type-lead);
 }
 
+/* In a low window the steps of the solve take its room. */
+@media (max-height: 959px) {
+  ol + div > .hint {
+    display: none;
+  }
+}
+
 @media (max-width: 959px) {
   .remark {
     min-height: 27px;
+    padding-block: 0;
     font: var(--type-reading-strong);
   }
 
