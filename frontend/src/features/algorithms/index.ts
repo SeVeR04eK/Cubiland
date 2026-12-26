@@ -1,4 +1,6 @@
 export { type NewAttempt, refreshAttempts, saveAttempts } from './api/attemptsApi';
+export { slowestCasesQuery } from './api/queries';
+export type { SlowCase } from './api/types';
 export {
   type Algorithm,
   type AlgorithmGroup,

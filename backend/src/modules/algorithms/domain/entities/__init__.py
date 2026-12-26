@@ -6,6 +6,7 @@ from src.modules.algorithms.domain.entities.case_mark import CaseMark, Mark
 from src.modules.algorithms.domain.entities.case_record import (
     CaseAttempts,
     CaseRecord,
+    RecentAverage,
 )
 
 __all__ = [
@@ -15,4 +16,5 @@ __all__ = [
     "CaseMark",
     "CaseRecord",
     "Mark",
+    "RecentAverage",
 ]

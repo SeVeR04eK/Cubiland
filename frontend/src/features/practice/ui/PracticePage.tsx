@@ -12,9 +12,11 @@ import { CASE_EXAMPLES, type Drill, drillOf, drillPath, DRILLS } from '../lib/dr
 import { useChosenGroups } from '../model/chosenGroups';
 import { useLastResults } from '../model/useLastResults';
 import { usePractisedCase } from '../model/usePractisedCase';
+import { useSlowestCases } from '../model/useSlowestCases';
 import { AlgorithmChoice } from './AlgorithmChoice';
 import { CaseChoice } from './CaseChoice';
 import styles from './PracticePage.module.css';
+import { SlowestChoice } from './SlowestChoice';
 
 /** The drills, with one of them open to be started. Open to everyone, as the timer is. */
 export function PracticePage() {
@@ -144,9 +146,11 @@ interface DrillSetupProps {
 function DrillSetup({ drill, lastTime, lastCaseId, isPhone = false }: DrillSetupProps) {
   const algorithm = usePractisedCase(lastCaseId);
   const { set } = useChosenGroups();
+  const slowest = useSlowestCases({ enabled: drill.name === 'SLOWEST_CASES' }).cases?.[0];
   const cubes: Partial<Record<DrillName, CubePose>> = {
     NAME_THE_CASE: { state: CASE_EXAMPLES[set] },
     ONE_ALGORITHM: { state: cubeOf(algorithm) },
+    SLOWEST_CASES: slowest && { state: cubeOf(slowest.algorithm) },
   };
   return (
     <>
@@ -165,6 +169,8 @@ function DrillSetup({ drill, lastTime, lastCaseId, isPhone = false }: DrillSetup
         <CaseChoice drill={drill} isPhone={isPhone} />
       ) : drill.name === 'ONE_ALGORITHM' ? (
         <AlgorithmChoice drill={drill} algorithm={algorithm} isPhone={isPhone} />
+      ) : drill.name === 'SLOWEST_CASES' ? (
+        <SlowestChoice drill={drill} isPhone={isPhone} />
       ) : (
         <ButtonLink to={drillPath(drill.slug, 'run')} fullWidth={isPhone}>
           {drill.start}

@@ -7,11 +7,13 @@ import {
   type CaseAttempt,
   type FinishedDrill,
   type ScrambleAttempt,
+  type SlowCaseAttempt,
   type TimedAttempt,
   useFinishedDrill,
 } from '../model/finishedDrill';
 import { CasesResult } from './CasesResult';
 import { ScramblesResult } from './ScramblesResult';
+import { SlowestResult } from './SlowestResult';
 import { TimesResult } from './TimesResult';
 
 /** How a drill went. It opens at the end of the drill. */
@@ -29,6 +31,8 @@ export function DrillResultPage() {
       return <CasesResult drill={drill} finished={finished as FinishedDrill<CaseAttempt>} />;
     case 'ONE_ALGORITHM':
       return <TimesResult drill={drill} finished={finished as FinishedDrill<TimedAttempt>} />;
+    case 'SLOWEST_CASES':
+      return <SlowestResult drill={drill} finished={finished as FinishedDrill<SlowCaseAttempt>} />;
     default:
       return (
         <ScramblesResult drill={drill} finished={finished as FinishedDrill<ScrambleAttempt>} />

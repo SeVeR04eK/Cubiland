@@ -96,7 +96,7 @@ The formulas follow the [WCA Regulations](https://www.worldcubeassociation.org/r
 | ID | Rule |
 |---|---|
 | BR-PRC-001 | A drill has a result only when it was finished. A drill that was stopped early leaves nothing behind. |
-| BR-PRC-002 | "Name the case" and "One algorithm, ten times" have ten questions or repetitions. "White cross" has three scrambles, as in its lesson, and "Slow solve" has one solve. |
+| BR-PRC-002 | "Name the case" and "One algorithm, ten times" have ten questions or repetitions. "White cross" has three scrambles, as in its lesson, and "Slow solve" has one solve. "Your slowest cases" has ten repetitions of up to five cases, which take turns, and needs at least three cases with a time. |
 | BR-PRC-003 | The time of a drill is the mean time of its attempts, rounded to whole milliseconds. "White cross" has no time, because planning is not a race. |
 | BR-PRC-004 | A slow solve is not a solve of the timer: it does not appear in the solve history or the statistics. |
 | BR-PRC-005 | A drill result must belong to exactly one user account. The list of drills shows the newest result of each drill. |
@@ -110,6 +110,7 @@ The formulas follow the [WCA Regulations](https://www.worldcubeassociation.org/r
 | BR-ALG-003 | An attempt is not a solve: it does not appear in the solve history or the statistics. |
 | BR-ALG-004 | Attempts are kept until the account is deleted. They cannot be changed or deleted one by one. |
 | BR-ALG-005 | A signed-in user can mark a case as "Learning" or "Learned", and take the mark away again. Only the user changes a mark; attempts and drills do not. |
+| BR-ALG-006 | The slowest cases of a user are those with the longest mean time of their newest five attempts. Older attempts do not count, so a case that has become fast leaves the list. |
 
 ## 7. Stars
 

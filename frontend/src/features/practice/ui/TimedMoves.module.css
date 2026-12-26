@@ -33,6 +33,7 @@
 /* As high as a time, so that nothing moves when there is one. */
 .time {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   width: 100%;
@@ -43,6 +44,12 @@
 
 .last {
   max-width: 560px;
+}
+
+.comparison {
+  margin-top: 4px;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
 }
 
 .reminder {

@@ -28,6 +28,7 @@ from src.shared.domain import UserId
 
 ATTEMPTS = "/api/v1/algorithms/pll-t/attempts"
 BEST_TIMES = "/api/v1/algorithms/best-times"
+SLOWEST = "/api/v1/algorithms/slowest"
 MARKS = "/api/v1/algorithms/marks"
 MARK = "/api/v1/algorithms/pll-t/mark"
 VALID_ATTEMPT = {
@@ -68,6 +69,7 @@ def client(anonymous_client: TestClient) -> TestClient:
         ("POST", ATTEMPTS),
         ("GET", ATTEMPTS),
         ("GET", BEST_TIMES),
+        ("GET", SLOWEST),
         ("GET", MARKS),
         ("PUT", MARK),
         ("DELETE", MARK),

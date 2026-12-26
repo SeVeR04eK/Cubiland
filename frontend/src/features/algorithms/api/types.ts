@@ -23,6 +23,13 @@ export interface CaseMark {
   mark: Mark;
 }
 
+/** A case that takes the user long. */
+export interface SlowCase {
+  case_id: string;
+  /** The mean time of the newest attempts. */
+  average_ms: number;
+}
+
 export interface BestTime {
   case_id: string;
   best_ms: number;

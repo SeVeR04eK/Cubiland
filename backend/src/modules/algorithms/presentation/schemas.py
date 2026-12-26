@@ -12,6 +12,7 @@ from src.modules.algorithms.domain import (
     CaseMark,
     CaseRecord,
     Mark,
+    RecentAverage,
 )
 
 
@@ -82,6 +83,19 @@ class BestTimeResponse(BaseModel):
 
 class BestTimesResponse(BaseModel):
     items: list[BestTimeResponse]
+
+
+class SlowCaseResponse(BaseModel):
+    case_id: str
+    average_ms: int = Field(description="Mean time of the newest five attempts.")
+
+    @classmethod
+    def from_average(cls, average: RecentAverage) -> Self:
+        return cls(case_id=average.case_id, average_ms=average.average_ms)
+
+
+class SlowestCasesResponse(BaseModel):
+    items: list[SlowCaseResponse]
 
 
 class SetMarkRequest(BaseModel):

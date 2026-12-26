@@ -5,15 +5,16 @@ import { refreshAttempts, saveAttempts } from '@/features/algorithms';
 import { useAuthStore } from '@/features/identity';
 
 import { saveDrillResult, showSavedResult } from '../api/practiceApi';
+import { TIMED_DRILLS } from '../lib/drills';
 import type { FinishedDrill, TimedAttempt } from './finishedDrill';
 
-/** The times of an algorithm go first, so that a saved result always has all of them. */
+/** The single times go first, so that a saved result always has all of them. */
 async function saveDrill({ userId, result, attempts }: FinishedDrill) {
-  if (result.drill === 'ONE_ALGORITHM' && result.case_id) {
+  if (TIMED_DRILLS.includes(result.drill)) {
     await saveAttempts(
-      result.case_id,
-      (attempts as TimedAttempt[]).map(({ id, timeMs, performedAt }) => ({
+      (attempts as TimedAttempt[]).map(({ id, caseId, timeMs, performedAt }) => ({
         id,
+        caseId,
         duration_ms: timeMs,
         performed_at: performedAt,
       })),
@@ -43,7 +44,7 @@ export function useSaveResult(finished: FinishedDrill) {
     onSuccess: (saved) => {
       setHasFailed(false);
       showSavedResult(queryClient, saved);
-      if (result.drill === 'ONE_ALGORITHM') refreshAttempts(queryClient);
+      if (TIMED_DRILLS.includes(result.drill)) refreshAttempts(queryClient);
     },
     onError: () => setHasFailed(true),
   });

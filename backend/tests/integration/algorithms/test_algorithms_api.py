@@ -59,6 +59,12 @@ class Api(httpx2.AsyncClient):
         assert response.status_code == 200, response.text
         return response.json()["items"]
 
+    async def slowest(self) -> list[tuple[str, int]]:
+        response = await self.get(f"{ALGORITHMS}/slowest")
+        assert response.status_code == 200, response.text
+        items = response.json()["items"]
+        return [(item["case_id"], item["average_ms"]) for item in items]
+
     async def set_mark(self, case_id: str, mark: str | None) -> None:
         path = f"{ALGORITHMS}/{case_id}/mark"
         response = await (
@@ -166,6 +172,47 @@ async def test_best_times_have_every_case_tried(api: Api) -> None:
     assert await api.best_times() == [
         {"case_id": "oll-27", "best_ms": 1_200, "attempt_count": 1},
         {"case_id": "pll-t", "best_ms": 2_410, "attempt_count": 2},
+    ]
+
+
+async def test_slowest_cases_come_first_with_their_mean_time(api: Api) -> None:
+    assert await api.slowest() == []
+
+    await api.save("pll-t", duration_ms=2_000)
+    await api.save("pll-t", duration_ms=2_001)
+    await api.save("oll-27", duration_ms=1_200)
+    await api.save("pll-ga", duration_ms=4_000)
+
+    assert await api.slowest() == [
+        ("pll-ga", 4_000),
+        # Half a millisecond is rounded up.
+        ("pll-t", 2_001),
+        ("oll-27", 1_200),
+    ]
+
+
+async def test_only_the_newest_attempts_make_a_case_slow(api: Api) -> None:
+    for minute in range(5):
+        await api.save(duration_ms=2_000, performed_at=f"2026-12-25T12:0{minute}:00Z")
+    # Saved last but done first, before the case went well.
+    await api.save(duration_ms=60_000, performed_at="2026-12-24T12:00:00Z")
+    await api.save("pll-ga", duration_ms=3_000)
+
+    assert await api.slowest() == [("pll-ga", 3_000), ("pll-t", 2_000)]
+
+
+async def test_no_more_than_five_slowest_cases_are_listed(api: Api) -> None:
+    for number in range(1, 8):
+        await api.save(f"oll-{number}", duration_ms=number * 1_000)
+
+    slowest = await api.slowest()
+
+    assert [case_id for case_id, _ in slowest] == [
+        "oll-7",
+        "oll-6",
+        "oll-5",
+        "oll-4",
+        "oll-3",
     ]
 
 

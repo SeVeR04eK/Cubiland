@@ -5,6 +5,7 @@ from src.modules.algorithms.domain.entities import (
     AlgorithmAttempt,
     CaseAttempts,
     CaseRecord,
+    RecentAverage,
 )
 from src.shared.domain import UserId
 
@@ -27,6 +28,15 @@ class AlgorithmAttemptRepository(Protocol):
 
     async def list_records(self, user_id: UserId) -> list[CaseRecord]:
         """The records of all cases the user has tried."""
+        ...
+
+    async def list_slowest(
+        self, user_id: UserId, *, newest: int, limit: int
+    ) -> list[RecentAverage]:
+        """The cases with the longest mean time, slowest first.
+
+        Only the ``newest`` attempts at each case count.
+        """
         ...
 
     async def add(self, attempt: AlgorithmAttempt) -> bool:

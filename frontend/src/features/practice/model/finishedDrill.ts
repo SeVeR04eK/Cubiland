@@ -4,7 +4,7 @@ import { useAuthStore } from '@/features/identity';
 import { newId } from '@/features/solving';
 
 import type { NewDrillResult } from '../api/types';
-import { type Drill, drillPath } from '../lib/drills';
+import { type Drill, drillPath, TIMED_DRILLS } from '../lib/drills';
 import { addVisitorResult } from './visitorResults';
 
 interface Attempt {
@@ -28,8 +28,15 @@ export interface CaseAttempt extends Attempt {
 /** One time of an algorithm, which is also saved by itself. */
 export interface TimedAttempt extends Attempt {
   id: string;
+  caseId: string;
   timeMs: number;
   performedAt: string;
+}
+
+/** One time of a slow case. */
+export interface SlowCaseAttempt extends TimedAttempt {
+  /** The mean time of the case before the drill. */
+  usualMs: number;
 }
 
 /**
@@ -54,9 +61,9 @@ export function useFinishDrill(drill: Drill) {
       drill: drill.name,
       case_id: caseId,
       attempt_count: attempts.length,
-      // Repeating one algorithm only has times.
-      success_count:
-        caseId === undefined ? attempts.filter(({ succeeded }) => succeeded).length : undefined,
+      success_count: TIMED_DRILLS.includes(drill.name)
+        ? undefined
+        : attempts.filter(({ succeeded }) => succeeded).length,
       average_ms: averageMs,
       finished_at: new Date().toISOString(),
     };

@@ -58,6 +58,7 @@ function renderResult() {
     },
     attempts: Array.from({ length: 10 }, () => ({
       id: newId(),
+      caseId: 'pll-t',
       timeMs: 3_000,
       performedAt: '2026-12-25T17:59:00.000Z',
       succeeded: true,

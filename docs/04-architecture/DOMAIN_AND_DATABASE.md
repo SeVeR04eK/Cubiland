@@ -428,7 +428,7 @@ Attributes:
 - `finished_at`
 - `created_at`
 
-`drill` is one of `NAME_THE_CASE`, `ONE_ALGORITHM`, `WHITE_CROSS` and `SLOW_SOLVE`. It decides which of `case_id`, `success_count` and `average_ms` a result has; `API_DESIGN.md`, section 9.2, lists them. The domain checks this rule, so that a new drill needs no migration. The single answers and times of a drill are not part of its result.
+`drill` is one of `NAME_THE_CASE`, `ONE_ALGORITHM`, `SLOWEST_CASES`, `WHITE_CROSS` and `SLOW_SOLVE`. It decides which of `case_id`, `success_count` and `average_ms` a result has; `API_DESIGN.md`, section 9.2, lists them. The domain checks this rule, so that a new drill needs no migration. The single answers and times of a drill are not part of its result.
 
 `case_id` names a last-layer case, such as `pll-t`. It has no foreign key, because the cases are content of the frontend. As with solves, clients choose the `id`, so that a repeated save does not store a result twice. Results never change and are deleted with the account.
 

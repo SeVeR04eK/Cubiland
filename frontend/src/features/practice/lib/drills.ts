@@ -78,6 +78,19 @@ export const DRILLS: readonly [Drill, ...Drill[]] = [
     },
   },
   {
+    name: 'SLOWEST_CASES',
+    slug: 'slowest-cases',
+    title: 'Your slowest cases',
+    text: 'Repeat the algorithms that cost you the most time, one after the other.',
+    shortText: 'Repeat the algorithms that cost you the most time.',
+    details:
+      'Ten times against the clock, with another case each time. Only the moves count, so the cube can look like anything.',
+    start: 'Start ten times',
+    cube: { state: cubeOf(caseOf('pll-ga')!) },
+    untried: 'Not tried yet',
+    outcome: ({ average_ms }, decimals) => `${inWords(average_ms ?? 0, decimals)} on average`,
+  },
+  {
     name: 'WHITE_CROSS',
     slug: 'white-cross',
     title: 'White cross',
@@ -105,6 +118,9 @@ export const DRILLS: readonly [Drill, ...Drill[]] = [
       `${inWords(average_ms ?? 0, decimals)} ${success_count ? 'without a stop' : 'with stops'}`,
   },
 ];
+
+/** Drills with times of algorithms, which are also saved one by one with their cases. */
+export const TIMED_DRILLS: readonly DrillName[] = ['ONE_ALGORITHM', 'SLOWEST_CASES'];
 
 export const drillOf = (slug: string | undefined) => DRILLS.find((drill) => drill.slug === slug);
 

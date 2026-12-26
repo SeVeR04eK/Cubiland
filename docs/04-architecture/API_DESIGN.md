@@ -836,6 +836,7 @@ A result has exactly the values that its drill measures:
 |---|---|---|---|---|
 | `NAME_THE_CASE` | A question | No | Right answers | Mean time of an answer |
 | `ONE_ALGORITHM` | A repetition | The practised case | No | Mean time of a repetition |
+| `SLOWEST_CASES` | A repetition | No | No | Mean time of a repetition |
 | `WHITE_CROSS` | A cross | No | Crosses built in one go | No |
 | `SLOW_SOLVE` | A solve | No | Solves without stopping | Mean time of a solve |
 
@@ -861,6 +862,7 @@ The cases of the last layer, with their moves and pictures, are content of the f
 | POST | `/algorithms/{case_id}/attempts` | Save an attempt at a case | Authenticated |
 | GET | `/algorithms/{case_id}/attempts` | Newest attempts at a case, with the best time | Authenticated |
 | GET | `/algorithms/best-times` | Best time of every case the user has tried | Authenticated |
+| GET | `/algorithms/slowest` | Cases that take the user longest | Authenticated |
 | GET | `/algorithms/marks` | Cases that the user marked as learning or learned | Authenticated |
 | PUT | `/algorithms/{case_id}/mark` | Mark a case | Authenticated |
 | DELETE | `/algorithms/{case_id}/mark` | Take the mark away | Authenticated |
@@ -909,7 +911,11 @@ Example:
 
 `GET /algorithms/best-times` returns `items` with `case_id`, `best_ms` and `attempt_count` of every case the user has tried, in the order of `case_id`. A case without an attempt is missing from the list.
 
-### 10.5 Marks
+### 10.5 Slowest Cases
+
+`GET /algorithms/slowest` returns `items` with `case_id` and `average_ms` of up to five cases, slowest first. `average_ms` is the mean time of the newest five attempts at a case (BR-ALG-006), or of all if there are fewer.
+
+### 10.6 Marks
 
 `GET /algorithms/marks` returns `items` with `case_id` and `mark`, which is `LEARNING` or `LEARNED`. A case without a mark is missing from the list.
 

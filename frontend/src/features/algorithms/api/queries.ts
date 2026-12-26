@@ -2,9 +2,9 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { apiRequest } from '@/services/api';
 
-import type { BestTime, CaseAttempts, CaseMark } from './types';
+import type { BestTime, CaseAttempts, CaseMark, SlowCase } from './types';
 
-/** Both queries begin with it, so a saved attempt can refresh them together. */
+/** These queries begin with it, so a saved attempt can refresh them together. */
 const ATTEMPTS = ['algorithms', 'attempts'] as const;
 
 /** How many attempts the page of a case shows. */
@@ -26,6 +26,16 @@ export const marksQuery = () =>
     queryKey: ['algorithms', 'marks'],
     queryFn: async ({ signal }) => {
       const { items } = await apiRequest<{ items: CaseMark[] }>('/algorithms/marks', { signal });
+      return items;
+    },
+  });
+
+/** Up to five cases that take the user longest, slowest first. */
+export const slowestCasesQuery = () =>
+  queryOptions({
+    queryKey: [...ATTEMPTS, 'slowest'],
+    queryFn: async ({ signal }) => {
+      const { items } = await apiRequest<{ items: SlowCase[] }>('/algorithms/slowest', { signal });
       return items;
     },
   });
