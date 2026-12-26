@@ -14,6 +14,7 @@ import { sessionSearch, useSessionFilter } from '../model/useSessionFilter';
 import { useStatistics } from '../model/useStatistics';
 import { BestTimes, FirstTimes } from './BestTimes';
 import { Distribution } from './Distribution';
+import { Months } from './Months';
 import styles from './PerformancePage.module.css';
 import { PerformanceLoading } from './PerformanceLoading';
 import { SolveTimesChart } from './SolveTimesChart';
@@ -54,7 +55,7 @@ export function PerformancePage() {
   }
   if (!statistics) return <PerformanceLoading />;
 
-  const { sessionId, overview, times, trends, steps } = statistics;
+  const { sessionId, overview, times, trends, steps, months } = statistics;
   const session = sessions?.find(({ id }) => id === sessionId);
   const { solve_count, dnf_count, personal_best: best, mean_ms } = overview;
   const { metrics, distribution, solve_count: covered } = times;
@@ -172,6 +173,7 @@ export function PerformancePage() {
           )}
         </div>
         {distribution && <Distribution {...distribution} />}
+        <Months months={months} className={styles.wide} />
         {steps.steps.length > 0 && <StepTimes {...steps} className={styles.wide} />}
       </div>
     </main>

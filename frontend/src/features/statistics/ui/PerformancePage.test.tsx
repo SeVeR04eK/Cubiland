@@ -220,6 +220,61 @@ describe('PerformancePage', () => {
     expect(screen.getAllByText(time, { selector: 'dd' })).toHaveLength(2);
   });
 
+  describe('the months', () => {
+    /** Twelve solves for each month back from the present one, with these times. */
+    function stubMonths(...times: number[]) {
+      const api = stubSolvingApi([session('main', 'Session 1')]);
+      api.solves = times.flatMap((time, back) =>
+        solvesOf(Array<number>(12).fill(time)).map((solve, index) => ({
+          ...solve,
+          id: `${back}-${index}`,
+          solved_at: new Date(Date.UTC(2026, 10 - back, 5, 10, 60 - index)).toISOString(),
+        })),
+      );
+      return api;
+    }
+    const months = async () =>
+      within(await screen.findByRole('region', { name: 'Month by month' }));
+    const cells = (table: Awaited<ReturnType<typeof months>>) =>
+      table
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => [...row.children].map((cell) => cell.textContent));
+
+    it('are compared with each other', async () => {
+      stubMonths(20_000, 22_500, 21_500);
+      renderStatistics();
+
+      const table = await months();
+      expect(table.getByText('November is 1.5 seconds faster than September.')).toBeInTheDocument();
+      expect(cells(table)).toEqual([
+        ['NovemberNov', '20.00', '', '2.50 faster−2.50', '20.00', '12'],
+        ['OctoberOct', '22.50', '', '1.00 slower+1.00', '22.50', '12'],
+        ['SeptemberSept', '21.50', '', '', '21.50', '12'],
+      ]);
+      expect(table.queryByRole('button')).not.toBeInTheDocument();
+    });
+
+    it('are those of a year until the user asks for the others', async () => {
+      stubMonths(...Array.from({ length: 14 }, (_, back) => 20_000 + back * 100));
+      renderStatistics();
+
+      const table = await months();
+      expect(cells(table)).toHaveLength(12);
+      await userEvent.click(table.getByRole('button', { name: 'Show all 14 months' }));
+      expect(cells(table)).toHaveLength(14);
+      expect(cells(table).at(-1)?.[0]).toBe('October 2025Oct 2025');
+    });
+
+    it('are not there while there is only one', async () => {
+      stubMonths(20_000);
+      renderStatistics();
+      await screen.findByRole('heading', { name: 'Best times' });
+
+      expect(screen.queryByText('Month by month')).not.toBeInTheDocument();
+    });
+  });
+
   describe('the steps', () => {
     it('have their share of the time, and the best time of each', async () => {
       const api = stubSolvingApi([session('main', 'Session 1')]);

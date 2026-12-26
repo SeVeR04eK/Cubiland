@@ -25,7 +25,7 @@ export function progressOf(points: readonly TrendPoint[]): Progress | null {
 }
 
 /** "17 seconds", "2.4 seconds" or "3 minutes"; null for next to nothing. */
-function amountOf(ms: number): string | null {
+export function amountOf(ms: number): string | null {
   const tenths = Math.round(ms / 100);
   if (tenths === 0) return null;
   if (ms >= 120_000) return `${Math.round(ms / 60_000)} minutes`;
