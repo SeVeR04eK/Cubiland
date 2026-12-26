@@ -33,6 +33,11 @@ class PasswordResetConfirmRequest(BaseModel):
     new_password: str = Field(min_length=8, max_length=128)
 
 
+class PasswordChangeRequest(BaseModel):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=8, max_length=128)
+
+
 class AccountProfileResponse(BaseModel):
     id: UUID
     email: str
@@ -46,6 +51,8 @@ class AccountProfileResponse(BaseModel):
 
 class AccountResponse(BaseModel):
     email: str
+    # None as long as it is the password that the account was created with.
+    password_changed_at: datetime | None
 
 
 class LoginResponse(BaseModel):

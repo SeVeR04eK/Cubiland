@@ -13,6 +13,7 @@ from src.composition.identity import build_identity_unit_of_work
 from src.core.config import settings
 from src.infrastructure.database.session import get_session
 from src.infrastructure.redis import get_redis_client
+from src.modules.identity.application.account_service import AccountService
 from src.modules.identity.application.auth_service import IdentityAuthService
 from src.modules.identity.domain.entities.refresh_session import RefreshSession
 from src.modules.identity.domain.exceptions import InvalidAccessTokenError
@@ -85,6 +86,29 @@ async def get_auth_service(
             else None
         ),
         email_provider=build_email_provider(),
+        frontend_url=settings.frontend_url,
+    )
+
+
+async def get_account_service(
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> AccountService:
+    """Wire the adapters for changes of an account, like ``get_auth_service``."""
+    redis_client = get_redis_client()
+    return AccountService(
+        unit_of_work=build_identity_unit_of_work(session),
+        password_hasher=Argon2IdPasswordHasher(),
+        clock=SystemClock(),
+        compromised_password_checker=(
+            PwnedPasswordsChecker()
+            if settings.compromised_password_check_enabled
+            else None
+        ),
+        account_login_throttle=(
+            RedisAccountLoginThrottle(redis_client)
+            if redis_client is not None
+            else None
+        ),
         frontend_url=settings.frontend_url,
     )
 

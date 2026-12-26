@@ -120,7 +120,10 @@ async def test_every_module_serves_signed_in_requests(
         return response.json() if response.content else None
 
     # Identity
-    assert await call("GET", "auth/account") == {"email": EMAIL}
+    assert await call("GET", "auth/account") == {
+        "email": EMAIL,
+        "password_changed_at": None,
+    }
 
     # User Profiles. Every change is read again by another request, which sees
     # only what was committed.
@@ -185,3 +188,24 @@ async def test_logout_all_ends_the_session_of_the_request(
 
     assert response.status_code == 204, response.text
     assert (await client.get("auth/account")).status_code == 401
+
+
+async def test_changed_password_replaces_the_old_one_everywhere(
+    client: httpx2.AsyncClient,
+) -> None:
+    async def sign_in(password: str) -> int:
+        response = await client.post(
+            "auth/login", json={"identifier": EMAIL, "password": password}
+        )
+        return response.status_code
+
+    changed = await client.post(
+        "auth/password/change",
+        json={"current_password": PASSWORD, "new_password": "quite another passphrase"},
+    )
+
+    assert changed.status_code == 204, changed.text
+    # The access token has not expired, but its session has ended.
+    assert (await client.get("auth/account")).status_code == 401
+    assert await sign_in(PASSWORD) == 401
+    assert await sign_in("quite another passphrase") == 200

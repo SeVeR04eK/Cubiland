@@ -15,6 +15,7 @@ from fastapi import (
 from src.core.config import settings
 from src.core.rate_limiting import client_ip as resolve_client_ip
 from src.core.rate_limiting import limiter
+from src.modules.identity.application.account_service import AccountService
 from src.modules.identity.application.auth_service import (
     IdentityAuthService,
 )
@@ -44,6 +45,7 @@ from src.modules.identity.presentation.cookies import (
 )
 from src.modules.identity.presentation.dependencies import (
     AuthenticatedUser,
+    get_account_service,
     get_auth_service,
     get_current_user,
     validate_cookie_request,
@@ -53,6 +55,7 @@ from src.modules.identity.presentation.schemas import (
     AccountResponse,
     LoginRequest,
     LoginResponse,
+    PasswordChangeRequest,
     PasswordResetConfirmRequest,
     PasswordResetRequest,
     RegisterRequest,
@@ -308,14 +311,52 @@ async def refresh(
 @router.get("/account")
 async def get_account(
     user: Annotated[AuthenticatedUser, Depends(get_current_user)],
-    auth: Annotated[IdentityAuthService, Depends(get_auth_service)],
+    accounts: Annotated[AccountService, Depends(get_account_service)],
 ) -> AccountResponse:
     """What only the owner of the account sees; the profile leaves it out."""
     try:
-        email = await auth.get_email(user.id)
+        account = await accounts.get_account(user.id)
     except UserNotFoundError:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND) from None
-    return AccountResponse(email=email.value)
+    return AccountResponse(
+        email=account.email.value,
+        password_changed_at=account.password_changed_at,
+    )
+
+
+@router.post("/password/change", status_code=status.HTTP_204_NO_CONTENT)
+@limiter.limit(settings.login_rate_limit)
+async def change_password(
+    request: Request,
+    body: PasswordChangeRequest,
+    response: Response,
+    user: Annotated[AuthenticatedUser, Depends(get_current_user)],
+    accounts: Annotated[AccountService, Depends(get_account_service)],
+) -> Response:
+    """Change the password and end every session, this one included."""
+    try:
+        await accounts.change_password(
+            user.id,
+            body.current_password,
+            body.new_password,
+            resolve_client_ip(request),
+        )
+    except InvalidCredentialsError:
+        # Not 401, which tells clients that their session has ended.
+        security_logger.warning("security_event_password_confirmation_failed")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST) from None
+    except LoginRateLimitExceededError:
+        security_logger.warning("security_event_login_account_throttled")
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS) from None
+    except UserNotFoundError:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND) from None
+    except InvalidPasswordError:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY) from None
+    except AccountThrottleUnavailableError, CompromisedPasswordCheckUnavailableError:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE) from None
+    _clear_auth_cookies(response)
+    response.status_code = status.HTTP_204_NO_CONTENT
+    return response
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)

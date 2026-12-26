@@ -338,3 +338,20 @@ def _new_user() -> User:
         user_id=_USER_ID,
         created_at=_CREATED_AT,
     )
+
+
+def test_only_another_password_counts_as_a_change_of_the_password() -> None:
+    created = datetime(2026, 12, 1, tzinfo=UTC)
+    user = User.create(
+        Email("player@example.com"), PasswordHash("hash"), created_at=created
+    )
+
+    # The same password with stronger parameters.
+    assert user.upgrade_password_hash(
+        PasswordHash("stronger hash"), at=created + timedelta(days=1)
+    )
+    assert user.password_changed_at is None
+
+    changed = created + timedelta(days=2)
+    assert user.change_password_hash(PasswordHash("another hash"), at=changed)
+    assert user.password_changed_at == changed

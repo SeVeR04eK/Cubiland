@@ -1,7 +1,5 @@
-import asyncio
 import hashlib
 import secrets
-from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from urllib.parse import urlencode
 from uuid import UUID, uuid4
@@ -33,9 +31,13 @@ from src.modules.identity.application.exceptions import (
     PasswordResetOutboxPersistenceError,
     UsernameUnavailableError,
 )
-from src.modules.identity.application.password_policy import validate_password
 from src.modules.identity.application.password_reset_email import (
     render_password_reset_email,
+)
+from src.modules.identity.application.passwords import (
+    hash_password,
+    validate_new_password,
+    verify_password,
 )
 from src.modules.identity.application.unit_of_work import IdentityUnitOfWork
 from src.modules.identity.domain.entities.email_verification_token import (
@@ -48,30 +50,20 @@ from src.modules.identity.domain.entities.refresh_session import RefreshSession
 from src.modules.identity.domain.entities.user import User
 from src.modules.identity.domain.exceptions import (
     AccountThrottleUnavailableError,
-    CompromisedPasswordCheckUnavailableError,
     EmailAlreadyExistsError,
     InactiveUserError,
     InvalidCredentialsError,
     InvalidEmailVerificationTokenError,
-    InvalidPasswordError,
     InvalidPasswordResetTokenError,
     InvalidRefreshSessionError,
     LoginRateLimitExceededError,
     UnverifiedUserError,
-    UserNotFoundError,
 )
 from src.modules.identity.domain.value_objects.email import Email
 from src.modules.identity.domain.value_objects.role import Role
 from src.shared.domain import UserId
 
 security_logger = structlog.get_logger("security")
-# Argon2 hashing is CPU- and memory-heavy and would block the event loop, so it
-# runs in threads. The small pool bounds how many hashes (each allocating
-# ARGON2_MEMORY_COST KiB) run at once, which caps memory under a login flood.
-_PASSWORD_WORKERS = ThreadPoolExecutor(
-    max_workers=2,
-    thread_name_prefix="identity-password",
-)
 
 
 class AuthenticationResult:
@@ -124,23 +116,6 @@ class IdentityAuthService:
             else None
         )
 
-    async def _validate_new_password(self, password: str) -> None:
-        validate_password(password)
-        if self._compromised_password_checker is None:
-            return
-        try:
-            compromised = await self._compromised_password_checker.is_compromised(
-                password
-            )
-        except CompromisedPasswordCheckUnavailableError as error:
-            raise CompromisedPasswordCheckUnavailableError(
-                "Password security check is temporarily unavailable."
-            ) from error
-        if compromised:
-            raise InvalidPasswordError(
-                "Password has appeared in a known password breach."
-            )
-
     async def register(
         self,
         email: str,
@@ -154,15 +129,11 @@ class IdentityAuthService:
             raise RuntimeError("Email dispatcher is required for user registration.")
         account_email = Email(email)
         username_value = self._unit_of_work.profiles.normalize_username(username)
-        await self._validate_new_password(password)
+        await validate_new_password(self._compromised_password_checker, password)
 
         # Hash before opening the transaction so no connection or lock is held
         # during the slow Argon2 computation.
-        password_hash = await asyncio.get_running_loop().run_in_executor(
-            _PASSWORD_WORKERS,
-            self._password_hasher.hash,
-            password,
-        )
+        password_hash = await hash_password(self._password_hasher, password)
         delivery: EmailDeliveryMessage | None = None
         async with self._unit_of_work.transaction() as work:
             # Fast-path checks only: concurrent registrations can both pass them,
@@ -334,12 +305,8 @@ class IdentityAuthService:
             except InvalidPasswordResetTokenError:
                 return False
 
-        await self._validate_new_password(new_password)
-        password_hash = await asyncio.get_running_loop().run_in_executor(
-            _PASSWORD_WORKERS,
-            self._password_hasher.hash,
-            new_password,
-        )
+        await validate_new_password(self._compromised_password_checker, new_password)
+        password_hash = await hash_password(self._password_hasher, new_password)
 
         # Phase 2: re-validate, since the token may have been used or replaced
         # while the password was being hashed, then consume it under the lock.
@@ -458,11 +425,8 @@ class IdentityAuthService:
                             throttle_identity, client_ip
                         )
                     raise InvalidCredentialsError()
-                password_is_valid = await asyncio.get_running_loop().run_in_executor(
-                    _PASSWORD_WORKERS,
-                    self._password_hasher.verify,
-                    password,
-                    user.password_hash,
+                password_is_valid = await verify_password(
+                    self._password_hasher, password, user.password_hash
                 )
                 if not password_is_valid:
                     if self._account_login_throttle is not None:
@@ -480,12 +444,10 @@ class IdentityAuthService:
                 # Upgrade hashes made with older Argon2 parameters while the
                 # plaintext password is available.
                 if self._password_hasher.needs_rehash(user.password_hash):
-                    replacement_hash = await asyncio.get_running_loop().run_in_executor(
-                        _PASSWORD_WORKERS,
-                        self._password_hasher.hash,
-                        password,
+                    replacement_hash = await hash_password(
+                        self._password_hasher, password
                     )
-                    changed = user.change_password_hash(replacement_hash)
+                    changed = user.upgrade_password_hash(replacement_hash)
                     if changed:
                         await work.users.update(user)
 
@@ -637,13 +599,6 @@ class IdentityAuthService:
         if revoked:
             security_logger.info("security_event_refresh_session_revoked")
         return revoked
-
-    async def get_email(self, user_id: UserId) -> Email:
-        async with self._unit_of_work.transaction() as work:
-            user = await work.users.get_by_id(user_id)
-        if user is None:
-            raise UserNotFoundError
-        return user.email
 
     async def logout_all(self, user_id: UserId) -> int:
         async with self._unit_of_work.transaction() as work:

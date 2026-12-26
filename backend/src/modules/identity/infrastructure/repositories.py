@@ -205,6 +205,7 @@ class SqlAlchemyUserRepository:
                 id=user.id.value,
                 email=user.email.value,
                 password_hash=user.password_hash.value,
+                password_changed_at=user.password_changed_at,
                 is_active=user.is_active,
                 is_verified=user.is_verified,
                 created_at=user.created_at,
@@ -218,6 +219,7 @@ class SqlAlchemyUserRepository:
             return
         model.email = user.email.value
         model.password_hash = user.password_hash.value
+        model.password_changed_at = user.password_changed_at
         model.is_active = user.is_active
         model.is_verified = user.is_verified
         model.created_at = user.created_at
@@ -410,6 +412,7 @@ def _user_from_model(model: UserModel) -> User:
         is_verified=model.is_verified,
         created_at=model.created_at,
         updated_at=model.updated_at,
+        password_changed_at=model.password_changed_at,
     )
 
 

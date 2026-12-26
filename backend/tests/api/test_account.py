@@ -1,48 +1,82 @@
 from collections.abc import Iterator
+from datetime import UTC, datetime
 
 import pytest
 from fastapi.testclient import TestClient
 
+from src.core.rate_limiting import limiter
 from src.main import api_app
-from src.modules.identity.domain.exceptions import UserNotFoundError
+from src.modules.identity.domain.entities.user import User
+from src.modules.identity.domain.exceptions import (
+    AccountThrottleUnavailableError,
+    CompromisedPasswordCheckUnavailableError,
+    InvalidCredentialsError,
+    InvalidPasswordError,
+    LoginRateLimitExceededError,
+    UserNotFoundError,
+)
 from src.modules.identity.domain.value_objects.email import Email
+from src.modules.identity.domain.value_objects.password_hash import PasswordHash
 from src.modules.identity.domain.value_objects.role import Role
 from src.modules.identity.presentation.dependencies import (
     AuthenticatedUser,
-    get_auth_service,
+    get_account_service,
     get_current_user,
 )
 from src.shared.domain import UserId
 
 OWNER = UserId.new()
 ACCOUNT = "/api/v1/auth/account"
+CHANGE = "/api/v1/auth/password/change"
+CREATED = datetime(2026, 11, 1, tzinfo=UTC)
+CHANGED = datetime(2026, 12, 1, 18, 0, tzinfo=UTC)
+PASSWORDS = {
+    "current_password": "the current passphrase",
+    "new_password": "another long passphrase",
+}
 
 
-class AuthStub:
+class AccountStub:
     def __init__(self) -> None:
-        self.emails = {OWNER: Email("owner@example.test")}
+        self.failure: Exception | None = None
+        self.changes: list[tuple[UserId, str, str]] = []
 
-    async def get_email(self, user_id: UserId) -> Email:
-        if user_id not in self.emails:
+    async def get_account(self, user_id: UserId) -> User:
+        if user_id != OWNER:
             raise UserNotFoundError
-        return self.emails[user_id]
+        return User(
+            OWNER,
+            Email("owner@example.test"),
+            PasswordHash("hash"),
+            created_at=CREATED,
+            password_changed_at=CHANGED,
+        )
+
+    async def change_password(
+        self, user_id: UserId, current: str, new: str, _client_ip: str
+    ) -> None:
+        if self.failure is not None:
+            raise self.failure
+        self.changes.append((user_id, current, new))
 
 
 @pytest.fixture
-def auth() -> AuthStub:
-    return AuthStub()
+def accounts() -> AccountStub:
+    return AccountStub()
 
 
 @pytest.fixture
-def client(auth: AuthStub) -> Iterator[TestClient]:
+def client(accounts: AccountStub) -> Iterator[TestClient]:
     overrides = api_app.dependency_overrides
-    overrides[get_auth_service] = lambda: auth
+    overrides[get_account_service] = lambda: accounts
+    limiter.reset()
     client = TestClient(api_app)
     try:
         yield client
     finally:
         client.close()
-        for dependency in (get_auth_service, get_current_user):
+        limiter.reset()
+        for dependency in (get_account_service, get_current_user):
             overrides.pop(dependency, None)
 
 
@@ -52,13 +86,16 @@ def _sign_in(user_id: UserId) -> None:
     )
 
 
-def test_account_returns_only_the_email_of_the_caller(client: TestClient) -> None:
+def test_account_returns_what_only_its_owner_sees(client: TestClient) -> None:
     _sign_in(OWNER)
 
     response = client.get(ACCOUNT)
 
     assert response.status_code == 200
-    assert response.json() == {"email": "owner@example.test"}
+    assert response.json() == {
+        "email": "owner@example.test",
+        "password_changed_at": "2026-12-01T18:00:00Z",
+    }
 
 
 def test_account_requires_authentication(client: TestClient) -> None:
@@ -69,3 +106,44 @@ def test_account_of_a_user_who_is_gone_is_not_found(client: TestClient) -> None:
     _sign_in(UserId.new())
 
     assert client.get(ACCOUNT).status_code == 404
+
+
+def test_changed_password_signs_this_browser_out(
+    client: TestClient, accounts: AccountStub
+) -> None:
+    _sign_in(OWNER)
+
+    response = client.post(CHANGE, json=PASSWORDS)
+
+    assert response.status_code == 204
+    assert accounts.changes == [(OWNER, *PASSWORDS.values())]
+    cookies = response.headers.get_list("set-cookie")
+    assert len(cookies) == 2
+    assert all("Max-Age=0" in cookie for cookie in cookies)
+
+
+@pytest.mark.parametrize(
+    ("failure", "expected"),
+    [
+        (InvalidCredentialsError(), 400),
+        (UserNotFoundError(), 404),
+        (InvalidPasswordError(), 422),
+        (LoginRateLimitExceededError(), 429),
+        (AccountThrottleUnavailableError(), 503),
+        (CompromisedPasswordCheckUnavailableError(), 503),
+    ],
+)
+def test_password_that_was_not_changed_keeps_the_session(
+    client: TestClient, accounts: AccountStub, failure: Exception, expected: int
+) -> None:
+    _sign_in(OWNER)
+    accounts.failure = failure
+
+    response = client.post(CHANGE, json=PASSWORDS)
+
+    assert response.status_code == expected
+    assert "set-cookie" not in response.headers
+
+
+def test_change_of_the_password_requires_authentication(client: TestClient) -> None:
+    assert client.post(CHANGE, json=PASSWORDS).status_code == 401
