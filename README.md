@@ -111,6 +111,7 @@ cubiland/
 ├── docs/
 ├── nginx/
 ├── load-test/
+├── server/
 ├── docker-compose.prod.yml
 └── docker-compose.yml
 ```
