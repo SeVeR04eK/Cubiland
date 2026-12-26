@@ -1,0 +1,56 @@
+id: 5adc9d13-c8fe-489f-a4bc-afdfa4c09211
+title: Pairs at the back
+status: PUBLISHED
+content:
+  version: 1
+  objective: Make a pair for a slot at the back.
+  blocks:
+    - type: paragraph
+      text: >-
+        You do not have to learn new sequences for the slots at the
+        back. Every one that you know for the front right has a twin
+        there.
+    - type: heading
+      text: Back right
+    - type: paragraph
+      text: >-
+        Turn every move round: R' for R, R for R', U' for U and U for
+        U'. What was at the front is now at the back.
+    - type: moves
+      notation: U R' U' R U2 R' U R
+      description: >-
+        The twin of U' R U R' U2 R U' R'. White faces the back, and the
+        edge is at the front, with the colour of the back up.
+    - type: moves
+      notation: R' U2 R U R' U' R
+      description: >-
+        The twin of R U2 R' U' R U R'. White is up, and the edge is on
+        the right, with the colour of the back up.
+    - type: heading
+      text: Back left
+    - type: paragraph
+      text: >-
+        Do L for R and leave everything else as it is. It is the same
+        slot after half a turn of the cube.
+    - type: moves
+      notation: U' L U L' U2 L U' L'
+      description: >-
+        White faces the back, and the edge is at the front, with the
+        colour of the back up.
+    - type: moves
+      notation: L U2 L' U' L U L'
+      description: >-
+        White is up, and the edge is on the left, with the colour of the
+        back up.
+    - type: heading
+      text: Fill the back first
+    - type: paragraph
+      text: >-
+        If you have a choice, take a pair for the back. What is left is
+        then in front, where you can see it.
+    - type: practice
+      text: >-
+        Take a pair out at the back right and put it back, ten times.
+        Then do the same at the back left without looking behind the
+        cube.
+      needs_scramble: false

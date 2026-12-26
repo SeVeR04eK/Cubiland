@@ -1,0 +1,46 @@
+id: 273209f0-3cc5-41b3-ae70-72042effcdf9
+title: The next pair
+status: PUBLISHED
+content:
+  version: 1
+  objective: Know the next pair before the last one is home.
+  blocks:
+    - type: heading
+      text: Where to look
+    - type: paragraph
+      text: >-
+        You know what the moves of a pair do to its own two pieces. So
+        look at the rest of the cube, and most of all at the places that
+        stay still.
+    - type: list
+      style: unordered
+      items:
+        - >-
+          While the right side turns, the left side and both of its
+          slots stay as they are.
+        - >-
+          A piece on top moves with every U, but it stays on top.
+          Follow it with your eyes.
+        - >-
+          Pieces in a slot at the back are hidden. If you do not find
+          a piece, it is probably there.
+    - type: heading
+      text: First the edge or first the corner
+    - type: paragraph
+      text: >-
+        An edge without yellow on top always belongs to a pair. There
+        are never more than four of them there, and two of their colours
+        tell you everything. Many people find the edge first and then
+        look for its corner. Try both, and keep to what works for you.
+    - type: heading
+      text: Which pair is next
+    - type: paragraph
+      text: >-
+        Do not look for the best pair. Take the first one whose pieces
+        you both see. A pair with three moves more is faster than a
+        search of half a second.
+    - type: practice
+      text: >-
+        Do “Slow solve” on the practice page. Turn only as fast as you
+        can find the next pair.
+      needs_scramble: false

@@ -1,0 +1,35 @@
+id: 08c1aa6c-1103-4ba9-b442-a1a935ba8161
+title: Pairs without a stop
+status: PUBLISHED
+content:
+  version: 1
+  objective: Bring everything about the first two layers together.
+  blocks:
+    - type: heading
+      text: Count your moves
+    - type: paragraph
+      text: >-
+        Solve a cube slowly and count the moves of each pair, with the
+        turns of the top. Eight or fewer are good. If a pair takes more
+        than ten, there is a shorter way. Look the case up in the list
+        of F2L algorithms.
+    - type: heading
+      text: Count your turns of the cube
+    - type: paragraph
+      text: >-
+        One or two in the first two layers are enough. If you need more,
+        repeat the lessons about the slots at the back.
+    - type: heading
+      text: What to work on
+    - type: list
+      style: unordered
+      items:
+        - "You stop often: solve more slowly and look ahead."
+        - >-
+          You never stop, but the time stays the same: learn better
+          sequences for the pairs that take ten moves or more.
+        - "You stop only after the cross: plan the first pair."
+    - type: practice
+      text: >-
+        Record one of your solves with a phone. Count the stops that are
+        longer than a second, and write down what you were looking for.

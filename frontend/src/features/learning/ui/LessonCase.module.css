@@ -1,10 +1,13 @@
 .case {
   position: relative;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.withPicture {
   display: grid;
   grid-template: auto 1fr / 80px minmax(0, 1fr);
   column-gap: 20px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
 }
 
 .picture {
@@ -37,7 +40,7 @@
 }
 
 /* The picture belongs to the button. */
-.moves::after {
+.withPicture .moves::after {
   position: absolute;
   top: 16px;
   left: 0;
@@ -51,7 +54,7 @@
   margin-top: 5px;
 }
 
-.text {
+.withPicture .text {
   grid-column: 2;
 }
 
@@ -63,12 +66,12 @@
 }
 
 @media (max-width: 959px) {
-  .case {
+  .withPicture {
     grid-template-columns: 72px minmax(0, 1fr);
     column-gap: 16px;
   }
 
-  .moves::after {
+  .withPicture .moves::after {
     width: 72px;
   }
 }

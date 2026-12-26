@@ -1,0 +1,22 @@
+id: e1b74e05-cab0-47e1-beeb-23c94349a5db
+title: Finger tricks
+description: How to hold and turn the cube, so that your hands keep up with your head.
+puzzle: 3×3×3
+skill_level: INTERMEDIATE
+status: PUBLISHED
+position: 5
+sections:
+  - id: 72e8114c-e02b-4aa2-9c82-d7338505790e
+    title: Hold and turn
+    description: A steady grip, and one finger for every turn.
+    lessons:
+      - hold-the-cube
+      - top-layer
+      - front
+      - wide-turns-and-m
+      - bottom-layer
+  - id: c4062c57-8719-4465-9b48-7b5d2ab4e393
+    title: In one flow
+    description: Join the turns.
+    lessons:
+      - evenly-not-fast

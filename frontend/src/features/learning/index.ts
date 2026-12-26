@@ -2,6 +2,7 @@ export { learningStreakQuery, lessonQuery } from './api/queries';
 export { coursePath, courseToContinue, lessonPath, nextLesson, startLabel } from './lib/course';
 export { lessonGuide } from './lib/lessonGuides';
 export {
+  ADVANCED_F2L_LESSON_IDS,
   BEGINNER_COURSE_ID,
   BEGINNER_LESSONS,
   CFOP_LESSON_IDS,

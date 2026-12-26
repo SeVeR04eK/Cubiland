@@ -1,0 +1,60 @@
+id: f638805a-40b0-4568-808f-ecb0d0259040
+title: Empty slots
+status: PUBLISHED
+content:
+  version: 1
+  objective: Use a slot that is still empty to save moves.
+  blocks:
+    - type: paragraph
+      text: >-
+        Until the last pair there is always an empty slot. Nothing can
+        be lost there, so you may break it open. On the cube beside the
+        text the grey slots are empty.
+    - type: heading
+      text: The slot at the back right
+    - type: paragraph
+      text: >-
+        R moves both slots on the right. The corner waits in the back
+        one while the edge comes round.
+    - type: moves
+      notation: R' U R2 U R'
+      description: >-
+        White faces the right, and the edge is on the left, with the
+        colour of the front up. Without the empty slot this takes eight
+        moves.
+    - type: moves
+      notation: R' U2 R2 U R'
+      description: >-
+        White faces the right, and the edge is at the front, with the
+        colour of the front up. This saves six of eleven moves.
+    - type: moves
+      notation: R2 U' R' U R2
+      description: >-
+        The corner is home, and the edge is on the right, with the
+        colour of the front up.
+    - type: heading
+      text: The slot at the front left
+    - type: paragraph
+      text: >-
+        F moves both slots at the front. It is the same idea in a
+        mirror.
+    - type: moves
+      notation: F U' F2 U' F
+      description: >-
+        White faces the front, and the edge is at the back, with the
+        colour of the right side up.
+    - type: moves
+      notation: F U2 F2 U' F
+      description: >-
+        White faces the front, and the edge is on the right, with the
+        colour of the right side up.
+    - type: moves
+      notation: F2 U F U' F2
+      description: >-
+        The corner is home, and the edge is at the front, with the
+        colour of the right side up.
+    - type: practice
+      text: >-
+        Put in the first pair of five cubes at the back left. For the
+        second and the third, look each time whether one of these cases
+        fits.

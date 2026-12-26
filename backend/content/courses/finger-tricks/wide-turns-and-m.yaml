@@ -1,0 +1,35 @@
+id: e7592b12-4b3e-44c2-a54f-b4571ac09ca5
+title: Wide turns and M
+status: PUBLISHED
+content:
+  version: 1
+  objective: Turn two layers at once and the layer in the middle.
+  blocks:
+    - type: paragraph
+      text: >-
+        For r hold the right side and the layer beside it between the
+        thumb and the other fingers, and turn the wrist as for R. It is
+        no slower than R.
+    - type: moves
+      notation: r U R' U' r' F R F'
+      description: >-
+        Only the first and the fifth turn are wide.
+    - type: heading
+      text: The middle layer
+    - type: paragraph
+      text: >-
+        Hold the left and the right side between the thumbs and the
+        index fingers, so that the middle is free. For M' the ring
+        finger pushes the middle layer down from behind. For M2 the
+        middle finger follows at once, because it does not matter in
+        which direction you turn twice.
+    - type: moves
+      notation: M2 U M2 U2 M2 U M2
+      description: >-
+        Between the double turns the index finger does the top. The cube
+        stays level.
+    - type: practice
+      text: >-
+        Do the first sequence three times and the second one twice. The
+        cube is solved again after each.
+      needs_scramble: false

@@ -10,6 +10,8 @@ import styles from './LessonCase.module.css';
 interface LessonCaseProps {
   moves: LessonMove[];
   text: string;
+  /** Whether it begins with another cube than the cases beside it. */
+  hasPicture: boolean;
   /** Whether the picture shows the last layer from above. */
   fromAbove: boolean | undefined;
   /** Whether the cube beside the text shows it. */
@@ -18,18 +20,27 @@ interface LessonCaseProps {
 }
 
 /** A case in the text of a lesson, with its picture. Its moves can be played on the cube. */
-export function LessonCase({ moves, text, fromAbove, isShown, onShow }: LessonCaseProps) {
+export function LessonCase({
+  moves,
+  text,
+  hasPicture,
+  fromAbove,
+  isShown,
+  onShow,
+}: LessonCaseProps) {
   const notation = moves.map(({ move }) => move).join(' ');
   return (
-    <div className={styles.case}>
-      <div className={cx(styles.picture, fromAbove && styles.fromAbove)}>
-        <CubePicture
-          cube={moves[0]!.state}
-          moves={notation}
-          fromAbove={fromAbove}
-          chosen={isShown}
-        />
-      </div>
+    <div className={cx(styles.case, hasPicture && styles.withPicture)}>
+      {hasPicture && (
+        <div className={cx(styles.picture, fromAbove && styles.fromAbove)}>
+          <CubePicture
+            cube={moves[0]!.state}
+            moves={notation}
+            fromAbove={fromAbove}
+            chosen={isShown}
+          />
+        </div>
+      )}
       <button
         type="button"
         aria-current={isShown ? 'true' : undefined}

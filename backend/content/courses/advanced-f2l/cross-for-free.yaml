@@ -1,0 +1,60 @@
+id: 0e979fa3-a59d-45a4-8a74-34b4b60c93cd
+title: A cross for free
+status: PUBLISHED
+content:
+  version: 1
+  objective: Bring the last pair home so that the yellow cross appears.
+  blocks:
+    - type: paragraph
+      text: >-
+        With the last pair you can also turn the yellow edges over. Then
+        the cross is there at once, and one step is gone. Look at two
+        things: the three edges on top, and the edge that is still in
+        the slot.
+    - type: heading
+      text: White to the front, the edge beside it
+    - type: moves
+      notation: U R U' R'
+      description: >-
+        All three edges on top are yellow, and the yellow of the edge in
+        the slot faces the front. The usual moves are right.
+    - type: moves
+      notation: R' F R F'
+      description: >-
+        Only the front edge is not yellow, and the yellow in the slot
+        faces the right. Use the hammer.
+    - type: moves
+      notation: U F' L' U' L F
+      description: >-
+        Only the left edge is not yellow, and the yellow in the slot
+        faces the right.
+    - type: moves
+      notation: R' F R2 U R' U' F'
+      description: >-
+        The front and the back edge are not yellow, and the yellow in
+        the slot faces the front.
+    - type: moves
+      notation: U2 F R' F' R2 U2 R'
+      description: >-
+        The left and the back edge are not yellow, and the yellow in the
+        slot faces the front.
+    - type: heading
+      text: White to the right, the edge beside it
+    - type: moves
+      notation: U' F' U F
+      description: >-
+        All three edges on top are yellow, and the yellow in the slot
+        faces the right.
+    - type: moves
+      notation: F R' F' R
+      description: >-
+        Only the right edge is not yellow, and the yellow in the slot
+        faces the front.
+    - type: paragraph
+      text: >-
+        In other cases put the pair in as usual. The cross costs you
+        only one short sequence.
+    - type: practice
+      text: >-
+        Before the last pair of each of your next ten solves, look which
+        way the edge in the slot faces. Say it aloud.

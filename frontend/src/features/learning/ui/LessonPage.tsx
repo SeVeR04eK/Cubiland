@@ -177,6 +177,7 @@ function LessonView({ course, lessons, index, lesson, progress }: LessonViewProp
                   <LessonCase
                     moves={passages[passage]!}
                     text={text}
+                    hasPicture={Boolean(guide.end)}
                     fromAbove={guide.fromAbove}
                     isShown={passage === shown.passage}
                     onShow={() => setShown(({ requests }) => ({ passage, requests: requests + 1 }))}

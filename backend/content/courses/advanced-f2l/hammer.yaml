@@ -1,0 +1,51 @@
+id: 3c6a7694-66e2-4eb2-9449-ef70b05ea8ba
+title: The hammer
+status: PUBLISHED
+content:
+  version: 1
+  objective: Solve pairs with four quick moves instead of a turn of the cube.
+  blocks:
+    - type: paragraph
+      text: >-
+        Some pairs need the front side. F' U' F is slow, because one
+        hand has to let go. Often R' F R F' or F R' F' R does the same.
+        Cubers call them the hammer, or sledgehammer.
+    - type: heading
+      text: A ready pair
+    - type: moves
+      notation: R' F R F'
+      description: >-
+        White faces the front, and the edge is on the right, beside the
+        corner. It does the same as U R U' R'.
+    - type: moves
+      notation: F R' F' R
+      description: >-
+        White faces the right, and the edge is at the front, beside the
+        corner. It does the same as U' F' U F.
+    - type: heading
+      text: Pieces in the slot
+    - type: moves
+      notation: U R U' R' F R' F' R
+      description: >-
+        The corner is home, and the edge is at the front, with the
+        colour of the right side up. No finger has to look for a new
+        place.
+    - type: moves
+      notation: R U R' U' F R' F' R
+      description: >-
+        The corner is in the slot with white to the right. The edge is
+        at the front, with the colour of the right side up.
+    - type: moves
+      notation: U' R' F R F' R U' R'
+      description: >-
+        The edge is in the slot the wrong way round, and the corner is
+        above it with white up.
+    - type: paragraph
+      text: >-
+        The hammer also turns two edges of the top over. In the last
+        lesson but one you will use that.
+    - type: practice
+      text: >-
+        Do R' F R F' six times in a row. If every turn was right, the
+        cube looks as before.
+      needs_scramble: false

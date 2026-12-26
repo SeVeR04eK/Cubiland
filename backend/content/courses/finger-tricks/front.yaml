@@ -1,0 +1,33 @@
+id: 952e6513-9f5e-4700-ba46-025988438d8f
+title: The front
+status: PUBLISHED
+content:
+  version: 1
+  objective: Turn the front without letting go of the cube.
+  blocks:
+    - type: paragraph
+      text: >-
+        You can turn the front with the whole hand, but then the hand is
+        in the wrong place afterwards. A finger is quicker.
+    - type: list
+      style: unordered
+      items:
+        - >-
+          F: the right index finger reaches over the edge and pulls
+          the top of the front to the right.
+        - "F': the left index finger does the same to the left."
+    - type: moves
+      notation: R' F R F'
+      description: >-
+        The hammer. The index finger is already in place when the right
+        side has turned back.
+    - type: moves
+      notation: F R U R' U' F'
+      description: >-
+        Here the first turn may come from the whole hand, because there
+        is time before you start. The last one is done by a finger.
+    - type: practice
+      text: >-
+        Do each of the two sequences six times, first slowly and then a
+        little faster. The cube is solved again after every six.
+      needs_scramble: false

@@ -1,0 +1,64 @@
+id: e96c8b23-815b-4cb7-8559-42e5262c0432
+title: All four slots
+status: PUBLISHED
+content:
+  version: 1
+  objective: Bring ready pairs home in every slot without turning the cube.
+  blocks:
+    - type: paragraph
+      text: >-
+        If you turn the whole cube for each pair, you lose about half a
+        second every time, and you have to find the pieces again. A
+        ready pair goes into any slot from where you stand.
+    - type: heading
+      text: Front left
+    - type: paragraph
+      text: >-
+        This is the slot you know in a mirror. L takes the place of R,
+        and the top turns the other way.
+    - type: moves
+      notation: L' U' L
+      description: >-
+        The corner is above the slot, and white faces the left. The edge
+        is at the back, with the colour of the front up.
+    - type: moves
+      notation: U' L' U L
+      description: >-
+        White faces the front, and the edge is on the left, beside the
+        corner.
+    - type: heading
+      text: Back right
+    - type: paragraph
+      text: >-
+        The right side turns towards you: R' opens the slot and R closes
+        it. You see the slot on the right side of the cube.
+    - type: moves
+      notation: R' U' R
+      description: >-
+        The corner is above the slot, and white faces the right. The
+        edge is at the front, with the colour of the back up.
+    - type: moves
+      notation: U' R' U R
+      description: >-
+        White faces the back, and the edge is on the right, beside the
+        corner.
+    - type: heading
+      text: Back left
+    - type: paragraph
+      text: >-
+        You do not see this slot at all. L opens it and L' closes it.
+        Turn the cube beside the text to look behind it.
+    - type: moves
+      notation: L U L'
+      description: >-
+        The corner is above the slot, and white faces the left. The edge
+        is at the front, with the colour of the back up.
+    - type: moves
+      notation: U L U' L'
+      description: >-
+        White faces the back, and the edge is on the left, beside the
+        corner.
+    - type: practice
+      text: >-
+        Solve the first two layers of five cubes. You may turn the whole
+        cube only once in each, after the cross.

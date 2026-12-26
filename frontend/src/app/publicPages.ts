@@ -3,8 +3,10 @@ import { type Algorithm, ALGORITHMS } from '@/features/algorithms/lib/algorithms
 import { summaryOf, titleOf } from '@/features/algorithms/lib/describe';
 import { casePath, LIST_PATHS } from '@/features/algorithms/lib/paths';
 import {
+  ADVANCED_F2L_COURSE_ID,
   BEGINNER_COURSE_ID,
   CFOP_COURSE_ID,
+  FINGER_TRICKS_COURSE_ID,
   FULL_CFOP_COURSE_ID,
 } from '@/features/learning/lib/lessonCubes';
 import { fullTitle } from '@/shared/lib/usePageTitle';
@@ -50,6 +52,18 @@ const PAGES: PublicPage[] = [
     title: 'Full CFOP',
     description:
       'Twenty free lessons on all 21 PLL and 57 OLL cases, in groups that look alike, with a picture and the moves of each.',
+  },
+  {
+    path: `/courses/${ADVANCED_F2L_COURSE_ID}`,
+    title: 'Advanced F2L',
+    description:
+      'Nine free lessons on the first two layers of the cube: use all four slots, save moves with an empty one, and find the next pair in time.',
+  },
+  {
+    path: `/courses/${FINGER_TRICKS_COURSE_ID}`,
+    title: 'Finger tricks',
+    description:
+      'Six free lessons on how to hold a cube and which finger turns each layer, with a sequence to repeat for every one.',
   },
   {
     path: LIST_PATHS.PLL,

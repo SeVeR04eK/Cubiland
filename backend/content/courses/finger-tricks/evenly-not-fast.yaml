@@ -1,0 +1,37 @@
+id: fec9786b-ddd8-4e9f-a74b-65df89a52e3e
+title: Evenly, not fast
+status: PUBLISHED
+content:
+  version: 1
+  objective: Do a sequence in one flow.
+  blocks:
+    - type: paragraph
+      text: >-
+        A sequence does not get faster if you hurry its easy parts. It
+        gets faster when its hard parts no longer stop you.
+    - type: heading
+      text: With a beat
+    - type: list
+      style: ordered
+      items:
+        - Start a metronome with 120 beats a minute, or count aloud.
+        - Do one turn on every beat, also where it is easy.
+        - >-
+          Where you lose the beat, look at your fingers. Something is
+          in the wrong place there.
+        - Repeat these three or four moves alone.
+        - >-
+          Take ten beats more when the whole sequence works three
+          times in a row.
+    - type: heading
+      text: Look after your hands
+    - type: paragraph
+      text: >-
+        Turn gently. A cube that locks up is turned too early, not too
+        weakly. If your fingers or wrists hurt, stop for the day.
+    - type: practice
+      text: >-
+        Take an algorithm that you know well, and open “One algorithm,
+        ten times” on the practice page. Do it evenly, and not as fast
+        as you can. Then compare the times.
+      needs_scramble: false

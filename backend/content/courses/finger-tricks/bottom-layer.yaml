@@ -1,0 +1,37 @@
+id: 83523c28-e70e-45f8-8dc8-02cfa7f69012
+title: The bottom layer
+status: PUBLISHED
+content:
+  version: 1
+  objective: Turn the bottom with your ring fingers.
+  blocks:
+    - type: list
+      style: unordered
+      items:
+        - "D: the left ring finger pulls the back of the bottom to the left."
+        - "D': the right ring finger pulls it to the right."
+    - type: paragraph
+      text: >-
+        The thumb and the middle finger hold the cube in the meantime.
+        This feels strange at first, because the ring finger is weak.
+    - type: moves
+      notation: R' D' R D
+      description: >-
+        The right side turns towards you first, and the ring finger is
+        already behind the bottom.
+    - type: heading
+      text: Two layers in the same moment
+    - type: paragraph
+      text: >-
+        U' and D both pull the back to the left. So the index and the
+        ring finger of the left hand do them together. U and D' go with
+        the right hand.
+    - type: moves
+      notation: R2 U R' U R' U' R U' R2 U' D R' U R D' U'
+      description: >-
+        Look for U' D in the middle, and for D' U' at the end.
+    - type: practice
+      text: >-
+        Do R' D' R D six times, and the cube is solved again. Then do U'
+        D on its own until it is one movement.
+      needs_scramble: false

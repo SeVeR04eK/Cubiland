@@ -1,0 +1,33 @@
+id: e29749a9-fe9d-4162-82fb-f921700421ab
+title: Advanced F2L
+description: First two layers with fewer moves, fewer stops and fewer turns of the cube.
+puzzle: 3×3×3
+skill_level: ADVANCED
+status: PUBLISHED
+position: 4
+sections:
+  - id: 22b4e22e-7974-4594-97bc-62211583710d
+    title: Every slot from the front
+    description: Leave the cube where it is and use all four slots.
+    lessons:
+      - all-four-slots
+      - pairs-at-the-back
+      - hammer
+  - id: 937911c4-8e21-4722-8df2-0f381b6d850c
+    title: Fewer moves
+    description: Use what is not solved yet.
+    lessons:
+      - empty-slots
+      - keyhole
+  - id: 7dfb46a8-a832-43b1-9486-c3bc98504e74
+    title: Think ahead
+    description: Know what comes next before you need it.
+    lessons:
+      - cross-and-a-pair
+      - next-pair
+  - id: f99b0031-3aab-4c1b-9c81-6e15db18d611
+    title: The end of the second layer
+    description: Get something for the last layer.
+    lessons:
+      - cross-for-free
+      - pairs-without-a-stop
