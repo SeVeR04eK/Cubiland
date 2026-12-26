@@ -7,6 +7,7 @@ until those modules are implemented.
 
 from src.infrastructure.database.base import Base
 from src.modules.algorithms.infrastructure.models import AlgorithmAttemptModel
+from src.modules.analytics.infrastructure.models import DailyCountModel
 from src.modules.identity.infrastructure.models import (
     EmailChangeModel,
     EmailOutboxModel,
@@ -39,6 +40,7 @@ __all__ = [
     "CoinEntryModel",
     "CourseModel",
     "CourseSectionModel",
+    "DailyCountModel",
     "DrillResultModel",
     "EmailChangeModel",
     "EmailOutboxModel",
