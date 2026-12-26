@@ -25,6 +25,7 @@ dependencies = [
     # The system files of the Docker image lack old names, such as
     # Asia/Calcutta, which browsers still send.
     "tzdata (>=2026.2)",
+    "sentry-sdk (>=3.1.0,<4.0.0)",
 ]
 
 [dependency-groups]

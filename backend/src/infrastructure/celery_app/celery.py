@@ -1,7 +1,8 @@
-from celery import Celery
+from celery import Celery, signals
 from celery.schedules import crontab
 
 from src.core.config import settings
+from src.infrastructure.error_tracking import start_error_tracking
 
 app = Celery(
     "cubiland",
@@ -51,3 +52,10 @@ app.conf.update(
         },
     },
 )
+
+
+# Not at import: the API imports this module too, and reports its own errors.
+@signals.celeryd_init.connect
+@signals.beat_init.connect
+def _track_errors(**_: object) -> None:
+    start_error_tracking()

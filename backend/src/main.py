@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from slowapi.errors import RateLimitExceeded
 
 from src.composition.algorithms import build_algorithms_router
+from src.composition.client_errors import router as client_errors_router
 from src.composition.data_export import build_data_export_router
 from src.composition.health import router as health_router
 from src.composition.learning import build_learning_router
@@ -25,11 +26,13 @@ from src.core.rate_limiting import (
     rate_limit_exceeded_handler,
 )
 from src.infrastructure.database.engine import engine
+from src.infrastructure.error_tracking import start_error_tracking
 from src.infrastructure.redis import close_redis_client, initialize_redis_client
 from src.modules.identity.presentation.cookies import CSRF_HEADER_NAME
 from src.modules.identity.presentation.router import router as identity_router
 
 configure_logging()
+start_error_tracking()
 
 api_router = APIRouter(prefix="/api/v1")
 
@@ -86,6 +89,7 @@ api_router.include_router(build_algorithms_router())
 api_router.include_router(build_progression_router())
 api_router.include_router(build_shop_router())
 api_router.include_router(build_data_export_router())
+api_router.include_router(client_errors_router)
 api_app.include_router(api_router)
 api_app.include_router(health_router)
 api_app.state.limiter = limiter
