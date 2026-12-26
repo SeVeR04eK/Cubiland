@@ -96,6 +96,7 @@ Supported notation, algorithm metadata, practice modes, and mastery calculation 
 | FR-TMR-010 | The system MUST ensure that changes to solve records are reflected in dependent statistics. | MUST |
 | FR-TMR-011 | The system MUST provide a recoverable response when saving a solve fails. | MUST |
 | FR-TMR-012 | The system MUST let a visitor use the timer without saving their solves, and MUST say that they are not saved. | MUST |
+| FR-TMR-013 | The system SHOULD let a user type in a time that was measured somewhere else, and to show how it reads the time before it is saved. | SHOULD |
 
 Timing precision (integer milliseconds), penalties (`NONE`, `PLUS_TWO`, `DNF`), inspection settings, and optional scrambles are decided in `../04-architecture/DOMAIN_AND_DATABASE.md` and `../04-architecture/API_DESIGN.md`. Scrambles are generated in the browser with cubing.js (see `../04-architecture/SYSTEM_ARCHITECTURE.md`). Timer input methods are described in [USER_FLOWS.md](USER_FLOWS.md), section 9. Offline mode remains TBD.
 

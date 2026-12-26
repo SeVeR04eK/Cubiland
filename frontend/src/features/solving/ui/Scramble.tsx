@@ -1,4 +1,4 @@
-import { Settings, SkipForward } from 'lucide-react';
+import { Keyboard, Settings, SkipForward, Timer } from 'lucide-react';
 import { Link } from 'react-router';
 
 import { cx } from '@/shared/lib/cx';
@@ -16,17 +16,22 @@ interface ScrambleProps {
   dimmed?: boolean;
   /** Leads to the timer settings. */
   hasSettings?: boolean;
+  /** Whether times are typed in, and the way to change that. */
+  isTyping?: boolean;
+  onTyping?: (isTyping: boolean) => void;
   /** Whether there can be another scramble instead of this one. */
   canSkip?: boolean;
 }
 
-/** The moves that scramble the cube, in columns, a way to skip them, and one to the settings. */
+/** The moves that scramble the cube, in columns, and beside them what can be changed. */
 export function Scramble({
   scramble,
   needsReload,
   onNext,
   dimmed = false,
   hasSettings = false,
+  isTyping = false,
+  onTyping,
   canSkip = true,
 }: ScrambleProps) {
   const hasFailed = scramble.status === 'error';
@@ -83,8 +88,24 @@ export function Scramble({
             </Button>
           )
         )}
+        {onTyping && (
+          <button type="button" className={styles.tool} onClick={() => onTyping(!isTyping)}>
+            {isTyping ? (
+              <Timer aria-hidden="true" size={18} />
+            ) : (
+              <Keyboard aria-hidden="true" size={18} />
+            )}
+            {isTyping ? (
+              <span>
+                Use <span className={styles.long}>the</span> clock
+              </span>
+            ) : (
+              'Type times'
+            )}
+          </button>
+        )}
         {hasSettings && (
-          <Link to="/settings" aria-label="Timer settings" className={styles.settings}>
+          <Link to="/settings" aria-label="Timer settings" className={styles.tool}>
             <Settings aria-hidden="true" size={18} />
             Settings
           </Link>

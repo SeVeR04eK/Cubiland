@@ -1,0 +1,73 @@
+/*
+ * As high as the clock, so that nothing moves when it takes its place. The figures
+ * are smaller, because those after the point are as large as the others.
+ */
+.place {
+  --clock-height: calc(0.971 * min(300px, 33.334vh));
+  --field-size: min(240px, 26.667vh, 0.746 * (100vw - 352px) / var(--clock-width));
+
+  display: grid;
+  place-items: start center;
+  min-height: var(--clock-height);
+}
+
+.field {
+  width: calc((var(--clock-width) + 0.2) * var(--field-size));
+  max-width: 100%;
+  height: calc(0.92 * var(--clock-height));
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid var(--control-border);
+  border-radius: 0;
+  outline: none;
+  background: none;
+  color: var(--ink);
+  font-family: var(--digits-font);
+  font-size: var(--field-size);
+  font-weight: var(--digits-weight);
+  letter-spacing: var(--digits-tracking);
+  line-height: 1;
+  text-align: center;
+  caret-color: var(--link);
+}
+
+.field:focus {
+  border-bottom-color: var(--link);
+}
+
+/* The last time, which stays there like the one on the clock. */
+.field::placeholder {
+  color: inherit;
+  opacity: 1;
+}
+
+.record {
+  color: var(--signal-record);
+}
+
+.record:not(:placeholder-shown) {
+  color: var(--ink);
+}
+
+.reading {
+  margin-top: 44px;
+  color: var(--text-quiet);
+  font: var(--type-lead);
+}
+
+.refused {
+  color: var(--ink);
+}
+
+@media (max-width: 959px) {
+  .place {
+    --clock-height: 132px;
+    --field-size: min(110px, 0.808 * 100vw / var(--clock-width));
+  }
+
+  .reading {
+    min-height: 116px;
+    margin-top: 22px;
+    font: var(--type-reading);
+  }
+}

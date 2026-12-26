@@ -18,6 +18,7 @@ import {
   resultOf,
 } from '../lib/averages';
 import { useSelectedSession } from '../model/selectedSession';
+import { useTimeEntry } from '../model/timeEntry';
 import { useUnsavedSolves } from '../model/unsavedSolves';
 import { fastestOf } from '../model/useSessionStatistics';
 import { useVisitorSolves } from '../model/visitorSolves';
@@ -350,6 +351,7 @@ export function resetSolvingStores(): void {
   useUnsavedSolves.setState({ solves: [], saving: false, failed: [] });
   useVisitorSolves.setState({ solves: [] });
   useSelectedSession.setState({ userId: null, sessionId: null });
+  useTimeEntry.setState({ isTyped: false });
   useToastStore.setState({ toasts: [] });
 }
 

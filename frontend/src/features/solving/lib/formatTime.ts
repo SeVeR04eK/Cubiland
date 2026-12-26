@@ -2,6 +2,9 @@ import type { TimedSolve } from '../api/types';
 
 const PENALTY_MS = 2_000;
 
+/** The longest solve the API accepts, a day; only a forgotten timer gets there. */
+export const MAX_DURATION_MS = 86_400_000;
+
 type MeasuredTime = Pick<TimedSolve, 'duration_ms' | 'penalty'>;
 
 /** Digits after the point. */
