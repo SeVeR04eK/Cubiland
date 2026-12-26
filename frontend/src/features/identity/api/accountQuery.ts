@@ -8,6 +8,8 @@ interface Account {
   password_changed_at: string | null;
   /** A new address that waits for its link to be opened. */
   pending_email: string | null;
+  /** Whether the way to the admin panel is shown. The API checks every request itself. */
+  is_admin: boolean;
 }
 
 /** What only the user sees of the account. Signing out empties the cache, so the key needs no user. */

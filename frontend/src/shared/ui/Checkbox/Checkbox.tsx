@@ -11,11 +11,19 @@ export interface CheckboxProps {
   children: ReactNode;
   /** The colour of the box, if it stands for something, such as a line in a chart. */
   color?: string;
+  disabled?: boolean;
   className?: string;
 }
 
 /** Whether one of several things is included. A setting has a `Switch` instead. */
-export function Checkbox({ checked, onChange, children, color, className }: CheckboxProps) {
+export function Checkbox({
+  checked,
+  onChange,
+  children,
+  color,
+  disabled,
+  className,
+}: CheckboxProps) {
   return (
     <label
       className={cx(styles.checkbox, className)}
@@ -25,6 +33,7 @@ export function Checkbox({ checked, onChange, children, color, className }: Chec
         type="checkbox"
         className={styles.box}
         checked={checked}
+        disabled={disabled}
         onChange={(event) => onChange(event.target.checked)}
       />
       {children}

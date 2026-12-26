@@ -1,11 +1,13 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ChevronDown,
   ChevronRight,
   House,
   LogOut,
+  type LucideIcon,
   Settings,
   ShoppingBag,
+  SquarePen,
   Star,
   User,
   X,
@@ -13,7 +15,7 @@ import {
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
-import { useAuthStore } from '@/features/identity';
+import { accountQuery, useAuthStore } from '@/features/identity';
 import { achievementsQuery } from '@/features/progression';
 import { coinsQuery } from '@/features/shop';
 import { countOf } from '@/shared/lib/countOf';
@@ -24,13 +26,22 @@ import { Avatar } from '@/shared/ui';
 
 import styles from './AccountMenu.module.css';
 
-const LINKS = [
+interface MenuLink {
+  to: string;
+  label: string;
+  phoneLabel?: string;
+  icon: LucideIcon;
+  phoneOnly?: boolean;
+}
+
+const LINKS: MenuLink[] = [
   { to: '/', label: 'Overview', icon: House, phoneOnly: true },
   { to: '/profile', label: 'Profile', phoneLabel: 'Profile and achievements', icon: Star },
   { to: '/shop', label: 'Shop', icon: ShoppingBag, phoneOnly: true },
   { to: '/account', label: 'Account', icon: User },
   { to: '/settings', label: 'Timer settings', icon: Settings },
 ];
+const ADMIN_LINK = { to: '/admin', label: 'Admin panel', icon: SquarePen };
 
 /**
  * Who is signed in, and the pages about them. On a large screen the menu hangs
@@ -46,8 +57,13 @@ export function AccountMenu() {
   const { ref: menuRef, present, state } = presence;
   const [signingOut, setSigningOut] = useState(false);
   // Only asked for when someone looks. Until it is there, the line stays empty.
+  const queryClient = useQueryClient();
   const achievements = useQuery({ ...achievementsQuery(), enabled: open });
   const coins = useQuery({ ...coinsQuery(), enabled: open });
+  const account = useQuery({ ...accountQuery(), enabled: open });
+  // On the way to the button, so that the menu does not grow under the pointer.
+  const loadAccount = () => void queryClient.prefetchQuery(accountQuery());
+  const links: MenuLink[] = account.data?.is_admin ? [...LINKS, ADMIN_LINK] : LINKS;
   const stars = achievements.data && countOf(achievements.data.stars, 'star');
   // Both at once, so that the line does not grow while it is read.
   const earned =
@@ -73,6 +89,8 @@ export function AccountMenu() {
         aria-label="Account menu"
         aria-expanded={open}
         aria-controls={id}
+        onPointerEnter={loadAccount}
+        onFocus={loadAccount}
         onClick={() => setOpen(!open)}
       >
         <Avatar name={name} size={36} className={styles.picture} />
@@ -96,7 +114,7 @@ export function AccountMenu() {
             </div>
           </div>
           <ul className={styles.items}>
-            {LINKS.map(({ to, label, phoneLabel = label, icon: Icon, phoneOnly }) => (
+            {links.map(({ to, label, phoneLabel = label, icon: Icon, phoneOnly }) => (
               <li key={to} className={cx(phoneOnly && styles.phoneOnly)}>
                 <Link to={to} className={styles.item} onClick={() => setOpen(false)}>
                   <Icon aria-hidden="true" size={20} className={styles.icon} />

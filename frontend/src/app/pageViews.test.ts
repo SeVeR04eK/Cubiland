@@ -12,6 +12,7 @@ const routes = [
   { path: '/', ...page },
   { path: '/timer', ...page },
   { path: '/algorithms/:caseId', ...page },
+  { path: '/admin', ...page, children: [{ path: 'visits', ...page }] },
   { path: '/statistics/history', ...page, children: [{ path: ':solveId', ...page }] },
   { path: '*', ...page },
 ];
@@ -56,6 +57,11 @@ describe('countPageViews', () => {
   it('does not count addresses that no page has', async () => {
     await open('/secret-name');
     expect(counted()).toEqual([]);
+  });
+
+  it('does not count the admin panel', async () => {
+    await open('/admin', '/admin/visits', '/timer');
+    expect(counted()).toEqual([{ page: '/timer' }]);
   });
 
   it('does not count a page that leads on at once', async () => {

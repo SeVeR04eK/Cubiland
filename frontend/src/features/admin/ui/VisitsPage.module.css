@@ -1,0 +1,121 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.title {
+  font: var(--type-page-title);
+  letter-spacing: var(--tracking-page-title);
+}
+
+.days {
+  margin-top: 32px;
+}
+
+.heading {
+  font: var(--type-section-title);
+  letter-spacing: var(--tracking-section-title);
+}
+
+.shown,
+.note {
+  margin-top: 8px;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.shown > strong {
+  color: var(--ink);
+  font: var(--type-label);
+}
+
+/* Two lines: at the highest number and at zero. */
+.chart {
+  position: relative;
+  display: flex;
+  height: 200px;
+  margin-top: 16px;
+  border-block: 1px solid var(--line);
+}
+
+.most {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  color: var(--text-quiet);
+  font: var(--type-small);
+  pointer-events: none;
+}
+
+/* The first and the last day, below their columns. */
+.ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  color: var(--text-quiet);
+  font: var(--type-small);
+}
+
+/* The whole height answers to the pointer, not only the column. */
+.day {
+  display: flex;
+  flex: 1;
+  align-items: end;
+  padding-inline: min(2px, 0.2vw);
+}
+
+.column {
+  width: 100%;
+  max-width: 24px;
+  margin-inline: auto;
+  border-radius: 4px 4px 0 0;
+  background-color: var(--action-ground);
+}
+
+.dayShown {
+  background-color: var(--soft);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 64px;
+  align-items: start;
+  margin-top: 48px;
+}
+
+.counts {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.count {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  padding-block: 8px;
+  font: var(--type-label-quiet);
+}
+
+.name {
+  overflow-wrap: anywhere;
+}
+
+.bar {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: 3px;
+  background-color: var(--action-ground);
+}
+
+@media (max-width: 767px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+    margin-top: 40px;
+  }
+}

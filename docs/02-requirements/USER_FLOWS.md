@@ -219,16 +219,16 @@ The exact profile fields, privacy controls, language settings, and notification 
 
 ## 17. Flow: Administrator Content Management
 
-**Decision confirmed 2026-12-22:** The admin panel is explicitly excluded from the MVP. This flow is retained for future phase planning.
+**Decision confirmed 2026-12-22:** The admin panel is explicitly excluded from the MVP. It was added after it.
 
 1. Administrator authenticates.
 2. System verifies administrative permission.
-3. Administrator opens the relevant content-management area.
+3. Administrator opens the admin panel from the account menu.
 4. Administrator creates, edits, previews, publishes, unpublishes, or archives content according to permissions.
 5. System validates the content and records the change.
 6. System makes published content available according to its visibility and entitlement rules.
 
-The admin interface, approval workflow, audit log, and permission matrix are TBD.
+The panel has the pages of the Sitemap. An approval workflow and a finer permission matrix are TBD.
 
 ## 18. Cross-Flow Requirements
 

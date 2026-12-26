@@ -3,7 +3,7 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import { createMemoryRouter, type RouteObject, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { setAuthState } from '@/features/identity/test/fixtures';
+import { jsonResponse, setAuthState } from '@/features/identity/test/fixtures';
 
 import { AppLayout } from './layout/AppLayout';
 import { RouteErrorPage } from './pages/RouteErrorPage';
@@ -112,6 +112,30 @@ describe('routes', () => {
       vi.unstubAllGlobals();
     },
   );
+
+  it.each([
+    [true, 'Courses'],
+    [false, 'This piece does not belong here'],
+  ])('opens the admin panel for administrators only: %s', async (is_admin, heading) => {
+    setAuthState('authenticated');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>((input) =>
+        Promise.resolve(
+          String(input).endsWith('/auth/account')
+            ? jsonResponse(200, { is_admin })
+            : jsonResponse(200, { items: [] }),
+        ),
+      ),
+    );
+    renderAt('/admin');
+
+    // The panel is loaded on its own, which takes a moment.
+    expect(
+      await screen.findByRole('heading', { level: 1, name: heading }, { timeout: 5000 }),
+    ).toBeInTheDocument();
+    vi.unstubAllGlobals();
+  });
 
   describe('courses', () => {
     beforeEach(() => {

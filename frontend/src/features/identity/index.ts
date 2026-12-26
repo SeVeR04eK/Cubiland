@@ -22,5 +22,6 @@ export { RegisterPage } from './ui/RegisterPage';
 export { ResendVerificationPage } from './ui/ResendVerificationPage';
 export { ResetPasswordPage } from './ui/ResetPasswordPage';
 export { VerifyEmailPage } from './ui/VerifyEmailPage';
+export { RequireAdmin } from './routing/RequireAdmin';
 export { RequireAuth } from './routing/RequireAuth';
 export { RequireGuest } from './routing/RequireGuest';

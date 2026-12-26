@@ -127,6 +127,28 @@ describe('AppLayout', () => {
     expect(screen.getByText('Lesson page')).toBeInTheDocument();
   });
 
+  it.each([true, false])(
+    'leads to the admin panel if the user may open it: %s',
+    async (isAdmin) => {
+      const answerRest = fetch;
+      vi.stubGlobal(
+        'fetch',
+        vi.fn<typeof fetch>((input, init) =>
+          String(input).endsWith('/auth/account')
+            ? Promise.resolve(jsonResponse(200, { is_admin: isAdmin }))
+            : answerRest(input, init),
+        ),
+      );
+      renderLayout();
+      await openMenu();
+
+      await screen.findByText(/20 coins/);
+      const link = screen.queryByRole('link', { name: 'Admin panel' });
+      if (isAdmin) expect(link).toHaveAttribute('href', '/admin');
+      else expect(link).not.toBeInTheDocument();
+    },
+  );
+
   it('closes the account menu on Escape and on a click outside', async () => {
     renderLayout();
     expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();

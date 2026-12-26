@@ -1,0 +1,15 @@
+.page {
+  flex: 1;
+  padding: 44px var(--page-gutter) 80px;
+}
+
+.loading {
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+@media (max-width: 959px) {
+  .page {
+    padding-block: 28px 48px;
+  }
+}

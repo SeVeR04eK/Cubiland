@@ -29,7 +29,7 @@ The system consists of the following components:
 | Component | Technology | Responsibility / current status |
 |---|---|---|
 | Frontend | React, TypeScript, Vite | User interface and client-side interactions |
-| Admin Panel | React | Post-MVP: course and lesson content management |
+| Admin Panel | React | Course and lesson content management, visits |
 | Scramble Generator | cubing.js | Generates 3×3×3 timer scrambles in the browser |
 | Backend | Python, FastAPI | Business logic and API |
 | Database | PostgreSQL | Persistent application data |
@@ -82,7 +82,7 @@ The backend is organized into business-oriented modules.
 | Identity & Access | Implemented authentication, registration, sessions, and email verification |
 | User Profiles | Implemented profile creation at registration and the current user's profile (`GET`/`PATCH /users/me`) and settings (`GET`/`PATCH /users/me/settings`), which the timer applies |
 | Learning | Implemented published courses, sections and lessons, and each user's progress in them |
-| Content Management | Implemented course content import; administrative course and lesson management follows after the MVP |
+| Content Management | Course content import; administrative course, section and lesson management |
 | Solving | Implemented solve records, solve history and solve sessions |
 | Statistics | Implemented personal best, averages and trends of all solves or one session |
 | Practice | Implemented the last results of the drills |
@@ -105,7 +105,7 @@ Modules should maintain clear boundaries and communicate through well-defined in
 - CSS Modules, with design tokens as CSS custom properties
 - Lucide icons and the Rubik font, self-hosted
 
-The frontend is a single application. The MVP contains the user-facing platform; the administrative interface is added to the same application after the MVP.
+The frontend is a single application. The administrative interface is part of the same application and is only downloaded by those who open it.
 
 ### 5.2 State Management
 
@@ -121,9 +121,9 @@ The frontend uses:
 The frontend is planned to contain two main areas:
 
 - **User Application** — learning courses, timer, solve history, statistics and profile.
-- **Admin Panel** (post-MVP) — course, section and lesson management.
+- **Admin Panel** — course, section and lesson management, and visits.
 
-The administrative interface will be available under `/admin` and protected by role-based authorization.
+The administrative interface is available under `/admin` and protected by role-based authorization.
 
 ## 6. Database and Data Storage
 
@@ -205,27 +205,25 @@ The system supports role-based access control.
 At minimum, the following roles are required:
 
 - **User** — access to standard platform functionality.
-- **Admin** — access to administrative course and lesson management, which is added after the MVP.
+- **Admin** — access to administrative course and lesson management and to the number of visits.
 
 Token lifecycle, storage, rotation and revocation policies are specified in `AUTHENTICATION_AND_SECURITY.md`.
 
 ## 9. Admin Panel and Content Management
 
-**Decision confirmed 2026-12-22:** The admin panel is not part of the MVP. The beginner course content is kept as files in the repository and loaded with a backend import command, as described in `decisions/ADR-0013-course-content-import.md`.
+**Decision confirmed 2026-12-22:** The admin panel is not part of the MVP. The course content is kept as files in the repository and loaded with a backend import command. The panel was added afterwards, and a course that is changed there no longer follows the files, as described in `decisions/ADR-0013-course-content-import.md`.
 
-After the MVP, a basic administrative interface is integrated into the main React application.
-
-Administrators will be able to:
+Administrators can:
 
 - Create, edit and delete courses.
 - Manage course sections and lessons.
 - Add and edit lesson content.
-- Upload images and learning materials.
 - Change the order of sections and lessons.
 - Preview lessons.
-- Publish and unpublish courses and lessons.
+- Publish, withdraw and archive courses and lessons.
+- See how many people visit the site.
 
-All administrative operations will be performed through protected backend API endpoints.
+Uploading images follows together with the object storage. All administrative operations are performed through protected backend API endpoints.
 
 ## 10. Infrastructure and Deployment
 
@@ -266,8 +264,8 @@ Object Storage is accessed as an external service.
 ## 12. High-Level Request Flow
 
 The following describes the intended architecture. The email verification
-flow, the course content import and solve recording are implemented; course
-content management in the admin panel follows after the MVP.
+flow, the course content management and solve recording are implemented; the
+upload of media follows together with the object storage.
 
 ### 12.1 Standard API Request
 
@@ -289,21 +287,20 @@ content management in the admin panel follows after the MVP.
 
 ### 12.3 Course Content Management
 
-In the MVP:
+With the files of the repository:
 
 1. Course content and lesson images are changed in the repository and reviewed in a pull request.
 2. The import command validates the content files.
 3. The command creates or updates the courses, sections and lessons in PostgreSQL.
 4. Published content becomes available to users through the learning interface.
 
-After the MVP, with the admin panel:
+With the admin panel:
 
 1. An administrator accesses `/admin`.
 2. The backend verifies authentication and administrative permissions.
 3. The administrator creates or edits course content.
 4. The backend validates and persists the content in PostgreSQL.
-5. Uploaded media files are stored in Object Storage.
-6. Published content becomes available to users through the learning interface.
+5. Published content becomes available to users through the learning interface. The import leaves a course alone that was changed here.
 
 ### 12.4 Verification Email Delivery
 
@@ -335,7 +332,7 @@ The architecture allows future evolution, including:
 
 - Additional learning methods and course types.
 - More advanced statistics and performance analysis.
-- The admin panel and expanded administrative capabilities.
+- Expanded administrative capabilities, such as the management of algorithms.
 - Additional application modules.
 - Infrastructure scaling when required by actual traffic.
 

@@ -207,7 +207,7 @@ The table preserves the current product decisions and original prioritization. U
 
 ### 2.24 Admin Panel
 
-- **Description:** Administrative interface for managing courses, lessons, and media inside the application.
+- **Description:** Administrative interface for managing courses, lessons, and media inside the application, and for seeing how often the site is visited.
 - **User value:** Allow administrators to maintain learning content without developer involvement.
 - **Priority:** Should-have
 - **MVP:** No

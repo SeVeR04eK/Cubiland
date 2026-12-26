@@ -133,6 +133,7 @@ A screen in the design does not mean that the page is part of the first release.
 - **Achievements, stars and levels** (08-01 and 08-03) are built. The design draws six achievements; the other eight follow them, each with a pattern of its own. "Next ones" lists only the next achievement of each kind.
 
 - **The starting point** (02-02 and 02-03) is asked once, before the overview of an account without a solve and without a started lesson. 02-03 is only drawn for someone who cannot solve a cube yet; the other answers use the same page with another first step, and "12 seconds or less" goes straight to the timer.
+- **The admin panel** has no frames and was confirmed as post-MVP on 2026-12-22. It is built from the parts of the other pages: `/admin` lists the courses, `/admin/visits` shows the visits, and a course and a lesson have a page each. Only administrators find it in the account menu; for everyone else its address does not exist.
 
 These screens are not built yet: Premium and the checkout (11-02 and 11-03).
 
@@ -151,9 +152,8 @@ The following areas are reserved for potential future development:
 - Community
 - Challenges
 - Competitions
-- Administration
 
-These areas are not considered part of the current MVP unless explicitly included in the final product scope. Administration was confirmed as post-MVP on 2026-12-22.
+These areas are not considered part of the current MVP unless explicitly included in the final product scope.
 
 The plan table on the Premium page (11-02) mentions community, competitions, challenges and a leaderboard. It is a sample, and these areas have no screens yet.
 

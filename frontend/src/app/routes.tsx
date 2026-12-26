@@ -7,6 +7,7 @@ import {
   ForgotPasswordPage,
   LoginPage,
   RegisterPage,
+  RequireAdmin,
   RequireAuth,
   RequireGuest,
   ResendVerificationPage,
@@ -56,6 +57,16 @@ function toStatistics({ params, request }: LoaderFunctionArgs) {
       (isOne ? `?${new URLSearchParams({ session })}` : ''),
   );
 }
+
+/** Loaded only by those who open it, because hardly anyone may. */
+const adminPage = (name: keyof typeof import('@/features/admin')) => async () => ({
+  Component: (await import('@/features/admin'))[name],
+});
+
+const BACK_TO_COURSE: PageFrame = {
+  back: { label: 'Course', to: ({ courseId }) => `/admin/courses/${courseId}` },
+  tabBar: false,
+};
 
 export const routes: RouteObject[] = [
   {
@@ -125,6 +136,36 @@ export const routes: RouteObject[] = [
                             } satisfies PageFrame,
                           },
                         ],
+                      },
+                    ],
+                  },
+                  {
+                    path: 'admin',
+                    element: <RequireAdmin fallback={<NotFoundPage />} />,
+                    children: [
+                      {
+                        lazy: adminPage('AdminLayout'),
+                        children: [
+                          { index: true, lazy: adminPage('CoursesPage') },
+                          { path: 'visits', lazy: adminPage('VisitsPage') },
+                        ],
+                      },
+                      {
+                        path: 'courses/:courseId',
+                        lazy: adminPage('CourseEditorPage'),
+                        handle: {
+                          back: { label: 'Courses', to: () => '/admin' },
+                        } satisfies PageFrame,
+                      },
+                      {
+                        path: 'courses/:courseId/sections/:sectionId/new',
+                        lazy: adminPage('NewLessonPage'),
+                        handle: BACK_TO_COURSE,
+                      },
+                      {
+                        path: 'courses/:courseId/lessons/:lessonId',
+                        lazy: adminPage('LessonEditorPage'),
+                        handle: BACK_TO_COURSE,
                       },
                     ],
                   },

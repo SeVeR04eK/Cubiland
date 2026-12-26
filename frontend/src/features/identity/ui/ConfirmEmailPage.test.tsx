@@ -9,7 +9,12 @@ import { jsonResponse, setAuthState } from '../test/fixtures';
 import { renderRoutes } from '../test/renderRoutes';
 import { ConfirmEmailPage } from './ConfirmEmailPage';
 
-const ACCOUNT = { email: 'old@example.com', password_changed_at: null, pending_email: null };
+const ACCOUNT = {
+  email: 'old@example.com',
+  password_changed_at: null,
+  pending_email: null,
+  is_admin: false,
+};
 
 let client: QueryClient;
 

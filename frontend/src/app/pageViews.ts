@@ -50,6 +50,8 @@ function pageOf({ matches }: Router['state']): string | undefined {
   const match = matches.at(-1);
   // No page has this address, so it could be anything.
   if (!match || match.route.path === '*') return undefined;
+  // Who looks after the site is no visitor.
+  if (match.pathname.startsWith('/admin')) return undefined;
   const names = new Map(
     Object.entries(match.params).map(([name, value]) => [
       value,

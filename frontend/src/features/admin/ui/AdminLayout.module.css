@@ -1,0 +1,6 @@
+.head {
+  display: flex;
+  align-items: center;
+  min-height: 60px;
+  padding: 8px var(--page-gutter) 0;
+}

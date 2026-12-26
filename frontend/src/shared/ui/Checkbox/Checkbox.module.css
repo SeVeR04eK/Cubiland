@@ -6,6 +6,11 @@
   cursor: pointer;
 }
 
+.checkbox:has(:disabled) {
+  color: var(--text-quiet);
+  cursor: default;
+}
+
 /* A sticker with a tick. Without the tick its edge keeps the colour. */
 .box {
   position: relative;
