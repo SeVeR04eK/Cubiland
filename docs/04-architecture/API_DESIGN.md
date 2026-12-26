@@ -841,7 +841,7 @@ A result has exactly the values that its drill measures:
 | `SLOW_SOLVE` | A solve | No | Solves without stopping | Mean time of a solve |
 
 - `id` is a UUID v4 chosen by the client. `attempt_count` is 1 to 100, `success_count` is at most `attempt_count`, and `average_ms` is at most 24 hours. `finished_at` is the time when the drill ended.
-- `case_id` is the set and the name of a last-layer case in lower case, such as `pll-t` or `oll-27`. Only its form is checked, because the cases are content of the frontend.
+- `case_id` is the set and the name of a case in lower case, such as `pll-t`, `oll-27` or `f2l-4`. Only its form is checked, because the cases are content of the frontend.
 - A missing value, or one that the drill does not measure, is answered with 422 and a detail for `drill`.
 - The response is 201 with the stored result: the fields above plus `created_at`. As with solves, repeating a request with the same `id` is answered with 200 and the stored result, and an `id` that belongs to another user's result with 409.
 - Results cannot be changed or deleted. They are deleted with the account.
@@ -853,7 +853,7 @@ A result has exactly the values that its drill measures:
 
 ## 10. Algorithms API
 
-The cases of the last layer, with their moves and pictures, are content of the frontend. The backend stores how long a user took to do the moves of a case, so that the lists can show the best time and the page of a case the last attempts. It also stores which cases the user is learning or has learned.
+The cases of the first two layers and of the last one, with their moves and pictures, are content of the frontend. The backend stores how long a user took to do the moves of a case, so that the lists can show the best time and the page of a case the last attempts. It also stores which cases the user is learning or has learned.
 
 ### 10.1 Algorithm Endpoints
 
@@ -867,7 +867,7 @@ The cases of the last layer, with their moves and pictures, are content of the f
 | PUT | `/algorithms/{case_id}/mark` | Mark a case | Authenticated |
 | DELETE | `/algorithms/{case_id}/mark` | Take the mark away | Authenticated |
 
-`case_id` is the set and the name of a last-layer case in lower case, such as `pll-t` or `oll-27`. There are 21 cases of PLL and 57 of OLL; any other `case_id` is answered with 404.
+`case_id` is the set and the name of a case in lower case, such as `pll-t`, `oll-27` or `f2l-4`. There are 21 cases of PLL, 57 of OLL and 41 of F2L; any other `case_id` is answered with 404.
 
 ### 10.2 Save an Attempt
 
