@@ -126,6 +126,7 @@ Nginx is responsible for:
 - Redirecting HTTP traffic to HTTPS.
 - Terminating TLS.
 - Setting appropriate proxy headers.
+- Sending the security headers of `AUTHENTICATION_AND_SECURITY.md`, section 13.3.1.
 - Enforcing reasonable request body and timeout limits.
 - Serving static assets efficiently.
 

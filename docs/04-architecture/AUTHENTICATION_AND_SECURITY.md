@@ -445,7 +445,7 @@ credentials to be checked against the new password hash.
 - Rely on React's default output escaping.
 - Avoid rendering untrusted HTML.
 - If rich HTML rendering becomes necessary, sanitize it with a maintained sanitizer and a strict allowlist.
-- Configure an appropriate Content Security Policy (CSP) at the web server/application layer.
+- Send a strict Content Security Policy (section 13.3.1).
 - Do not store authentication tokens in browser persistent storage.
 
 ### 13.3 HTTPS and Transport
@@ -455,6 +455,21 @@ credentials to be checked against the new password hash.
 - Redirect HTTP to HTTPS.
 - Use secure Cookie attributes in production.
 - Configure trusted proxy headers correctly so FastAPI understands the original request scheme and client information.
+
+#### 13.3.1 Security Headers
+
+Nginx adds these headers to the app and to the answers of the API. They are set in `frontend/nginx/app.conf`, and HSTS in `nginx/templates/default.conf.template`. The Vite dev server does not send them.
+
+| Header | Effect |
+|---|---|
+| `Content-Security-Policy` | Scripts, styles, images and requests only from the own origin; no inline scripts or styles; no embedding in other pages |
+| `Strict-Transport-Security` | HTTPS without a first request over HTTP, for one year. Subdomains are not included |
+| `Referrer-Policy: strict-origin` | Other pages and logs never see a path, which may hold a token from an email |
+| `X-Content-Type-Options: nosniff` | Files are used only as the type that they are sent as |
+| `Permissions-Policy` | No access to the camera, the microphone, the location, Bluetooth, USB or payments |
+| `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy` | Other sites cannot reach the window or load files of the app |
+
+A feature that loads something from another origin or uses one of these devices has to extend the policy, and only by what it needs.
 
 ### 13.4 Secrets and Environment Configuration
 

@@ -39,6 +39,9 @@ server {
     server_name ${DOMAIN};
     access_log /var/log/nginx/access.log no_query;
 
+    # For a year, browsers use HTTPS without asking over HTTP first.
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
     ssl_certificate /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
 
