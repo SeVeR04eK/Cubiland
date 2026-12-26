@@ -20,8 +20,14 @@
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   margin-top: 8px;
+}
+
+.forgotten {
+  margin-top: 28px;
+  color: var(--text-quiet);
 }
 
 @media (max-width: 959px) {

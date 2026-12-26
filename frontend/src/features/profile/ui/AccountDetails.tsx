@@ -1,8 +1,8 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 
-import { authApi } from '@/features/identity';
-import { LinkButton, Skeleton, toast } from '@/shared/ui';
+import { formatLongDay } from '@/shared/lib/formatDate';
+import { LinkButton, Skeleton, TextLink } from '@/shared/ui';
 
 import { accountQuery } from '../api/accountApi';
 import styles from './AccountPage.module.css';
@@ -12,21 +12,19 @@ export function AccountDetails({ username }: { username: string }) {
   const account = useQuery(accountQuery());
   const email = account.data?.email;
 
-  const link = useMutation({
-    mutationFn: authApi.requestPasswordReset,
-    onSuccess: (_, address) =>
-      toast.success('We have sent you a link', {
-        description: `Open the email to ${address} to choose a new password.`,
-      }),
-    onError: () =>
-      toast.error('The link could not be sent', {
-        description: 'Your password has not changed. Try again in a moment.',
-      }),
-  });
-
   let address: ReactNode = email;
-  if (account.isError && !email) address = 'It could not be loaded.';
-  else if (!email) address = <Skeleton width={180} />;
+  let password: ReactNode = <Skeleton width={220} />;
+  if (account.data) {
+    const changedAt = account.data.password_changed_at;
+    password = changedAt
+      ? `Last changed on ${formatLongDay(changedAt)}`
+      : 'Not changed since you signed up';
+  } else if (account.isError) {
+    address = 'It could not be loaded.';
+    password = '';
+  } else {
+    address = <Skeleton width={180} />;
+  }
 
   return (
     <section aria-labelledby="account">
@@ -47,23 +45,14 @@ export function AccountDetails({ username }: { username: string }) {
         <Row
           name="Password"
           action={
-            email && (
-              <LinkButton
-                aria-label="Change the password"
-                aria-disabled={link.isPending}
-                onClick={() => !link.isPending && link.mutate(email)}
-              >
-                Change
-              </LinkButton>
-            )
+            <TextLink to="/account/password" aria-label="Change the password">
+              Change
+            </TextLink>
           }
         >
-          You get a link by email to change it.
+          {password}
         </Row>
       </dl>
-      <p role="status" className="visually-hidden">
-        {link.isPending && 'Sending the link'}
-      </p>
     </section>
   );
 }

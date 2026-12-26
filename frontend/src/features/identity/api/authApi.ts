@@ -65,6 +65,18 @@ export function resetPassword(token: string, newPassword: string): Promise<void>
 }
 
 /**
+ * Changes the password of the signed-in user and ends every session, this one
+ * included. Given a long time for the same reason as resetPassword.
+ */
+export function changePassword(currentPassword: string, newPassword: string): Promise<void> {
+  return apiRequest<void>('/auth/password/change', {
+    method: 'POST',
+    body: { current_password: currentPassword, new_password: newPassword },
+    timeout: LATE_ANSWER_LIMIT_MS,
+  });
+}
+
+/**
  * Revokes the refresh session and clears its cookies. As with logoutAll, the
  * caller clears the in-memory token.
  */

@@ -19,7 +19,7 @@ import {
   LessonPage,
 } from '@/features/learning';
 import { DrillPage, DrillResultPage, PracticePage } from '@/features/practice';
-import { AccountPage, EditProfilePage, SettingsPage } from '@/features/profile';
+import { AccountPage, ChangePasswordPage, EditProfilePage, SettingsPage } from '@/features/profile';
 import { AchievementsPage, ProfileLayout, StarsPage } from '@/features/progression';
 import { CoinsPage, ShopLayout, ShopPage, TryOut, YoursPage } from '@/features/shop';
 import { TimerPage } from '@/features/solving';
@@ -75,6 +75,7 @@ export const routes: RouteObject[] = [
                 children: [
                   { path: 'account', element: <AccountPage /> },
                   { path: 'account/edit', element: <EditProfilePage /> },
+                  { path: 'account/password', element: <ChangePasswordPage /> },
                   { path: 'settings', element: <SettingsPage /> },
                   {
                     path: 'profile',
