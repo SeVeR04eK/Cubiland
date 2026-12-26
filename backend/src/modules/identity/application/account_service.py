@@ -192,6 +192,21 @@ class AccountService:
             )
         security_logger.info("security_event_email_changed")
 
+    async def delete_account(
+        self, user_id: UserId, password: str, client_ip: str
+    ) -> None:
+        """Delete the account with everything that belongs to it, for good.
+
+        The rows of the other modules go with the account in the database.
+        """
+        confirmed = await self._confirm_password(user_id, password, client_ip)
+        async with self._unit_of_work.transaction() as work:
+            user = await work.users.get_by_id_for_update(user_id)
+            if user is None or user.password_hash != confirmed.password_hash:
+                raise InvalidCredentialsError()
+            await work.users.delete(user_id)
+        security_logger.info("security_event_account_deleted")
+
     async def _confirm_password(
         self, user_id: UserId, password: str, client_ip: str
     ) -> User:

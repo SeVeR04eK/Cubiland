@@ -34,6 +34,7 @@ OWNER = UserId.new()
 ACCOUNT = "/api/v1/auth/account"
 CHANGE = "/api/v1/auth/password/change"
 CHANGE_EMAIL = "/api/v1/auth/email/change"
+DELETE = "/api/v1/auth/account/delete"
 CONFIRM_EMAIL = "/api/v1/auth/email/confirm"
 CREATED = datetime(2026, 11, 1, tzinfo=UTC)
 CHANGED = datetime(2026, 12, 1, 18, 0, tzinfo=UTC)
@@ -46,7 +47,7 @@ PASSWORDS = {
 class AccountStub:
     def __init__(self) -> None:
         self.failure: Exception | None = None
-        self.changes: list[tuple[UserId, str, str]] = []
+        self.changes: list[tuple[UserId | str, ...]] = []
         self.tokens: list[str] = []
 
     async def get_account(self, user_id: UserId) -> Account:
@@ -74,6 +75,13 @@ class AccountStub:
         if self.failure is not None:
             raise self.failure
         self.changes.append((user_id, new_email, password))
+
+    async def delete_account(
+        self, user_id: UserId, password: str, _client_ip: str
+    ) -> None:
+        if self.failure is not None:
+            raise self.failure
+        self.changes.append((user_id, password))
 
     async def confirm_email_change(self, raw_token: str) -> None:
         if self.failure is not None:
@@ -203,6 +211,30 @@ def test_refused_email_change_says_why(
     accounts.failure = failure
 
     assert client.post(CHANGE_EMAIL, json=EMAIL_CHANGE).status_code == expected
+
+
+def test_deleted_account_signs_this_browser_out(
+    client: TestClient, accounts: AccountStub
+) -> None:
+    _sign_in(OWNER)
+
+    response = client.post(DELETE, json={"password": "a passphrase"})
+
+    assert response.status_code == 204
+    assert accounts.changes == [(OWNER, "a passphrase")]
+    assert len(response.headers.get_list("set-cookie")) == 2
+
+
+def test_account_is_not_deleted_with_a_wrong_password(
+    client: TestClient, accounts: AccountStub
+) -> None:
+    _sign_in(OWNER)
+    accounts.failure = InvalidCredentialsError()
+
+    response = client.post(DELETE, json={"password": "a wrong passphrase"})
+
+    assert response.status_code == 400
+    assert "set-cookie" not in response.headers
 
 
 def test_new_email_is_confirmed_without_a_session(
