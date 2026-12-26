@@ -1,11 +1,13 @@
+import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useAuthStore } from '@/features/identity';
-import { setAuthState } from '@/features/identity/test/fixtures';
-import { stubPhone } from '@/features/solving/test/fixtures';
+import { jsonResponse, setAuthState } from '@/features/identity/test/fixtures';
+import { achievements, stubProgression } from '@/features/progression/test/fixtures';
+import { createTestClient, stubPhone } from '@/features/solving/test/fixtures';
 
 import { TopBarEnd } from '@/shared/ui';
 
@@ -19,6 +21,7 @@ describe('AppLayout', () => {
     setAuthState('authenticated');
     logout = vi.fn<() => Promise<void>>(async () => setAuthState('anonymous'));
     useAuthStore.setState({ logout });
+    stubProgression(() => jsonResponse(200, achievements({ FIRST_SOLVE: '2026-12-01T10:00:00Z' })));
   });
 
   afterEach(() => vi.unstubAllGlobals());
@@ -51,7 +54,11 @@ describe('AppLayout', () => {
       ],
       { initialEntries: [path] },
     );
-    render(<RouterProvider router={router} />);
+    render(
+      <QueryClientProvider client={createTestClient()}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    );
   }
 
   const destinations = () =>
@@ -130,6 +137,24 @@ describe('AppLayout', () => {
     await openMenu();
     await user.click(screen.getByText('Page'));
     expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
+  });
+
+  it('says how many stars the user has, and leads to the profile', async () => {
+    renderLayout();
+    await openMenu();
+
+    expect(await screen.findByText('10 stars')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('href', '/profile');
+  });
+
+  it('shows the username while the stars cannot be loaded', async () => {
+    stubPhone();
+    stubProgression(() => jsonResponse(500, {}));
+    renderLayout();
+    await openMenu();
+
+    expect(await screen.findByText('speedy')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Profile and achievements' })).toBeInTheDocument();
   });
 
   it('leads to the account and closes the menu', async () => {

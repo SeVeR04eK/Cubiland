@@ -1,9 +1,13 @@
-import { ChevronDown, ChevronRight, House, LogOut, Settings, User, X } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { ChevronDown, ChevronRight, House, LogOut, Settings, Star, User, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
 import { useAuthStore } from '@/features/identity';
+import { achievementsQuery } from '@/features/progression';
+import { countOf } from '@/shared/lib/countOf';
 import { cx } from '@/shared/lib/cx';
+import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
 import { usePopover } from '@/shared/lib/usePopover';
 import { Avatar } from '@/shared/ui';
 
@@ -11,6 +15,7 @@ import styles from './AccountMenu.module.css';
 
 const LINKS = [
   { to: '/', label: 'Overview', icon: House, phoneOnly: true },
+  { to: '/profile', label: 'Profile', phoneLabel: 'Profile and achievements', icon: Star },
   { to: '/account', label: 'Account', icon: User },
   { to: '/settings', label: 'Timer settings', icon: Settings },
 ];
@@ -21,12 +26,16 @@ const LINKS = [
  */
 export function AccountMenu() {
   const navigate = useNavigate();
+  const isPhone = usePhoneLayout();
   const name = useAuthStore((state) => state.user?.display_name) ?? '';
   const username = useAuthStore((state) => state.user?.username) ?? '';
   const logout = useAuthStore((state) => state.logout);
   const { open, setOpen, rootRef, handleBlur, toggleRef, id, presence } = usePopover();
   const { ref: menuRef, present, state } = presence;
   const [signingOut, setSigningOut] = useState(false);
+  // Only asked for when someone looks. Until it is there, the line stays empty.
+  const achievements = useQuery({ ...achievementsQuery(), enabled: open });
+  const stars = achievements.data && countOf(achievements.data.stars, 'star');
 
   async function handleSignOut() {
     setSigningOut(true);
@@ -63,15 +72,17 @@ export function AccountMenu() {
               <p className={styles.headName} title={name}>
                 {name}
               </p>
-              <p className={styles.headDetail}>{username}</p>
+              <p className={styles.headDetail}>
+                {stars ?? (achievements.isError ? username : '\u00a0')}
+              </p>
             </div>
           </div>
           <ul className={styles.items}>
-            {LINKS.map(({ to, label, icon: Icon, phoneOnly }) => (
+            {LINKS.map(({ to, label, phoneLabel = label, icon: Icon, phoneOnly }) => (
               <li key={to} className={cx(phoneOnly && styles.phoneOnly)}>
                 <Link to={to} className={styles.item} onClick={() => setOpen(false)}>
                   <Icon aria-hidden="true" size={20} className={styles.icon} />
-                  {label}
+                  {isPhone ? phoneLabel : label}
                   <ChevronRight aria-hidden="true" size={20} className={styles.forward} />
                 </Link>
               </li>
