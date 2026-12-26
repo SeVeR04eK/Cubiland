@@ -6,6 +6,8 @@ import pytest
 
 from src.modules.solving.domain import (
     MAX_DURATION_MS,
+    MAX_NOTE_LENGTH,
+    MAX_RECONSTRUCTION_LENGTH,
     MAX_SCRAMBLE_LENGTH,
     MAX_SESSION_NAME_LENGTH,
     InvalidSolveError,
@@ -55,6 +57,10 @@ def test_solve_accepts_the_limits_of_the_duration(duration_ms: int) -> None:
         {"scramble": " "},
         {"scramble": "R" * (MAX_SCRAMBLE_LENGTH + 1)},
         {"scramble": "R\x00U"},
+        {"note": " "},
+        {"note": "x" * (MAX_NOTE_LENGTH + 1)},
+        {"reconstruction": "R" * (MAX_RECONSTRUCTION_LENGTH + 1)},
+        {"reconstruction": "R\x00U"},
         {"solved_at": datetime(2026, 12, 22)},
     ],
 )
@@ -66,7 +72,7 @@ def test_solve_rejects_invalid_values(changes: dict[str, Any]) -> None:
 def test_penalty_never_changes_the_measured_time() -> None:
     solve = _solve()
 
-    corrected = solve.corrected(Penalty.DNF, LATER)
+    corrected = solve.changed({"penalty": Penalty.DNF}, LATER)
 
     assert corrected.penalty == Penalty.DNF
     assert corrected.duration_ms == solve.duration_ms
@@ -76,13 +82,15 @@ def test_penalty_never_changes_the_measured_time() -> None:
 def test_correction_without_a_change_keeps_updated_at() -> None:
     solve = _solve()
 
-    assert solve.corrected(Penalty.NONE, LATER) == solve
+    assert solve.changed({"penalty": Penalty.NONE}, LATER) == solve
+    assert solve.changed({"note": None}, LATER) == solve
+    assert solve.changed({}, LATER) == solve
 
 
 def test_changes_do_not_move_updated_at_backwards() -> None:
     earlier = NOW - timedelta(minutes=1)
 
-    solve = _solve().corrected(Penalty.PLUS_TWO, earlier)
+    solve = _solve().changed({"penalty": Penalty.PLUS_TWO}, earlier)
 
     assert solve.updated_at == NOW
     assert _session("Morning").changed({"name": "Evening"}, earlier).updated_at == NOW

@@ -18,6 +18,7 @@ class ImportedSolve:
     solved_at: datetime
     penalty: Penalty = Penalty.NONE
     scramble: str | None = None
+    note: str | None = None
 
 
 class SolveImportService:
@@ -49,6 +50,7 @@ class SolveImportService:
                     duration_ms=item.duration_ms,
                     penalty=item.penalty,
                     scramble=item.scramble,
+                    note=item.note,
                     solved_at=item.solved_at,
                     created_at=now,
                     updated_at=now,
@@ -70,8 +72,8 @@ class SolveImportService:
 def _look(solve: Solve) -> tuple[datetime, int, str | None]:
     """What tells a solve from others when its id is not known.
 
-    Other timers keep the time of a solve only in seconds. The penalty is left
-    out, because it may have been corrected on one side.
+    Other timers keep the time of a solve only in seconds. The penalty and the
+    note are left out, because they may have been changed on one side.
     """
     second = solve.solved_at.replace(microsecond=0)
     return second, solve.duration_ms, solve.scramble

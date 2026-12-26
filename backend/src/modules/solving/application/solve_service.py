@@ -12,6 +12,7 @@ from src.modules.solving.application.unit_of_work import SolvingUnitOfWork
 from src.modules.solving.domain import (
     Penalty,
     Solve,
+    SolveChanges,
     SolveFilter,
     SolveSort,
     SortOrder,
@@ -31,6 +32,8 @@ class NewSolve:
     solved_at: datetime
     penalty: Penalty = Penalty.NONE
     scramble: str | None = None
+    note: str | None = None
+    reconstruction: str | None = None
     session_id: UUID | None = None
     id: UUID | None = None
 
@@ -107,6 +110,8 @@ class SolveService:
                 duration_ms=new.duration_ms,
                 penalty=new.penalty,
                 scramble=new.scramble,
+                note=new.note,
+                reconstruction=new.reconstruction,
                 solved_at=new.solved_at,
                 created_at=now,
                 updated_at=now,
@@ -147,14 +152,14 @@ class SolveService:
         return solve
 
     async def update_solve(
-        self, user_id: UserId, solve_id: UUID, penalty: Penalty
+        self, user_id: UserId, solve_id: UUID, changes: SolveChanges
     ) -> Solve:
         async with self._unit_of_work.transaction() as work:
             # Locked so that the solve cannot be deleted before it is updated.
             solve = await work.solves.get_for_update(user_id, solve_id)
             if solve is None:
                 raise SolveNotFoundError()
-            solve = solve.corrected(penalty, datetime.now(UTC))
+            solve = solve.changed(changes, datetime.now(UTC))
             await work.solves.update(solve)
         return solve
 

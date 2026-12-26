@@ -96,6 +96,8 @@ def test_every_endpoint_needs_a_signed_in_user(
         ("penalty", None),
         ("scramble", " "),
         ("scramble", "R" * 501),
+        ("note", "x" * 1_001),
+        ("reconstruction", "R" * 2_001),
         ("solved_at", "2026-12-22T12:00:00"),
         ("solved_at", "0001-01-01T00:00:00+14:00"),
         ("id", "00000000-0000-1000-8000-000000000000"),
@@ -113,9 +115,18 @@ def test_save_reports_the_invalid_field(
 
 
 @pytest.mark.parametrize(
-    "body", [{"penalty": None}, {"penalty": "DNF", "duration_ms": 1}]
+    "body",
+    [
+        {"penalty": None},
+        {"penalty": "LATE"},
+        {"penalty": "DNF", "duration_ms": 1},
+        {"note": " "},
+        {"note": "x" * 1_001},
+        {"reconstruction": "R" * 2_001},
+        {"note": "Slow", "scramble": "R U"},
+    ],
 )
-def test_update_rejects_null_penalty_and_measured_values(
+def test_update_rejects_invalid_and_measured_values(
     client: TestClient, body: dict[str, Any]
 ) -> None:
     response = client.patch(f"{SOLVES}/{uuid4()}", json=body)

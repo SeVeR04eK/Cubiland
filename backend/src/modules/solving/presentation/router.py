@@ -165,9 +165,11 @@ def build_router(current_user_id: CurrentUserIdDependency) -> APIRouter:
         service: Solves,
     ) -> SolveResponse:
         try:
-            solve = await service.update_solve(user_id, solve_id, body.penalty)
+            solve = await service.update_solve(user_id, solve_id, body.to_changes())
         except SolveNotFoundError:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND) from None
+        except SolvingDomainError:
+            raise _invalid_data() from None
         return SolveResponse.from_solve(solve)
 
     @router.delete("/solves/{solve_id}", status_code=status.HTTP_204_NO_CONTENT)

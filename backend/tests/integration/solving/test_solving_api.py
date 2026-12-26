@@ -309,6 +309,40 @@ async def test_deleted_solve_is_gone(api: Api) -> None:
     assert (await api.delete(path)).status_code == 404
 
 
+async def test_note_and_reconstruction_can_be_written_changed_and_removed(
+    api: Api,
+) -> None:
+    solve = await api.save()
+    assert (solve["note"], solve["reconstruction"]) == (None, None)
+    path = f"{SOLVES}/{solve['id']}"
+
+    async def change(**changes: str | None) -> tuple[str, str | None, str | None]:
+        response = await api.patch(path, json=changes)
+        assert response.status_code == 200
+        body = response.json()
+        assert body == (await api.get(path)).json()
+        return body["penalty"], body["note"], body["reconstruction"]
+
+    moves = "x2 // inspection\nU R U' R' // cross"
+    assert await change(note=" Lost the cross ", reconstruction=moves) == (
+        "NONE",
+        "Lost the cross",
+        moves,
+    )
+    assert await change(penalty="DNF") == ("DNF", "Lost the cross", moves)
+    assert await change(note="Popped") == ("DNF", "Popped", moves)
+    assert await change(reconstruction=None) == ("DNF", "Popped", None)
+    assert await change(note=None) == ("DNF", None, None)
+
+
+async def test_deleted_solve_can_be_saved_again_with_its_notes(api: Api) -> None:
+    notes = {"note": "Full step", "reconstruction": "U R U' R'"}
+
+    solve = await api.save(**notes)
+
+    assert {key: solve[key] for key in notes} == notes
+
+
 async def test_session_can_be_renamed(api: Api) -> None:
     await api.save()
     [session] = await api.sessions()
@@ -432,18 +466,18 @@ async def test_import_adds_the_solves_to_the_session(api: Api) -> None:
     added = await _import(
         api,
         session["id"],
-        _body(solved_at="2020-05-01T10:00:00Z", scramble="R U R'"),
+        _body(solved_at="2020-05-01T10:00:00Z", scramble="R U R'", note="Easy cross"),
         _body(solved_at="2020-05-01T10:01:00Z", penalty="DNF"),
     )
 
     assert added == 2
     response = await api.get(SOLVES, params={"session_id": session["id"]})
     assert [
-        (item["solved_at"], item["penalty"], item["scramble"])
+        (item["solved_at"], item["penalty"], item["scramble"], item["note"])
         for item in response.json()["items"]
     ] == [
-        ("2020-05-01T10:01:00Z", "DNF", None),
-        ("2020-05-01T10:00:00Z", "NONE", "R U R'"),
+        ("2020-05-01T10:01:00Z", "DNF", None, None),
+        ("2020-05-01T10:00:00Z", "NONE", "R U R'", "Easy cross"),
     ]
 
 
