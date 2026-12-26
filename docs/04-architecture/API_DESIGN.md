@@ -225,12 +225,15 @@ consumed tokens all return `400 Bad Request`.
 {
   "email": "cuber@example.com",
   "password_changed_at": "2026-12-01T12:00:00Z",
-  "pending_email": null
+  "pending_email": null,
+  "is_admin": false
 }
 ```
 
 `password_changed_at` is `null` until the password is changed for the first
 time. `pending_email` is a new address whose link has not been opened yet.
+`is_admin` tells the frontend whether to show the way to the admin panel; the
+administrative endpoints check the role themselves.
 
 `GET /auth/sessions` returns the open sessions, the one used last first. Its
 `id` stays the same while the session is refreshed. `browser` and `system` are
@@ -1109,66 +1112,89 @@ A purchase that is not possible answers `409 Conflict` and deducts nothing: the 
 
 ## 13. Admin API
 
-**Decision confirmed 2026-12-22:** The admin panel is not part of the MVP, so the endpoints in this section are implemented after it. The contract is retained for that phase.
+Administrative endpoints manage the course content and show how often the site is visited.
 
-Administrative endpoints manage course content and media.
+Every administrative endpoint requires authentication and server-side authorization for the `ADMIN` role: without a token it answers `401 Unauthorized`, and to everyone else `403 Forbidden`. Frontend route protection alone is insufficient. `is_admin` of `GET /auth/account` only tells the frontend whether to show the way to the panel.
 
-Every administrative endpoint requires authentication and server-side authorization for the `ADMIN` role. Frontend route protection alone is insufficient.
-
-### 12.1 Course Management
+### 13.1 Course Management
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/admin/courses` | Create a course |
-| PATCH | `/admin/courses/{course_id}` | Update a course |
-| DELETE | `/admin/courses/{course_id}` | Delete a course when deletion rules allow |
-| POST | `/admin/courses/{course_id}/publish` | Publish a course |
-| POST | `/admin/courses/{course_id}/unpublish` | Return a published course to draft |
+| GET | `/admin/courses` | List all courses in their order, whatever their status |
+| POST | `/admin/courses` | Create a draft after the last course |
+| GET | `/admin/courses/{course_id}` | Retrieve a course with its sections and lessons |
+| PUT | `/admin/courses/{course_id}` | Replace `title`, `description`, `puzzle` and `skill_level` |
+| DELETE | `/admin/courses/{course_id}` | Delete a course that was never published, with everything in it |
+| POST | `/admin/courses/{course_id}/publish` | Publish a course; `{"with_lessons": true}` publishes its drafts too |
+| POST | `/admin/courses/{course_id}/unpublish` | Turn a published or archived course into a draft |
 | POST | `/admin/courses/{course_id}/archive` | Archive a course |
 
-### 12.2 Section Management
+A course in an answer has the four fields above and `id`, `status`, `source`, `lesson_count` (without archived lessons), `published_lesson_count`, `is_deletable` and `updated_at`. Every answer about one course also has its `sections`, each with `id`, `title`, `description` and the `id`, `title`, `status`, `is_deletable` and `updated_at` of its `lessons`.
+
+`source` is `FILES` as long as the course is as the import has left it. The first change in the panel makes it `PANEL`, and from then on the import leaves the course alone (see [ADR-0013](decisions/ADR-0013-course-content-import.md)). Saving the same details again is no change.
+
+### 13.2 Section Management
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/admin/courses/{course_id}/sections` | Create a section |
-| PATCH | `/admin/sections/{section_id}` | Update a section |
-| DELETE | `/admin/sections/{section_id}` | Delete a section when deletion rules allow |
-| PATCH | `/admin/courses/{course_id}/sections/order` | Update section ordering |
+| POST | `/admin/courses/{course_id}/sections` | Create a section at the end |
+| PUT | `/admin/sections/{section_id}` | Replace `title` and `description` |
+| DELETE | `/admin/sections/{section_id}` | Delete a section whose lessons were never published, with them |
+| PUT | `/admin/courses/{course_id}/sections/order` | Put the sections into the order of `ids` |
 
-Sections do not have an independent publication status. Their visibility follows the parent course's publication status.
+Each of them answers with the course. Sections do not have an independent publication status. Their visibility follows the parent course's publication status.
 
-### 12.3 Lesson Management
+### 13.3 Lesson Management
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/admin/sections/{section_id}/lessons` | Create a lesson |
-| PATCH | `/admin/lessons/{lesson_id}` | Update a lesson |
-| DELETE | `/admin/lessons/{lesson_id}` | Delete a lesson when deletion rules allow |
+| POST | `/admin/sections/{section_id}/lessons` | Create a draft at the end of the section |
+| PUT | `/admin/sections/{section_id}/lessons/order` | Put the lessons into the order of `ids` |
+| GET | `/admin/lessons/{lesson_id}` | Retrieve a lesson with its content |
+| PUT | `/admin/lessons/{lesson_id}` | Replace `title` and `content` |
+| DELETE | `/admin/lessons/{lesson_id}` | Delete a lesson that was never published |
 | POST | `/admin/lessons/{lesson_id}/publish` | Publish a lesson |
-| POST | `/admin/lessons/{lesson_id}/unpublish` | Return a published lesson to draft |
+| POST | `/admin/lessons/{lesson_id}/unpublish` | Turn a published or archived lesson into a draft |
 | POST | `/admin/lessons/{lesson_id}/archive` | Archive a lesson |
-| PATCH | `/admin/sections/{section_id}/lessons/order` | Update lesson ordering |
 
-A lesson may be published only when its parent course is published. Publishing a course does not implicitly publish its draft lessons.
+`content` has the form of section 6.2 and is checked by the same rules as the content of the files. A lesson from another section of the course moves here when its id is among the `ids`.
 
-### 12.4 Publication and Deletion Rules
+`PUT /admin/lessons/{lesson_id}` also needs `based_on`, the `updated_at` of the text that was edited. When the lesson has changed since, the answer is `409 Conflict`, so that nobody writes over the work of another administrator.
 
-Content uses the statuses `DRAFT`, `PUBLISHED` and `ARCHIVED`.
+### 13.4 Publication and Deletion Rules
 
-- `unpublish` changes `PUBLISHED` content to `DRAFT`.
-- `archive` changes content to `ARCHIVED`.
-- Archived content is excluded from public learning endpoints.
-- `DELETE` is a permanent deletion operation, not an alias for archive.
-- Deletion is rejected with `409 Conflict` when dependent records or references prevent safe deletion.
-- Admin endpoints must validate parent-child relationships and publication constraints.
+Content uses the statuses `DRAFT`, `PUBLISHED` and `ARCHIVED`. An operation that breaks one of these rules answers `409 Conflict`:
+
+- A lesson can be published only in a published course. Withdrawing a course does not change the status of its lessons.
+- A published course always has a published lesson. So the last one cannot be withdrawn, and a course cannot be published without one.
+- Only content that was never published can be deleted, because users can have progress in everything else. That is archived instead.
+- An order has to name exactly the content that is there, and for lessons also those that move here. This fails when someone else has added or removed some of it.
+
+Archived content is excluded from the public learning endpoints.
+
+Every change is written to the log as `admin_content_changed`, with the action, the id of the content and the id of the administrator.
+
+### 13.5 Visits
+
+`GET /admin/visits?days=30` returns the visits of the last 1 to 366 days, 30 without the parameter. How they are counted is described in [INFRASTRUCTURE_AND_DEVOPS.md](INFRASTRUCTURE_AND_DEVOPS.md#124-visitors).
+
+```json
+{
+  "days": [{ "day": "2026-12-26", "visitors": 69, "views": 620 }],
+  "pages": [{ "name": "/timer", "count": 196 }],
+  "referrers": [{ "name": "google.com", "count": 43 }]
+}
+```
+
+The newest day and the highest counts come first. Every day of the period is there, also one without visitors.
 
 ## 14. Media API
 
 Media files are stored in S3-compatible Object Storage. PostgreSQL stores media metadata and references, not the binary file itself.
 
-### 13.1 Media Endpoints
+### 14.1 Media Endpoints
 
-These endpoints serve the admin panel and are implemented after the MVP.
+These endpoints serve the admin panel and follow together with the object storage (ADR-0010). Until then a picture in a lesson names a file that is delivered with the frontend.
 
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
@@ -1176,7 +1202,7 @@ These endpoints serve the admin panel and are implemented after the MVP.
 | POST | `/admin/media` | Register metadata after upload | Admin |
 | DELETE | `/admin/media/{media_id}` | Delete a media reference and eligible stored object | Admin |
 
-### 13.2 Upload Flow
+### 14.2 Upload Flow
 
 The admin panel uses direct-to-object-storage uploads with a backend-issued presigned URL:
 
@@ -1192,7 +1218,7 @@ Allowed file types and maximum sizes are configuration/business constraints and 
 
 ## 15. Authorization Rules
 
-The API uses role-based access control with the MVP roles `USER` and `ADMIN`. The management rows below apply once the admin panel is added after the MVP.
+The API uses role-based access control with the roles `USER` and `ADMIN`.
 
 | Resource | User | Admin |
 |---|---|---|
@@ -1208,6 +1234,7 @@ The API uses role-based access control with the MVP roles `USER` and `ADMIN`. Th
 | Section management | No access | Authorized management |
 | Lesson management | No access | Authorized management |
 | Media management | No access | Authorized management |
+| Visits | No access | Read |
 
 All ownership and role checks are performed by the backend. Administrative permissions must never be inferred from frontend state or route visibility.
 
