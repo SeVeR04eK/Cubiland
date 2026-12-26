@@ -8,7 +8,9 @@ import {
   nextLesson,
   useCourseList,
 } from '@/features/learning';
+import { timerSettingsQuery } from '@/features/settings';
 import { latestSolvesQuery, solvesTodayQuery, timesQuery } from '@/features/solving';
+import { stepInsteadOfLesson } from '@/features/welcome';
 import { loadFailure } from '@/shared/lib/loadFailure';
 
 import { useNewDay } from './useNewDay';
@@ -26,6 +28,8 @@ export function useOverview() {
   const times = useQuery(timesQuery(null));
   const today = useQuery(solvesTodayQuery());
   const latest = useQuery(latestSolvesQuery());
+  // Only decides what comes first, so the page does without it if it cannot be loaded.
+  const settings = useQuery(timerSettingsQuery());
 
   // A query that is not enabled stays pending.
   const queries = [streak, times, today, latest, ...(next ? [lesson] : [])];
@@ -33,7 +37,7 @@ export function useOverview() {
   const isRetrying = courses.isRetrying || failure.isRetrying;
   const isLoading =
     (courses.isPending && !courses.isRetrying) ||
-    queries.some((query) => query.isPending && !query.isFetched);
+    [...queries, settings].some((query) => query.isPending && !query.isFetched);
   const hasData =
     courses.entries !== undefined || queries.some((query) => query.data !== undefined);
 
@@ -41,6 +45,11 @@ export function useOverview() {
   // such as the lessons after a retry of the courses.
   const [isShown, setIsShown] = useState(false);
   if (!isShown && !isLoading && hasData) setIsShown(true);
+
+  const hasNoLessons =
+    courses.entries?.every(({ progress }) =>
+      progress?.lessons.every(({ status }) => status === 'NOT_STARTED'),
+    ) ?? false;
 
   return {
     isLoading: isLoading && !isShown,
@@ -54,6 +63,9 @@ export function useOverview() {
         failure.retry();
       },
     },
+    /** Whether this user has done nothing yet and was not asked how fast they are. */
+    isUnasked:
+      settings.data?.starting_point === null && hasNoLessons && latest.data?.items.length === 0,
     learning: {
       /** Also while they are loaded again. */
       isLoading: courses.isPending || (next !== undefined && lesson.isPending),
@@ -61,6 +73,8 @@ export function useOverview() {
       entry,
       next,
       objective: lesson.data?.content.objective,
+      /** For someone who can solve a cube and does not follow the lessons. */
+      instead: hasNoLessons ? stepInsteadOfLesson(settings.data?.starting_point) : undefined,
     },
     /** Each is undefined when it could not be loaded. */
     streak: streak.data,

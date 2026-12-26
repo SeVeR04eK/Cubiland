@@ -19,8 +19,10 @@ const TIMER = (
 );
 
 /** The lesson to go on with, and its cube. */
-export function NextStep({ isLoading, entries, entry, next, objective }: Overview['learning']) {
+export function NextStep(learning: Overview['learning']) {
+  const { isLoading, entries, entry, next, objective, instead } = learning;
   if (isLoading) return <NextStepLoading label="Loading your lessons" />;
+  if (instead) return <StepInstead {...instead} />;
 
   // Without the lessons, the next one is only an id.
   const progress = next || !entry?.progress?.next_lesson_id ? entry?.progress : undefined;
@@ -93,6 +95,27 @@ export function NextStep({ isLoading, entries, entry, next, objective }: Overvie
         <h1 className={styles.title}>{title}</h1>
         <p className={styles.lead}>{text}</p>
         <div className={styles.actions}>{actions}</div>
+      </div>
+      <div className={styles.picture}>
+        <Cube {...cube} shadow className={styles.cube} />
+      </div>
+    </div>
+  );
+}
+
+/** What fits someone who can solve a cube already. */
+function StepInstead({ title, text, link, cube }: NonNullable<Overview['learning']['instead']>) {
+  return (
+    <div data-ground="mat" className={styles.mat}>
+      <div className={styles.about}>
+        <h1 className={styles.title}>{title}</h1>
+        <p className={styles.lead}>{text}</p>
+        <div className={styles.actions}>
+          <ButtonLink to={link.to} state={link.state}>
+            {link.label}
+          </ButtonLink>
+          {link.to !== '/timer' && TIMER}
+        </div>
       </div>
       <div className={styles.picture}>
         <Cube {...cube} shadow className={styles.cube} />

@@ -1,7 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { Navigate } from 'react-router';
 
 import { useAuthStore } from '@/features/identity';
 import { saveUnsavedSolves, useUnsavedSolves } from '@/features/solving';
+import { useAsked } from '@/features/welcome';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { Button, ButtonLink, MatPage, useFailureMessage } from '@/shared/ui';
 
@@ -43,6 +45,10 @@ export function OverviewPage() {
     failure.retry,
   );
 
+  // Before the rest has loaded, because a new user goes on from here at once.
+  if (overview.isUnasked && useAsked.getState().userId !== userId) {
+    return <Navigate to="/welcome" replace />;
+  }
   if (isLoading) return <OverviewLoading />;
   if (isEmpty) {
     return (
