@@ -14,7 +14,11 @@ from fastapi.testclient import TestClient
 from src.core.rate_limiting import limiter
 from src.main import api_app
 from src.modules.algorithms.application.attempt_service import AttemptService
-from src.modules.algorithms.presentation.dependencies import get_attempt_service
+from src.modules.algorithms.application.mark_service import MarkService
+from src.modules.algorithms.presentation.dependencies import (
+    get_attempt_service,
+    get_mark_service,
+)
 from src.modules.identity.domain.value_objects.role import Role
 from src.modules.identity.presentation.dependencies import (
     AuthenticatedUser,
@@ -24,6 +28,8 @@ from src.shared.domain import UserId
 
 ATTEMPTS = "/api/v1/algorithms/pll-t/attempts"
 BEST_TIMES = "/api/v1/algorithms/best-times"
+MARKS = "/api/v1/algorithms/marks"
+MARK = "/api/v1/algorithms/pll-t/mark"
 VALID_ATTEMPT = {
     "id": str(uuid4()),
     "duration_ms": 3_340,
@@ -37,6 +43,7 @@ def anonymous_client() -> Iterator[TestClient]:
     api_app.dependency_overrides[get_attempt_service] = lambda: AsyncMock(
         AttemptService
     )
+    api_app.dependency_overrides[get_mark_service] = lambda: AsyncMock(MarkService)
     limiter.reset()
     with_client = TestClient(api_app, raise_server_exceptions=False)
     try:
@@ -57,7 +64,14 @@ def client(anonymous_client: TestClient) -> TestClient:
 
 @pytest.mark.parametrize(
     ("method", "path"),
-    [("POST", ATTEMPTS), ("GET", ATTEMPTS), ("GET", BEST_TIMES)],
+    [
+        ("POST", ATTEMPTS),
+        ("GET", ATTEMPTS),
+        ("GET", BEST_TIMES),
+        ("GET", MARKS),
+        ("PUT", MARK),
+        ("DELETE", MARK),
+    ],
 )
 def test_every_endpoint_needs_a_signed_in_user(
     anonymous_client: TestClient, method: str, path: str
@@ -100,6 +114,22 @@ def test_save_reports_the_invalid_field(
 
     assert response.status_code == 422
     assert {item["field"] for item in response.json()["error"]["details"]} == {field}
+
+
+@pytest.mark.parametrize("method", ["PUT", "DELETE"])
+def test_unknown_case_cannot_be_marked(client: TestClient, method: str) -> None:
+    body = {"mark": "LEARNED"} if method == "PUT" else None
+
+    response = client.request(method, "/api/v1/algorithms/pll-q/mark", json=body)
+
+    assert response.status_code == 404
+
+
+@pytest.mark.parametrize(
+    "body", [{}, {"mark": "learned"}, {"mark": None}, {"mark": "LEARNED", "at": 1}]
+)
+def test_only_the_two_marks_can_be_set(client: TestClient, body: Any) -> None:
+    assert client.put(MARK, json=body).status_code == 422
 
 
 @pytest.mark.parametrize("limit", ["0", "101", "many"])

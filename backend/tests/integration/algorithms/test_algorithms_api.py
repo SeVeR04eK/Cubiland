@@ -14,7 +14,10 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from src.core.rate_limiting import limiter
 from src.infrastructure.database.session import get_session
 from src.main import api_app
-from src.modules.algorithms.infrastructure.models import AlgorithmAttemptModel
+from src.modules.algorithms.infrastructure.models import (
+    AlgorithmAttemptModel,
+    CaseMarkModel,
+)
 from src.modules.identity.domain.value_objects.role import Role
 from src.modules.identity.infrastructure.models import UserModel
 from src.modules.identity.presentation.dependencies import (
@@ -55,6 +58,18 @@ class Api(httpx2.AsyncClient):
         response = await self.get(f"{ALGORITHMS}/best-times")
         assert response.status_code == 200, response.text
         return response.json()["items"]
+
+    async def set_mark(self, case_id: str, mark: str | None) -> None:
+        path = f"{ALGORITHMS}/{case_id}/mark"
+        response = await (
+            self.put(path, json={"mark": mark}) if mark else self.delete(path)
+        )
+        assert response.status_code == 204, response.text
+
+    async def marks(self) -> dict[str, str]:
+        response = await self.get(f"{ALGORITHMS}/marks")
+        assert response.status_code == 200, response.text
+        return {item["case_id"]: item["mark"] for item in response.json()["items"]}
 
 
 def _body(**values: Any) -> dict[str, Any]:
@@ -212,6 +227,57 @@ async def test_deleting_the_account_deletes_its_attempts(
         await session.execute(delete(UserModel).where(UserModel.id == api.user.value))
 
     assert await _count(isolated_session_factory, api.user) == 0
+
+
+async def test_a_case_has_the_mark_that_was_set_last(api: Api) -> None:
+    assert await api.marks() == {}
+
+    await api.set_mark("pll-t", "LEARNING")
+    await api.set_mark("oll-27", "LEARNED")
+    await api.set_mark("pll-t", "LEARNED")
+
+    assert await api.marks() == {"oll-27": "LEARNED", "pll-t": "LEARNED"}
+
+
+async def test_a_mark_can_be_taken_away_more_than_once(api: Api) -> None:
+    await api.set_mark("pll-t", "LEARNING")
+    await api.set_mark("pll-y", "LEARNING")
+
+    await api.set_mark("pll-t", None)
+    await api.set_mark("pll-t", None)
+
+    assert await api.marks() == {"pll-y": "LEARNING"}
+
+
+async def test_the_same_mark_again_keeps_its_time(
+    api: Api, isolated_session_factory: Sessions
+) -> None:
+    async def marked_at() -> datetime | None:
+        async with isolated_session_factory() as session:
+            return await session.scalar(
+                select(CaseMarkModel.marked_at).where(
+                    CaseMarkModel.user_id == api.user.value
+                )
+            )
+
+    await api.set_mark("pll-t", "LEARNING")
+    first = await marked_at()
+    await api.set_mark("pll-t", "LEARNING")
+    assert await marked_at() == first
+
+    await api.set_mark("pll-t", "LEARNED")
+    assert await marked_at() != first
+
+
+async def test_marks_of_another_user_are_neither_shown_nor_changed(api: Api) -> None:
+    await api.set_mark("pll-t", "LEARNING")
+    api.user, api.other_user = api.other_user, api.user
+
+    assert await api.marks() == {}
+    await api.set_mark("pll-t", None)
+
+    api.user, api.other_user = api.other_user, api.user
+    assert await api.marks() == {"pll-t": "LEARNING"}
 
 
 async def _count(sessions: Sessions, user: UserId) -> int:
