@@ -6,7 +6,7 @@ from src.modules.identity.domain.exceptions import (
     EmailAlreadyExistsError,
     InvalidEmailVerificationTokenError,
 )
-from src.modules.identity.presentation.dependencies import get_auth_service
+from src.modules.identity.presentation.dependencies import get_registration_service
 
 
 class RegistrationAuthStub:
@@ -35,7 +35,7 @@ class RegistrationAuthStub:
 
 def test_email_verification_and_registration_http_statuses() -> None:
     auth = RegistrationAuthStub()
-    api_app.dependency_overrides[get_auth_service] = lambda: auth
+    api_app.dependency_overrides[get_registration_service] = lambda: auth
     client = TestClient(api_app)
     try:
         verified = client.post(
@@ -76,7 +76,7 @@ def test_email_verification_and_registration_http_statuses() -> None:
         )
     finally:
         client.close()
-        api_app.dependency_overrides.pop(get_auth_service, None)
+        api_app.dependency_overrides.pop(get_registration_service, None)
 
     assert verified.status_code == 204
     assert invalid_token.status_code == 400
@@ -93,7 +93,7 @@ def test_email_verification_is_rate_limited_per_client_ip() -> None:
     from src.core.rate_limiting import limiter
 
     auth = RegistrationAuthStub()
-    api_app.dependency_overrides[get_auth_service] = lambda: auth
+    api_app.dependency_overrides[get_registration_service] = lambda: auth
     client = TestClient(api_app)
     allowed = int(settings.email_verification_rate_limit.split("/")[0])
     limiter.reset()
@@ -105,7 +105,7 @@ def test_email_verification_is_rate_limited_per_client_ip() -> None:
     finally:
         limiter.reset()
         client.close()
-        api_app.dependency_overrides.pop(get_auth_service, None)
+        api_app.dependency_overrides.pop(get_registration_service, None)
 
     assert [response.status_code for response in responses[:allowed]] == [400] * allowed
     assert responses[-1].status_code == 429

@@ -148,6 +148,13 @@ class RefreshSession:
     def device(self) -> Device:
         return self._device
 
+    def is_valid_for(self, user_id: UserId, *, at: datetime) -> bool:
+        return (
+            self._user_id == user_id
+            and self._revoked_at is None
+            and self._expires_at > at
+        )
+
 
 def _as_utc(value: datetime | None, field_name: str, fallback: datetime) -> datetime:
     if value is None:

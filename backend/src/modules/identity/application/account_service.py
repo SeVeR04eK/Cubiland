@@ -1,13 +1,10 @@
-import hashlib
-import secrets
 from dataclasses import dataclass
-from datetime import timedelta
-from uuid import uuid4
 
 import structlog
 
 from src.modules.identity.application.account_emails import (
     CONFIRM_EMAIL_SUBJECT,
+    EMAIL_CHANGE_LIFETIME,
     EMAIL_CHANGED_SUBJECT,
     PASSWORD_CHANGED_SUBJECT,
     render_confirm_email,
@@ -21,6 +18,10 @@ from src.modules.identity.application.contracts import (
     PasswordHasher,
 )
 from src.modules.identity.application.email_outbox import EmailDeliveryMessage
+from src.modules.identity.application.link_tokens import (
+    link_token_hash,
+    new_link_token,
+)
 from src.modules.identity.application.passwords import (
     hash_password,
     validate_new_password,
@@ -40,8 +41,6 @@ from src.modules.identity.domain.value_objects.email import Email
 from src.shared.domain import UserId
 
 security_logger = structlog.get_logger("security")
-
-EMAIL_CHANGE_LIFETIME_HOURS = 24
 
 
 @dataclass(frozen=True, slots=True)
@@ -110,8 +109,8 @@ class AccountService:
             # Nor may an address that someone else asked for with the old password.
             await work.email_changes.delete(user_id)
             await work.email_outbox.add(
-                _email(
-                    user,
+                EmailDeliveryMessage.create(
+                    user.id,
                     user.email,
                     PASSWORD_CHANGED_SUBJECT,
                     render_password_changed_email(self._frontend_url, now),
@@ -135,31 +134,29 @@ class AccountService:
             if await work.users.get_by_email(address) is not None:
                 raise EmailAlreadyExistsError()
             now = self._clock()
-            raw_token = secrets.token_urlsafe(32)
+            raw_token = new_link_token()
             await work.email_changes.save(
                 EmailChange(
                     user_id,
                     address,
-                    _token_hash(raw_token),
+                    link_token_hash(raw_token),
                     created_at=now,
-                    expires_at=now + timedelta(hours=EMAIL_CHANGE_LIFETIME_HOURS),
+                    expires_at=now + EMAIL_CHANGE_LIFETIME,
                 )
             )
             await work.email_outbox.add(
-                _email(
-                    user,
+                EmailDeliveryMessage.create(
+                    user.id,
                     address,
                     CONFIRM_EMAIL_SUBJECT,
-                    render_confirm_email(
-                        self._frontend_url, raw_token, EMAIL_CHANGE_LIFETIME_HOURS
-                    ),
+                    render_confirm_email(self._frontend_url, raw_token),
                 )
             )
         security_logger.info("security_event_email_change_requested")
 
     async def confirm_email_change(self, raw_token: str) -> None:
         """Use the new address from now on. Whoever has the token can read its mail."""
-        token_hash = _token_hash(raw_token)
+        token_hash = link_token_hash(raw_token)
         async with self._unit_of_work.transaction() as work:
             # The first lookup only finds which user to lock. The change is read
             # again after that, because it may be used or replaced by then.
@@ -181,8 +178,8 @@ class AccountService:
             # Links that were sent to the old address must not open the account.
             await work.password_reset_tokens.invalidate_active_for_user(user.id, at=now)
             await work.email_outbox.add(
-                _email(
-                    user,
+                EmailDeliveryMessage.create(
+                    user.id,
                     old_email,
                     EMAIL_CHANGED_SUBJECT,
                     render_email_changed_email(
@@ -228,19 +225,3 @@ class AccountService:
         if throttle is not None:
             await throttle.clear(user.email, client_ip)
         return user
-
-
-def _token_hash(raw_token: str) -> str:
-    return hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
-
-
-def _email(
-    user: User, recipient: Email, subject: str, body: str
-) -> EmailDeliveryMessage:
-    return EmailDeliveryMessage(
-        id=uuid4(),
-        user_id=user.id.value,
-        recipient=recipient.value,
-        subject=subject,
-        body=body,
-    )

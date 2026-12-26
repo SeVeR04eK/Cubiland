@@ -13,12 +13,15 @@ from src.modules.identity.domain.entities.user import User
 from src.modules.identity.domain.value_objects.device import Device
 from src.modules.identity.domain.value_objects.email import Email
 from src.modules.identity.domain.value_objects.password_hash import PasswordHash
-from src.modules.identity.presentation.dependencies import get_auth_service
+from src.modules.identity.presentation.dependencies import (
+    get_auth_service,
+    get_registration_service,
+)
 
 CREATED_AT = datetime(2026, 12, 1, 12, 0, tzinfo=UTC)
 
 
-class ProfilePortAuthStub:
+class ProfilePortStub:
     """Raises the errors Identity's AccountProfiles port reports."""
 
     async def register(
@@ -52,7 +55,8 @@ def _register(client: TestClient, username: str, display_name: str = "Player One
 
 
 def test_profile_port_errors_keep_their_http_statuses() -> None:
-    api_app.dependency_overrides[get_auth_service] = lambda: ProfilePortAuthStub()
+    for service in (get_registration_service, get_auth_service):
+        api_app.dependency_overrides[service] = lambda: ProfilePortStub()
     client = TestClient(api_app)
     limiter.reset()
     try:
@@ -66,7 +70,8 @@ def test_profile_port_errors_keep_their_http_statuses() -> None:
     finally:
         limiter.reset()
         client.close()
-        api_app.dependency_overrides.pop(get_auth_service, None)
+        for service in (get_registration_service, get_auth_service):
+            api_app.dependency_overrides.pop(service, None)
 
     assert created.status_code == 201
     body = created.json()
@@ -79,7 +84,7 @@ def test_profile_port_errors_keep_their_http_statuses() -> None:
 
 
 def test_registration_limits_the_display_name_to_30_characters() -> None:
-    api_app.dependency_overrides[get_auth_service] = lambda: ProfilePortAuthStub()
+    api_app.dependency_overrides[get_registration_service] = lambda: ProfilePortStub()
     client = TestClient(api_app)
     limiter.reset()
     try:
@@ -88,7 +93,7 @@ def test_registration_limits_the_display_name_to_30_characters() -> None:
     finally:
         limiter.reset()
         client.close()
-        api_app.dependency_overrides.pop(get_auth_service, None)
+        api_app.dependency_overrides.pop(get_registration_service, None)
 
     assert longest.status_code == 201
     assert longest.json()["display_name"] == "x" * 30

@@ -1,5 +1,6 @@
 import asyncio
 import secrets
+import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Annotated
@@ -19,15 +20,17 @@ from src.core.config import settings
 from src.core.rate_limiting import client_ip as resolve_client_ip
 from src.core.rate_limiting import limiter
 from src.modules.identity.application.account_service import AccountService
-from src.modules.identity.application.auth_service import (
-    IdentityAuthService,
-)
+from src.modules.identity.application.auth_service import AuthService
 from src.modules.identity.application.exceptions import (
     EmailDeliveryError,
     InvalidAccountProfileError,
     PasswordResetOutboxPersistenceError,
     UsernameUnavailableError,
 )
+from src.modules.identity.application.password_reset_service import (
+    PasswordResetService,
+)
+from src.modules.identity.application.registration_service import RegistrationService
 from src.modules.identity.application.session_service import SessionService
 from src.modules.identity.domain.exceptions import (
     AccountThrottleUnavailableError,
@@ -53,6 +56,8 @@ from src.modules.identity.presentation.dependencies import (
     get_account_service,
     get_auth_service,
     get_current_user,
+    get_password_reset_service,
+    get_registration_service,
     get_session_service,
     validate_cookie_request,
 )
@@ -152,10 +157,10 @@ def _confirmed_change() -> Iterator[None]:
 async def register(
     request: Request,
     body: RegisterRequest,
-    auth: Annotated[IdentityAuthService, Depends(get_auth_service)],
+    registration: Annotated[RegistrationService, Depends(get_registration_service)],
 ) -> AccountProfileResponse:
     try:
-        user, profile = await auth.register(
+        user, profile = await registration.register(
             str(body.email),
             body.password,
             body.username,
@@ -197,10 +202,10 @@ async def register(
 async def verify_email(
     request: Request,
     body: VerifyEmailRequest,
-    auth: Annotated[IdentityAuthService, Depends(get_auth_service)],
+    registration: Annotated[RegistrationService, Depends(get_registration_service)],
 ) -> Response:
     try:
-        await auth.verify_email(body.token)
+        await registration.verify_email(body.token)
     except InvalidEmailVerificationTokenError:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST) from None
     return Response(status_code=status.HTTP_204_NO_CONTENT)
@@ -211,10 +216,10 @@ async def verify_email(
 async def resend_verification(
     request: Request,
     body: ResendVerificationRequest,
-    auth: Annotated[IdentityAuthService, Depends(get_auth_service)],
+    registration: Annotated[RegistrationService, Depends(get_registration_service)],
 ) -> Response:
     try:
-        await auth.resend_verification(body.email)
+        await registration.resend_verification(body.email)
     except InvalidEmailError:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY) from None
     except EmailDeliveryError:
@@ -229,13 +234,11 @@ async def resend_verification(
 async def request_password_reset(
     request: Request,
     body: PasswordResetRequest,
-    auth: Annotated[IdentityAuthService, Depends(get_auth_service)],
+    resets: Annotated[PasswordResetService, Depends(get_password_reset_service)],
 ) -> Response:
-    import time
-
     start = time.perf_counter()
     try:
-        await auth.request_password_reset(body.email)
+        await resets.request(body.email)
     except InvalidEmailError:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY) from None
     except PasswordResetOutboxPersistenceError:
@@ -255,10 +258,10 @@ async def request_password_reset(
 async def reset_password(
     request: Request,
     body: PasswordResetConfirmRequest,
-    auth: Annotated[IdentityAuthService, Depends(get_auth_service)],
+    resets: Annotated[PasswordResetService, Depends(get_password_reset_service)],
 ) -> Response:
     try:
-        reset = await auth.reset_password(body.token, body.new_password)
+        reset = await resets.reset(body.token, body.new_password)
     except InvalidPasswordError:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY) from None
     except CompromisedPasswordCheckUnavailableError:
@@ -274,7 +277,7 @@ async def login(
     request: Request,
     body: LoginRequest,
     response: Response,
-    auth: Annotated[IdentityAuthService, Depends(get_auth_service)],
+    auth: Annotated[AuthService, Depends(get_auth_service)],
 ) -> LoginResponse:
     # Bad credentials, inactive and unverified accounts all return the same 401,
     # so a caller cannot learn account state; only the logs tell them apart.
@@ -317,7 +320,7 @@ async def login(
 async def refresh(
     request: Request,
     response: Response,
-    auth: Annotated[IdentityAuthService, Depends(get_auth_service)],
+    auth: Annotated[AuthService, Depends(get_auth_service)],
     _csrf: Annotated[None, Depends(validate_cookie_request)],
 ) -> Response | LoginResponse:
     refresh_token = request.cookies.get(settings.refresh_cookie_name)
@@ -469,7 +472,7 @@ async def confirm_email_change(
 async def logout(
     request: Request,
     response: Response,
-    auth: Annotated[IdentityAuthService, Depends(get_auth_service)],
+    auth: Annotated[AuthService, Depends(get_auth_service)],
     _csrf: Annotated[None, Depends(validate_cookie_request)],
 ) -> Response:
     refresh_token = request.cookies.get(settings.refresh_cookie_name)
@@ -491,7 +494,7 @@ async def logout(
 async def logout_all(
     response: Response,
     user: Annotated[AuthenticatedUser, Depends(get_current_user)],
-    auth: Annotated[IdentityAuthService, Depends(get_auth_service)],
+    auth: Annotated[AuthService, Depends(get_auth_service)],
     _csrf: Annotated[None, Depends(validate_cookie_request)],
 ) -> Response:
     revoked_count = await auth.logout_all(user.id)
