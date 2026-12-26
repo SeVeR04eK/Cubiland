@@ -1,5 +1,16 @@
+.head {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .title {
   font: var(--type-label);
+}
+
+.kind {
+  margin-block: 12px 16px;
 }
 
 .choices {

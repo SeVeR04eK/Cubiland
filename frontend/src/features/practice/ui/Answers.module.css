@@ -37,6 +37,12 @@
   font: var(--type-small-strong);
 }
 
+.note {
+  display: block;
+  color: var(--mat-text);
+  font: var(--type-label-quiet);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .answer:not([aria-disabled='true']):hover {
     background-color: #3a404c;

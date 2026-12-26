@@ -1,19 +1,26 @@
-import { type Algorithm, ALGORITHMS, cubeOf, groupsOf } from '@/features/algorithms';
+import {
+  type Algorithm,
+  ALGORITHMS,
+  type AlgorithmSet,
+  cubeOf,
+  groupsOf,
+} from '@/features/algorithms';
 import { type CubeState, cubeStateFromMoves } from '@/shared/lib/cubeState';
 
 /** How many questions a drill has (BR-PRC-002). */
 export const QUESTION_COUNT = 10;
 const ANSWER_COUNT = 4;
 
-/** The cases to tell apart: the pieces of the last layer that are not in place yet. */
-export const CASES = ALGORITHMS.filter(({ set }) => set === 'PLL');
-/** With the corners in their names only, as the edges tell no two groups apart. */
-export const CASE_GROUPS = groupsOf(CASES).map(({ name }) => ({
-  name,
-  label: name.split(',')[0]!,
-}));
+const casesOf = (wanted: AlgorithmSet) => ALGORITHMS.filter(({ set }) => set === wanted);
+/** The cases to tell apart. Those of one drill belong to one set. */
+export const CASES = { PLL: casesOf('PLL'), OLL: casesOf('OLL') };
 
-export const caseOf = (id: string) => CASES.find((item) => item.id === id);
+/** With the corners in their names only, as the edges tell no two groups apart. */
+const groupsIn = (set: AlgorithmSet) =>
+  groupsOf(CASES[set]).map(({ name }) => ({ name, label: name.split(',')[0]! }));
+export const CASE_GROUPS = { PLL: groupsIn('PLL'), OLL: groupsIn('OLL') };
+
+export const caseOf = (id: string) => ALGORITHMS.find((item) => item.id === id);
 
 export interface Question {
   right: Algorithm;
@@ -50,16 +57,18 @@ function drawCases(cases: readonly Algorithm[], count: number, random: Random): 
 }
 
 /**
- * Two cases that look alike, because the difference is what there is to learn,
- * and one from elsewhere, from those that are practised if possible.
+ * Two cases that look alike, because the difference is what there is to learn, and
+ * one from elsewhere. All come from those that are practised if possible: a name
+ * that was never asked for is easy to rule out.
  */
 function answersFor(right: Algorithm, cases: readonly Algorithm[], random: Random): Algorithm[] {
-  const others = shuffled(CASES, random).filter((item) => item !== right);
+  const others = shuffled(CASES[right.set], random).filter((item) => item !== right);
   const alike = others.filter(({ group }) => group === right.group);
   const elsewhere = others.filter((item) => !alike.includes(item));
   const wrong = [
     ...alike.slice(0, 2),
     ...elsewhere.filter((item) => cases.includes(item)),
+    ...alike.slice(2).filter((item) => cases.includes(item)),
     ...elsewhere,
   ];
   return shuffled([right, ...wrong.slice(0, ANSWER_COUNT - 1)], random);
@@ -69,9 +78,17 @@ const TURNS = ['', 'U', 'U2', "U'"];
 /** The colours of the sides in the order in which they stand around the cube. */
 const AROUND = 'GOBR';
 
-/** The case with its top turned, on a cube that is held with another side in front. */
-export function caseOnCube(algorithm: Algorithm, turn: number, front: number): CubeState {
-  const cube = cubeStateFromMoves(TURNS[turn]!, cubeOf(algorithm));
+/**
+ * The case with its top turned, on a cube that is held with another side in front.
+ * Its moves leave the cube solved or as it is given.
+ */
+export function caseOnCube(
+  algorithm: Algorithm,
+  turn: number,
+  front: number,
+  after?: CubeState,
+): CubeState {
+  const cube = cubeStateFromMoves(TURNS[turn]!, cubeOf(algorithm, after));
   const recoloured = Object.entries(cube).map(([face, stickers]: [string, string]) => [
     face,
     stickers.replace(/[GOBR]/g, (color) => AROUND[(AROUND.indexOf(color) + front) % 4]!),
@@ -85,9 +102,11 @@ export function createQuestions(
   random: Random = Math.random,
 ): Question[] {
   const quarter = () => Math.floor(random() * 4);
+  /** Any case of PLL can follow one of OLL, so only yellow tells which one it is. */
+  const anyPll = () => caseOnCube(shuffled(CASES.PLL, random)[0]!, quarter(), 0);
   return drawCases(cases, QUESTION_COUNT, random).map((right) => ({
     right,
-    cube: caseOnCube(right, quarter(), quarter()),
+    cube: caseOnCube(right, quarter(), quarter(), right.set === 'OLL' ? anyPll() : undefined),
     answers: answersFor(right, cases, random),
   }));
 }

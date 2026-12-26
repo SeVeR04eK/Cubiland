@@ -10,8 +10,6 @@
   position: relative;
   max-width: 100%;
   border-radius: var(--radius-control);
-  background-color: var(--sheet-soft);
-  color: var(--sheet-ink);
 }
 
 /* On the mat the row is dark and the selected value is light. */
@@ -23,6 +21,17 @@
 [data-ground='mat'] .selected {
   background-color: #fff;
   color: var(--sheet-ink);
+}
+
+/* After the mat, because a sheet can lie on it. */
+[data-ground='sheet'] .choice {
+  background-color: var(--sheet-soft);
+  color: var(--sheet-ink);
+}
+
+[data-ground='sheet'] .selected {
+  background-color: var(--sheet-ink);
+  color: #fff;
 }
 
 .choice:has(:disabled) {
@@ -69,8 +78,6 @@
 .selected {
   position: absolute;
   inset: 0;
-  background-color: var(--sheet-ink);
-  color: #fff;
   clip-path: inset(50%);
   pointer-events: none;
   transition: clip-path var(--duration-transition) var(--easing-out);

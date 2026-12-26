@@ -1,7 +1,7 @@
-import { ALGORITHMS, cubeOf } from '@/features/algorithms';
+import { ALGORITHMS, type AlgorithmSet, cubeOf } from '@/features/algorithms';
 import { BEGINNER_LESSONS, LESSON_IDS, lessonGuide } from '@/features/learning';
 import type { Decimals } from '@/features/solving';
-import { cubeStateFromMoves } from '@/shared/lib/cubeState';
+import { type CubeState, cubeStateFromMoves } from '@/shared/lib/cubeState';
 import type { CubePose } from '@/shared/ui';
 
 import type { DrillName, NewDrillResult } from '../api/types';
@@ -40,6 +40,12 @@ const DURING_A_SOLVE: CubePose = {
   progress: 0.4,
 };
 
+/** A case of each set, as "Name the case" shows it. */
+export const CASE_EXAMPLES: Record<AlgorithmSet, CubeState> = {
+  PLL: caseOnCube(caseOf('pll-t')!, 0, 1),
+  OLL: caseOnCube(caseOf('oll-27')!, 0, 1, cubeOf(caseOf('pll-t')!)),
+};
+
 const WHITE_CROSS_LESSON = BEGINNER_LESSONS.findIndex(({ title }) => title === 'White cross') + 1;
 
 /** The drills that can be done, in the order of the list. */
@@ -52,7 +58,7 @@ export const DRILLS: readonly [Drill, ...Drill[]] = [
     shortText: 'Say which case it is before you turn anything.',
     details: 'Ten questions from the cases you pick. Colours and angle change every time.',
     start: 'Start ten questions',
-    cube: { state: caseOnCube(caseOf('pll-t')!, 0, 1) },
+    cube: { state: CASE_EXAMPLES.PLL },
     untried: 'Not tried yet',
     outcome: ({ success_count, attempt_count }) => `${success_count} of ${attempt_count} right`,
   },

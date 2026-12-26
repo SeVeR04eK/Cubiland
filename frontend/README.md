@@ -400,15 +400,16 @@ timer. `lib/drills.ts` lists the ones that can be done, with their texts.
 - **`/practice/:drill/result`** gets the finished drill as router state, so it also
   survives a reload.
 
-**Name the case** asks ten questions about the 21 cases of PLL. `lib/questions.ts`
-draws them: every chosen case comes once before one comes again, each with the top
-turned and other colours in front. Two of the wrong names are from the same group as
-the right one. The time runs from the picture to the answer, and the next question
-waits until the user goes on. The chosen groups stay in this browser
-(`model/chosenGroups.ts`). The result compares the cases that were mixed up, and its
-button starts the drill with only those that were missed, given as router state. How to
-recognise a case is said by `recognitionOf` of the algorithms. It describes the picture
-of the case, so the two always stand together.
+**Name the case** asks ten questions about the 21 cases of PLL or the 57 of OLL.
+`lib/questions.ts` draws them: every chosen case comes once before one comes again, each
+with the top turned and other colours in front. A case of OLL also has a random case of
+PLL below its yellow stickers, so that only they tell which one it is. Two of the wrong
+names are from the same group as the right one. The time runs from the picture to the
+answer, and the next question waits until the user goes on. The chosen set and the
+groups of both sets stay in this browser (`model/chosenGroups.ts`). The result compares
+the cases that were mixed up, and its button starts the drill with only those that were
+missed, given as router state. How to recognise a case is said by `recognitionOf` of the
+algorithms. It describes the picture of the case, so the two always stand together.
 
 **One algorithm** measures the same moves ten times with `useHoldTimer`. The case is
 in the address, `?case=pll-t`, for the list as well as for the drill, and any case of

@@ -24,11 +24,11 @@ export interface CasesLocationState {
 
 /** Ten questions about the last layer. The time runs from the picture to the answer. */
 export function NameTheCaseDrill({ drill }: { drill: Drill }) {
-  const chosen = useChosenGroups().cases;
+  const { set, cases: chosen } = useChosenGroups();
   const given = (useLocation().state as CasesLocationState | null)?.cases;
   const [questions] = useState(() => {
     const only = given?.flatMap((id) => caseOf(id) ?? []) ?? [];
-    return createQuestions([only, chosen, CASES].find((cases) => cases.length > 0)!);
+    return createQuestions([only, chosen, CASES[set]].find((cases) => cases.length > 0)!);
   });
   const [attempts, setAttempts] = useState<CaseAttempt[]>([]);
   // The answer to the last question is looked at before the next one comes.
@@ -87,6 +87,7 @@ export function NameTheCaseDrill({ drill }: { drill: Drill }) {
           <Cube state={question.cube} shadow label="The case to name" className={styles.cube} />
           <Answers
             answers={question.answers.map(({ name }) => name)}
+            notes={question.answers.map(({ nickname }) => nickname)}
             onAnswer={answer}
             className={styles.answers}
           />

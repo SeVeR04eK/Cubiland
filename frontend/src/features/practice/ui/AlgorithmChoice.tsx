@@ -34,7 +34,7 @@ export function AlgorithmChoice({ drill, algorithm, isPhone }: AlgorithmChoicePr
       }
       isPhone={isPhone}
     >
-      {CASES.map(({ id, name }) => (
+      {CASES.PLL.map(({ id, name }) => (
         <SheetFilter
           key={id}
           selected={id === algorithm.id}
