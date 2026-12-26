@@ -43,9 +43,24 @@ export function LeaderboardPage() {
   });
   const { hasFailed, isRetrying, retry } = loadFailure(signedIn ? [own, ranked] : [ranked]);
 
+  if (hasFailed) {
+    return (
+      <MatPage
+        cube="stuck"
+        title="The leaderboard did not load"
+        text="Check your connection, then load it again."
+        actions={
+          <Button loading={isRetrying} loadingLabel="Loading" onClick={retry}>
+            Load it again
+          </Button>
+        }
+      />
+    );
+  }
+
   return (
-    <main className={styles.page}>
-      <div data-ground="mat" className={styles.head}>
+    <div data-ground="sheet" className={styles.sheet}>
+      <div className={styles.head}>
         <h1 className={styles.title}>Leaderboards</h1>
         <div role="group" aria-label="Ranked by" className={styles.boards}>
           {BOARDS.map(({ board, label }) => (
@@ -59,40 +74,22 @@ export function LeaderboardPage() {
           ))}
         </div>
       </div>
-      {hasFailed ? (
-        <MatPage
-          cube="stuck"
-          title="The leaderboard did not load"
-          text="Check your connection, then load it again."
-          actions={
-            <Button loading={isRetrying} loadingLabel="Loading" onClick={retry}>
-              Load it again
-            </Button>
-          }
-        />
-      ) : (
-        <div data-ground="sheet" className={styles.sheet}>
-          <p className={styles.own}>
-            {signedIn ? (
-              own.data && (
-                <OwnPlace own={own.data} board={current.board} missing={current.missing} />
-              )
-            ) : (
-              <>
-                Do you want a place here? <TextLink to="/register">Create an account</TextLink> and
-                make your profile public.
-              </>
-            )}
-          </p>
-          <Places board={current.board} ranked={ranked.data} />
-          <p className={styles.note}>
-            Everyone with a public profile is ranked, by what they have saved themselves. Nobody
-            checks the times, but those under 2.50 seconds do not count. The places are renewed
-            every hour.
-          </p>
-        </div>
-      )}
-    </main>
+      <p className={styles.own}>
+        {signedIn ? (
+          own.data && <OwnPlace own={own.data} board={current.board} missing={current.missing} />
+        ) : (
+          <>
+            Do you want a place here? <TextLink to="/register">Create an account</TextLink> and make
+            your profile public.
+          </>
+        )}
+      </p>
+      <Places board={current.board} ranked={ranked.data} />
+      <p className={styles.note}>
+        Everyone with a public profile is ranked, by what they have saved themselves. Nobody checks
+        the times, but those under 2.50 seconds do not count. The places are renewed every hour.
+      </p>
+    </div>
   );
 }
 

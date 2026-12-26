@@ -37,7 +37,7 @@ export interface Shop {
 }
 
 export interface CoinChange {
-  source: 'ACHIEVEMENT' | 'LESSON' | 'PURCHASE';
+  source: 'ACHIEVEMENT' | 'CHALLENGE' | 'LESSON' | 'PURCHASE';
   /** The achievement, the id of the lesson, or the item. */
   reference: string;
   /** Below zero for a purchase. */
