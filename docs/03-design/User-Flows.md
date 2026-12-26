@@ -52,10 +52,19 @@ The numbers in brackets are the numbers of the screens in Figma and in `frontend
 **Goal:** Introduce new users to Cubiland and prepare their initial experience.
 
 1. After the first sign-in, Cubiland asks how fast the user solves a cube (02-02). There are five answers, and the step can be skipped.
-2. The next page suggests a first step (02-03): start lesson 1, time a solve, or go to the overview.
-3. The overview of the first day shows lesson 1 and explains what appears after the first solves (03-01).
+2. The next page suggests a first step (02-03) beside the timer and the way to the overview:
 
-**Not decided yet:** the five answers and what each one opens.
+   | Answer | First step |
+   |---|---|
+   | I can't solve it yet | Lesson 1 |
+   | In about a minute | The PLL cases, beginning with the four that only move edges |
+   | In 30 seconds | Name the case with all 21 PLL cases |
+   | In 20 seconds | The OLL cases |
+   | In 12 seconds or less | The timer, without a page in between |
+
+3. The overview of the first day shows lesson 1, or the first step of the answer until a lesson is started, and explains what appears after the first solves (03-01).
+
+Only an account without a solve and without a started lesson is asked. The answer is saved with the settings.
 
 ### UF-03 — Course Learning
 

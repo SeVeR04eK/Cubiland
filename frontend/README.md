@@ -212,6 +212,21 @@ server: nothing on it is loaded, so nothing on it can fail or move.
 - **Today's scramble** is `dailyScramble()`, the same for everyone on a day. "Time it
   now" hands it to the timer as router state.
 
+## Starting point
+
+`src/features/welcome` asks a new user one question at `/welcome`: how fast they
+solve a cube. The answer is saved as `starting_point` in the settings and only picks
+what comes first. `lib/startingPoints.ts` is the one list of the answers and of the
+step that each one opens.
+
+- **Who is asked:** the overview leads to the question if it was never answered or
+  skipped and there is no solve and no started lesson. `useAsked` remembers who has
+  seen it, so nobody is sent there twice before the app is loaded again.
+- **After it:** `/welcome/:answer` shows the first step beside the timer. "12 seconds
+  or less" opens the timer at once, and "Skip" the overview.
+- **On the overview:** the same step stands in the place of the next lesson until the
+  user starts a lesson.
+
 ## Overview
 
 `src/features/overview` is the home page at `/` of a signed-in user. It shows the
@@ -476,7 +491,7 @@ imports from solving, never the other way round.
 ```text
 src/
 ├── app/         # App root, providers, routes and app-level pages
-├── features/    # Feature modules (algorithms, identity, learning, overview, practice, profile, settings, solving, start, statistics)
+├── features/    # Feature modules (algorithms, identity, learning, overview, practice, profile, settings, solving, start, statistics, welcome)
 ├── services/    # API client (tokens, refresh, CSRF) and other integrations
 ├── shared/
 │   ├── config/  # Environment configuration
