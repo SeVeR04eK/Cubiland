@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Protocol
 
 from src.modules.identity.domain.entities.email_change import EmailChange
@@ -14,3 +15,7 @@ class EmailChangeRepository(Protocol):
         ...
 
     async def delete(self, user_id: UserId) -> None: ...
+
+    async def delete_expired(self, *, at: datetime) -> int:
+        """Delete what is of no use to anyone after ``at``; return how many."""
+        ...

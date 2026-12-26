@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 from cryptography.fernet import Fernet, InvalidToken
-from sqlalchemy import or_, select, update
+from sqlalchemy import and_, delete, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.config import Settings, settings
@@ -185,6 +185,25 @@ class SqlAlchemyEmailOutboxRepository:
         model.lease_token = None
         model.lease_expires_at = None
         return True
+
+    async def delete_finished(
+        self, *, sent_before: datetime, failed_before: datetime
+    ) -> int:
+        result = await self._session.execute(
+            delete(EmailOutboxModel).where(
+                or_(
+                    and_(
+                        EmailOutboxModel.status == "sent",
+                        EmailOutboxModel.sent_at <= sent_before,
+                    ),
+                    and_(
+                        EmailOutboxModel.status == "failed",
+                        EmailOutboxModel.failed_at <= failed_before,
+                    ),
+                )
+            )
+        )
+        return int(getattr(result, "rowcount", 0))
 
     def _cipher(self) -> Fernet:
         if self._fernet is None:

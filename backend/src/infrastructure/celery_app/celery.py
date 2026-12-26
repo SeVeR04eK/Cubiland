@@ -1,4 +1,5 @@
 from celery import Celery
+from celery.schedules import crontab
 
 from src.core.config import settings
 
@@ -9,7 +10,10 @@ app = Celery(
         if settings.celery_broker_url is not None
         else None
     ),
-    include=["src.infrastructure.celery_app.email_tasks"],
+    include=[
+        "src.infrastructure.celery_app.cleanup_tasks",
+        "src.infrastructure.celery_app.email_tasks",
+    ],
 )
 app.conf.update(
     task_default_queue=settings.celery_task_default_queue,
@@ -39,6 +43,11 @@ app.conf.update(
         "scan-pending-email-outbox": {
             "task": "identity.email_outbox.scan_pending",
             "schedule": 30.0,
+        },
+        "delete-expired-identity-data": {
+            "task": "identity.cleanup.delete_expired",
+            # In UTC: at night in Europe, where few people are online.
+            "schedule": crontab(hour=2, minute=30),
         },
     },
 )
