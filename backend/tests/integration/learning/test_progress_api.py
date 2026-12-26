@@ -29,7 +29,7 @@ from src.modules.identity.presentation.dependencies import (
 from src.modules.learning.domain import PublicationStatus
 from src.modules.learning.infrastructure.models import UserLessonProgressModel
 from src.shared.domain import UserId
-from tests.integration.database.test_database import isolated_database
+from tests.integration.isolated_database import isolated_database
 from tests.integration.learning.test_course_content import import_courses
 from tests.unit.content_management.builders import course, lesson, section
 

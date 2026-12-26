@@ -15,6 +15,7 @@ try to defeat deliberate evasion (``importlib``, ``getattr`` and the like).
 """
 
 import ast
+import re
 from pathlib import Path
 
 import pytest
@@ -237,6 +238,20 @@ def test_modules_use_only_allowed_modules(module: str) -> None:
             if not any(name == item or name.startswith(f"{item}.") for item in allowed)
         }
         assert foreign == set(), path
+
+
+@pytest.mark.parametrize(
+    "path",
+    sorted(MODULES.glob("*/application/**/*.py")),
+    ids=lambda path: str(path.relative_to(MODULES)),
+)
+def test_application_code_imports_no_infrastructure(path: Path) -> None:
+    forbidden = re.compile(
+        r"(fastapi|sqlalchemy|redis|celery|src\.infrastructure|src\.core\.config"
+        r"|src\.modules\.\w+\.(infrastructure|presentation))(\.|$)"
+    )
+
+    assert [name for name in _imported_modules(path) if forbidden.match(name)] == []
 
 
 @pytest.mark.parametrize(

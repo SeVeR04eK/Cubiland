@@ -22,7 +22,7 @@ from src.modules.identity.presentation.dependencies import (
 )
 from src.modules.user_profiles.infrastructure.models import UserSettingsModel
 from src.shared.domain import UserId
-from tests.integration.database.test_database import isolated_database
+from tests.integration.isolated_database import isolated_database
 
 type Sessions = async_sessionmaker[AsyncSession]
 

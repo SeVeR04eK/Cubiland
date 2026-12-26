@@ -11,7 +11,6 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from src.composition.content_management import build_course_import_service
 from src.modules.content_management.application.course_content import AuthoredCourse
 from src.modules.content_management.application.import_service import ImportReport
-from src.modules.identity.infrastructure.runtime import SystemClock
 from src.modules.learning.application.course_service import CourseService
 from src.modules.learning.application.exceptions import ContentNotAvailableError
 from src.modules.learning.domain import PublicationStatus
@@ -20,6 +19,7 @@ from src.modules.learning.infrastructure.repositories import (
     SqlAlchemyPublishedCourseRepository,
 )
 from src.modules.learning.presentation.dependencies import get_course_service
+from src.shared.clock import SystemClock
 from tests.unit.content_management.builders import course, lesson, section
 
 type Sessions = async_sessionmaker[AsyncSession]

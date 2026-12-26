@@ -25,7 +25,7 @@ from src.modules.identity.domain.exceptions import (
 from src.modules.identity.domain.value_objects.email import Email
 from src.modules.identity.domain.value_objects.password_hash import PasswordHash
 from src.shared.domain import UserId
-from tests.unit.identity.test_auth_service import (
+from tests.unit.identity.fakes import (
     NOW,
     USER_ID,
     FakeClock,
@@ -33,7 +33,7 @@ from tests.unit.identity.test_auth_service import (
     FakeSessions,
     FakeUnitOfWork,
     FakeUsers,
-    _session,
+    refresh_session,
 )
 
 CURRENT = "the current passphrase"
@@ -127,7 +127,7 @@ def test_get_account_returns_the_account_until_it_is_gone() -> None:
 
 
 def test_change_password_ends_every_session_and_tells_the_owner() -> None:
-    session = _session("here")
+    session = refresh_session("here")
     throttle = FakeThrottle()
     service, work = _account([session], account_login_throttle=throttle)
 
@@ -156,7 +156,7 @@ def test_new_password_stops_a_change_of_the_email() -> None:
 
 
 def test_change_password_needs_the_current_password() -> None:
-    session = _session("here")
+    session = refresh_session("here")
     throttle = FakeThrottle()
     service, work = _account([session], account_login_throttle=throttle)
 

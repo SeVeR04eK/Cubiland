@@ -29,7 +29,7 @@ from src.modules.progression.application.activity_reader import BEGINNER_COURSE_
 from src.modules.progression.infrastructure.models import AchievementAwardModel
 from src.modules.solving.infrastructure.models import SolveModel, SolveSessionModel
 from src.shared.domain import UserId
-from tests.integration.database.test_database import isolated_database
+from tests.integration.isolated_database import isolated_database
 from tests.integration.learning.test_course_content import import_courses
 from tests.unit.content_management.builders import course, lesson, section
 

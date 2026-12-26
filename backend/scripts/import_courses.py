@@ -24,7 +24,7 @@ from src.modules.content_management.application.exceptions import (
     InvalidCourseFilesError,
 )
 from src.modules.content_management.infrastructure.yaml_courses import load_courses
-from src.modules.identity.infrastructure.runtime import SystemClock
+from src.shared.clock import SystemClock
 
 
 def _load_valid_courses(root: Path) -> list[AuthoredCourse]:

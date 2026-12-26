@@ -41,11 +41,11 @@ from src.modules.identity.infrastructure.repositories import (
     SqlAlchemyRefreshSessionRepository,
     SqlAlchemyUserRepository,
 )
-from src.modules.identity.infrastructure.runtime import SystemClock
 from src.modules.identity.presentation.cookies import (
     CSRF_COOKIE_NAME,
     CSRF_HEADER_NAME,
 )
+from src.shared.clock import SystemClock
 from src.shared.domain import InvalidUserIdError, UserId
 
 bearer_scheme = HTTPBearer(auto_error=False)

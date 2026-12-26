@@ -254,7 +254,7 @@ poetry run alembic -c alembic.ini history
 poetry run alembic -c alembic.ini revision --autogenerate -m "describe schema change"
 poetry run alembic -c alembic.ini upgrade head
 poetry run alembic -c alembic.ini downgrade -1
-poetry run pytest tests/integration/database/test_database.py
+poetry run pytest tests/integration
 ```
 
 Review generated migrations before applying them. The request-scoped session
