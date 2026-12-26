@@ -32,7 +32,8 @@ Requirement priority:
 | FR-ACC-007 | The system MUST associate user-owned data with the authenticated account. | MUST |
 | FR-ACC-008 | The system MUST enforce authorisation before returning or modifying protected account data. | MUST |
 | FR-ACC-009 | The system MUST support account/profile updates for approved editable fields. | MUST |
-| FR-ACC-010 | The system MUST define and implement an account deletion process before public launch. | TBD |
+| FR-ACC-010 | The system MUST let users delete their account with everything that belongs to it. | MUST |
+| FR-ACC-011 | The system MUST let users download the data that is kept about them. | MUST |
 
 Registration fields (email, password, username, optional display name), mandatory email verification, email-or-username sign-in, session duration, and password-reset recovery are decided for the MVP in `../04-architecture/AUTHENTICATION_AND_SECURITY.md` and `../04-architecture/API_DESIGN.md`. External identity providers remain TBD.
 

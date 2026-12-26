@@ -34,7 +34,9 @@ A rule marked **TBD** is intentionally unresolved. It must not be implemented ba
 | BR-ACC-001 | Account identity and uniqueness are determined by the approved registration policy. **TBD** |
 | BR-ACC-002 | A user may access private account data only after successful authentication and authorisation. |
 | BR-ACC-003 | Profile fields and visibility rules are limited to the approved profile specification. **TBD** |
-| BR-ACC-004 | Account suspension, deletion, and recovery policies must be defined before public launch. **TBD** |
+| BR-ACC-004 | Account suspension policies must be defined before public launch. **TBD** |
+| BR-ACC-005 | **Decided 2026-12-26:** Users can delete their account themselves, with their password. It takes effect at once and cannot be undone. Everything that belongs to the account is deleted with it, and the username and the email address are free again. |
+| BR-ACC-006 | **Decided 2026-12-26:** Users can download everything that is kept about them as one JSON file. |
 
 ## 5. Learning and Course Rules
 
