@@ -1,0 +1,42 @@
+import { Play } from 'lucide-react';
+
+import { CubePicture } from '@/features/algorithms';
+import { cx } from '@/shared/lib/cx';
+import { spacedMoves } from '@/shared/lib/cubeState';
+
+import type { LessonMove } from '../lib/moves';
+import styles from './LessonCase.module.css';
+
+interface LessonCaseProps {
+  moves: LessonMove[];
+  text: string;
+  /** Whether the picture shows the last layer from above. */
+  fromAbove: boolean | undefined;
+  /** Whether the cube beside the text shows it. */
+  isShown: boolean;
+  onShow: () => void;
+}
+
+/** A case in the text of a lesson, with its picture. Its moves can be played on the cube. */
+export function LessonCase({ moves, text, fromAbove, isShown, onShow }: LessonCaseProps) {
+  return (
+    <div className={styles.case}>
+      <div className={cx(styles.picture, fromAbove && styles.fromAbove)}>
+        <CubePicture cube={moves[0]!.state} fromAbove={fromAbove} chosen={isShown} />
+      </div>
+      <button
+        type="button"
+        aria-current={isShown ? 'true' : undefined}
+        className={styles.moves}
+        onClick={onShow}
+      >
+        <Play size={16} aria-hidden="true" className={styles.icon} />
+        <span>
+          <span className="visually-hidden">Play</span>{' '}
+          {spacedMoves(moves.map(({ move }) => move).join(' '))}
+        </span>
+      </button>
+      <p className={styles.text}>{text}</p>
+    </div>
+  );
+}

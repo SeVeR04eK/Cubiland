@@ -1,0 +1,67 @@
+id: 462ac34c-3219-4b51-b179-79aadb79acaf
+title: Make a pair
+status: PUBLISHED
+content:
+  version: 1
+  objective: Join a corner and an edge that lie on top.
+  blocks:
+    - type: paragraph
+      text: >-
+        Most of the time both pieces are on top, but they are not a
+        ready pair. Then a few moves come first. They hide one of the
+        two in the slot, turn the top, and bring it out again next to
+        the other one.
+    - type: paragraph
+      text: >-
+        Turn the top until the corner is above its slot at the front
+        right. Here white faces the front. Now compare the top of the
+        corner with the top of the edge.
+    - type: heading
+      text: The same colour on top
+    - type: paragraph
+      text: >-
+        The two have to go in side by side, as in the first ready pair.
+    - type: moves
+      notation: U' R U R' U2 R U' R'
+      description: >-
+        The edge is at the back.
+    - type: moves
+      notation: U' R U2 R' U2 R U' R'
+      description: >-
+        The edge is on the left.
+    - type: moves
+      notation: F' U F U2 R U R'
+      description: >-
+        The edge is at the front. It touches the corner, but white is in
+        the way. The first three moves part them.
+    - type: heading
+      text: Different colours on top
+    - type: paragraph
+      text: >-
+        The two have to come from opposite sides, as in the last ready
+        pair.
+    - type: moves
+      notation: U' R U' R' U F' U' F
+      description: >-
+        The edge is at the back.
+    - type: moves
+      notation: U F' U F U' F' U' F
+      description: >-
+        The edge is at the front.
+    - type: moves
+      notation: U' R U2 R' U F' U' F
+      description: >-
+        The edge is on the right. It touches the corner, but the wrong
+        colours meet.
+    - type: heading
+      text: White to the right
+    - type: paragraph
+      text: >-
+        Then everything is mirrored. Do F' instead of R, F instead of
+        R', and turn the top the other way. U' R U R' U2 R U' R' becomes
+        U F' U' F U2 F' U F.
+    - type: practice
+      text: >-
+        Solve the first two layers of three cubes with pairs only.
+        Before you turn anything, find both pieces of the pair. Take as
+        much time as you need.

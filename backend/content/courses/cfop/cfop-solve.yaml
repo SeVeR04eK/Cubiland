@@ -1,0 +1,39 @@
+id: 3c051a35-907e-472f-b8a1-65db4bee8dc0
+title: CFOP solve
+status: PUBLISHED
+content:
+  version: 1
+  objective: Go through all steps of CFOP without looking anything up.
+  blocks:
+    - type: heading
+      text: From start to finish
+    - type: list
+      style: ordered
+      items:
+        - Look at the scramble and plan the cross.
+        - Build the cross at the bottom.
+        - Bring four pairs home, one slot after the other.
+        - Make the yellow cross.
+        - Make the top yellow.
+        - Put the corners in place.
+        - Put the edges in place.
+    - type: heading
+      text: Where the time goes
+    - type: paragraph
+      text: >-
+        About half of a solve are the four pairs. Practise them most of
+        all, and look ahead. Learning more sequences for the last layer
+        helps too, but less than you might think.
+    - type: heading
+      text: What comes next
+    - type: paragraph
+      text: >-
+        The last layer can be done in two steps instead of four. One of
+        57 sequences makes the top yellow, and one of 21 puts all pieces
+        in place. The course Full CFOP goes through them in groups.
+        There is no hurry. Many people solve a cube in less than 20
+        seconds without knowing all of them.
+    - type: practice
+      text: >-
+        Time five solves with CFOP, and compare the average with the one
+        from the first lesson.

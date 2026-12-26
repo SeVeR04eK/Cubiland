@@ -122,6 +122,11 @@
 }
 
 @media (max-width: 959px) {
+  /* For when the text brings the cube back into the window. */
+  .player {
+    scroll-margin-top: 16px;
+  }
+
   .cube {
     width: min(73.1%, 340px);
     margin: 1.4px auto 0;

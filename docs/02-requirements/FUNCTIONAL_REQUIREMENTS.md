@@ -65,7 +65,7 @@ The profile field list and privacy defaults are TBD.
 | FR-LRN-009 | The system SHOULD support video lesson content if included in the approved release. | TBD |
 | FR-LRN-010 | The system MAY support additional solving methods and puzzles in later releases. | TBD |
 
-Lessons are completed one by one (BR-LRN-004). Content schema and CFOP scope are TBD.
+Lessons are completed one by one (BR-LRN-004). The content schema is in [`backend/content/README.md`](../../backend/content/README.md), and what the CFOP course teaches in BR-LRN-008.
 
 ## 6. Algorithms and Exercises
 

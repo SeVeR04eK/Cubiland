@@ -1,0 +1,47 @@
+id: e9de2cc9-7875-4f47-afd6-f01e9b39f459
+title: White on top
+status: PUBLISHED
+content:
+  version: 1
+  objective: Solve a pair whose corner shows white on top.
+  blocks:
+    - type: paragraph
+      text: >-
+        If white is on top of the corner, the corner has to be tipped
+        over before it can go in. These cases take the longest, so it is
+        worth knowing them well.
+    - type: paragraph
+      text: >-
+        Turn the top until the corner is above its slot at the front
+        right. Now look at the top of the edge. Here it has the colour
+        of the front.
+    - type: moves
+      notation: R U2 R' U' R U R'
+      description: >-
+        The edge is on the right, beside the corner.
+    - type: moves
+      notation: U R U2 R' U R U' R'
+      description: >-
+        The edge is at the back.
+    - type: moves
+      notation: R U' R' U2 R U R'
+      description: >-
+        The edge is on the left.
+    - type: moves
+      notation: R U R' U2 R U R' U' R U R'
+      description: >-
+        The edge is at the front, beside the corner. This is the longest
+        of all pairs.
+    - type: heading
+      text: The other colour on the edge
+    - type: paragraph
+      text: >-
+        If the top of the edge has the colour of the right side,
+        everything is mirrored. Do F' instead of R, F instead of R', and
+        turn the top the other way. R U2 R' U' R U R' becomes F' U2 F U
+        F' U' F.
+    - type: practice
+      text: >-
+        Solve the first two layers on three scrambles. If you have a
+        choice, take a pair without white on top first. Its corner often
+        gets better on the way.

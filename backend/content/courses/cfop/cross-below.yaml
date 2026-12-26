@@ -1,0 +1,55 @@
+id: a8c55b82-7d0c-4c14-9b82-152cc2dc4d7c
+title: Cross at the bottom
+status: PUBLISHED
+content:
+  version: 1
+  objective: Build the white cross with white facing down.
+  blocks:
+    - type: heading
+      text: Why at the bottom
+    - type: paragraph
+      text: >-
+        So far you turned the whole cube over after the first layer. If
+        white is at the bottom from the start, you save that turn. More
+        important, you see the pieces of the next step while you build
+        the cross.
+    - type: paragraph
+      text: >-
+        Hold the cube with yellow on top and white at the bottom. You
+        cannot see where the white stickers go, and you do not have to.
+        The other colour of an edge tells you its place.
+    - type: heading
+      text: Bring an edge down
+    - type: moves
+      notation: F2
+      description: >-
+        The edge is on top with white up, above the centre of its other
+        colour. A half turn brings it down.
+    - type: moves
+      notation: F
+      description: >-
+        The edge is in the middle layer at the front right, with white
+        to the right. A quarter turn is enough.
+    - type: moves
+      notation: U' R' F R
+      description: >-
+        The edge is on top at the front, but white faces you. A half
+        turn would bring it down the wrong way round. These four moves
+        turn it over on the way.
+    - type: heading
+      text: The order of the colours
+    - type: paragraph
+      text: >-
+        With yellow on top, the side centres to the right of green are
+        orange, then blue, then red. The edges of the cross need the
+        same order. An orange edge belongs to the right of the green
+        one, wherever the green one is.
+    - type: paragraph
+      text: >-
+        So you can bring all four edges down in this order first, even
+        if they do not match their centres. One turn of the bottom at
+        the end puts all of them right.
+    - type: practice
+      text: >-
+        Build the cross at the bottom on five scrambles. Do not turn the
+        cube over to check. The four sides tell you whether it is right.

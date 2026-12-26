@@ -1,46 +1,73 @@
 import { describe, expect, it } from 'vitest';
 
-import { cubeStateFromMoves } from '@/shared/lib/cubeState';
-
-import { LESSON_IDS } from './lessonCubes';
+import { CFOP_LESSON_IDS, LESSON_IDS } from './lessonCubes';
 import { lessonGuide } from './lessonGuides';
+import { passagesOf } from './moves';
 
+/** The cube on which the reader sees this passage of the lesson. */
+function shownFor(lessonId: string, notation: string) {
+  const [moves] = passagesOf([{ type: 'moves', notation, description: '' }], lessonGuide(lessonId));
+  return moves![0]!.state;
+}
+/** The places of the yellow stickers on top, row by row. */
+const yellowIn = (face: string) =>
+  [...face].flatMap((sticker, place) => (sticker === 'Y' ? [place] : []));
+
+// The moves and the descriptions are those of the lessons in backend/content/courses.
 describe('lessonGuide', () => {
-  // The moves are those of the lessons in backend/content/courses.
-  it.each([
-    ['secondLayer', ["U R U' R' U' F' U F", "U' L' U L U F U' F'"]],
-    ['yellowCross', ["F R U R' U' F'"]],
-    ['yellowFace', ["R U R' U R U2 R'"]],
-    ['cornerPlacement', ["R' F R' B2 R F' R' B2 R2"]],
-    ['edgePlacement', ["R U' R U R U R U' R' U' R2"]],
-  ] as const)('begins the moves of %s where they lead to its cube', (lesson, passages) => {
-    const { cube, start } = lessonGuide(LESSON_IDS[lesson]);
-    const starts = 'U' in start ? [start] : start;
+  it('shows the cases that the beginner course describes', () => {
+    // A line from left to right.
+    expect(shownFor(LESSON_IDS.yellowCross, "F R U R' U' F'").U).toBe('XXXYYYXXX');
+    // One yellow corner, at the front left.
+    expect(yellowIn(shownFor(LESSON_IDS.yellowFace, "R U R' U R U2 R'").U)).toEqual([
+      1, 3, 4, 5, 6, 7,
+    ]);
+    // A pair at the back.
+    const corners = shownFor(LESSON_IDS.cornerPlacement, "R' F R' B2 R F' R' B2 R2");
+    expect(corners.B.slice(0, 3)).toBe('OXO');
+    // A finished side at the back, and the front edge belongs to the right.
+    const edges = shownFor(LESSON_IDS.edgePlacement, "R U' R U R U R U' R' U' R2");
+    expect(edges.B).toBe('B'.repeat(9));
+    expect(edges.F.slice(0, 3)).toBe('GOG');
+  });
 
-    expect(starts.map((state, index) => cubeStateFromMoves(passages[index]!, state))).toEqual(
-      passages.map(() => cube.state),
+  it.each([
+    ['The pair, white to the front', "U R U' R'", { U: 'XXXXYGXXG', F: 'XXWGGXGGX' }],
+    ['The pair, white to the right', "U' F' U F", { U: 'XXXXYXXOO', R: 'WXXXOOXOO' }],
+    ['Apart, white to the right', "R U R'", { U: 'XGXXYXXXO', R: 'WXXXOOXOO' }],
+    ['Apart, white to the front', "F' U' F", { U: 'XXXOYXXXG', F: 'XXWGGXGGX' }],
+  ])('shows a ready pair as the CFOP course describes it: %s', (_, notation, faces) => {
+    expect(shownFor(CFOP_LESSON_IDS.readyPairs, notation)).toMatchObject(faces);
+  });
+
+  it.each([
+    ['a line from left to right', "F R U R' U' F'", 'XXXYYYXXX'],
+    ['an angle at the front and on the right', "f R U R' U' f'", 'XXXXYYXYX'],
+    ['a dot', "F R U R' U' F' f R U R' U' f'", 'XXXXYXXXX'],
+  ])('shows %s before the yellow cross', (_, notation, top) => {
+    expect(shownFor(CFOP_LESSON_IDS.yellowCross, notation).U).toBe(top);
+  });
+
+  it.each([
+    ['at the front left', "R U R' U R U2 R'", [6]],
+    ['at the back right', "R U2 R' U' R U' R'", [2]],
+    ['at the front', "R2 D' R U2 R' D R U2 R", [6, 8]],
+    ['on the right', "r U R' U' r' F R F'", [2, 8]],
+    ['at the back right and the front left', "F' r U R' U' r' F R", [2, 6]],
+    ['nowhere', "R U2 R' U' R U R' U' R U' R'", []],
+    ['nowhere', "R U2 R2 U' R2 U' R2 U2 R", []],
+  ])('shows the yellow corners %s', (_, notation, corners) => {
+    const cross = [1, 3, 4, 5, 7];
+    expect(yellowIn(shownFor(CFOP_LESSON_IDS.yellowFace, notation).U)).toEqual(
+      [...cross, ...corners].toSorted((a, b) => a - b),
     );
   });
 
-  it('shows the cases that the lessons describe', () => {
-    const start = (lesson: keyof typeof LESSON_IDS) => {
-      const { start: found } = lessonGuide(LESSON_IDS[lesson]);
-      return 'U' in found ? found : found[0];
-    };
-
-    // A line from left to right.
-    expect(start('yellowCross').U).toBe('XXXYYYXXX');
-    // One yellow corner, at the front left.
-    expect([...start('yellowFace').U].map((sticker, place) => sticker === 'Y' && place)).toEqual([
-      ...[false, 1, false],
-      ...[3, 4, 5],
-      ...[6, 7, false],
-    ]);
-    // A pair at the back.
-    expect(start('cornerPlacement').B.slice(0, 3)).toBe('OXO');
-    // A finished side at the back, and the front edge belongs to the right.
-    expect(start('edgePlacement').B).toBe('B'.repeat(9));
-    expect(start('edgePlacement').F.slice(0, 3)).toBe('GOG');
+  it('says something about every lesson of the courses', () => {
+    // One after the other, because some lessons of both courses have the same name.
+    for (const id of [LESSON_IDS, CFOP_LESSON_IDS].flatMap((ids) => Object.values(ids))) {
+      expect(lessonGuide(id).outcome, id).toBeTruthy();
+    }
   });
 
   it('gives a lesson that it does not know a plain cube', () => {

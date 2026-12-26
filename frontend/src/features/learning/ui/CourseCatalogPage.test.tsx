@@ -115,16 +115,19 @@ describe('CourseCatalogPage', () => {
   });
 
   it('lists the other courses, and no longer announces one that is there', async () => {
-    const other = { ...outline, id: 'course-2', title: 'CFOP', lesson_count: 1, position: 2 };
+    const other = { ...outline, id: 'course-2', title: 'Full CFOP', lesson_count: 1, position: 2 };
     const { requests } = stubApi({
       '/courses': { status: 200, body: { items: [outline, other], pagination: { total: 2 } } },
     });
     renderLearning('/courses');
 
     expect(await screen.findByRole('heading', { name: 'More courses' })).toBeVisible();
-    expect(screen.getByRole('link', { name: 'CFOP' })).toHaveAttribute('href', '/courses/course-2');
+    expect(screen.getByRole('link', { name: 'Full CFOP' })).toHaveAttribute(
+      'href',
+      '/courses/course-2',
+    );
     expect(screen.getByText('1 lesson')).toBeVisible();
-    expect(screen.getAllByText('In preparation')).toHaveLength(1);
+    expect(screen.queryByText('In preparation')).not.toBeInTheDocument();
     // However many courses there are.
     expect(requests).toEqual(['GET /courses', 'GET /learning/progress']);
   });

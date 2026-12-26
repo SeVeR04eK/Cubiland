@@ -49,11 +49,18 @@ describe('LessonPage', () => {
     expect(within(player).getByRole('button', { name: 'Play the move' })).toBeInTheDocument();
   });
 
-  it.each([
-    ['no letters in the text for a single sequence', ["R U R'"], 0],
-    ['the letters of each of several sequences', ["R U R'", "L' U' L"], 2],
-  ])('shows %s', async (_, sequences, shown) => {
-    const blocks = sequences.map((notation) => ({
+  it('leaves the letters of a single sequence to the cube', async () => {
+    const blocks = [{ type: 'moves' as const, notation: "R U R'", description: 'Do them.' }];
+    const content = { ...lesson.content, blocks };
+    stubApi({ '/lessons/cross': { status: 200, body: { ...lesson, content } } }, UNLOCKED);
+    renderLearning(PATH);
+
+    expect(await screen.findByText('Do them.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Play R/ })).not.toBeInTheDocument();
+  });
+
+  it('plays the case that the reader chooses in the text', async () => {
+    const blocks = ["R U R'", "L' U' L", 'F2'].map((notation) => ({
       type: 'moves' as const,
       notation,
       description: `Do ${notation}.`,
@@ -62,11 +69,17 @@ describe('LessonPage', () => {
     stubApi({ '/lessons/cross': { status: 200, body: { ...lesson, content } } }, UNLOCKED);
     renderLearning(PATH);
 
-    expect(await screen.findByText("Do R U R'.")).toBeInTheDocument();
-    const texts = [...document.querySelectorAll('article p, main p')].map(({ textContent }) =>
-      textContent.replace(/\s/g, ''),
-    );
-    expect(texts.filter((text) => ["RUR'", "L'U'L"].includes(text))).toHaveLength(shown);
+    // The gaps between the moves are wider than a space.
+    const second = await screen.findByRole('button', { name: /^Play L'\s+U'\s+L$/ });
+    const strip = () =>
+      screen.getAllByRole('button', { name: /^Move/ }).map((tile) => tile.ariaLabel);
+    expect(strip()).toEqual(['Move 1: R', 'Move 2: U', "Move 3: R'"]);
+    expect(screen.getByRole('button', { name: /^Play R/ })).toHaveAttribute('aria-current');
+
+    await userEvent.click(second);
+    expect(strip()).toEqual(["Move 1: L'", "Move 2: U'", 'Move 3: L']);
+    expect(second).toHaveAttribute('aria-current');
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument();
   });
 
   it('shows the cube of the lesson when its text has no moves', async () => {

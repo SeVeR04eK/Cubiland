@@ -1,0 +1,65 @@
+id: 5aad0ace-e90b-45f3-941d-f49d4983273c
+title: Ready pairs
+status: PUBLISHED
+content:
+  version: 1
+  objective: Bring a corner and its edge home together.
+  blocks:
+    - type: heading
+      text: One slot, two pieces
+    - type: paragraph
+      text: >-
+        Look at the front right of the cube, below the top. There is
+        room for a white corner and, above it, for an edge. Both belong
+        to the front and to the right side. This place is called a slot,
+        and there are four of them.
+    - type: paragraph
+      text: >-
+        Until now you filled the lower part of all slots first, and the
+        upper part later. From now on you fill one slot after the other,
+        each with both pieces at once.
+    - type: heading
+      text: The two are side by side
+    - type: paragraph
+      text: >-
+        Both pieces are on top. Turn the top until the corner is above
+        its slot, and hold this slot at the front right. If the corner
+        and the edge touch and their colours match, they are a pair
+        already.
+    - type: moves
+      notation: U R U' R'
+      description: >-
+        White faces the front, and the edge is to the right of the
+        corner. The pair moves aside, the slot opens, and both go in
+        together.
+    - type: moves
+      notation: U' F' U F
+      description: >-
+        The same in a mirror. White faces the right, and the edge is in
+        front, to the left of the corner.
+    - type: heading
+      text: The two are apart
+    - type: moves
+      notation: R U R'
+      description: >-
+        White faces the right, and the edge is at the back, with the
+        colour of the front up. The slot opens, the two meet, and the
+        slot closes.
+    - type: moves
+      notation: F' U' F
+      description: >-
+        The mirror again. White faces the front, and the edge is on the
+        left, with the colour of the right side up.
+    - type: heading
+      text: Watch the pieces, not the letters
+    - type: paragraph
+      text: >-
+        Do each of them slowly and look only at the two pieces. All four
+        open the slot, bring the pieces together and close it again.
+        Once you see why this works, you will not forget it.
+    - type: practice
+      text: >-
+        Take a cube with the first two layers solved. R U' R' takes a
+        pair out, and R U R' brings it back. Take a pair out for the
+        other three as well, by doing their moves backwards.
+      needs_scramble: false

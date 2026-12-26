@@ -1,0 +1,67 @@
+id: 49e6a630-c037-44a0-9c9b-933a603ccf99
+title: Yellow face in one go
+status: PUBLISHED
+content:
+  version: 1
+  objective: Make the whole top yellow with one of seven sequences.
+  blocks:
+    - type: paragraph
+      text: >-
+        With the yellow cross done, there are seven pictures. Count the
+        corners that show yellow on top, and see where the yellow of the
+        others faces.
+    - type: paragraph
+      text: >-
+        You know the first sequence already. Learn the others one by
+        one, and take your time. Until you know them all, do the first
+        one again and again, as before.
+    - type: heading
+      text: One corner is yellow
+    - type: moves
+      notation: R U R' U R U2 R'
+      description: >-
+        Hold the yellow corner at the front left. If the yellow of the
+        corner at the front right faces you, this is the case. It is
+        called Sune.
+    - type: moves
+      notation: R U2 R' U' R U' R'
+      description: >-
+        Hold the yellow corner at the back right. The yellow of the
+        corner at the front left faces you. These are the moves of Sune
+        backwards, so it is called Anti-Sune.
+    - type: heading
+      text: Two corners are yellow
+    - type: moves
+      notation: R2 D' R U2 R' D R U2 R
+      description: >-
+        The two yellow corners are at the front, and the other two face
+        the back.
+    - type: moves
+      notation: r U R' U' r' F R F'
+      description: >-
+        The two yellow corners are on the right. One of the others faces
+        the front, the other one the back. The small r turns the right
+        side together with the layer beside it.
+    - type: moves
+      notation: F' r U R' U' r' F R
+      description: >-
+        The two yellow corners lie across from each other, at the back
+        right and the front left. The yellow of the corner at the front
+        right faces you.
+    - type: heading
+      text: No corner is yellow
+    - type: moves
+      notation: R U2 R' U' R U R' U' R U' R'
+      description: >-
+        Two corners face the front and two the back.
+    - type: moves
+      notation: R U2 R2 U' R2 U' R2 U2 R
+      description: >-
+        Two corners face the left. One of the others faces the front,
+        the other one the back.
+    - type: practice
+      text: >-
+        Open OLL in the list of algorithms. The group “Cross” has these
+        seven cases. Mark the ones that you are learning, and repeat
+        each of them ten times on the practice page.
+      needs_scramble: false

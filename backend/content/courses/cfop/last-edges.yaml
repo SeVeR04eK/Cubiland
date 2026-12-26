@@ -1,0 +1,47 @@
+id: 835878a6-872f-41c1-9457-87544d586a02
+title: Last edges
+status: PUBLISHED
+content:
+  version: 1
+  objective: Finish the cube with one of four sequences.
+  blocks:
+    - type: paragraph
+      text: >-
+        Turn the top until the corners match the centres. If the edges
+        match as well, the cube is solved. Otherwise look for a side
+        that is finished.
+    - type: heading
+      text: One side is finished
+    - type: paragraph
+      text: >-
+        Hold this side at the back. The other three edges go round.
+    - type: moves
+      notation: R U' R U R U R U' R' U' R2
+      description: >-
+        The front edge belongs to the right side. You know these moves.
+    - type: moves
+      notation: R2 U R U R' U' R' U' R' U R'
+      description: >-
+        The front edge belongs to the left side. These are the same
+        moves backwards.
+    - type: heading
+      text: No side is finished
+    - type: paragraph
+      text: >-
+        Two pairs of edges change places. Both sequences use M, the
+        layer between left and right. It turns like L. Push it with a
+        finger from behind.
+    - type: moves
+      notation: M2 U M2 U2 M2 U M2
+      description: >-
+        Every edge belongs to the opposite side.
+    - type: moves
+      notation: M' U M2 U M2 U M' U2 M2 U'
+      description: >-
+        Every edge belongs to the side next to it. Hold the cube so that
+        the front edge belongs to the left side.
+    - type: practice
+      text: >-
+        Repeat the four sequences ten times each. In the list of
+        algorithms they are called Ua, Ub, H and Z.
+      needs_scramble: false

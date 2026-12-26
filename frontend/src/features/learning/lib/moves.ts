@@ -1,6 +1,12 @@
-import { type CubeState, cubeStateFromMoves, splitMoves } from '@/shared/lib/cubeState';
+import {
+  type CubeState,
+  cubeStateFromMoves,
+  SOLVED_CUBE,
+  splitMoves,
+} from '@/shared/lib/cubeState';
 
 import type { LessonBlock } from '../api/types';
+import { before } from './lessonCubes';
 import type { LessonGuide } from './lessonGuides';
 
 /** One move of a lesson, ready to be shown on the cube. */
@@ -38,22 +44,27 @@ export function describeMove(move: string): string {
   if (part)
     return amount === '2' ? `${part}, half turn.` : `${part}. It turns like ${like}${amount}.`;
 
-  const [face, edge, there, back] = FACE_MOVES[letter] ?? [];
+  const [face, edge, there, back] = FACE_MOVES[letter.toUpperCase()] ?? [];
   if (!face) return '';
-  const what = move.includes('w') ? `${face} face and the layer beside it` : `${face} face`;
+  // "r" is short for "Rw".
+  const isWide = move.includes('w') || letter !== letter.toUpperCase();
+  const what = isWide ? `${face} face and the layer beside it` : `${face} face`;
   if (amount === '2') return `${what}, half turn.`;
-  const whose = move.includes('w') ? 'Their' : 'Its';
+  const whose = isWide ? 'Their' : 'Its';
   return `${what}. ${whose} ${edge} edge moves ${amount ? back : there}.`;
 }
 
 /**
- * The moves in the text of a lesson, one after another. Every passage with
- * moves begins with the same cube, unless there is one for each of them.
+ * The passages with moves in the text of a lesson. Each begins with the same
+ * cube, or with the one that its moves turn into the end.
  */
-export function lessonMoves(blocks: LessonBlock[], starts: LessonGuide['start']): LessonMove[] {
+export function passagesOf(
+  blocks: LessonBlock[],
+  { start: first = SOLVED_CUBE, end }: Pick<LessonGuide, 'start' | 'end'>,
+): LessonMove[][] {
   const passages = blocks.filter((block) => block.type === 'moves');
-  return passages.flatMap((block, passage) => {
-    const start = 'U' in starts ? starts : (starts[passage] ?? starts[0]);
+  return passages.map((block) => {
+    const start = end ? before(block.notation, end) : first;
     const moves = splitMoves(block.notation);
     return moves.map((move, index) => ({
       state: index === 0 ? start : cubeStateFromMoves(moves.slice(0, index).join(' '), start),
@@ -63,3 +74,7 @@ export function lessonMoves(blocks: LessonBlock[], starts: LessonGuide['start'])
     }));
   });
 }
+
+/** Whether each passage is a case of its own, and not one more move to get to know. */
+export const areCases = (passages: LessonMove[][]) =>
+  passages.length > 1 && passages.some((moves) => moves.length > 1);

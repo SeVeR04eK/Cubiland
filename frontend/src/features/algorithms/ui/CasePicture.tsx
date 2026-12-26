@@ -1,11 +1,18 @@
 import { memo } from 'react';
 
+import type { CubeState } from '@/shared/lib/cubeState';
 import { cx } from '@/shared/lib/cx';
 import { Cube, STICKER_COLORS } from '@/shared/ui';
 
 import type { Algorithm } from '../lib/algorithms';
 import { arrowOutline } from '../lib/arrows';
-import { type Arrow, drawnCubeOf, type LastLayer, lastLayerOf } from '../lib/lastLayer';
+import {
+  type Arrow,
+  drawnCubeOf,
+  type LastLayer,
+  lastLayerIn,
+  lastLayerOf,
+} from '../lib/lastLayer';
 import styles from './CasePicture.module.css';
 
 /** The proportions of the design, where the picture is 82 wide. */
@@ -86,6 +93,29 @@ function Picture({ layer, onlyYellow = false, chosen = false }: PictureProps) {
   );
 }
 
+interface CubePictureProps {
+  cube: CubeState;
+  /** Shows the last layer from above. Otherwise the front, the right and the top are seen. */
+  fromAbove?: boolean;
+  chosen?: boolean;
+}
+
+/** A cube in the way the pictures of the cases show it. */
+export function CubePicture({ cube, fromAbove = false, chosen }: CubePictureProps) {
+  if (fromAbove) {
+    const layer = lastLayerIn(cube);
+    return <Picture layer={layer} onlyYellow={/[^Y]/.test(layer.top)} chosen={chosen} />;
+  }
+  return (
+    <Cube
+      state={cube}
+      // Also on a light ground: beside light grey pieces, the white sticker is hard to see.
+      ground="mat"
+      className={cx(styles.cube, chosen && styles.chosenCube)}
+    />
+  );
+}
+
 export interface CasePictureProps {
   algorithm: Algorithm;
   /** Marks the case that is open beside the pictures. */
@@ -98,14 +128,7 @@ export interface CasePictureProps {
  */
 export const CasePicture = memo(function CasePicture({ algorithm, chosen }: CasePictureProps) {
   if (algorithm.set === 'F2L') {
-    return (
-      <Cube
-        state={drawnCubeOf(algorithm)}
-        // Also on a light ground: beside light grey pieces, the white sticker is hard to see.
-        ground="mat"
-        className={cx(styles.cube, chosen && styles.chosenCube)}
-      />
-    );
+    return <CubePicture cube={drawnCubeOf(algorithm)} chosen={chosen} />;
   }
   // Until the top is yellow, only yellow stickers matter.
   return (

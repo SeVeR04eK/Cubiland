@@ -1,0 +1,45 @@
+id: 80ebc2cc-4fb6-4416-b794-6b284d635beb
+title: Plan the cross
+status: PUBLISHED
+content:
+  version: 1
+  objective: Find the whole cross before you turn the first layer.
+  blocks:
+    - type: heading
+      text: Fifteen seconds
+    - type: paragraph
+      text: >-
+        In a competition you may look at the cube for 15 seconds before
+        you start. With some practice, that is enough to plan the whole
+        cross. The timer can count these seconds for you. You find the
+        inspection in its settings.
+    - type: heading
+      text: How to plan
+    - type: list
+      style: ordered
+      items:
+        - Find the four white edges.
+        - >-
+          See whether two of them are already in the right order. Keep
+          these two together.
+        - >-
+          Choose one edge and go through its moves in your head. Watch
+          where they take the others.
+        - Then go on with the next edge from its new place.
+    - type: paragraph
+      text: >-
+        Begin with two edges and do the rest with your eyes open. When
+        two work every time, plan three, and then all four.
+    - type: heading
+      text: How many moves
+    - type: paragraph
+      text: >-
+        Every cross can be done in eight moves or fewer, and most of
+        them in six or fewer. You do not have to find the shortest way.
+        If your plan has more than ten moves, look for a turn that helps
+        two edges at once.
+    - type: practice
+      text: >-
+        Take five scrambles. Look at each one for as long as you like,
+        then build the cross with your eyes closed. Open them to see how
+        far you got.

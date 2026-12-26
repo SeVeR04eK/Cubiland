@@ -18,7 +18,8 @@ MAX_BLOCK_TEXT_LENGTH = 2000
 MAX_NOTATION_LENGTH = 200
 MAX_IMAGE_PATH_LENGTH = 200
 
-_MOVE = r"(?:[UDLRFB]w?|[MESxyz])[2']?"
+# "r" is short for "Rw", as in the list of algorithms.
+_MOVE = r"(?:[UDLRFB]w?|[udlrfbMESxyz])[2']?"
 _NOTATION = re.compile(rf"{_MOVE}(?: {_MOVE})*")
 # Lesson images are static files of the frontend: frontend/public/lessons/.
 _IMAGE_PATH = re.compile(r"/lessons/[a-z0-9-]+/[a-z0-9-]+\.(?:svg|png|webp|jpg)")

@@ -1,4 +1,4 @@
-import { type CourseEntry, LESSON_IDS, lessonPath } from '@/features/learning';
+import { CFOP_LESSON_IDS, type CourseEntry, LESSON_IDS, lessonPath } from '@/features/learning';
 import { drillPath } from '@/features/practice';
 
 export interface Exercise {
@@ -11,9 +11,39 @@ export interface Exercise {
 
 /**
  * What the lessons are good for once more: as a drill, with a scramble, or as
- * the lesson describes it. The last lesson comes first.
+ * the lesson describes it. The last lesson of the last course comes first.
  */
 const EXERCISES = [
+  {
+    lessonId: CFOP_LESSON_IDS.cfopSolve,
+    title: 'Five solves with CFOP',
+    text: 'Their average shows more than a single good one.',
+    link: { to: '/timer', label: 'Open the timer' },
+  },
+  {
+    lessonId: CFOP_LESSON_IDS.yellowFace,
+    title: 'The seven yellow crosses',
+    text: 'Ten times each case that you are learning, until you no longer have to think.',
+    link: { to: drillPath('one-algorithm'), label: 'Open the drill' },
+  },
+  {
+    lessonId: CFOP_LESSON_IDS.lookAhead,
+    title: 'One solve without a stop',
+    text: 'Turn so slowly that you always see the next pair in time.',
+    link: { to: drillPath('slow-solve'), label: 'Open the drill' },
+  },
+  {
+    lessonId: CFOP_LESSON_IDS.makeAPair,
+    title: 'Two layers in pairs, three times',
+    text: 'Find both pieces of a pair before you turn anything.',
+    link: { to: '/timer', label: 'Get a scramble' },
+  },
+  {
+    lessonId: CFOP_LESSON_IDS.planTheCross,
+    title: 'Three planned crosses',
+    text: 'Look first, then build the cross without looking for the next edge.',
+    link: { to: drillPath('white-cross'), label: 'Open the drill' },
+  },
   {
     lessonId: LESSON_IDS.fullSolve,
     title: 'One whole solve',

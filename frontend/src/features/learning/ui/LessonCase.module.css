@@ -1,0 +1,74 @@
+.case {
+  position: relative;
+  display: grid;
+  grid-template: auto 1fr / 80px minmax(0, 1fr);
+  column-gap: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.picture {
+  grid-row: 1 / 3;
+}
+
+.picture > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* From above there are no corners that reach out, so the picture can be smaller. */
+.fromAbove {
+  padding: 4px 6px 0 0;
+}
+
+.moves {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  min-height: 32px;
+  padding: 0 0 4px;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: var(--type-row-title);
+  text-align: start;
+  cursor: pointer;
+}
+
+/* The picture belongs to the button. */
+.moves::after {
+  position: absolute;
+  top: 16px;
+  left: 0;
+  width: 80px;
+  height: calc(100% - 16px);
+  content: '';
+}
+
+.icon {
+  flex: none;
+  margin-top: 5px;
+}
+
+.text {
+  grid-column: 2;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .moves:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+@media (max-width: 959px) {
+  .case {
+    grid-template-columns: 72px minmax(0, 1fr);
+    column-gap: 16px;
+  }
+
+  .moves::after {
+    width: 72px;
+  }
+}

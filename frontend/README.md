@@ -293,9 +293,9 @@ so a new solve or a completed lesson shows here as well.
 - **Last solves:** at most twelve, all from the session used last, because the
   average in the chart never mixes sessions (`latestSolvesQuery`). The best results
   beside them are of all sessions.
-- **Practice:** `lib/exercises.ts` has one exercise for each lesson that has a cube.
-  It appears once the lesson is started. The white cross leads to its
-  [drill](#practice), the others to the timer or to their lesson.
+- **Practice:** `lib/exercises.ts` has exercises for the lessons that are worth
+  repeating. One appears once its lesson is started, and leads to a
+  [drill](#practice), to the timer or to the lesson.
 - **Today and streak** follow the time zone of the browser. `localDay` gives the
   limits of the day for `GET /solves`, and `GET /learning/streak` gets the name of
   the zone. Both are loaded again at midnight while the page is open.
@@ -329,7 +329,10 @@ completion page completes nothing.
 text and the buttons fit into the window together: `--cube` in
 `LessonPage.module.css` makes the cube as large as there is room for, and
 lessons without moves use the same size. Only high windows show a picture with
-each move.
+each move. If a lesson has several sequences, each is a case of its own: the text
+shows its picture (`LessonCase`), and the cube shows the one that the reader
+chooses there. `lib/lessonGuides.ts` says which cube the moves begin with or lead
+to, so a picture always fits its moves.
 
 **Content.** `LessonBlocks` renders each block type of the lesson content
 described in [API_DESIGN.md](../docs/04-architecture/API_DESIGN.md) and leaves

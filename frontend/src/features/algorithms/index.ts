@@ -17,4 +17,4 @@ export { recognitionOf } from './lib/recognition';
 export { useOwnAlgorithms } from './model/useOwnAlgorithms';
 export { AlgorithmPage } from './ui/AlgorithmPage';
 export { AlgorithmsPage } from './ui/AlgorithmsPage';
-export { CasePicture } from './ui/CasePicture';
+export { CasePicture, CubePicture } from './ui/CasePicture';

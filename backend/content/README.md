@@ -4,9 +4,11 @@ The courses are YAML files in this folder. `scripts/import_courses.py` validates
 
 ```text
 content/courses/
-└── beginner-3x3x3/
-    ├── course.yaml          the course, its sections and the order of their lessons
-    ├── notation.yaml        one file per lesson
+├── beginner-3x3x3/
+│   ├── course.yaml          the course, its sections and the order of their lessons
+│   ├── notation.yaml        one file per lesson
+│   └── ...
+└── cfop/
     └── ...
 ```
 
@@ -39,10 +41,12 @@ With Docker Compose, from the repository root: `docker compose exec api python s
 | `heading` | `text` | Title of a part of the lesson |
 | `paragraph` | `text` | Explanation |
 | `list` | `style` (`ordered` or `unordered`), `items` | Steps or cases |
-| `moves` | `notation`, `description` | A move or algorithm, for example `R U R' U'` |
+| `moves` | `notation`, `description` | A move or algorithm, for example `R U R' U'`. Wide moves are `r` or `Rw` |
 | `image` | `src` (`/lessons/<course>/<file>`), `alt`, optional `caption` | SVG, PNG, WebP or JPG image |
 | `practice` | `text`, optional `needs_scramble` | Exercise on the learner's own cube. It links to a scramble in the timer, unless `needs_scramble` is `false` |
 
 The schema is defined in `src/modules/learning/domain/lesson_content.py`. Try algorithms on a cube before publishing them: the import checks their notation, not what they do.
 
-The frontend shows the moves on a cube. Which one they begin with, and what the lesson page says at the end, is in `frontend/src/features/learning/lib/lessonGuides.ts`, by the id of the lesson. A lesson without an entry there begins with a solved cube.
+The frontend shows the moves on a cube. Which one they begin with or lead to, and what the lesson page says at the end, is in `frontend/src/features/learning/lib/lessonGuides.ts` and the files that it names, by the id of the lesson. The moves of a lesson without an entry there begin with a solved cube.
+
+A new course also needs an entry in `frontend/src/app/publicPages.ts`, because visitors can open its page.

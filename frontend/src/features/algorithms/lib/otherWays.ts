@@ -88,7 +88,7 @@ export const OTHER_WAYS: Record<string, Way[]> = {
   'OLL 57': [["U2 R U R' U' M' | U R U' r'"]],
 
   'F2L 1': [["R' F R F'"]],
-  'F2L 2': [["U2 R U' R' | U F' U2 F"]],
+  'F2L 2': [["U' F' U F"], ["U2 R U' R' | U F' U2 F"]],
   'F2L 6': [["U' r U' R' | U R U r'"]],
   'F2L 7': [["M' U' M | U2 r U' r'"]],
   'F2L 8': [["r' U2 R2 U | R2 U r"]],
