@@ -1,0 +1,140 @@
+/* What the course is on the left, and what is in it on the right. */
+.columns {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 80px;
+  align-items: start;
+}
+
+.details {
+  position: sticky;
+  top: 44px;
+}
+
+.title {
+  font: var(--type-page-title);
+  letter-spacing: var(--tracking-page-title);
+  overflow-wrap: anywhere;
+}
+
+.facts {
+  margin-top: 8px;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.facts > strong {
+  color: var(--ink);
+  font: var(--type-label);
+}
+
+.description {
+  margin-top: 16px;
+  font: var(--type-reading);
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.note {
+  margin-top: 16px;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.section + .section,
+.section + .addSection {
+  margin-top: 48px;
+}
+
+.sectionHead {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sectionTitle {
+  font: var(--type-section-title);
+  letter-spacing: var(--tracking-section-title);
+  overflow-wrap: anywhere;
+}
+
+.sectionDescription {
+  max-width: 640px;
+  color: var(--text-quiet);
+  font: var(--type-reading);
+  overflow-wrap: anywhere;
+}
+
+.lessons {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+}
+
+.lesson {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 16px;
+  align-items: center;
+  min-height: 56px;
+  padding-block: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.lessonTitle {
+  justify-self: start;
+  font: var(--type-reading-strong);
+  overflow-wrap: anywhere;
+}
+
+.status {
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.move {
+  display: flex;
+  flex: none;
+}
+
+.sectionActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 16px;
+}
+
+@media (max-width: 1199px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px;
+  }
+
+  .details {
+    position: static;
+    max-width: 640px;
+  }
+}
+
+@media (max-width: 959px) {
+  .columns {
+    gap: 36px;
+  }
+
+  .section + .section,
+  .section + .addSection {
+    margin-top: 36px;
+  }
+
+  .lesson {
+    gap: 8px;
+  }
+}

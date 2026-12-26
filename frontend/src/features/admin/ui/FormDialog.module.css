@@ -1,0 +1,19 @@
+.dialog {
+  width: min(560px, 100%);
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.choice {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.label {
+  font: var(--type-label);
+}

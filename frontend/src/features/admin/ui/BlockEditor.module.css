@@ -1,0 +1,36 @@
+.block {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 20px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+/* In the row of the first label. */
+.tools {
+  position: absolute;
+  top: 10px;
+  right: 0;
+  display: flex;
+}
+
+/* Grows with the text where the browser can do that. */
+.block textarea {
+  field-sizing: content;
+}
+
+.kind {
+  font: var(--type-label-strong);
+}
+
+.add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
