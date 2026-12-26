@@ -249,7 +249,7 @@ def streaks(client: TestClient) -> Iterator[StreakService]:
     overrides = api_app.dependency_overrides
     overrides[get_learning_progress_service] = lambda: service
     overrides[get_current_user] = lambda: AuthenticatedUser(
-        id=UserId.new(), roles=(Role.USER,)
+        id=UserId.new(), roles=(Role.USER,), session_id=uuid4()
     )
     try:
         yield service

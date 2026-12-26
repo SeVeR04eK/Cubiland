@@ -51,7 +51,7 @@ def anonymous_client() -> Iterator[TestClient]:
 @pytest.fixture
 def client(anonymous_client: TestClient) -> TestClient:
     api_app.dependency_overrides[get_current_user] = lambda: AuthenticatedUser(
-        id=UserId.new(), roles=(Role.USER,)
+        id=UserId.new(), roles=(Role.USER,), session_id=uuid4()
     )
     return anonymous_client
 

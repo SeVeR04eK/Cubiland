@@ -1,6 +1,7 @@
 from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
+from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
@@ -84,8 +85,7 @@ def _client(profiles: InMemoryProfiles, user_id: UserId | None) -> Iterator[Test
     """
     if user_id is not None:
         api_app.dependency_overrides[get_current_user] = lambda: AuthenticatedUser(
-            id=user_id,
-            roles=(Role.USER,),
+            id=user_id, roles=(Role.USER,), session_id=uuid4()
         )
     api_app.dependency_overrides[get_user_profile_service] = lambda: UserProfileService(
         InMemoryUnitOfWork(profiles)

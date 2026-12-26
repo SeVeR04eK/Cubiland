@@ -5,6 +5,7 @@ What they calculate is tested against PostgreSQL in tests/integration/statistics
 
 from collections.abc import Iterator
 from unittest.mock import AsyncMock
+from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
@@ -50,7 +51,7 @@ def test_every_endpoint_needs_a_signed_in_user(client: TestClient, path: str) ->
 @pytest.mark.parametrize("path", PATHS)
 def test_an_invalid_session_id_is_reported(client: TestClient, path: str) -> None:
     api_app.dependency_overrides[get_current_user] = lambda: AuthenticatedUser(
-        id=UserId.new(), roles=(Role.USER,)
+        id=UserId.new(), roles=(Role.USER,), session_id=uuid4()
     )
 
     response = client.get(path, params={"session_id": "latest"})
@@ -62,7 +63,7 @@ def test_an_invalid_session_id_is_reported(client: TestClient, path: str) -> Non
 
 def test_an_unknown_metric_is_reported(client: TestClient) -> None:
     api_app.dependency_overrides[get_current_user] = lambda: AuthenticatedUser(
-        id=UserId.new(), roles=(Role.USER,)
+        id=UserId.new(), roles=(Role.USER,), session_id=uuid4()
     )
 
     response = client.get("/api/v1/statistics/times/AO7/best")

@@ -108,6 +108,9 @@ class RefreshSessionModel(Base):
         ForeignKey("identity_refresh_sessions.id", ondelete="SET NULL"),
         nullable=True,
     )
+    # What the user recognizes the session by; NULL when the browser did not say.
+    browser: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    system: Mapped[str | None] = mapped_column(String(40), nullable=True)
 
     __table_args__ = (
         UniqueConstraint("token_hash", name="uq_identity_refresh_sessions_token_hash"),

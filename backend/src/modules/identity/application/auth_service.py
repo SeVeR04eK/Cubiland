@@ -59,6 +59,7 @@ from src.modules.identity.domain.exceptions import (
     LoginRateLimitExceededError,
     UnverifiedUserError,
 )
+from src.modules.identity.domain.value_objects.device import Device
 from src.modules.identity.domain.value_objects.email import Email
 from src.modules.identity.domain.value_objects.role import Role
 from src.shared.domain import UserId
@@ -374,7 +375,11 @@ class IdentityAuthService:
             await work.email_verification_tokens.update(token)
 
     async def login(
-        self, identifier: str, password: str, client_ip: str
+        self,
+        identifier: str,
+        password: str,
+        client_ip: str,
+        device: Device | None = None,
     ) -> AuthenticationResult:
         if "@" in identifier:
             login_identifier: LoginIdentifier = Email(identifier)
@@ -466,6 +471,7 @@ class IdentityAuthService:
                     uuid4(),
                     self._clock() + self._config.refresh_token_lifetime,
                     session_id=session_id,
+                    device=device,
                 )
                 await work.sessions.add(session_record)
 
@@ -499,7 +505,9 @@ class IdentityAuthService:
             int(self._config.access_token_lifetime.total_seconds()),
         )
 
-    async def refresh(self, refresh_token: str) -> AuthenticationResult:
+    async def refresh(
+        self, refresh_token: str, device: Device | None = None
+    ) -> AuthenticationResult:
         """Rotate a refresh token, detecting reuse of an already-rotated one.
 
         Failures are recorded in flags and raised only after the transaction
@@ -551,6 +559,7 @@ class IdentityAuthService:
                         presented.token_family_id,
                         now + self._config.refresh_token_lifetime,
                         session_id=replacement_id,
+                        device=device,
                     )
                     await work.sessions.add(replacement)
 

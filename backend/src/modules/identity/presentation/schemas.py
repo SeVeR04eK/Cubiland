@@ -66,6 +66,16 @@ class AccountResponse(BaseModel):
     pending_email: str | None
 
 
+class SessionResponse(BaseModel):
+    # Stays the same while the session is refreshed.
+    id: UUID
+    # None when the browser did not say it.
+    browser: str | None
+    system: str | None
+    last_used_at: datetime
+    is_current: bool
+
+
 class LoginResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"

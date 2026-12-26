@@ -6,11 +6,12 @@ from src.modules.identity.domain.exceptions import (
     InvalidCredentialsError,
     UnverifiedUserError,
 )
+from src.modules.identity.domain.value_objects.device import Device
 from src.modules.identity.presentation.dependencies import get_auth_service
 
 
 class LoginAuthStub:
-    async def login(self, identifier: str, _password: str, _client_ip: str):
+    async def login(self, identifier: str, _password: str, _ip: str, _device: Device):
         if identifier == "inactive@example.test":
             raise InactiveUserError()
         if identifier == "unverified@example.test":
