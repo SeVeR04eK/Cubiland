@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { CFOP_LESSON_IDS, FULL_CFOP_LESSON_IDS, LESSON_IDS } from './lessonCubes';
+import {
+  ADVANCED_F2L_LESSON_IDS,
+  CFOP_LESSON_IDS,
+  FINGER_TRICKS_LESSON_IDS,
+  FULL_CFOP_LESSON_IDS,
+  LESSON_IDS,
+} from './lessonCubes';
 import { lessonGuide } from './lessonGuides';
 import { passagesOf } from './moves';
 
@@ -71,8 +77,30 @@ describe('lessonGuide', () => {
     expect(pll).toMatchObject({ U: 'YYYYYYYYY', F: 'GGOGGGGGG', L: 'RORRRRRRR' });
   });
 
+  it.each([
+    ['all edges yellow, the slot to the front', "U R U' R'", 'XYXYYGXYG', ['Y', 'X']],
+    ['the front edge not yellow, the slot to the right', "R' F R F'", 'XYXYYGXXG', ['X', 'Y']],
+  ])('shows %s before the last pair', (_, notation, top, slot) => {
+    const { U, F, R } = shownFor(ADVANCED_F2L_LESSON_IDS.crossForFree, notation);
+    expect([F[5], R[3]]).toEqual(slot);
+    expect(U).toBe(top);
+  });
+
+  it('leaves two slots empty where a lesson is about them', () => {
+    const { F, R } = shownFor(ADVANCED_F2L_LESSON_IDS.keyhole, "D' L' U L D");
+    // Only the edge of the pair is home.
+    expect(F).toBe('XXGXGGXGX');
+    expect(R).toBe('WXXOOXXOX');
+  });
+
   it('says something about every lesson of the courses', () => {
-    const courses = [LESSON_IDS, CFOP_LESSON_IDS, FULL_CFOP_LESSON_IDS];
+    const courses = [
+      LESSON_IDS,
+      CFOP_LESSON_IDS,
+      FULL_CFOP_LESSON_IDS,
+      ADVANCED_F2L_LESSON_IDS,
+      FINGER_TRICKS_LESSON_IDS,
+    ];
     for (const id of courses.flatMap((ids) => Object.values(ids))) {
       expect(lessonGuide(id).outcome, id).toBeTruthy();
     }

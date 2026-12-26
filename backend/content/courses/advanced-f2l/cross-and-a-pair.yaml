@@ -1,0 +1,44 @@
+id: 88296721-149a-4006-9247-a18d6b65e066
+title: Cross and a pair
+status: PUBLISHED
+content:
+  version: 1
+  objective: Plan the first pair together with the cross.
+  blocks:
+    - type: paragraph
+      text: >-
+        The longest stop of a solve is the one after the cross. It
+        disappears if you know the first pair before you start.
+    - type: heading
+      text: Follow one pair
+    - type: list
+      style: ordered
+      items:
+        - Plan the cross until you no longer have to think about it.
+        - >-
+          Choose a white corner that the cross moves only once or
+          twice, and follow it through your plan.
+        - Find its edge and follow it as well.
+        - Start only when you know where both of them will be.
+    - type: paragraph
+      text: >-
+        At first one of the two is enough. If you know where the corner
+        is after the cross, you only have to look for the edge.
+    - type: heading
+      text: Do not break a pair
+    - type: paragraph
+      text: >-
+        If a corner and its edge are already joined in the scramble, try
+        to keep them together. Often the last edge of the cross can wait
+        until the pair is out of the way.
+    - type: heading
+      text: Both at once
+    - type: paragraph
+      text: >-
+        Sometimes a pair is finished along with the cross, with one or
+        two moves more. Do not search for it in every scramble. You will
+        notice it by yourself after some time.
+    - type: practice
+      text: >-
+        Take five scrambles. Plan the cross and one corner, close your
+        eyes, build the cross, and point to where the corner should be.

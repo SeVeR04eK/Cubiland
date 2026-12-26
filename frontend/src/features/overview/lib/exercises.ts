@@ -1,4 +1,5 @@
 import {
+  ADVANCED_F2L_LESSON_IDS,
   CFOP_LESSON_IDS,
   type CourseEntry,
   FULL_CFOP_LESSON_IDS,
@@ -20,6 +21,12 @@ export interface Exercise {
  * the lesson describes it. The last lesson of the last course comes first.
  */
 const EXERCISES = [
+  {
+    lessonId: ADVANCED_F2L_LESSON_IDS.allFourSlots,
+    title: 'Five solves with one turn of the cube',
+    text: 'Turn the whole cube only once, after the cross.',
+    link: { to: '/timer', label: 'Get a scramble' },
+  },
   {
     lessonId: FULL_CFOP_LESSON_IDS.pllInOneLook,
     title: 'Ten PLL cases by name',

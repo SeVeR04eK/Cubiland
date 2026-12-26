@@ -1,0 +1,37 @@
+id: 008145a1-3b1d-40fd-9e0c-a79f4e0358d6
+title: Hold the cube
+status: PUBLISHED
+content:
+  version: 1
+  objective: Find a grip from which you can do almost every turn.
+  blocks:
+    - type: heading
+      text: The grip
+    - type: paragraph
+      text: >-
+        Put your thumbs on the front, a little below the middle. The
+        index and middle fingers lie on the back. The ring fingers
+        support the cube from below. Nothing touches the top, so it can
+        turn freely.
+    - type: heading
+      text: The right side turns with the wrist
+    - type: paragraph
+      text: >-
+        For R your fingers stay where they are, and the wrist turns
+        until the thumb points up. For R' it comes back. After both
+        turns your hand is in the grip again, and that is the whole
+        point.
+    - type: moves
+      notation: R U R' U'
+      description: >-
+        The four moves that you will need most often. The right hand
+        does R and U, the left index finger does the last move.
+    - type: paragraph
+      text: >-
+        If you have to put your hand down somewhere else in between,
+        begin again and go more slowly.
+    - type: practice
+      text: >-
+        Do the four moves six times. The cube is solved again. Repeat
+        this until you no longer change your grip.
+      needs_scramble: false

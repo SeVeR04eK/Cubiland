@@ -50,6 +50,15 @@ export const SECOND_LAYER: CubeState = {
   L: 'XXXRRRRRR',
   B: 'XXXBBBBBB',
 };
+/** As above, but with two slots still empty: the front left one and the back right one. */
+export const TWO_SLOTS_LEFT: CubeState = {
+  ...SECOND_LAYER,
+  F: 'XXXXGGXGG',
+  R: 'XXXOOXOOX',
+  D: 'XWWWWWWWX',
+  L: 'XXXRRXRRX',
+  B: 'XXXXBBXBB',
+};
 export const YELLOW_CROSS: CubeState = { ...SECOND_LAYER, U: 'XYXYYYXYX' };
 export const YELLOW_FACE: CubeState = { ...SECOND_LAYER, U: 'YYYYYYYYY' };
 export const CORNERS_PLACED: CubeState = {
@@ -87,6 +96,8 @@ export const BEGINNER_LESSONS: readonly BeginnerLesson[] = [
 export const BEGINNER_COURSE_ID = '27bae468-cb26-4ba9-ade5-fdb35b84b733';
 export const CFOP_COURSE_ID = 'eecf4d43-db86-4c1f-a6ea-be35f3297015';
 export const FULL_CFOP_COURSE_ID = 'dcf551c0-4b1b-4c15-bd95-c7d20653b0e5';
+export const ADVANCED_F2L_COURSE_ID = 'e29749a9-fe9d-4162-82fb-f921700421ab';
+export const FINGER_TRICKS_COURSE_ID = 'e1b74e05-cab0-47e1-beeb-23c94349a5db';
 
 export const LESSON_IDS = {
   notation: '87fd83df-e0e7-4f9a-a4b5-1a81cd8c3b34',
@@ -135,4 +146,23 @@ export const FULL_CFOP_LESSON_IDS = {
   awkwardShapes: '911231af-4560-44d4-b55f-b948ddd27d8c',
   dots: '31643fd8-7ac1-4503-a379-bf221e27e912',
   lastLayerInTwoLooks: 'aca620d5-0a32-4e98-99c9-63c272688dc3',
+};
+export const ADVANCED_F2L_LESSON_IDS = {
+  allFourSlots: 'e96c8b23-815b-4cb7-8559-42e5262c0432',
+  pairsAtTheBack: '5adc9d13-c8fe-489f-a4bc-afdfa4c09211',
+  hammer: '3c6a7694-66e2-4eb2-9449-ef70b05ea8ba',
+  emptySlots: 'f638805a-40b0-4568-808f-ecb0d0259040',
+  keyhole: '950528f0-820e-4194-aadd-b3a8dfb0b77f',
+  crossAndAPair: '88296721-149a-4006-9247-a18d6b65e066',
+  nextPair: '273209f0-3cc5-41b3-ae70-72042effcdf9',
+  crossForFree: '0e979fa3-a59d-45a4-8a74-34b4b60c93cd',
+  pairsWithoutAStop: '08c1aa6c-1103-4ba9-b442-a1a935ba8161',
+};
+export const FINGER_TRICKS_LESSON_IDS = {
+  holdTheCube: '008145a1-3b1d-40fd-9e0c-a79f4e0358d6',
+  topLayer: '28f666d6-3a25-4386-b5d1-e8946d979f58',
+  front: '952e6513-9f5e-4700-ba46-025988438d8f',
+  wideTurnsAndM: 'e7592b12-4b3e-44c2-a54f-b4571ac09ca5',
+  bottomLayer: '83523c28-e70e-45f8-8dc8-02cfa7f69012',
+  evenlyNotFast: 'fec9786b-ddd8-4e9f-a74b-65df89a52e3e',
 };

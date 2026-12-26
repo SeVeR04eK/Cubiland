@@ -1,0 +1,51 @@
+id: 950528f0-820e-4194-aadd-b3a8dfb0b77f
+title: Keyhole
+status: PUBLISHED
+content:
+  version: 1
+  objective: Bring a single piece home through an empty slot.
+  blocks:
+    - type: paragraph
+      text: >-
+        Sometimes one piece of a pair is home already. Taking it out
+        again costs moves. With an empty slot beside it, you can turn
+        the bottom instead, put in the other piece, and turn the bottom
+        back.
+    - type: heading
+      text: The edge is home
+    - type: paragraph
+      text: >-
+        The bottom brings the place of the corner under the empty slot
+        at the front left.
+    - type: moves
+      notation: D' L' U L D
+      description: >-
+        The corner is above its place, and white faces the right.
+    - type: moves
+      notation: U D' L' U' L D
+      description: >-
+        The corner is above its place, and white faces the front.
+    - type: heading
+      text: The corner is home
+    - type: paragraph
+      text: >-
+        The bottom takes the corner away, so that only the edge goes
+        into the slot.
+    - type: moves
+      notation: U D R U' R' D'
+      description: >-
+        The edge is on the right, with the colour of the front up. The
+        slot at the front left is empty.
+    - type: moves
+      notation: U D' F' U' F D
+      description: >-
+        The edge is at the front, with the colour of the right side up.
+        The slot at the back right is empty.
+    - type: paragraph
+      text: >-
+        Do not forget the last turn of the bottom. If the cross no
+        longer fits, that is usually why.
+    - type: practice
+      text: >-
+        Solve the first two layers of three cubes. Look for a piece that
+        is home by chance, and leave it there.

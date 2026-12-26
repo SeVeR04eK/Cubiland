@@ -1,0 +1,39 @@
+id: 28f666d6-3a25-4386-b5d1-e8946d979f58
+title: The top layer
+status: PUBLISHED
+content:
+  version: 1
+  objective: Turn the top with your index fingers.
+  blocks:
+    - type: list
+      style: unordered
+      items:
+        - "U: the right index finger pulls the back of the top to the right."
+        - "U': the left index finger pulls it to the left."
+        - >-
+          U2: the right index finger pulls, and the middle finger
+          follows at once.
+    - type: paragraph
+      text: >-
+        Only the finger moves. The hand and the rest of the cube stay
+        still.
+    - type: moves
+      notation: R U R' U R U2 R'
+      description: >-
+        The right hand does everything here. The double turn comes near
+        the end.
+    - type: moves
+      notation: R' U' R U' R' U2 R
+      description: >-
+        Now the left index finger does every turn of the top, and the
+        double turn with two fingers of the left hand.
+    - type: moves
+      notation: R U2 R' U' R U' R'
+      description: >-
+        The double turn comes at the beginning, and then the left finger
+        goes on.
+    - type: practice
+      text: >-
+        Do the first two of them one after the other, six times each.
+        The cube is solved again.
+      needs_scramble: false

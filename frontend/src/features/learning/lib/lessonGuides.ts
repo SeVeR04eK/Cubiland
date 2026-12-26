@@ -1,7 +1,9 @@
 import { type CubeState, cubeStateFromMoves } from '@/shared/lib/cubeState';
 import type { CubePose } from '@/shared/ui';
 
+import { ADVANCED_F2L_GUIDES } from './advancedF2lGuides';
 import { CFOP_GUIDES } from './cfopGuides';
+import { FINGER_TRICKS_GUIDES } from './fingerTricksGuides';
 import { FULL_CFOP_GUIDES } from './fullCfopGuides';
 import {
   CORNERS_PLACED,
@@ -132,6 +134,8 @@ const GUIDES: Record<string, LessonGuide> = {
   },
   ...CFOP_GUIDES,
   ...FULL_CFOP_GUIDES,
+  ...ADVANCED_F2L_GUIDES,
+  ...FINGER_TRICKS_GUIDES,
 };
 
 /** A lesson that is new in the content gets a plain cube until it has its own. */
