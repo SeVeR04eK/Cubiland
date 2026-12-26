@@ -446,18 +446,45 @@ the last result of each drill until they reload or sign in.
 ## Profile
 
 `src/features/progression` shows what the user has earned, at `/profile`. The
-account menu leads there and says how many stars the user has.
+account menu leads there and says how many stars and coins the user has.
 
 - **`/profile`** lists the achievements. Each teaches the cube a pattern, which is
   drawn from its moves. The grey cubes below are the next ones, one of each kind
   (`nextOf` in `lib/achievements.ts`).
 - **`/profile/stars`** shows the level as an unfolded cube that the stars fill up,
   sticker by sticker, and where the stars are from.
+- **`/profile/coins`** lists every coin earned and spent. It belongs to
+  `features/shop`.
 
 The API decides what is earned, how many stars it brings and where the levels
 start. Names, texts and patterns are content of `lib/achievements.ts`, and the
 colours of the levels of `lib/levels.ts`. The achievements are loaded again
 wherever they are shown, because every solve, lesson and drill can change them.
+
+## Shop
+
+`src/features/shop` sells looks for coins. Names and texts of the items are content
+of `lib/items.ts`; prices, and what the user has, come from the API.
+
+- **`/shop`** shows the chosen item, `?item=MAT_BRICK`, on the page itself: with
+  the best time of the user, the cube, and for a mat the whole dark ground.
+- **`/shop/yours`** has what the user owns, and puts it to use.
+- **`/timer?try=MAT_BRICK`** is the timer with an item that is not bought yet.
+
+**Looks.** `src/shared/lib/look.ts` holds the look in use and the one that is
+tried on, and writes both to the root element as `data-digits`, `data-mat` and
+`data-stickers`. `looks.css` gives each value its colours, font and widths as
+custom properties. So no component knows the look: write `var(--mat-ground)`,
+`STICKER_COLORS` or `var(--digits-font)`, and it follows. A preview sets the same
+attribute on its own element. The browser remembers the look, so that a page does
+not open in another colour, and visitors have the first one.
+
+**Digits.** The sticker and the segment digits are two small fonts, because the
+timer writes its time as text on every frame. `scripts/make-digit-fonts.py` draws
+them. Other characters come from Rubik.
+
+To add an item, add it to the API, to `ItemId` and `lib/items.ts`, and to
+`looks.css`.
 
 ## Statistics
 
@@ -507,7 +534,7 @@ imports from solving, never the other way round.
 ```text
 src/
 ├── app/         # App root, providers, routes and app-level pages
-├── features/    # Feature modules (algorithms, identity, learning, overview, practice, profile, progression, settings, solving, start, statistics, welcome)
+├── features/    # Feature modules (algorithms, identity, learning, overview, practice, profile, progression, settings, shop, solving, start, statistics, welcome)
 ├── services/    # API client (tokens, refresh, CSRF) and other integrations
 ├── shared/
 │   ├── config/  # Environment configuration

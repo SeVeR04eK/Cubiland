@@ -88,6 +88,7 @@ The backend is organized into business-oriented modules.
 | Practice | Implemented the last results of the drills |
 | Algorithms | Implemented the times of a user for each last-layer case |
 | Progression | Implemented achievements, stars and levels, derived from what the other modules store |
+| Shop | Implemented coins for lessons and achievements, and the looks that they buy |
 
 Modules should maintain clear boundaries and communicate through well-defined interfaces.
 

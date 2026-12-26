@@ -168,7 +168,7 @@ Scrambles are generated in the browser with cubing.js. Times are measured in who
 
 ## 8. Stars, Achievements, and Currency
 
-**Decision confirmed 2026-11-22:** Stars, achievements, progression levels, and in-game currency are explicitly excluded from the MVP. Stars, achievements and levels are built since 2026-12-26; the criteria about currency are retained for future phase planning.
+**Decision confirmed 2026-11-22:** Stars, achievements, progression levels, and in-game currency are explicitly excluded from the MVP. They are built since 2026-12-26.
 
 ### AC-GAM-01 — Separate balances
 - **Given** a user has stars and in-game currency,
@@ -210,12 +210,11 @@ Scrambles are generated in the browser with cubing.js. Times are measured in who
 - **When** they open their profile,
 - **Then** "Century" is among the next achievements, with 87 of 100 solves.
 
-The conditions and stars are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), sections 7 and 9. Currency amounts are TBD.
-
+The conditions and stars are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), sections 7 and 9, and the coins in section 8.
 
 ## 9. Cosmetic Shop
 
-**Decision confirmed 2026-11-22:** The cosmetic shop is explicitly excluded from the MVP. The criteria in this section are retained for future phase planning.
+**Decision confirmed 2026-11-22:** The cosmetic shop is explicitly excluded from the MVP. It is built since 2026-12-26.
 
 ### AC-SHP-01 — Sufficient balance purchase
 - **Given** an item is available and the user has sufficient currency,
@@ -241,6 +240,26 @@ The conditions and stars are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), 
 - **Given** a user owns and equips a shop item,
 - **When** the item is applied,
 - **Then** it changes only its approved cosmetic presentation and does not alter gameplay outcomes.
+
+### AC-SHP-06 — Too few coins
+- **Given** the user has 120 coins and the Bright sticker set costs 150,
+- **When** they want to buy it,
+- **Then** the page says that 30 coins are missing and that two finished lessons are enough, and leads to the next lesson.
+
+### AC-SHP-07 — Bought twice at the same time
+- **Given** the shop is open in two tabs and the user buys an item in one,
+- **When** they buy it in the other,
+- **Then** no coins are deducted, and the page says that the item is already theirs.
+
+### AC-SHP-08 — Trying an item
+- **Given** the user does not own the Night mat,
+- **When** they try it on the timer,
+- **Then** the timer shows it until they leave the page, and what they have in use does not change.
+
+### AC-SHP-09 — Signed out
+- **Given** the user has the Moss mat in use,
+- **When** they sign out,
+- **Then** the app has its first look again, and Moss is back when they sign in on any device.
 
 ## 10. Premium Entitlements
 
@@ -296,7 +315,7 @@ The following cannot be finalised until business rules are approved:
 - Algorithm exercise scoring and mastery.
 - Timer precision, penalties, DNF, and scramble behaviour.
 - **Decided 2026-12-26:** Star thresholds, levels and the achievement catalogue are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), sections 7 and 9.
-- **Decision confirmed 2026-11-22:** Currency earning limits and shop catalogue/prices are excluded from MVP.
+- **Decided 2026-12-26:** Coin amounts, the items of the shop and their prices are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), sections 8 and 10.
 - **Decision confirmed 2026-11-22:** Free/Premium feature matrix and subscription lifecycle are excluded from MVP.
 - Challenge and competition scoring, eligibility, and anti-cheat rules.
 - Community moderation and reporting outcomes.

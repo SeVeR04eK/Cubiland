@@ -114,7 +114,7 @@ The statistics are the personal best, the mean, the current and best Single, Mo3
 
 ## 9. Progression, Stars, and Achievements
 
-**Decision confirmed 2026-11-22:** Stars, achievements, progression levels, and leaderboards are explicitly excluded from the MVP. Stars, achievements and levels are built since 2026-12-26; the other requirements in this section are retained for future phase planning.
+**Decision confirmed 2026-11-22:** Stars, achievements, progression levels, and leaderboards are explicitly excluded from the MVP. Stars, achievements, levels and coins are built since 2026-12-26; the requirements about leaderboards are retained for future phase planning.
 
 | ID | Requirement | Priority |
 |---|---|---|
@@ -129,11 +129,11 @@ The statistics are the personal best, the mean, the current and best Single, Mo3
 | FR-GAM-009 | The system MUST apply approved leaderboard eligibility and ranking rules when displaying rankings. | TBD (Post-MVP) |
 | FR-GAM-010 | The system MUST prevent cosmetic purchases from changing gameplay outcomes or competitive performance. | TBD (Post-MVP) |
 
-The achievements, their stars and the levels are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), sections 7 and 9. Currency rewards and leaderboard rules are TBD.
+The achievements, their stars and the levels are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), sections 7 and 9, and the coins in section 8. Leaderboard rules are TBD.
 
 ## 10. Cosmetic Shop
 
-**Decision confirmed 2026-11-22:** The cosmetic shop is explicitly excluded from the MVP. The requirements in this section are retained for future phase planning.
+**Decision confirmed 2026-11-22:** The cosmetic shop is explicitly excluded from the MVP. It is built since 2026-12-26.
 
 | ID | Requirement | Priority |
 |---|---|---|
@@ -146,7 +146,7 @@ The achievements, their stars and the levels are defined in [BUSINESS_RULES.md](
 | FR-SHP-007 | The system SHOULD allow a user to equip or apply owned cosmetics where applicable. | TBD (Post-MVP) |
 | FR-SHP-008 | The system MUST restrict shop items to cosmetic effects under the current product principle. | TBD (Post-MVP) |
 
-Catalogue, pricing, repeatability, refunds, gifting, and equipped-item limits are TBD.
+The items, their prices and the rules for using them are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), section 10.
 
 ## 11. Challenges, Competitions, and Community
 
