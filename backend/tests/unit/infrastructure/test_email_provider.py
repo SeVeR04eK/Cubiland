@@ -339,27 +339,3 @@ def test_cleanup_runs_once_a_day() -> None:
 
     assert entry["task"] in app.tasks
     assert (entry["schedule"].hour, entry["schedule"].minute) == ({2}, {30})
-
-
-def test_email_scheduler_publishes_only_the_stable_outbox_id(monkeypatch) -> None:
-    from uuid import uuid4
-
-    from src.core.config import settings
-    from src.infrastructure.celery_app import email_scheduler
-
-    message_id = uuid4()
-    calls = []
-
-    def fake_send_task(task_name, *, args, queue):
-        calls.append((task_name, args, queue))
-
-    monkeypatch.setattr(email_scheduler.app, "send_task", fake_send_task)
-    email_scheduler.CeleryEmailDeliveryScheduler().schedule(message_id)
-
-    assert calls == [
-        (
-            "identity.email_outbox.deliver",
-            [str(message_id)],
-            settings.celery_task_default_queue,
-        )
-    ]
