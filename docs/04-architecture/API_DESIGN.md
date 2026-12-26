@@ -1183,7 +1183,6 @@ The following items are intentionally outside the scope of this API contract or 
 | Access and refresh token lifetimes and refresh-token transport | Defined in `AUTHENTICATION_AND_SECURITY.md` |
 | Password policy and account verification requirements | Defined in `AUTHENTICATION_AND_SECURITY.md` |
 | Exact statistics formulas, DNF trimming and rounding | Defined in `../02-requirements/BUSINESS_RULES.md`, section 6.1 |
-| Account deletion and data-retention policy | Requires product/security decision |
 | Final allowed media MIME types and maximum file sizes | Deployment/product configuration |
 | Exact rate-limit thresholds | Deployment/security configuration |
 | Production domain and object-storage provider | Infrastructure configuration |

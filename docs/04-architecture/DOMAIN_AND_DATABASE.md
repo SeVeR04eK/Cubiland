@@ -398,7 +398,7 @@ Logout revokes the current session. The database update and token rotation must 
 
 ### 4.13 Authentication Token Persistence
 
-The `RefreshSession` records are persisted in PostgreSQL and indexed by user, token family, expiry, and revocation state as appropriate. Expired/revoked records may be cleaned up according to a retention policy, while retaining sufficient information for refresh-token reuse detection.
+The `RefreshSession` records are persisted in PostgreSQL and indexed by user, token family, expiry, and revocation state as appropriate. Records are deleted once they have expired; until then they are kept, also after they were replaced, to detect the reuse of a refresh token.
 
 ### 4.14 Identity Tokens and Email Outbox
 
@@ -686,7 +686,7 @@ Manual production schema changes outside the migration process should be avoided
 
 ## 10.1 Account and Session Data Lifecycle
 
-Account deletion must remove or anonymize user-owned data according to an approved retention policy. The exact retention periods and legal basis are not yet defined and must be reviewed before production launch.
+Deleting an account deletes every row that references it. What an account no longer needs is deleted every night; the periods are in `AUTHENTICATION_AND_SECURITY.md`, section 14.1. The legal basis must be reviewed before production launch.
 
 Refresh-token session records must be revocable immediately. Expired/revoked session cleanup must not remove evidence required to detect refresh-token reuse before the configured security retention window has elapsed.
 
@@ -737,7 +737,7 @@ The following decisions are resolved at the domain-design level. Remaining imple
 | Solve metadata and session model | Optional scramble; every solve belongs to a `SolveSession`, and deleting a session deletes its solves — decided |
 | Statistics formulas and inclusion rules | Statistics derived in Statistics module; formulas, DNF trimming and rounding in `BUSINESS_RULES.md`, section 6.1 — decided |
 | Media upload and ownership model | Object Storage for files; PostgreSQL metadata and ownership reference — decided |
-| Data deletion and retention policies | Account deletion workflow, retention periods and anonymization requirements — open |
+| Data deletion and retention policies | Accounts are deleted with everything that references them; retention in `AUTHENTICATION_AND_SECURITY.md`, section 14.1 — decided |
 | Exact role and permission model | `USER` and `ADMIN`; backend RBAC, no separate permission entity for MVP — decided |
 | Refresh-token persistence and lifecycle | PostgreSQL hashed-token records, rotation and revocation — decided |
 | Refresh-token transport | HttpOnly, `SameSite=Lax` cookie scoped to `/api/v1/auth`; `Secure` in production — decided in `AUTHENTICATION_AND_SECURITY.md` |
