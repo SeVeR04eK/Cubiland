@@ -33,6 +33,14 @@ class StopTrigger(StrEnum):
     SPACE = "SPACE"
 
 
+class TimedSteps(StrEnum):
+    """The steps of a solve that the timer measures one by one."""
+
+    OFF = "OFF"
+    CROSS_F2L_LAST_LAYER = "CROSS_F2L_LL"
+    CROSS_F2L_OLL_PLL = "CROSS_F2L_OLL_PLL"
+
+
 class TimePrecision(StrEnum):
     """The smallest unit shown. Times are always measured in milliseconds."""
 
@@ -67,6 +75,7 @@ class SettingsData:
     time_penalties: TimePenalties = TimePenalties.INSPECTION_AND_MANUAL
     hold_duration_ms: int = 300
     stop_trigger: StopTrigger = StopTrigger.ANY_KEY
+    timed_steps: TimedSteps = TimedSteps.OFF
     time_precision: TimePrecision = TimePrecision.CENTISECONDS
     auto_save_solves: bool = True
     # None until the user has answered or skipped the question.

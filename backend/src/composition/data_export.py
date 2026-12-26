@@ -132,6 +132,7 @@ def _solves(user_id: UUID) -> Select[*tuple[object, ...]]:
         select(
             SolveModel.session_id,
             SolveModel.duration_ms,
+            SolveModel.step_ends_ms,
             SolveModel.penalty,
             SolveModel.scramble,
             SolveModel.note,

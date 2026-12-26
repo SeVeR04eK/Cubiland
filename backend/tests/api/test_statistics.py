@@ -23,7 +23,7 @@ from src.shared.domain import UserId
 
 PATHS = [
     f"/api/v1/statistics/{name}"
-    for name in ("overview", "times", "times/AO5/best", "trends")
+    for name in ("overview", "times", "times/AO5/best", "trends", "steps")
 ]
 
 

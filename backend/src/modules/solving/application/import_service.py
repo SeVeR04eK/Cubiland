@@ -18,6 +18,7 @@ class ImportedSolve:
     solved_at: datetime
     penalty: Penalty = Penalty.NONE
     scramble: str | None = None
+    step_ends_ms: tuple[int, ...] | None = None
     note: str | None = None
 
 
@@ -50,6 +51,7 @@ class SolveImportService:
                     duration_ms=item.duration_ms,
                     penalty=item.penalty,
                     scramble=item.scramble,
+                    step_ends_ms=item.step_ends_ms,
                     note=item.note,
                     solved_at=item.solved_at,
                     created_at=now,

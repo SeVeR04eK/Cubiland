@@ -10,6 +10,7 @@ from src.modules.solving.domain import (
     MAX_RECONSTRUCTION_LENGTH,
     MAX_SCRAMBLE_LENGTH,
     MAX_SESSION_NAME_LENGTH,
+    MAX_STEPS,
     InvalidSolveError,
     InvalidSolveSessionError,
     Penalty,
@@ -57,6 +58,11 @@ def test_solve_accepts_the_limits_of_the_duration(duration_ms: int) -> None:
         {"scramble": " "},
         {"scramble": "R" * (MAX_SCRAMBLE_LENGTH + 1)},
         {"scramble": "R\x00U"},
+        {"step_ends_ms": ()},
+        {"step_ends_ms": tuple(range(MAX_STEPS))},
+        {"step_ends_ms": (3_000, 2_000)},
+        {"step_ends_ms": (-1,)},
+        {"step_ends_ms": (12_500 + 1,)},
         {"note": " "},
         {"note": "x" * (MAX_NOTE_LENGTH + 1)},
         {"reconstruction": "R" * (MAX_RECONSTRUCTION_LENGTH + 1)},
@@ -67,6 +73,14 @@ def test_solve_accepts_the_limits_of_the_duration(duration_ms: int) -> None:
 def test_solve_rejects_invalid_values(changes: dict[str, Any]) -> None:
     with pytest.raises(InvalidSolveError):
         _solve(**changes)
+
+
+def test_steps_add_up_to_the_measured_time() -> None:
+    # A step can be skipped, so that it ends at once.
+    solve = _solve(step_ends_ms=(2_000, 9_000, 9_000), penalty=Penalty.PLUS_TWO)
+
+    assert solve.step_times_ms == (2_000, 7_000, 0, solve.duration_ms - 9_000)
+    assert _solve().step_times_ms is None
 
 
 def test_penalty_never_changes_the_measured_time() -> None:

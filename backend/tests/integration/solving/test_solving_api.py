@@ -335,12 +335,23 @@ async def test_note_and_reconstruction_can_be_written_changed_and_removed(
     assert await change(note=None) == ("DNF", None, None)
 
 
-async def test_deleted_solve_can_be_saved_again_with_its_notes(api: Api) -> None:
-    notes = {"note": "Full step", "reconstruction": "U R U' R'"}
+async def test_deleted_solve_can_be_saved_again_with_all_it_had(api: Api) -> None:
+    more = {
+        "step_ends_ms": [2_000, 9_000, 10_500],
+        "note": "Full step",
+        "reconstruction": "U R U' R'",
+    }
 
-    solve = await api.save(**notes)
+    solve = await api.save(**more)
 
-    assert {key: solve[key] for key in notes} == notes
+    assert {key: solve[key] for key in more} == more
+    assert (await api.get(f"{SOLVES}/{solve['id']}")).json() == solve
+
+
+async def test_steps_cannot_be_longer_than_the_solve(api: Api) -> None:
+    for ends in ([2_000, 1_000], [2_000, 13_000]):
+        body = _body(duration_ms=12_500, step_ends_ms=ends)
+        assert (await api.post(SOLVES, json=body)).status_code == 422
 
 
 async def test_session_can_be_renamed(api: Api) -> None:

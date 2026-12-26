@@ -365,6 +365,26 @@ class SqlAlchemySolveResultRepository:
                     solved_at=[row.solved_at for row in solves],
                 )
 
+    async def newest_step_times(
+        self, user_id: UserId, session_id: UUID | None, *, limit: int
+    ) -> list[tuple[int, ...]]:
+        with_steps = (
+            select(SolveModel)
+            .where(
+                *_conditions(user_id, SolveFilter(session_id=session_id)),
+                SolveModel.step_ends_ms.is_not(None),
+                SolveModel.penalty != Penalty.DNF.value,
+            )
+            .order_by(SolveModel.solved_at.desc(), SolveModel.id.desc())
+        )
+        step_count = func.cardinality(SolveModel.step_ends_ms)
+        newest = with_steps.with_only_columns(step_count).limit(1).scalar_subquery()
+        models = await self._session.scalars(
+            with_steps.where(step_count == newest).limit(limit)
+        )
+        solves = map(_solve_from_model, models)
+        return [solve.step_times_ms for solve in solves if solve.step_times_ms]
+
 
 class SqlAlchemySolveSessionRepository:
     def __init__(self, session: AsyncSession) -> None:
@@ -548,6 +568,7 @@ def _values_of(solve: Solve) -> dict[str, Any]:
         "user_id": solve.user_id.value,
         "session_id": solve.session_id,
         "duration_ms": solve.duration_ms,
+        "step_ends_ms": solve.step_ends_ms and list(solve.step_ends_ms),
         "penalty": solve.penalty.value,
         "scramble": solve.scramble,
         "note": solve.note,
@@ -564,6 +585,7 @@ def _solve_from_model(model: SolveModel) -> Solve:
         user_id=UserId(model.user_id),
         session_id=model.session_id,
         duration_ms=model.duration_ms,
+        step_ends_ms=None if model.step_ends_ms is None else tuple(model.step_ends_ms),
         penalty=Penalty(model.penalty),
         scramble=model.scramble,
         note=model.note,

@@ -96,6 +96,8 @@ def test_every_endpoint_needs_a_signed_in_user(
         ("penalty", None),
         ("scramble", " "),
         ("scramble", "R" * 501),
+        ("step_ends_ms", []),
+        ("step_ends_ms", list(range(10))),
         ("note", "x" * 1_001),
         ("reconstruction", "R" * 2_001),
         ("solved_at", "2026-12-22T12:00:00"),
