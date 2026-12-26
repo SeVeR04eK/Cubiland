@@ -1,7 +1,8 @@
-from celery import Celery
+from celery import Celery, signals
 from celery.schedules import crontab
 
 from src.core.config import settings
+from src.infrastructure.error_tracking import start_error_tracking
 
 app = Celery(
     "cubiland",
@@ -13,6 +14,7 @@ app = Celery(
     include=[
         "src.infrastructure.celery_app.cleanup_tasks",
         "src.infrastructure.celery_app.email_tasks",
+        "src.infrastructure.celery_app.monitoring_tasks",
     ],
 )
 app.conf.update(
@@ -49,5 +51,16 @@ app.conf.update(
             # In UTC: at night in Europe, where few people are online.
             "schedule": crontab(hour=2, minute=30),
         },
+        "send-heartbeat": {
+            "task": "monitoring.heartbeat",
+            "schedule": 300.0,
+        },
     },
 )
+
+
+# Not at import: the API imports this module too, and reports its own errors.
+@signals.celeryd_init.connect
+@signals.beat_init.connect
+def _track_errors(**_: object) -> None:
+    start_error_tracking()

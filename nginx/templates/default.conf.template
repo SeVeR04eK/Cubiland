@@ -55,6 +55,12 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 
+    # For the service that watches the site from outside.
+    location = /health/ready {
+        proxy_pass http://api;
+        access_log off;
+    }
+
     include /etc/nginx/app.conf;
 }
 

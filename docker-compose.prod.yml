@@ -139,6 +139,39 @@ services:
     networks:
       - data
 
+  # Saves the database every night. Without object storage, remove "backup" from
+  # COMPOSE_PROFILES in .env.
+  backup:
+    <<: *service
+    profiles:
+      - backup
+    image: cubiland-backup
+    build:
+      context: ./backup
+    environment:
+      PGHOST: db
+      PGUSER: cubiland
+      PGPASSWORD: ${POSTGRES_PASSWORD:?}
+      PGDATABASE: cubiland
+      BACKUP_PUBLIC_KEY: ${BACKUP_PUBLIC_KEY-}
+      BACKUP_PING_URL: ${BACKUP_PING_URL-}
+      BACKUP_S3_BUCKET: ${BACKUP_S3_BUCKET-}
+      # rclone reads the storage named "storage" from these.
+      RCLONE_CONFIG_STORAGE_TYPE: s3
+      RCLONE_CONFIG_STORAGE_PROVIDER: Other
+      RCLONE_CONFIG_STORAGE_ENDPOINT: ${BACKUP_S3_ENDPOINT-}
+      RCLONE_CONFIG_STORAGE_REGION: ${BACKUP_S3_REGION-}
+      RCLONE_CONFIG_STORAGE_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY_ID-}
+      RCLONE_CONFIG_STORAGE_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_ACCESS_KEY-}
+      # The keys may be limited to the one bucket, which then already exists.
+      RCLONE_CONFIG_STORAGE_NO_CHECK_BUCKET: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - web
+      - data
+
   redis:
     <<: *service
     image: redis:7-alpine

@@ -309,6 +309,7 @@ variables:
 -   `REFRESH_RATE_LIMIT`: SlowAPI refresh limit, default `10/minute`
 -   `DATA_EXPORT_RATE_LIMIT`: SlowAPI limit for downloading all data of a user, default `10/hour`
 -   `DEFAULT_API_RATE_LIMIT`: default API limit, default `100/minute`
+-   `SENTRY_DSN`, `HEARTBEAT_URL`: optional monitoring in production; leave both empty for development
 -   `LOGIN_ABUSE_LIMIT`: failed login count that triggers account throttling
 -   `LOGIN_ABUSE_WINDOW_SECONDS`: account-throttle TTL
 -   `LOGIN_ABUSE_HMAC_KEY`: production HMAC secret used to derive Redis account keys; must be non-empty in production

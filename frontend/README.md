@@ -107,6 +107,13 @@ The proxy target uses `127.0.0.1` rather than `localhost` because Node may
 resolve `localhost` to `::1`, while Docker Compose publishes the API on IPv4
 only.
 
+### Unexpected errors
+
+`services/errorReports.ts` sends errors that nothing else handles to
+`POST /client-errors`: those of the window, and those that a route throws
+(`RouteErrorPage`). It leaves out answers of the API and errors of browser
+extensions, and sends at most five for each page load.
+
 ## Authentication
 
 The identity feature (`src/features/identity`) and the API client

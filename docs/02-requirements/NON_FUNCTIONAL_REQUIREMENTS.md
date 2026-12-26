@@ -43,7 +43,7 @@ The timer measures whole milliseconds, from the moment the spacebar or the finge
 | NFR-REL-005 | Backup and recovery procedures MUST be defined before production launch. | MUST |
 | NFR-REL-006 | Recovery Point Objective (RPO) and Recovery Time Objective (RTO) MUST be defined before production launch. | MUST |
 
-Availability target, backup frequency, retention, RPO, and RTO are TBD.
+A backup is made every day. Daily backups are kept for 7 days and weekly ones for 4 weeks. At most the data of one day can be lost (RPO). Availability target and RTO are TBD.
 
 ## 5. Security
 
@@ -161,10 +161,10 @@ The following quality attributes and operational constraints are tracked as TBD.
 | 3 | What timer accuracy and display precision are required? | Open | Critical for speedcubing timing integrity. Milliseconds are stored and hundredths shown; the required accuracy remains open. |
 | 4 | Which browsers, devices, and viewport sizes are supported? | Open | |
 | 5 | Which accessibility standard will be targeted? | Open | |
-| 6 | What are the backup, retention, RPO, and RTO targets? | Open | |
+| 6 | What are the backup, retention, RPO, and RTO targets? | Partly decided | Daily backups, kept for 7 days, and weekly ones for 4 weeks; RPO 24 hours. RTO open |
 | 7 | What privacy, consent, age-related, and data-retention obligations apply in launch jurisdictions? | **Deferred 2026-11-11** | Age positioning revised from "0+" in discovery to reflect COPPA/GDPR-K compliance realities. |
 | 8 | What scale and load-test targets should be used? | Open | |
 | 9 | What automated test coverage and quality gates are required? | Open | |
-| 10 | What monitoring, alerting, and support processes are required? | Open | |
+| 10 | What monitoring, alerting, and support processes are required? | Partly decided | Uptime monitor, heartbeats and error tracking, see `DEPLOYMENT.md`. Support process open |
 
 **Document status:** Initial Draft.
