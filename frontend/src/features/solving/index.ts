@@ -13,6 +13,7 @@ export {
 } from './api/queries';
 export { fetchAllSolves } from './api/solvingApi';
 export type {
+  ImportedSolve,
   Penalty,
   Solve,
   SolveSession,
@@ -30,6 +31,7 @@ export {
 } from './lib/averages';
 export { type Decimals, formatMeasured, formatResult, formatTime } from './lib/formatTime';
 export { newId } from './lib/newId';
+export { importSessions } from './model/importSessions';
 export { saveUnsavedSolves, useUnsavedSolves } from './model/unsavedSolves';
 export { toAverage } from './model/useSessionStatistics';
 export type { TimerLocationState } from './model/useGivenScramble';

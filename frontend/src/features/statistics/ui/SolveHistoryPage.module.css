@@ -27,6 +27,11 @@
   justify-content: space-between;
 }
 
+.files {
+  display: flex;
+  gap: 8px;
+}
+
 .title {
   font: var(--type-page-title);
   letter-spacing: var(--tracking-page-title);

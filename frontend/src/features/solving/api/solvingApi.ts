@@ -1,6 +1,7 @@
-import { apiRequest } from '@/services/api';
+import { ApiError, apiRequest } from '@/services/api';
 
 import type {
+  ImportedSolve,
   Page,
   Penalty,
   Solve,
@@ -12,7 +13,26 @@ import type {
 
 /** The API's largest page, and that of the solves. */
 const MAX_PAGE = 100;
-const MAX_SOLVES = 1_000;
+export const MAX_SOLVES = 1_000;
+
+const WAIT_MS = 15_000;
+const MAX_WAITS = 5;
+
+/**
+ * Repeats a request that came too soon. The API takes a hundred of a kind in a
+ * minute, and only a history of more than 100,000 solves needs so many.
+ */
+async function patiently<T>(request: () => Promise<T>): Promise<T> {
+  for (let waits = 0; ; waits += 1) {
+    try {
+      return await request();
+    } catch (error) {
+      const isTooSoon = error instanceof ApiError && error.status === 429;
+      if (!isTooSoon || waits === MAX_WAITS) throw error;
+      await new Promise((resolve) => setTimeout(resolve, WAIT_MS));
+    }
+  }
+}
 
 /** Saves a solve. Sending it again returns the stored solve, unchanged. */
 export function createSolve(solve: TimedSolve): Promise<Solve> {
@@ -71,7 +91,9 @@ export async function fetchAllSolves(
       sort_order: 'asc',
     });
     if (sessionId !== null) query.set('session_id', sessionId);
-    const { items, pagination } = await apiRequest<Page<Solve>>(`/solves?${query}`, { signal });
+    const { items, pagination } = await patiently(() =>
+      apiRequest<Page<Solve>>(`/solves?${query}`, { signal }),
+    );
     if (pagination.total < total) {
       // One that is deleted moves the others up, past the part that comes next.
       return fetchAllSolves(sessionId, signal);
@@ -80,6 +102,20 @@ export async function fetchAllSolves(
     for (const solve of items) solves.set(solve.id, solve);
     if (items.length < MAX_SOLVES) return [...solves.values()];
   }
+}
+
+/**
+ * Adds solves from another timer to a session and returns how many of them were
+ * new. The user already had the others, so the same ones can be sent again.
+ */
+export async function importSolves(sessionId: string, solves: ImportedSolve[]): Promise<number> {
+  const { added } = await patiently(() =>
+    apiRequest<{ added: number }>('/solves/import', {
+      method: 'POST',
+      body: { session_id: sessionId, solves },
+    }),
+  );
+  return added;
 }
 
 /** Every session of the user, newest first. The API creates the first one. */

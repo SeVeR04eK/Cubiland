@@ -1,5 +1,5 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { ChevronRight, Download } from 'lucide-react';
+import { ChevronRight, Download, Upload } from 'lucide-react';
 import {
   type ReactNode,
   type Ref,
@@ -40,6 +40,7 @@ import { type Day, groupByDay, meanOf, sessionsOf } from '../lib/days';
 import { useSessionFilter } from '../model/useSessionFilter';
 import { DeleteQuestion } from './DeleteQuestion';
 import { ExportDialog } from './ExportDialog';
+import { ImportDialog } from './ImportDialog';
 import { SolveDetails, SolveDetailsLoading } from './SolveDetails';
 import styles from './SolveHistoryPage.module.css';
 
@@ -59,6 +60,7 @@ export function SolveHistoryPage() {
   const { withChanges, setPenalty, remove } = useSolveChanges();
   const [asked, setAsked] = useState<Solve | null>(null);
   const [isExporting, setIsExporting] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
   /** The list forgets a deleted solve a moment before the address leaves it. */
   const [deleted, setDeleted] = useState<Solve | null>(null);
   // Whoever comes back to that address finds that it does not exist.
@@ -218,6 +220,7 @@ export function SolveHistoryPage() {
       onClose={() => setAsked(null)}
     />
   );
+  const importing = <ImportDialog open={isImporting} onClose={() => setIsImporting(false)} />;
   if (isPhone && solveId !== undefined) {
     return (
       <main data-ground="mat" className={styles.phoneDetails}>
@@ -253,9 +256,17 @@ export function SolveHistoryPage() {
           cube="lostCorner"
           title={session ? 'No solves in this session yet' : 'No solves yet'}
           text="Every solve that you save in the timer is listed here."
-          actions={<ButtonLink to="/timer">Open timer</ButtonLink>}
+          actions={
+            <>
+              <ButtonLink to="/timer">Open timer</ButtonLink>
+              <Button kind="secondary" onClick={() => setIsImporting(true)}>
+                Import from csTimer
+              </Button>
+            </>
+          }
         />
         {question}
+        {importing}
       </>
     );
   }
@@ -270,15 +281,25 @@ export function SolveHistoryPage() {
       >
         <div className={styles.head}>
           <h1 className={styles.title}>Solve history</h1>
-          <Button
-            kind="secondary"
-            size="small"
-            icon={<Download size={18} />}
-            disabled={!sessions}
-            onClick={() => setIsExporting(true)}
-          >
-            Export
-          </Button>
+          <div className={styles.files}>
+            <Button
+              kind="secondary"
+              size="small"
+              icon={<Upload size={18} />}
+              onClick={() => setIsImporting(true)}
+            >
+              Import
+            </Button>
+            <Button
+              kind="secondary"
+              size="small"
+              icon={<Download size={18} />}
+              disabled={!sessions}
+              onClick={() => setIsExporting(true)}
+            >
+              Export
+            </Button>
+          </div>
         </div>
         {!isLoading && history.hasPreviousPage && (
           <LinkButton
@@ -340,6 +361,7 @@ export function SolveHistoryPage() {
         </section>
       )}
       {question}
+      {importing}
       {sessions && (
         <ExportDialog
           open={isExporting}
