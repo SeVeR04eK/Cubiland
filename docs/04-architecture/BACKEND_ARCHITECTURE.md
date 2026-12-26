@@ -175,10 +175,21 @@ Background task infrastructure is organized separately to maintain clean boundar
 
 ## 5. Backend Business Modules
 
-The following describes the target module responsibilities. At present,
-Identity, User Profiles, Learning, Content Management, Solving, Statistics,
-Practice and Algorithms contain application implementations. The administrative operations of Content Management are
-not implemented yet.
+The following describes the target module responsibilities. All of them are
+implemented, except for the administrative operations of Content Management.
+
+The code is divided into these folders:
+
+| Folder in `backend/` | Contents |
+|---|---|
+| `src/main.py` | The application: middleware and the routers of all modules. |
+| `src/modules/<module>/` | One module, with a folder for each layer that it has. |
+| `src/composition/` | One file per module that connects it with other modules. |
+| `src/infrastructure/` | The database engine and migrations' model registry, Redis, Celery with its tasks, error tracking. |
+| `src/shared/` | Small types without a framework that several modules use, such as `UserId` and the clock. |
+| `src/core/` | Settings, logging, rate limits and the format of errors. |
+| `tests/unit/`, `tests/integration/` | One folder per module, and one for each folder above. Tests that need PostgreSQL get a database from `tests/integration/conftest.py`. |
+| `tests/api/`, `tests/security/` | The HTTP routes with stand-ins for the services, and rules that concern the whole application. |
 
 ### 5.1 Identity & Access
 
@@ -294,6 +305,34 @@ Main responsibilities:
 - Providing the best time and the number of attempts of every case.
 
 The cases, their moves and their pictures are content of the frontend. The module knows only their ids. Algorithms uses no other module.
+
+### 5.9 Progression
+
+Responsible for the achievements and the level of a user.
+
+Main responsibilities:
+
+- Deciding which achievements a user has reached, from what Algorithms, Learning, Practice and Solving have stored.
+- Keeping the day on which an achievement was reached first.
+- Calculating the level.
+
+### 5.10 Shop
+
+Responsible for coins and for the looks that a user can buy with them.
+
+Main responsibilities:
+
+- Giving coins for achievements and completed lessons.
+- Selling the looks of the cube and the timer.
+- Keeping which look a user has chosen.
+
+### 5.11 Data Export
+
+Responsible for the file with everything that is kept about a user. The queries are in `src/composition/data_export.py`, because every module owns a part of the data. A test fails when a new table of a user is not among them.
+
+### 5.12 Analytics
+
+Responsible for counting visitors without recognising them. Visits are counted in Redis, and a Celery task stores the totals of each day in PostgreSQL. Analytics uses no other module.
 
 ## 6. Module Boundaries and Dependencies
 

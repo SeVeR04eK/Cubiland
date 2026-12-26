@@ -33,9 +33,7 @@ The Backend CI workflow runs on:
 - Alembic history, heads and upgrade validation against a disposable PostgreSQL service.
 - Docker build validation using `backend/Dockerfile` and `backend/` as the build context.
 
-The backend currently has six Alembic revisions covering identity,
-verification tokens, the email Outbox, single-active verification tokens,
-Outbox delivery leases, and password-reset tokens. CI validates migration history and upgrades against
+CI validates the history of the Alembic revisions and their upgrades against
 its disposable PostgreSQL service.
 
 ### Frontend CI Workflow

@@ -60,16 +60,7 @@ The backend is organized around feature modules and separated into architectural
 - `presentation` — API-facing components
 - `infrastructure` — technical integrations and implementations
 
-The initial module structure includes:
-
-- Identity
-- Solving
-- Learning
-- Statistics
-- User Profiles
-- Content Management
-
-This structure establishes the foundation for implementation. It does not imply that these modules already contain completed business functionality.
+The [backend architecture](docs/04-architecture/BACKEND_ARCHITECTURE.md) describes the modules and what each folder contains.
 
 ## Repository Structure
 
@@ -79,8 +70,11 @@ cubiland/
 │   ├── alembic/
 │   ├── content/
 │   ├── src/
+│   │   ├── composition/
+│   │   ├── core/
 │   │   ├── infrastructure/
 │   │   ├── modules/
+│   │   │   ├── algorithms/
 │   │   │   ├── analytics/
 │   │   │   ├── content_management/
 │   │   │   ├── data_export/
@@ -118,14 +112,11 @@ cubiland/
 
 ## Current Implementation
 
-The project is currently in its initial development phase.
-
 Implemented backend foundations include:
 
 - A FastAPI application with centralized configuration and environment validation.
 - Centralized logging and exception handling.
 - CORS configuration and API routing.
-- An initial Clean Architecture package structure.
 - A centralized SQLAlchemy 2.0 async engine/session foundation, declarative metadata, and Alembic migration support.
 - A Poetry-managed backend with Ruff linting and formatting, mypy type checking, and pytest configuration.
 - A GitHub Actions backend CI workflow covering code quality checks, type checking, tests, migration validation, and Docker image builds.
@@ -160,7 +151,7 @@ Implemented frontend foundations include:
 - A multi-stage Docker image and a GitHub Actions frontend CI workflow.
 - Design tokens from the Figma design system and shared UI components: buttons, inputs, cards, dialogs, toasts, and loading, empty and error displays.
 
-The frontend shows the courses and lessons with the user's progress, and has a timer that saves solves in sessions and also works without an account. Saved solves can be reviewed, corrected and deleted in the solve history. The frontend does not show the statistics yet.
+The frontend shows the courses and lessons with the user's progress, and has a timer that saves solves in sessions and also works without an account. Saved solves can be reviewed, corrected and deleted in the solve history, and the statistics page shows the averages and how the times change. Learners practise algorithms and other drills, and get achievements and coins for a shop with looks for the cube and the timer.
 
 ## Getting Started
 

@@ -204,9 +204,8 @@ Frontend CI runs on the same triggers and performs ESLint, Prettier,
 TypeScript, Vitest, production build and Docker image build checks. It also
 checks the production Compose file and the Nginx configuration.
 
-The backend has six Alembic revisions, and
-the CI workflow validates their history and upgrades against disposable
-PostgreSQL.
+The CI workflow validates the history of the Alembic revisions and their
+upgrades against disposable PostgreSQL.
 
 ### 8.2 Branch Protection
 
