@@ -299,6 +299,23 @@ The current email provider contract supports plain-text messages only; reset ema
 
 The API must not reveal whether an email address is registered. Reset requests and attempts must be rate-limited.
 
+### 7.3 Changing the Password
+
+`POST /api/v1/auth/password/change` changes the password of a signed-in user.
+
+- The user enters the current password, because an open session alone does not prove who is using it. A wrong one counts in the same account throttle as a failed sign-in, so a stolen session gives nobody more guesses.
+- The new password passes the same checks as at registration.
+- The transaction that saves it revokes every Refresh Session, invalidates open reset links, deletes an email change that waits for its link, and queues an email that tells the owner.
+
+### 7.4 Changing the Email Address
+
+1. The user submits the new address and the password to `POST /api/v1/auth/email/change`. An address that an account already uses is refused with HTTP 409. The endpoint therefore tells a signed-in user whether an address is registered, as registration does; its rate limit is the one of the sign-in.
+2. The backend stores the new address with the SHA-256 digest of a random token and queues the link to the new address. The link is valid for 24 hours. A user has one open change at most, so asking again replaces the earlier link.
+3. The link opens `{FRONTEND_URL}/confirm-email?token=...`, and the frontend submits the token to `POST /api/v1/auth/email/confirm`. The session is not required, because the link may be opened on another device.
+4. The transaction that saves the new address deletes the change, invalidates open reset links, and queues an email that tells the old address. Sessions stay open, because the password is still the same.
+
+Until step 4 the user signs in with the old address.
+
 ## 8. Session Management
 
 ### 8.1 Multiple Sessions
@@ -485,10 +502,10 @@ Logs should include useful event metadata without recording sensitive credential
 ## 14. Account and Credential Lifecycle
 
 - Registration creates an account that must complete email verification before accessing protected application functionality.
-- Password changes require the current authenticated session and appropriate verification controls.
+- Password changes require the current authenticated session and the current password (Section 7.3).
 - Password reset uses the single-use reset flow in Section 7.
 - Password reset and password change revoke all active Refresh Sessions.
-- Email changes require a separate verified account-security flow; they are not ordinary profile updates.
+- Email changes require the password and a link sent to the new address (Section 7.4); they are not ordinary profile updates.
 - The account email used for identity belongs to `User`; user-facing usernames belong to `UserProfile` in the User Profiles module.
 - Users cannot grant themselves administrative privileges.
 
@@ -543,11 +560,14 @@ The configured limits are:
   (`EMAIL_VERIFICATION_RATE_LIMIT`).
 - `POST /auth/resend-verification`: 3 requests per hour per client IP.
 - `POST /auth/password/forgot` and `/auth/password/reset`: 3 requests per hour per client IP each.
-- `POST /auth/login`: 5 requests per minute.
+- `POST /auth/login`, `/auth/password/change` and `/auth/email/change`: 5 requests per minute each.
+- `POST /auth/email/confirm`: 5 requests per hour per client IP
+  (`EMAIL_VERIFICATION_RATE_LIMIT`).
 - `POST /auth/refresh`: 10 requests per minute.
 - Other API endpoints: 100 requests per minute.
 
-Login additionally records failed credentials in a Redis account throttle. The
+Login, and a change of the password or the email address, additionally record
+failed credentials in a Redis account throttle. The
 account identifier is normalized and HMAC-SHA256 keyed; raw email addresses are
 not used as Redis keys or logs. The counter expires after
 `LOGIN_ABUSE_WINDOW_SECONDS`. Successful login clears the counter. Redis

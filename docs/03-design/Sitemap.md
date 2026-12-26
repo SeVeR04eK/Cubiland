@@ -43,6 +43,7 @@ From holding the timer until stopping it, no navigation is visible. On a phone, 
 | 01-04 | Check your email | No |
 | 01-05 | Email confirmed (`/verify-email?token=...`, opened from the verification email) | No |
 | 01-06 | Link expired | No |
+| – | New email in use (`/confirm-email?token=...`, opened from the email to the new address), built from 01-05 | No |
 | 02-02 | Starting point (how fast the user solves a cube) | Yes |
 | 02-03 | Ready to begin | No |
 
@@ -101,6 +102,7 @@ From holding the timer until stopping it, no navigation is visible. On a phone, 
 | 08-03 | Stars and level | No |
 | 08-05 | Account: email, username, password, plan, activity, signing out | Account menu only |
 | 08-06 | Edit profile | No |
+| – | Change password and change email, built from 08-06 | No |
 | 08-07 | Timer settings | Yes |
 
 ### 3.10 Shop and Premium
