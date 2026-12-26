@@ -66,6 +66,7 @@ A rule marked **TBD** is intentionally unresolved. It must not be implemented ba
 | BR-SLV-008 | A visitor's solves are never saved: they stay in the open page until it is reloaded (DEC-021). |
 | BR-SLV-009 | The solves of today are all solves from midnight to the next midnight in the user's current time zone, including DNFs. |
 | BR-SLV-010 | A typed time is a solve like any other: it gets the scramble that was shown, counts in every statistic and can get a penalty. It is saved at once, also when the user saves only chosen solves. Without a point, the last two of three or more digits are the hundredths, so `10245` is `1:02.45`. |
+| BR-SLV-011 | An export holds the solves that the history shows: those of one session or of all. A penalty stands beside the measured time and is never added to it without saying so. The file for csTimer has the form of csTimer's own export, which replaces the solves and settings there; the user is told so before the download. |
 
 ### 6.1 Statistics Formulas
 
