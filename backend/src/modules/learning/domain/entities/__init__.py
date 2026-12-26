@@ -5,6 +5,7 @@ from src.modules.learning.domain.entities.course import (
     Course,
     CourseSection,
     Lesson,
+    LessonSummary,
     PublicationStatus,
     SkillLevel,
 )
@@ -29,6 +30,7 @@ __all__ = [
     "Lesson",
     "LessonProgress",
     "LessonProgressStatus",
+    "LessonSummary",
     "PublicationStatus",
     "SkillLevel",
     "UserLessonProgress",

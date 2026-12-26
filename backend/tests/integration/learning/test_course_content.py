@@ -64,7 +64,7 @@ async def test_removed_lesson_is_hidden_but_kept(
         published_courses = SqlAlchemyPublishedCourseRepository(session)
         assert await published_courses.get_lesson(removed.id) is None
         assert await published_courses.get_section(last.id) is None
-        assert await published_courses.count_lessons([authored.id]) == {authored.id: 1}
+        assert await published_courses.count_lessons(authored.id) == 1
         stored = await session.get(LessonModel, removed.id)
     assert stored is not None and stored.status == "ARCHIVED"
 
@@ -93,16 +93,50 @@ async def test_only_published_lessons_of_published_courses_are_visible(
         assert [item.id for item in page] == [published.id]
         assert await published_courses.list_courses(limit=20, offset=1) == []
         assert await published_courses.count_courses() == 1
-        assert await published_courses.count_lessons([published.id, hidden.id]) == {
-            published.id: 1
+        assert await published_courses.count_lessons(published.id) == 1
+        assert await published_courses.count_lessons(hidden.id) == 0
+        assert await published_courses.list_sections([hidden.id]) == []
+        assert await published_courses.list_lesson_ids_by_course() == {
+            published.id: [public.id]
         }
-        assert await published_courses.list_sections(hidden.id) == []
         assert await published_courses.list_lessons([hidden_section.id]) == []
         assert await published_courses.get_course(hidden.id) is None
         assert await published_courses.get_lesson(hidden_lesson.id) is None
         assert await published_courses.get_section(hidden_section.id) is None
         assert await published_courses.get_lesson(draft.id) is None
         assert await published_courses.get_lesson(public.id) is not None
+
+
+@pytest.mark.anyio
+async def test_the_list_has_the_lessons_of_every_course_in_order(
+    isolated_session_factory: Sessions,
+) -> None:
+    second = course(
+        section(lesson("Pairs"), lesson("Slots"), title="F2L"),
+        section(lesson("Edges"), title="OLL"),
+        title="CFOP",
+        position=2,
+    )
+    first = course(section(lesson("Notation"), title="Basics"), position=1)
+    empty = course(title="Empty", position=3)
+    await import_courses(isolated_session_factory, second, first, empty)
+
+    async with isolated_session_factory() as session:
+        page = await (await get_course_service(session)).list_courses(
+            limit=20, offset=0
+        )
+        assert [
+            [
+                (group.section.title, [item.title for item in group.lessons])
+                for group in outline.sections
+            ]
+            for outline in page.items
+        ] == [
+            [("Basics", ["Notation"])],
+            [("F2L", ["Pairs", "Slots"]), ("OLL", ["Edges"])],
+            [],
+        ]
+        assert [outline.lesson_count for outline in page.items] == [1, 3, 0]
 
 
 @pytest.mark.anyio

@@ -93,6 +93,16 @@ class Lesson:
         _validate_publication(self.status, self.published_at)
 
 
+@dataclass(frozen=True, slots=True)
+class LessonSummary:
+    """A lesson without its content, for lists of lessons."""
+
+    id: UUID
+    section_id: UUID
+    title: str
+    position: int
+
+
 def _validate_id(value: UUID) -> None:
     if value.version != 4:
         raise InvalidCourseContentError("Content ids must be UUID v4 values.")

@@ -1,3 +1,5 @@
+from collections import defaultdict
+from collections.abc import Sequence
 from dataclasses import dataclass
 from uuid import UUID
 
@@ -6,6 +8,7 @@ from src.modules.learning.domain import (
     Course,
     CourseSection,
     Lesson,
+    LessonSummary,
     PublishedCourseRepository,
 )
 
@@ -17,15 +20,25 @@ class CourseOverview:
 
 
 @dataclass(frozen=True, slots=True)
-class CoursePage:
-    items: list[CourseOverview]
-    total: int
+class SectionOutline:
+    section: CourseSection
+    lessons: list[LessonSummary]
 
 
 @dataclass(frozen=True, slots=True)
-class SectionOutline:
-    section: CourseSection
-    lessons: list[Lesson]
+class CourseOutline:
+    course: Course
+    sections: list[SectionOutline]
+
+    @property
+    def lesson_count(self) -> int:
+        return sum(len(section.lessons) for section in self.sections)
+
+
+@dataclass(frozen=True, slots=True)
+class CoursePage:
+    items: list[CourseOutline]
+    total: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -42,11 +55,11 @@ class CourseService:
 
     async def list_courses(self, *, limit: int, offset: int) -> CoursePage:
         courses = await self._courses.list_courses(limit=limit, offset=offset)
-        counts = await self._courses.count_lessons([course.id for course in courses])
+        sections: defaultdict[UUID, list[SectionOutline]] = defaultdict(list)
+        for outline in await self._outline([course.id for course in courses]):
+            sections[outline.section.course_id].append(outline)
         return CoursePage(
-            items=[
-                CourseOverview(course, counts.get(course.id, 0)) for course in courses
-            ],
+            items=[CourseOutline(course, sections[course.id]) for course in courses],
             total=await self._courses.count_courses(),
         )
 
@@ -54,25 +67,16 @@ class CourseService:
         course = await self._courses.get_course(course_id)
         if course is None:
             raise ContentNotAvailableError()
-        counts = await self._courses.count_lessons([course.id])
-        return CourseOverview(course, counts.get(course.id, 0))
+        return CourseOverview(course, await self._courses.count_lessons(course.id))
 
     async def list_sections(self, course_id: UUID) -> list[SectionOutline]:
         # A published course may still have no visible sections, which is an
         # empty list; an unpublished one must look like a missing one.
         if await self._courses.get_course(course_id) is None:
             raise ContentNotAvailableError()
-        sections = await self._courses.list_sections(course_id)
-        lessons = await self._courses.list_lessons([section.id for section in sections])
-        return [
-            SectionOutline(
-                section,
-                [lesson for lesson in lessons if lesson.section_id == section.id],
-            )
-            for section in sections
-        ]
+        return await self._outline([course_id])
 
-    async def list_section_lessons(self, section_id: UUID) -> list[Lesson]:
+    async def list_section_lessons(self, section_id: UUID) -> list[LessonSummary]:
         if await self._courses.get_section(section_id) is None:
             raise ContentNotAvailableError()
         return await self._courses.list_lessons([section_id])
@@ -86,3 +90,11 @@ class CourseService:
             # The lesson was withdrawn between the two reads.
             raise ContentNotAvailableError()
         return LessonInCourse(lesson, section.course_id)
+
+    async def _outline(self, course_ids: Sequence[UUID]) -> list[SectionOutline]:
+        """The visible sections of the courses with their visible lessons."""
+        sections = await self._courses.list_sections(course_ids)
+        lessons: defaultdict[UUID, list[LessonSummary]] = defaultdict(list)
+        for lesson in await self._courses.list_lessons([item.id for item in sections]):
+            lessons[lesson.section_id].append(lesson)
+        return [SectionOutline(section, lessons[section.id]) for section in sections]

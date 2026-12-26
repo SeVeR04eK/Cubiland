@@ -44,6 +44,16 @@ class LearningProgressService:
             raise ContentNotAvailableError()
         return progress
 
+    async def list_course_progress(self, user_id: UserId) -> list[CourseProgress]:
+        """The progress in every published course that has lessons."""
+        work = self._unit_of_work
+        lesson_ids = await work.courses.list_lesson_ids_by_course()
+        records = await work.progress.list_for_user(user_id)
+        return [
+            CourseProgress.from_records(course_id, lessons, records)
+            for course_id, lessons in lesson_ids.items()
+        ]
+
     async def get_streak(self, user_id: UserId, time_zone: tzinfo) -> LearningStreak:
         # Lessons that were withdrawn count too: the user did learn on that day.
         records = await self._unit_of_work.progress.list_for_user(user_id)

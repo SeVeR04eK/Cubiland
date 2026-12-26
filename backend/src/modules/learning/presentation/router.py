@@ -17,6 +17,8 @@ from src.modules.learning.presentation.dependencies import (
 )
 from src.modules.learning.presentation.schemas import (
     CourseListResponse,
+    CourseOutlineResponse,
+    CourseProgressListResponse,
     CourseProgressResponse,
     CourseResponse,
     LearningStreakResponse,
@@ -51,7 +53,7 @@ async def list_courses(
 ) -> CourseListResponse:
     page = await service.list_courses(limit=limit, offset=offset)
     return CourseListResponse(
-        items=[CourseResponse.from_overview(course) for course in page.items],
+        items=[CourseOutlineResponse.from_outline(course) for course in page.items],
         pagination=PaginationResponse(limit=limit, offset=offset, total=page.total),
     )
 
@@ -126,6 +128,16 @@ def build_router(current_user_id: CurrentUserIdDependency) -> APIRouter:
     ) -> LearningStreakResponse:
         streak = await service.get_streak(user_id, ZoneInfo(time_zone))
         return LearningStreakResponse.from_streak(streak)
+
+    @router.get("/learning/progress")
+    async def list_course_progress(
+        user_id: Annotated[UserId, Depends(current_user_id)],
+        service: ProgressService,
+    ) -> CourseProgressListResponse:
+        courses = await service.list_course_progress(user_id)
+        return CourseProgressListResponse(
+            items=[CourseProgressResponse.from_progress(course) for course in courses]
+        )
 
     @router.get("/courses/{course_id}/progress")
     async def get_course_progress(

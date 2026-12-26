@@ -167,6 +167,22 @@ async def test_course_follows_the_opened_and_completed_lessons(api: Api) -> None
     assert progress["next_lesson_id"] == str(CROSS.id)
 
 
+async def test_all_courses_have_the_same_progress_as_each_of_them(
+    api: Api, isolated_session_factory: Sessions
+) -> None:
+    pairs, slots = lesson("Pairs"), lesson("Slots")
+    other = course(section(pairs, slots), title="CFOP", position=2)
+    await import_courses(isolated_session_factory, COURSE, other)
+    await api.complete(NOTATION)
+    await api.open(pairs)
+
+    courses = _json(await api.get("learning/progress"))["items"]
+
+    assert courses == [await api.course(), await api.course(other)]
+    # The other tests expect only their own course.
+    await import_courses(isolated_session_factory, COURSE)
+
+
 async def test_lessons_are_completed_one_by_one(
     api: Api, isolated_session_factory: Sessions
 ) -> None:
