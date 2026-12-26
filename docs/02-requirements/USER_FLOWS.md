@@ -215,6 +215,8 @@ Community chat scope, moderation roles, blocking, reporting, retention, and noti
 4. System validates and saves the change.
 5. System confirms the update or explains the validation error.
 
+For a picture, the user chooses a file, moves and enlarges it until the square shows what others are to see, and saves it. Without a picture, the profile shows the cube face that is made from the name.
+
 The exact profile fields, privacy controls, language settings, and notification settings are TBD.
 
 ## 17. Flow: Administrator Content Management

@@ -44,6 +44,7 @@ Registration fields (email, password, username, optional display name), mandator
 | FR-PRF-001 | The system MUST provide an authenticated user with access to their profile. | MUST |
 | FR-PRF-002 | The system MUST allow users to update approved profile fields. | MUST |
 | FR-PRF-003 | The system MUST validate profile changes before persistence. | MUST |
+| FR-PRF-004 | The system SHOULD allow users to upload, crop and remove their own profile picture. | SHOULD |
 | FR-SET-001 | The system MUST provide settings for preferences approved for the relevant release. | TBD |
 | FR-SET-002 | The system SHOULD support language preferences when multiple languages are available. | TBD |
 | FR-SET-003 | The system MUST enforce privacy and visibility preferences where such preferences are offered. | TBD |
@@ -212,6 +213,7 @@ Payment provider, subscription plans, pricing, trials, grace periods, refunds, c
 | FR-ADM-008 | The system MUST show a lesson to the administrator as readers will see it, before it is saved. | MUST |
 | FR-ADM-009 | The system MUST NOT delete content that was ever published, and MUST NOT let one administrator overwrite the text of another unnoticed. | MUST |
 | FR-ADM-010 | The system SHOULD show administrators how many people visit the site, what they open, and where they come from. | SHOULD |
+| FR-ADM-011 | The system SHOULD allow administrators to upload pictures for lessons. | SHOULD |
 
 There is one role, `ADMIN`, which is given with a command on the server. Changes are recorded in the log of the application. An approval by a second person, and the management of algorithms and exercises, are TBD.
 
