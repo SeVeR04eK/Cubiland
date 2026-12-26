@@ -1,22 +1,24 @@
-import { Search } from 'lucide-react';
+import { Printer, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useLocation } from 'react-router';
 
 import { useAddressState } from '@/shared/lib/useAddressState';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
-import { Button, Tabs } from '@/shared/ui';
+import { Button, LinkButton, Tabs } from '@/shared/ui';
 
 import type { AlgorithmSet } from '../lib/algorithms';
 import { findAlgorithms } from '../lib/findAlgorithms';
 import { isMarkState, labelOf, stateOf } from '../lib/marks';
 import { LIST_PATHS } from '../lib/paths';
 import { useMarks } from '../model/useMarks';
+import { usePrinting } from '../model/usePrinting';
 import styles from './AlgorithmsPage.module.css';
 import { MarkFilter } from './MarkFilter';
 import { NothingFound } from './NothingFound';
 import { PictureCases } from './PictureCases';
 import { PllCases } from './PllCases';
+import { PrintSheet } from './PrintSheet';
 import { SearchField } from './SearchField';
 
 const LEADS: Record<AlgorithmSet, string> = {
@@ -27,6 +29,10 @@ const LEADS: Record<AlgorithmSet, string> = {
 
 /** In the order of the tabs. */
 const SETS = Object.keys(LEADS) as AlgorithmSet[];
+
+/** What stands over the cases on paper: "OLL algorithms, learning". */
+const sheetTitle = (set: AlgorithmSet, state: string | undefined, query: string) =>
+  [`${set} algorithms`, state?.toLowerCase(), query && `“${query}”`].filter(Boolean).join(', ');
 
 /** Every case, in three lists that are searched together. */
 export function AlgorithmsPage() {
@@ -40,6 +46,7 @@ export function AlgorithmsPage() {
   // A search never goes on out of sight, also when the window gets narrow.
   const isSearchOpen = isOpened || query !== '';
   usePageTitle(`${set} algorithms`);
+  const isPrinting = usePrinting();
 
   const found = useMemo(() => {
     const algorithms = findAlgorithms(query);
@@ -68,6 +75,13 @@ export function AlgorithmsPage() {
       />
     ),
   };
+
+  const print = (
+    <LinkButton className={styles.print} onClick={() => window.print()}>
+      <Printer aria-hidden="true" size={18} />
+      Print
+    </LinkButton>
+  );
 
   return (
     <main className={styles.page}>
@@ -105,6 +119,7 @@ export function AlgorithmsPage() {
           }))}
           className={styles.tabs}
         />
+        {!isPhone && cases.algorithms.length > 0 && print}
       </div>
       <p role="status" className="visually-hidden">
         {(query || state) &&
@@ -127,6 +142,13 @@ export function AlgorithmsPage() {
         <PllCases {...cases} />
       ) : (
         <PictureCases {...cases} />
+      )}
+      {isPhone && cases.algorithms.length > 0 && <div className={styles.foot}>{print}</div>}
+      {isPrinting && (
+        <PrintSheet
+          title={sheetTitle(set, state && labelOf(state), query.trim())}
+          algorithms={cases.algorithms}
+        />
       )}
     </main>
   );
