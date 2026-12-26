@@ -3,7 +3,7 @@ from collections.abc import AsyncIterator
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from tests.integration.database.test_database import isolated_database
+from tests.integration.isolated_database import isolated_database
 
 
 @pytest.fixture(scope="module")
