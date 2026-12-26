@@ -2,5 +2,6 @@ from src.modules.progression.domain.repositories.achievement_award_repository im
     AchievementAward,
     AchievementAwardRepository,
 )
+from src.modules.progression.domain.repositories.goal_repository import GoalRepository
 
-__all__ = ["AchievementAward", "AchievementAwardRepository"]
+__all__ = ["AchievementAward", "AchievementAwardRepository", "GoalRepository"]

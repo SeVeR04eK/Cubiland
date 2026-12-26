@@ -10,10 +10,16 @@ from src.modules.progression.domain.achievements import (
     Unit,
 )
 from src.modules.progression.domain.activity import Activity, CaseSet, CourseActivity
+from src.modules.progression.domain.exceptions import (
+    InvalidGoalError,
+    ProgressionDomainError,
+)
+from src.modules.progression.domain.goals import Goal, GoalKind
 from src.modules.progression.domain.levels import LEVELS, Level, level_at
 from src.modules.progression.domain.repositories import (
     AchievementAward,
     AchievementAwardRepository,
+    GoalRepository,
 )
 
 __all__ = [
@@ -28,8 +34,13 @@ __all__ = [
     "Activity",
     "CaseSet",
     "CourseActivity",
+    "Goal",
+    "GoalKind",
+    "GoalRepository",
+    "InvalidGoalError",
     "Level",
     "Progress",
+    "ProgressionDomainError",
     "Unit",
     "level_at",
 ]

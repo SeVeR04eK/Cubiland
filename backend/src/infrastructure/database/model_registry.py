@@ -29,7 +29,10 @@ from src.modules.learning.infrastructure.models import (
     UserLessonProgressModel,
 )
 from src.modules.practice.infrastructure.models import DrillResultModel
-from src.modules.progression.infrastructure.models import AchievementAwardModel
+from src.modules.progression.infrastructure.models import (
+    AchievementAwardModel,
+    GoalModel,
+)
 from src.modules.shop.infrastructure.models import CoinEntryModel, LookModel
 from src.modules.solving.infrastructure.models import SolveModel, SolveSessionModel
 from src.modules.user_profiles.infrastructure.models import (
@@ -51,6 +54,7 @@ __all__ = [
     "EmailChangeModel",
     "EmailOutboxModel",
     "EmailVerificationTokenModel",
+    "GoalModel",
     "LessonModel",
     "LookModel",
     "PasswordResetTokenModel",

@@ -1,4 +1,4 @@
-"""The achievements against PostgreSQL."""
+"""The achievements and the goals against PostgreSQL."""
 
 import asyncio
 from collections.abc import AsyncIterator
@@ -75,6 +75,15 @@ class Api(httpx2.AsyncClient):
             for item in items
             if item["earned_at"]
         }
+
+    async def goals(self) -> dict[str, int]:
+        response = await self.get("progression/goals")
+        assert response.status_code == 200, response.text
+        return {item["kind"]: item["target"] for item in response.json()["items"]}
+
+    async def set_goal(self, kind: str, target: int) -> None:
+        response = await self.put(f"progression/goals/{kind}", json={"target": target})
+        assert response.status_code == 204, response.text
 
     async def store(self, *models: Any) -> None:
         async with self.sessions.begin() as session:
@@ -309,3 +318,58 @@ async def test_nothing_of_another_user_counts(api: Api) -> None:
     api.user = api.other_user
 
     assert await api.earned() == {}
+
+
+async def test_there_is_one_goal_of_each_kind(api: Api) -> None:
+    assert await api.goals() == {}
+
+    await api.set_goal("SOLVES_A_DAY", 50)
+    await api.set_goal("AO12", 20_000)
+    await api.set_goal("SINGLE", 15_000)
+    await api.set_goal("AO12", 18_000)
+
+    assert list((await api.goals()).items()) == [
+        ("SINGLE", 15_000),
+        ("AO12", 18_000),
+        ("SOLVES_A_DAY", 50),
+    ]
+
+
+async def test_setting_the_same_goal_again_changes_nothing(api: Api) -> None:
+    await api.set_goal("AO5", 20_000)
+    first = (await api.get("progression/goals")).json()
+
+    await api.set_goal("AO5", 20_000)
+
+    assert (await api.get("progression/goals")).json() == first
+
+
+async def test_goal_can_be_removed(api: Api) -> None:
+    await api.set_goal("AO5", 20_000)
+    await api.set_goal("SINGLE", 15_000)
+
+    for _ in range(2):
+        response = await api.delete("progression/goals/AO5")
+        assert response.status_code == 204
+
+    assert await api.goals() == {"SINGLE": 15_000}
+
+
+async def test_goals_belong_to_one_user(api: Api) -> None:
+    await api.set_goal("AO5", 20_000)
+
+    api.user, api.other_user = api.other_user, api.user
+    assert await api.goals() == {}
+    await api.delete("progression/goals/AO5")
+
+    api.user, api.other_user = api.other_user, api.user
+    assert await api.goals() == {"AO5": 20_000}
+
+
+async def test_a_day_cannot_have_as_many_solves_as_a_time_has_milliseconds(
+    api: Api,
+) -> None:
+    response = await api.put("progression/goals/SOLVES_A_DAY", json={"target": 20_000})
+
+    assert response.status_code == 422
+    assert await api.goals() == {}
