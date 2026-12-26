@@ -179,7 +179,7 @@ export function MemberTimer({ userId }: { userId: string }) {
   const isHere = (last?.solve.session_id ?? sessionId) === sessionId;
   const remark =
     last && isHere && !last.isOptional
-      ? remarkOn(resultOf(last.solve), last.before, now, decimals)
+      ? remarkOn(resultOf(last.solve), last.before, now, decimals, last.solve.scramble)
       : undefined;
 
   let result;

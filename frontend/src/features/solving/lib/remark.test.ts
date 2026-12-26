@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { FAMOUS_SOLVES } from '@/shared/lib/famousSolves';
+
 import type { Goal, TimedSolve } from '../api/types';
 import { calculateStatistics } from './averages';
 import { remarkOn, type Standing } from './remark';
@@ -20,7 +22,7 @@ function after(times: number[], personalBest?: number | null): Standing {
 /** What is said about the last of these times. */
 function remark(times: number[], personalBest?: number | null) {
   const time = times.at(-1)!;
-  return remarkOn(time, after(times.slice(0, -1), personalBest), after(times), 2);
+  return remarkOn(time, after(times.slice(0, -1), personalBest), after(times), 2, null);
 }
 
 describe('remarkOn', () => {
@@ -92,7 +94,23 @@ describe('remarkOn', () => {
   });
 
   it('says nothing while the session is not loaded', () => {
-    expect(remarkOn(20_000, {}, {}, 2)).toBeUndefined();
+    expect(remarkOn(20_000, {}, {}, 2, null)).toBeUndefined();
+  });
+
+  it('compares a famous scramble with its record, after what is new', () => {
+    const { scramble } = FAMOUS_SOLVES[3]!;
+    const remarkFor = (times: number[]) =>
+      remarkOn(times.at(-1)!, after(times.slice(0, -1), 10_000), after(times), 2, scramble);
+
+    expect(remarkFor([20_000])).toEqual({
+      kind: 'news',
+      text: 'Max Park needed 3.13 seconds for this scramble.',
+    });
+    expect(remarkFor([20_000, 20_000, 20_000, 20_000, 20_000])).toEqual({
+      kind: 'news',
+      text: 'First average of 5: 20.00.',
+      detail: 'Max Park needed 3.13 seconds for this scramble.',
+    });
   });
 
   describe('with goals', () => {
@@ -112,6 +130,7 @@ describe('remarkOn', () => {
         { ...after(times.slice(0, -1), personalBest), goals, solvesToday },
         after(times),
         2,
+        null,
       );
     const five = [21_000, 21_000, 21_000, 22_000];
 

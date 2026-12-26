@@ -1,3 +1,4 @@
+import { FAMOUS_SOLVES } from '@/shared/lib/famousSolves';
 import { numberWord, numberWordCapital } from '@/shared/lib/numberWords';
 
 import type { Goal } from '../api/types';
@@ -73,10 +74,17 @@ export function remarkOn(
   before: Standing,
   now: Standing,
   decimals: Decimals,
+  scramble: string | null,
 ): Remark | undefined {
   const news = newsOf(time, before, now, decimals);
   const goals = reachedGoals(time, before, now).map((goal) => goalTitle(goal).toLowerCase());
-  if (goals.length === 0) return news;
+  if (goals.length === 0) {
+    const famous = FAMOUS_SOLVES.find((solve) => solve.scramble === scramble);
+    if (!famous) return news;
+    const text = `${famous.solver} needed ${famous.time} seconds for this scramble.`;
+    if (!news || news.kind === 'plain') return { kind: 'news', text };
+    return { ...news, detail: news.detail ?? text };
+  }
   const kind = news?.kind === 'record' ? 'record' : 'news';
   if (goals.length > 1) {
     return {
