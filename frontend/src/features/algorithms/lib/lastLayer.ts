@@ -85,9 +85,8 @@ export function movesOnCube(algorithm: Algorithm): PlayerMove[] {
   });
 }
 
-/** The case that an algorithm solves. */
-export function lastLayerOf(algorithm: Algorithm): LastLayer {
-  const { U, B, F, L, R } = cubeOf(algorithm);
+/** The last layer of a cube. */
+export function lastLayerIn({ U, B, F, L, R }: CubeState): LastLayer {
   return {
     top: U,
     // These two are read from the other side of the cube.
@@ -95,8 +94,14 @@ export function lastLayerOf(algorithm: Algorithm): LastLayer {
     right: reversed(R.slice(0, 3)),
     front: F.slice(0, 3),
     left: L.slice(0, 3),
-    arrows: algorithm.set === 'PLL' ? arrowsOf(allMoves(algorithm)) : [],
+    arrows: [],
   };
+}
+
+/** The case that an algorithm solves. */
+export function lastLayerOf(algorithm: Algorithm): LastLayer {
+  const layer = lastLayerIn(cubeOf(algorithm));
+  return algorithm.set === 'PLL' ? { ...layer, arrows: arrowsOf(allMoves(algorithm)) } : layer;
 }
 
 function arrowsOf(moves: string): Arrow[] {

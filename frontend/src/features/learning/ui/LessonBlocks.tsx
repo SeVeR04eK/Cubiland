@@ -1,31 +1,34 @@
-import { spacedMoves } from '@/shared/lib/cubeState';
+import { Fragment, type ReactNode } from 'react';
+
 import { TextLink } from '@/shared/ui';
 
 import type { LessonBlock } from '../api/types';
 import styles from './LessonBlocks.module.css';
 
+interface LessonBlocksProps {
+  blocks: LessonBlock[];
+  /** Shows a passage of moves, counted from 0, when each of them is a case of its own. */
+  renderCase?: (passage: number, text: string) => ReactNode;
+}
+
 /** The body of a lesson. Texts are plain text, so nothing is parsed as markup. */
-export function LessonBlocks({ blocks }: { blocks: LessonBlock[] }) {
-  const hasChoice = blocks.filter(isSequence).length > 1;
+export function LessonBlocks({ blocks, renderCase }: LessonBlocksProps) {
+  const passages = blocks.filter(({ type }) => type === 'moves');
   return (
     <div className={styles.blocks}>
-      {blocks.map((block, index) => (
+      {blocks.map((block, index) =>
         // The blocks of a lesson never change place while it is shown.
-        <Block key={index} block={block} hasChoice={hasChoice} />
-      ))}
+        block.type === 'moves' && renderCase ? (
+          <Fragment key={index}>{renderCase(passages.indexOf(block), block.description)}</Fragment>
+        ) : (
+          <Block key={index} block={block} />
+        ),
+      )}
     </div>
   );
 }
 
-const isSequence = (block: LessonBlock) => block.type === 'moves' && block.notation.includes(' ');
-
-interface BlockProps {
-  block: LessonBlock;
-  /** The lesson has more than one sequence of moves, so the text says which one it means. */
-  hasChoice: boolean;
-}
-
-function Block({ block, hasChoice }: BlockProps) {
+function Block({ block }: { block: LessonBlock }) {
   switch (block.type) {
     case 'heading':
       return <h2>{block.text}</h2>;
@@ -44,14 +47,7 @@ function Block({ block, hasChoice }: BlockProps) {
     case 'moves':
       // The cube beside the text shows the moves. A single one is listed here,
       // too, because the text explains what its letter means.
-      if (isSequence(block)) {
-        return (
-          <div>
-            {hasChoice && <p className={styles.sequence}>{spacedMoves(block.notation)}</p>}
-            <p>{block.description}</p>
-          </div>
-        );
-      }
+      if (block.notation.includes(' ')) return <p>{block.description}</p>;
       return (
         <p className={styles.move}>
           <strong className={styles.letter}>{block.notation}</strong>

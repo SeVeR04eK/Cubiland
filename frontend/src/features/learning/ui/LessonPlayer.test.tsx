@@ -2,13 +2,11 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
-import { SOLVED_CUBE } from '@/shared/lib/cubeState';
-
-import { lessonMoves } from '../lib/moves';
+import { passagesOf } from '../lib/moves';
 import { LessonPlayer } from './LessonPlayer';
 
 const moves = (notation: string) =>
-  lessonMoves([{ type: 'moves', notation, description: 'Take it out.' }], SOLVED_CUBE);
+  passagesOf([{ type: 'moves', notation, description: 'Take it out.' }], {}).flat();
 
 describe('LessonPlayer', () => {
   it('selects a move from the strip, and the ones beside it', async () => {

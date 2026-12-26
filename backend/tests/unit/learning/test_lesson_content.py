@@ -47,14 +47,14 @@ def test_every_block_type_can_be_stored_and_served() -> None:
     assert served == stored
 
 
-@pytest.mark.parametrize("notation", ["R", "U2", "F'", "Rw2 M' x y'", "R U R' U'"])
+@pytest.mark.parametrize("notation", ["R", "U2", "F'", "Rw2 M' x y'", "r U2 f'", "R U R' U'"])
 def test_valid_notation_is_accepted(notation: str) -> None:
     assert MovesBlock(notation, "Turn.").notation == notation
 
 
 @pytest.mark.parametrize(
     "notation",
-    ["", "R3", "RU", "r", "R  U", "R’", "Q", "R U,", "R\n", "R " * 100 + "R"],
+    ["", "R3", "RU", "rw", "m", "R  U", "R’", "Q", "R U,", "R\n", "R " * 100 + "R"],
 )
 def test_invalid_notation_is_rejected(notation: str) -> None:
     with pytest.raises(InvalidCourseContentError):

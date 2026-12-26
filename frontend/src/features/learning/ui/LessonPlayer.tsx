@@ -27,11 +27,16 @@ function playLabel(count: number): string {
   return count === 2 ? 'Play both' : 'Play all';
 }
 
-/**
- * The moves of a lesson on a cube that the reader can turn. Expects at least
- * one move, and the same list for as long as the lesson is shown.
- */
-export function LessonPlayer({ moves }: { moves: LessonMove[] }) {
+interface LessonPlayerProps {
+  /** At least one, and the same list for as long as the player is shown. */
+  moves: LessonMove[];
+  /** The reader has asked for these moves in the text, where the cube may be out of sight. */
+  playsAtOnce?: boolean;
+}
+
+/** Moves of a lesson on a cube that the reader can turn. */
+export function LessonPlayer({ moves, playsAtOnce = false }: LessonPlayerProps) {
+  const section = useRef<HTMLElement>(null);
   const cube = useRef<TurningCubeHandle>(null);
   const player = useRef<MovePlayer>(null);
   const [selected, setSelected] = useState(0);
@@ -44,13 +49,17 @@ export function LessonPlayer({ moves }: { moves: LessonMove[] }) {
       onPlaying: setPlaying,
     });
     player.current = created;
+    if (playsAtOnce) {
+      section.current?.scrollIntoView?.({ block: 'nearest' });
+      created.play();
+    }
     return () => created.stop();
-  }, [moves]);
+  }, [moves, playsAtOnce]);
 
   const { state, move } = moves[0]!;
 
   return (
-    <section aria-label="The moves on the cube" className={styles.player}>
+    <section ref={section} aria-label="The moves on the cube" className={styles.player}>
       <TurningCube
         ref={cube}
         initial={{ state, move, progress: restProgress(move) }}
