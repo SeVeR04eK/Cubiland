@@ -47,7 +47,9 @@ def test_every_block_type_can_be_stored_and_served() -> None:
     assert served == stored
 
 
-@pytest.mark.parametrize("notation", ["R", "U2", "F'", "Rw2 M' x y'", "r U2 f'", "R U R' U'"])
+@pytest.mark.parametrize(
+    "notation", ["R", "U2", "F'", "Rw2 M' x y'", "r U2 f'", "R U R' U'"]
+)
 def test_valid_notation_is_accepted(notation: str) -> None:
     assert MovesBlock(notation, "Turn.").notation == notation
 
