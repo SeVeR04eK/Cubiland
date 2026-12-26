@@ -133,7 +133,7 @@ function LessonView({ course, lessons, index, lesson, progress }: LessonViewProp
   );
   const stickers = <LessonStickers lessonCount={lessons.length} progress={progress} />;
   const state = lessonState(progress, lesson.id);
-  useRecordOpened(course.id, lesson.id, state === 'NOT_STARTED');
+  useRecordOpened(lesson.id, state === 'NOT_STARTED');
 
   return (
     <main className={styles.page}>
@@ -176,8 +176,8 @@ function LessonView({ course, lessons, index, lesson, progress }: LessonViewProp
 }
 
 /** Tells the API that the user has started the lesson. */
-function useRecordOpened(courseId: string, lessonId: string, isNew: boolean) {
-  const { mutate, isError } = useSaveProgress(courseId, recordLessonOpened);
+function useRecordOpened(lessonId: string, isNew: boolean) {
+  const { mutate, isError } = useSaveProgress(recordLessonOpened);
   useEffect(() => {
     if (isNew) mutate(lessonId);
   }, [isNew, lessonId, mutate]);
@@ -198,7 +198,7 @@ interface LessonEndProps {
 /** What to do after reading: complete the lesson, or go on if that is done. */
 function LessonEnd({ courseId, lessonId, isDone, number, following }: LessonEndProps) {
   const navigate = useNavigate();
-  const { mutate, isPending, isSuccess, isError } = useSaveProgress(courseId, completeLesson);
+  const { mutate, isPending, isSuccess, isError } = useSaveProgress(completeLesson);
 
   function complete() {
     mutate(lessonId, {

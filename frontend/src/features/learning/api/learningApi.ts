@@ -2,6 +2,7 @@ import { apiRequest } from '@/services/api';
 
 import type {
   Course,
+  CourseOutline,
   CourseProgress,
   CourseSection,
   LearningStreak,
@@ -15,10 +16,10 @@ const MAX_PAGE = 100;
 // Published content is public, so these work with and without a session.
 
 /** Every published course, in the order of the catalog. */
-export async function fetchCourses(signal?: AbortSignal): Promise<Course[]> {
-  const courses: Course[] = [];
+export async function fetchCourses(signal?: AbortSignal): Promise<CourseOutline[]> {
+  const courses: CourseOutline[] = [];
   for (;;) {
-    const page = await apiRequest<{ items: Course[]; pagination: { total: number } }>(
+    const page = await apiRequest<{ items: CourseOutline[]; pagination: { total: number } }>(
       `/courses?limit=${MAX_PAGE}&offset=${courses.length}`,
       { auth: false, signal },
     );
@@ -55,6 +56,12 @@ export function fetchCourseProgress(
   return apiRequest<CourseProgress>(`/courses/${encodeURIComponent(courseId)}/progress`, {
     signal,
   });
+}
+
+/** The progress in every course that has lessons. */
+export async function fetchAllCourseProgress(signal?: AbortSignal): Promise<CourseProgress[]> {
+  const list = await apiRequest<{ items: CourseProgress[] }>('/learning/progress', { signal });
+  return list.items;
 }
 
 /** The API cannot know when a day begins for the user, so it is told the time zone. */
