@@ -56,9 +56,7 @@ The admin panel can change every course and write new ones. The question of the 
 
 One source for each course was preferred to merging both, because a text that comes partly from a pull request and partly from the panel could not be checked anywhere. Writing the changes back to the files was not selected, because the server has no access to the repository.
 
-Pictures are still files in `frontend/public/lessons/`; a lesson in the panel can name them, but not add new ones.
-
-ADR-0010 remains the direction for media storage. This record only defers it for lesson images.
+Pictures of the courses in the files stay in `frontend/public/lessons/`. A lesson in the panel can name them, or a picture that was uploaded there (ADR-0014).
 
 ## Related Documents
 

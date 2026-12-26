@@ -21,6 +21,8 @@ uses a certificate that Certbot renews.
 - An account at [Resend](https://resend.com) with a verified domain for emails.
 - A bucket in S3-compatible object storage of another provider or place than the
   server, for the backups, and keys that can reach only this bucket.
+- Optional: a second, private bucket for the pictures that people upload, with keys
+  of its own. Without it, nobody can upload a picture, and everything else works.
 
 ## First Installation
 
@@ -170,6 +172,9 @@ database with `docker compose up -d --wait db`, and restore the backup as
 `cubiland_restored` before the last commands above. The settings in `.env` are
 not part of a backup: keep a copy of them in the password manager. With another
 `JWT_SECRET_KEY`, everybody has to sign in again.
+
+The pictures that people upload are not in the backup. A profile whose picture is
+missing after a restore shows the cube face that is made from the name.
 
 ## Monitoring
 

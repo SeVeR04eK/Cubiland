@@ -59,7 +59,8 @@ The core domain is divided into the following areas:
 | Identity & Access | User, Role, RefreshSession, EmailVerificationToken, PasswordResetToken, Email Outbox message |
 | User Profiles | UserProfile, UserSettings |
 | Learning | Course, CourseSection, Lesson, UserLessonProgress |
-| Content Management | Course, CourseSection, Lesson, MediaAsset |
+| Content Management | Course, CourseSection, Lesson |
+| Media | MediaAsset |
 | Solving | Solve, SolveSession |
 | Statistics | Derived statistics based on Solve records |
 | Practice | DrillResult |
@@ -169,8 +170,8 @@ or underscores. Username comparisons are case-insensitive, and usernames must
 be unique after normalization. Display names are at most 30 characters and
 bios at most 500 characters; neither may contain NUL characters, which
 PostgreSQL text columns cannot store. The owner can change their username,
-display name and bio. `avatar_media_id` is not client-editable until media
-assets exist to validate the reference against. `UserProfile.user_id`
+display name and bio. They upload a picture instead of naming one, so
+`avatar_media_id` always refers to an asset. `UserProfile.user_id`
 identifies the owning UUID v4 `User`; a profile cannot be created without its
 owner. The database design permits at most one profile per user. Profile
 deletion and account deletion/cascade behavior are not defined by the current
@@ -281,7 +282,7 @@ Candidate attributes:
 
 Lesson content is stored as structured JSONB. The payload supports ordered content blocks, such as headings, paragraphs, lists, images, and embedded media references. The backend validates the payload against a versioned content schema before saving or publishing it.
 
-Binary media files are stored in Object Storage and referenced by `MediaAsset` identifiers. In the MVP, lesson images are static files instead, and image blocks refer to their paths. Video delivery/provider details are not part of the database model and may be decided separately.
+An image block refers to a file of the frontend, such as `/lessons/cfop/cross.svg`, or to a `MediaAsset` that was uploaded in the admin panel, such as `/media/<id>`. Video delivery/provider details are not part of the database model and may be decided separately.
 
 ### 4.8 UserLessonProgress
 
@@ -345,25 +346,16 @@ A solve may have a scramble, which is generated in the browser with cubing.js an
 
 ### 4.10 MediaAsset
 
-Represents metadata for a file stored in Object Storage.
+Represents a picture in the Object Storage. It belongs to the Media module.
 
-Responsibilities:
+Attributes:
 
-- Identifying uploaded media.
-- Maintaining storage references.
-- Associating media with learning content.
-
-Candidate attributes:
-
-- `id`
-- `owner_user_id` (nullable for system/admin-managed assets, subject to authorization policy)
-- `storage_key`
-- `original_filename`
-- `media_type`
-- `file_size`
+- `id` (UUID, random, because it is also the address of the picture)
+- `kind` (`PROFILE_PICTURE` or `LESSON_IMAGE`)
+- `size` (in bytes)
 - `created_at`
 
-The actual file is stored in S3-compatible Object Storage, not directly in PostgreSQL. PostgreSQL stores the storage key and metadata. User-uploaded assets are associated with their owner; administrative course assets are associated with the creating/admin account or an explicitly defined system owner. Access to upload, read, replace, and delete assets is checked by the backend. Allowed MIME types, size limits, and upload transport are implementation/security configuration.
+The place in the storage follows from the kind and the id. An asset never changes: a new picture is a new asset. It has no owner, because it lives as long as something refers to it: a profile by `avatar_media_id`, or a lesson by the `src` of an image block. An hourly task deletes what has been without a reference for a day, the file first and then the row. `src/composition/media.py` lists the references, because the module does not know the others.
 
 ### 4.11 SolveSession
 
@@ -555,8 +547,8 @@ The main relationships are:
 | Course → CourseSection | One-to-Many |
 | CourseSection → Lesson | One-to-Many |
 | Lesson → UserLessonProgress | One-to-Many |
-| Course/Lesson → MediaAsset | Many-to-Many or explicit content-block references, depending on usage |
-| User → MediaAsset | One-to-Many (for user-owned uploads) |
+| Lesson → MediaAsset | Many-to-Many, by the image blocks of the content |
+| UserProfile → MediaAsset | Zero-or-One (the profile picture) |
 
 ### 5.1 Learning Hierarchy
 
@@ -644,7 +636,7 @@ Administrative operations in the panel include:
 - Publishing, withdrawing and archiving content.
 - Deleting content that was never published. `published_at` keeps when content was published for the first time, also after it was withdrawn.
 
-Uploading learning materials follows together with the object storage.
+Pictures for lessons are uploaded in the admin panel (section 4.10).
 
 ### 7.1 Publication Status
 
@@ -702,7 +694,7 @@ The following conventions apply:
 - Primary and foreign keys use UUID.
 - Structured lesson content and user settings use JSONB with backend schema validation.
 - Refresh-token values are stored only as cryptographic hashes in PostgreSQL.
-- File contents must be stored in Object Storage, except the lesson images of the MVP, which are static files.
+- File contents must be stored in Object Storage, except the images of the courses in the repository, which are static files.
 - PostgreSQL must store media metadata and references rather than binary file contents where possible.
 - JSON fields should be used only where flexible structured data is justified.
 
@@ -774,7 +766,7 @@ The following decisions are resolved at the domain-design level. Remaining imple
 | Solve penalties and DNF representation | `NONE`, `PLUS_TWO`, `DNF` enum; raw duration preserved — decided |
 | Solve metadata and session model | Optional scramble; every solve belongs to a `SolveSession`, and deleting a session deletes its solves — decided |
 | Statistics formulas and inclusion rules | Statistics derived in Statistics module; formulas, DNF trimming and rounding in `BUSINESS_RULES.md`, section 6.1 — decided |
-| Media upload and ownership model | Object Storage for files; PostgreSQL metadata and ownership reference — decided |
+| Media upload and ownership model | Object Storage for files, PostgreSQL for metadata; an asset lives as long as something refers to it — decided |
 | Data deletion and retention policies | Accounts are deleted with everything that references them; retention in `AUTHENTICATION_AND_SECURITY.md`, section 14.1 — decided |
 | Exact role and permission model | `USER` and `ADMIN`; backend RBAC, no separate permission entity for MVP — decided |
 | Refresh-token persistence and lifecycle | PostgreSQL hashed-token records, rotation and revocation — decided |

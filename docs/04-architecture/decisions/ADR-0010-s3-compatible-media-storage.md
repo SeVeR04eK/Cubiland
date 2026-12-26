@@ -1,6 +1,6 @@
 # ADR-0010: S3-Compatible Object Storage for Media
 
-- **Status:** Accepted
+- **Status:** Accepted; the way of uploading is replaced by ADR-0014
 - **Date:** 2026-11-22
 - **Scope:** MVP
 
@@ -36,6 +36,7 @@ The backend issues short-lived presigned URLs after validating authorization and
 
 ## Related Documents
 
+- `ADR-0014-uploads-through-the-api.md`
 - `../SYSTEM_ARCHITECTURE.md`
 - `../DOMAIN_AND_DATABASE.md`
 - `../API_DESIGN.md`

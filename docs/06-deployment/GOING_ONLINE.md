@@ -25,6 +25,7 @@ yours. [DEPLOYMENT.md](DEPLOYMENT.md) has the commands.
 | Server | Ubuntu 24.04, 2 processors, 4 GB of memory, 40 GB of disk, in the region of your visitors | Yes |
 | Emails | [Resend](https://resend.com) | Yes |
 | Backups | S3-compatible storage of another company than the server | Yes |
+| Pictures | A second bucket in S3-compatible storage; any provider | Only for profile pictures and for pictures that you upload for lessons |
 | Uptime and heartbeats | [UptimeRobot](https://uptimerobot.com), [Healthchecks](https://healthchecks.io) | Recommended |
 | Errors | [Sentry](https://sentry.io) | Recommended |
 

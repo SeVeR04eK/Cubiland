@@ -84,6 +84,9 @@ on host port 5433.
 The template documents all available values, including pool sizing, rate
 limits, JWT and password-hashing parameters, CORS origins, compromised-password
 checks, S3-compatible storage, and RabbitMQ. `DATABASE_URL` is mandatory;
-most other development settings have defaults in `Settings`. Production
+most other development settings have defaults in `Settings`. The storage for uploaded
+pictures needs all of `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID` and
+`S3_SECRET_ACCESS_KEY`, or none: then nobody can upload a picture. Docker Compose
+sets them itself, for the storage that it starts. Production
 requirements are enforced by its model validator rather than by the template's
 placeholder values.
