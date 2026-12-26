@@ -337,7 +337,7 @@ Identity and User Profiles follow this rule:
   caller can reach only their own profile.
 - Production entry points (FastAPI dependencies, Celery tasks, scripts) reuse
   `build_identity_unit_of_work`; only tests construct the unit of work
-  directly, to inject fakes. Identity's FastAPI dependency `get_auth_service`
+  directly, to inject fakes. Identity's `presentation/dependencies.py`
   imports the composition root as an intentional bootstrap dependency. Moving
   HTTP assembly fully into the application bootstrap is possible later, if
   dependency management grows more complex.
