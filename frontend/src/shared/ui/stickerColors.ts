@@ -1,9 +1,12 @@
-/** Cube colours of a flat sticker. A cube in space has three tones of each. */
+/**
+ * Colours of a flat sticker, from the sticker set in use. A cube in space has
+ * three tones of each. The values are in looks.css.
+ */
 export const STICKER_COLORS = {
-  W: '#ffffff',
-  Y: '#ffd21f',
-  G: '#15a85b',
-  B: '#237af8',
-  R: '#e3342b',
-  O: '#ff7f1f',
+  W: 'var(--sticker-white)',
+  Y: 'var(--sticker-yellow)',
+  G: 'var(--sticker-green)',
+  B: 'var(--sticker-blue)',
+  R: 'var(--sticker-red)',
+  O: 'var(--sticker-orange)',
 } as const;

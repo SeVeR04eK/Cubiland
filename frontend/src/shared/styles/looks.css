@@ -1,0 +1,232 @@
+/*
+ * What users can change in the shop. The first look is on the root, and the look
+ * in use stands beside it as attributes of the root element. A preview has the
+ * attribute itself, so everything in it is drawn that way.
+ */
+
+/* --- Digits ------------------------------------------------------------------ */
+
+/* Drawn by scripts/make-digit-fonts.py. */
+@font-face {
+  font-family: 'Sticker Digits';
+  src: url('./fonts/sticker-digits.woff2') format('woff2');
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Segment Digits';
+  src: url('./fonts/segment-digits.woff2') format('woff2');
+  font-display: block;
+}
+
+/*
+ * Widths are parts of the type size: of the widest digit, and of a point. The
+ * figures of Rubik stand closer together than that, which --digits-fit says.
+ */
+:root,
+[data-digits='DIGITS_ROUND'] {
+  --digits-font: var(--font);
+  --digits-weight: 500;
+  --digit-width: 0.622;
+  --mark-width: 0.24;
+  --digits-tracking: -0.035em;
+  --digits-fit: 0.92;
+  /* What is after the point is smaller. */
+  --fraction-size: 0.62;
+}
+
+[data-digits='DIGITS_STICKERS'] {
+  --digits-font: 'Sticker Digits', var(--font);
+  --digits-weight: 400;
+  --digit-width: 0.488;
+  --mark-width: 0.199;
+  --digits-tracking: 0;
+  --digits-fit: 1;
+  --fraction-size: 1;
+}
+
+[data-digits='DIGITS_SEGMENTS'] {
+  --digits-font: 'Segment Digits', var(--font);
+  --digits-weight: 400;
+  --digit-width: 0.455;
+  --mark-width: 0.165;
+  --digits-tracking: 0;
+  --digits-fit: 1;
+  --fraction-size: 1;
+}
+
+[data-digits='DIGITS_HEAVY'] {
+  --digits-font: var(--font);
+  --digits-weight: 900;
+  --digit-width: 0.7;
+  --mark-width: 0.29;
+  --digits-tracking: -0.035em;
+  --digits-fit: 0.92;
+  --fraction-size: 0.62;
+}
+
+/* --- Mats -------------------------------------------------------------------- */
+
+:root,
+[data-mat='MAT_SLATE'] {
+  --mat-ground: #17191e;
+  --mat-deep: #0f1115;
+  --mat-raised: #22252c;
+  --mat-control: #30353f;
+  --mat-line: #6a7180;
+  --mat-text: #98a0ae;
+  --mat-shadow: #0b0d10;
+}
+
+/* Colour makes gray harder to read, so these have a lighter one. */
+[data-mat='MAT_MOSS'] {
+  --mat-ground: #1d3a2c;
+  --mat-deep: #14271e;
+  --mat-raised: #294538;
+  --mat-control: #375144;
+  --mat-line: #8a91a0;
+  --mat-text: #b9bfc9;
+  --mat-shadow: var(--mat-deep);
+}
+
+[data-mat='MAT_NIGHT'] {
+  --mat-ground: #15264a;
+  --mat-deep: #0e1a32;
+  --mat-raised: #223254;
+  --mat-control: #303f5f;
+  --mat-line: #8a91a0;
+  --mat-text: #b9bfc9;
+  --mat-shadow: var(--mat-deep);
+}
+
+[data-mat='MAT_BRICK'] {
+  --mat-ground: #4a2019;
+  --mat-deep: #321611;
+  --mat-raised: #542c26;
+  --mat-control: #5f3a33;
+  --mat-line: #8a91a0;
+  --mat-text: #b9bfc9;
+  --mat-shadow: var(--mat-deep);
+}
+
+[data-mat='MAT_PLUM'] {
+  --mat-ground: #3b1e42;
+  --mat-deep: #28142d;
+  --mat-raised: #462a4c;
+  --mat-control: #523858;
+  --mat-line: #8a91a0;
+  --mat-text: #b9bfc9;
+  --mat-shadow: var(--mat-deep);
+}
+
+/* --- Stickers ---------------------------------------------------------------- */
+
+/* A flat sticker, and the three tones that it has on a cube in space. */
+:root,
+[data-stickers='STICKERS_CLASSIC'] {
+  --sticker-white: #ffffff;
+  --sticker-white-top: #ffffff;
+  --sticker-white-front: #edeff3;
+  --sticker-white-right: #d5dae2;
+  --sticker-yellow: #ffd21f;
+  --sticker-yellow-top: #ffdc45;
+  --sticker-yellow-front: #ffc91c;
+  --sticker-yellow-right: #e8a400;
+  --sticker-green: #15a85b;
+  --sticker-green-top: #24c26f;
+  --sticker-green-front: #12a259;
+  --sticker-green-right: #0a7a42;
+  --sticker-blue: #237af8;
+  --sticker-blue-top: #3a8bff;
+  --sticker-blue-front: #237af8;
+  --sticker-blue-right: #0045d4;
+  --sticker-red: #e3342b;
+  --sticker-red-top: #f24a3f;
+  --sticker-red-front: #de2f25;
+  --sticker-red-right: #b3180f;
+  --sticker-orange: #ff7f1f;
+  --sticker-orange-top: #ff9238;
+  --sticker-orange-front: #fa7414;
+  --sticker-orange-right: #d95300;
+}
+
+[data-stickers='STICKERS_PASTEL'] {
+  --sticker-white: #ffffff;
+  --sticker-white-top: #ffffff;
+  --sticker-white-front: #f1f2f6;
+  --sticker-white-right: #dfe2e9;
+  --sticker-yellow: #fbe58a;
+  --sticker-yellow-top: #fff0a8;
+  --sticker-yellow-front: #fbe58a;
+  --sticker-yellow-right: #efd36b;
+  --sticker-green: #9fdfb2;
+  --sticker-green-top: #b7ebc6;
+  --sticker-green-front: #9fdfb2;
+  --sticker-green-right: #82cd99;
+  --sticker-blue: #9cc2fa;
+  --sticker-blue-top: #b5d3ff;
+  --sticker-blue-front: #9cc2fa;
+  --sticker-blue-right: #7fa8e6;
+  --sticker-red: #f79c95;
+  --sticker-red-top: #ffb3ad;
+  --sticker-red-front: #f79c95;
+  --sticker-red-right: #e78279;
+  --sticker-orange: #fbbe8a;
+  --sticker-orange-top: #ffd0a6;
+  --sticker-orange-front: #fbbe8a;
+  --sticker-orange-right: #eda76e;
+}
+
+[data-stickers='STICKERS_EARTH'] {
+  --sticker-white: #f3f0e8;
+  --sticker-white-top: #f3f0e8;
+  --sticker-white-front: #e3dfd4;
+  --sticker-white-right: #cdc8ba;
+  --sticker-yellow: #ddb244;
+  --sticker-yellow-top: #ecc665;
+  --sticker-yellow-front: #ddb244;
+  --sticker-yellow-right: #c2962b;
+  --sticker-green: #6b9862;
+  --sticker-green-top: #7da974;
+  --sticker-green-front: #6b9862;
+  --sticker-green-right: #547e4c;
+  --sticker-blue: #4d7aa6;
+  --sticker-blue-top: #5f8cb8;
+  --sticker-blue-front: #4d7aa6;
+  --sticker-blue-right: #3b6289;
+  --sticker-red: #b54a32;
+  --sticker-red-top: #c65b41;
+  --sticker-red-front: #b54a32;
+  --sticker-red-right: #953723;
+  --sticker-orange: #d27d42;
+  --sticker-orange-top: #e08f55;
+  --sticker-orange-front: #d27d42;
+  --sticker-orange-right: #b4642c;
+}
+
+[data-stickers='STICKERS_BRIGHT'] {
+  --sticker-white: #ffffff;
+  --sticker-white-top: #ffffff;
+  --sticker-white-front: #eef0f4;
+  --sticker-white-right: #d8dce4;
+  --sticker-yellow: #e8f22e;
+  --sticker-yellow-top: #f4fb5a;
+  --sticker-yellow-front: #e8f22e;
+  --sticker-yellow-right: #cbd60f;
+  --sticker-green: #2be074;
+  --sticker-green-top: #4df08c;
+  --sticker-green-front: #2be074;
+  --sticker-green-right: #0fb857;
+  --sticker-blue: #23aeff;
+  --sticker-blue-top: #4cc0ff;
+  --sticker-blue-front: #23aeff;
+  --sticker-blue-right: #008ce0;
+  --sticker-red: #ff2b4b;
+  --sticker-red-top: #ff4b66;
+  --sticker-red-front: #ff2b4b;
+  --sticker-red-right: #db0f30;
+  --sticker-orange: #ff8c0a;
+  --sticker-orange-top: #ffa22e;
+  --sticker-orange-front: #ff8c0a;
+  --sticker-orange-right: #de7000;
+}

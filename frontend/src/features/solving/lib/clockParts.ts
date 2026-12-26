@@ -6,17 +6,17 @@ export function clockParts(text: string): { whole: string; fraction: string } {
     : { whole: text.slice(0, point), fraction: text.slice(point) };
 }
 
-/** The widest a character of the clock gets, in parts of its type size. */
-const WIDTHS: Record<string, number> = { ':': 0.24, '.': 0.24 };
-const LETTER = 0.622;
-/** How large the part after the point is, as in the styles. */
-const FRACTION = 0.62;
+/** The room for a text, with the widths of the digits in use from looks.css. */
+function roomFor(text: string): string {
+  const marks = [...text].filter((character) => /[.:]/.test(character)).length;
+  return `${text.length - marks} * var(--digit-width) + ${marks} * var(--mark-width)`;
+}
 
-const widthOf = (text: string) =>
-  [...text].reduce((sum, character) => sum + (WIDTHS[character] ?? LETTER), 0);
-
-/** How wide a time is, in parts of its type size, so that a long one can be smaller. */
-export function clockWidth(text: string): number {
+/**
+ * How wide a time is, in parts of its type size, so that a long one can be
+ * smaller. It is a value for the styles, because the digits in use decide it.
+ */
+export function clockWidth(text: string): string {
   const { whole, fraction } = clockParts(text);
-  return Number((widthOf(whole) + FRACTION * widthOf(fraction)).toFixed(3));
+  return `calc(${roomFor(whole)} + var(--fraction-size) * (${roomFor(fraction)}))`;
 }

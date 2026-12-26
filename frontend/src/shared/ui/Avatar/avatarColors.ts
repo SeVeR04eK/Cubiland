@@ -1,6 +1,5 @@
-import { STICKER_COLORS } from '../stickerColors';
-
-const COLORS = Object.values(STICKER_COLORS);
+/** Always those of the first sticker set: a picture looks the same to everyone. */
+const COLORS = ['#ffffff', '#ffd21f', '#15a85b', '#237af8', '#e3342b', '#ff7f1f'];
 /** Any number works. This one gives the design's sample user the face drawn there. */
 const SEED = 12067169;
 
