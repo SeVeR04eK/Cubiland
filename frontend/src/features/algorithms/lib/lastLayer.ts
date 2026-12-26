@@ -44,9 +44,9 @@ const reversed = (stickers: string) => [...stickers].reverse().join('');
 /** The moves with the last turn of the top. */
 export const allMoves = ({ moves, lastTurn = '' }: Algorithm) => `${moves} ${lastTurn}`;
 
-/** The cube before the moves of an algorithm. */
-export function cubeOf(algorithm: Algorithm): CubeState {
-  return cubeStateFromMoves(invertMoves(allMoves(algorithm)), YELLOW_ON_TOP);
+/** The cube before the moves of an algorithm, which leave it solved or as it is given. */
+export function cubeOf(algorithm: Algorithm, after = YELLOW_ON_TOP): CubeState {
+  return cubeStateFromMoves(invertMoves(allMoves(algorithm)), after);
 }
 
 /** A cube as it is drawn for a case: until its top is yellow, only yellow matters. */

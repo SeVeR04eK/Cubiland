@@ -7,6 +7,8 @@ import styles from './SetupChoice.module.css';
 interface SetupChoiceProps {
   /** What is chosen, such as "Cases". */
   title: string;
+  /** Switches between two lists of buttons. */
+  kind?: ReactNode;
   /** What is chosen now, in a few words. */
   summary: string;
   /** Opens the choice on a phone, where it does not fit into the card. */
@@ -21,6 +23,7 @@ interface SetupChoiceProps {
 /** What a drill can be done with, above the button that starts it. */
 export function SetupChoice({
   title,
+  kind,
   summary,
   choose,
   start,
@@ -38,9 +41,12 @@ export function SetupChoice({
   if (!isPhone) {
     return (
       <>
-        <h3 id={titleId} className={styles.title}>
-          {title}
-        </h3>
+        <div className={styles.head}>
+          <h3 id={titleId} className={styles.title}>
+            {title}
+          </h3>
+          {kind}
+        </div>
         {choices}
         <div className={styles.start}>
           {start}
@@ -68,6 +74,7 @@ export function SetupChoice({
         description={summary}
         actions={<Button onClick={() => setIsChoosing(false)}>Done</Button>}
       >
+        {kind && <div className={styles.kind}>{kind}</div>}
         {choices}
       </Dialog>
     </>

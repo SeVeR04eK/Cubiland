@@ -8,6 +8,8 @@ const KEYS = ['1', '2', '3', '4'];
 interface AnswersProps {
   /** At most four, each with the number of its key. */
   answers: readonly string[];
+  /** Another name for some of them, in the same order. */
+  notes?: readonly (string | undefined)[];
   onAnswer: (index: number) => void;
   /** While there is nothing to answer yet. */
   disabled?: boolean;
@@ -15,7 +17,13 @@ interface AnswersProps {
 }
 
 /** The answers to a question, to click, to tap, or to give with the keys 1 to 4. */
-export function Answers({ answers, onAnswer, disabled = false, className }: AnswersProps) {
+export function Answers({
+  answers,
+  notes = [],
+  onAnswer,
+  disabled = false,
+  className,
+}: AnswersProps) {
   const answer = (index: number) => {
     if (!disabled) onAnswer(index);
   };
@@ -35,7 +43,9 @@ export function Answers({ answers, onAnswer, disabled = false, className }: Answ
           <span aria-hidden="true" className={styles.key}>
             {index + 1}
           </span>
-          {text}
+          <span>
+            {text} {notes[index] && <span className={styles.note}>{notes[index]}</span>}
+          </span>
         </button>
       ))}
     </div>

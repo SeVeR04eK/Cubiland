@@ -5,9 +5,11 @@ import { cubeOf } from '@/features/algorithms';
 import { useTimeDecimals } from '@/features/settings';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
-import { ButtonLink, Cube, Skeleton } from '@/shared/ui';
+import { ButtonLink, Cube, type CubePose, Skeleton } from '@/shared/ui';
 
-import { type Drill, drillOf, drillPath, DRILLS } from '../lib/drills';
+import type { DrillName } from '../api/types';
+import { CASE_EXAMPLES, type Drill, drillOf, drillPath, DRILLS } from '../lib/drills';
+import { useChosenGroups } from '../model/chosenGroups';
 import { useLastResults } from '../model/useLastResults';
 import { usePractisedCase } from '../model/usePractisedCase';
 import { AlgorithmChoice } from './AlgorithmChoice';
@@ -141,14 +143,23 @@ interface DrillSetupProps {
 /** What will happen in a drill, and the way in. */
 function DrillSetup({ drill, lastTime, lastCaseId, isPhone = false }: DrillSetupProps) {
   const algorithm = usePractisedCase(lastCaseId);
-  const cube = drill.name === 'ONE_ALGORITHM' ? { state: cubeOf(algorithm) } : drill.cube;
+  const { set } = useChosenGroups();
+  const cubes: Partial<Record<DrillName, CubePose>> = {
+    NAME_THE_CASE: { state: CASE_EXAMPLES[set] },
+    ONE_ALGORITHM: { state: cubeOf(algorithm) },
+  };
   return (
     <>
       <h2 id="chosen-drill" className={styles.heading}>
         {drill.title}
       </h2>
       <p className={styles.details}>{isPhone ? drill.shortText : drill.details}</p>
-      <Cube {...cube} ground="sheet" shadow={!isPhone} className={styles.cube} />
+      <Cube
+        {...(cubes[drill.name] ?? drill.cube)}
+        ground="sheet"
+        shadow={!isPhone}
+        className={styles.cube}
+      />
       {lastTime && <p className={styles.cardLast}>{lastTime}</p>}
       {drill.name === 'NAME_THE_CASE' ? (
         <CaseChoice drill={drill} isPhone={isPhone} />

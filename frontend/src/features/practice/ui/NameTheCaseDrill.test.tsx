@@ -72,6 +72,41 @@ describe('Name the case', () => {
       expect(screen.getByRole('link', { name: 'Start ten questions' })).toBeInTheDocument();
     });
 
+    it('can be made from OLL, and keeps the groups of both sets', async () => {
+      stubPracticeApi();
+      renderPractice();
+      await screen.findByText('13 of 21 cases');
+
+      await userEvent.click(screen.getByRole('radio', { name: 'OLL' }));
+      expect(screen.getByText('7 of 57 cases')).toBeInTheDocument();
+      expect(pressed()).toEqual(['Cross']);
+      await userEvent.click(group('Fish'));
+      expect(screen.getByText('11 of 57 cases')).toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('radio', { name: 'PLL' }));
+      expect(pressed()).toEqual(FIRST_GROUPS);
+      await userEvent.click(screen.getByRole('radio', { name: 'OLL' }));
+      expect(pressed()).toEqual(['Cross', 'Fish']);
+
+      await userEvent.click(screen.getByRole('link', { name: 'Start ten questions' }));
+      await heading('Which case is this?');
+      expect(create.mock.lastCall![0].map(({ set }) => set)).toEqual(Array(11).fill('OLL'));
+    });
+
+    it('keeps the groups that were stored before there was OLL', async () => {
+      localStorage.setItem(
+        'cubiland-practice-cases',
+        JSON.stringify({ state: { groups: ['Corners only'] }, version: 0 }),
+      );
+      await useStoredGroups.persist.rehydrate();
+      stubPracticeApi();
+      renderPractice();
+
+      expect(await screen.findByText('3 of 21 cases')).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('radio', { name: 'OLL' }));
+      expect(pressed()).toEqual(['Cross']);
+    });
+
     it('is a dialog on a phone', async () => {
       stubPhone();
       stubPracticeApi();
@@ -83,6 +118,18 @@ describe('Name the case', () => {
       await userEvent.click(dialog.getByRole('button', { name: 'Done' }));
       expect(screen.getAllByText('9 of 21 cases')[0]).toBeInTheDocument();
     });
+  });
+
+  it('gives the other name of an OLL case with its number', async () => {
+    useStoredGroups.setState({ set: 'OLL' });
+    stubPracticeApi();
+    renderPractice('/practice/name-the-case/run');
+    await heading('Which case is this?');
+
+    const { right } = asked()[0]!;
+    await userEvent.click(screen.getByRole('button', { name: `${right.name} ${right.nickname}` }));
+    expect(await heading(new RegExp(`^Right, that is ${right.name}\\.`))).toBeInTheDocument();
+    expect(screen.getByText(recognitionOf(right))).toBeInTheDocument();
   });
 
   it('explains each answer and waits before the next question', async () => {
