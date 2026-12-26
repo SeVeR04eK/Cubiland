@@ -549,6 +549,7 @@ The timer runs on the frontend. The backend stores completed solves and provides
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
 | POST | `/solves` | Save a completed solve | Authenticated |
+| POST | `/solves/import` | Add solves from another timer | Authenticated |
 | GET | `/solves` | Retrieve the user's solve history | Authenticated |
 | GET | `/solves/{solve_id}` | Retrieve a specific solve | Owner |
 | PATCH | `/solves/{solve_id}` | Correct the penalty of a solve | Owner |
@@ -557,7 +558,7 @@ The timer runs on the frontend. The backend stores completed solves and provides
 All solve operations enforce ownership on the backend. Data of another user is never shown:
 
 - Reading, changing or deleting a solve or session of another user is answered with 404, like a missing one.
-- Saving a solve in another user's session is answered with 422, and with the `id` of another user's solve with 409 (see Section 7.2).
+- Saving or importing a solve in another user's session is answered with 422, and with the `id` of another user's solve with 409 (see Section 7.2).
 - Filtering the history by another user's session returns an empty list.
 
 ### 7.2 Create Solve Request
@@ -603,6 +604,12 @@ The response is 201 with the stored solve: the fields above plus `created_at` an
 A `session_id` the user does not have, for example because the session was deleted in another tab, is answered with 422 and a detail for `session_id`. The client can then save the solve in another session.
 
 `PATCH /solves/{solve_id}` takes `penalty`, which is required. The measured time, the scramble, the date and the session cannot be changed.
+
+#### Import
+
+`POST /solves/import` takes a `session_id` and 1 to 1,000 `solves`, each with `duration_ms`, `solved_at` and optionally `penalty` and `scramble`. All of them are saved, or none if one is invalid. A longer history comes in several requests.
+
+The answer is `{"added": 998}`. Solves that the user already has are left out: those with the same time, the same scramble and the same second, in any session. So a file can be imported again after a failure, or when it has more solves than before. The penalty does not count, because it may have been corrected on one side.
 
 ### 7.3 Solve History
 
