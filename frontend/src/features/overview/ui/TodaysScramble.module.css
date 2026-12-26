@@ -1,0 +1,65 @@
+.scramble {
+  display: grid;
+  grid-template-rows: auto auto auto 1fr;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 48px;
+}
+
+.scramble > * {
+  grid-column: 1;
+}
+
+.heading {
+  font: var(--type-section-title);
+  letter-spacing: var(--tracking-section-title);
+}
+
+.about {
+  margin-top: 8px;
+  color: var(--text-quiet);
+  font: var(--type-reading);
+}
+
+.moves {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 44px);
+  margin-top: 16px;
+  font: var(--type-row-title);
+}
+
+.action {
+  align-self: start;
+  justify-self: start;
+  margin-top: 20px;
+}
+
+.scramble > .net {
+  grid-row: 1 / 5;
+  grid-column: 2;
+  align-self: center;
+  width: clamp(160px, 17vw, 232px);
+}
+
+@media (max-width: 959px) {
+  /* After the numbers of the user. */
+  .scramble {
+    order: 1;
+    column-gap: 24px;
+  }
+
+  .about {
+    margin-top: 6px;
+  }
+
+  .scramble > .heading,
+  .scramble > .about {
+    grid-column: 1 / -1;
+  }
+
+  /* Beside the moves only. */
+  .scramble > .net {
+    grid-row: 3 / 5;
+    width: clamp(120px, 34vw, 200px);
+    margin-top: 16px;
+  }
+}

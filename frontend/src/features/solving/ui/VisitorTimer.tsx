@@ -46,7 +46,10 @@ export function VisitorTimer() {
   const best = fastestOf(solves);
   const total = solves.length;
   const now: Standing = { personalBest: best ? resultOf(best) : null, metrics, total };
-  const remark = last && lastSolve && remarkOn(resultOf(lastSolve), last.before, now, decimals);
+  const remark =
+    last &&
+    lastSolve &&
+    remarkOn(resultOf(lastSolve), last.before, now, decimals, lastSolve.scramble);
 
   function remove(solve: TimedSolve) {
     deleteVisitorSolve(solve.id);

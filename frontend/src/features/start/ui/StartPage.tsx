@@ -8,6 +8,7 @@ import { SolveTimesChart } from '@/features/statistics';
 import { cubeStateFromMoves, SOLVED_CUBE, spacedMoves } from '@/shared/lib/cubeState';
 import { cx } from '@/shared/lib/cx';
 import { dailyScramble } from '@/shared/lib/dailyScramble';
+import { aboutFamousSolve } from '@/shared/lib/famousSolves';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
 import { useToday } from '@/shared/lib/useToday';
@@ -222,14 +223,14 @@ function Questions() {
 
 function TodaysScramble() {
   const today = useToday();
-  const { moves, state } = useMemo(() => dailyScramble(new Date(today)), [today]);
+  const { moves, state, solve } = useMemo(() => dailyScramble(new Date(today)), [today]);
   const timer: TimerLocationState = { scramble: moves };
 
   return (
     <section data-ground="mat" className={styles.today}>
       <div className={styles.todayText}>
         <h2 className={styles.todayTitle}>Today’s scramble</h2>
-        <p className={styles.lead}>The same for everyone. How long do you need?</p>
+        <p className={styles.lead}>{aboutFamousSolve(solve)} How long do you need?</p>
         <p className={styles.scramble}>
           {moves.split(' ').map((move, index) => (
             <span key={index}>{move} </span>

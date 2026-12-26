@@ -262,7 +262,9 @@ server: nothing on it is loaded, so nothing on it can fail or move.
   one as in the statistics.
 - **Algorithms:** all 78 cases of the algorithms feature. On a phone they are plain
   pictures.
-- **Today's scramble** is `dailyScramble()`, the same for everyone on a day. "Time it
+- **Today's scramble** is `dailyScramble()`, the same for everyone on a day: that of a
+  famous solve from `FAMOUS_SOLVES`. The sign-in page and the overview show it too,
+  and the timer names the solver after the solve. "Time it
   now" hands it to the timer as router state.
 
 ## Starting point
@@ -296,6 +298,8 @@ so a new solve or a completed lesson shows here as well.
 - **Goals:** `distanceTo` in the solving feature compares each goal with the best
   results and the solves of today, which the page loads anyway. The timer uses it as
   well, to say when a solve reaches a goal.
+- **Today's scramble** is that of a famous solve, as on the
+  [start page](#start-page), with the way to the timer.
 - **Practice:** `lib/exercises.ts` has exercises for the lessons that are worth
   repeating. One appears once its lesson is started, and leads to a
   [drill](#practice), to the timer or to the lesson.

@@ -40,8 +40,9 @@
     gap: 44px;
   }
 
+  /* What is in the columns follows each other. */
   .column {
-    gap: 44px;
+    display: contents;
   }
 
   .headingShape {

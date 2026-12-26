@@ -174,7 +174,7 @@ Competition formats, moderation policies, anti-cheat controls, and community per
 
 | ID | Requirement | Priority |
 |---|---|---|
-| FR-DIS-001 | The system COULD display a Scramble of the Day. | COULD |
+| FR-DIS-001 | The system COULD display a Scramble of the Day: the official scramble of a famous solve, the same for everyone. | COULD |
 | FR-DIS-002 | The system COULD publish speedcubing news content. | COULD |
 | FR-I18N-001 | The system MAY support multiple interface languages. | TBD |
 | FR-I18N-002 | The system MUST avoid mixing untranslated interface strings within a supported locale, subject to localisation architecture. | TBD |

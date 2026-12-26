@@ -1,4 +1,5 @@
 import { type CubeState, splitMoves } from '@/shared/lib/cubeState';
+import { aboutFamousSolve, type FamousSolve } from '@/shared/lib/famousSolves';
 import { ButtonLink, CubeNet } from '@/shared/ui';
 
 import styles from './TodaysScramble.module.css';
@@ -7,16 +8,19 @@ interface TodaysScrambleProps {
   moves: string;
   /** The cube after these moves. */
   state: CubeState;
+  /** Whose scramble it was. */
+  solve: FamousSolve;
 }
 
 /** The moves of the cube on the mat with all of its sides, and the way to the timer with them. */
-export function TodaysScramble({ moves, state }: TodaysScrambleProps) {
+export function TodaysScramble({ moves, state, solve }: TodaysScrambleProps) {
   return (
     <section aria-labelledby="todays-scramble" className={styles.scramble}>
       <div className={styles.text}>
         <h2 id="todays-scramble" className={styles.title}>
           Today’s scramble
         </h2>
+        <p className={styles.about}>{aboutFamousSolve(solve)}</p>
         <p className={styles.moves}>
           {splitMoves(moves).map((move, index) => (
             // The spaces are for screen readers and for copying.
