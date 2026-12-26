@@ -202,6 +202,7 @@ def test_shared_kernel_imports_no_module_or_wiring(path: Path) -> None:
     [
         "algorithms",
         "analytics",
+        "community",
         "content_management",
         "learning",
         "media",
@@ -220,6 +221,11 @@ def test_modules_use_only_allowed_modules(module: str) -> None:
     allowed = {f"src.modules.{module}"}
     if module == "content_management":
         allowed.add("src.modules.learning.domain")
+    if module == "community":
+        allowed |= {
+            f"src.modules.{source}.domain"
+            for source in ("progression", "solving", "statistics", "user_profiles")
+        }
     if module == "statistics":
         allowed.add("src.modules.solving.domain")
     if module == "progression":

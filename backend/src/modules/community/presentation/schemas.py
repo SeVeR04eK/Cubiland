@@ -1,0 +1,122 @@
+from datetime import datetime
+from typing import Annotated, Self
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+
+from src.modules.community.application.moderation_service import ReportedPerson
+from src.modules.community.application.people_service import PublicProfile
+from src.modules.community.domain import MAX_REPORT_LENGTH
+from src.modules.progression.domain import Achievement
+from src.modules.statistics.domain import Metric
+from src.modules.user_profiles.domain import UserProfile
+
+
+class PersonResponse(BaseModel):
+    username: str
+    display_name: str
+    avatar_media_id: UUID | None = Field(
+        description="The picture, at `/media/{avatar_media_id}`."
+    )
+
+    @classmethod
+    def from_profile(cls, profile: UserProfile) -> Self:
+        return cls(
+            username=profile.username.value,
+            display_name=profile.display_name,
+            avatar_media_id=profile.avatar_media_id,
+        )
+
+
+class BestTimeResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    metric: Metric
+    time_ms: int
+
+
+class AwardResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    achievement: Achievement
+    earned_at: datetime
+
+
+class PublicProfileResponse(PersonResponse):
+    bio: str | None
+    created_at: datetime = Field(description="When the user signed up.")
+    solve_count: int
+    best_times: list[BestTimeResponse] = Field(
+        description="Only those that there are enough solves for."
+    )
+    stars: int
+    level: int
+    achievements: list[AwardResponse] = Field(description="The earliest first.")
+
+    @classmethod
+    def from_public(cls, public: PublicProfile) -> Self:
+        person = PersonResponse.from_profile(public.profile)
+        return cls(
+            **person.model_dump(),
+            bio=public.profile.bio,
+            created_at=public.profile.created_at,
+            solve_count=public.solve_count,
+            best_times=[BestTimeResponse.model_validate(b) for b in public.best_times],
+            stars=public.stars,
+            level=public.level,
+            achievements=[AwardResponse.model_validate(a) for a in public.awards],
+        )
+
+
+class ReportRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    text: Annotated[
+        str,
+        StringConstraints(
+            strip_whitespace=True, min_length=1, max_length=MAX_REPORT_LENGTH
+        ),
+    ] = Field(description="What is wrong with the profile.")
+
+
+class ModeratedPersonResponse(PersonResponse):
+    """A profile with everything in it that can be wrong."""
+
+    bio: str | None
+    hidden_at: datetime | None
+
+    @classmethod
+    def from_profile(cls, profile: UserProfile) -> Self:
+        return cls(
+            username=profile.username.value,
+            display_name=profile.display_name,
+            avatar_media_id=profile.avatar_media_id,
+            bio=profile.bio,
+            hidden_at=profile.hidden_at,
+        )
+
+
+class ReportResponse(BaseModel):
+    id: UUID
+    person: ModeratedPersonResponse
+    text: str
+    reported_by: str = Field(description="The username of who reported it.")
+    created_at: datetime
+
+    @classmethod
+    def from_reported(cls, item: ReportedPerson) -> Self:
+        return cls(
+            id=item.report.id,
+            person=ModeratedPersonResponse.from_profile(item.person),
+            text=item.report.text,
+            reported_by=item.reporter.username.value,
+            created_at=item.report.created_at,
+        )
+
+
+class ReportListResponse(BaseModel):
+    items: list[ReportResponse]
+
+
+class HiddenPeopleResponse(BaseModel):
+    items: list[ModeratedPersonResponse]

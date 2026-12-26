@@ -14,6 +14,7 @@ from src.modules.solving.domain import (
     SortOrder,
 )
 from src.modules.statistics.domain import (
+    MAX_SOLVES_FOR_TIMES,
     METRIC_RULES,
     Metric,
     MetricCalculator,
@@ -28,9 +29,6 @@ from src.modules.statistics.domain import (
 )
 from src.shared.domain import UserId
 
-# The best average can be anywhere in the history, so every solve has to be read
-# to find it. This keeps the work of one request limited.
-MAX_SOLVES_FOR_TIMES = 50_000
 # How often to look for a best result while its solves keep changing.
 MAX_BEST_READS = 3
 # As many as a chart can show apart from each other.

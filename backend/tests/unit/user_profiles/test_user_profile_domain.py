@@ -329,3 +329,29 @@ def _new_profile(*, profile_id: UserProfileId = _PROFILE_ID) -> UserProfile:
         profile_id=profile_id,
         created_at=_CREATED_AT,
     )
+
+
+def test_others_see_a_profile_only_if_its_owner_and_no_administrator_objects() -> None:
+    profile = UserProfile.create(UserId.new(), Username("cuber"), "Cuber")
+    assert not profile.is_visible
+
+    def show(is_public: bool | None) -> None:
+        profile.update_profile(
+            profile.username,
+            profile.display_name,
+            avatar_media_id=None,
+            bio=None,
+            is_public=is_public,
+        )
+
+    show(True)
+    show(None)
+    assert profile.is_visible
+
+    profile.hide(datetime(2026, 12, 26, tzinfo=UTC))
+    profile.hide(datetime(2026, 12, 27, tzinfo=UTC))
+    assert profile.hidden_at == datetime(2026, 12, 26, tzinfo=UTC)
+    assert profile.is_public and not profile.is_visible
+
+    profile.unhide()
+    assert profile.is_visible

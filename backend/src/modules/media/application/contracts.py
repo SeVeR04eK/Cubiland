@@ -1,11 +1,6 @@
-from datetime import datetime
 from typing import Protocol
 
 from src.modules.media.domain import MediaKind
-
-
-class Clock(Protocol):
-    def now(self) -> datetime: ...
 
 
 class ObjectStorage(Protocol):

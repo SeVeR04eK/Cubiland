@@ -23,6 +23,7 @@ from src.modules.algorithms.infrastructure.models import (
     CaseMarkModel,
     ChosenAlgorithmModel,
 )
+from src.modules.community.infrastructure.models import ReportModel
 from src.modules.data_export.application.export_service import ExportService
 from src.modules.data_export.infrastructure.repositories import (
     SectionQuery,
@@ -93,6 +94,8 @@ def _profile(user_id: UUID) -> Select[*tuple[object, ...]]:
         UserProfileModel.bio,
         # Where the picture is: /api/v1/media/<id>.
         UserProfileModel.avatar_media_id.label("picture"),
+        UserProfileModel.is_public,
+        UserProfileModel.hidden_at,
         UserProfileModel.created_at,
         UserProfileModel.updated_at,
     ).where(UserProfileModel.user_id == user_id)
@@ -231,6 +234,19 @@ def _look(user_id: UUID) -> Select[*tuple[object, ...]]:
     )
 
 
+def _reports(user_id: UUID) -> Select[*tuple[object, ...]]:
+    return (
+        select(
+            UserProfileModel.username.label("about"),
+            ReportModel.text,
+            ReportModel.created_at,
+        )
+        .join(UserProfileModel, UserProfileModel.user_id == ReportModel.reported_id)
+        .where(ReportModel.reporter_id == user_id)
+        .order_by(ReportModel.created_at, ReportModel.id)
+    )
+
+
 SECTIONS: dict[str, SectionQuery] = {
     "account": _account,
     "email_changes": _email_changes,
@@ -248,6 +264,7 @@ SECTIONS: dict[str, SectionQuery] = {
     "goals": _goals,
     "coins": _coins,
     "look": _look,
+    "reports": _reports,
 }
 
 
