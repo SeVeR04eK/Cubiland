@@ -5,6 +5,7 @@ from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
+from src.core.schema_types import TimeZoneName
 from src.modules.learning.application.course_service import CourseService
 from src.modules.learning.application.exceptions import (
     ContentNotAvailableError,
@@ -29,7 +30,6 @@ from src.modules.learning.presentation.schemas import (
     PaginationResponse,
     SectionListResponse,
     SectionResponse,
-    TimeZoneName,
 )
 from src.shared.domain import UserId
 

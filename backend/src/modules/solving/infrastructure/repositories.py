@@ -7,8 +7,10 @@ from uuid import UUID
 
 from sqlalchemy import (
     ColumnElement,
+    DateTime,
     Select,
     case,
+    cast,
     delete,
     func,
     or_,
@@ -16,7 +18,7 @@ from sqlalchemy import (
     true,
     tuple_,
 )
-from sqlalchemy.dialects.postgresql import aggregate_order_by, insert
+from sqlalchemy.dialects.postgresql import ARRAY, aggregate_order_by, insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.modules.solving.domain import (
@@ -29,6 +31,7 @@ from src.modules.solving.domain import (
     SolveFilter,
     SolveGroup,
     SolveMilestones,
+    SolvePeriod,
     SolveSession,
     SolveSort,
     SolveSummary,
@@ -364,6 +367,41 @@ class SqlAlchemySolveResultRepository:
                     times_ms=[row.result_ms for row in solves],
                     solved_at=[row.solved_at for row in solves],
                 )
+
+    async def summarize_periods(
+        self, user_id: UserId, session_id: UUID | None, *, starts: Sequence[datetime]
+    ) -> list[SolvePeriod]:
+        # The number of the last period that has begun by then, counted from 1.
+        number = func.width_bucket(
+            SolveModel.solved_at, cast(starts, ARRAY(DateTime(timezone=True)))
+        ).label("number")
+        rows = await self._session.execute(
+            select(
+                number,
+                func.count().label("solve_count"),
+                func.count(_RESULT_MS).label("timed_count"),
+                func.coalesce(func.sum(_RESULT_MS), 0).label("total_ms"),
+                func.min(_RESULT_MS).label("fastest_ms"),
+            )
+            .where(
+                *_conditions(user_id, SolveFilter(session_id=session_id)),
+                SolveModel.solved_at >= starts[0],
+            )
+            # By its name, because PostgreSQL cannot see that the parameter in the
+            # expression is the same one again.
+            .group_by("number")
+            .order_by(number.desc())
+        )
+        return [
+            SolvePeriod(
+                starts_at=starts[row.number - 1],
+                solve_count=row.solve_count,
+                dnf_count=row.solve_count - row.timed_count,
+                total_ms=int(row.total_ms),
+                fastest_ms=row.fastest_ms,
+            )
+            for row in rows
+        ]
 
     async def newest_step_times(
         self, user_id: UserId, session_id: UUID | None, *, limit: int

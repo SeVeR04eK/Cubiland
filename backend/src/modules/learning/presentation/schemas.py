@@ -1,10 +1,8 @@
 from datetime import datetime
-from functools import cache
 from typing import Annotated, Literal, Self
 from uuid import UUID
-from zoneinfo import available_timezones
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from src.modules.learning.application.course_service import (
     CourseOutline,
@@ -20,24 +18,6 @@ from src.modules.learning.domain import (
     LessonSummary,
     SkillLevel,
 )
-
-
-@cache
-def _time_zone_names() -> frozenset[str]:
-    # Reads a directory, so it is done only once.
-    return frozenset(available_timezones())
-
-
-def _known_time_zone(name: str) -> str:
-    # Compared with the known names, because ZoneInfo opens a file with the name
-    # it is given. A client must not decide which, and some names, such as very
-    # long ones, fail with an OSError instead of "not found".
-    if name not in _time_zone_names():
-        raise ValueError("Must be the name of an IANA time zone.")
-    return name
-
-
-type TimeZoneName = Annotated[str, AfterValidator(_known_time_zone)]
 
 
 class CourseResponse(BaseModel):

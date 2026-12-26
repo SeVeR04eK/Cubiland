@@ -40,6 +40,22 @@ export function formatFullDay(iso: string): string {
   return LONG_DAY_AND_YEAR.format(new Date(iso));
 }
 
+const MONTHS = {
+  long: new Intl.DateTimeFormat('en-GB', { month: 'long' }),
+  short: new Intl.DateTimeFormat('en-GB', { month: 'short' }),
+};
+
+/** "December" or "Dec" for "2026-12", with the year when it is not the current one. */
+export function formatMonth(
+  month: string,
+  length: keyof typeof MONTHS = 'long',
+  now = new Date(),
+): string {
+  const [year = 0, number = 1] = month.split('-').map(Number);
+  const name = MONTHS[length].format(new Date(year, number - 1));
+  return year === now.getFullYear() ? name : `${name} ${year}`;
+}
+
 export function isToday(iso: string, now = new Date()): boolean {
   return new Date(iso).toDateString() === now.toDateString();
 }

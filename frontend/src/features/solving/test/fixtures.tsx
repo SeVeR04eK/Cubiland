@@ -220,6 +220,26 @@ function bestSolvesOf(metric: string | undefined, solves: Solve[]): unknown {
 
 type Failure = { status: number; field?: string } | 'network-error' | 'pending';
 
+/** The solves of each month in UTC, the newest first. */
+function monthsOf(solves: Solve[]) {
+  const names = [...new Set(solves.map(({ solved_at }) => solved_at.slice(0, 7)))];
+  return names
+    .sort()
+    .reverse()
+    .map((month) => {
+      const ofMonth = solves.filter(({ solved_at }) => solved_at.startsWith(month));
+      const times = ofMonth.map(resultOf).filter((time) => time !== DNF);
+      const total = times.reduce((sum, time) => sum + time, 0);
+      return {
+        month,
+        solve_count: ofMonth.length,
+        dnf_count: ofMonth.length - times.length,
+        mean_ms: times.length > 0 ? Math.round(total / times.length) : null,
+        best_ms: times.length > 0 ? Math.min(...times) : null,
+      };
+    });
+}
+
 /** Those of the solves with as many steps as the newest that has any. */
 function stepsOf(solves: Solve[]) {
   const all = solves
@@ -317,6 +337,7 @@ export function stubSolvingApi(sessions = [session('session-1', 'Session 1')]) {
       const sessionId = query.get('session_id');
       const solves = api.solves.filter((solve) => !sessionId || solve.session_id === sessionId);
       if (id === 'steps') return jsonResponse(200, stepsOf(solves));
+      if (id === 'months') return jsonResponse(200, { months: monthsOf(solves) });
       return jsonResponse(200, metric ? bestSolvesOf(metric, solves) : statisticsOf(id, solves));
     }
 

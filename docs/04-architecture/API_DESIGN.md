@@ -672,6 +672,7 @@ Statistics are calculated from the authenticated user's solve records on every r
 | GET | `/statistics/times/{metric}/best` | Retrieve the solves of a best single or average | Authenticated |
 | GET | `/statistics/trends` | Retrieve the solve times over time | Authenticated |
 | GET | `/statistics/steps` | Retrieve how long each step of a solve takes | Authenticated |
+| GET | `/statistics/months` | Compare the solves of each month | Authenticated |
 
 They cover every solve of the authenticated user, or one session with the query parameter `session_id`. A session the user does not have contains no solves, as in the solve history. Three have a limit: `/statistics/times` and `/statistics/times/{metric}/best` cover the newest 50,000 of these solves (see Section 8.3), and `/statistics/steps` the newest 100 with steps (see Section 8.6).
 
@@ -835,6 +836,23 @@ All times are whole milliseconds and include the penalty, except those of the st
 
 - It covers the solves that have `step_ends_ms`: the newest one, and those before it with the same number of steps, up to 100. DNFs are left out.
 - `steps` is in the order of the solve, and empty without such a solve. A penalty belongs to no step and is not in these times.
+
+### 8.7 Months
+
+`GET /statistics/months?time_zone=Europe/London`
+
+```json
+{
+  "months": [
+    { "month": "2026-12", "solve_count": 87, "dnf_count": 2, "mean_ms": 21340, "best_ms": 17020 },
+    { "month": "2026-10", "solve_count": 104, "dnf_count": 0, "mean_ms": 22310, "best_ms": 18450 }
+  ]
+}
+```
+
+- `time_zone` is required. It is the IANA name of the user's time zone, which decides when a month begins.
+- `months` has the newest month first. A month without solves is missing. It goes back ten years.
+- `mean_ms` and `best_ms` leave out DNFs. Both are null if every solve of the month is a DNF.
 
 ## 9. Practice API
 

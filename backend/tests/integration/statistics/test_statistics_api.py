@@ -1,7 +1,7 @@
 """The statistics endpoints against PostgreSQL."""
 
 from collections.abc import AsyncIterator, Sequence
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, tzinfo
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -680,3 +680,94 @@ async def test_steps_are_about_the_newest_solves(
 
     assert statistics["solve_count"] == 2
     assert statistics["steps"][0] == {"mean_ms": 3_000, "best_ms": 2_000}
+
+
+async def _months(api: Api, time_zone: str = "UTC", **params: str) -> list[Any]:
+    response = await api.get(
+        "/api/v1/statistics/months", params={"time_zone": time_zone, **params}
+    )
+    assert response.status_code == 200, response.text
+    months: list[Any] = response.json()["months"]
+    return months
+
+
+@pytest.fixture
+def _in_december(monkeypatch: pytest.MonkeyPatch) -> None:
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz: tzinfo | None = None) -> datetime:
+            return NOW
+
+    monkeypatch.setattr(statistics_service, "datetime", Clock)
+
+
+@pytest.mark.usefixtures("_in_december")
+async def test_months_are_compared_newest_first(api: Api) -> None:
+    session_id = await api.add_session()
+    october = datetime(2026, 10, 5, tzinfo=UTC)
+    await api.add_solves(session_id, [30_000, (31_000, "PLUS_TWO"), DNF], start=october)
+    await api.add_solves(session_id, [DNF], start=datetime(2025, 12, 31, tzinfo=UTC))
+    await api.add_solves(session_id, [20_000], start=NOW)
+
+    assert await _months(api) == [
+        {
+            "month": "2026-12",
+            "solve_count": 1,
+            "dnf_count": 0,
+            "mean_ms": 20_000,
+            "best_ms": 20_000,
+        },
+        {
+            "month": "2026-10",
+            "solve_count": 3,
+            "dnf_count": 1,
+            "mean_ms": 31_500,
+            "best_ms": 30_000,
+        },
+        {
+            "month": "2025-12",
+            "solve_count": 1,
+            "dnf_count": 1,
+            "mean_ms": None,
+            "best_ms": None,
+        },
+    ]
+
+
+@pytest.mark.usefixtures("_in_december")
+async def test_a_month_begins_at_midnight_of_the_user(api: Api) -> None:
+    session_id = await api.add_session()
+    # In Warsaw it is already November, in New York still October.
+    late = datetime(2026, 10, 31, 23, 30, tzinfo=UTC)
+    await api.add_solves(session_id, [20_000], start=late)
+
+    assert [month["month"] for month in await _months(api, "Europe/Warsaw")] == [
+        "2026-11"
+    ]
+    assert [month["month"] for month in await _months(api, "America/New_York")] == [
+        "2026-10"
+    ]
+
+
+@pytest.mark.usefixtures("_in_december")
+async def test_months_are_those_of_one_user_and_session(api: Api) -> None:
+    session_id, other_session_id = await api.add_session(), await api.add_session()
+    foreign_session_id = await api.add_session(api.other_user)
+    await api.add_solves(session_id, [20_000], start=NOW)
+    await api.add_solves(other_session_id, [10_000], start=NOW)
+    await api.add_solves(foreign_session_id, [5_000], start=NOW, user=api.other_user)
+
+    [month] = await _months(api)
+    assert (month["solve_count"], month["best_ms"]) == (2, 10_000)
+    [month] = await _months(api, session_id=str(session_id))
+    assert (month["solve_count"], month["best_ms"]) == (1, 20_000)
+    assert await _months(api, session_id=str(foreign_session_id)) == []
+
+
+@pytest.mark.usefixtures("_in_december")
+async def test_solves_of_more_than_ten_years_ago_have_no_month(api: Api) -> None:
+    session_id = await api.add_session()
+    await api.add_solves(session_id, [9_000], start=datetime(2016, 12, 31, tzinfo=UTC))
+    await api.add_solves(session_id, [8_000], start=datetime(2017, 1, 1, tzinfo=UTC))
+
+    assert [month["month"] for month in await _months(api)] == ["2017-01"]

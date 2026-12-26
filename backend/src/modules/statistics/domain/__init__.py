@@ -17,6 +17,7 @@ from src.modules.statistics.domain.distribution import (
     TimeRange,
     distribute,
 )
+from src.modules.statistics.domain.months import month_starts
 
 __all__ = [
     "METRIC_RULES",
@@ -31,5 +32,6 @@ __all__ = [
     "distribute",
     "left_out",
     "mean_ms",
+    "month_starts",
     "result_of",
 ]

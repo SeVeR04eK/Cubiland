@@ -133,8 +133,9 @@ The overview (03-01) also suggests practice from the finished lessons.
 1. The user opens Statistics (07-03) and chooses all sessions or one session.
 2. The page shows the change over time, the personal best, the mean, the best of every average and where the times land.
 3. "See solves" opens the solves of a best average (07-03) and shows which ones count.
-4. For users who time each step, the page ends with the mean and the best time of every step (no frame).
-5. The overview shows how far each goal of the user is. A dialog sets, changes and removes them (no frame).
+4. From the second month on, a table compares the mean, the best time and the number of solves of every month (no frame).
+5. For users who time each step, the page ends with the mean and the best time of every step (no frame).
+6. The overview shows how far each goal of the user is. A dialog sets, changes and removes them (no frame).
 
 **Few solves:** each average says how many solves are still missing (07-03).
 

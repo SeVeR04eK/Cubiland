@@ -1,4 +1,5 @@
 import { apiRequest } from '@/services/api';
+import { localTimeZone } from '@/shared/lib/timeZone';
 
 import type {
   Course,
@@ -64,13 +65,9 @@ export async function fetchAllCourseProgress(signal?: AbortSignal): Promise<Cour
   return list.items;
 }
 
-/** The API cannot know when a day begins for the user, so it is told the time zone. */
 export function fetchLearningStreak(signal?: AbortSignal): Promise<LearningStreak> {
-  const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
-  return apiRequest<LearningStreak>(
-    `/learning/streak?${new URLSearchParams({ time_zone: timeZone })}`,
-    { signal },
-  );
+  const query = new URLSearchParams({ time_zone: localTimeZone() });
+  return apiRequest<LearningStreak>(`/learning/streak?${query}`, { signal });
 }
 
 export function recordLessonOpened(lessonId: string): Promise<LessonProgress> {

@@ -1,0 +1,99 @@
+.months {
+  min-width: 0;
+}
+
+.heading {
+  font: var(--type-section-title);
+  letter-spacing: var(--tracking-section-title);
+}
+
+.about {
+  margin-top: 8px;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.table {
+  width: 100%;
+  margin-top: 14px;
+  border-collapse: collapse;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.table th,
+.table td {
+  height: 44px;
+  padding: 0 0 0 40px;
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table th:first-child {
+  padding-left: 0;
+}
+
+.table .number {
+  text-align: right;
+}
+
+.table .month {
+  color: var(--ink);
+  font: var(--type-reading-strong);
+}
+
+.table .mean {
+  color: var(--ink);
+  font: var(--type-row-title);
+}
+
+/* The bar takes the room that the numbers leave. */
+.table .place {
+  width: 100%;
+  padding-left: 20px;
+}
+
+.bar {
+  display: block;
+  height: 20px;
+  border-radius: 5px;
+  background-color: var(--action-ground);
+}
+
+.more {
+  margin-top: 16px;
+}
+
+.phoneOnly {
+  display: none;
+}
+
+@media (max-width: 959px) {
+  .about {
+    margin-top: 6px;
+  }
+
+  .table {
+    margin-top: 8px;
+  }
+
+  .table th,
+  .table td {
+    padding-left: 12px;
+  }
+
+  .table .month {
+    font: var(--type-reading);
+  }
+
+  .table .place,
+  .largeOnly,
+  .table .largeOnly {
+    display: none;
+  }
+
+  .phoneOnly {
+    display: inline;
+  }
+}

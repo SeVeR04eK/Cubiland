@@ -5,6 +5,7 @@ import {
   formatDay,
   formatDayAndTime,
   formatLongDay,
+  formatMonth,
   formatRecentDateTime,
   formatRecentDay,
 } from './formatDate';
@@ -44,6 +45,15 @@ describe('formatDay and formatDayAndTime', () => {
 
   it('know yesterday on the first day of a year', () => {
     expect(formatDay('2026-12-31T22:00:00', new Date('2027-01-01T10:00:00'))).toBe('yesterday');
+  });
+});
+
+describe('formatMonth', () => {
+  it('leaves out the current year only', () => {
+    const now = new Date('2026-12-31T23:00:00');
+    expect(formatMonth('2026-01', 'long', now)).toBe('January');
+    expect(formatMonth('2025-12', 'long', now)).toBe('December 2025');
+    expect(formatMonth('2025-12', 'short', now)).toBe('Dec 2025');
   });
 });
 

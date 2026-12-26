@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { overviewQuery, timesQuery } from '@/features/solving';
 import { loadFailure } from '@/shared/lib/loadFailure';
 
+import { monthsQuery } from '../api/months';
 import { stepsQuery } from '../api/steps';
 import { trendsQuery } from '../api/trends';
 
@@ -16,17 +17,20 @@ export function useStatistics(sessionId: string | null) {
   const times = useQuery(timesQuery(sessionId));
   const trends = useQuery(trendsQuery(sessionId));
   const steps = useQuery(stepsQuery(sessionId));
-  const queries = [overview, times, trends, steps];
+  const months = useQuery(monthsQuery(sessionId));
+  const queries = [overview, times, trends, steps, months];
 
   const loaded = overview.data &&
     times.data &&
     trends.data &&
-    steps.data && {
+    steps.data &&
+    months.data && {
       sessionId,
       overview: overview.data,
       times: times.data,
       trends: trends.data,
       steps: steps.data,
+      months: months.data.months,
     };
   const [last, setLast] = useState(loaded);
   if (
@@ -35,7 +39,8 @@ export function useStatistics(sessionId: string | null) {
       last.overview !== loaded.overview ||
       last.times !== loaded.times ||
       last.trends !== loaded.trends ||
-      last.steps !== loaded.steps)
+      last.steps !== loaded.steps ||
+      last.months !== loaded.months)
   ) {
     setLast(loaded);
   }

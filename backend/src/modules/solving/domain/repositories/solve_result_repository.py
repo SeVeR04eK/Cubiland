@@ -43,6 +43,17 @@ class SolveGroup:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class SolvePeriod:
+    """The solves of one period. ``total_ms`` and ``fastest_ms`` leave out DNFs."""
+
+    starts_at: datetime
+    solve_count: int
+    dnf_count: int
+    total_ms: int
+    fastest_ms: int | None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class SessionTimes:
     """Consecutive solves of one session, newest first. None stands for a DNF."""
 
@@ -93,6 +104,17 @@ class SolveResultRepository(Protocol):
         The size is the smallest that needs no more than ``max_groups``, so up
         to that many solves have a group each. Only the last can be smaller.
         Each comes with up to ``last_times`` times that lead to its last solve.
+        """
+        ...
+
+    async def summarize_periods(
+        self, user_id: UserId, session_id: UUID | None, *, starts: Sequence[datetime]
+    ) -> list[SolvePeriod]:
+        """Add up the solves of each period, the newest first.
+
+        A period ends where the next one begins, and the last one has no end.
+        ``starts`` is in order. Periods without solves are left out, and so are
+        the solves before the first.
         """
         ...
 
