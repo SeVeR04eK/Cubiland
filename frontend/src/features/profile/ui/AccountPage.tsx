@@ -1,19 +1,24 @@
+import { useQuery } from '@tanstack/react-query';
+
 import { useAuthStore } from '@/features/identity';
 import { LessonActivity, useCourseList } from '@/features/learning';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { ButtonLink } from '@/shared/ui';
 
+import { sessionsQuery } from '../api/sessionsApi';
 import styles from './AccountPage.module.css';
 import { AccountDetails } from './AccountDetails';
 import { ProfileMat } from './ProfileMat';
 import { SignedInDevices } from './SignedInDevices';
 import { SigningOut } from './SigningOut';
+import { YourData } from './YourData';
 
 /** What the user has told about themself, their account and their lessons. */
 export function AccountPage() {
   usePageTitle('Account');
   const user = useAuthStore((state) => state.user);
   const lessons = useCourseList();
+  const devices = useQuery(sessionsQuery());
   // Signing out empties the store just before the guard leaves this page.
   if (!user) return null;
 
@@ -33,11 +38,12 @@ export function AccountPage() {
           </h2>
           <LessonActivity />
         </section>
-        {/* Only once the list above has its height, so that these buttons never move. */}
+        {/* Only once the lists above have their height, so that these buttons never move. */}
         {(!lessons.isPending || lessons.hasFailed) && (
           <>
             <SigningOut />
             <SignedInDevices />
+            {!devices.isPending && <YourData />}
           </>
         )}
       </div>
