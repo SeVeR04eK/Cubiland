@@ -68,6 +68,9 @@ class AccountResponse(BaseModel):
     password_changed_at: datetime | None
     # A new address that still has to be confirmed.
     pending_email: str | None
+    # Whether the app shows the way to the admin panel. The API asks for the role
+    # itself on every request.
+    is_admin: bool
 
 
 class SessionResponse(BaseModel):

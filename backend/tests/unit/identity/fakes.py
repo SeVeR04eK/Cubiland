@@ -67,6 +67,7 @@ class FakeUsers:
         self.user = user
         self.email_lookups: list[Email] = []
         self.locked_id_lookups: list[UserId] = []
+        self.roles = {Role.USER}
 
     async def get_by_id(self, _user_id: UserId) -> User | None:
         return self.user
@@ -92,10 +93,13 @@ class FakeUsers:
         return None
 
     async def get_roles(self, _user_id: UserId) -> tuple[Role, ...]:
-        return (Role.USER,)
+        return tuple(self.roles)
 
-    async def assign_role(self, _user_id: UserId, _role: Role) -> None:
-        return None
+    async def assign_role(self, _user_id: UserId, role: Role) -> None:
+        self.roles.add(role)
+
+    async def remove_role(self, _user_id: UserId, role: Role) -> None:
+        self.roles.discard(role)
 
 
 class FakeProfiles:
@@ -261,6 +265,7 @@ class RegistrationUsers(FakeUsers):
         self.assigned = []
         self.email_lookups = []
         self.locked_id_lookups = []
+        self.roles = {Role.USER}
         self.user = None
 
     async def get_by_email(self, email: Email) -> User | None:
