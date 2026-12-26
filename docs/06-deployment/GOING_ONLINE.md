@@ -14,6 +14,8 @@ yours. [DEPLOYMENT.md](DEPLOYMENT.md) has the commands.
       consent of their parents up to an age between 13 and 16, which depends on the
       country. In the USA, COPPA applies below 13. Cubiland does not ask for the age
       at the moment.
+- [ ] Who reads the reports about public profiles (`/admin/reports`), and how often.
+      Nobody is told when a new one arrives. Read the community rules at `/rules`, too.
 - [ ] Read `/privacy` and have it checked. It describes what the software does. It
       cannot know your contracts, for example where your server is.
 

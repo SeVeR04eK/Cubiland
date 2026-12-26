@@ -76,6 +76,7 @@ cubiland/
 │   │   ├── modules/
 │   │   │   ├── algorithms/
 │   │   │   ├── analytics/
+│   │   │   ├── community/
 │   │   │   ├── content_management/
 │   │   │   ├── data_export/
 │   │   │   ├── identity/

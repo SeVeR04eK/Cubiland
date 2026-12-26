@@ -339,6 +339,18 @@ Stores the pictures that people upload: profile pictures and lesson images. `Pil
 
 The module knows nothing about who refers to a picture. `src/composition/media.py` gives it the queries that find the references, and User Profiles a `PictureStore`. A new module that refers to pictures needs a query in `REFERENCES` there, or its pictures are deleted after a day.
 
+### 5.14 Community
+
+Responsible for what users see of each other.
+
+Main responsibilities:
+
+- Showing public profiles with the best times and achievements.
+- Taking reports about profiles.
+- Letting administrators hide a profile and show it again.
+
+Community reads what other modules have stored and uses only their domains; `src/composition/community.py` supplies the repositories. Whether a profile is visible is decided by `UserProfile.is_visible` alone. Everything that shows a user to others has to respect it.
+
 ## 6. Module Boundaries and Dependencies
 
 Modules should remain logically independent.

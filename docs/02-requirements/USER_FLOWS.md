@@ -205,7 +205,9 @@ Challenge formats, competition formats, ranking rules, anti-cheat measures, sche
 4. System applies moderation and reporting mechanisms.
 5. User can report content or another user where that capability is provided.
 
-Community chat scope, moderation roles, blocking, reporting, retention, and notification policies are TBD.
+So far this covers public profiles: a signed-in user reports a profile, and an administrator reads the report on the page "Reports" of the admin panel, then hides the profile or dismisses the report.
+
+Community chat scope, blocking, and notification policies are TBD.
 
 ## 16. Flow: Settings and Profile
 
@@ -217,7 +219,9 @@ Community chat scope, moderation roles, blocking, reporting, retention, and noti
 
 For a picture, the user chooses a file, moves and enlarges it until the square shows what others are to see, and saves it. Without a picture, the profile shows the cube face that is made from the name.
 
-The exact profile fields, privacy controls, language settings, and notification settings are TBD.
+To be seen by others, the user turns on "Public profile" on the account page. From there they open the page that others see, which they can also do before, and copy its link. The page shows what is defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), BR-ACC-003. Whoever opens the link of a private profile learns only that there is no such profile.
+
+Language settings and notification settings are TBD.
 
 ## 17. Flow: Administrator Content Management
 
