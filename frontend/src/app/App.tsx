@@ -4,11 +4,13 @@ import { RouterProvider } from 'react-router/dom';
 
 import { Toaster } from '@/shared/ui';
 
+import { countPageViews } from './pageViews';
 import { createQueryClient } from './queryClient';
 import { routes } from './routes';
 import { SessionGate } from './SessionGate';
 
 const router = createBrowserRouter(routes);
+countPageViews(router);
 const queryClient = createQueryClient();
 
 export function App() {

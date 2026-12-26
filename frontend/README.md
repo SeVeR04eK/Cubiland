@@ -116,6 +116,14 @@ only.
 (`RouteErrorPage`). It leaves out answers of the API and errors of browser
 extensions, and sends at most five for each page load.
 
+### Page views
+
+`app/pageViews.ts` tells the API which pages are opened (`POST /page-views`). It
+sends the path of a page that stays open for a second, without its query. Name the
+parameter of a new route in `CONTENT_PARAMS` if its value says which content the
+page shows; the values of all others are left out, because they can belong to a
+user.
+
 ### Search engines and link previews
 
 Search engines run the app, but messengers and social networks read only the HTML

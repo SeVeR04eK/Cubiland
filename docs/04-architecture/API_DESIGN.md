@@ -402,6 +402,14 @@ All lists describe the same moment. Hashes of passwords and tokens are left out,
 
 The body holds `message` (up to 500 characters), `stack` (optional, up to 8000) and `page`, the path without its query. The answer is `204`. The error is written to the log. One address can send 10 reports per minute.
 
+### 5.5 Page Views
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| POST | `/page-views` | Count an opened page | Public |
+
+The body holds `page`, a path without its query, and optionally `referrer`, the host of the site that led to the first page. The answer is `204` and sets no cookie. One address can send 60 views per minute. What is kept is described in `INFRASTRUCTURE_AND_DEVOPS.md`, section 12.4.
+
 ## 6. Learning API
 
 The Learning API exposes published courses, sections, lessons and the authenticated user's learning progress.

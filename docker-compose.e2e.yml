@@ -33,6 +33,7 @@ services:
       CORS_ORIGINS: https://localhost:8443
       JWT_SECRET_KEY: only-for-the-browser-tests-on-this-computer
       EMAIL_OUTBOX_ENCRYPTION_KEY: only-for-the-browser-tests-on-this-computer
+      LOGIN_ABUSE_HMAC_KEY: only-for-the-browser-tests-on-this-computer
       # The tests must not depend on another service.
       COMPROMISED_PASSWORD_CHECK_ENABLED: "false"
       # All tests come from one address.

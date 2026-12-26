@@ -200,6 +200,7 @@ def test_shared_kernel_imports_no_module_or_wiring(path: Path) -> None:
     "module",
     [
         "algorithms",
+        "analytics",
         "content_management",
         "learning",
         "practice",
