@@ -51,7 +51,7 @@ The design marks these points as not decided or as samples:
 | Area | Open point |
 |---|---|
 | Statistics | Which long-term trends belong to Premium |
-| Profile | Achievements, stars, stars for each level and coin amounts are samples |
+| Profile | Coin amounts are samples. Achievements, stars and levels are decided in [BUSINESS_RULES.md](../02-requirements/BUSINESS_RULES.md), section 9 |
 | Shop and Premium | All items and prices, and what belongs to Free or Premium, are samples; Stripe as the payment service is not final |
 | Algorithms, CFOP drills | Planned after the first release |
 

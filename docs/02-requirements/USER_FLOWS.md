@@ -140,15 +140,14 @@ The Performance page covers the saved solves of all sessions; each best average 
 
 ## 11. Flow: Progression, Stars, and Achievements
 
-**Decision confirmed 2026-11-22:** Stars, achievements, progression levels, and leaderboards are explicitly excluded from the MVP. This flow is retained for future phase planning.
+**Decision confirmed 2026-11-22:** Stars, achievements, progression levels, and leaderboards are explicitly excluded from the MVP. Stars, achievements and levels are built since 2026-12-26; currency and leaderboards are retained for future phase planning.
 
 1. User completes an eligible activity or reaches a milestone.
 2. System evaluates the relevant progression and achievement rules.
 3. System records the eligible result.
 4. System awards the applicable stars and/or achievement.
 5. If the achievement has a currency reward, system credits the separate currency balance.
-6. System informs the user of the result.
-7. User can review progress, achievements, and relevant history.
+6. User can review their achievements, stars and level in their profile, and see what brings the next achievement.
 
 Stars must not be treated as spendable currency. Duplicate awards, reversals, and reward idempotency rules are specified in `BUSINESS_RULES.md`.
 
@@ -251,7 +250,7 @@ The following journey-related policies are tracked as TBD.
 | 4 | Practice | Algorithm practice modes and mastery criteria | Open |
 | 5 | Timer | Full offline support (controls decided in section 9, inspection and timer settings in `../04-architecture/API_DESIGN.md`, section 5.2, penalties decided in `../04-architecture/DOMAIN_AND_DATABASE.md`, scramble source in `../04-architecture/SYSTEM_ARCHITECTURE.md`) | Open |
 | 6 | History | Statistical recalculation after a change (editing and deleting solves decided in section 10) | **Decided** — statistics are calculated from the stored solves on every request |
-| 7 | Progression | Stars, levels, achievement, and currency calculation | **Decided 2026-11-22** | Excluded from MVP; retained for future phase. |
+| 7 | Progression | Stars, levels, achievement, and currency calculation | **Decided 2026-12-26** — see `BUSINESS_RULES.md`, sections 7 and 9. Currency is retained for a future phase |
 | 8 | Shop | Shop catalogue, purchase confirmation, and refund policy | **Decided 2026-11-22** | Excluded from MVP; retained for future phase. |
 | 9 | Monetisation | Free/Premium entitlement matrix and subscription lifecycle | **Decided 2026-11-22** | Excluded from MVP; retained for future phase. |
 | 10 | Social | Challenge, competition, and community scope | Open |

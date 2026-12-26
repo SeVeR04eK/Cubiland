@@ -824,7 +824,48 @@ Example:
 
 `GET /algorithms/best-times` returns `items` with `case_id`, `best_ms` and `attempt_count` of every case the user has tried, in the order of `case_id`. A case without an attempt is missing from the list.
 
-## 11. Admin API
+## 11. Progression API
+
+Achievements, the stars they are worth and the level that follows from the stars. The rules are in `../02-requirements/BUSINESS_RULES.md`, sections 7 and 9. The endpoint requires authentication and answers for the current user.
+
+`GET /progression/achievements`
+
+```json
+{
+  "stars": 40,
+  "level": 1,
+  "levels": [
+    { "level": 1, "starts_at": 0, "stars_per_sticker": 5 },
+    { "level": 2, "starts_at": 45, "stars_per_sticker": 10 }
+  ],
+  "items": [
+    {
+      "achievement": "FIRST_SOLVE",
+      "stars": 10,
+      "earned_at": "2026-12-01T18:04:12Z",
+      "unit": "SOLVES",
+      "current": 87,
+      "target": 1
+    },
+    {
+      "achievement": "SUB_30",
+      "stars": 50,
+      "earned_at": null,
+      "unit": "MILLISECONDS",
+      "current": 58410,
+      "target": 30000
+    }
+  ]
+}
+```
+
+- `items` has every achievement in a fixed order, the easiest first. `earned_at` is `null` while the user does not have it.
+- `unit` is `SOLVES`, `LESSONS`, `ANSWERS`, `CASES` or `MILLISECONDS`, and says what `current` and `target` count. The target of `MILLISECONDS` has to be beaten; that of the others has to be reached. `current` is `null` without any solve that has a time.
+- `levels` has all six levels. Each has nine stickers, and `stars_per_sticker` stars place one of them.
+
+There is no endpoint that grants an achievement. The request compares the stored solves, lessons, drills and attempts with the rules, dates each new achievement with the moment it was reached, and stores it once. So the achievements of earlier solves are there as well, and a repeated or simultaneous request changes nothing. A solve that is deleted before the first request after it brings no achievement; one that is deleted later takes none away.
+
+## 12. Admin API
 
 **Decision confirmed 2026-12-22:** The admin panel is not part of the MVP, so the endpoints in this section are implemented after it. The contract is retained for that phase.
 
@@ -832,7 +873,7 @@ Administrative endpoints manage course content and media.
 
 Every administrative endpoint requires authentication and server-side authorization for the `ADMIN` role. Frontend route protection alone is insufficient.
 
-### 11.1 Course Management
+### 12.1 Course Management
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -843,7 +884,7 @@ Every administrative endpoint requires authentication and server-side authorizat
 | POST | `/admin/courses/{course_id}/unpublish` | Return a published course to draft |
 | POST | `/admin/courses/{course_id}/archive` | Archive a course |
 
-### 11.2 Section Management
+### 12.2 Section Management
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -854,7 +895,7 @@ Every administrative endpoint requires authentication and server-side authorizat
 
 Sections do not have an independent publication status. Their visibility follows the parent course's publication status.
 
-### 11.3 Lesson Management
+### 12.3 Lesson Management
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -868,7 +909,7 @@ Sections do not have an independent publication status. Their visibility follows
 
 A lesson may be published only when its parent course is published. Publishing a course does not implicitly publish its draft lessons.
 
-### 11.4 Publication and Deletion Rules
+### 12.4 Publication and Deletion Rules
 
 Content uses the statuses `DRAFT`, `PUBLISHED` and `ARCHIVED`.
 
@@ -879,11 +920,11 @@ Content uses the statuses `DRAFT`, `PUBLISHED` and `ARCHIVED`.
 - Deletion is rejected with `409 Conflict` when dependent records or references prevent safe deletion.
 - Admin endpoints must validate parent-child relationships and publication constraints.
 
-## 12. Media API
+## 13. Media API
 
 Media files are stored in S3-compatible Object Storage. PostgreSQL stores media metadata and references, not the binary file itself.
 
-### 12.1 Media Endpoints
+### 13.1 Media Endpoints
 
 These endpoints serve the admin panel and are implemented after the MVP.
 
@@ -893,7 +934,7 @@ These endpoints serve the admin panel and are implemented after the MVP.
 | POST | `/admin/media` | Register metadata after upload | Admin |
 | DELETE | `/admin/media/{media_id}` | Delete a media reference and eligible stored object | Admin |
 
-### 12.2 Upload Flow
+### 13.2 Upload Flow
 
 The admin panel uses direct-to-object-storage uploads with a backend-issued presigned URL:
 
@@ -907,7 +948,7 @@ The backend must not trust client-supplied object keys or metadata without valid
 
 Allowed file types and maximum sizes are configuration/business constraints and must be enforced server-side. A media object referenced by published content must not be deleted without first resolving those references.
 
-## 13. Authorization Rules
+## 14. Authorization Rules
 
 The API uses role-based access control with the MVP roles `USER` and `ADMIN`. The management rows below apply once the admin panel is added after the MVP.
 
@@ -928,7 +969,7 @@ The API uses role-based access control with the MVP roles `USER` and `ADMIN`. Th
 
 All ownership and role checks are performed by the backend. Administrative permissions must never be inferred from frontend state or route visibility.
 
-## 14. Pagination, Filtering and Sorting
+## 15. Pagination, Filtering and Sorting
 
 Collection endpoints use offset pagination where the result set can grow.
 
@@ -945,7 +986,7 @@ Each endpoint documents which filters and sorting fields it supports. Unsupporte
 
 Cursor pagination is not required for the MVP and may be introduced later if scale or query performance requires it.
 
-## 15. API Versioning
+## 16. API Versioning
 
 The API uses URL-based versioning.
 
@@ -955,7 +996,7 @@ Initial version:
 
 Breaking changes that cannot be introduced compatibly require a new API version. Backward-compatible additions may be introduced within the current version.
 
-## 16. Validation and Error Handling
+## 17. Validation and Error Handling
 
 All incoming requests are validated by the backend.
 
@@ -972,7 +1013,7 @@ Validation includes:
 
 The API distinguishes validation, authentication, authorization, not-found, conflict, rate-limit and unexpected internal errors. The response format is defined in Section 3.4.
 
-## 17. API Security Requirements
+## 18. API Security Requirements
 
 The API must:
 
@@ -989,7 +1030,7 @@ The API must:
 
 Detailed token lifecycle, cookie/header transport, password policy and security controls are defined in `AUTHENTICATION_AND_SECURITY.md`.
 
-## 18. API Documentation
+## 19. API Documentation
 
 FastAPI generates the OpenAPI schema and interactive API documentation.
 
@@ -1005,7 +1046,7 @@ The OpenAPI contract must describe:
 
 The documented API contract must remain consistent with implemented backend behavior.
 
-## 19. Remaining Decisions
+## 20. Remaining Decisions
 
 The following items are intentionally outside the scope of this API contract or require product/security policy decisions:
 
@@ -1021,7 +1062,7 @@ The following items are intentionally outside the scope of this API contract or 
 
 The API conventions, endpoint groups, pagination contract, solve payload conventions, learning progress states, content publication behavior and media upload flow are defined for the MVP.
 
-## 20. Related Documents
+## 21. Related Documents
 
 - `SYSTEM_ARCHITECTURE.md`
 - `BACKEND_ARCHITECTURE.md`

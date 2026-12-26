@@ -443,6 +443,22 @@ id is chosen when the drill ends, so sending it again after a reload does not st
 twice. If it cannot be saved, the page says so and offers to try again. Visitors keep
 the last result of each drill until they reload or sign in.
 
+## Profile
+
+`src/features/progression` shows what the user has earned, at `/profile`. The
+account menu leads there and says how many stars the user has.
+
+- **`/profile`** lists the achievements. Each teaches the cube a pattern, which is
+  drawn from its moves. The grey cubes below are the next ones, one of each kind
+  (`nextOf` in `lib/achievements.ts`).
+- **`/profile/stars`** shows the level as an unfolded cube that the stars fill up,
+  sticker by sticker, and where the stars are from.
+
+The API decides what is earned, how many stars it brings and where the levels
+start. Names, texts and patterns are content of `lib/achievements.ts`, and the
+colours of the levels of `lib/levels.ts`. The achievements are loaded again
+wherever they are shown, because every solve, lesson and drill can change them.
+
 ## Statistics
 
 `src/features/statistics` holds three pages, which need an account.
@@ -491,7 +507,7 @@ imports from solving, never the other way round.
 ```text
 src/
 ├── app/         # App root, providers, routes and app-level pages
-├── features/    # Feature modules (algorithms, identity, learning, overview, practice, profile, settings, solving, start, statistics, welcome)
+├── features/    # Feature modules (algorithms, identity, learning, overview, practice, profile, progression, settings, solving, start, statistics, welcome)
 ├── services/    # API client (tokens, refresh, CSRF) and other integrations
 ├── shared/
 │   ├── config/  # Environment configuration

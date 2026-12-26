@@ -80,7 +80,7 @@ Priorities below are provisional and must be reconciled with the approved Phase 
 
 ## 8. Progression and Gamification
 
-**Decision confirmed 2026-11-22:** Stars, achievements, progression levels, and leaderboards are explicitly excluded from the MVP. The stories in this section are retained for future phase planning.
+**Decision confirmed 2026-11-22:** Stars, achievements, progression levels, and leaderboards are explicitly excluded from the MVP. Stars, achievements and levels are built since 2026-12-26; the other stories in this section are retained for future phase planning.
 
 | ID | User story | Priority |
 |---|---|---|

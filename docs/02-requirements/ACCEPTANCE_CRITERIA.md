@@ -168,7 +168,7 @@ Scrambles are generated in the browser with cubing.js. Times are measured in who
 
 ## 8. Stars, Achievements, and Currency
 
-**Decision confirmed 2026-11-22:** Stars, achievements, progression levels, and in-game currency are explicitly excluded from the MVP. The criteria in this section are retained for future phase planning.
+**Decision confirmed 2026-11-22:** Stars, achievements, progression levels, and in-game currency are explicitly excluded from the MVP. Stars, achievements and levels are built since 2026-12-26; the criteria about currency are retained for future phase planning.
 
 ### AC-GAM-01 — Separate balances
 - **Given** a user has stars and in-game currency,
@@ -200,7 +200,18 @@ Scrambles are generated in the browser with cubing.js. Times are measured in who
 - **When** the same event is delivered again,
 - **Then** the system does not duplicate its one-time rewards.
 
-Exact reward amounts and triggers are TBD.
+### AC-GAM-07 — Deleted solve
+- **Given** a solve has brought an achievement,
+- **When** the user deletes the solve,
+- **Then** the achievement and its stars stay.
+
+### AC-GAM-08 — Next achievement
+- **Given** the user has 87 saved solves,
+- **When** they open their profile,
+- **Then** "Century" is among the next achievements, with 87 of 100 solves.
+
+The conditions and stars are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), sections 7 and 9. Currency amounts are TBD.
+
 
 ## 9. Cosmetic Shop
 
@@ -284,7 +295,7 @@ The following cannot be finalised until business rules are approved:
 - **Decision confirmed 2026-11-22:** CFOP and Full CFOP are excluded from MVP.
 - Algorithm exercise scoring and mastery.
 - Timer precision, penalties, DNF, and scramble behaviour.
-- **Decision confirmed 2026-11-22:** Star thresholds, levels, achievement catalogue, and reward amounts are excluded from MVP.
+- **Decided 2026-12-26:** Star thresholds, levels and the achievement catalogue are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), sections 7 and 9.
 - **Decision confirmed 2026-11-22:** Currency earning limits and shop catalogue/prices are excluded from MVP.
 - **Decision confirmed 2026-11-22:** Free/Premium feature matrix and subscription lifecycle are excluded from MVP.
 - Challenge and competition scoring, eligibility, and anti-cheat rules.
