@@ -109,10 +109,10 @@ export function train() {
     get(['/users/me', '/shop/look'], token);
   }
   group('overview', () => {
-    get(['/courses?limit=100&offset=0'], token);
-    get([`/courses/${COURSE}/sections`, `/courses/${COURSE}/progress`], token);
     get(
       [
+        '/courses?limit=100&offset=0',
+        '/learning/progress',
         '/learning/streak?time_zone=Europe%2FKyiv',
         '/statistics/times',
         '/users/me/settings',
