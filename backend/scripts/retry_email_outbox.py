@@ -20,7 +20,7 @@ async def main() -> int:
     from src.modules.identity.application.email_delivery import EmailOutboxDispatcher
     from src.modules.identity.application.exceptions import EmailDeliveryError
     from src.modules.identity.infrastructure.email_provider import build_email_provider
-    from src.modules.identity.infrastructure.runtime import SystemClock
+    from src.shared.clock import SystemClock
 
     try:
         async with SessionFactory() as session:

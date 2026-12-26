@@ -20,7 +20,7 @@ def delete_expired_identity_data() -> dict[str, int]:
         from src.composition.identity import build_identity_unit_of_work
         from src.infrastructure.database.engine import SessionFactory, engine
         from src.modules.identity.application.cleanup_service import CleanupService
-        from src.modules.identity.infrastructure.runtime import SystemClock
+        from src.shared.clock import SystemClock
 
         try:
             async with SessionFactory() as session:
