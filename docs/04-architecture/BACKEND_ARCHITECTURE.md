@@ -306,7 +306,7 @@ The cases, their moves and their pictures are content of the frontend. The modul
 
 ### 5.9 Progression
 
-Responsible for the achievements, the level and the goals of a user.
+Responsible for the achievements, the level, the goals and the weekly challenges of a user.
 
 Main responsibilities:
 
@@ -314,6 +314,7 @@ Main responsibilities:
 - Keeping the day on which an achievement was reached first.
 - Calculating the level.
 - Keeping the goals that a user sets.
+- Choosing the challenges of a week, and deciding which ones a user has completed.
 
 ### 5.10 Shop
 
@@ -321,7 +322,7 @@ Responsible for coins and for the looks that a user can buy with them.
 
 Main responsibilities:
 
-- Giving coins for achievements and completed lessons.
+- Giving coins for achievements, weekly challenges and completed lessons.
 - Selling the looks of the cube and the timer.
 - Keeping which look a user has chosen.
 

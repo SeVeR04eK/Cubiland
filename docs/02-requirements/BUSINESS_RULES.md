@@ -141,7 +141,7 @@ The formulas follow the [WCA Regulations](https://www.worldcubeassociation.org/r
 | BR-CUR-001 | In-game currency is a separate system from stars. |
 | BR-CUR-002 | Currency may be awarded for selected achievements or milestones. |
 | BR-CUR-003 | Currency is spent in the shop. |
-| BR-CUR-004 | **Decided 2026-12-26:** A completed lesson brings 20 coins, and an achievement those of the table below. What a user did before the shop existed counts as well. Coins cannot be bought. |
+| BR-CUR-004 | **Decided 2026-12-26:** A completed lesson and a completed weekly challenge bring 20 coins each, and an achievement those of the table below. What a user did before the shop existed counts as well. Coins cannot be bought. |
 | BR-CUR-005 | **Decided 2026-12-26:** Prices and what is on sale are listed in section 10. |
 | BR-CUR-006 | Currency transactions must be recorded so that grants and deductions can be audited. |
 | BR-CUR-007 | A failed purchase must not deduct currency without granting the purchased item. |
@@ -244,7 +244,9 @@ The digits change every large time, the mat the dark ground of every page, and t
 | ID | Rule |
 |---|---|
 | BR-CHL-001 | Challenges must have published participation conditions before users can join. |
-| BR-CHL-002 | Challenge scoring and reward rules are **TBD**. |
+| BR-CHL-002 | **Decided 2026-12-26:** Every week has three challenges, which are the same for everyone. Each asks for something to be done often enough: solves to save, days with a solve, algorithms or different cases to time, or drills to finish. Four sets of challenges take turns. |
+| BR-CHL-003 | **Decided 2026-12-26:** A week begins on Monday at midnight in UTC, and its days are those in UTC. Only what was done within the week counts, and nothing has to be joined. |
+| BR-CHL-004 | **Decided 2026-12-26:** A completed challenge brings 20 coins, also when the user only comes back after the week. It is credited when the user next opens the page of the challenges or the shop, and stays completed from then on, also when a solve is deleted. |
 | BR-CMP-001 | Competitions must define eligibility, timing, result validation, and ranking rules before launch. |
 | BR-CMP-002 | **Decided 2026-12-26:** Times are what users have saved themselves, whether measured, typed in or imported. Nobody checks them, and the pages that rank them say so. Solves under 2.50 seconds are left out of every ranking, because nobody has ever been that fast; most often the timer was stopped by accident. Whoever is not honest can be reported like any other profile (section 13). |
 | BR-CMP-003 | **Decided 2026-12-26:** There are leaderboards for the best single, Ao5, Ao12 and Ao100, and for the stars. They hold all users with a visible profile and cover all time. |
@@ -282,7 +284,7 @@ The digits change every large time, the mat the dark ground of every page, and t
 | DEC-010 | Shop catalogue and prices | **Decided 2026-12-26** — see section 10 |
 | DEC-011 | Solve penalties and DNF treatment | **Decided 2026-12-23** | Stored per BR-SLV-003: `NONE`, `PLUS_TWO`, `DNF` enum with the raw measured duration preserved. Counted in statistics per section 6.1. |
 | DEC-012 | Competition and leaderboard rules | **Decided 2026-11-22** | Excluded from MVP. |
-| DEC-013 | Challenge formats and rewards | TBD |
+| DEC-013 | Challenge formats and rewards | **Decided 2026-12-26** — see BR-CHL-002 to BR-CHL-004. |
 | DEC-014 | Community moderation policy | TBD |
 | DEC-015 | Initial languages | TBD |
 | DEC-016 | Subscription provider and lifecycle policy | **Decided 2026-11-22** | Premium excluded from MVP; Stripe is provisional future choice. |

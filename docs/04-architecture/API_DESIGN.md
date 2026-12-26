@@ -400,7 +400,7 @@ The backend validates allowed values. The frontend must not be treated as the so
 |---|---|---|---|
 | GET | `/users/me/data` | Download everything that is kept about the user | Authenticated |
 
-The answer is one JSON object, sent as the attachment `cubiland-data.json`. `exported_at` is the time of the download. Every other member is a list of records, also where there is only one: `account`, `email_changes`, `sign_ins`, `profile`, `settings`, `lessons`, `solve_sessions`, `solves`, `algorithm_attempts`, `algorithm_marks`, `chosen_algorithms`, `drill_results`, `achievements`, `goals`, `coins`, `look`, and `reports`.
+The answer is one JSON object, sent as the attachment `cubiland-data.json`. `exported_at` is the time of the download. Every other member is a list of records, also where there is only one: `account`, `email_changes`, `sign_ins`, `profile`, `settings`, `lessons`, `solve_sessions`, `solves`, `algorithm_attempts`, `algorithm_marks`, `chosen_algorithms`, `drill_results`, `achievements`, `goals`, `challenges`, `coins`, `look`, and `reports`.
 
 All lists describe the same moment. Hashes of passwords and tokens are left out, and so are the emails that were sent to the user. The answer is sent while it is read from the database, so a failure in the middle ends it early and the JSON is then not complete.
 
@@ -1052,6 +1052,33 @@ There is no endpoint that grants an achievement. The request compares the stored
 
 The API does not say whether a goal is reached. The client compares it with `GET /statistics/times` and with the number of solves of the local day, which it loads anyway.
 
+### 11.3 Weekly Challenges
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| GET | `/progression/challenges` | List the challenges of this week | Public |
+| GET | `/progression/challenges/me` | List them with one's own progress | Authenticated |
+
+`GET /progression/challenges/me`
+
+```json
+{
+  "starts_at": "2026-12-21T00:00:00Z",
+  "ends_at": "2026-12-28T00:00:00Z",
+  "items": [
+    { "kind": "SOLVES", "target": 50, "current": 32, "completed_at": null },
+    { "kind": "SOLVE_DAYS", "target": 4, "current": 4, "completed_at": "2026-12-24T18:02:11Z" },
+    { "kind": "DRILLS", "target": 5, "current": 0, "completed_at": null }
+  ],
+  "completed_count": 1
+}
+```
+
+- `kind` is `SOLVES`, `SOLVE_DAYS`, `ALGORITHMS`, `CASES` or `DRILLS`.
+- `current` can be more than `target`, and fewer again after a solve was deleted. A completed challenge stays completed.
+- `completed_count` counts the challenges of all weeks.
+- Without `/me` the answer has neither `current`, `completed_at` nor `completed_count`.
+
 ## 12. Shop API
 
 Coins, and the looks that they buy. The rules are in `../02-requirements/BUSINESS_RULES.md`, sections 8 and 10. The endpoints require authentication and answer for the current user.
@@ -1103,7 +1130,7 @@ Coins, and the looks that they buy. The rules are in `../02-requirements/BUSINES
 }
 ```
 
-- `source` is `ACHIEVEMENT`, `LESSON` or `PURCHASE`. `reference` is the achievement, the ID of the lesson, or the item.
+- `source` is `ACHIEVEMENT`, `CHALLENGE`, `LESSON` or `PURCHASE`. `reference` is the achievement, the Monday and the kind of the challenge, such as `2026-12-21 DRILLS`, the ID of the lesson, or the item.
 - `amount` is negative for a purchase. `balance` is what the user had after it.
 
 `GET /shop/look`
@@ -1112,7 +1139,7 @@ Coins, and the looks that they buy. The rules are in `../02-requirements/BUSINES
 { "digits": "DIGITS_ROUND", "mat": "MAT_SLATE", "stickers": "STICKERS_CLASSIC" }
 ```
 
-There is no endpoint that grants coins. The first two endpoints and a purchase compare the stored lessons and achievements with the coins that were already granted, and add what is missing. Each is rewarded once, also when requests arrive at the same time.
+There is no endpoint that grants coins. The first two endpoints and a purchase compare the stored lessons, achievements and challenges with the coins that were already granted, and add what is missing. Each is rewarded once, also when requests arrive at the same time.
 
 A purchase that is not possible answers `409 Conflict` and deducts nothing: the user already has the item, it is not on sale, or there are too few coins. Purchases of one user wait for each other, so the same coins cannot be spent twice. Using an item that the user does not have answers `409 Conflict` as well, and an unknown item `422 Unprocessable Entity`.
 

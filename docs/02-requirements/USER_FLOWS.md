@@ -147,7 +147,7 @@ The Performance page covers the saved solves of all sessions; each best average 
 2. System evaluates the relevant progression and achievement rules.
 3. System records the eligible result.
 4. System awards the applicable stars and/or achievement.
-5. If the lesson or achievement brings coins, system credits them to the separate balance.
+5. If the lesson, achievement or weekly challenge brings coins, system credits them to the separate balance.
 6. User can review their achievements, stars and level in their profile, and see what brings the next achievement.
 
 Stars must not be treated as spendable currency. Duplicate awards, reversals, and reward idempotency rules are specified in `BUSINESS_RULES.md`.
@@ -197,7 +197,9 @@ Subscription provider, billing flow, cancellation, expiration, grace periods, re
 
 The leaderboards are open to everyone at `/community`: the user chooses what is ranked, reads their own place, and opens the profile of anyone on the list. Users whose profile is private read why they have no place and where they can change that.
 
-Challenge formats, competition formats, scheduling, and eligibility are TBD.
+The challenges of the week are at `/community/challenges`. Nobody has to join: the page counts what the user has saved since Monday, and leads to where each challenge is done. The coins of a completed one are credited when the user next opens the page or the shop.
+
+Competition formats, scheduling, and eligibility are TBD.
 
 ## 15. Flow: Community Features
 
