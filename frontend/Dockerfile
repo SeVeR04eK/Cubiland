@@ -15,6 +15,8 @@ RUN npm run build
 
 # Runtime stage: serve the bundle with Nginx as a non-root user.
 FROM nginxinc/nginx-unprivileged:stable-alpine AS runtime
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY nginx/app.conf /etc/nginx/app.conf
+# Owned by Nginx, because in production it writes its own default.conf there.
+COPY --chown=nginx:nginx nginx/00-log-format.conf nginx/default.conf /etc/nginx/conf.d/
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 8080

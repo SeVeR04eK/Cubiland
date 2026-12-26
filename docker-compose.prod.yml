@@ -1,0 +1,191 @@
+# Production on a single server. See docs/06-deployment/DEPLOYMENT.md.
+#
+# The settings come from the file .env next to this one, made from
+# .env.production.example.
+
+name: cubiland-production
+
+x-service: &service
+  restart: unless-stopped
+  # Docker keeps the logs of a container without a limit otherwise.
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "5"
+
+x-backend: &backend
+  <<: *service
+  image: cubiland-backend
+  build:
+    context: ./backend
+  env_file:
+    - .env
+  # What follows from other settings or from this file is not left to .env.
+  environment:
+    ENVIRONMENT: production
+    DATABASE_URL: postgresql+asyncpg://cubiland:${POSTGRES_PASSWORD:?}@db:5432/cubiland
+    REDIS_URL: redis://redis:6379/0
+    CELERY_BROKER_URL: amqp://cubiland:${RABBITMQ_PASSWORD:?}@rabbitmq:5672//
+    FRONTEND_URL: https://${DOMAIN:?}
+    CORS_ORIGINS: https://${DOMAIN:?}
+    TRUSTED_PROXY_IPS: 172.30.80.10
+    # The same for Uvicorn, which learns from the proxy that the browser uses HTTPS.
+    FORWARDED_ALLOW_IPS: 172.30.80.10
+    EMAIL_PROVIDER: resend
+
+services:
+  nginx:
+    <<: *service
+    image: cubiland-frontend
+    build:
+      context: ./frontend
+    environment:
+      DOMAIN: ${DOMAIN:?}
+      # Leaves the variables of Nginx itself alone.
+      NGINX_ENVSUBST_FILTER: ^DOMAIN$$
+    # Only IPv4: Docker passes IPv6 visitors on with its own address, and they
+    # would all share one rate limit.
+    ports:
+      - "0.0.0.0:80:8080"
+      - "0.0.0.0:443:8443"
+    volumes:
+      - ./nginx/templates:/etc/nginx/templates:ro
+      - ./nginx/40-reload-certificates.sh:/docker-entrypoint.d/40-reload-certificates.sh:ro
+      - certificates:/etc/letsencrypt:ro
+      - acme_challenges:/var/www/certbot:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsk -o /dev/null --resolve $$DOMAIN:8443:127.0.0.1 https://$$DOMAIN:8443/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      web:
+        ipv4_address: 172.30.80.10
+
+  # Renews the certificate about a month before it expires. The first one is
+  # requested by hand, before Nginx starts for the first time.
+  certbot:
+    <<: *service
+    image: certbot/certbot:v5.12.1
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        trap exit TERM
+        while :; do
+          certbot renew --webroot --webroot-path /var/www/certbot
+          sleep 12h &
+          wait $$!
+        done
+    volumes:
+      - certificates:/etc/letsencrypt
+      - acme_challenges:/var/www/certbot
+    networks:
+      - web
+
+  api:
+    <<: *backend
+    # Only that the process responds; /health/ready reports the dependencies.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    depends_on: &dependencies
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - web
+      - data
+
+  celery_worker:
+    <<: *backend
+    command: celery -A src.infrastructure.celery_app.celery.app worker --loglevel=info --concurrency=2 --prefetch-multiplier=1
+    depends_on: *dependencies
+    # On "web" too, because it sends the emails.
+    networks:
+      - web
+      - data
+
+  celery_beat:
+    <<: *backend
+    command: celery -A src.infrastructure.celery_app.celery.app beat --loglevel=info --schedule=/celery/celerybeat-schedule
+    volumes:
+      - celery_beat_data:/celery
+    depends_on: *dependencies
+    networks:
+      - data
+
+  db:
+    <<: *service
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: cubiland
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: cubiland
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "cubiland", "-d", "cubiland"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - data
+
+  redis:
+    <<: *service
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - data
+
+  rabbitmq:
+    <<: *service
+    image: rabbitmq:3-alpine
+    # RabbitMQ keeps its data under the name of the host.
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: cubiland
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?}
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_port_connectivity"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    networks:
+      - data
+
+networks:
+  # Fixed addresses, so that the API can trust exactly one proxy.
+  web:
+    ipam:
+      config:
+        - subnet: 172.30.80.0/24
+  # Without a way in or out.
+  data:
+    internal: true
+
+volumes:
+  postgres_data:
+  redis_data:
+  rabbitmq_data:
+  celery_beat_data:
+  certificates:
+  acme_challenges:

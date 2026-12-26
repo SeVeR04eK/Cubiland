@@ -1,0 +1,70 @@
+# The public entry point in production: HTTPS, the app and the API on one origin.
+# The image fills in ${DOMAIN} when the container starts. It listens on 8080 and
+# 8443, because it does not run as root; Compose publishes them as 80 and 443.
+
+# The address of the API changes when its container is replaced. Without this,
+# Nginx would look it up only once and answer 502 after a deployment. The name
+# server is Docker's own, so asking often costs nothing.
+resolver 127.0.0.11 valid=2s;
+upstream api {
+    zone api 64k;
+    server api:8000 resolve;
+}
+
+server_tokens off;
+
+ssl_protocols TLSv1.2 TLSv1.3;
+ssl_session_cache shared:tls:10m;
+ssl_session_timeout 1d;
+ssl_session_tickets off;
+
+server {
+    listen 8080;
+    server_name ${DOMAIN};
+    access_log /var/log/nginx/access.log no_query;
+
+    # Let's Encrypt reads this file over HTTP to check who owns the domain.
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://${DOMAIN}$request_uri;
+    }
+}
+
+server {
+    listen 8443 ssl;
+    http2 on;
+    server_name ${DOMAIN};
+    access_log /var/log/nginx/access.log no_query;
+
+    # For a year, browsers use HTTPS without asking over HTTP first.
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
+    ssl_certificate /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
+
+    location /api/ {
+        proxy_pass http://api;
+        proxy_set_header Host $host;
+        # Nothing stands in front of this proxy, so what a client claims about
+        # its address is dropped. The API trusts this header only from the
+        # address of this container (TRUSTED_PROXY_IPS).
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    include /etc/nginx/app.conf;
+}
+
+# Requests for the bare address of the server or for other names. Scanners send
+# most of them.
+server {
+    listen 8080 default_server;
+    listen 8443 ssl default_server;
+    server_name _;
+    access_log off;
+    ssl_reject_handshake on;
+    return 444;
+}
