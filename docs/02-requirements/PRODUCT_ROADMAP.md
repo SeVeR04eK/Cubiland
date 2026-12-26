@@ -185,7 +185,7 @@ Release order and scope depend on user demand, validation, and product capacity.
 | Premium lessons | D | Post-MVP; entitlement rules TBD |
 | Premium subscription | D | Post-MVP; Stripe provisional choice |
 | Community chat | E | Post-MVP; moderation scope TBD |
-| Competitions | E | Post-MVP; format and rules TBD |
+| Competitions | E | Post-MVP; rules in BR-CMP-006 to BR-CMP-009 |
 | Leaderboards | C or E | Post-MVP; depends on ranking rules |
 | Scramble of the Day | F | Post-MVP; scope in FR-DIS-001 |
 | Languages | F | Post-MVP; initial languages TBD |

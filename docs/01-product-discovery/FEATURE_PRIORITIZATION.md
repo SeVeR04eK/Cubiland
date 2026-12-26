@@ -170,6 +170,7 @@ The table preserves the current product decisions and original prioritization. U
 - **Priority:** Nice-to-have
 - **MVP:** No
 - **Premium:** No
+- **Decided 2026-12-26:** Every week has a competition with five solves of the 3×3×3. The rules are in `../02-requirements/BUSINESS_RULES.md`, section 12.
 
 ### 2.20 Settings
 
