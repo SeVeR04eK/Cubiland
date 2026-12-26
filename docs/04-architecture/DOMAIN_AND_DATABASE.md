@@ -159,10 +159,12 @@ MVP attributes:
 - `display_name`
 - `avatar_media_id` (nullable reference to `MediaAsset`)
 - `bio` (nullable)
+- `is_public`
+- `hidden_at` (nullable)
 - `created_at`
 - `updated_at`
 
-The profile is private by default. Public profile visibility and additional profile fields are outside the MVP scope unless separately approved.
+The profile is private by default. Its owner can make it public, and an administrator can hide it, which sets `hidden_at`. Others see it only if it is public and not hidden.
 
 The User Profiles module owns `Username` and its domain validation. Usernames
 are trimmed, normalized to lowercase, and limited to 3–30 ASCII letters, digits,
@@ -522,6 +524,20 @@ Attributes:
 
 The user and the kind together are the primary key, so that there is one goal of each kind at most. `kind` is `SINGLE`, `AO5`, `AO12`, `AO100` or `SOLVES_A_DAY`, and `target` is in milliseconds or in solves. Whether a goal is reached is not stored, because it follows from the solves. Goals are deleted with the account.
 
+### 4.22 Report
+
+Represents what a user finds wrong with the profile of another.
+
+Attributes:
+
+- `id`
+- `reporter_id`
+- `reported_id`
+- `text`
+- `created_at`
+
+There is one report by a user about another at most; a second one takes its place. A report has no status, because it is deleted when an administrator has dealt with it, or with the account of either user.
+
 ## 5. Entity Relationships
 
 The main relationships are:
@@ -548,6 +564,7 @@ The main relationships are:
 | CourseSection → Lesson | One-to-Many |
 | Lesson → UserLessonProgress | One-to-Many |
 | Lesson → MediaAsset | Many-to-Many, by the image blocks of the content |
+| User → Report | One-to-Many (as reporter and as reported) |
 | UserProfile → MediaAsset | Zero-or-One (the profile picture) |
 
 ### 5.1 Learning Hierarchy
@@ -596,6 +613,7 @@ The following uniqueness requirements apply:
 
 - Normalized account email must be unique (case-insensitive).
 - `UserProfile.username` must be unique after normalization.
+- `Report.reporter_id` and `Report.reported_id` must be unique together.
 - A user must have at most one profile record.
 - A user must have at most one settings record.
 - A user must have at most one progress record per lesson.

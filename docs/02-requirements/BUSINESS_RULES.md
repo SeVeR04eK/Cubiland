@@ -33,7 +33,7 @@ A rule marked **TBD** is intentionally unresolved. It must not be implemented ba
 |---|---|
 | BR-ACC-001 | Account identity and uniqueness are determined by the approved registration policy. **TBD** |
 | BR-ACC-002 | A user may access private account data only after successful authentication and authorisation. |
-| BR-ACC-003 | Profile fields and visibility rules are limited to the approved profile specification. **TBD** |
+| BR-ACC-003 | **Decided 2026-12-26:** A profile is private until its owner makes it public. Then everyone, also without an account, sees the picture, the names, the bio, the day of the registration, the number of solves, the best times, the stars, the level and the earned achievements. The email address, the sessions, the single solves and the lessons are never shown. Search engines are asked not to list profiles. |
 | BR-ACC-004 | Account suspension policies must be defined before public launch. **TBD** |
 | BR-ACC-005 | **Decided 2026-12-26:** Users can delete their account themselves, with their password. It takes effect at once and cannot be undone. Everything that belongs to the account is deleted with it, and the username and the email address are free again. |
 | BR-ACC-006 | **Decided 2026-12-26:** Users can download everything that is kept about them as one JSON file. |
@@ -253,9 +253,9 @@ The digits change every large time, the mat the dark ground of every page, and t
 
 | ID | Rule |
 |---|---|
-| BR-COM-001 | Community features, if released, must operate under published community rules. |
-| BR-COM-002 | Moderation, reporting, blocking, and enforcement policies are **TBD**. |
-| BR-COM-003 | Content visibility and user-generated-content retention rules are **TBD**. |
+| BR-COM-001 | Community features, if released, must operate under published community rules. They stand at `/rules`. |
+| BR-COM-002 | **Decided 2026-12-26:** Signed-in users can report a public profile and say what is wrong with it. Administrators read the reports in the admin panel and dismiss them or hide the profile. A hidden profile is seen by its owner alone, who is told so and cannot undo it. Blocking other users and closing accounts are **TBD**. |
+| BR-COM-003 | **Decided 2026-12-26:** Only users with a visible profile (public and not hidden) appear anywhere to others. A report is deleted when an administrator has dealt with it, or with the account of either user. |
 
 ## 14. Content and Notifications
 

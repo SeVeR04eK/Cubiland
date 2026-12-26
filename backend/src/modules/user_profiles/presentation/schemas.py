@@ -36,6 +36,10 @@ class UserProfileResponse(BaseModel):
         description="False on a server that cannot store pictures."
     )
     bio: str | None
+    is_public: bool = Field(description="Whether the user lets others see it.")
+    is_hidden: bool = Field(
+        description="Whether an administrator keeps others from seeing it."
+    )
     created_at: datetime
     updated_at: datetime
 
@@ -48,6 +52,8 @@ class UserProfileResponse(BaseModel):
             avatar_media_id=profile.avatar_media_id,
             is_avatar_editable=is_avatar_editable,
             bio=profile.bio,
+            is_public=profile.is_public,
+            is_hidden=profile.hidden_at is not None,
             created_at=profile.created_at,
             updated_at=profile.updated_at,
         )
@@ -82,6 +88,9 @@ class UpdateUserProfileRequest(BaseModel):
         max_length=MAX_BIO_LENGTH,
         description="Send null to clear the bio.",
     )
+    is_public: StrictBool | None = Field(
+        default=None, json_schema_extra=omit_null_from_schema
+    )
 
     @field_validator("username", mode="before")
     @classmethod
@@ -91,10 +100,10 @@ class UpdateUserProfileRequest(BaseModel):
         # and null pass through unchanged to the checks that reject them.
         return value.strip() if isinstance(value, str) else value
 
-    @field_validator("username", "display_name")
+    @field_validator("username", "display_name", "is_public")
     @classmethod
-    def _reject_null(cls, value: str | None) -> str:
-        # Both fields are required on the profile: null cannot mean "clear".
+    def _reject_null[T](cls, value: T | None) -> T:
+        # These fields are required on the profile: null cannot mean "clear".
         return reject_null(value)
 
 

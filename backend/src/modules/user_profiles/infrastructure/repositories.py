@@ -1,3 +1,5 @@
+from collections.abc import Collection
+
 from pydantic import TypeAdapter
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
@@ -63,6 +65,22 @@ class SqlAlchemyUserProfileRepository:
         )
         return _profile_from_model(model) if model is not None else None
 
+    async def list_by_user_ids(self, user_ids: Collection[UserId]) -> list[UserProfile]:
+        models = await self._session.scalars(
+            select(UserProfileModel).where(
+                UserProfileModel.user_id.in_([user_id.value for user_id in user_ids])
+            )
+        )
+        return [_profile_from_model(model) for model in models]
+
+    async def list_hidden(self) -> list[UserProfile]:
+        models = await self._session.scalars(
+            select(UserProfileModel)
+            .where(UserProfileModel.hidden_at.is_not(None))
+            .order_by(UserProfileModel.hidden_at.desc(), UserProfileModel.id)
+        )
+        return [_profile_from_model(model) for model in models]
+
     async def add(self, profile: UserProfile) -> None:
         self._session.add(
             UserProfileModel(
@@ -72,6 +90,8 @@ class SqlAlchemyUserProfileRepository:
                 display_name=profile.display_name,
                 avatar_media_id=profile.avatar_media_id,
                 bio=profile.bio,
+                is_public=profile.is_public,
+                hidden_at=profile.hidden_at,
                 created_at=profile.created_at,
                 updated_at=profile.updated_at,
             )
@@ -86,6 +106,8 @@ class SqlAlchemyUserProfileRepository:
         model.display_name = profile.display_name
         model.avatar_media_id = profile.avatar_media_id
         model.bio = profile.bio
+        model.is_public = profile.is_public
+        model.hidden_at = profile.hidden_at
         model.updated_at = profile.updated_at
         await self._flush_reporting_username_conflict()
 
@@ -164,6 +186,8 @@ def _profile_from_model(model: UserProfileModel) -> UserProfile:
         model.display_name,
         avatar_media_id=model.avatar_media_id,
         bio=model.bio,
+        is_public=model.is_public,
+        hidden_at=model.hidden_at,
         created_at=model.created_at,
         updated_at=model.updated_at,
     )

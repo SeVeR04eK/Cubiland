@@ -318,6 +318,8 @@ All return the profile representation:
 | `avatar_media_id` | UUID or null | The profile picture, at `/media/{avatar_media_id}` |
 | `is_avatar_editable` | Boolean | Whether this server can store pictures |
 | `bio` | String or null | Free-text bio |
+| `is_public` | Boolean | Whether the user lets everyone see the profile |
+| `is_hidden` | Boolean | Whether an administrator keeps others from seeing it all the same |
 | `created_at` | Date-time | When the profile was created |
 | `updated_at` | Date-time | When the profile last changed |
 
@@ -337,9 +339,10 @@ changes nothing. Example:
 | `username` | 3–30 ASCII letters, digits or underscores after trimming; stored lowercase; unique; `null` is rejected |
 | `display_name` | 1–30 characters; `null` is rejected |
 | `bio` | Up to 500 characters; `null` clears the bio |
+| `is_public` | `true` or `false`; `null` is rejected |
 
 Text fields must not contain NUL characters. Any other field, including
-`email` and `avatar_media_id`, is rejected rather than ignored. Changing the
+`email`, `avatar_media_id` and `is_hidden`, is rejected rather than ignored. Changing the
 username also changes the identifier accepted by username login. An update
 that changes no value leaves `updated_at` unchanged.
 
@@ -397,7 +400,7 @@ The backend validates allowed values. The frontend must not be treated as the so
 |---|---|---|---|
 | GET | `/users/me/data` | Download everything that is kept about the user | Authenticated |
 
-The answer is one JSON object, sent as the attachment `cubiland-data.json`. `exported_at` is the time of the download. Every other member is a list of records, also where there is only one: `account`, `email_changes`, `sign_ins`, `profile`, `settings`, `lessons`, `solve_sessions`, `solves`, `algorithm_attempts`, `algorithm_marks`, `chosen_algorithms`, `drill_results`, `achievements`, `goals`, `coins`, and `look`.
+The answer is one JSON object, sent as the attachment `cubiland-data.json`. `exported_at` is the time of the download. Every other member is a list of records, also where there is only one: `account`, `email_changes`, `sign_ins`, `profile`, `settings`, `lessons`, `solve_sessions`, `solves`, `algorithm_attempts`, `algorithm_marks`, `chosen_algorithms`, `drill_results`, `achievements`, `goals`, `coins`, `look`, and `reports`.
 
 All lists describe the same moment. Hashes of passwords and tokens are left out, and so are the emails that were sent to the user. The answer is sent while it is read from the database, so a failure in the middle ends it early and the JSON is then not complete.
 
@@ -1191,6 +1194,20 @@ Every change is written to the log as `admin_content_changed`, with the action, 
 
 The newest day and the highest counts come first. Every day of the period is there, also one without visitors.
 
+### 13.6 Moderation
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/admin/reports` | List the reports about profiles, the oldest first |
+| DELETE | `/admin/reports/{report_id}` | Dismiss a report |
+| GET | `/admin/people/hidden` | List the hidden profiles, the latest first |
+| POST | `/admin/people/{username}/hide` | Hide a profile and delete the reports about it |
+| POST | `/admin/people/{username}/unhide` | Leave it to the owner again whether others see the profile |
+
+A report has `id`, `text`, `reported_by` (a username), `created_at` and the `person` it is about, with the `username`, `display_name`, `avatar_media_id`, `bio` and `hidden_at` that the list of hidden profiles has as well.
+
+What administrators do is written to the log as `admin_profile_changed` and `admin_report_dismissed`, with their id.
+
 ## 14. Media API
 
 Pictures are stored in S3-compatible Object Storage. PostgreSQL stores their metadata and the references to them. Why they go through the API is described in [ADR-0014](decisions/ADR-0014-uploads-through-the-api.md).
@@ -1224,13 +1241,47 @@ The body of an upload is the picture itself, without a form around it: a JPEG, P
 
 A picture never changes under its id, so `GET /media/{media_id}` lets browsers keep it for a year. Pictures that nothing refers to are deleted after a day.
 
-## 15. Authorization Rules
+## 15. Community API
+
+What users see of each other. Only users with a visible profile, which is public and not hidden, appear in any of these answers.
+
+### 15.1 Public Profiles
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| GET | `/people/{username}` | Retrieve a profile that its owner shows to everyone | Public |
+| GET | `/people/me` | Retrieve one's own profile as others would see it, also while it is private | Authenticated |
+| POST | `/people/{username}/report` | Tell the administrators what is wrong with a profile | Authenticated |
+
+```json
+{
+  "username": "marta_cubes",
+  "display_name": "Marta",
+  "avatar_media_id": null,
+  "bio": "Working on the cross.",
+  "created_at": "2026-11-16T12:00:00Z",
+  "solve_count": 37,
+  "best_times": [{ "metric": "SINGLE", "time_ms": 21000 }],
+  "stars": 10,
+  "level": 1,
+  "achievements": [{ "achievement": "FIRST_SOLVE", "earned_at": "2026-11-16T12:09:00Z" }]
+}
+```
+
+`best_times` leaves out the averages that there are not enough solves for. `achievements` holds only those that are stored, the earliest first.
+
+A profile that is private or hidden answers with `404 Not Found`, just like one that does not exist, so that nobody learns who has an account.
+
+A report is `{"text": "…"}` with 1 to 500 characters, and answers with `204 No Content`. Another one about the same profile takes the place of the first. A user can send ten in an hour and cannot report themself (`422 Unprocessable Entity`).
+
+## 16. Authorization Rules
 
 The API uses role-based access control with the roles `USER` and `ADMIN`.
 
 | Resource | User | Admin |
 |---|---|---|
 | Own profile | Read / Update | Read / Update |
+| Visible profiles of others | Read / Report | Read / Report / Hide |
 | Own settings | Read / Update | Read / Update |
 | Published courses and lessons | Read | Read |
 | Own learning progress | Read / Update | Read / Update |
@@ -1246,7 +1297,7 @@ The API uses role-based access control with the roles `USER` and `ADMIN`.
 
 All ownership and role checks are performed by the backend. Administrative permissions must never be inferred from frontend state or route visibility.
 
-## 16. Pagination, Filtering and Sorting
+## 17. Pagination, Filtering and Sorting
 
 Collection endpoints use offset pagination where the result set can grow.
 
@@ -1263,7 +1314,7 @@ Each endpoint documents which filters and sorting fields it supports. Unsupporte
 
 Cursor pagination is not required for the MVP and may be introduced later if scale or query performance requires it.
 
-## 17. API Versioning
+## 18. API Versioning
 
 The API uses URL-based versioning.
 
@@ -1273,7 +1324,7 @@ Initial version:
 
 Breaking changes that cannot be introduced compatibly require a new API version. Backward-compatible additions may be introduced within the current version.
 
-## 18. Validation and Error Handling
+## 19. Validation and Error Handling
 
 All incoming requests are validated by the backend.
 
@@ -1290,7 +1341,7 @@ Validation includes:
 
 The API distinguishes validation, authentication, authorization, not-found, conflict, rate-limit and unexpected internal errors. The response format is defined in Section 3.4.
 
-## 19. API Security Requirements
+## 20. API Security Requirements
 
 The API must:
 
@@ -1307,7 +1358,7 @@ The API must:
 
 Detailed token lifecycle, cookie/header transport, password policy and security controls are defined in `AUTHENTICATION_AND_SECURITY.md`.
 
-## 20. API Documentation
+## 21. API Documentation
 
 FastAPI generates the OpenAPI schema and interactive API documentation.
 
@@ -1323,7 +1374,7 @@ The OpenAPI contract must describe:
 
 The documented API contract must remain consistent with implemented backend behavior.
 
-## 21. Remaining Decisions
+## 22. Remaining Decisions
 
 The following items are intentionally outside the scope of this API contract or require product/security policy decisions:
 
@@ -1338,7 +1389,7 @@ The following items are intentionally outside the scope of this API contract or 
 
 The API conventions, endpoint groups, pagination contract, solve payload conventions, learning progress states, content publication behavior and media upload flow are defined for the MVP.
 
-## 22. Related Documents
+## 23. Related Documents
 
 - `SYSTEM_ARCHITECTURE.md`
 - `BACKEND_ARCHITECTURE.md`

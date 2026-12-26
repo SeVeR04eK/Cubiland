@@ -7,6 +7,10 @@ from dataclasses import dataclass
 from enum import StrEnum
 from uuid import UUID
 
+# The best average can be anywhere in the history, so every solve has to be read
+# to find it. This keeps the work of one request limited.
+MAX_SOLVES_FOR_TIMES = 50_000
+
 # Sorts after every real time, because a DNF counts as the worst result. Solving
 # limits a solve to 24 hours.
 _DNF = 2**62

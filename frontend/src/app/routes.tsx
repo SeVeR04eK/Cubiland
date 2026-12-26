@@ -26,6 +26,7 @@ import {
   ChangeEmailPage,
   ChangePasswordPage,
   EditProfilePage,
+  PersonPage,
   SettingsPage,
 } from '@/features/profile';
 import { AchievementsPage, ProfileLayout, StarsPage } from '@/features/progression';
@@ -47,6 +48,7 @@ import { NotFoundPage } from './pages/NotFoundPage';
 import { PageLoading } from './pages/PageLoading';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { RouteErrorPage } from './pages/RouteErrorPage';
+import { RulesPage } from './pages/RulesPage';
 
 /** The solve history was part of the timer, and people may have kept its address. */
 function toStatistics({ params, request }: LoaderFunctionArgs) {
@@ -148,6 +150,7 @@ export const routes: RouteObject[] = [
                         children: [
                           { index: true, lazy: adminPage('CoursesPage') },
                           { path: 'visits', lazy: adminPage('VisitsPage') },
+                          { path: 'reports', lazy: adminPage('ReportsPage') },
                         ],
                       },
                       {
@@ -246,7 +249,9 @@ export const routes: RouteObject[] = [
               { path: 'practice/:drill/result', element: <DrillResultPage /> },
               // Where the solve history was before.
               { path: 'timer/history/:solveId?', loader: toStatistics },
+              { path: 'people/:username', element: <PersonPage /> },
               { path: 'privacy', element: <PrivacyPage /> },
+              { path: 'rules', element: <RulesPage /> },
               { path: '*', element: <NotFoundPage /> },
             ],
           },

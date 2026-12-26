@@ -216,6 +216,12 @@ it the user signs out here or on every device (`POST /auth/logout-all`).
 saves `GET /users/me/data` as a file, and deletes the account once the password is
 entered.
 
+**Public profiles.** `PublicProfile` on the account page makes the profile public.
+`PersonPage` at `/people/:username` shows what others see: the best times, and with
+`EarnedPatterns` from `features/progression` what the user has earned. Users also
+see their own page while it is private. `ReportDialog` tells the administrators
+about a profile. The rules for all this stand at `/rules`.
+
 **Timer settings.** `SettingsPage` shows the form of `src/features/settings`
 beside `SolvePreview`, which says what the settings mean for the next solve
 before they are saved. `useTimerPreferences` keeps what the user has changed;
@@ -575,6 +581,8 @@ the feature on their own, so nobody else downloads it.
   same component that readers see.
 - **`/admin/visits`** shows the visitors of each day, the pages and the sites that
   led here. The panel itself is not counted.
+- **`/admin/reports`** shows what users have reported about profiles, and hides a
+  profile or shows it again.
 - **Changes** go through `useContentChange`. It puts the answer into the cache and
   loads the public courses again. The API answers 409 when a change does not fit any
   more; then the page shows the present state.

@@ -30,6 +30,7 @@ class ProfileChanges:
     username: str | Unset = UNSET
     display_name: str | Unset = UNSET
     bio: str | None | Unset = UNSET
+    is_public: bool | Unset = UNSET
 
 
 class UserProfileService:
@@ -78,6 +79,7 @@ class UserProfileService:
                 _changed(changes.display_name, profile.display_name),
                 avatar_media_id=profile.avatar_media_id,
                 bio=_changed(changes.bio, profile.bio),
+                is_public=_changed(changes.is_public, profile.is_public),
             )
             await work.profiles.update(profile)
         return profile

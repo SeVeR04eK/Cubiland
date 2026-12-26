@@ -2,17 +2,14 @@ import asyncio
 from datetime import timedelta
 from uuid import UUID, uuid4
 
-from src.modules.media.application.contracts import (
-    Clock,
-    ImageProcessor,
-    ObjectStorage,
-)
+from src.modules.media.application.contracts import ImageProcessor, ObjectStorage
 from src.modules.media.application.exceptions import (
     MediaNotFoundError,
     StorageUnavailableError,
 )
 from src.modules.media.application.unit_of_work import MediaUnitOfWork
 from src.modules.media.domain import MediaAsset, MediaKind
+from src.shared.clock import Clock
 
 # So long can an image wait for the profile or the lesson that will show it.
 UNUSED_FOR = timedelta(days=1)

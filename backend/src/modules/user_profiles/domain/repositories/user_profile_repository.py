@@ -1,3 +1,4 @@
+from collections.abc import Collection
 from typing import Protocol
 
 from src.modules.user_profiles.domain.entities.user_profile import UserProfile
@@ -23,6 +24,14 @@ class UserProfileRepository(Protocol):
         ...
 
     async def get_by_username(self, username: Username) -> UserProfile | None: ...
+
+    async def list_by_user_ids(self, user_ids: Collection[UserId]) -> list[UserProfile]:
+        """The profiles of these users, in no particular order."""
+        ...
+
+    async def list_hidden(self) -> list[UserProfile]:
+        """Those that an administrator has hidden, the latest first."""
+        ...
 
     async def add(self, profile: UserProfile) -> None: ...
 

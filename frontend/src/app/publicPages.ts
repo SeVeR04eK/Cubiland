@@ -106,6 +106,12 @@ const PAGES: PublicPage[] = [
     description:
       'What Cubiland stores about the people who use it, who else gets data, how long it is kept, and how to delete it.',
   },
+  {
+    path: '/rules',
+    title: 'Community rules',
+    description:
+      'What applies on public profiles and wherever else cubers see each other on Cubiland, and what happens when someone breaks a rule.',
+  },
 ];
 
 /**

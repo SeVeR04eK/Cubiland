@@ -45,11 +45,12 @@ Registration fields (email, password, username, optional display name), mandator
 | FR-PRF-002 | The system MUST allow users to update approved profile fields. | MUST |
 | FR-PRF-003 | The system MUST validate profile changes before persistence. | MUST |
 | FR-PRF-004 | The system SHOULD allow users to upload, crop and remove their own profile picture. | SHOULD |
+| FR-PRF-005 | The system SHOULD allow users to make their profile public, and MUST keep it private until they do. | SHOULD |
 | FR-SET-001 | The system MUST provide settings for preferences approved for the relevant release. | TBD |
 | FR-SET-002 | The system SHOULD support language preferences when multiple languages are available. | TBD |
-| FR-SET-003 | The system MUST enforce privacy and visibility preferences where such preferences are offered. | TBD |
+| FR-SET-003 | The system MUST enforce privacy and visibility preferences where such preferences are offered. | MUST |
 
-The profile field list and privacy defaults are TBD.
+What a public profile shows is defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), BR-ACC-003.
 
 ## 5. Courses and Lessons
 
@@ -167,9 +168,9 @@ The items, their prices and the rules for using them are defined in [BUSINESS_RU
 | FR-CMP-001 | The system MAY support competitions with defined eligibility, time windows, and result rules. | TBD |
 | FR-CMP-002 | The system MAY provide leaderboards based on approved ranking rules. | TBD |
 | FR-COM-001 | The system MAY provide community discussion or chat capabilities. | TBD |
-| FR-COM-002 | If community features are released, the system MUST provide an approved moderation and reporting mechanism. | TBD |
+| FR-COM-002 | If community features are released, the system MUST provide an approved moderation and reporting mechanism. | MUST |
 
-Competition formats, moderation policies, anti-cheat controls, and community permissions are TBD.
+Competition formats and anti-cheat controls are TBD. Reports and moderation are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), section 13.
 
 ## 12. Content Discovery and Localisation
 
@@ -214,6 +215,7 @@ Payment provider, subscription plans, pricing, trials, grace periods, refunds, c
 | FR-ADM-009 | The system MUST NOT delete content that was ever published, and MUST NOT let one administrator overwrite the text of another unnoticed. | MUST |
 | FR-ADM-010 | The system SHOULD show administrators how many people visit the site, what they open, and where they come from. | SHOULD |
 | FR-ADM-011 | The system SHOULD allow administrators to upload pictures for lessons. | SHOULD |
+| FR-ADM-012 | The system MUST allow administrators to read reports about profiles and to hide a profile and show it again. | MUST |
 
 There is one role, `ADMIN`, which is given with a command on the server. Changes are recorded in the log of the application. An approval by a second person, and the management of algorithms and exercises, are TBD.
 

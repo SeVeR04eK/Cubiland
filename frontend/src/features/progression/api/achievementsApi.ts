@@ -18,6 +18,12 @@ export type AchievementId =
   | 'SUB_15'
   | 'SUB_10';
 
+/** An achievement of someone else. */
+export interface EarnedPattern {
+  achievement: AchievementId;
+  earned_at: string;
+}
+
 export interface Achievement {
   achievement: AchievementId;
   stars: number;

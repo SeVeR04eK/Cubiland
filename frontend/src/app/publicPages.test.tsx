@@ -40,7 +40,7 @@ describe('PUBLIC_PAGES', () => {
       '/algorithms/f2l',
       '/algorithms/pll-t',
       '/algorithms/oll-27',
-    ].concat(['/practice', '/timer', '/privacy']),
+    ].concat(['/practice', '/timer', '/privacy', '/rules']),
   )('names %s as the page itself does', async (path) => {
     const router = createMemoryRouter(routes, { initialEntries: [path] });
     render(

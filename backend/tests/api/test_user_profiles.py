@@ -142,6 +142,8 @@ def test_get_me_returns_the_authenticated_users_profile(client: TestClient) -> N
         "avatar_media_id": None,
         "is_avatar_editable": False,
         "bio": "Sub-20 CFOP solver",
+        "is_public": False,
+        "is_hidden": False,
         "created_at": "2026-01-01T00:00:00Z",
         "updated_at": "2026-01-01T00:00:00Z",
     }
@@ -349,9 +351,10 @@ def test_openapi_documents_the_profile_contract() -> None:
     assert {"get", "patch"} <= operations.keys()
     assert all(operation["tags"] == ["users"] for operation in operations.values())
     assert request["additionalProperties"] is False
-    # Null is rejected for these two, so the contract must not advertise it.
+    # Null is rejected for these three, so the contract must not advertise it.
     assert request["properties"]["username"]["type"] == "string"
     assert request["properties"]["display_name"]["type"] == "string"
+    assert request["properties"]["is_public"]["type"] == "boolean"
     assert {"type": "null"} in request["properties"]["bio"]["anyOf"]
     assert set(schema["components"]["schemas"]["UserProfileResponse"]["required"]) == {
         "id",
@@ -360,6 +363,8 @@ def test_openapi_documents_the_profile_contract() -> None:
         "avatar_media_id",
         "is_avatar_editable",
         "bio",
+        "is_public",
+        "is_hidden",
         "created_at",
         "updated_at",
     }

@@ -18,6 +18,7 @@ import { AdminLayout } from '../ui/AdminLayout';
 import { CourseEditorPage } from '../ui/CourseEditorPage';
 import { CoursesPage } from '../ui/CoursesPage';
 import { LessonEditorPage, NewLessonPage } from '../ui/LessonEditorPage';
+import { ReportsPage } from '../ui/ReportsPage';
 import { VisitsPage } from '../ui/VisitsPage';
 
 const CHANGED_AT = '2026-12-20T10:00:00Z';
@@ -127,6 +128,7 @@ export function renderAdmin(path: string) {
         children: [
           { path: '/admin', element: <CoursesPage /> },
           { path: '/admin/visits', element: <VisitsPage /> },
+          { path: '/admin/reports', element: <ReportsPage /> },
         ],
       },
       { path: '/admin/courses/:courseId', element: <CourseEditorPage /> },

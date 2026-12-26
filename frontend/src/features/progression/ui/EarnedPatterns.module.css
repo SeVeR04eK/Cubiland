@@ -1,0 +1,31 @@
+.patterns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 32px 24px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cube {
+  display: block;
+  width: min(120px, 100%);
+  height: auto;
+  margin-bottom: 12px;
+}
+
+.name {
+  font: var(--type-label);
+}
+
+.day {
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+@media (max-width: 959px) {
+  .patterns {
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 24px 16px;
+  }
+}

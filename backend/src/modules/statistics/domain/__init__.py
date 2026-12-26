@@ -1,6 +1,7 @@
 """Framework-independent Statistics domain model."""
 
 from src.modules.statistics.domain.averages import (
+    MAX_SOLVES_FOR_TIMES,
     METRIC_RULES,
     Metric,
     MetricCalculator,
@@ -20,6 +21,7 @@ from src.modules.statistics.domain.distribution import (
 from src.modules.statistics.domain.months import month_starts
 
 __all__ = [
+    "MAX_SOLVES_FOR_TIMES",
     "METRIC_RULES",
     "Metric",
     "MetricCalculator",

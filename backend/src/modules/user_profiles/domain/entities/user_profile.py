@@ -21,6 +21,8 @@ class UserProfile:
     _display_name: str
     _avatar_media_id: UUID | None
     _bio: str | None
+    _is_public: bool
+    _hidden_at: datetime | None
     _created_at: datetime
     _updated_at: datetime
 
@@ -29,7 +31,9 @@ class UserProfile:
         "_bio",
         "_created_at",
         "_display_name",
+        "_hidden_at",
         "_id",
+        "_is_public",
         "_updated_at",
         "_user_id",
         "_username",
@@ -44,6 +48,8 @@ class UserProfile:
         *,
         avatar_media_id: UUID | None = None,
         bio: str | None = None,
+        is_public: bool = False,
+        hidden_at: datetime | None = None,
         created_at: datetime | None = None,
         updated_at: datetime | None = None,
     ) -> None:
@@ -73,6 +79,8 @@ class UserProfile:
         object.__setattr__(self, "_display_name", display_name)
         object.__setattr__(self, "_avatar_media_id", avatar_media_id)
         object.__setattr__(self, "_bio", bio)
+        object.__setattr__(self, "_is_public", is_public)
+        object.__setattr__(self, "_hidden_at", hidden_at)
         object.__setattr__(self, "_created_at", created)
         object.__setattr__(self, "_updated_at", updated)
 
@@ -130,6 +138,21 @@ class UserProfile:
         return self._bio
 
     @property
+    def is_public(self) -> bool:
+        """Whether the user wants others to see the profile."""
+        return self._is_public
+
+    @property
+    def hidden_at(self) -> datetime | None:
+        """When an administrator hid the profile, whatever the user wants."""
+        return self._hidden_at
+
+    @property
+    def is_visible(self) -> bool:
+        """Whether others see the profile, and the user's name anywhere."""
+        return self._is_public and self._hidden_at is None
+
+    @property
     def created_at(self) -> datetime:
         return self._created_at
 
@@ -144,18 +167,22 @@ class UserProfile:
         *,
         avatar_media_id: UUID | None,
         bio: str | None,
+        is_public: bool | None = None,
         at: datetime | None = None,
     ) -> None:
+        """Replace what the user can change. Without ``is_public`` that stays."""
         if not isinstance(username, Username):
             raise InvalidUserProfileError("Profile username must be a Username.")
         _validate_profile_fields(display_name, avatar_media_id, bio)
 
-        new_state = (username, display_name, avatar_media_id, bio)
+        public = self._is_public if is_public is None else is_public
+        new_state = (username, display_name, avatar_media_id, bio, public)
         current_state = (
             self._username,
             self._display_name,
             self._avatar_media_id,
             self._bio,
+            self._is_public,
         )
         if new_state == current_state:
             return
@@ -170,7 +197,16 @@ class UserProfile:
         object.__setattr__(self, "_display_name", display_name)
         object.__setattr__(self, "_avatar_media_id", avatar_media_id)
         object.__setattr__(self, "_bio", bio)
+        object.__setattr__(self, "_is_public", public)
         object.__setattr__(self, "_updated_at", timestamp)
+
+    def hide(self, at: datetime) -> None:
+        """Hide the profile from others. The user cannot undo it."""
+        if self._hidden_at is None:
+            object.__setattr__(self, "_hidden_at", _as_utc(at, "hidden_at"))
+
+    def unhide(self) -> None:
+        object.__setattr__(self, "_hidden_at", None)
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, UserProfile):

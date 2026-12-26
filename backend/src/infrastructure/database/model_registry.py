@@ -12,6 +12,7 @@ from src.modules.algorithms.infrastructure.models import (
     ChosenAlgorithmModel,
 )
 from src.modules.analytics.infrastructure.models import DailyCountModel
+from src.modules.community.infrastructure.models import ReportModel
 from src.modules.identity.infrastructure.models import (
     EmailChangeModel,
     EmailOutboxModel,
@@ -61,6 +62,7 @@ __all__ = [
     "MediaAssetModel",
     "PasswordResetTokenModel",
     "RefreshSessionModel",
+    "ReportModel",
     "RoleModel",
     "SolveModel",
     "SolveSessionModel",
