@@ -1,26 +1,11 @@
-import { useQuery } from '@tanstack/react-query';
-import { useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { useParams } from 'react-router';
 
-import { usePageTitle } from '@/shared/lib/usePageTitle';
-import { Button, ButtonLink, MatPage, Skeleton, TopBarEnd, useFailureMessage } from '@/shared/ui';
+import { Skeleton, TopBarEnd } from '@/shared/ui';
 
-import { completeLesson, recordLessonOpened } from '../api/learningApi';
-import { courseProgressQuery, courseQuery, lessonQuery, sectionsQuery } from '../api/queries';
-import type { Course, CourseProgress, Lesson, LessonSummary } from '../api/types';
-import {
-  coursePath,
-  isUnavailable,
-  lessonCompletionPath,
-  lessonPath,
-  lessonsInOrder,
-  lessonState,
-  needsPremium,
-  nextLesson,
-  whatOpens,
-} from '../lib/course';
-import { loadFailure } from '@/shared/lib/loadFailure';
-import { useSaveProgress } from '../model/useSaveProgress';
+import { lessonState } from '../lib/course';
+import { useRecordOpened } from '../model/useRecordOpened';
+import { LessonEnd } from './LessonEnd';
+import { LessonLoader, type LessonViewProps } from './LessonLoader';
 import styles from './LessonPage.module.css';
 import { LessonPlayerLoading } from './LessonPlayer';
 import { LessonReading } from './LessonReading';
@@ -29,116 +14,16 @@ import { LessonStickers } from './LessonStickers';
 /** One lesson to read and complete, beside a cube that shows its moves. */
 export function LessonPage() {
   const { courseId = '', lessonId = '' } = useParams();
-  // Keyed, so that the next lesson does not begin with the state of this one.
-  return <LessonLoader key={lessonId} courseId={courseId} lessonId={lessonId} />;
-}
-
-function LessonLoader({ courseId, lessonId }: { courseId: string; lessonId: string }) {
-  const course = useQuery(courseQuery(courseId));
-  const sections = useQuery(sectionsQuery(courseId));
-  const lesson = useQuery(lessonQuery(lessonId));
-  usePageTitle(lesson.data?.title ?? 'Lesson');
-  const progress = useQuery(courseProgressQuery(courseId));
-  const queries = [course, sections, lesson, progress];
-
-  const lessons = lessonsInOrder(sections.data ?? []);
-  const index = lessons.findIndex((item) => item.id === lessonId);
-  // A lesson opened under another course's address is not part of this one.
-  const misplaced = sections.isSuccess && index === -1;
-
-  if (misplaced || queries.some((query) => isUnavailable(query.error))) {
-    return (
-      <MatPage
-        cube="lostCorner"
-        title="This lesson is not here"
-        text="It does not exist, or it is not open at the moment."
-        actions={<ButtonLink to={coursePath(courseId)}>Go to the course</ButtonLink>}
-      />
-    );
-  }
-
-  if (needsPremium(lesson.error)) {
-    return (
-      <MatPage
-        cube="stuck"
-        title="This lesson is in Premium"
-        text="The beginner course stays free. Premium adds more courses after it."
-        actions={
-          <>
-            <ButtonLink to="/premium">See Premium</ButtonLink>
-            <ButtonLink to={coursePath(courseId)} kind="secondary">
-              Go to the course
-            </ButtonLink>
-          </>
-        }
-      />
-    );
-  }
-
-  const failure = loadFailure(queries);
-  if (failure.hasFailed) {
-    return (
-      <MatPage
-        cube="stuck"
-        title="The lesson did not load"
-        text="Your finished lessons are not affected. Check your connection, then load it again."
-        actions={
-          <>
-            <Button loading={failure.isRetrying} loadingLabel="Loading" onClick={failure.retry}>
-              Load it again
-            </Button>
-            <ButtonLink to={coursePath(courseId)} kind="secondary">
-              Go to the course
-            </ButtonLink>
-          </>
-        }
-      />
-    );
-  }
-
-  if (!course.data || !sections.data || !lesson.data || !progress.data) return <LessonLoading />;
-
-  if (lessonState(progress.data, lessonId) === 'LOCKED') {
-    const next = nextLesson(lessons, progress.data);
-    return (
-      <MatPage
-        cube="stuck"
-        title={`Lesson ${index + 1} is still locked`}
-        text={whatOpens(lessons, index + 1, next)}
-        actions={
-          <>
-            {next && (
-              <ButtonLink to={lessonPath(courseId, next.id)}>
-                Go to lesson {lessons.indexOf(next) + 1}
-              </ButtonLink>
-            )}
-            <ButtonLink to={coursePath(courseId)} kind="secondary">
-              Go to the course
-            </ButtonLink>
-          </>
-        }
-      />
-    );
-  }
-
   return (
-    <LessonView
-      course={course.data}
-      lessons={lessons}
-      index={index}
-      lesson={lesson.data}
-      progress={progress.data}
+    <LessonLoader
+      // The next lesson does not begin with the state of this one.
+      key={lessonId}
+      courseId={courseId}
+      lessonId={lessonId}
+      loading={<LessonLoading />}
+      View={LessonView}
     />
   );
-}
-
-interface LessonViewProps {
-  course: Course;
-  lessons: LessonSummary[];
-  /** The place of the lesson in the course. */
-  index: number;
-  lesson: Lesson;
-  progress: CourseProgress;
 }
 
 function LessonView({ course, lessons, index, lesson, progress }: LessonViewProps) {
@@ -175,68 +60,6 @@ function LessonView({ course, lessons, index, lesson, progress }: LessonViewProp
         />
       </LessonReading>
     </>
-  );
-}
-
-/** Tells the API that the user has started the lesson. */
-function useRecordOpened(lessonId: string, isNew: boolean) {
-  const { mutate, isError } = useSaveProgress(recordLessonOpened);
-  useEffect(() => {
-    if (isNew) mutate(lessonId);
-  }, [isNew, lessonId, mutate]);
-  useFailureMessage({ title: 'Your start was not saved' }, isError && isNew, () =>
-    mutate(lessonId),
-  );
-}
-
-interface LessonEndProps {
-  courseId: string;
-  lessonId: string;
-  isDone: boolean;
-  number: number;
-  /** The lesson after this one, if there is any. */
-  following: LessonSummary | undefined;
-}
-
-/** What to do after reading: complete the lesson, or go on if that is done. */
-function LessonEnd({ courseId, lessonId, isDone, number, following }: LessonEndProps) {
-  const navigate = useNavigate();
-  const { mutate, isPending, isSuccess, isError } = useSaveProgress(completeLesson);
-
-  function complete() {
-    mutate(lessonId, {
-      // Not called when the reader has left the lesson in the meantime.
-      onSuccess: () =>
-        navigate(lessonCompletionPath(courseId, lessonId), { state: { justDone: true } }),
-    });
-  }
-  // Only the answer may have been lost; then the lesson is done.
-  useFailureMessage({ title: 'The lesson could not be saved' }, isError && !isDone, complete);
-
-  if (isDone && !isPending && !isSuccess) {
-    return (
-      <div className={styles.end}>
-        {following ? (
-          <ButtonLink to={lessonPath(courseId, following.id)}>Go to lesson {number + 1}</ButtonLink>
-        ) : (
-          <ButtonLink to={coursePath(courseId)}>Go to the course</ButtonLink>
-        )}
-        <p>You have finished this lesson.</p>
-      </div>
-    );
-  }
-
-  return (
-    <div className={styles.end}>
-      <Button loading={isPending || isSuccess} loadingLabel="Saving" onClick={complete}>
-        Complete lesson
-      </Button>
-      <p>
-        {following
-          ? `Opens lesson ${number + 1}, ${following.title}.`
-          : 'This is the last lesson of the course.'}
-      </p>
-    </div>
   );
 }
 
