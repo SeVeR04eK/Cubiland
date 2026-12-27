@@ -9,6 +9,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.composition.premium import premium_user_id
 from src.composition.user_profiles import current_user_id
 from src.infrastructure.database.session import get_session
 from src.modules.solving.infrastructure.repositories import (
@@ -28,4 +29,4 @@ async def get_statistics_service(
 
 
 def build_statistics_router() -> APIRouter:
-    return build_router(current_user_id, get_statistics_service)
+    return build_router(current_user_id, premium_user_id, get_statistics_service)

@@ -129,10 +129,27 @@ const CHAT: TextSection = {
   ),
 };
 
+const PREMIUM: TextSection = {
+  question: 'What happens when I pay for Premium?',
+  answer: (
+    <p>
+      You pay on a page of Stripe, which gets your email address and how you pay from you. Cubiland
+      never sees that. It stores only the number of your customer account at Stripe, your plan, and
+      until when it is paid. If you delete your account, the one at Stripe is deleted too. Stripe
+      has to keep some records of payments for longer, because the law asks for it.
+    </p>
+  ),
+};
+
 /** What happens with the data of the people who use Cubiland. */
 export function PrivacyPage() {
   const hasChat = useFeature('chat');
-  const sections = hasChat ? withSection(CHAT, 'What do others see of me?') : SECTIONS;
+  const hasPremium = useFeature('premium');
+  const sections = SECTIONS.flatMap((section) => {
+    if (hasChat && section.question === 'What do others see of me?') return [section, CHAT];
+    if (hasPremium && section.question === 'Who else gets data?') return [section, PREMIUM];
+    return [section];
+  });
   return (
     <TextPage
       title="Privacy"
@@ -140,9 +157,4 @@ export function PrivacyPage() {
       sections={sections}
     />
   );
-}
-
-/** The sections with another one after the one that asks this question. */
-function withSection(section: TextSection, after: string): TextSection[] {
-  return SECTIONS.flatMap((item) => (item.question === after ? [item, section] : [item]));
 }

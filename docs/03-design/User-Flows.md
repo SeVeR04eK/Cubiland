@@ -141,7 +141,7 @@ The overview (03-01) also suggests practice from the finished lessons.
 
 **Few solves:** each average says how many solves are still missing (07-03).
 
-**Not decided yet:** which long-term trends belong to Premium.
+Comparing the months belongs to Premium, once Premium is switched on. In its place stands a sentence that says so.
 
 ### UF-08 — Gamification
 
@@ -173,8 +173,9 @@ Items never make a solve faster. All items and prices in the design are samples.
 1. The user opens Premium from the account menu, the account page or a lesson that belongs to Premium (13-01).
 2. The page (11-02) compares Free and Premium. The beginner course stays free.
 3. The checkout (11-03) offers a monthly or yearly payment and then leads to the page of the payment service.
+4. Stripe leads back to the checkout, which waits until the payment has arrived.
 
-**Not decided yet:** the prices, what belongs to each plan, and Stripe as the payment service.
+Premium is switched off until the prices are decided. What belongs to each plan is defined in [BUSINESS_RULES.md](../02-requirements/BUSINESS_RULES.md), section 11.
 
 ## 4. Flow Diagrams
 

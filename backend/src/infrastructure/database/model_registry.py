@@ -40,6 +40,7 @@ from src.modules.learning.infrastructure.models import (
 from src.modules.media.infrastructure.models import MediaAssetModel
 from src.modules.news.infrastructure.models import ArticleModel
 from src.modules.practice.infrastructure.models import DrillResultModel
+from src.modules.premium.infrastructure.models import PremiumAccountModel
 from src.modules.progression.infrastructure.models import (
     AchievementAwardModel,
     CompletedChallengeModel,
@@ -78,6 +79,7 @@ __all__ = [
     "LookModel",
     "MediaAssetModel",
     "PasswordResetTokenModel",
+    "PremiumAccountModel",
     "RefreshSessionModel",
     "ReportModel",
     "RoleModel",

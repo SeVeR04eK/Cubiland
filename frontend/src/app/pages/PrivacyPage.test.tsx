@@ -10,7 +10,9 @@ import { PrivacyPage } from './PrivacyPage';
 
 const MESSAGES = 'What happens with my messages in the chat?';
 
-function openPage(features: { chat: boolean }) {
+const PAYING = 'What happens when I pay for Premium?';
+
+function openPage(features: { chat: boolean; premium: boolean }) {
   stubApi({ '/features': { status: 200, body: features } });
   renderRoutes(
     [
@@ -29,13 +31,21 @@ function openPage(features: { chat: boolean }) {
 
 describe('PrivacyPage', () => {
   it('says what happens with the messages while there is a chat', async () => {
-    openPage({ chat: true });
+    openPage({ chat: true, premium: false });
 
     expect(await screen.findByText(MESSAGES)).toBeVisible();
+    expect(screen.queryByText(PAYING)).not.toBeInTheDocument();
+  });
+
+  it('says what Stripe gets while Premium can be bought', async () => {
+    openPage({ chat: false, premium: true });
+
+    expect(await screen.findByText(PAYING)).toBeVisible();
+    expect(screen.queryByText(MESSAGES)).not.toBeInTheDocument();
   });
 
   it('does not mention a chat that is switched off', async () => {
-    openPage({ chat: false });
+    openPage({ chat: false, premium: false });
 
     expect(await screen.findByText('What do others see of me?')).toBeVisible();
     expect(screen.queryByText(MESSAGES)).not.toBeInTheDocument();

@@ -45,6 +45,7 @@ from src.modules.learning.infrastructure.models import (
     UserLessonProgressModel,
 )
 from src.modules.practice.infrastructure.models import DrillResultModel
+from src.modules.premium.infrastructure.models import PremiumAccountModel
 from src.modules.progression.infrastructure.models import (
     AchievementAwardModel,
     CompletedChallengeModel,
@@ -299,6 +300,16 @@ def _reports(user_id: UUID) -> Select[*tuple[object, ...]]:
     )
 
 
+def _premium(user_id: UUID) -> Select[*tuple[object, ...]]:
+    return select(
+        PremiumAccountModel.customer_id,
+        PremiumAccountModel.plan,
+        PremiumAccountModel.started_at,
+        PremiumAccountModel.period_ends_at,
+        PremiumAccountModel.is_cancelled,
+    ).where(PremiumAccountModel.user_id == user_id)
+
+
 SECTIONS: dict[str, SectionQuery] = {
     "account": _account,
     "email_changes": _email_changes,
@@ -318,6 +329,7 @@ SECTIONS: dict[str, SectionQuery] = {
     "competitions": _competitions,
     "coins": _coins,
     "look": _look,
+    "premium": _premium,
     "friends": _friends,
     "messages": _messages,
     "reports": _reports,

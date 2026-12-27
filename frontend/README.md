@@ -603,6 +603,23 @@ friends.
 - **`/community/news/:slug`** shows one. Its text is plain, and `paragraphsOf` splits
   it at empty lines. The admin panel shows the same `ArticleView` as a preview.
 
+## Premium
+
+`src/features/premium` compares the plans at `/premium` and leads to the payment from
+`/premium/checkout`. People pay on a page of Stripe, so no card number comes near this
+code. `usePaymentPage` asks the API for the address of such a page and opens it.
+
+- **While it is switched off**, everything is free. `RequireFeature` shows the page for
+  a wrong address then, and the account menu and the account page do not mention it.
+- **`useIsLocked`** says whether this user would need Premium. It only decides what a
+  page offers, because the API checks it again. The challenges say it for themselves
+  with `is_locked`.
+- **After a payment**, Stripe leads back to `/premium/checkout?paid=1`. `AfterPayment`
+  asks for the subscription every two seconds until it is there.
+
+To add something to Premium, protect its route in the API, ask `useIsLocked` where it is
+shown, and add it to the two tables in `PremiumPage`.
+
 ## Admin panel
 
 `src/features/admin` is for administrators. `RequireAdmin` shows everyone else the
@@ -684,7 +701,7 @@ competition into a picture, because others may not have solved them yet.
 ```text
 src/
 ├── app/         # App root, providers, routes and app-level pages
-├── features/    # Feature modules (admin, algorithms, community, identity, learning, overview, practice, profile, progression, settings, sharing, shop, solving, start, statistics, welcome)
+├── features/    # Feature modules (admin, algorithms, community, identity, learning, overview, practice, premium, profile, progression, settings, sharing, shop, solving, start, statistics, welcome)
 ├── services/    # API client (tokens, refresh, CSRF) and other integrations
 ├── shared/
 │   ├── config/  # Environment configuration

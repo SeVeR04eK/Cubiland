@@ -82,6 +82,14 @@ CHALLENGE_TARGETS = MappingProxyType(
 )
 
 
+# The first of a week is for everyone. The others can belong to Premium.
+_FREE_CHALLENGES = 1
+
+
 def challenges_of(week: date) -> tuple[Challenge, ...]:
     """The challenges of a week, which are the same for everyone."""
     return _ROTATION[(week - FIRST_WEEK).days // 7 % len(_ROTATION)]
+
+
+def free_challenges_of(week: date) -> tuple[Challenge, ...]:
+    return challenges_of(week)[:_FREE_CHALLENGES]

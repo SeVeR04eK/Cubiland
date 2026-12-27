@@ -5,8 +5,8 @@ the ``AccountProfiles`` port it implements (with the port's errors). Both take
 ``UserId`` from the shared kernel (``src.shared``), which must not import any
 module. Content Management may use only Learning's domain, Statistics only
 Solving's domain, Progression only the domains it takes achievements from, the
-Shop only Progression's domain, and Learning, Solving, Practice, Algorithms and
-Media no other module. Only the composition root (``src.composition``) may know both
+Shop only Progression's domain, and Learning, Solving, Practice, Algorithms,
+Media and Premium no other module. Only the composition root (``src.composition``) may know both
 sides.
 
 These checks read source code with ``ast`` and guard against accidental
@@ -208,6 +208,7 @@ def test_shared_kernel_imports_no_module_or_wiring(path: Path) -> None:
         "media",
         "news",
         "practice",
+        "premium",
         "progression",
         "shop",
         "solving",

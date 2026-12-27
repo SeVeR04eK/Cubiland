@@ -4,12 +4,15 @@ Achievements and challenges follow from what other modules have stored. Progress
 their domains, so the repositories that read from them are supplied here.
 """
 
+from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.composition.premium_access import build_premium_service
 from src.composition.user_profiles import current_user_id
+from src.core.config import settings
 from src.infrastructure.database.session import get_session
 from src.modules.algorithms.infrastructure.repositories import (
     SqlAlchemyAlgorithmAttemptRepository,
@@ -36,6 +39,7 @@ from src.modules.solving.infrastructure.repositories import (
     SqlAlchemySolveResultRepository,
 )
 from src.shared.clock import SystemClock
+from src.shared.domain import UserId, week_of
 
 
 async def get_achievement_service(
@@ -58,6 +62,19 @@ async def get_goal_service(
     return GoalService(SqlAlchemyProgressionUnitOfWork(session))
 
 
+class PremiumChallenges:
+    """All challenges, for those with Premium and since they have it."""
+
+    def __init__(self, session: AsyncSession) -> None:
+        self._premium = build_premium_service(session)
+
+    async def since(self, user_id: UserId) -> date | None:
+        if not settings.premium_enabled:
+            return date.min
+        subscription = await self._premium.find_active(user_id)
+        return week_of(subscription.started_at) if subscription else None
+
+
 async def get_challenge_service(
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> ChallengeService:
@@ -67,7 +84,10 @@ async def get_challenge_service(
         drills=SqlAlchemyDrillResultRepository(session),
     )
     return ChallengeService(
-        weeks, SqlAlchemyProgressionUnitOfWork(session), SystemClock()
+        weeks,
+        SqlAlchemyProgressionUnitOfWork(session),
+        SystemClock(),
+        PremiumChallenges(session),
     )
 
 

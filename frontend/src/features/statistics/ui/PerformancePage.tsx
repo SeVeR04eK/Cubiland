@@ -14,6 +14,7 @@ import { sessionSearch, useSessionFilter } from '../model/useSessionFilter';
 import { useStatistics } from '../model/useStatistics';
 import { BestTimes, FirstTimes } from './BestTimes';
 import { Distribution } from './Distribution';
+import { LockedMonths } from './LockedMonths';
 import { Months } from './Months';
 import styles from './PerformancePage.module.css';
 import { PerformanceLoading } from './PerformanceLoading';
@@ -173,7 +174,11 @@ export function PerformancePage() {
           )}
         </div>
         {distribution && <Distribution {...distribution} />}
-        <Months months={months} className={styles.wide} />
+        {months ? (
+          <Months months={months} className={styles.wide} />
+        ) : (
+          <LockedMonths className={styles.wide} />
+        )}
         {steps.steps.length > 0 && <StepTimes {...steps} className={styles.wide} />}
       </div>
     </main>

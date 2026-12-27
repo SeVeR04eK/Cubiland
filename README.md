@@ -84,6 +84,7 @@ cubiland/
 │   │   │   ├── media/
 │   │   │   ├── news/
 │   │   │   ├── practice/
+│   │   │   ├── premium/
 │   │   │   ├── progression/
 │   │   │   ├── shop/
 │   │   │   ├── solving/

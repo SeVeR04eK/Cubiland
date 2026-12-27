@@ -47,6 +47,15 @@ class AccountLoginThrottle(Protocol):
     async def clear(self, identity: LoginIdentifier, client_ip: str) -> None: ...
 
 
+class Subscriptions(Protocol):
+    async def end(self, user_id: UserId) -> None:
+        """End what the user pays for, at once.
+
+        Raises ``SubscriptionNotEndedError`` if that is not possible now.
+        """
+        ...
+
+
 class EmailProvider(Protocol):
     async def send(self, recipient: str, subject: str, body: str) -> None: ...
 

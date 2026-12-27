@@ -69,6 +69,7 @@ The core domain is divided into the following areas:
 | Shop | CoinEntry, Look |
 | Community | Report, Standing, Competition, CompetitionEntry, Friend, FriendLink, Message |
 | News | Article |
+| Premium | PremiumAccount |
 | Analytics | DailyCount |
 
 ## 4. Core Entities
@@ -647,6 +648,24 @@ Attributes:
 
 `room` is `GENERAL` or `QUESTIONS`. Messages never change. They are deleted after 90 days, and with the account of their author. Only those of users with a visible profile are shown.
 
+### 4.31 PremiumAccount
+
+Represents what is known here about a user who has opened the page for paying.
+
+Attributes:
+
+- `user_id`
+- `customer_id`
+- `plan`
+- `started_at`
+- `period_ends_at`
+- `is_cancelled`
+- `is_past_due`
+
+`customer_id` is the number of the user's customer account at Stripe, and unique. The other attributes are a copy of the subscription there, and all empty without one. `plan` is `MONTHLY` or `YEARLY`. The copy is renewed from Stripe whenever Stripe sends a message, and when it says that the paid time is over. Nothing about cards or payments is stored.
+
+A subscription gives Premium until `period_ends_at`. If it is not cancelled, it does so for three more days, because the message about the next payment can be late.
+
 ## 5. Entity Relationships
 
 The main relationships are:
@@ -666,6 +685,7 @@ The main relationships are:
 | User → AlgorithmAttempt | One-to-Many |
 | User → AchievementAward | One-to-Many |
 | User → Goal | One-to-Many |
+| User → PremiumAccount | One-to-One (optional) |
 | User → CoinEntry | One-to-Many |
 | User → Look | One-to-One (optional) |
 | User → UserLessonProgress | One-to-Many |
@@ -877,7 +897,6 @@ Potential future entities include:
 
 - Exercise.
 - TrainingSession.
-- Subscription.
 
 These entities are not part of the initial MVP database scope unless explicitly approved later.
 

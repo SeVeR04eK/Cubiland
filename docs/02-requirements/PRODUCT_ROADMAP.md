@@ -183,7 +183,7 @@ Release order and scope depend on user demand, validation, and product capacity.
 | Algorithm practice | D | Post-MVP; scope TBD |
 | Video lessons | D | Post-MVP; content and access TBD |
 | Premium lessons | D | Post-MVP; entitlement rules TBD |
-| Premium subscription | D | Post-MVP; Stripe provisional choice |
+| Premium subscription | D | Post-MVP; ready but switched off, rules in BR-PRE-001 to BR-PRE-010 |
 | Community chat | E | Post-MVP; ready but switched off, rules in BR-COM-007 to BR-COM-009 |
 | Competitions | E | Post-MVP; rules in BR-CMP-006 to BR-CMP-009 |
 | Leaderboards | C or E | Post-MVP; depends on ranking rules |

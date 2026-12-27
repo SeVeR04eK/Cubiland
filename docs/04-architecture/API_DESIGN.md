@@ -60,7 +60,7 @@ The production domain is deployment-specific and is not part of the API contract
 | 409 Conflict | Request conflicts with the current resource state |
 | 422 Unprocessable Entity | Request schema or field validation failed |
 | 429 Too Many Requests | Rate limit exceeded |
-| 503 Service Unavailable | A required security check or initial email delivery attempt is unavailable, or the readiness check failed |
+| 503 Service Unavailable | A required security check, the initial email delivery attempt or the payment service is unavailable, or the readiness check failed |
 | 500 Internal Server Error | Unexpected server error |
 
 ### 2.3 Naming Conventions
@@ -261,6 +261,8 @@ request. `POST /auth/email/change` accepts `new_email` and `password` and
 returns `204 No Content`; the old address stays in use until
 `POST /auth/email/confirm` receives the `token` of the link.
 `POST /auth/account/delete` accepts `password` and returns `204 No Content`.
+It ends the user's Premium first. If Stripe does not answer, it returns `503` and
+keeps the account. When only the answer was lost, Premium has ended all the same.
 
 | Status | Meaning |
 |---|---|
@@ -268,7 +270,7 @@ returns `204 No Content`; the old address stays in use until
 | `409` | Another account uses the new address, or it is the current one |
 | `422` | The new password or the new address is not accepted |
 | `429` | Too many requests, or too many wrong passwords |
-| `503` | A service that the check needs cannot be reached; nothing was changed |
+| `503` | A service that is needed cannot be reached; nothing was changed here |
 
 The API must not return password hashes or stored refresh-token hashes.
 
@@ -400,7 +402,7 @@ The backend validates allowed values. The frontend must not be treated as the so
 |---|---|---|---|
 | GET | `/users/me/data` | Download everything that is kept about the user | Authenticated |
 
-The answer is one JSON object, sent as the attachment `cubiland-data.json`. `exported_at` is the time of the download. Every other member is a list of records, also where there is only one: `account`, `email_changes`, `sign_ins`, `profile`, `settings`, `lessons`, `solve_sessions`, `solves`, `algorithm_attempts`, `algorithm_marks`, `chosen_algorithms`, `drill_results`, `achievements`, `goals`, `challenges`, `competitions`, `coins`, `look`, `friends`, `messages`, and `reports`.
+The answer is one JSON object, sent as the attachment `cubiland-data.json`. `exported_at` is the time of the download. Every other member is a list of records, also where there is only one: `account`, `email_changes`, `sign_ins`, `profile`, `settings`, `lessons`, `solve_sessions`, `solves`, `algorithm_attempts`, `algorithm_marks`, `chosen_algorithms`, `drill_results`, `achievements`, `goals`, `challenges`, `competitions`, `coins`, `look`, `premium`, `friends`, `messages`, and `reports`.
 
 All lists describe the same moment. Hashes of passwords and tokens are left out, and so are the emails that were sent to the user. The answer is sent while it is read from the database, so a failure in the middle ends it early and the JSON is then not complete.
 
@@ -681,7 +683,7 @@ Statistics are calculated from the authenticated user's solve records on every r
 | GET | `/statistics/times/{metric}/best` | Retrieve the solves of a best single or average | Authenticated |
 | GET | `/statistics/trends` | Retrieve the solve times over time | Authenticated |
 | GET | `/statistics/steps` | Retrieve how long each step of a solve takes | Authenticated |
-| GET | `/statistics/months` | Compare the solves of each month | Authenticated |
+| GET | `/statistics/months` | Compare the solves of each month | Authenticated, part of Premium |
 
 They cover every solve of the authenticated user, or one session with the query parameter `session_id`. A session the user does not have contains no solves, as in the solve history. Three have a limit: `/statistics/times` and `/statistics/times/{metric}/best` cover the newest 50,000 of these solves (see Section 8.3), and `/statistics/steps` the newest 100 with steps (see Section 8.6).
 
@@ -862,6 +864,7 @@ All times are whole milliseconds and include the penalty, except those of the st
 - `time_zone` is required. It is the IANA name of the user's time zone, which decides when a month begins.
 - `months` has the newest month first. A month without solves is missing. It goes back ten years.
 - `mean_ms` and `best_ms` leave out DNFs. Both are null if every solve of the month is a DNF.
+- Once Premium is switched on, users without it get `403 Forbidden`.
 
 ## 9. Practice API
 
@@ -1066,9 +1069,9 @@ The API does not say whether a goal is reached. The client compares it with `GET
   "starts_at": "2026-12-21T00:00:00Z",
   "ends_at": "2026-12-28T00:00:00Z",
   "items": [
-    { "kind": "SOLVES", "target": 50, "current": 32, "completed_at": null },
-    { "kind": "SOLVE_DAYS", "target": 4, "current": 4, "completed_at": "2026-12-24T18:02:11Z" },
-    { "kind": "DRILLS", "target": 5, "current": 0, "completed_at": null }
+    { "kind": "SOLVES", "target": 50, "current": 32, "completed_at": null, "is_locked": false },
+    { "kind": "SOLVE_DAYS", "target": 4, "current": 4, "completed_at": "2026-12-24T18:02:11Z", "is_locked": false },
+    { "kind": "DRILLS", "target": 5, "current": 0, "completed_at": null, "is_locked": true }
   ],
   "completed_count": 1
 }
@@ -1076,8 +1079,9 @@ The API does not say whether a goal is reached. The client compares it with `GET
 
 - `kind` is `SOLVES`, `SOLVE_DAYS`, `ALGORITHMS`, `CASES` or `DRILLS`.
 - `current` can be more than `target`, and fewer again after a solve was deleted. A completed challenge stays completed.
+- `is_locked` is true if the challenge needs Premium, which the user does not have. It does not count then.
 - `completed_count` counts the challenges of all weeks.
-- Without `/me` the answer has neither `current`, `completed_at` nor `completed_count`.
+- Without `/me` the answer has neither `current`, `completed_at`, `is_locked` nor `completed_count`.
 
 ## 12. Shop API
 
@@ -1500,9 +1504,68 @@ Every route answers with `404 Not Found` while the chat is switched off.
 
 ### 15.7 Features
 
-`GET /features` is public and tells the frontend which parts of the product are switched on: `{"chat": false}`. They follow from the settings of the server, such as `CHAT_ENABLED`.
+`GET /features` is public and tells the frontend which parts of the product are switched on: `{"chat": false, "premium": false}`. They follow from the settings of the server, such as `CHAT_ENABLED`.
 
-## 16. Authorization Rules
+## 16. Premium API
+
+Premium is a subscription that is paid at Stripe. Why it is built like this is recorded in [ADR-0016](decisions/ADR-0016-payments-with-stripe-checkout.md).
+
+### 16.1 Premium Endpoints
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| GET | `/premium/plans` | List what Premium costs | Public |
+| GET | `/premium/me` | Retrieve one's own subscription | Authenticated |
+| POST | `/premium/checkout` | Get the address of the page for paying | Authenticated |
+| POST | `/premium/portal` | Get the address of the page for changing or cancelling the subscription | Authenticated |
+| POST | `/webhooks/stripe` | Take a message of Stripe | Signed by Stripe |
+
+`GET /premium/plans`
+
+```json
+{
+  "items": [
+    { "plan": "MONTHLY", "amount": 499, "currency": "EUR" },
+    { "plan": "YEARLY", "amount": 4990, "currency": "EUR" }
+  ]
+}
+```
+
+`amount` is in the smallest unit of the currency. The prices are those at Stripe, and the API reads them again every hour.
+
+`GET /premium/me`
+
+```json
+{
+  "subscription": {
+    "plan": "YEARLY",
+    "period_ends_at": "2027-12-26T18:02:11Z",
+    "is_cancelled": false,
+    "is_past_due": false
+  }
+}
+```
+
+- `subscription` is null without Premium.
+- `?paid=true` makes the API ask Stripe when it knows of no subscription. The page after a payment sends it, so that Premium begins even if the message from Stripe is lost.
+- `period_ends_at` is when the subscription is paid again, or when it ends if `is_cancelled` is true.
+- `is_past_due` is true while Stripe tries a failed payment again.
+
+`POST /premium/checkout` accepts `{"plan": "YEARLY"}`. This request and `POST /premium/portal` return `{"url": "https://checkout.stripe.com/…"}`, to which the frontend leads. Each address belongs to one user and works for a short time. Every address can ask for them 20 times an hour.
+
+| Status | Meaning |
+|---|---|
+| `404` | Premium is switched off, or the user of `/premium/portal` has never paid |
+| `409` | The user of `/premium/checkout` already has Premium |
+| `503` | Stripe does not answer. Nothing was charged |
+
+### 16.2 Messages of Stripe
+
+`POST /webhooks/stripe` returns `204 No Content`, or `400 Bad Request` if the signature of the message is wrong or older than five minutes. It uses only the messages `customer.subscription.*` and `customer.deleted`. A message says whose subscription has changed; what it is now is always read from Stripe, so the order of the messages does not matter, and neither does one that comes twice. If Stripe does not answer that question, the API returns `503`, and Stripe sends the message again later.
+
+The route also works while Premium is switched off, because subscriptions can still be running then.
+
+## 17. Authorization Rules
 
 The API uses role-based access control with the roles `USER` and `ADMIN`.
 
@@ -1512,6 +1575,7 @@ The API uses role-based access control with the roles `USER` and `ADMIN`.
 | Visible profiles of others | Read / Report | Read / Report / Hide |
 | Own competition solves | Read / Create | Read / Create |
 | Own friends, requests and invitation link | Read / Create / Delete | Read / Create / Delete |
+| Own subscription | Read / Create / Change at Stripe | Read / Create / Change at Stripe |
 | Own chat messages | Read / Create / Delete | Read / Create / Delete |
 | Chat messages of others | Read / Report | Read / Report / Delete |
 | Own settings | Read / Update | Read / Update |
@@ -1529,9 +1593,11 @@ The API uses role-based access control with the roles `USER` and `ADMIN`.
 | Media management | No access | Authorized management |
 | Visits | No access | Read |
 
+Premium is no role. Whether a user has it is checked against the subscription for every request that needs it.
+
 All ownership and role checks are performed by the backend. Administrative permissions must never be inferred from frontend state or route visibility.
 
-## 17. Pagination, Filtering and Sorting
+## 18. Pagination, Filtering and Sorting
 
 Collection endpoints use offset pagination where the result set can grow.
 
@@ -1548,7 +1614,7 @@ Each endpoint documents which filters and sorting fields it supports. Unsupporte
 
 Cursor pagination is not required for the MVP and may be introduced later if scale or query performance requires it.
 
-## 18. API Versioning
+## 19. API Versioning
 
 The API uses URL-based versioning.
 
@@ -1558,7 +1624,7 @@ Initial version:
 
 Breaking changes that cannot be introduced compatibly require a new API version. Backward-compatible additions may be introduced within the current version.
 
-## 19. Validation and Error Handling
+## 20. Validation and Error Handling
 
 All incoming requests are validated by the backend.
 
@@ -1575,7 +1641,7 @@ Validation includes:
 
 The API distinguishes validation, authentication, authorization, not-found, conflict, rate-limit and unexpected internal errors. The response format is defined in Section 3.4.
 
-## 20. API Security Requirements
+## 21. API Security Requirements
 
 The API must:
 
@@ -1592,7 +1658,7 @@ The API must:
 
 Detailed token lifecycle, cookie/header transport, password policy and security controls are defined in `AUTHENTICATION_AND_SECURITY.md`.
 
-## 21. API Documentation
+## 22. API Documentation
 
 FastAPI generates the OpenAPI schema and interactive API documentation.
 
@@ -1608,7 +1674,7 @@ The OpenAPI contract must describe:
 
 The documented API contract must remain consistent with implemented backend behavior.
 
-## 22. Remaining Decisions
+## 23. Remaining Decisions
 
 The following items are intentionally outside the scope of this API contract or require product/security policy decisions:
 
@@ -1623,7 +1689,7 @@ The following items are intentionally outside the scope of this API contract or 
 
 The API conventions, endpoint groups, pagination contract, solve payload conventions, learning progress states, content publication behavior and media upload flow are defined for the MVP.
 
-## 23. Related Documents
+## 24. Related Documents
 
 - `SYSTEM_ARCHITECTURE.md`
 - `BACKEND_ARCHITECTURE.md`

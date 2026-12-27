@@ -21,6 +21,7 @@ import {
   LessonPage,
 } from '@/features/learning';
 import { DrillPage, DrillResultPage, PracticePage } from '@/features/practice';
+import { CheckoutPage, PremiumPage } from '@/features/premium';
 import {
   ChallengesPage,
   ChatPage,
@@ -60,6 +61,7 @@ import { PageLoading } from './pages/PageLoading';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { RouteErrorPage } from './pages/RouteErrorPage';
 import { RulesPage } from './pages/RulesPage';
+import { RequireFeature } from './RequireFeature';
 
 /** The solve history was part of the timer, and people may have kept its address. */
 function toStatistics({ params, request }: LoaderFunctionArgs) {
@@ -311,6 +313,17 @@ export const routes: RouteObject[] = [
                 path: 'community/news/:slug',
                 element: <ArticlePage />,
                 handle: { back: { label: 'News', to: () => NEWS_PATH } } satisfies PageFrame,
+              },
+              {
+                path: 'premium',
+                element: <RequireFeature name="premium" />,
+                children: [
+                  { index: true, element: <PremiumPage /> },
+                  {
+                    element: <RequireAuth />,
+                    children: [{ path: 'checkout', element: <CheckoutPage /> }],
+                  },
+                ],
               },
               { path: 'people/:username', element: <PersonPage /> },
               { path: 'friends', element: <InvitationPage /> },

@@ -1,7 +1,7 @@
 import asyncio
 import re
 from datetime import UTC, datetime, timedelta
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock, call
 
 import pytest
 
@@ -10,6 +10,7 @@ from src.modules.identity.application.account_emails import (
 )
 from src.modules.identity.application.account_service import AccountService
 from src.modules.identity.application.email_outbox import EmailDeliveryMessage
+from src.modules.identity.application.exceptions import SubscriptionNotEndedError
 from src.modules.identity.domain.entities.email_change import EmailChange
 from src.modules.identity.domain.entities.refresh_session import RefreshSession
 from src.modules.identity.domain.entities.user import User
@@ -220,6 +221,32 @@ def test_account_is_deleted_only_with_its_password() -> None:
 
     asyncio.run(service.delete_account(USER_ID, CURRENT, IP))
     work.users.delete.assert_awaited_once_with(USER_ID)
+
+
+def test_subscription_is_ended_before_the_account_is_deleted() -> None:
+    steps = Mock()
+    steps.end = AsyncMock()
+    steps.delete = AsyncMock()
+    service, work = _account(subscriptions=steps)
+    work.users.delete = steps.delete
+
+    with pytest.raises(InvalidCredentialsError):
+        asyncio.run(service.delete_account(USER_ID, "a wrong passphrase", IP))
+    steps.end.assert_not_awaited()
+
+    asyncio.run(service.delete_account(USER_ID, CURRENT, IP))
+    assert steps.mock_calls == [call.end(USER_ID), call.delete(USER_ID)]
+
+
+def test_account_is_kept_while_its_subscription_cannot_be_ended() -> None:
+    subscriptions = Mock(end=AsyncMock(side_effect=SubscriptionNotEndedError))
+    service, work = _account(subscriptions=subscriptions)
+    work.users.delete = AsyncMock()
+
+    with pytest.raises(SubscriptionNotEndedError):
+        asyncio.run(service.delete_account(USER_ID, CURRENT, IP))
+
+    work.users.delete.assert_not_awaited()
 
 
 def test_account_is_kept_when_another_device_changed_the_password() -> None:

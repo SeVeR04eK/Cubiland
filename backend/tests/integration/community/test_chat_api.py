@@ -187,11 +187,11 @@ async def test_there_is_no_chat_until_it_is_switched_on(
     api: CommunityApi, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     api.act_as(await api.add_person("marta"))
-    assert await api.json("GET", "features") == {"chat": True}
+    assert (await api.json("GET", "features"))["chat"] is True
 
     monkeypatch.setattr(settings, "chat_enabled", False)
 
-    assert await api.json("GET", "features") == {"chat": False}
+    assert (await api.json("GET", "features"))["chat"] is False
     assert await api.status("GET", ROOM) == 404
     assert await api.status("POST", ROOM, json={"text": "Hello"}) == 404
 

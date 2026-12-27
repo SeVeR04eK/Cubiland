@@ -50,9 +50,8 @@ The design marks these points as not decided or as samples:
 
 | Area | Open point |
 |---|---|
-| Statistics | Which long-term trends belong to Premium |
 | Profile | Achievements, stars, levels and coins are decided in [BUSINESS_RULES.md](../02-requirements/BUSINESS_RULES.md), sections 7 to 9 |
-| Shop and Premium | The items and their prices are decided in [BUSINESS_RULES.md](../02-requirements/BUSINESS_RULES.md), section 10. What belongs to Free or Premium is a sample; Stripe as the payment service is not final |
+| Shop and Premium | The items and their prices are decided in [BUSINESS_RULES.md](../02-requirements/BUSINESS_RULES.md), section 10. What belongs to Free and to Premium is decided in section 11; the prices in the design are a proposal |
 | Algorithms, CFOP drills | Planned after the first release |
 
 The layout between 390 px and 1440 px is not designed yet.

@@ -10,6 +10,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.composition.identity import build_identity_unit_of_work
+from src.composition.premium_access import PremiumSubscriptions
 from src.core.config import settings
 from src.infrastructure.database.session import get_session
 from src.infrastructure.redis import get_redis_client
@@ -117,6 +118,7 @@ async def get_account_service(
         clock=SystemClock(),
         compromised_password_checker=_compromised_password_checker(),
         account_login_throttle=_account_login_throttle(),
+        subscriptions=PremiumSubscriptions(session),
         frontend_url=settings.frontend_url,
     )
 

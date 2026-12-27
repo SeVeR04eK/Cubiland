@@ -6,6 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useAuthStore } from '@/features/identity';
 import { jsonResponse, setAuthState } from '@/features/identity/test/fixtures';
+import { stubApi } from '@/features/learning/test/fixtures';
+import { premiumAnswers } from '@/features/premium/test/fixtures';
 import { achievements, stubProgression } from '@/features/progression/test/fixtures';
 import { createTestClient, stubPhone } from '@/features/solving/test/fixtures';
 
@@ -75,6 +77,22 @@ describe('AppLayout', () => {
     await user.click(screen.getByRole('button', { name: 'Account menu' }));
     return user;
   }
+
+  it('leads to Premium only where it can be bought', async () => {
+    renderLayout();
+    await openMenu();
+    expect(await screen.findByRole('link', { name: 'Timer settings' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Premium' })).not.toBeInTheDocument();
+    cleanup();
+
+    stubApi(premiumAnswers(null));
+    renderLayout();
+    await openMenu();
+    expect(await screen.findByRole('link', { name: 'Premium' })).toHaveAttribute(
+      'href',
+      '/premium',
+    );
+  });
 
   it('shows the logo, the destinations, the account and the page', () => {
     renderLayout('/account');
