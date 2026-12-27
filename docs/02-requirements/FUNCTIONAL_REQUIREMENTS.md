@@ -226,14 +226,14 @@ There is one role, `ADMIN`, which is given with a command on the server. Changes
 
 ## 15. Notifications and Reminders
 
-The Phase 1 inventory contains a "Lesson Reminders" feature: a cron-style reminder that notifies users to take their lessons on a recurring schedule.
+An email can remind users of their next lesson. The rules are BR-CNT-003 to BR-CNT-005 in [BUSINESS_RULES.md](BUSINESS_RULES.md).
 
 | ID | Requirement | Priority |
 |---|---|---|
-| FR-NOT-001 | Reminder and notification functionality MUST NOT be specified beyond confirmed product intent. | TBD |
-| FR-NOT-002 | If notifications are approved, users MUST be able to manage the supported notification preferences. | TBD |
+| FR-NOT-001 | The system SHOULD remind users who have turned it on of their next lesson, on the days and at the time that they have chosen. | SHOULD |
+| FR-NOT-002 | Users MUST be able to change and turn off the reminders on their account page, and to turn them off from every reminder without signing in. | MUST |
 
-The reminder schedule/cron cadence, notification channels, opt-in policy, and reminder cadence require clarification.
+Other notifications, such as those about friends or challenges, and other channels than email are TBD.
 
 ## 16. Cross-Cutting Functional Requirements
 

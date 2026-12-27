@@ -15,7 +15,13 @@ logger = structlog.get_logger("identity.email")
 class ConsoleEmailProvider:
     """Print development-only email content, including its sensitive token."""
 
-    async def send(self, recipient: str, subject: str, body: str) -> None:
+    async def send(
+        self,
+        recipient: str,
+        subject: str,
+        body: str,
+        unsubscribe_url: str | None = None,
+    ) -> None:
         try:
             self._write_email(recipient, subject, body)
         except OSError as error:
@@ -48,9 +54,23 @@ class ResendEmailProvider:
         self._api_key = api_key
         self._sender = sender
 
-    async def send(self, recipient: str, subject: str, body: str) -> None:
+    async def send(
+        self,
+        recipient: str,
+        subject: str,
+        body: str,
+        unsubscribe_url: str | None = None,
+    ) -> None:
         try:
-            await self._send(recipient, subject, body)
+            await self._send(
+                {
+                    "from": self._sender,
+                    "to": [recipient],
+                    "subject": subject,
+                    "text": body,
+                    **_unsubscribe_headers(unsubscribe_url),
+                }
+            )
         except httpx.HTTPStatusError as error:
             status_code = error.response.status_code
             logger.error(
@@ -72,7 +92,7 @@ class ResendEmailProvider:
             )
             raise EmailDeliveryError(error_code="provider_transport_error") from None
 
-    async def _send(self, recipient: str, subject: str, body: str) -> None:
+    async def _send(self, email: dict[str, object]) -> None:
         async with httpx.AsyncClient(timeout=10.0) as client:
             response = await client.post(
                 "https://api.resend.com/emails",
@@ -80,12 +100,7 @@ class ResendEmailProvider:
                     "Authorization": f"Bearer {self._api_key.get_secret_value()}",
                     "Content-Type": "application/json",
                 },
-                json={
-                    "from": self._sender,
-                    "to": [recipient],
-                    "subject": subject,
-                    "text": body,
-                },
+                json=email,
             )
             response.raise_for_status()
             try:
@@ -100,6 +115,17 @@ class ResendEmailProvider:
                 or not payload["id"]
             ):
                 raise EmailDeliveryError(error_code="invalid_provider_response")
+
+
+def _unsubscribe_headers(url: str | None) -> dict[str, object]:
+    if url is None:
+        return {}
+    return {
+        "headers": {
+            "List-Unsubscribe": f"<{url}>",
+            "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+        }
+    }
 
 
 def build_email_provider(config: Settings = settings) -> EmailProvider:

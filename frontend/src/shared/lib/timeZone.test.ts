@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { localTimeZone } from './timeZone';
+import { isSameClock, localTimeZone } from './timeZone';
 
 function stubTimeZone(timeZone: string | undefined) {
   const { resolvedOptions } = Intl.DateTimeFormat.prototype;
@@ -21,5 +21,16 @@ describe('localTimeZone', () => {
   ])('turns %s into %s', (timeZone, name) => {
     stubTimeZone(timeZone);
     expect(localTimeZone()).toBe(name);
+  });
+});
+
+describe('isSameClock', () => {
+  it.each([
+    ['Europe/Warsaw', 'Europe/Warsaw', true],
+    ['Asia/Calcutta', 'Asia/Kolkata', true],
+    ['Europe/Warsaw', 'America/New_York', false],
+    ['Europe/Warsaw', 'Mars/Olympus', false],
+  ])('compares %s with %s', (one, other, isSame) => {
+    expect(isSameClock(one, other)).toBe(isSame);
   });
 });

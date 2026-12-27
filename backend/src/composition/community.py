@@ -14,6 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.composition.features import chat_is_on
+from src.composition.task_session import task_session
 from src.composition.user_profiles import admin_id, current_user_id, viewer_id
 from src.infrastructure.database.session import get_session
 from src.modules.community.application.chat_service import ChatService
@@ -88,21 +89,8 @@ async def get_leaderboard_service(
 @asynccontextmanager
 async def open_leaderboards() -> AsyncIterator[LeaderboardService]:
     """The service with a connection of its own, for a task."""
-    async with _task_session() as session:
+    async with task_session() as session:
         yield build_leaderboard_service(session)
-
-
-@asynccontextmanager
-async def _task_session() -> AsyncIterator[AsyncSession]:
-    # Imported lazily, as in the Celery tasks.
-    from src.infrastructure.database.engine import SessionFactory, engine
-
-    try:
-        async with SessionFactory() as session:
-            yield session
-    finally:
-        # The connections belong to the event loop of this run.
-        await engine.dispose()
 
 
 async def get_moderation_service(
@@ -124,7 +112,7 @@ async def getbuild_chat_service(
 @asynccontextmanager
 async def open_chat() -> AsyncIterator[ChatService]:
     """The service with a connection of its own, for a task."""
-    async with _task_session() as session:
+    async with task_session() as session:
         yield build_chat_service(session)
 
 

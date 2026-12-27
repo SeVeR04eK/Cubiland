@@ -42,6 +42,10 @@ const SECTIONS: TextSection[] = [
           For every device that is signed in, the name of its browser and system and when it was
           last used, so that you can recognise it.
         </p>
+        <p>
+          If you turn on lesson reminders, the days, the time and your time zone. They are gone when
+          you turn the reminders off.
+        </p>
       </>
     ),
   },

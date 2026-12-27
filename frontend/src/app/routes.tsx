@@ -42,6 +42,7 @@ import {
   SettingsPage,
 } from '@/features/profile';
 import { AchievementsPage, ProfileLayout, StarsPage } from '@/features/progression';
+import { StopRemindersPage } from '@/features/reminders';
 import { CoinsPage, ShopLayout, ShopPage, TryOut, YoursPage } from '@/features/shop';
 import { TimerPage } from '@/features/solving';
 import { ArticlePage, NEWS_PATH, NewsPage } from '@/features/news';
@@ -343,6 +344,7 @@ export const routes: RouteObject[] = [
               { path: 'friends', element: <InvitationPage /> },
               { path: 'privacy', element: <PrivacyPage /> },
               { path: 'rules', element: <RulesPage /> },
+              { path: 'stop-reminders', element: <StopRemindersPage /> },
               { path: '*', element: <NotFoundPage /> },
             ],
           },

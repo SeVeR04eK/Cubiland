@@ -86,6 +86,7 @@ cubiland/
 │   │   │   ├── practice/
 │   │   │   ├── premium/
 │   │   │   ├── progression/
+│   │   │   ├── reminders/
 │   │   │   ├── shop/
 │   │   │   ├── solving/
 │   │   │   ├── statistics/

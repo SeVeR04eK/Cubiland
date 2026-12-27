@@ -57,7 +57,19 @@ class Subscriptions(Protocol):
 
 
 class EmailProvider(Protocol):
-    async def send(self, recipient: str, subject: str, body: str) -> None: ...
+    async def send(
+        self,
+        recipient: str,
+        subject: str,
+        body: str,
+        unsubscribe_url: str | None = None,
+    ) -> None:
+        """Send the email.
+
+        Mail programs offer to unsubscribe if there is an address for it, which a
+        POST request to that address does (RFC 8058).
+        """
+        ...
 
 
 class IdentityClock(Protocol):

@@ -20,6 +20,7 @@ from src.composition.news import build_news_router
 from src.composition.practice import build_practice_router
 from src.composition.premium import build_premium_router
 from src.composition.progression import build_progression_router
+from src.composition.reminders import build_reminders_router
 from src.composition.shop import build_shop_router
 from src.composition.solving import build_solving_router
 from src.composition.statistics import build_statistics_router
@@ -99,6 +100,7 @@ api_router.include_router(build_progression_router())
 api_router.include_router(build_shop_router())
 api_router.include_router(build_news_router())
 api_router.include_router(build_premium_router())
+api_router.include_router(build_reminders_router())
 api_router.include_router(build_data_export_router())
 api_router.include_router(build_admin_courses_router())
 api_router.include_router(build_admin_visits_router())

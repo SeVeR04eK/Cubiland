@@ -94,7 +94,13 @@ def test_email_batch_continues_after_payload_decryption_failure(
             self.attempted: list[str] = []
             self.delivered: list[str] = []
 
-        async def send(self, recipient: str, subject: str, body: str) -> None:
+        async def send(
+            self,
+            recipient: str,
+            subject: str,
+            body: str,
+            unsubscribe_url: str | None = None,
+        ) -> None:
             self.attempted.append(recipient)
             if recipient == "failed@example.com":
                 raise EmailDeliveryError()
@@ -145,7 +151,13 @@ def test_failed_email_delivery_preserves_outbox_for_retry() -> None:
     class FlakyProvider(CapturingEmailProvider):
         fail = True
 
-        async def send(self, recipient: str, subject: str, body: str) -> None:
+        async def send(
+            self,
+            recipient: str,
+            subject: str,
+            body: str,
+            unsubscribe_url: str | None = None,
+        ) -> None:
             if self.fail:
                 raise EmailDeliveryError("provider response must remain private")
             await super().send(recipient, subject, body)
@@ -210,7 +222,13 @@ def test_email_outbox_persists_bounded_exponential_retries() -> None:
     current_time = [NOW]
 
     class AlwaysFailingProvider:
-        async def send(self, recipient: str, subject: str, body: str) -> None:
+        async def send(
+            self,
+            recipient: str,
+            subject: str,
+            body: str,
+            unsubscribe_url: str | None = None,
+        ) -> None:
             raise EmailDeliveryError()
 
     clock = SimpleNamespace(now=lambda: current_time[0])
@@ -254,7 +272,13 @@ def test_permanent_email_failure_is_not_retried() -> None:
     )
 
     class RejectedProvider:
-        async def send(self, recipient: str, subject: str, body: str) -> None:
+        async def send(
+            self,
+            recipient: str,
+            subject: str,
+            body: str,
+            unsubscribe_url: str | None = None,
+        ) -> None:
             raise PermanentEmailDeliveryError(error_code="provider_http_400")
 
     dispatcher = EmailOutboxDispatcher(work, RejectedProvider(), FakeClock())
@@ -283,7 +307,13 @@ def test_unexpected_provider_exception_is_persisted_for_retry() -> None:
     )
 
     class UnexpectedProvider:
-        async def send(self, recipient: str, subject: str, body: str) -> None:
+        async def send(
+            self,
+            recipient: str,
+            subject: str,
+            body: str,
+            unsubscribe_url: str | None = None,
+        ) -> None:
             raise RuntimeError("provider response included secret data")
 
     dispatcher = EmailOutboxDispatcher(work, UnexpectedProvider(), FakeClock())

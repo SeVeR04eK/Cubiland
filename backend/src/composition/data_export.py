@@ -51,6 +51,7 @@ from src.modules.progression.infrastructure.models import (
     CompletedChallengeModel,
     GoalModel,
 )
+from src.modules.reminders.infrastructure.models import LessonReminderModel
 from src.modules.shop.infrastructure.models import CoinEntryModel, LookModel
 from src.modules.solving.infrastructure.models import SolveModel, SolveSessionModel
 from src.modules.user_profiles.infrastructure.models import (
@@ -310,6 +311,15 @@ def _premium(user_id: UUID) -> Select[*tuple[object, ...]]:
     ).where(PremiumAccountModel.user_id == user_id)
 
 
+def _lesson_reminder(user_id: UUID) -> Select[*tuple[object, ...]]:
+    return select(
+        LessonReminderModel.weekdays,
+        LessonReminderModel.time,
+        LessonReminderModel.time_zone,
+        LessonReminderModel.last_sent_at,
+    ).where(LessonReminderModel.user_id == user_id)
+
+
 SECTIONS: dict[str, SectionQuery] = {
     "account": _account,
     "email_changes": _email_changes,
@@ -330,6 +340,7 @@ SECTIONS: dict[str, SectionQuery] = {
     "coins": _coins,
     "look": _look,
     "premium": _premium,
+    "lesson_reminder": _lesson_reminder,
     "friends": _friends,
     "messages": _messages,
     "reports": _reports,

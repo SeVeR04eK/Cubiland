@@ -84,6 +84,7 @@ class EmailOutboxDispatcher:
                 recipient=message.recipient,
                 subject=message.subject,
                 body=message.body,
+                unsubscribe_url=message.unsubscribe_url,
             )
         except EmailDeliveryError as error:
             await self._record_failure(message, lease_token, error)

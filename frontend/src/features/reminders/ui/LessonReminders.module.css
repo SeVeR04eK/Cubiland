@@ -1,0 +1,108 @@
+.head {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.explanation {
+  margin-top: 16px;
+  color: var(--text-quiet);
+  font: var(--type-reading);
+}
+
+.schedule {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 32px;
+  margin-top: 24px;
+}
+
+.days {
+  display: grid;
+  flex: 1 1 380px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* As the label of the field beside it. */
+.legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font: var(--type-label);
+}
+
+.day {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 52px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-control);
+  font: var(--type-label);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-feedback) ease,
+    color var(--duration-feedback) ease;
+}
+
+.day:has(:checked) {
+  border-color: var(--sheet-ink);
+  background-color: var(--sheet-ink);
+  color: #fff;
+}
+
+.day:has(:disabled) {
+  cursor: default;
+}
+
+.day:has(:focus-visible) {
+  outline: 3px solid var(--action-ground);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .day:not(:has(:checked)):hover {
+    background-color: var(--soft);
+  }
+}
+
+.time {
+  flex: 0 1 180px;
+}
+
+.elsewhere {
+  flex-basis: 100%;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+@media (max-width: 959px) {
+  .explanation {
+    margin-top: 10px;
+  }
+
+  .days {
+    flex-basis: 100%;
+  }
+
+  .time {
+    flex-grow: 1;
+  }
+}
+
+/* The names of the days need every pixel here. */
+@media (max-width: 359px) {
+  .days {
+    gap: 4px;
+  }
+
+  .day {
+    font: var(--type-small-strong);
+  }
+}

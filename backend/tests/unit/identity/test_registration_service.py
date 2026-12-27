@@ -49,7 +49,13 @@ def test_registration_creates_account_and_profile_in_one_transaction() -> None:
             super().__init__()
             self.commits_at_send = 0
 
-        async def send(self, recipient: str, subject: str, body: str) -> None:
+        async def send(
+            self,
+            recipient: str,
+            subject: str,
+            body: str,
+            unsubscribe_url: str | None = None,
+        ) -> None:
             self.commits_at_send = work.commits
             await super().send(recipient, subject, body)
 
@@ -153,7 +159,13 @@ async def test_resending_verification_delivers_synchronously_without_celery(
             self.completed = False
             self.commits_at_send = 0
 
-        async def send(self, recipient: str, subject: str, body: str) -> None:
+        async def send(
+            self,
+            recipient: str,
+            subject: str,
+            body: str,
+            unsubscribe_url: str | None = None,
+        ) -> None:
             self.commits_at_send = work.commits
             self.started.set()
             await self.release.wait()
@@ -226,7 +238,13 @@ async def test_resend_provider_failure_persists_retryable_outbox_state() -> None
     work = FakeUnitOfWork(users, FakeSessions([]))
 
     class FailingProvider:
-        async def send(self, recipient: str, subject: str, body: str) -> None:
+        async def send(
+            self,
+            recipient: str,
+            subject: str,
+            body: str,
+            unsubscribe_url: str | None = None,
+        ) -> None:
             raise EmailDeliveryError(error_code="provider_unavailable")
 
     service = RegistrationService(

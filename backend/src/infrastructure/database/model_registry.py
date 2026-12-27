@@ -46,6 +46,7 @@ from src.modules.progression.infrastructure.models import (
     CompletedChallengeModel,
     GoalModel,
 )
+from src.modules.reminders.infrastructure.models import LessonReminderModel
 from src.modules.shop.infrastructure.models import CoinEntryModel, LookModel
 from src.modules.solving.infrastructure.models import SolveModel, SolveSessionModel
 from src.modules.user_profiles.infrastructure.models import (
@@ -79,6 +80,7 @@ __all__ = [
     "LookModel",
     "MediaAssetModel",
     "PasswordResetTokenModel",
+    "LessonReminderModel",
     "PremiumAccountModel",
     "RefreshSessionModel",
     "ReportModel",

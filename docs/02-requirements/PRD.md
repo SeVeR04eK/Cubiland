@@ -223,7 +223,7 @@ The following questions are tracked as TBD decisions. Where a decision has alrea
 |---|---|---|---|
 | 1 | What exact learning methods and course content are included in the MVP? | **Decided 2026-11-22** | Only the beginner 3×3×3 course is included in MVP. CFOP is excluded. |
 | 2 | Is CFOP included in the MVP, and what is the distinction between the CFOP and Full CFOP feature entries? | **Decided 2026-11-22** | Both CFOP and Full CFOP are excluded from MVP. |
-| 3 | What is the intended schedule, cadence, and notification channels for Lesson Reminders? | Open | Reminder functionality is intended as a cron-style reminder for users to take lessons. |
+| 3 | What is the intended schedule, cadence, and notification channels for Lesson Reminders? | **Decided 2026-12-27** | Emails on the days and at the time that the user chooses. See `BUSINESS_RULES.md`, section 14. |
 | 4 | Which statistics are available to free users, and which require Premium? | **Decided 2026-12-26** | Only the comparison of the months requires Premium. |
 | 5 | Which challenges or tasks are included in the initial release? | **Decided 2026-11-22** | Practice challenges are excluded from MVP. |
 | 6 | How are user levels calculated, and what do they unlock? | **Decided 2026-12-26** | From the stars alone. A level unlocks nothing. |

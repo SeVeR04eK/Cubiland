@@ -231,6 +231,7 @@ class SqlAlchemyEmailOutboxRepository:
                 "recipient": message.recipient,
                 "subject": message.subject,
                 "body": message.body,
+                "unsubscribe_url": message.unsubscribe_url,
             },
             separators=(",", ":"),
         ).encode("utf-8")
@@ -253,6 +254,8 @@ class SqlAlchemyEmailOutboxRepository:
                 subject=payload["subject"],
                 body=payload["body"],
                 attempt_count=model.attempt_count,
+                # Emails that were waiting before there was such an address have none.
+                unsubscribe_url=payload.get("unsubscribe_url"),
             )
         except (
             InvalidToken,

@@ -374,7 +374,13 @@ async def test_failed_email_delivery_is_recoverable_and_verification_is_single_u
             self.attempts: list[tuple[str, str, str]] = []
             self.delivered: list[tuple[str, str, str]] = []
 
-        async def send(self, recipient: str, subject: str, body: str) -> None:
+        async def send(
+            self,
+            recipient: str,
+            subject: str,
+            body: str,
+            unsubscribe_url: str | None = None,
+        ) -> None:
             self.attempts.append((recipient, subject, body))
             if self.fail:
                 raise EmailDeliveryError("private provider response")
