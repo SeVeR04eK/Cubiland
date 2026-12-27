@@ -6,6 +6,7 @@ from typing import Protocol
 from uuid import UUID
 
 from src.shared.domain import UserId
+from src.shared.language import Language
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -27,6 +28,7 @@ class Learner:
     # None before the first lesson, because they still have to choose a course.
     next_lesson: NextLesson | None
     has_lessons_left: bool
+    language: Language
 
 
 class Learners(Protocol):

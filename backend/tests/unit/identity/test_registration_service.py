@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.modules.identity.application.account_emails import render_verify_email
+from src.modules.identity.application.account_emails import account_emails_in
 from src.modules.identity.application.account_profiles import AccountProfile
 from src.modules.identity.application.auth_service import AuthService
 from src.modules.identity.application.exceptions import EmailDeliveryError
@@ -24,6 +24,7 @@ from src.modules.identity.domain.exceptions import (
 from src.modules.identity.domain.value_objects.email import Email
 from src.modules.identity.domain.value_objects.password_hash import PasswordHash
 from src.modules.identity.domain.value_objects.role import Role
+from src.shared.language import Language
 from tests.unit.identity.fakes import (
     NOW,
     USER_ID,
@@ -212,9 +213,8 @@ async def test_resending_verification_delivers_synchronously_without_celery(
     resend_body = provider.emails[0][2]
     resend_match = re.search(r"/verify-email\?token=([^\s&]+)", resend_body)
     assert resend_match is not None
-    assert resend_body == render_verify_email(
-        "http://localhost:3000", resend_match.group(1)
-    )
+    texts = account_emails_in(Language.ENGLISH, "http://localhost:3000")
+    assert resend_body == texts.verify_email(resend_match.group(1)).body
     assert (
         fresh_token.token_hash
         == hashlib.sha256(resend_match.group(1).encode()).hexdigest()

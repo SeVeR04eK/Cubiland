@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.composition.identity import build_identity_unit_of_work
 from src.composition.premium_access import PremiumSubscriptions
 from src.core.config import settings
+from src.core.request_language import request_language
 from src.infrastructure.database.session import get_session
 from src.infrastructure.redis import get_redis_client
 from src.modules.identity.application.account_service import AccountService
@@ -60,6 +61,7 @@ from src.modules.identity.presentation.cookies import (
 from src.modules.identity.presentation.sealed_cookies import FernetSeal
 from src.shared.clock import SystemClock
 from src.shared.domain import InvalidUserIdError, UserId
+from src.shared.language import Language
 
 bearer_scheme = HTTPBearer(auto_error=False)
 security_logger = structlog.get_logger("security")
@@ -85,6 +87,7 @@ class AuthenticatedUser:
 
 async def get_registration_service(
     session: Annotated[AsyncSession, Depends(get_session)],
+    language: Annotated[Language, Depends(request_language)],
 ) -> RegistrationService:
     return RegistrationService(
         unit_of_work=build_identity_unit_of_work(session),
@@ -93,11 +96,13 @@ async def get_registration_service(
         email_provider=build_email_provider(),
         compromised_password_checker=_compromised_password_checker(),
         frontend_url=settings.frontend_url,
+        language=language,
     )
 
 
 async def get_password_reset_service(
     session: Annotated[AsyncSession, Depends(get_session)],
+    language: Annotated[Language, Depends(request_language)],
 ) -> PasswordResetService:
     return PasswordResetService(
         unit_of_work=build_identity_unit_of_work(session),
@@ -106,6 +111,7 @@ async def get_password_reset_service(
         clock=SystemClock(),
         compromised_password_checker=_compromised_password_checker(),
         frontend_url=settings.frontend_url,
+        language=language,
     )
 
 
@@ -125,6 +131,7 @@ async def get_auth_service(
 
 async def get_account_service(
     session: Annotated[AsyncSession, Depends(get_session)],
+    language: Annotated[Language, Depends(request_language)],
 ) -> AccountService:
     return AccountService(
         unit_of_work=build_identity_unit_of_work(session),
@@ -134,6 +141,7 @@ async def get_account_service(
         account_login_throttle=_account_login_throttle(),
         subscriptions=PremiumSubscriptions(session),
         frontend_url=settings.frontend_url,
+        language=language,
     )
 
 
