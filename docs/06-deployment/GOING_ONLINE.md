@@ -45,6 +45,8 @@ data; most offer it in their settings.
 - [ ] Point the `A` record of the domain to the server. Add no `AAAA` record.
 - [ ] Verify the domain at Resend. It shows the DNS records for SPF and DKIM. Add a
       DMARC record too, at first `v=DMARC1; p=none`.
+- [ ] Look up how many emails a day your plan at Resend allows. Every user who turns
+      on lesson reminders gets up to one a day.
 - [ ] Create the bucket for the backups, and keys that reach only this bucket.
 - [ ] Create the pair of keys for the backups on your computer, and put the private
       one into your password manager.

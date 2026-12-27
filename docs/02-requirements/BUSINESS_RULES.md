@@ -286,14 +286,16 @@ The design names 4.99 € a month and 49.90 € a year. The real prices are thos
 |---|---|
 | BR-CNT-001 | Learning content must be approved and published before being made available to users. |
 | BR-CNT-002 | **Decided 2026-12-26:** Administrators write the speedcubing news in the admin panel, in their own words and without pictures of others. An article names the page that the news is from, unless it is about Cubiland itself. Everyone can read a published article, also without an account. It keeps its address and its date when it is changed, or withdrawn and published again. How often there are news is **TBD**. |
-| BR-CNT-003 | The schedule, cadence, and notification channels for Lesson Reminders are **TBD** and must be clarified before requirements are defined. |
+| BR-CNT-003 | **Decided 2026-12-27:** Lesson reminders are emails and are off until a user turns them on. The user chooses the days of the week and the time, which is that of the time zone they were in. On a device in another zone they can change to that one, which never happens by itself. The email names the next lesson, by the same rule as the overview. |
+| BR-CNT-004 | **Decided 2026-12-27:** No reminder comes on a day on which the user has already begun or completed a lesson, nor when they have no lesson left. Lessons that need Premium do not count for users without it. A reminder that would be more than three hours late is left out. |
+| BR-CNT-005 | **Decided 2026-12-27:** Every reminder has a link that turns the reminders off without signing in. If five in a row bring the user to no lesson, the reminders turn themselves off, and the fifth says so. |
 
 ## 15. Open Decisions Register
 
 | Decision ID | Topic | Current state |
 |---|---|---|
 | DEC-001 | CFOP versus Full CFOP scope | **Decided 2026-11-22** | Both excluded from MVP. |
-| DEC-002 | Lesson Reminders schedule, cadence, and notification channels | TBD |
+| DEC-002 | Lesson Reminders schedule, cadence, and notification channels | **Decided 2026-12-27** — see BR-CNT-003 to BR-CNT-005. |
 | DEC-003 | Stars earning formula and leaderboard impact | **Decided 2026-12-26** — see BR-STR-003 to BR-STR-005. |
 | DEC-005 | Currency earning/spending rules | **Decided 2026-12-26** — see section 8 |
 | DEC-006 | Achievement catalogue and rewards | **Decided 2026-12-26** — see section 9 |

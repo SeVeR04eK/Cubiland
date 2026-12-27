@@ -70,6 +70,7 @@ The core domain is divided into the following areas:
 | Community | Report, Standing, Competition, CompetitionEntry, Friend, FriendLink, Message |
 | News | Article |
 | Premium | PremiumAccount |
+| Reminders | LessonReminder |
 | Analytics | DailyCount |
 
 ## 4. Core Entities
@@ -667,6 +668,23 @@ Attributes:
 
 A subscription gives Premium until `period_ends_at`. If it is not cancelled, it does so for three more days, because the message about the next payment can be late.
 
+### 4.32 LessonReminder
+
+Represents when a user wants to be reminded of their next lesson. It is deleted when the reminders are turned off.
+
+Attributes:
+
+- `id`
+- `user_id`
+- `weekdays`
+- `time`
+- `time_zone`
+- `next_at`
+- `unanswered_count`
+- `last_sent_at`
+
+`id` is also the code in the link that turns the reminders off, so it is only shown to the user. `next_at` is the next of the chosen times and is calculated again after each. `unanswered_count` says how many emails there have been since the user's last lesson.
+
 ## 5. Entity Relationships
 
 The main relationships are:
@@ -687,6 +705,7 @@ The main relationships are:
 | User → AchievementAward | One-to-Many |
 | User → Goal | One-to-Many |
 | User → PremiumAccount | One-to-One (optional) |
+| User → LessonReminder | One-to-One, while the reminders are on |
 | User → CoinEntry | One-to-Many |
 | User → Look | One-to-One (optional) |
 | User → UserLessonProgress | One-to-Many |

@@ -61,7 +61,7 @@ The table preserves the current product decisions and original prioritization. U
 - **Priority:** Should-have
 - **MVP:** No
 - **Premium:** No
-- **Open decision:** Confirm the final feature name, reminder schedule/cadence, and notification channels.
+- **Decided 2026-12-27:** Users who want it get an email on the days and at the time that they choose. The rules are in BR-CNT-003 to BR-CNT-005 in `../02-requirements/BUSINESS_RULES.md`.
 
 ### 2.6 Full CFOP
 
@@ -250,7 +250,7 @@ The following decisions will be resolved during Requirements Engineering. Where 
 
 | # | Decision | Status | Note |
 |---|---|---|---|
-| 1 | Final name, schedule, and behavior of Lesson Reminders | Open | Reminder functionality is intended as a cron-style reminder for users to take lessons. |
+| 1 | Final name, schedule, and behavior of Lesson Reminders | **Decided 2026-12-27** | Emails on the days that the user chooses. |
 | 2 | Relationship between the 3×3×3 CFOP course and Full CFOP | **Decided 2026-11-22** | Both are excluded from MVP and planned for future phases. |
 | 3 | Meaning of the original `Inc.` notation and exact CFOP MVP scope | **Decided 2026-11-22** | CFOP is excluded from MVP. |
 | 4 | Free/Premium division for Statistics and Analysis | **Decided 2026-12-26** | Only comparing the months belongs to Premium. |

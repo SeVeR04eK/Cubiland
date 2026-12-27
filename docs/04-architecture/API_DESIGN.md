@@ -402,7 +402,7 @@ The backend validates allowed values. The frontend must not be treated as the so
 |---|---|---|---|
 | GET | `/users/me/data` | Download everything that is kept about the user | Authenticated |
 
-The answer is one JSON object, sent as the attachment `cubiland-data.json`. `exported_at` is the time of the download. Every other member is a list of records, also where there is only one: `account`, `email_changes`, `sign_ins`, `profile`, `settings`, `lessons`, `solve_sessions`, `solves`, `algorithm_attempts`, `algorithm_marks`, `chosen_algorithms`, `drill_results`, `achievements`, `goals`, `challenges`, `competitions`, `coins`, `look`, `premium`, `friends`, `messages`, and `reports`.
+The answer is one JSON object, sent as the attachment `cubiland-data.json`. `exported_at` is the time of the download. Every other member is a list of records, also where there is only one: `account`, `email_changes`, `sign_ins`, `profile`, `settings`, `lessons`, `solve_sessions`, `solves`, `algorithm_attempts`, `algorithm_marks`, `chosen_algorithms`, `drill_results`, `achievements`, `goals`, `challenges`, `competitions`, `coins`, `look`, `premium`, `lesson_reminder`, `friends`, `messages`, and `reports`.
 
 All lists describe the same moment. Hashes of passwords and tokens are left out, and so are the emails that were sent to the user. The answer is sent while it is read from the database, so a failure in the middle ends it early and the JSON is then not complete.
 
@@ -579,6 +579,25 @@ Course progress is derived from the progress records of lessons belonging to the
 - `time_zone` is required, because it decides when a day begins. It is an IANA name, such as `Europe/London`, which browsers know as `Intl.DateTimeFormat().resolvedOptions().timeZone`. Renamed zones, such as `Asia/Calcutta`, are accepted. An unknown name is answered with 422.
 - `includes_today` is false if the last day of the streak was yesterday. The streak then ends unless the user continues it today.
 - Without a streak, `day_count` is 0.
+
+### 6.5 Lesson Reminders
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| GET | `/learning/reminder` | Retrieve when the user is reminded | Authenticated |
+| PUT | `/learning/reminder` | Turn the reminders on, or change when they come | Authenticated |
+| DELETE | `/learning/reminder` | Turn the reminders off | Authenticated |
+| POST | `/learning/reminder/stop` | Turn them off with the code from an email | Public |
+
+`GET` and `PUT` return the reminders, or `{"reminder": null}` while they are off:
+
+```json
+{ "reminder": { "weekdays": [1, 3, 5], "time": "18:00", "time_zone": "Europe/Warsaw" } }
+```
+
+- `PUT` accepts the object inside `reminder`. `weekdays` has at least one day, from 1 for Monday to 7 for Sunday. `time` has no seconds and is that of `time_zone`, an IANA name.
+- The rules are BR-CNT-003 to BR-CNT-005 in `../02-requirements/BUSINESS_RULES.md`.
+- `POST /learning/reminder/stop` has the code as the parameter `code`, because mail programs call this address themselves when a user unsubscribes there (RFC 8058). It returns `204`, or `404` if the reminders with this code are off already. The code stays the same until the reminders are turned off.
 
 ## 7. Timer and Solve Records API
 

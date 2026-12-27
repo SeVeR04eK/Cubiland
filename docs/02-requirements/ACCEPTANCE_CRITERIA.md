@@ -349,6 +349,6 @@ The following cannot be finalised until business rules are approved:
 - **Decision confirmed 2026-12-26:** The Free/Premium feature matrix and the subscription lifecycle are defined in `BUSINESS_RULES.md`, section 11.
 - Challenge and competition scoring, eligibility, and anti-cheat rules.
 - Community moderation and reporting outcomes.
-- Notification and reminder behaviour.
+- **Decided 2026-12-27:** The rules of lesson reminders are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), section 14.
 
 **Document status:** Initial Draft.

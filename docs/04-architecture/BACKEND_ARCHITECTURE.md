@@ -375,6 +375,14 @@ What belongs to Premium is decided where it is offered: `free_challenges_of` in 
 
 The module is switched on with `PREMIUM_ENABLED`. While it is off, everything is free.
 
+### 5.17 Reminders
+
+Knows when users want to be reminded of their next lesson. `ReminderService` is for the user's settings. `ReminderSender` is run by the Celery task `reminders.send_due` every five minutes and writes the emails that are due.
+
+`next_at` of a reminder is moved on in the same transaction that puts the email into the Outbox, so each comes once, also if the task runs twice. Every reminder has a transaction of its own, so that one that fails does not hold up the others. It is tried again with the next run, until it is three hours late.
+
+Reminders uses no other module. Its ports `Learners` and `ReminderEmails` are filled in `src/composition/reminders.py`: the next lesson comes from `NextLessonService` in Learning, and Identity's Outbox delivers the email.
+
 ## 6. Module Boundaries and Dependencies
 
 Modules should remain logically independent.

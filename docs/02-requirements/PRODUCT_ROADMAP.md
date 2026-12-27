@@ -191,7 +191,7 @@ Release order and scope depend on user demand, validation, and product capacity.
 | Languages | F | Post-MVP; initial languages TBD |
 | Speedcubing news | F | Post-MVP; written by administrators, rules in BR-CNT-002 |
 | Other puzzles | F | Post-MVP; product scope TBD |
-| Lesson Reminders | TBD | Schedule, cadence, and notification channels require clarification |
+| Lesson Reminders | F | Post-MVP; emails that users turn on, rules in BR-CNT-003 to BR-CNT-005 |
 
 ## 6. Dependencies
 
