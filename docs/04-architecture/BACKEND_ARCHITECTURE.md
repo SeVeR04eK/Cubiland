@@ -350,14 +350,17 @@ Main responsibilities:
 - Ranking users on the leaderboards.
 - Holding the weekly competition.
 - Letting users become friends, by a request or by a link.
-- Taking reports about profiles.
-- Letting administrators hide a profile and show it again.
+- Holding the rooms of the chat.
+- Taking reports about profiles and messages.
+- Letting administrators delete a message, and hide a profile and show it again.
 
 Community reads what other modules have stored and uses only their domains; `src/composition/community.py` supplies the repositories. Whether a profile is visible to everyone is decided by `UserProfile.is_visible` alone. Everything that shows a user to others has to respect it. The only exception are friends: `find_person` also gives a private profile to those whom its owner has added.
 
 The best average of a user can be anywhere in their history, so the standings are stored. The Celery task `community.renew_leaderboards` renews them every hour, and `LeaderboardService.get_own_place` those of the user who looks at a leaderboard. `StandingCalculator` finds them. The friends of a user are compared by the same standings, so private users with friends have some as well.
 
 The scrambles of the competition have to be the same for everyone, but only the browser can make them. The server therefore draws a random state of the cube, and cubing.js in the browser finds the moves that lead there. It always finds the same ones for the same state. The states of a week are drawn at the first request in it, and `CompetitionService` gives a user each one only after the solve before it.
+
+`ChatService` has the messages, which only users with a visible profile can write. The open page asks for new ones ([ADR-0015](decisions/ADR-0015-chat-by-polling.md)), and the Celery task `community.delete_old_messages` deletes them after 90 days. The chat is switched on with `CHAT_ENABLED`. `src/composition/features.py` tells the frontend about settings of this kind.
 
 ### 5.15 News
 

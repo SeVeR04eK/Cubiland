@@ -586,6 +586,11 @@ friends.
   has the open requests and the invitation link. `FriendshipStatus` is the part of a
   profile that asks, accepts or ends. `useFriendChange` loads everything again that
   depends on a friendship, also the profiles.
+- **`/community/chat`** has two rooms. `messagesQuery` asks for new messages every five
+  seconds, and `groupMessages` puts what someone writes in a row below one name. The
+  tab appears only if the server has the chat switched on, which `useFeature` in
+  `src/services/features.ts` knows.
+- **`ReportDialog`** reports a profile or a message.
 - **`/friends?code=…`** is where that link leads. The code stands after the question
   mark, because Nginx leaves that out of its log.
 

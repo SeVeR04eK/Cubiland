@@ -67,7 +67,7 @@ The core domain is divided into the following areas:
 | Algorithms | AlgorithmAttempt |
 | Progression | AchievementAward, CompletedChallenge, Goal |
 | Shop | CoinEntry, Look |
-| Community | Report, Standing, Competition, CompetitionEntry, Friend, FriendLink |
+| Community | Report, Standing, Competition, CompetitionEntry, Friend, FriendLink, Message |
 | News | Article |
 | Analytics | DailyCount |
 
@@ -528,7 +528,7 @@ The user and the kind together are the primary key, so that there is one goal of
 
 ### 4.22 Report
 
-Represents what a user finds wrong with the profile of another.
+Represents what a user finds wrong with the profile or a message of another.
 
 Attributes:
 
@@ -537,8 +537,9 @@ Attributes:
 - `reported_id`
 - `text`
 - `created_at`
+- `message_id` and `message_text` (empty for a report about the profile)
 
-There is one report by a user about another at most; a second one takes its place. A report has no status, because it is deleted when an administrator has dealt with it, or with the account of either user.
+There is one report by a user about the same profile or the same message at most; a second one takes its place. The text of the message is a copy, and `message_id` is no foreign key, because the report outlives the message. A report has no status, because it is deleted when an administrator has dealt with it, or with the account of either user.
 
 ### 4.23 Standing
 
@@ -632,6 +633,20 @@ Attributes:
 
 `slug` is unique and names the article in addresses. Who wrote an article is not stored, but in the log.
 
+### 4.30 Message
+
+Represents what a user has written in the chat.
+
+Attributes:
+
+- `id`
+- `room`
+- `author_id`
+- `text`
+- `created_at`
+
+`room` is `GENERAL` or `QUESTIONS`. Messages never change. They are deleted after 90 days, and with the account of their author. Only those of users with a visible profile are shown.
+
 ## 5. Entity Relationships
 
 The main relationships are:
@@ -663,6 +678,7 @@ The main relationships are:
 | User → CompetitionEntry | One-to-Many (one for each week) |
 | User → Friend | One-to-Many (as the one who added and as the one who was added) |
 | User → FriendLink | One-to-One |
+| User → Message | One-to-Many |
 | Competition → CompetitionEntry | One-to-Many, by the week |
 | User → Standing | One-to-Many (at most one for each leaderboard) |
 | UserProfile → MediaAsset | Zero-or-One (the profile picture) |

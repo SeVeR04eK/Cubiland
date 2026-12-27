@@ -191,6 +191,28 @@ that is enough for one site.
 A full disk stops everything at once. Let the provider of the server send an
 alarm at 80 %, or look with `df -h` and `docker system df` after every update.
 
+## Chat
+
+The rooms at `/community/chat` are switched off until someone looks after them. To
+open them:
+
+1. Decide who reads the reports, and how often. They are in the admin panel under
+   Reports, and nobody gets a message about a new one.
+2. Read the community rules at `/rules`, and change what does not suit you in
+   `frontend/src/app/pages/RulesPage.tsx`.
+3. Set `CHAT_ENABLED=true` in `.env`, and start the API again with
+   `docker compose up -d api`.
+
+With `false`, the rooms close at once, and the rules and the privacy page no longer
+mention them. The messages stay stored until they are 90 days old. If the chat is not
+to come back, delete them together with the reports about them:
+
+``` bash
+docker compose exec db psql -U cubiland \
+  -c "DELETE FROM community_messages" \
+  -c "DELETE FROM community_reports WHERE message_id IS NOT NULL"
+```
+
 ## Visitors
 
 ``` bash
