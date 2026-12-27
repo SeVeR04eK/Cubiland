@@ -359,6 +359,10 @@ The best average of a user can be anywhere in their history, so the standings ar
 
 The scrambles of the competition have to be the same for everyone, but only the browser can make them. The server therefore draws a random state of the cube, and cubing.js in the browser finds the moves that lead there. It always finds the same ones for the same state. The states of a week are drawn at the first request in it, and `CompetitionService` gives a user each one only after the solve before it.
 
+### 5.15 News
+
+Holds the articles that administrators write about speedcubing. `NewsEditor` is for them, and `NewsService` for everyone. News uses no other module.
+
 ## 6. Module Boundaries and Dependencies
 
 Modules should remain logically independent.

@@ -82,6 +82,7 @@ cubiland/
 │   │   │   ├── identity/
 │   │   │   ├── learning/
 │   │   │   ├── media/
+│   │   │   ├── news/
 │   │   │   ├── practice/
 │   │   │   ├── progression/
 │   │   │   ├── shop/

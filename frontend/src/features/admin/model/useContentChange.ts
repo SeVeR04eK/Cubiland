@@ -41,7 +41,7 @@ export function useContentChange<Result extends Saved>() {
 
 /**
  * A change that is made at once, without a form. If it fails, a message offers
- * to try it again, together with what was to follow it.
+ * to try it again, together with what was to follow it. `reset` takes it back.
  */
 export function useContentAction<Result extends Saved>() {
   const change = useContentChange<Result>();
@@ -52,7 +52,7 @@ export function useContentAction<Result extends Saved>() {
     again.current = () => change.mutate(send, { onSuccess });
     again.current();
   }
-  return { run, isPending: change.isPending };
+  return { run, isPending: change.isPending, reset: change.reset };
 }
 
 export const isConflict = (error: unknown) => error instanceof ApiError && error.status === 409;

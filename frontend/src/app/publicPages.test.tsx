@@ -46,6 +46,7 @@ describe('PUBLIC_PAGES', () => {
       '/community',
       '/community/competition',
       '/community/challenges',
+      '/community/news',
       '/privacy',
       '/rules',
     ]),

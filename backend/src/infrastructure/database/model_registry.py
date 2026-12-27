@@ -37,6 +37,7 @@ from src.modules.learning.infrastructure.models import (
     UserLessonProgressModel,
 )
 from src.modules.media.infrastructure.models import MediaAssetModel
+from src.modules.news.infrastructure.models import ArticleModel
 from src.modules.practice.infrastructure.models import DrillResultModel
 from src.modules.progression.infrastructure.models import (
     AchievementAwardModel,
@@ -54,6 +55,7 @@ __all__ = [
     "AchievementAwardModel",
     "AlgorithmAttemptModel",
     "Base",
+    "ArticleModel",
     "CaseMarkModel",
     "ChosenAlgorithmModel",
     "CoinEntryModel",

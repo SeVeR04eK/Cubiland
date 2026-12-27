@@ -227,6 +227,30 @@ describe('LessonEditorPage', () => {
     ]);
   });
 
+  it('does not offer to publish again once the text has changed', async () => {
+    await open({ [LESSON]: { status: 200, body: fullLesson({ status: 'DRAFT' }) } });
+    await userEvent.click(button('Publish'));
+    await screen.findAllByText('The change was not saved');
+
+    fireEvent.change(field('Title'), { target: { value: 'Something new' } });
+
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull());
+    expect(field('Title')).toHaveValue('Something new');
+  });
+
+  it('goes on from the text that was published', async () => {
+    const published = fullLesson({ title: 'Changed by someone else' });
+    await open({
+      [LESSON]: { status: 200, body: fullLesson({ status: 'DRAFT' }) },
+      [`POST ${LESSON}/publish`]: { status: 200, body: published },
+    });
+
+    await userEvent.click(button('Publish'));
+
+    await waitFor(() => expect(field('Title')).toHaveValue('Changed by someone else'));
+    expect(button('Save lesson')).toBeDisabled();
+  });
+
   it('says why a lesson cannot be published or withdrawn', async () => {
     const sections = [sectionOf('first', [lessonOf('a')])];
     await open({ [COURSE]: { status: 200, body: courseOf({ sections }) } });

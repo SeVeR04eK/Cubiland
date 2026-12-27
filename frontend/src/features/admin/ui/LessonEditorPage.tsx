@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
-import { useBlocker, useNavigate, useParams } from 'react-router';
+import { useRef, useState } from 'react';
+import { useParams } from 'react-router';
 
 import { LessonReading } from '@/features/learning';
 import { loadFailure } from '@/shared/lib/loadFailure';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
-import { Button, Choice, Dialog, StatusMessage, TextArea, TextField, toast } from '@/shared/ui';
+import { Button, Choice, StatusMessage, TextArea, TextField, toast } from '@/shared/ui';
 
 import { changeLesson, createLesson, deleteLesson, setLessonStatus } from '../api/adminApi';
 import { adminCourseQuery, adminLessonQuery } from '../api/queries';
@@ -23,8 +23,10 @@ import {
 import { adminCoursePath, adminLessonPath, STATUS_LABELS } from '../lib/publication';
 import { isConflict, useContentAction, useContentChange } from '../model/useContentChange';
 import { useIsUploading } from '../model/useIsUploading';
+import { useUnsavedChanges } from '../model/useUnsavedChanges';
 import { AdminFailure, AdminLoading, AdminPage } from './AdminPage';
 import { BlockEditor } from './BlockEditor';
+import { LeaveQuestion } from './LeaveQuestion';
 import styles from './LessonEditorPage.module.css';
 import { StatusActions } from './StatusActions';
 
@@ -73,7 +75,6 @@ interface LessonEditorProps {
 }
 
 function LessonEditor({ course, sectionId, lesson }: LessonEditorProps) {
-  const navigate = useNavigate();
   const formRef = useRef<HTMLFormElement>(null);
   const [view, setView] = useState<'write' | 'preview'>('write');
   /** The text that the draft began with. Another one can be stored in the meantime. */
@@ -88,14 +89,7 @@ function LessonEditor({ course, sectionId, lesson }: LessonEditorProps) {
   const details = detailsOf(draft);
   const isChanged =
     JSON.stringify(details) !== JSON.stringify(detailsOf(base ? draftOf(base) : newDraft()));
-  const isLeaving = useRef(false);
-  const blocker = useBlocker(() => isChanged && !isLeaving.current);
-  useWarningBeforeUnload(isChanged);
-
-  function leaveTo(path: string) {
-    isLeaving.current = true;
-    void navigate(path, { replace: true });
-  }
+  const { leaveTo, question } = useUnsavedChanges(isChanged);
 
   /** Goes on from what is stored now. */
   function continueWith(saved: AdminLesson) {
@@ -108,6 +102,8 @@ function LessonEditor({ course, sectionId, lesson }: LessonEditorProps) {
     // What was wrong may be right now; the next attempt checks all of it again.
     setProblems({});
     save.reset();
+    // Trying it again would put the stored text in the place of this one.
+    status.reset();
   }
 
   /** Whether the draft can be saved and shown. Otherwise the first problem gets the focus. */
@@ -263,32 +259,7 @@ function LessonEditor({ course, sectionId, lesson }: LessonEditorProps) {
           </form>
         </AdminPage>
       )}
-      <Dialog
-        open={blocker.state === 'blocked'}
-        onClose={() => blocker.reset?.()}
-        title="Leave without saving?"
-        description="What you have written since the last time you saved is lost then."
-        actions={
-          <>
-            <Button kind="destructive" onClick={() => blocker.proceed?.()}>
-              Leave without saving
-            </Button>
-            <Button kind="secondary" onClick={() => blocker.reset?.()}>
-              Keep writing
-            </Button>
-          </>
-        }
-      />
+      <LeaveQuestion {...question} />
     </>
   );
-}
-
-/** Lets the browser ask as well, before the tab is closed or loaded again. */
-function useWarningBeforeUnload(isActive: boolean) {
-  useEffect(() => {
-    if (!isActive) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [isActive]);
 }

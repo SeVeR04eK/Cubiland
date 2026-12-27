@@ -119,6 +119,12 @@ const PAGES: PublicPage[] = [
       'Three new tasks for the 3×3×3 cube every week, the same for everyone: solves to save, algorithms to time and drills to finish.',
   },
   {
+    path: '/community/news',
+    title: 'News',
+    description:
+      'What happens in speedcubing: records, competitions and events, each with its source, and what is new on Cubiland.',
+  },
+  {
     path: '/privacy',
     title: 'Privacy',
     description:
