@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { type InfiniteData, useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { Button, Dialog, TextLink } from '@/shared/ui';
@@ -44,20 +46,22 @@ export function MessageActions({ question, onClose }: MessageActionsProps) {
   }
 
   const isReport = question?.kind === 'report';
-  const name = question?.message.person.display_name;
+  const name = question?.message.person.display_name ?? '';
   return (
     <>
       <ReportDialog
-        title={`Report a message of ${name}`}
+        title={t`Report a message of ${name}`}
         description={
           <>
-            Only administrators read this. They can delete a message that breaks the{' '}
-            <TextLink to="/rules">community rules</TextLink>, and hide the profile of whoever wrote
-            it.
+            <Trans>
+              Only administrators read this. They can delete a message that breaks the{' '}
+              <TextLink to="/rules">community rules</TextLink>, and hide the profile of whoever
+              wrote it.
+            </Trans>
           </>
         }
-        question="What is wrong with the message?"
-        thanks="An administrator will look at the message."
+        question={t`What is wrong with the message?`}
+        thanks={t`An administrator will look at the message.`}
         send={(text) => (question ? reportMessage(question.message.id, text) : Promise.resolve())}
         open={isReport}
         onClose={onClose}
@@ -66,14 +70,14 @@ export function MessageActions({ question, onClose }: MessageActionsProps) {
         open={question !== undefined && !isReport}
         onClose={close}
         title={
-          question?.kind === 'delete' ? `Delete the message of ${name}?` : 'Delete the message?'
+          question?.kind === 'delete' ? t`Delete the message of ${name}?` : t`Delete the message?`
         }
-        description="Nobody can read it any more then. This cannot be undone."
+        description={t`Nobody can read it any more then. This cannot be undone.`}
         status={
           remove.isError
             ? {
                 tone: 'error',
-                message: 'The message was not deleted. Check your connection, then try again.',
+                message: t`The message was not deleted. Check your connection, then try again.`,
               }
             : undefined
         }
@@ -82,13 +86,13 @@ export function MessageActions({ question, onClose }: MessageActionsProps) {
             <Button
               kind="destructive"
               loading={remove.isPending}
-              loadingLabel="Deleting"
+              loadingLabel={t`Deleting`}
               onClick={() => question && remove.mutate(question)}
             >
-              Delete message
+              <Trans>Delete message</Trans>
             </Button>
             <Button kind="secondary" onClick={close}>
-              Keep it
+              <Trans>Keep it</Trans>
             </Button>
           </>
         }

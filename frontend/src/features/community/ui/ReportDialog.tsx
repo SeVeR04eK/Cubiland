@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useMutation } from '@tanstack/react-query';
 import { type FormEvent, type ReactNode, useId, useRef, useState } from 'react';
 
@@ -37,7 +39,7 @@ export function ReportDialog({
   const report = useMutation({
     mutationFn: () => send(text.trim()),
     onSuccess: () => {
-      toast.success('Report sent', { description: thanks });
+      toast.success(t`Report sent`, { description: thanks });
       close();
     },
   });
@@ -53,7 +55,7 @@ export function ReportDialog({
     event.preventDefault();
     if (report.isPending) return;
     if (!text.trim()) {
-      setError('Say what is wrong.');
+      setError(t`Say what is wrong.`);
       textRef.current?.focus();
       return;
     }
@@ -70,17 +72,17 @@ export function ReportDialog({
         report.isError
           ? {
               tone: 'error',
-              message: 'The report was not sent. Check your connection, then try again.',
+              message: t`The report was not sent. Check your connection, then try again.`,
             }
           : undefined
       }
       actions={
         <>
-          <Button type="submit" form={formId} loading={report.isPending} loadingLabel="Sending">
-            Send report
+          <Button type="submit" form={formId} loading={report.isPending} loadingLabel={t`Sending`}>
+            <Trans>Send report</Trans>
           </Button>
           <Button kind="secondary" onClick={close}>
-            Cancel
+            <Trans>Cancel</Trans>
           </Button>
         </>
       }

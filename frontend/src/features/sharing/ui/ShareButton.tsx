@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useMutation } from '@tanstack/react-query';
 import { Share2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -46,7 +48,7 @@ export function ShareButton({ result }: { result: SharedResult }) {
       navigator.clipboard.write([
         new ClipboardItem({ 'image/png': encode(canvasRef.current!, 'image/png') }),
       ]),
-    onSuccess: () => toast.success('The picture is copied'),
+    onSuccess: () => toast.success(t`The picture is copied`),
   });
   const actions = [share, save, copy];
 
@@ -63,16 +65,16 @@ export function ShareButton({ result }: { result: SharedResult }) {
         icon={<Share2 size={18} />}
         onClick={() => setOpen(true)}
       >
-        Share
+        <Trans>Share</Trans>
       </Button>
       <Dialog
         open={open}
         onClose={close}
-        closeLabel="Close"
-        title="Share your result"
+        closeLabel={t`Close`}
+        title={t`Share your result`}
         status={
           actions.some((action) => action.isError)
-            ? { tone: 'error', message: 'That did not work. Try another way.' }
+            ? { tone: 'error', message: t`That did not work. Try another way.` }
             : undefined
         }
         actions={
@@ -80,28 +82,28 @@ export function ShareButton({ result }: { result: SharedResult }) {
             {canShare() && (
               <Button
                 loading={share.isPending}
-                loadingLabel="Sharing"
+                loadingLabel={t`Sharing`}
                 onClick={() => share.mutate()}
               >
-                Share picture
+                <Trans>Share picture</Trans>
               </Button>
             )}
             <Button
               kind={canShare() ? 'secondary' : 'primary'}
               loading={save.isPending}
-              loadingLabel="Saving"
+              loadingLabel={t`Saving`}
               onClick={() => save.mutate()}
             >
-              Save picture
+              <Trans>Save picture</Trans>
             </Button>
             {!canShare() && canCopy() && (
               <Button
                 kind="secondary"
                 loading={copy.isPending}
-                loadingLabel="Copying"
+                loadingLabel={t`Copying`}
                 onClick={() => copy.mutate()}
               >
-                Copy picture
+                <Trans>Copy picture</Trans>
               </Button>
             )}
           </>

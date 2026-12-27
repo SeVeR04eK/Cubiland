@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+
 import { useAuthStore } from '@/features/identity';
 import { StarCount } from '@/features/progression';
 import { useTimeDecimals } from '@/features/settings';
@@ -51,7 +53,7 @@ export function Places({ board, people, loadingLabel, className }: PlacesProps) 
             <span className={styles.number}>{place}</span>
             <PersonName person={person} isYou={isYou} />
             {value === null ? (
-              <span className={styles.missing}>{board === 'STARS' ? 'No star' : 'No time'}</span>
+              <span className={styles.missing}>{board === 'STARS' ? t`No star` : t`No time`}</span>
             ) : board === 'STARS' ? (
               <StarCount stars={value} className={styles.value} />
             ) : (

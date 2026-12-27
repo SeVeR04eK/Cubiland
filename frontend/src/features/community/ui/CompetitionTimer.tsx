@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Navigate } from 'react-router';
@@ -30,11 +32,11 @@ import styles from './CompetitionTimer.module.css';
 const RESULTS = '/community/competition';
 /** The API takes nothing below it. Nobody has ever been that fast. */
 const FASTEST_MS = 2_500;
-const NOT_SAVED = 'This solve is not saved yet. Check your connection.';
+const NOT_SAVED = t`This solve is not saved yet. Check your connection.`;
 
 /** The timer with the cubes of the week in place of random ones. */
 export function CompetitionTimer() {
-  usePageTitle('Competition of the week');
+  usePageTitle(t`Competition of the week`);
   // Loaded anew only when the page opens: a solve belongs to the cube it was begun with, also
   // when another tab has gone on meanwhile.
   const query = useQuery({
@@ -53,7 +55,7 @@ export function CompetitionTimer() {
     return (
       <main data-ground="mat" className={styles.loading}>
         <p role="status" className="visually-hidden">
-          Loading the competition
+          <Trans>Loading the competition</Trans>
         </p>
       </main>
     );
@@ -62,11 +64,11 @@ export function CompetitionTimer() {
     <main className={styles.loading}>
       <MatPage
         cube="stuck"
-        title="The competition did not load"
-        text="The solves that you have saved are safe. Check your connection, then try again."
+        title={t`The competition did not load`}
+        text={t`The solves that you have saved are safe. Check your connection, then try again.`}
         actions={
-          <Button loading={isRetrying} loadingLabel="Loading" onClick={retry}>
-            Load it again
+          <Button loading={isRetrying} loadingLabel={t`Loading`} onClick={retry}>
+            <Trans>Load it again</Trans>
           </Button>
         }
       />
@@ -104,8 +106,8 @@ function Attempts({ own }: { own: OwnCompetition }) {
       if (!(error instanceof ApiError && error.status === 409)) return;
       // Trying again would not help.
       setLast(null);
-      toast.error('This solve does not count', {
-        description: 'The week is over, or you have already done this one somewhere else.',
+      toast.error(t`This solve does not count`, {
+        description: t`The week is over, or you have already done this one somewhere else.`,
       });
       void queryClient.invalidateQueries({ queryKey: ['competition'] });
     },
@@ -123,7 +125,7 @@ function Attempts({ own }: { own: OwnCompetition }) {
   return (
     <>
       <TimerScreen
-        title="Competition of the week"
+        title={t`Competition of the week`}
         scrambles={scrambles}
         lastSolve={lastSolve}
         paused={unsaved !== null}
@@ -131,8 +133,10 @@ function Attempts({ own }: { own: OwnCompetition }) {
         hint={
           isTooFast && (
             <StatusMessage tone="error" className={styles.tooFast}>
-              That was under 2.50 seconds and does not count. Scramble the cube again and repeat
-              this solve.
+              <Trans>
+                That was under 2.50 seconds and does not count. Scramble the cube again and repeat
+                this solve.
+              </Trans>
             </StatusMessage>
           )
         }
@@ -142,16 +146,16 @@ function Attempts({ own }: { own: OwnCompetition }) {
               <p className={styles.remark}>
                 {saving.isError
                   ? NOT_SAVED
-                  : `Solve ${number} of ${COMPETITION_SOLVES}. Once it is saved, it stays as it is.`}
+                  : t`Solve ${number} of ${COMPETITION_SOLVES}. Once it is saved, it stays as it is.`}
               </p>
               <div className={styles.actions}>
                 <Button
                   size="small"
                   loading={saving.isPending}
-                  loadingLabel="Saving"
+                  loadingLabel={t`Saving`}
                   onClick={() => saving.mutate({ solve: unsaved })}
                 >
-                  Save {formatMeasured(unsaved, decimals)}
+                  <Trans>Save {formatMeasured(unsaved, decimals)}</Trans>
                 </Button>
                 <PenaltyButtons
                   penalty={unsaved.penalty}
@@ -165,7 +169,9 @@ function Attempts({ own }: { own: OwnCompetition }) {
           ) : (
             <>
               <p className={styles.remark}>
-                Solve {own.solves.length} of {COMPETITION_SOLVES} is saved.
+                <Trans>
+                  Solve {own.solves.length} of {COMPETITION_SOLVES} is saved.
+                </Trans>
               </p>
               <p className={styles.next}>
                 <NextHint inspects={inspects} />
@@ -173,7 +179,7 @@ function Attempts({ own }: { own: OwnCompetition }) {
             </>
           )
         }
-        sheetLabel="Your solves"
+        sheetLabel={t`Your solves`}
         sheet={<Sheet own={own} />}
       />
       {unsaved && (
@@ -192,7 +198,9 @@ function Sheet({ own }: { own: OwnCompetition }) {
   const decimals = useTimeDecimals();
   return (
     <>
-      <h2 className={styles.heading}>Competition of the week</h2>
+      <h2 className={styles.heading}>
+        <Trans>Competition of the week</Trans>
+      </h2>
       <ol className={styles.solves}>
         {Array.from({ length: COMPETITION_SOLVES }, (_, index) => {
           const solve = own.solves[index];
@@ -211,10 +219,12 @@ function Sheet({ own }: { own: OwnCompetition }) {
         })}
       </ol>
       <p className={styles.rule}>
-        The best and the worst are left out. The other three make your average.
+        <Trans>The best and the worst are left out. The other three make your average.</Trans>
       </p>
       <p className={styles.back}>
-        <TextLink to={RESULTS}>All results</TextLink>
+        <TextLink to={RESULTS}>
+          <Trans>All results</Trans>
+        </TextLink>
       </p>
     </>
   );

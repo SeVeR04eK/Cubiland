@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+
 import { Filter } from '@/shared/ui';
 
 import type { Board } from '../api/leaderboardApi';
@@ -11,7 +13,7 @@ interface BoardChoiceProps {
 
 export function BoardChoice({ current, onChoose }: BoardChoiceProps) {
   return (
-    <div role="group" aria-label="Ranked by" className={styles.boards}>
+    <div role="group" aria-label={t`Ranked by`} className={styles.boards}>
       {BOARDS.map(({ board, label }) => (
         <Filter key={board} selected={board === current} onSelect={() => onChoose(board)}>
           {label}

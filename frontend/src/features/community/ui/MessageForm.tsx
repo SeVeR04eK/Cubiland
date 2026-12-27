@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, type KeyboardEvent, useRef, useState } from 'react';
 
@@ -55,10 +57,10 @@ export function MessageForm({ room, onSent }: { room: Room; onSent: () => void }
     <form className={styles.form} onSubmit={send}>
       <TextArea
         ref={textRef}
-        label="Your message"
+        label={t`Your message`}
         rows={2}
         maxLength={MAX_LENGTH}
-        count={text.length >= NEARLY_FULL ? `${text.length} of ${MAX_LENGTH}` : undefined}
+        count={text.length >= NEARLY_FULL ? t`${text.length} of ${MAX_LENGTH}` : undefined}
         value={text}
         readOnly={post.isPending}
         onKeyDown={sendOnEnter}
@@ -71,17 +73,19 @@ export function MessageForm({ room, onSent }: { room: Room; onSent: () => void }
         type="submit"
         size="small"
         loading={post.isPending}
-        loadingLabel="Sending"
+        loadingLabel={t`Sending`}
         disabled={!text.trim()}
       >
-        Send
+        <Trans>Send</Trans>
       </Button>
       {post.isError ? (
         <StatusMessage tone="error">{whyNotSent(post.error)}</StatusMessage>
       ) : (
         <p className={styles.note}>
-          Every user can read it for 90 days. The <TextLink to="/rules">community rules</TextLink>{' '}
-          apply.
+          <Trans>
+            Every user can read it for 90 days. The <TextLink to="/rules">community rules</TextLink>{' '}
+            apply.
+          </Trans>
         </p>
       )}
     </form>
@@ -90,7 +94,8 @@ export function MessageForm({ room, onSent }: { room: Room; onSent: () => void }
 
 function whyNotSent(error: Error): string {
   const status = error instanceof ApiError ? error.status : undefined;
-  if (status === 403) return 'It was not sent, because others do not see your profile now.';
-  if (status === 429) return 'You have written a lot in a short time. Wait a minute, then send it.';
-  return 'The message was not sent. Check your connection, then try again.';
+  if (status === 403) return t`It was not sent, because others do not see your profile now.`;
+  if (status === 429)
+    return t`You have written a lot in a short time. Wait a minute, then send it.`;
+  return t`The message was not sent. Check your connection, then try again.`;
 }

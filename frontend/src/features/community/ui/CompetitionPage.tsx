@@ -1,3 +1,5 @@
+import { ph, t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 
@@ -30,7 +32,7 @@ const TIMER = '/community/competition/solve';
 
 /** The results of the competition of a week, and the way to take part in this one. */
 export function CompetitionPage() {
-  usePageTitle('Weekly competition');
+  usePageTitle(t`Weekly competition`);
   const signedIn = useAuthStore((state) => state.status === 'authenticated');
   // Only another week than this one is in the address.
   const [week, setWeek] = useAddressState('week');
@@ -44,11 +46,11 @@ export function CompetitionPage() {
     return (
       <MatPage
         cube="stuck"
-        title="The competition did not load"
-        text="The solves that you have saved are safe. Check your connection, then try again."
+        title={t`The competition did not load`}
+        text={t`The solves that you have saved are safe. Check your connection, then try again.`}
         actions={
-          <Button loading={isRetrying} loadingLabel="Loading" onClick={retry}>
-            Load it again
+          <Button loading={isRetrying} loadingLabel={t`Loading`} onClick={retry}>
+            <Trans>Load it again</Trans>
           </Button>
         }
       />
@@ -64,19 +66,19 @@ export function CompetitionPage() {
       <div className={styles.head}>
         <h1 className={styles.title}>
           {!shown || shown.is_running
-            ? 'Competition of the week'
-            : `Week of ${formatWeek(shown.week)}`}
+            ? t`Competition of the week`
+            : t`Week of ${formatWeek(shown.week)}`}
         </h1>
         {shown && (
-          <nav aria-label="Weeks" className={styles.weeks}>
+          <nav aria-label={t`Weeks`} className={styles.weeks}>
             {!shown.is_first && (
               <LinkButton onClick={() => setWeek(weekAfter(shown.week, -1))}>
-                Week before
+                <Trans>Week before</Trans>
               </LinkButton>
             )}
             {!shown.is_running && (
               <LinkButton onClick={() => setWeek(isLast ? '' : later!)}>
-                {isLast ? 'This week' : 'Week after'}
+                {isLast ? t`This week` : t`Week after`}
               </LinkButton>
             )}
           </nav>
@@ -84,20 +86,24 @@ export function CompetitionPage() {
       </div>
       <div className={styles.part}>
         {shown && !shown.is_running ? (
-          <p>This competition is over.</p>
+          <p>
+            <Trans>This competition is over.</Trans>
+          </p>
         ) : signedIn ? (
           own.data && <OwnPart own={own.data} />
         ) : (
           <Rules>
-            <ButtonLink to="/register">Create an account</ButtonLink>
+            <ButtonLink to="/register">
+              <Trans>Create an account</Trans>
+            </ButtonLink>
           </Rules>
         )}
       </div>
       <Results results={shown?.items} isRunning={shown?.is_running ?? true} />
       <p className={styles.note}>
         {shown?.is_running &&
-          `It ends on ${formatLongDay(shown.ends_at)} at ${formatClock(shown.ends_at)}. `}
-        Everyone measures their own times, and nobody checks them.
+          t`It ends on ${formatLongDay(shown.ends_at)} at ${formatClock(shown.ends_at)}.`}{' '}
+        <Trans>Everyone measures their own times, and nobody checks them.</Trans>
       </p>
     </div>
   );
@@ -107,8 +113,10 @@ function Rules({ children }: { children: ReactNode }) {
   return (
     <>
       <p>
-        Five solves, with the same five scrambles for everyone. The best and the worst are left out,
-        and the other three make your average.
+        <Trans>
+          Five solves, with the same five scrambles for everyone. The best and the worst are left
+          out, and the other three make your average.
+        </Trans>
       </p>
       <div className={styles.action}>{children}</div>
     </>
@@ -124,7 +132,9 @@ function OwnPart({
   if (solves.length === 0) {
     return (
       <Rules>
-        <ButtonLink to={TIMER}>Start solving</ButtonLink>
+        <ButtonLink to={TIMER}>
+          <Trans>Start solving</Trans>
+        </ButtonLink>
       </Rules>
     );
   }
@@ -132,11 +142,15 @@ function OwnPart({
     return (
       <>
         <p>
-          You have done {solves.length} of {COMPETITION_SOLVES} solves. Only a complete result gets
-          a place.
+          <Trans>
+            You have done {ph({ done: solves.length })} of {COMPETITION_SOLVES} solves. Only a
+            complete result gets a place.
+          </Trans>
         </p>
         <div className={styles.action}>
-          <ButtonLink to={TIMER}>Go on solving</ButtonLink>
+          <ButtonLink to={TIMER}>
+            <Trans>Go on solving</Trans>
+          </ButtonLink>
         </div>
       </>
     );
@@ -145,8 +159,10 @@ function OwnPart({
   if (!is_visible) {
     return (
       <p>
-        Your average is <strong>{average}</strong>. You are not ranked, because others do not see
-        your profile. You can change that on your <TextLink to="/account">account page</TextLink>.
+        <Trans>
+          Your average is <strong>{average}</strong>. You are not ranked, because others do not see
+          your profile. You can change that on your <TextLink to="/account">account page</TextLink>.
+        </Trans>
       </p>
     );
   }
@@ -154,20 +170,23 @@ function OwnPart({
   return (
     <>
       <p>
-        You are <strong>{ordinal(place ?? 1)}</strong> with an average of {average}.
+        <Trans>
+          You are <strong>{ph({ place: ordinal(place ?? 1) })}</strong> with an average of {average}
+          .
+        </Trans>
       </p>
       {average_ms !== null && (
         <div className={styles.action}>
           <ShareButton
             result={{
-              title: `Weekly competition, ${ordinal(place ?? 1)} place`,
+              title: t`Weekly competition, ${ordinal(place ?? 1)} place`,
               puzzle: USUAL_PUZZLE,
               time: average,
               solves: solves.map((solve, index) => {
                 const time = formatResult(solve, decimals);
                 return { time: outside.includes(index) ? `(${time})` : time, scramble: null };
               }),
-              date: `Week of ${formatFullDay(week)}`,
+              date: t`Week of ${formatFullDay(week)}`,
             }}
           />
         </div>
@@ -191,7 +210,7 @@ function Results({ results, isRunning }: ResultsProps) {
     return (
       <div className={styles.results}>
         <p role="status" className="visually-hidden">
-          Loading the results
+          <Trans>Loading the results</Trans>
         </p>
         {Array.from({ length: 6 }, (_, index) => (
           <div key={index} aria-hidden="true" className={styles.result}>
@@ -205,28 +224,34 @@ function Results({ results, isRunning }: ResultsProps) {
   if (results.length === 0) {
     return (
       <p className={styles.empty}>
-        {isRunning ? 'Nobody has a result yet. Be the first.' : 'Nobody took part that week.'}
+        {isRunning ? t`Nobody has a result yet. Be the first.` : t`Nobody took part that week.`}
       </p>
     );
   }
   return (
     // Safari forgets the meaning of a table that is laid out in another way.
-    <table role="table" aria-label="Results" className={styles.results}>
+    <table role="table" aria-label={t`Results`} className={styles.results}>
       <thead role="rowgroup">
         <tr role="row" className={cx(styles.result, styles.titles)}>
           <th role="columnheader">
-            <span className="visually-hidden">Place</span>
+            <span className="visually-hidden">
+              <Trans>Place</Trans>
+            </span>
           </th>
           <th role="columnheader">
-            <span className="visually-hidden">Name</span>
+            <span className="visually-hidden">
+              <Trans>Name</Trans>
+            </span>
           </th>
           <th role="columnheader" className={styles.solves}>
-            Solves
+            <Trans>Solves</Trans>
           </th>
           <th role="columnheader" className={styles.best}>
-            Best
+            <Trans>Best</Trans>
           </th>
-          <th role="columnheader">Average</th>
+          <th role="columnheader">
+            <Trans>Average</Trans>
+          </th>
         </tr>
       </thead>
       <tbody role="rowgroup">

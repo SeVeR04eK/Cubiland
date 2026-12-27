@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 
@@ -49,19 +50,21 @@ function Message({ message, onAsk }: { message: ChatMessage; onAsk: MessageDayPr
   const isAdmin = useQuery(accountQuery()).data?.is_admin === true;
   const isOwn = message.person.username === username;
   const kind = isOwn ? 'deleteOwn' : isAdmin ? 'delete' : 'report';
+  const { display_name: name } = message.person;
+  const labels = {
+    deleteOwn: t`Delete this message`,
+    delete: t`Delete this message of ${name}`,
+    report: t`Report this message of ${name}`,
+  };
   return (
     <div className={styles.message}>
       <p className={styles.text}>{message.text}</p>
       <LinkButton
         className={styles.action}
-        aria-label={
-          kind === 'report'
-            ? `Report this message of ${message.person.display_name}`
-            : `Delete this message${isOwn ? '' : ` of ${message.person.display_name}`}`
-        }
+        aria-label={labels[kind]}
         onClick={() => onAsk({ kind, message })}
       >
-        {kind === 'report' ? 'Report' : 'Delete'}
+        {kind === 'report' ? t`Report` : t`Delete`}
       </LinkButton>
     </div>
   );
