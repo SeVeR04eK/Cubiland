@@ -16,6 +16,9 @@ class FeaturesResponse(BaseModel):
     google_sign_in: bool = Field(
         description="Whether a Google account can take the place of a password."
     )
+    bluetooth: bool = Field(
+        description="Whether the timer can be connected with timers and cubes."
+    )
 
 
 @router.get("")
@@ -25,6 +28,7 @@ async def get_features() -> FeaturesResponse:
         chat=settings.chat_enabled,
         premium=settings.premium_enabled,
         google_sign_in=settings.google_sign_in_enabled,
+        bluetooth=settings.bluetooth_enabled,
     )
 
 

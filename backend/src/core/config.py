@@ -75,6 +75,9 @@ class Settings(BaseSettings):
     # Off until someone looks after what users write to each other.
     chat_enabled: bool = False
 
+    # Off until someone has tried it with real timers and cubes.
+    bluetooth_enabled: bool = False
+
     # Off until people can pay. Everything is free for everyone until then.
     premium_enabled: bool = False
     stripe_secret_key: SecretStr | None = None
