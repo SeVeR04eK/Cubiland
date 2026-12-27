@@ -67,9 +67,11 @@ events from Windows or macOS, so hot reload is a little slower than running
 | `npm run format` / `npm run format:check` | Format with Prettier, or check formatting               |
 | `npm test` / `npm run test:watch`         | Run Vitest once, or in watch mode                       |
 | `npm run test:browser`                    | Test the whole application in Chromium, with Docker     |
+| `npm run texts` / `npm run texts:check`   | Collect the texts for translation, or check them        |
 
 CI (`.github/workflows/frontend-ci.yml`) runs lint, the format check,
-type-check, tests, the build and the Docker image build.
+type-check, the check of the translations, tests, the build and the Docker image
+build.
 
 ### Browser tests
 
@@ -247,6 +249,10 @@ wherever a time is shown.
 chosen, with `tryTheme`, and goes back to the saved one when the user leaves without
 saving. `useUserTheme` takes over the saved one after signing in; visitors have that
 of their device.
+
+**Language.** Once there are several, the form and the foot of the start page offer
+them. `useUserLanguage` shows the page in the language of the user after signing in, or
+saves the one that is shown if they have never chosen any.
 
 **Email verification.** New accounts must verify their email before they can
 sign in. After registering, `/check-email` shows the address and lets the
@@ -783,6 +789,7 @@ src/
 ├── services/    # API client (tokens, refresh, CSRF) and other integrations
 ├── shared/
 │   ├── config/  # Environment configuration
+│   ├── i18n/    # Languages of the interface
 │   ├── lib/     # Small utilities
 │   ├── styles/  # Design tokens and global styles
 │   └── ui/      # Shared UI components
@@ -792,8 +799,58 @@ service-worker/  # Keeps the app in the browser
 vite/            # Plugins of the build
 ```
 
+`src/main.ts` loads the texts of the language first and then the app, which starts in
+`src/app/start.tsx`. The plugin `vite/preloadStart.ts` tells the browser about the
+second file in advance, so that this costs no time.
+
 Import from `src/` with the `@/` alias, for example
 `import { env } from '@/shared/config/env'`.
+
+## Languages
+
+The website is in English and ready for other languages. The texts stay where they are
+shown, and [Lingui](https://lingui.dev) finds them by their macros
+([ADR-0020](../docs/04-architecture/decisions/ADR-0020-translated-interface.md)):
+
+```tsx
+import { plural, t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
+
+<h1><Trans>Your sessions</Trans></h1>
+<button aria-label={t`Delete ${name}`} />
+plural(count, { one: '# solve', other: '# solves' });
+```
+
+- Every text that a user can see or hear needs one of them. Only the admin panel, the
+  design system page, `publicPages.ts` and the content (lessons, algorithms and news)
+  stay in English. Content has `lang="en"`.
+- Write whole sentences. Do not put them together from pieces, and do not choose
+  between `solve` and `solves` yourself.
+- `src/shared/i18n` has what belongs to the language: `LOCALE` for `Intl`,
+  `formatNumber`, `joinNames` for "a, b and c", and `withinSentence` for a name that
+  begins with a capital letter alone. `countOf` in `src/shared/lib` counts solves,
+  lessons and the like.
+- The language is known before any other file is loaded, so `t` also works at the top of
+  a file. It never changes while the page is open: `changeLanguage` loads it again.
+
+To add a language, for example German:
+
+1. Add `'de'` to `locales` in `lingui.config.ts`, and run `npm run texts`. This writes
+   all texts to `src/locales/de.po`. Until then, Lingui says that no locales are
+   defined, which is right.
+2. Translate the file, with [Poedit](https://poedit.net) or any other editor for it.
+   Somebody who solves cubes should read it, and a lawyer the privacy page and the rules.
+3. Add the language to `LANGUAGES` in `src/shared/i18n/languages.ts`, with
+   `loadTexts: () => import('@/locales/de.po')`. From then on the build fails if a text
+   is missing, and users can choose it on the start page and in the settings.
+4. Add it to `Language` in `backend/src/shared/language.py`. mypy then names the two
+   places that need the texts of its emails.
+5. Say on the privacy page that the browser remembers the language.
+
+After a text was changed, run `npm run texts` again and translate what is new. CI fails
+if this was forgotten. The font has Latin, Cyrillic, Hebrew and Arabic letters, and the
+browser loads those that a page needs. Languages that are written from right to left
+need work on the layout first.
 
 ## Design system
 
