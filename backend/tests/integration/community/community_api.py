@@ -15,6 +15,7 @@ from src.modules.identity.infrastructure.models import UserModel
 from src.modules.identity.presentation.dependencies import (
     AuthenticatedUser,
     get_current_user,
+    get_optional_user,
 )
 from src.modules.solving.infrastructure.models import SolveModel, SolveSessionModel
 from src.modules.user_profiles.infrastructure.models import UserProfileModel
@@ -29,7 +30,7 @@ class CommunityApi(httpx2.AsyncClient):
     """Client whose requests are authenticated as the user of ``act_as``."""
 
     sessions: Sessions
-    user: AuthenticatedUser
+    user: AuthenticatedUser | None = None
 
     def act_as(self, user_id: UserId, *, is_admin: bool = False) -> None:
         roles = (Role.USER, Role.ADMIN) if is_admin else (Role.USER,)
@@ -116,6 +117,7 @@ async def community_api(sessions: Sessions) -> AsyncIterator[CommunityApi]:
         client.sessions = sessions
         api_app.dependency_overrides[get_session] = session
         api_app.dependency_overrides[get_current_user] = lambda: client.user
+        api_app.dependency_overrides[get_optional_user] = lambda: client.user
         limiter.reset()
         try:
             yield client
@@ -123,3 +125,4 @@ async def community_api(sessions: Sessions) -> AsyncIterator[CommunityApi]:
             limiter.reset()
             api_app.dependency_overrides.pop(get_session, None)
             api_app.dependency_overrides.pop(get_current_user, None)
+            api_app.dependency_overrides.pop(get_optional_user, None)

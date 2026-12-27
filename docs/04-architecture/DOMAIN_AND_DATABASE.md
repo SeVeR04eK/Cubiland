@@ -67,7 +67,7 @@ The core domain is divided into the following areas:
 | Algorithms | AlgorithmAttempt |
 | Progression | AchievementAward, CompletedChallenge, Goal |
 | Shop | CoinEntry, Look |
-| Community | Report, Standing, Competition, CompetitionEntry |
+| Community | Report, Standing, Competition, CompetitionEntry, Friend, FriendLink |
 | Analytics | DailyCount |
 
 ## 4. Core Entities
@@ -549,7 +549,7 @@ Attributes:
 - `board`
 - `value`
 
-The user and the board together are the primary key. `board` is `SINGLE`, `AO5`, `AO12`, `AO100` or `STARS`, and `value` is in milliseconds or in stars. Everything in it follows from the solves and achievements, so the table can be emptied at any time. Only users with a visible profile have standings, which are deleted with the account.
+The user and the board together are the primary key. `board` is `SINGLE`, `AO5`, `AO12`, `AO100` or `STARS`, and `value` is in milliseconds or in stars. Everything in it follows from the solves and achievements, so the table can be emptied at any time. Only users with a visible profile or with friends have standings, which are deleted with the account. A leaderboard shows only those with a visible profile.
 
 ### 4.24 CompletedChallenge
 
@@ -591,6 +591,29 @@ Attributes:
 
 The user and the week together are the primary key. `durations_ms` and `penalties` hold the measured time and the penalty of each solve in the order of the cubes. `finished_at` is set with the fifth solve. `average_ms` and `best_ms` follow from the solves and are stored to rank the entries; `NULL` stands for a DNF. Entries are deleted with the account.
 
+### 4.27 Friend
+
+Represents that a user has added someone as a friend.
+
+Attributes:
+
+- `user_id`
+- `friend_id`
+- `created_at`
+
+Both users together are the primary key. Two users are friends when each has added the other. A single row is a request. Both rows are deleted when either of them ends it, and with the account of either user.
+
+### 4.28 FriendLink
+
+Represents the link with which a user invites friends.
+
+Attributes:
+
+- `user_id`
+- `code`
+
+The user is the primary key, and `code` is unique. It is stored as it is and not as a hash, because its owner sees it again. It opens nothing but the way to become a friend.
+
 ## 5. Entity Relationships
 
 The main relationships are:
@@ -620,6 +643,8 @@ The main relationships are:
 | User → Report | One-to-Many (as reporter and as reported) |
 | User → CompletedChallenge | One-to-Many |
 | User → CompetitionEntry | One-to-Many (one for each week) |
+| User → Friend | One-to-Many (as the one who added and as the one who was added) |
+| User → FriendLink | One-to-One |
 | Competition → CompetitionEntry | One-to-Many, by the week |
 | User → Standing | One-to-Many (at most one for each leaderboard) |
 | UserProfile → MediaAsset | Zero-or-One (the profile picture) |

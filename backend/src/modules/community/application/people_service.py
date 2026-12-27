@@ -62,9 +62,9 @@ class PeopleService:
         self._awards = awards
         self._clock = clock
 
-    async def get(self, username: str) -> PublicProfile:
+    async def get(self, username: str, viewer_id: UserId | None) -> PublicProfile:
         async with self._unit_of_work.transaction() as work:
-            return await self._describe(await visible_person(work, username))
+            return await self._describe(await find_person(work, username, viewer_id))
 
     async def get_own(self, user_id: UserId) -> PublicProfile:
         """The same for the user themself, also when nobody else sees it."""
@@ -80,7 +80,7 @@ class PeopleService:
         Raises ``PersonNotFoundError`` or ``InvalidReportError``.
         """
         async with self._unit_of_work.transaction() as work:
-            person = await visible_person(work, username)
+            person = await find_person(work, username, reporter_id)
             await work.reports.put(
                 Report(
                     id=uuid4(),
@@ -113,12 +113,28 @@ class PeopleService:
         )
 
 
-async def visible_person(work: CommunityUnitOfWork, username: str) -> UserProfile:
-    """The profile that others see under this name, or ``PersonNotFoundError``."""
+async def find_person(
+    work: CommunityUnitOfWork, username: str, viewer_id: UserId | None
+) -> UserProfile:
+    """The profile that this user sees, or ``PersonNotFoundError``.
+
+    Everyone sees a visible one. A private one is seen by those whom its owner
+    has added as friends. ``viewer_id`` is None for a visitor.
+    """
     try:
         profile = await work.profiles.get_by_username(Username(username))
     except InvalidUsernameError:
         raise PersonNotFoundError() from None
-    if profile is None or not profile.is_visible:
+    if profile is None or not await _is_seen(work, profile, viewer_id):
         raise PersonNotFoundError()
     return profile
+
+
+async def _is_seen(
+    work: CommunityUnitOfWork, profile: UserProfile, viewer_id: UserId | None
+) -> bool:
+    if profile.is_visible:
+        return True
+    if viewer_id is None or profile.hidden_at is not None:
+        return False
+    return await work.friends.has_added(profile.user_id, viewer_id)

@@ -1,0 +1,50 @@
+.places {
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+
+.place {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  min-height: 68px;
+  padding-inline: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.you {
+  background-color: var(--soft);
+}
+
+.number {
+  color: var(--text-quiet);
+  font: var(--type-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.value {
+  font: var(--type-row-title);
+  font-variant-numeric: tabular-nums;
+}
+
+.missing {
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+@media (max-width: 959px) {
+  .place {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    gap: 12px;
+    padding-inline: 0;
+  }
+
+  /* As wide as the page. */
+  .you {
+    box-shadow: 0 0 0 100vmax var(--soft);
+    clip-path: inset(0 -100vmax);
+  }
+}

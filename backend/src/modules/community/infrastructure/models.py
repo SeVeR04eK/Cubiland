@@ -99,3 +99,36 @@ class CompetitionEntryModel(Base):
     # for a DNF, or for an entry that is not finished.
     average_ms: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
     best_ms: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+
+
+class FriendModel(Base):
+    """That one user has added another. Two rows make a friendship."""
+
+    __tablename__ = "community_friends"
+
+    user_id: Mapped[UUID] = mapped_column(
+        PGUUID(as_uuid=True),
+        ForeignKey("identity_users.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    friend_id: Mapped[UUID] = mapped_column(
+        PGUUID(as_uuid=True),
+        ForeignKey("identity_users.id", ondelete="CASCADE"),
+        primary_key=True,
+        index=True,
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+
+
+class FriendLinkModel(Base):
+    __tablename__ = "community_friend_links"
+
+    user_id: Mapped[UUID] = mapped_column(
+        PGUUID(as_uuid=True),
+        ForeignKey("identity_users.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    # Not a hash, because its owner has to see it again.
+    code: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)

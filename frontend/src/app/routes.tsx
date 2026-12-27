@@ -26,6 +26,8 @@ import {
   CompetitionPage,
   CompetitionTimer,
   CommunityLayout,
+  FriendsPage,
+  InvitationPage,
   LeaderboardPage,
 } from '@/features/community';
 import {
@@ -263,6 +265,10 @@ export const routes: RouteObject[] = [
                   { index: true, element: <LeaderboardPage /> },
                   { path: 'competition', element: <CompetitionPage /> },
                   { path: 'challenges', element: <ChallengesPage /> },
+                  {
+                    element: <RequireAuth />,
+                    children: [{ path: 'friends', element: <FriendsPage /> }],
+                  },
                 ],
               },
               {
@@ -280,6 +286,7 @@ export const routes: RouteObject[] = [
                 ],
               },
               { path: 'people/:username', element: <PersonPage /> },
+              { path: 'friends', element: <InvitationPage /> },
               { path: 'privacy', element: <PrivacyPage /> },
               { path: 'rules', element: <RulesPage /> },
               { path: '*', element: <NotFoundPage /> },

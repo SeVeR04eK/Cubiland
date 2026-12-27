@@ -400,7 +400,7 @@ The backend validates allowed values. The frontend must not be treated as the so
 |---|---|---|---|
 | GET | `/users/me/data` | Download everything that is kept about the user | Authenticated |
 
-The answer is one JSON object, sent as the attachment `cubiland-data.json`. `exported_at` is the time of the download. Every other member is a list of records, also where there is only one: `account`, `email_changes`, `sign_ins`, `profile`, `settings`, `lessons`, `solve_sessions`, `solves`, `algorithm_attempts`, `algorithm_marks`, `chosen_algorithms`, `drill_results`, `achievements`, `goals`, `challenges`, `competitions`, `coins`, `look`, and `reports`.
+The answer is one JSON object, sent as the attachment `cubiland-data.json`. `exported_at` is the time of the download. Every other member is a list of records, also where there is only one: `account`, `email_changes`, `sign_ins`, `profile`, `settings`, `lessons`, `solve_sessions`, `solves`, `algorithm_attempts`, `algorithm_marks`, `chosen_algorithms`, `drill_results`, `achievements`, `goals`, `challenges`, `competitions`, `coins`, `look`, `friends`, and `reports`.
 
 All lists describe the same moment. Hashes of passwords and tokens are left out, and so are the emails that were sent to the user. The answer is sent while it is read from the database, so a failure in the middle ends it early and the JSON is then not complete.
 
@@ -1270,13 +1270,13 @@ A picture never changes under its id, so `GET /media/{media_id}` lets browsers k
 
 ## 15. Community API
 
-What users see of each other. Only users with a visible profile, which is public and not hidden, appear in any of these answers.
+What users see of each other. Only users with a visible profile, which is public and not hidden, appear in these answers. Friends also see each other while their profiles are private.
 
 ### 15.1 Public Profiles
 
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
-| GET | `/people/{username}` | Retrieve a profile that its owner shows to everyone | Public |
+| GET | `/people/{username}` | Retrieve a profile that its owner shows to everyone, or to this user as a friend | Public |
 | GET | `/people/me` | Retrieve one's own profile as others would see it, also while it is private | Authenticated |
 | POST | `/people/{username}/report` | Tell the administrators what is wrong with a profile | Authenticated |
 
@@ -1297,7 +1297,7 @@ What users see of each other. Only users with a visible profile, which is public
 
 `best_times` leaves out the averages that there are not enough solves for. `achievements` holds only those that are stored, the earliest first.
 
-A profile that is private or hidden answers with `404 Not Found`, just like one that does not exist, so that nobody learns who has an account.
+A profile that is hidden, or private and not of a friend, answers with `404 Not Found`, just like one that does not exist, so that nobody learns who has an account.
 
 A report is `{"text": "…"}` with 1 to 500 characters, and answers with `204 No Content`. Another one about the same profile takes the place of the first. A user can send ten in an hour and cannot report themself (`422 Unprocessable Entity`).
 
@@ -1388,6 +1388,47 @@ One's own place takes the latest solves into account, and brings them to the lea
 
 `POST /competition/me/solves` takes `{"week": "2026-12-21", "number": 2, "duration_ms": 9340, "penalty": "NONE"}` and answers like `GET /competition/me`. `number` begins with 1. `409` is returned when the week is over, when the solve was already saved with another time, and when it is not the next one. Sending the same solve again changes nothing.
 
+### 15.4 Friends
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| GET | `/friends` | Retrieve the friends with their best results, and the open requests | Authenticated |
+| GET | `/friend-requests` | Count the users who wait for an answer | Authenticated |
+| GET | `/friends/{username}` | Retrieve how the user stands to someone whose profile they see | Authenticated |
+| PUT | `/friends/{username}` | Ask someone, or agree to their request | Authenticated |
+| DELETE | `/friends/{username}` | End a friendship, refuse a request or take back one's own | Authenticated |
+| POST | `/friend-links` | Replace one's own invitation link | Authenticated |
+| POST | `/friend-links/open` | Retrieve who sent a link | Public |
+| POST | `/friend-links/accept` | Become a friend of the one who sent the link | Authenticated |
+
+`GET /friends`
+
+```json
+{
+  "user": {
+    "person": { "username": "yiheng", "display_name": "Yiheng", "avatar_media_id": null },
+    "bests": { "SINGLE": 9120, "STARS": 40 }
+  },
+  "friends": [
+    {
+      "person": { "username": "marta_cubes", "display_name": "Marta", "avatar_media_id": null },
+      "bests": { "SINGLE": 7340, "AO5": 8810 }
+    }
+  ],
+  "requests": [],
+  "asked": [],
+  "link_code": "aKvZDdYdsmtLzjRiZpvDjw"
+}
+```
+
+`bests` has the same values as the leaderboards, without those that there is nothing for. Those of the user take the latest solves into account, and those of friends are renewed every hour. `requests` holds who asks the user, and `asked` whom the user has asked, without those whose profile is private now.
+
+`GET` and `PUT /friends/{username}` answer with `{"friendship": "ASKED"}`, which is `NONE`, `ASKED`, `ASKS_YOU` or `FRIENDS`. Asking again changes nothing. Someone whose profile the user does not see answers with `404 Not Found`. `DELETE` answers with `204 No Content`, whatever there was before.
+
+`/friend-links` answers with `{"link_code": "…"}`. The other two take `{"code": "…"}` in the body, because the addresses of requests are logged, and answer with the person who sent the link. A code that was replaced, or whose owner has a hidden profile, answers with `404 Not Found`, and so does one's own when it is accepted.
+
+A user who would have more than 200 friends or requests gets `409 Conflict`. Asking, accepting and replacing the link are limited to 30 each in an hour.
+
 ## 16. Authorization Rules
 
 The API uses role-based access control with the roles `USER` and `ADMIN`.
@@ -1397,6 +1438,7 @@ The API uses role-based access control with the roles `USER` and `ADMIN`.
 | Own profile | Read / Update | Read / Update |
 | Visible profiles of others | Read / Report | Read / Report / Hide |
 | Own competition solves | Read / Create | Read / Create |
+| Own friends, requests and invitation link | Read / Create / Delete | Read / Create / Delete |
 | Own settings | Read / Update | Read / Update |
 | Published courses and lessons | Read | Read |
 | Own learning progress | Read / Update | Read / Update |

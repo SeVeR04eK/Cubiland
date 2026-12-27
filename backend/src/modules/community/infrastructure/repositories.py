@@ -1,9 +1,18 @@
-from collections.abc import Sequence
-from datetime import date
+from collections.abc import Collection, Sequence
+from datetime import date, datetime
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import Row, Select, Subquery, delete, func, select, update
+from sqlalchemy import (
+    Row,
+    Select,
+    Subquery,
+    delete,
+    func,
+    select,
+    tuple_,
+    update,
+)
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -22,6 +31,8 @@ from src.modules.community.domain import (
 from src.modules.community.infrastructure.models import (
     CompetitionEntryModel,
     CompetitionModel,
+    FriendLinkModel,
+    FriendModel,
     ReportModel,
     StandingModel,
 )
@@ -85,10 +96,8 @@ class SqlAlchemyStandingRepository:
         self._visible_users = visible_users
 
     async def list_competitors(self) -> list[UserId]:
-        return [
-            UserId(user_id)
-            for user_id in await self._session.scalars(self._visible_users)
-        ]
+        competitors = self._visible_users.union(select(FriendModel.user_id))
+        return [UserId(user_id) for user_id in await self._session.scalars(competitors)]
 
     async def replace(self, user_id: UserId, standings: Sequence[Standing]) -> None:
         await self._session.execute(
@@ -119,9 +128,25 @@ class SqlAlchemyStandingRepository:
     async def delete_of_others(self) -> None:
         await self._session.execute(
             delete(StandingModel).where(
-                StandingModel.user_id.not_in(self._visible_users)
+                StandingModel.user_id.not_in(self._visible_users),
+                StandingModel.user_id.not_in(select(FriendModel.user_id)),
             )
         )
+
+    async def list_of(self, user_ids: Collection[UserId]) -> list[Standing]:
+        models = await self._session.scalars(
+            select(StandingModel).where(
+                StandingModel.user_id.in_([user_id.value for user_id in user_ids])
+            )
+        )
+        return [
+            Standing(
+                user_id=UserId(model.user_id),
+                board=Board(model.board),
+                value=model.value,
+            )
+            for model in models
+        ]
 
     async def list_top(self, board: Board, limit: int) -> list[Place]:
         places = self._places(board)
@@ -316,3 +341,76 @@ def _pieces_from_json(pieces: dict[str, list[int]]) -> Pieces:
     return Pieces(
         pieces=tuple(pieces["pieces"]), orientation=tuple(pieces["orientation"])
     )
+
+
+class SqlAlchemyFriendRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def add(self, user_id: UserId, friend_id: UserId, at: datetime) -> None:
+        await self._session.execute(
+            insert(FriendModel)
+            .values(user_id=user_id.value, friend_id=friend_id.value, created_at=at)
+            .on_conflict_do_nothing()
+        )
+
+    async def remove(self, user_id: UserId, friend_id: UserId) -> None:
+        await self._session.execute(
+            delete(FriendModel).where(
+                tuple_(FriendModel.user_id, FriendModel.friend_id).in_(
+                    [
+                        (user_id.value, friend_id.value),
+                        (friend_id.value, user_id.value),
+                    ]
+                )
+            )
+        )
+
+    async def has_added(self, user_id: UserId, friend_id: UserId) -> bool:
+        found = await self._session.get(FriendModel, (user_id.value, friend_id.value))
+        return found is not None
+
+    async def list_added(self, user_id: UserId) -> list[UserId]:
+        rows = await self._session.scalars(
+            select(FriendModel.friend_id)
+            .where(FriendModel.user_id == user_id.value)
+            .order_by(FriendModel.created_at, FriendModel.friend_id)
+        )
+        return [UserId(row) for row in rows]
+
+    async def list_added_by(self, user_id: UserId) -> list[UserId]:
+        rows = await self._session.scalars(
+            select(FriendModel.user_id)
+            .where(FriendModel.friend_id == user_id.value)
+            .order_by(FriendModel.created_at, FriendModel.user_id)
+        )
+        return [UserId(row) for row in rows]
+
+    async def get_or_add_link(self, user_id: UserId, code: str) -> str:
+        await self._session.execute(
+            insert(FriendLinkModel)
+            .values(user_id=user_id.value, code=code)
+            .on_conflict_do_nothing(index_elements=[FriendLinkModel.user_id])
+        )
+        return (
+            await self._session.scalars(
+                select(FriendLinkModel.code).where(
+                    FriendLinkModel.user_id == user_id.value
+                )
+            )
+        ).one()
+
+    async def replace_link(self, user_id: UserId, code: str) -> None:
+        await self._session.execute(
+            insert(FriendLinkModel)
+            .values(user_id=user_id.value, code=code)
+            .on_conflict_do_update(
+                index_elements=[FriendLinkModel.user_id], set_={"code": code}
+            )
+        )
+
+    async def find_by_link(self, code: str) -> UserId | None:
+        found = await self._session.scalar(
+            select(FriendLinkModel.user_id).where(FriendLinkModel.code == code)
+        )
+        return None if found is None else UserId(found)

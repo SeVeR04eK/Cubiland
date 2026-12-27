@@ -97,7 +97,7 @@ describe('PersonPage', () => {
   });
 
   it.each([
-    ['private', { is_public: false, is_hidden: false }, /^Only you see .* change that/],
+    ['private', { is_public: false, is_hidden: false }, /^Only you and your friends see/],
     ['hidden', { is_public: true, is_hidden: true }, /^Only you see .* hidden it/],
     ['public', { is_public: true, is_hidden: false }, undefined],
   ])('shows users their own %s profile', async (_, visibility, notice) => {
@@ -109,6 +109,24 @@ describe('PersonPage', () => {
     const notices = screen.queryAllByText(/^Only you/).map((element) => element.textContent);
     expect(notices).toEqual(notice ? [expect.stringMatching(notice)] : []);
     expect(screen.queryByRole('button', { name: 'Report this profile' })).not.toBeInTheDocument();
+  });
+
+  it('shows how the user and the other one stand to each other', async () => {
+    setAuthState('authenticated');
+    const { answers } = renderPerson('marta', {
+      '/people/marta': { status: 200, body: MARTA },
+      '/friends/marta': { status: 200, body: { friendship: 'FRIENDS' } },
+    });
+    await userEvent.click(await screen.findByRole('button', { name: 'End the friendship' }));
+
+    // It was private, and is now closed to the user.
+    answers['/people/marta'] = { status: 404 };
+    answers['/friends/marta'] = { status: 204 };
+    await userEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'End the friendship' }),
+    );
+
+    expect(await heading('There is no such profile')).toBeInTheDocument();
   });
 
   it('sends a report with a reason', async () => {

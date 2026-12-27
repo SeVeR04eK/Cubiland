@@ -8,11 +8,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.modules.community.application.unit_of_work import CommunityUnitOfWork
 from src.modules.community.domain import (
     CompetitionRepository,
+    FriendRepository,
     ReportRepository,
     StandingRepository,
 )
 from src.modules.community.infrastructure.repositories import (
     SqlAlchemyCompetitionRepository,
+    SqlAlchemyFriendRepository,
     SqlAlchemyReportRepository,
     SqlAlchemyStandingRepository,
 )
@@ -26,6 +28,7 @@ class SqlAlchemyCommunityUnitOfWork:
     reports: ReportRepository
     standings: StandingRepository
     competitions: CompetitionRepository
+    friends: FriendRepository
 
     def __init__(
         self,
@@ -37,6 +40,7 @@ class SqlAlchemyCommunityUnitOfWork:
         self.reports = SqlAlchemyReportRepository(session)
         self.standings = SqlAlchemyStandingRepository(session, visible_users)
         self.competitions = SqlAlchemyCompetitionRepository(session, visible_users)
+        self.friends = SqlAlchemyFriendRepository(session)
         self._session = session
 
     @asynccontextmanager

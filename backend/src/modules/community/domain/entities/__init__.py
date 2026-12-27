@@ -11,6 +11,11 @@ from src.modules.community.domain.entities.competition import (
     draw_competition,
     draw_cube,
 )
+from src.modules.community.domain.entities.friendship import (
+    MAX_FRIENDS,
+    Friendship,
+    friendship,
+)
 from src.modules.community.domain.entities.report import (
     MAX_REPORT_LENGTH,
     InvalidReportError,
@@ -27,12 +32,14 @@ __all__ = [
     "COMPETITION_SOLVES",
     "FASTEST_COUNTED_MS",
     "FIRST_COMPETITION",
+    "MAX_FRIENDS",
     "MAX_REPORT_LENGTH",
     "Board",
     "Competition",
     "CompetitionEntry",
     "CompetitionSolve",
     "CubeState",
+    "Friendship",
     "InvalidCompetitionSolveError",
     "InvalidReportError",
     "Pieces",
@@ -42,4 +49,5 @@ __all__ = [
     "Standing",
     "draw_competition",
     "draw_cube",
+    "friendship",
 ]

@@ -14,11 +14,13 @@ export interface MatPageProps {
    * The cube beside the text. One has lost a corner, for what does not exist;
    * the other is stuck between two turns, for what does not go on.
    */
-  cube: 'lostCorner' | 'stuck';
+  cube?: 'lostCorner' | 'stuck';
+  /** Shown in place of a cube. */
+  picture?: ReactNode;
 }
 
 /** A page on the mat that says what has happened and where to go on. */
-export function MatPage({ title, text, actions, cube }: MatPageProps) {
+export function MatPage({ title, text, actions, cube, picture }: MatPageProps) {
   return (
     <main data-ground="mat" className={styles.page}>
       <div className={styles.text}>
@@ -27,9 +29,9 @@ export function MatPage({ title, text, actions, cube }: MatPageProps) {
         <div className={styles.actions}>{actions}</div>
       </div>
       <div className={styles.picture}>
-        {cube === 'lostCorner' ? (
-          <LostCornerCube className={styles.cube} />
-        ) : (
+        {picture}
+        {cube === 'lostCorner' && <LostCornerCube className={styles.cube} />}
+        {cube === 'stuck' && (
           <Cube state={SOLVED_CUBE} move="U" progress={0.5} shadow className={styles.cube} />
         )}
       </div>
