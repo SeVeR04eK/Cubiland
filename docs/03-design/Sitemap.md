@@ -135,7 +135,7 @@ A screen in the design does not mean that the page is part of the first release.
 - **The starting point** (02-02 and 02-03) is asked once, before the overview of an account without a solve and without a started lesson. 02-03 is only drawn for someone who cannot solve a cube yet; the other answers use the same page with another first step, and "12 seconds or less" goes straight to the timer.
 - **The admin panel** has no frames and was confirmed as post-MVP on 2026-12-22. It is built from the parts of the other pages: `/admin` lists the courses, `/admin/visits` shows the visits, `/admin/reports` shows the reports about profiles and the hidden ones, and a course and a lesson have a page each. Only administrators find it in the account menu; for everyone else its address does not exist.
 - **Public profiles** have no frames. `/people/:username` uses the layout of the account page (08-05): who it is on the mat, the best times and the patterns on the sheet. `/rules` looks like `/privacy`.
-- **Community** has no frames. `/community` shows the leaderboards, `/community/competition` the results of the weekly competition and `/community/challenges` the challenges of the week. The solves of the competition are done at `/community/competition/solve`, which looks like the timer. The tab bar of a phone has no room for a sixth place, so users find it in the account menu there, and visitors at the foot of the start page.
+- **Community** has no frames. `/community` shows the leaderboards, `/community/competition` the results of the weekly competition, `/community/challenges` the challenges of the week and `/community/friends` the friends of a signed-in user. An invitation link leads to `/friends`. The solves of the competition are done at `/community/competition/solve`, which looks like the timer. The tab bar of a phone has no room for a sixth place, so users find it in the account menu there, and visitors at the foot of the start page.
 
 These screens are not built yet: Premium and the checkout (11-02 and 11-03).
 
@@ -149,7 +149,7 @@ These screens are not built yet: Premium and the checkout (11-02 and 11-03).
 
 ## 6. Future Expansion
 
-The plan table on the Premium page (11-02) mentions community, competitions, challenges and a leaderboard. It is a sample. The leaderboards, the competitions and the challenges are built and free.
+The plan table on the Premium page (11-02) mentions community, competitions, challenges and a leaderboard. It is a sample. The leaderboards, the competitions, the challenges and the friends are built and free.
 
 ## 7. Information Architecture Reference
 

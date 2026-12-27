@@ -90,7 +90,7 @@ The table preserves the current product decisions and original prioritization. U
 
 ### 2.9 Community Chat
 
-- **Description:** Chat rooms and the ability to invite friends and communicate.
+- **Description:** Chat rooms and the ability to invite friends and communicate. Users can invite friends and compare their times since 2026-12-26.
 - **User value:** Enable social interaction and community participation.
 - **Priority:** Nice-to-have
 - **MVP:** No

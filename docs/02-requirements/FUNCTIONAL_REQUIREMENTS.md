@@ -170,6 +170,7 @@ The items, their prices and the rules for using them are defined in [BUSINESS_RU
 | FR-CMP-002 | The system SHOULD provide leaderboards for the best times and the stars. | SHOULD |
 | FR-COM-001 | The system MAY provide community discussion or chat capabilities. | TBD |
 | FR-COM-002 | If community features are released, the system MUST provide an approved moderation and reporting mechanism. | MUST |
+| FR-COM-003 | The system SHOULD allow users to become friends, by a request or by an invitation link, and to compare their best times. | SHOULD |
 
 The rules of the challenges, the competitions and the leaderboards are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), section 12, and reports and moderation are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), section 13.
 

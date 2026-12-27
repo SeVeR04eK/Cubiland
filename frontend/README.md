@@ -570,7 +570,8 @@ To add an item, add it to the API, to `ItemId` and `lib/items.ts`, and to
 
 ## Community
 
-`src/features/community` is where users meet. Visitors can read all of it.
+`src/features/community` is where users meet. Visitors can read all of it but the
+friends.
 
 - **`/community`** ranks everyone with a public profile. `LeaderboardPage` asks for
   the user's own place first, because that brings their latest solves to the
@@ -581,6 +582,12 @@ To add an item, add it to the API, to `ItemId` and `lib/items.ts`, and to
 - **`/community/challenges`** shows the three challenges of the week and how far the
   user has come. Their texts are in `lib/challenges.ts`; the API chooses and counts
   them.
+- **`/community/friends`** ranks the user among their friends with `rankFriends`, and
+  has the open requests and the invitation link. `FriendshipStatus` is the part of a
+  profile that asks, accepts or ends. `useFriendChange` loads everything again that
+  depends on a friendship, also the profiles.
+- **`/friends?code=…`** is where that link leads. The code stands after the question
+  mark, because Nginx leaves that out of its log.
 
 ## Admin panel
 

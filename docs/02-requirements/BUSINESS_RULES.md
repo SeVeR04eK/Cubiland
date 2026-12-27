@@ -33,7 +33,7 @@ A rule marked **TBD** is intentionally unresolved. It must not be implemented ba
 |---|---|
 | BR-ACC-001 | Account identity and uniqueness are determined by the approved registration policy. **TBD** |
 | BR-ACC-002 | A user may access private account data only after successful authentication and authorisation. |
-| BR-ACC-003 | **Decided 2026-12-26:** A profile is private until its owner makes it public. Then everyone, also without an account, sees the picture, the names, the bio, the day of the registration, the number of solves, the best times, the stars, the level and the earned achievements. The email address, the sessions, the lessons and the single solves are never shown, except for the solves of a competition. Search engines are asked not to list profiles. |
+| BR-ACC-003 | **Decided 2026-12-26:** A profile is private until its owner makes it public. Until then, only friends see it (BR-COM-004). Then everyone, also without an account, sees the picture, the names, the bio, the day of the registration, the number of solves, the best times, the stars, the level and the earned achievements. The email address, the sessions, the lessons and the single solves are never shown, except for the solves of a competition. Search engines are asked not to list profiles. |
 | BR-ACC-004 | Account suspension policies must be defined before public launch. **TBD** |
 | BR-ACC-005 | **Decided 2026-12-26:** Users can delete their account themselves, with their password. It takes effect at once and cannot be undone. Everything that belongs to the account is deleted with it, and the username and the email address are free again. |
 | BR-ACC-006 | **Decided 2026-12-26:** Users can download everything that is kept about them as one JSON file. |
@@ -262,8 +262,11 @@ The digits change every large time, the mat the dark ground of every page, and t
 | ID | Rule |
 |---|---|
 | BR-COM-001 | Community features, if released, must operate under published community rules. They stand at `/rules`. |
-| BR-COM-002 | **Decided 2026-12-26:** Signed-in users can report a public profile and say what is wrong with it. Administrators read the reports in the admin panel and dismiss them or hide the profile. A hidden profile is seen by its owner alone, who is told so and cannot undo it. Blocking other users and closing accounts are **TBD**. |
-| BR-COM-003 | **Decided 2026-12-26:** Only users with a visible profile (public and not hidden) appear anywhere to others. A report is deleted when an administrator has dealt with it, or with the account of either user. |
+| BR-COM-002 | **Decided 2026-12-26:** Signed-in users can report a public profile and say what is wrong with it. Administrators read the reports in the admin panel and dismiss them or hide the profile. A hidden profile is seen by its owner alone and not by friends. The owner is told so and cannot undo it. Blocking other users and closing accounts are **TBD**. |
+| BR-COM-003 | **Decided 2026-12-26:** Only users with a visible profile (public and not hidden) appear anywhere to others, except to their friends. A report is deleted when an administrator has dealt with it, or with the account of either user. |
+| BR-COM-004 | **Decided 2026-12-26:** Two users are friends once both have agreed. Friends compare their best times and their stars, and see each other's profile, also when it is private. Whoever asks someone to be their friend shows them their own profile with that. |
+| BR-COM-005 | **Decided 2026-12-26:** Every user has a link to invite friends. Whoever opens it sees the picture and the names of its owner, and becomes a friend by agreeing. The owner can replace the link at any time, and the old one then no longer works. Without the link, only users with a visible profile can be asked. |
+| BR-COM-006 | **Decided 2026-12-26:** Either of two friends can end the friendship, which ends it for both. The other one is not told, and neither is someone whose request was refused. A user can have added 200 others at most. |
 
 ## 14. Content and Notifications
 
