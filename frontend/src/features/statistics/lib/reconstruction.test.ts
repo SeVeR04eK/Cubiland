@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { readSolution, type Solution, solves } from './reconstruction';
+import { isUnsolved, readSolution, type Solution, solves } from './reconstruction';
 
 const read = (text: string) => readSolution(text) as Solution;
 
@@ -32,12 +32,24 @@ describe('readSolution', () => {
 
 describe('solves', () => {
   it('is true for a solved cube, however it is held', () => {
-    expect(solves(read("U R' U'"), "U R U'")).toBe(true);
-    expect(solves(read("y\nU F' U'"), "U R U'")).toBe(true);
-    expect(solves(read("x2\nD R' D'"), "U R U'")).toBe(true);
+    expect(solves(read("U R' U'"), "U R U'", 'CUBE_3')).toBe(true);
+    expect(solves(read("y\nU F' U'"), "U R U'", 'CUBE_3')).toBe(true);
+    expect(solves(read("x2\nD R' D'"), "U R U'", 'CUBE_3')).toBe(true);
+  });
+
+  it('knows the other cubes', () => {
+    expect(solves(read("U R' U'"), "U R U'", 'CUBE_2')).toBe(true);
+    expect(solves(read("U Rw' U'"), "U Rw U'", 'CUBE_4')).toBe(true);
+    // On a 4×4×4 a turn of the outer layer leaves the one inside it.
+    expect(solves(read("U R' U'"), "U Rw U'", 'CUBE_4')).toBe(false);
+  });
+
+  it('says nothing about a scramble that cannot be read', () => {
+    expect(isUnsolved(read('R'), 'U', 'CUBE_3')).toBe(true);
+    expect(isUnsolved(read('R'), 'turn the top face', 'CUBE_3')).toBe(false);
   });
 
   it('is false when something is left to do', () => {
-    expect(solves(read("U R'"), "U R U'")).toBe(false);
+    expect(solves(read("U R'"), "U R U'", 'CUBE_3')).toBe(false);
   });
 });

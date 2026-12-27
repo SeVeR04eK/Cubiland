@@ -1,7 +1,8 @@
 import { ChevronDown } from 'lucide-react';
 
-import { SessionChoices, type SolveSession } from '@/features/solving';
+import { SessionChoices, type SolveSession, type SolveSource } from '@/features/solving';
 import { cx } from '@/shared/lib/cx';
+import { type Puzzle, puzzleName } from '@/shared/lib/puzzles';
 import { usePopover } from '@/shared/lib/usePopover';
 import { Filter } from '@/shared/ui';
 
@@ -13,31 +14,42 @@ const MOST_BESIDE = 3;
 interface SessionFiltersProps {
   /** Newest first. */
   sessions: SolveSession[];
-  /** Missing for all sessions. */
-  chosen: SolveSession | undefined;
-  /** With null for all sessions. */
-  onSelect: (sessionId: string | null) => void;
+  /** The cubes that they are for. */
+  puzzles: Puzzle[];
+  /** The id of the chosen session, or a cube for all of its sessions. */
+  chosen: SolveSource;
+  onSelect: (source: SolveSource) => void;
 }
 
-/** Narrows the statistics down to one session. */
-export function SessionFilters({ sessions, chosen, onSelect }: SessionFiltersProps) {
+/** Narrows the statistics down to one cube or one session. */
+export function SessionFilters({ sessions, puzzles, chosen, onSelect }: SessionFiltersProps) {
   let beside = sessions;
-  if (sessions.length > MOST_BESIDE) {
-    beside = sessions.slice(0, MOST_BESIDE - 1);
+  // Each cube has a filter of its own, which takes the room of a session.
+  const most = Math.max(1, MOST_BESIDE + 1 - puzzles.length);
+  if (sessions.length > most) {
+    beside = sessions.slice(0, Math.max(1, most - 1));
     // The chosen one is always seen.
-    if (chosen && !beside.includes(chosen)) beside = [...beside.slice(0, -1), chosen];
+    const session = sessions.find(({ id }) => id === chosen);
+    if (session && !beside.includes(session)) beside = [...beside.slice(0, -1), session];
   }
   const others = sessions.filter((session) => !beside.includes(session));
 
   return (
     <div role="group" aria-label="Session" className={styles.filters}>
-      <Filter selected={!chosen} onSelect={() => onSelect(null)}>
-        All<span className={styles.largeOnly}> sessions</span>
-      </Filter>
+      {puzzles.map((puzzle) => (
+        <Filter key={puzzle} selected={puzzle === chosen} onSelect={() => onSelect(puzzle)}>
+          All
+          {puzzles.length > 1 ? (
+            ` ${puzzleName(puzzle)}`
+          ) : (
+            <span className={styles.largeOnly}> sessions</span>
+          )}
+        </Filter>
+      ))}
       {beside.map((session) => (
         <Filter
           key={session.id}
-          selected={session.id === chosen?.id}
+          selected={session.id === chosen}
           className={styles.session}
           onSelect={() => onSelect(session.id)}
         >

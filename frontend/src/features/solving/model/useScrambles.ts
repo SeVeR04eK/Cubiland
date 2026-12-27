@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { type Puzzle, USUAL_PUZZLE } from '@/shared/lib/puzzles';
+
 import { generateScramble } from '../lib/generateScramble';
 
 export type ScrambleState =
@@ -14,59 +16,75 @@ export interface Scrambles {
   next: () => void;
 }
 
+const LOADING: ScrambleState = { status: 'loading' };
+
 /**
  * The scramble to solve now. The following one is generated in the background,
- * so that it is there as soon as the solve ends. A first one can be given.
+ * so that it is there as soon as the solve ends. Each cube keeps its own, because
+ * whoever comes back to one may have scrambled it already. A first one can be given
+ * for the 3×3×3.
  */
-export function useScrambles(first?: string): Scrambles {
-  const [scramble, setScramble] = useState<ScrambleState>(
-    first ? { status: 'ready', moves: first } : { status: 'loading' },
+export function useScrambles(puzzle: Puzzle = USUAL_PUZZLE, first?: string): Scrambles {
+  const [scrambles, setScrambles] = useState<Partial<Record<Puzzle, ScrambleState>>>(
+    first ? { [USUAL_PUZZLE]: { status: 'ready', moves: first } } : {},
   );
-  const [hasFirst] = useState(Boolean(first));
+  const scramble = scrambles[puzzle] ?? LOADING;
   // Whether one was ever generated, and how often the last one failed.
   const [generates, setGenerates] = useState(false);
   const [failures, setFailures] = useState(0);
-  const following = useRef<Promise<string> | null>(null);
+  const following = useRef(new Map<Puzzle, Promise<string>>());
   const latest = useRef(0);
 
-  const prepare = useCallback(() => {
-    const prepared = generateScramble();
-    following.current = prepared;
-    // Generated again when it is needed.
+  /** The following scramble, which is generated again when that has failed. */
+  const prepare = useCallback((of: Puzzle) => {
+    const known = following.current.get(of);
+    if (known) return known;
+    const prepared = generateScramble(of);
+    following.current.set(of, prepared);
     prepared.catch(() => {
-      if (following.current === prepared) following.current = null;
+      if (following.current.get(of) === prepared) following.current.delete(of);
     });
+    return prepared;
   }, []);
 
-  const load = useCallback(async () => {
-    const request = ++latest.current;
-    const generated = following.current ?? generateScramble();
-    following.current = null;
-    try {
-      const moves = await generated;
-      if (request !== latest.current) return;
-      setScramble({ status: 'ready', moves });
-      setGenerates(true);
-      setFailures(0);
-      prepare();
-    } catch {
-      if (request !== latest.current) return;
-      setScramble({ status: 'error' });
-      setFailures((count) => count + 1);
-    }
-  }, [prepare]);
+  const load = useCallback(
+    async (of: Puzzle) => {
+      const request = ++latest.current;
+      const show = (state: ScrambleState) =>
+        setScrambles((current) => ({ ...current, [of]: state }));
+      try {
+        const moves = await prepare(of);
+        if (request !== latest.current) return;
+        following.current.delete(of);
+        show({ status: 'ready', moves });
+        setGenerates(true);
+        setFailures(0);
+        void prepare(of);
+      } catch {
+        if (request !== latest.current) return;
+        show({ status: 'error' });
+        setFailures((count) => count + 1);
+      }
+    },
+    [prepare],
+  );
 
+  const isReady = scramble.status === 'ready';
+  const isReadyRef = useRef(isReady);
   useEffect(() => {
-    if (hasFirst) prepare();
-    else void load();
+    isReadyRef.current = isReady;
+  });
+  useEffect(() => {
+    if (isReadyRef.current) void prepare(puzzle);
+    else void load(puzzle);
     return () => {
       latest.current += 1;
     };
-  }, [hasFirst, load, prepare]);
+  }, [load, prepare, puzzle]);
 
   function next() {
-    setScramble({ status: 'loading' });
-    void load();
+    setScrambles((current) => ({ ...current, [puzzle]: LOADING }));
+    void load(puzzle);
   }
 
   return {

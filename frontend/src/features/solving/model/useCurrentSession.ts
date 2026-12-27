@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
+import { USUAL_PUZZLE } from '@/shared/lib/puzzles';
+
 import { sessionsQuery } from '../api/queries';
 import { useSelectedSession } from './selectedSession';
 
@@ -9,9 +11,11 @@ import { useSelectedSession } from './selectedSession';
  */
 export function useCurrentSession(userId: string | undefined) {
   const sessions = useQuery(sessionsQuery());
-  const chosen = useSelectedSession((state) => (state.userId === userId ? state.sessionId : null));
-  const session = sessions.data?.find(({ id }) => id === chosen) ?? sessions.data?.[0];
+  const selected = useSelectedSession();
+  const chosen = selected.userId === userId ? selected : null;
+  const session = sessions.data?.find(({ id }) => id === chosen?.sessionId) ?? sessions.data?.[0];
   // While the sessions are unknown, the chosen one still counts.
-  const sessionId = sessions.data ? (session?.id ?? null) : chosen;
-  return { sessions, session, sessionId };
+  const sessionId = sessions.data ? (session?.id ?? null) : (chosen?.sessionId ?? null);
+  const puzzle = session?.puzzle ?? chosen?.puzzle ?? USUAL_PUZZLE;
+  return { sessions, session, sessionId, puzzle };
 }

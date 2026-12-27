@@ -1,6 +1,12 @@
 import { queryOptions } from '@tanstack/react-query';
 
-import type { Metric, Penalty, StatisticsResult } from '@/features/solving';
+import {
+  type Metric,
+  type Penalty,
+  type SolveSource,
+  sourceQuery,
+  type StatisticsResult,
+} from '@/features/solving';
 import { apiRequest } from '@/services/api';
 
 export interface SolveOfAverage {
@@ -22,15 +28,15 @@ interface BestSolves {
 }
 
 /**
- * The solves of the best average in one session, or with null in any. The key
+ * The solves of the best average of a session, or of any with a cube. The key
  * makes a changed solve load them again.
  */
-export const bestSolvesQuery = (metric: Metric, sessionId: string | null = null) =>
+export const bestSolvesQuery = (metric: Metric, source: SolveSource) =>
   queryOptions({
-    queryKey: ['statistics', 'best-solves', metric, sessionId],
+    queryKey: ['statistics', 'best-solves', metric, source],
     queryFn: ({ signal }) =>
       apiRequest<BestSolves>(
-        `/statistics/times/${metric}/best${sessionId === null ? '' : `?session_id=${encodeURIComponent(sessionId)}`}`,
+        `/statistics/times/${metric}/best?${new URLSearchParams(sourceQuery(source))}`,
         { signal },
       ),
   });

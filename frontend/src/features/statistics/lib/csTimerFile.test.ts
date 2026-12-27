@@ -123,20 +123,28 @@ describe('readCsTimerFile', () => {
     ]);
   });
 
-  it('knows which sessions are about whole solves of the 3×3×3', () => {
+  it('knows which cube a session is for, and which are not about whole solves', () => {
     const one = [[[0, 1_000], '', '', AT]];
+    const kinds = ['333oh', '222so', '444wca', '222eg1', '4edge', 'pll', '555wca'];
     const file = readCsTimerFile(
-      fileOf([one, one, one, one, one], {
-        1: { name: 'Usual', opt: {} },
-        2: { name: 'One-handed', opt: { scrType: '333oh' } },
-        3: { name: 'Two', opt: { scrType: '222so' } },
-        4: { name: 'Only PLL', opt: { scrType: 'pll' } },
-        5: { name: 'Old', scr: '444wca' },
+      fileOf([one, one, ...kinds.map(() => one)], {
+        1: { name: 'usual', opt: {} },
+        2: { name: 'old', scr: '444wca' },
+        ...Object.fromEntries(
+          kinds.map((scrType, index) => [index + 3, { name: scrType, opt: { scrType } }]),
+        ),
       }),
     );
-    expect(file?.sessions.filter(({ isUsable }) => isUsable).map(({ name }) => name)).toEqual([
-      'Usual',
-      'One-handed',
+    expect(file?.sessions.map(({ name, puzzle }) => [name, puzzle])).toEqual([
+      ['usual', 'CUBE_3'],
+      ['old', 'CUBE_4'],
+      ['333oh', 'CUBE_3'],
+      ['222so', 'CUBE_2'],
+      ['444wca', 'CUBE_4'],
+      ['222eg1', undefined],
+      ['4edge', undefined],
+      ['pll', undefined],
+      ['555wca', undefined],
     ]);
   });
 
@@ -176,7 +184,7 @@ describe('readCsTimerFile', () => {
       {
         id: 1,
         name: 'Evenings',
-        isUsable: true,
+        puzzle: 'CUBE_3',
         solves: [
           {
             duration_ms: 12_340,

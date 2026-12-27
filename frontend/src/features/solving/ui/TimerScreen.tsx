@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 
 import { type TimerSettings, useTimeDecimals, useTimerSettings } from '@/features/settings';
-import { cubeStateFromMoves, SOLVED_CUBE } from '@/shared/lib/cubeState';
 import { cx } from '@/shared/lib/cx';
+import { type Puzzle, scrambledCube, solvedPuzzle, USUAL_PUZZLE } from '@/shared/lib/puzzles';
 import { Button, CubeNet } from '@/shared/ui';
 
 import type { TimedSolve } from '../api/types';
@@ -28,6 +28,8 @@ export type FinishedSolve = Omit<TimedSolve, 'session_id'>;
 
 interface TimerScreenProps {
   title?: string;
+  /** The cube that the scrambles are for. */
+  puzzle?: Puzzle;
   scrambles: Scrambles;
   /** The solve that just ended; its time stays until the next one starts. */
   lastSolve: TimedSolve | null;
@@ -53,6 +55,7 @@ interface TimerScreenProps {
 /** The timer itself: scramble, clock and the scrambled cube. What happens to a solve is up to the caller. */
 export function TimerScreen({
   title = 'Timer',
+  puzzle = USUAL_PUZZLE,
   scrambles: { scramble, needsReload, canSkip, next },
   lastSolve,
   isRecord,
@@ -150,6 +153,7 @@ export function TimerScreen({
       <section aria-label="Solve timer" data-ground="mat" className={styles.mat} {...surfaceProps}>
         <Scramble
           scramble={scramble}
+          puzzle={puzzle}
           needsReload={needsReload}
           dimmed={isChoosing}
           hasSettings={hasSettings}
@@ -216,7 +220,10 @@ export function TimerScreen({
         </div>
         <div className={cx(styles.check, moves === null && styles.unknown)}>
           {!lastSolve && <p>Check your scramble: green in front, white on top.</p>}
-          <CubeNet state={moves ? cubeStateFromMoves(moves) : SOLVED_CUBE} className={styles.net} />
+          <CubeNet
+            state={(moves && scrambledCube(moves, puzzle)) || solvedPuzzle(puzzle)}
+            className={styles.net}
+          />
         </div>
         <p role="status" className="visually-hidden">
           {!running &&

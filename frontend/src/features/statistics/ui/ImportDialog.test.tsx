@@ -81,14 +81,29 @@ describe('importing solves', () => {
     expect(screen.getByText('You already had the other 3.')).toBeInTheDocument();
   });
 
+  it('puts each cube into a session of its own', async () => {
+    const { api, dialog } = await openDialog(
+      csTimerFile(['Evenings', solves(2)], ['Evenings', solves(1, 60_000), '444wca']),
+    );
+    expect(await dialog.findByRole('checkbox', { name: 'Evenings 4×4×4, 1 solve' })).toBeChecked();
+
+    await userEvent.click(dialog.getByRole('button', { name: 'Import 3 solves' }));
+
+    expect(await screen.findByText('3 solves imported')).toBeInTheDocument();
+    expect(api.sessions.map(({ name, puzzle }) => [name, puzzle])).toEqual([
+      ['Evenings', 'CUBE_4'],
+      ['Evenings', 'CUBE_3'],
+    ]);
+  });
+
   it('leaves out other puzzles and says so', async () => {
     const { dialog } = await openDialog(
-      csTimerFile(['Main', solves(1)], ['Two by two', solves(5), '222so']),
+      csTimerFile(['Main', solves(1)], ['Pyraminx', solves(5), 'pyrso']),
     );
     expect(await dialog.findByRole('button', { name: 'Import 1 solve' })).toBeEnabled();
-    expect(dialog.queryByRole('checkbox', { name: /Two by two/ })).not.toBeInTheDocument();
+    expect(dialog.queryByRole('checkbox', { name: /Pyraminx/ })).not.toBeInTheDocument();
     expect(
-      dialog.getByText(/Left out, because they are not for the 3×3×3: Two by two\./),
+      dialog.getByText(/Left out, because they are not for the 2×2×2, 3×3×3 or 4×4×4: Pyraminx\./),
     ).toBeInTheDocument();
   });
 
@@ -98,13 +113,15 @@ describe('importing solves', () => {
 
     const upload = (file: File) =>
       userEvent.upload(dialog.getByLabelText('File from csTimer'), file);
-    await upload(csTimerFile(['Two by two', solves(5), '222so']));
-    expect(await dialog.findByText('This file has no solves of the 3×3×3.')).toBeInTheDocument();
+    await upload(csTimerFile(['Pyraminx', solves(5), 'pyrso']));
+    expect(
+      await dialog.findByText('This file has no solves of the 2×2×2, 3×3×3 or 4×4×4.'),
+    ).toBeInTheDocument();
     expect(dialog.getByRole('button', { name: 'Choose file' })).toBeInTheDocument();
 
     await upload(csTimerFile(['Main', solves(2)]));
     expect(await dialog.findByRole('button', { name: 'Import 2 solves' })).toBeInTheDocument();
-    expect(dialog.queryByText(/no solves of the 3×3×3/)).not.toBeInTheDocument();
+    expect(dialog.queryByText(/no solves of the/)).not.toBeInTheDocument();
   });
 
   it('forgets a file when another one is chosen before it is read', async () => {

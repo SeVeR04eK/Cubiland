@@ -27,7 +27,10 @@ describe('bySession', () => {
 
 describe('toCsv', () => {
   const rows = (name: string, solves: Solve[]) =>
-    toCsv([{ name, solves }]).slice(1).split('\r\n').slice(0, -1);
+    toCsv([{ name, puzzle: 'CUBE_3', solves }])
+      .slice(1)
+      .split('\r\n')
+      .slice(0, -1);
 
   it('has a line for each solve, with the time before and after the penalty', () => {
     const solved_at = new Date(2026, 11, 26, 19, 21, 5).toISOString();
@@ -43,10 +46,10 @@ describe('toCsv', () => {
         solve('3', { duration_ms: 65_020, penalty: 'DNF', scramble: null, solved_at }),
       ]),
     ).toEqual([
-      'Session,Number,Time (s),Penalty,Result (s),Steps (s),Scramble,Date,Note,Solution',
-      "Evenings,1,12.349,,12.349,2.100 + 6.900 + 3.349,R U R',2026-12-26 19:21:05,,",
-      `Evenings,2,9.000,+2,11.000,,R U R',2026-12-26 19:21:05,"Slow, but\nclean",`,
-      'Evenings,3,65.020,DNF,,,,2026-12-26 19:21:05,,',
+      'Session,Cube,Number,Time (s),Penalty,Result (s),Steps (s),Scramble,Date,Note,Solution',
+      "Evenings,3×3×3,1,12.349,,12.349,2.100 + 6.900 + 3.349,R U R',2026-12-26 19:21:05,,",
+      `Evenings,3×3×3,2,9.000,+2,11.000,,R U R',2026-12-26 19:21:05,"Slow, but\nclean",`,
+      'Evenings,3×3×3,3,65.020,DNF,,,,2026-12-26 19:21:05,,',
     ]);
   });
 
@@ -58,7 +61,7 @@ describe('toCsv', () => {
     ['@home, late', '"\'@home, late"'],
     ['Вечер', 'Вечер'],
   ])('writes the session %s as %s', (name, written) => {
-    expect(rows(name, [solve('1')])[1]?.startsWith(`${written},1,`)).toBe(true);
+    expect(rows(name, [solve('1')])[1]?.startsWith(`${written},3×3×3,1,`)).toBe(true);
   });
 });
 
@@ -68,12 +71,17 @@ describe('toCsTimer', () => {
     const file = toCsTimer([
       {
         name: 'Evenings',
+        puzzle: 'CUBE_3',
         solves: [
           solve('1', { duration_ms: 12_349, step_ends_ms: [2_100, 9_000], ...at }),
           solve('2', { duration_ms: 9_000, penalty: 'PLUS_TWO', ...at }),
         ],
       },
-      { name: 'Slow', solves: [solve('3', { penalty: 'DNF', scramble: null, ...at })] },
+      {
+        name: 'Slow',
+        puzzle: 'CUBE_4',
+        solves: [solve('3', { penalty: 'DNF', scramble: null, ...at })],
+      },
     ]);
 
     // How csTimer and others know that it is one.
@@ -89,7 +97,7 @@ describe('toCsTimer', () => {
     expect(properties).toMatchObject({ session: 1, sessionN: 2 });
     expect(JSON.parse(properties.sessionData)).toEqual({
       1: { name: 'Evenings', opt: {}, rank: 1 },
-      2: { name: 'Slow', opt: {}, rank: 2 },
+      2: { name: 'Slow', opt: { scrType: '444wca' }, rank: 2 },
     });
   });
 });

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { timerSettingsQuery, useTimeDecimals, useTimerSettings } from '@/features/settings';
 import { countOf } from '@/shared/lib/countOf';
+import { type Puzzle, USUAL_PUZZLE } from '@/shared/lib/puzzles';
 import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
 import {
   LinkButton,
@@ -41,6 +42,7 @@ import { TimerScreen } from './TimerScreen';
 /** The solve that has just ended. */
 interface LastSolve {
   solve: TimedSolve;
+  puzzle: Puzzle;
   /** How the user stood before it, to tell what is new about it. */
   before: Standing;
   /** With auto-save off it waits until the user saves it, and is nowhere else. */
@@ -55,7 +57,7 @@ interface LastSolve {
  */
 export function MemberTimer({ userId }: { userId: string }) {
   const queryClient = useQueryClient();
-  const scrambles = useScrambles(useGivenScramble());
+  const given = useGivenScramble();
   const isPhone = usePhoneLayout();
   const decimals = useTimeDecimals();
   const inspects = useTimerSettings().inspection !== 'OFF';
@@ -70,7 +72,9 @@ export function MemberTimer({ userId }: { userId: string }) {
   const member = useMemberSolves(userId);
   const { sessions, session, sessionId, solves, unsaved, total, metrics, personalBest, failed } =
     member;
-  const { goals, solvesToday } = useOpenGoals();
+  const { puzzle } = member;
+  const scrambles = useScrambles(puzzle, given);
+  const { goals, solvesToday } = useOpenGoals(puzzle);
   const now: Standing = {
     personalBest: personalBest && personalBest.time,
     metrics,
@@ -89,8 +93,17 @@ export function MemberTimer({ userId }: { userId: string }) {
   }, [queryClient, userId]);
   useOfflineNote(() => void saveUnsavedSolves(queryClient, userId));
 
-  function save(solve: TimedSolve) {
-    addUnsavedSolve({ ...solve, user_id: userId });
+  // The scramble that the page was opened with is one of the 3×3×3.
+  const isWaiting = useRef(given !== undefined);
+  useEffect(() => {
+    if (!isWaiting.current || !sessions.data) return;
+    isWaiting.current = false;
+    const fitting = sessions.data.find((item) => item.puzzle === USUAL_PUZZLE);
+    if (puzzle !== USUAL_PUZZLE && fitting) selectSession(userId, fitting);
+  }, [puzzle, sessions.data, userId]);
+
+  function save({ solve, puzzle }: Pick<LastSolve, 'solve' | 'puzzle'>) {
+    addUnsavedSolve({ ...solve, user_id: userId, puzzle });
     void saveUnsavedSolves(queryClient, userId);
   }
 
@@ -146,8 +159,9 @@ export function MemberTimer({ userId }: { userId: string }) {
   }
 
   function choose(id: string) {
-    if (id !== sessionId) {
-      selectSession(userId, id);
+    const chosen = sessions.data?.find((item) => item.id === id);
+    if (chosen && id !== sessionId) {
+      selectSession(userId, chosen);
       // Its time belongs to the other session. One that is not saved stays.
       setLast((current) => (current?.isOptional ? current : null));
     }
@@ -193,7 +207,7 @@ export function MemberTimer({ userId }: { userId: string }) {
         onPenalty={(penalty) => void setPenalty(last, penalty)}
         onSave={() => {
           setLast({ ...last, isOptional: false });
-          save(last.solve);
+          save(last);
         }}
       />
     );
@@ -213,6 +227,7 @@ export function MemberTimer({ userId }: { userId: string }) {
       <SolveResult
         key={last.solve.id}
         solve={last.solve}
+        puzzle={last.puzzle}
         remark={remark}
         inspects={inspects}
         onPenalty={(penalty) => void setPenalty(last, penalty)}
@@ -226,6 +241,7 @@ export function MemberTimer({ userId }: { userId: string }) {
     <>
       <TimerScreen
         hasSettings
+        puzzle={puzzle}
         scrambles={scrambles}
         lastSolve={lastSolve}
         isRecord={remark?.kind === 'record'}
@@ -233,8 +249,8 @@ export function MemberTimer({ userId }: { userId: string }) {
         isChoosing={sessionsIntent !== null && isPhone}
         onSolve={(finished, { auto_save_solves }) => {
           const solve = { ...finished, session_id: sessionId };
-          setLast({ solve, before: now, isOptional: !auto_save_solves });
-          if (auto_save_solves) save(solve);
+          setLast({ solve, puzzle, before: now, isOptional: !auto_save_solves });
+          if (auto_save_solves) save({ solve, puzzle });
           // Those the user asked for earlier, but not this one.
           else void saveUnsavedSolves(queryClient, userId);
         }}
@@ -302,7 +318,7 @@ export function MemberTimer({ userId }: { userId: string }) {
           solve={last.solve}
           onSave={(leave) => {
             setLast({ ...last, isOptional: false });
-            save(last.solve);
+            save(last);
             leave();
           }}
         />

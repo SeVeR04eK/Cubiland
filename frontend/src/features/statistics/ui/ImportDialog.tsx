@@ -4,10 +4,20 @@ import { type ChangeEvent, useRef, useState } from 'react';
 
 import { importSessions } from '@/features/solving';
 import { countOf } from '@/shared/lib/countOf';
+import { puzzleName, PUZZLES, USUAL_PUZZLE } from '@/shared/lib/puzzles';
 import { Button, Checkbox, Dialog, toast } from '@/shared/ui';
 
 import { type CsTimerFile, type FileSession, readCsTimerFile } from '../lib/csTimerFile';
 import styles from './ImportDialog.module.css';
+
+/** Those that Cubiland knows, as in "2×2×2, 3×3×3 or 4×4×4". */
+const CUBES = PUZZLES.map(puzzleName)
+  .join(', ')
+  .replace(/, ([^,]*)$/, ' or $1');
+
+/** The sessions that can be imported. */
+const usable = ({ sessions }: CsTimerFile) =>
+  sessions.flatMap(({ puzzle, ...session }) => (puzzle ? [{ ...session, puzzle }] : []));
 
 interface ImportDialogProps {
   open: boolean;
@@ -24,7 +34,7 @@ export function ImportDialog({ open, onClose }: ImportDialogProps) {
   const [left, setLeft] = useState<ReadonlySet<number>>(new Set());
   const [done, setDone] = useState(0);
 
-  const chosen = file?.sessions.filter(({ id, isUsable }) => isUsable && !left.has(id)) ?? [];
+  const chosen = file ? usable(file).filter(({ id }) => !left.has(id)) : [];
   const count = chosen.reduce((sum, { solves }) => sum + solves.length, 0);
   const saving = useMutation({
     mutationFn: () => {
@@ -71,7 +81,7 @@ export function ImportDialog({ open, onClose }: ImportDialogProps) {
     setIsUnknown(next === null);
   }
 
-  const isUseless = file !== null && !file.sessions.some(({ isUsable }) => isUsable);
+  const isUseless = file !== null && usable(file).length === 0;
   let status;
   if (isUnknown) {
     status = {
@@ -79,7 +89,7 @@ export function ImportDialog({ open, onClose }: ImportDialogProps) {
       message: 'This is not a file from csTimer. Choose another one.',
     };
   } else if (isUseless) {
-    status = { tone: 'error' as const, message: 'This file has no solves of the 3×3×3.' };
+    status = { tone: 'error' as const, message: `This file has no solves of the ${CUBES}.` };
   } else if (saving.isError) {
     status = {
       tone: 'error' as const,
@@ -163,29 +173,31 @@ interface SessionListProps {
 }
 
 function SessionList({ file, left, disabled, onChange }: SessionListProps) {
-  const others = file.sessions.filter(({ isUsable }) => !isUsable);
+  const others = file.sessions.filter(({ puzzle }) => !puzzle);
   const nameAll = (sessions: FileSession[]) => sessions.map(({ name }) => name).join(', ');
   return (
     <>
       <fieldset disabled={disabled} className={styles.sessions}>
         <legend className="visually-hidden">Sessions to import</legend>
-        {file.sessions
-          .filter(({ isUsable }) => isUsable)
-          .map(({ id, name, solves }) => (
-            <Checkbox
-              key={id}
-              checked={!left.has(id)}
-              onChange={(isChosen) => onChange(id, isChosen)}
-              className={styles.session}
-            >
-              <span className={styles.name}>{name}</span>{' '}
-              <span className={styles.count}>{countOf(solves.length, 'solve')}</span>
-            </Checkbox>
-          ))}
+        {usable(file).map(({ id, name, puzzle, solves }) => (
+          <Checkbox
+            key={id}
+            checked={!left.has(id)}
+            onChange={(isChosen) => onChange(id, isChosen)}
+            className={styles.session}
+          >
+            <span className={styles.name}>{name}</span>{' '}
+            <span className={styles.count}>
+              {puzzle !== USUAL_PUZZLE && `${puzzleName(puzzle)}, `}
+              {countOf(solves.length, 'solve')}
+            </span>
+          </Checkbox>
+        ))}
       </fieldset>
       <p className={styles.note}>
-        They go into your session with the same name, or into a new one.
-        {others.length > 0 && ` Left out, because they are not for the 3×3×3: ${nameAll(others)}.`}
+        They go into your session with the same name and cube, or into a new one.
+        {others.length > 0 &&
+          ` Left out, because they are not for the ${CUBES}: ${nameAll(others)}.`}
         {file.undated > 0 &&
           ` ${countOf(file.undated, 'solve')} ${file.undated === 1 ? 'has' : 'have'} no date in the file, so ${file.undated === 1 ? 'its' : 'theirs'} is made up.`}
       </p>

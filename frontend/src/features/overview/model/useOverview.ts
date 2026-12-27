@@ -8,9 +8,16 @@ import {
   useCourseList,
 } from '@/features/learning';
 import { timerSettingsQuery } from '@/features/settings';
-import { goalsQuery, latestSolvesQuery, solvesTodayQuery, timesQuery } from '@/features/solving';
+import {
+  goalsQuery,
+  latestSolvesQuery,
+  sessionsQuery,
+  solvesTodayQuery,
+  timesQuery,
+} from '@/features/solving';
 import { stepInsteadOfLesson } from '@/features/welcome';
 import { loadFailure } from '@/shared/lib/loadFailure';
+import { USUAL_PUZZLE } from '@/shared/lib/puzzles';
 
 import { useNewDay } from './useNewDay';
 
@@ -23,21 +30,28 @@ export function useOverview() {
   const next = entry && nextLesson(entry.lessons, entry.progress);
 
   const streak = useQuery(learningStreakQuery());
-  const times = useQuery(timesQuery(null));
   const today = useQuery(solvesTodayQuery());
   const latest = useQuery(latestSolvesQuery());
+  const sessions = useQuery(sessionsQuery());
+  const lastSession = latest.data?.items[0]?.session_id;
+  // The cube that the user has solved last.
+  const lastPuzzle = sessions.data?.find(({ id }) => id === lastSession)?.puzzle;
+  const puzzle = lastPuzzle ?? USUAL_PUZZLE;
+  const times = useQuery(timesQuery(puzzle));
+  // The goals are about this one.
+  const usualTimes = useQuery(timesQuery(USUAL_PUZZLE));
   const goals = useQuery(goalsQuery());
   // Only decides what comes first, so the page does without it if it cannot be loaded.
   const settings = useQuery(timerSettingsQuery());
 
-  const queries = [streak, times, today, latest, goals];
+  const shown = [streak, times, usualTimes, today, latest, goals];
+  const queries = [...shown, sessions];
   const failure = loadFailure(queries);
   const isRetrying = courses.isRetrying || failure.isRetrying;
   const isLoading =
     (courses.isPending && !courses.isRetrying) ||
     [...queries, settings].some((query) => query.isPending && !query.isFetched);
-  const hasData =
-    courses.entries !== undefined || queries.some((query) => query.data !== undefined);
+  const hasData = courses.entries !== undefined || shown.some((query) => query.data !== undefined);
 
   // Once shown, the page stays while a part of it is loaded for the first time.
   const [isShown, setIsShown] = useState(false);
@@ -72,11 +86,15 @@ export function useOverview() {
       /** For someone who can solve a cube and does not follow the lessons. */
       instead: hasNoLessons ? stepInsteadOfLesson(settings.data?.starting_point) : undefined,
     },
+    /** What the last solves and the times are about. */
+    puzzle,
     /** Each is undefined when it could not be loaded. */
     streak: streak.data,
     times: times.data,
+    usualTimes: usualTimes.data,
     solvesToday: today.data,
-    latest: latest.data?.items,
+    // Without their cube, they would stand beside the numbers of another one.
+    latest: lastSession && !lastPuzzle ? undefined : latest.data?.items,
     goals: goals.data,
   };
 }

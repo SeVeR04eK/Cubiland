@@ -1,4 +1,5 @@
-import { cubeStateFromMoves, FACES, parseMove, splitMoves } from '@/shared/lib/cubeState';
+import { FACES, parseMove, splitMoves } from '@/shared/lib/cubeState';
+import { type Puzzle, scrambledCube } from '@/shared/lib/puzzles';
 
 /** One line of a reconstruction, such as "R U R' // first pair". */
 export interface SolutionStep {
@@ -45,8 +46,12 @@ export function readSolution(text: string): Solution | WrongMove {
 }
 
 /** Whether every side has one colour after the solution, however the cube is held. */
-export function solves(solution: Solution, scramble: string): boolean {
+export function solves(solution: Solution, scramble: string, puzzle: Puzzle): boolean {
   const moves = solution.steps.flatMap((step) => step.moves);
-  const cube = cubeStateFromMoves([scramble, ...moves].join(' '));
-  return FACES.every((face) => new Set(cube[face]).size === 1);
+  const cube = scrambledCube([scramble, ...moves].join(' '), puzzle);
+  return cube !== null && FACES.every((face) => new Set(cube[face]).size === 1);
 }
+
+/** Whether the solution leaves the cube scrambled. Of a scramble that cannot be read it is not known. */
+export const isUnsolved = (solution: Solution, scramble: string, puzzle: Puzzle): boolean =>
+  scrambledCube(scramble, puzzle) !== null && !solves(solution, scramble, puzzle);

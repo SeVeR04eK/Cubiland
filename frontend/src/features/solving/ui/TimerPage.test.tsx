@@ -108,6 +108,73 @@ describe('TimerPage', () => {
       await untilScramble();
     });
 
+    describe('with another cube', () => {
+      const BIG = 'Rw U Fw2';
+      const scrambled = (puzzle: string) =>
+        generateScramble.mock.calls.filter(([asked]) => asked === puzzle).length;
+
+      beforeEach(() => {
+        setAuthState('authenticated');
+        generateScramble.mockImplementation(async (puzzle: string) =>
+          puzzle === 'CUBE_4' ? BIG : "R U R'",
+        );
+      });
+
+      it('scrambles the cube of the session, and compares its times with no other', async () => {
+        const api = stubSolvingApi([
+          session('big', 'Big', 'CUBE_4'),
+          session('session-1', 'Session 1'),
+        ]);
+        api.solves = older([9_000]);
+        api.goals = new Map([['SINGLE', 8_000]]);
+        renderTimer();
+        await untilScramble(BIG);
+
+        await timeSolve(61_000);
+        await saved();
+
+        // Not that it is slower than the 9.00 with the 3×3×3.
+        expect(
+          await screen.findByText('Four more solves for your first average of 5.'),
+        ).toBeInTheDocument();
+        expect(api.solves[0]).toMatchObject({ session_id: 'big', scramble: BIG });
+        await waitFor(() => expect(solves()).toEqual(['1 PB1:01.00']));
+      });
+
+      it('keeps the scramble of each cube while the user goes from one to the other', async () => {
+        stubSolvingApi([session('session-1', 'Session 1'), session('big', 'Big', 'CUBE_4')]);
+        renderTimer();
+        await untilScramble();
+        const user = userEvent.setup();
+        const choose = async (from: string, to: RegExp) => {
+          await user.click(await screen.findByRole('button', { name: from }));
+          await user.click(screen.getByRole('button', { name: to }));
+        };
+
+        await choose('Session 1', /^Big/);
+        await untilScramble(BIG);
+        await choose('Big 4×4×4', /^Session 1/);
+        await untilScramble();
+
+        // The one on the screen and the one after it.
+        expect([scrambled('CUBE_3'), scrambled('CUBE_4')]).toEqual([2, 2]);
+      });
+
+      it('goes to a session for the 3×3×3 with the scramble of a link', async () => {
+        stubSolvingApi([session('big', 'Big', 'CUBE_4'), session('session-1', 'Session 1')]);
+        renderTimer({ pathname: '/timer', state: { scramble: "L F' U2" } });
+
+        await untilScramble("L F' U2");
+        expect(await screen.findByRole('button', { name: 'Session 1' })).toBeInTheDocument();
+
+        // Only once: afterwards the user can choose again.
+        const user = userEvent.setup();
+        await user.click(screen.getByRole('button', { name: 'Session 1' }));
+        await user.click(screen.getByRole('button', { name: /^Big/ }));
+        await untilScramble(BIG);
+      });
+    });
+
     it('does not start when the spacebar is released too early', async () => {
       renderTimer();
       await untilScramble();

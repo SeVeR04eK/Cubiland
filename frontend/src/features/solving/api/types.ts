@@ -1,3 +1,5 @@
+import type { Puzzle } from '@/shared/lib/puzzles';
+
 export type Penalty = 'NONE' | 'PLUS_TWO' | 'DNF';
 
 /** A finished solve as the timer knows it, before or without an account. */
@@ -43,6 +45,8 @@ export interface SolveSession {
   name: string;
   /** The folder that the user has put it into, if any. */
   folder: string | null;
+  /** The cube that its solves are made with. It stays the same. */
+  puzzle: Puzzle;
   solve_count: number;
   /** With the penalty; null without a solve that has a time. */
   best_ms: number | null;

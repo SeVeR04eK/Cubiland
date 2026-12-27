@@ -1,5 +1,6 @@
 import { ChevronDown, Pencil, Plus } from 'lucide-react';
 
+import { puzzleName, USUAL_PUZZLE } from '@/shared/lib/puzzles';
 import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
 import { usePopover } from '@/shared/lib/usePopover';
 
@@ -33,7 +34,10 @@ export function SessionPicker({
     <>
       <span className={styles.label} title={current.name}>
         {current.name}
-      </span>
+      </span>{' '}
+      {current.puzzle !== USUAL_PUZZLE && (
+        <span className={styles.cube}>{puzzleName(current.puzzle)}</span>
+      )}
       <ChevronDown aria-hidden="true" size={20} className={styles.chevron} />
     </>
   );

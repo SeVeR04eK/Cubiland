@@ -36,7 +36,8 @@ async function statisticsWith(saved: Solve[], unsaved: Solve[]) {
         sessionId: 'session-1',
         recent,
         unsavedHere: unsaved,
-        unsaved,
+        unsavedWithCube: unsaved,
+        puzzle: 'CUBE_3',
       });
     },
     {
@@ -48,7 +49,7 @@ async function statisticsWith(saved: Solve[], unsaved: Solve[]) {
   await waitFor(() => {
     expect(result.current.statistics).toBeDefined();
     expect(client.getQueryData(timesQuery('session-1').queryKey)).toBeDefined();
-    expect(client.getQueryData(overviewQuery(null).queryKey)).toBeDefined();
+    expect(client.getQueryData(overviewQuery('CUBE_3').queryKey)).toBeDefined();
     expect(client.isFetching()).toBe(0);
   });
   const { statistics, personalBest } = result.current;

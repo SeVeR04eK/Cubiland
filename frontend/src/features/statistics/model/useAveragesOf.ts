@@ -1,6 +1,13 @@
 import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query';
 
-import { type Metric, METRICS, type Solve, timesQuery, toAverage } from '@/features/solving';
+import {
+  type Metric,
+  METRICS,
+  type Solve,
+  type SolveSource,
+  timesQuery,
+  toAverage,
+} from '@/features/solving';
 
 import { bestSolvesQuery } from '../api/bestSolves';
 import { leftOutOf } from '../lib/leftOut';
@@ -13,12 +20,12 @@ export interface AverageOfSolve {
   role: string | undefined;
 }
 
-/** The best averages that a solve is part of, of one session or with null of all. */
+/** The best averages that a solve is part of, among those of a session or a cube. */
 export function useAveragesOf(
   solve: Pick<Solve, 'id' | 'session_id' | 'solved_at'>,
-  sessionId: string | null,
+  source: SolveSource,
 ): AverageOfSolve[] {
-  const times = useQuery({ ...timesQuery(sessionId), placeholderData: keepPreviousData });
+  const times = useQuery({ ...timesQuery(source), placeholderData: keepPreviousData });
   const solvedAt = Date.parse(solve.solved_at);
   const averages = METRICS.flatMap((rule) => {
     const best = times.data?.metrics.find(({ metric }) => metric === rule.metric)?.best;
@@ -32,7 +39,7 @@ export function useAveragesOf(
   const solves = useQueries({
     // A mean has no solves that are left out.
     queries: averages.map(({ metric, trim }) => ({
-      ...bestSolvesQuery(metric, sessionId),
+      ...bestSolvesQuery(metric, source),
       enabled: trim > 0,
     })),
   });

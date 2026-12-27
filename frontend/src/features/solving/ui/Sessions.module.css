@@ -137,6 +137,10 @@
   border-top: 1px solid var(--line);
 }
 
+.cube {
+  margin-top: 14px;
+}
+
 .notCreated {
   margin-top: 12px;
 }

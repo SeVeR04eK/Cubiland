@@ -14,7 +14,7 @@ import styles from './StatisticsLayout.module.css';
 export function StatisticsLayout() {
   const isPhone = usePhoneLayout();
   const isSolveOpen = useMatch('/statistics/history/:solveId') !== null;
-  const { sessions, session, search, select } = useSessionFilter();
+  const { sessions, puzzles, source, search, select } = useSessionFilter();
   useUnsavedMessage();
 
   return (
@@ -29,7 +29,14 @@ export function StatisticsLayout() {
               { to: `/statistics/history${search}`, label: 'History' },
             ]}
           />
-          {sessions && <SessionFilters sessions={sessions} chosen={session} onSelect={select} />}
+          {sessions && (
+            <SessionFilters
+              sessions={sessions}
+              puzzles={puzzles}
+              chosen={source}
+              onSelect={select}
+            />
+          )}
         </div>
       )}
       <Outlet />

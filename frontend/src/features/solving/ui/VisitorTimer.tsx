@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import type { LoginLocationState } from '@/features/identity';
 import { useTimeDecimals, useTimerSettings } from '@/features/settings';
 import { countOf } from '@/shared/lib/countOf';
+import { USUAL_PUZZLE } from '@/shared/lib/puzzles';
 import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
 import { ButtonLink, LinkButton, TextLink, toast } from '@/shared/ui';
 
@@ -32,7 +33,7 @@ const FIRST_METRICS = ['SINGLE', 'MO3', 'AO5'];
 
 /** The timer without an account: solves stay in this tab until it is reloaded. */
 export function VisitorTimer() {
-  const scrambles = useScrambles(useGivenScramble());
+  const scrambles = useScrambles(USUAL_PUZZLE, useGivenScramble());
   const solves = useVisitorSolves((state) => state.solves);
   // Left by a session that ended before its solves were saved.
   const waiting = useUnsavedSolves((state) => state.solves.length);
@@ -75,6 +76,7 @@ export function VisitorTimer() {
           <SolveResult
             key={lastSolve.id}
             solve={lastSolve}
+            puzzle={USUAL_PUZZLE}
             remark={remark ?? undefined}
             inspects={inspects}
             onPenalty={(penalty) => changeVisitorPenalty(lastSolve.id, penalty)}

@@ -31,7 +31,7 @@ export function OverviewPage() {
     (state) => state.solves.filter((solve) => solve.user_id === userId).length,
   );
   const overview = useOverview();
-  const { isLoading, isEmpty, failure, learning, latest, times, goals } = overview;
+  const { isLoading, isEmpty, failure, learning, latest, times, goals, puzzle } = overview;
 
   useFailureMessage(
     {
@@ -82,19 +82,20 @@ export function OverviewPage() {
             <NoSolves />
           ) : (
             <div className={styles.column}>
-              <LastSolves solves={latest} />
+              <LastSolves solves={latest} puzzle={puzzle} />
               <TodaysScramble />
             </div>
           )}
           <div className={styles.column}>
             <Numbers
               isFirstDay={isWithoutSolves}
+              puzzle={puzzle}
               times={times}
               solvesToday={overview.solvesToday}
               streak={overview.streak}
             />
             {goals && !(isWithoutSolves && goals.length === 0) && (
-              <Goals goals={goals} times={times} solvesToday={overview.solvesToday} />
+              <Goals goals={goals} times={overview.usualTimes} solvesToday={overview.solvesToday} />
             )}
           </div>
         </div>

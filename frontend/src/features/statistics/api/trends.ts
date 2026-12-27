@@ -1,6 +1,11 @@
 import { queryOptions } from '@tanstack/react-query';
 
-import type { Metric, StatisticsResult } from '@/features/solving';
+import {
+  type Metric,
+  type SolveSource,
+  sourceQuery,
+  type StatisticsResult,
+} from '@/features/solving';
 import { apiRequest } from '@/services/api';
 
 /** The names of the averages in a trend: "mo3", "ao5" and so on. */
@@ -21,16 +26,15 @@ export interface TrendPoint extends Record<AverageName, StatisticsResult | null>
 }
 
 /**
- * The solves of one session, or with null every solve, oldest first and in at
- * most 100 points. The key starts like those of the other statistics, so that
+ * The solves of a session or a cube, oldest first and in at most 100 points. The key starts like those of the other statistics, so that
  * they are dropped together.
  */
-export const trendsQuery = (sessionId: string | null) =>
+export const trendsQuery = (source: SolveSource) =>
   queryOptions({
-    queryKey: ['statistics', 'trends', sessionId],
+    queryKey: ['statistics', 'trends', source],
     queryFn: ({ signal }) =>
       apiRequest<{ points: TrendPoint[] }>(
-        `/statistics/trends${sessionId === null ? '' : `?session_id=${encodeURIComponent(sessionId)}`}`,
+        `/statistics/trends?${new URLSearchParams(sourceQuery(source))}`,
         { signal },
       ),
   });

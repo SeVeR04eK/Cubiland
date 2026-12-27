@@ -1,16 +1,17 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { useTimeDecimals } from '@/features/settings';
-import { formatTime, overviewQuery } from '@/features/solving';
+import { formatTime, overviewQuery, sourceSearch } from '@/features/solving';
 import { countOf } from '@/shared/lib/countOf';
 import { cx } from '@/shared/lib/cx';
 import { isToday } from '@/shared/lib/formatDate';
+import { isPuzzle } from '@/shared/lib/puzzles';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { Button, ButtonLink, MatPage, RecordTag, useFailureMessage } from '@/shared/ui';
 
 import type { TrendPoint } from '../api/trends';
 import { nextAverageTitle, progressOf, progressTitle } from '../lib/progress';
-import { sessionSearch, useSessionFilter } from '../model/useSessionFilter';
+import { useSessionFilter } from '../model/useSessionFilter';
 import { useStatistics } from '../model/useStatistics';
 import { BestTimes, FirstTimes } from './BestTimes';
 import { Distribution } from './Distribution';
@@ -21,13 +22,13 @@ import { PerformanceLoading } from './PerformanceLoading';
 import { SolveTimesChart } from './SolveTimesChart';
 import { StepTimes } from './StepTimes';
 
-/** The user's saved solves in numbers and over time, of one session or of all. */
+/** The user's saved solves in numbers and over time, of a session or a cube. */
 export function PerformancePage() {
   usePageTitle('Performance');
-  const { sessions, sessionId: chosenId } = useSessionFilter();
+  const { sessions, source: chosen, puzzle } = useSessionFilter();
   const decimals = useTimeDecimals();
-  const { statistics, isOutdated, failure, isError } = useStatistics(chosenId);
-  const personalBest = useQuery(overviewQuery(null)).data?.personal_best;
+  const { statistics, isOutdated, failure, isError } = useStatistics(chosen);
+  const personalBest = useQuery(overviewQuery(puzzle)).data?.personal_best;
 
   useFailureMessage(
     { title: 'Your statistics could not be updated' },
@@ -56,8 +57,8 @@ export function PerformancePage() {
   }
   if (!statistics) return <PerformanceLoading />;
 
-  const { sessionId, overview, times, trends, steps, months } = statistics;
-  const session = sessions?.find(({ id }) => id === sessionId);
+  const { source, overview, times, trends, steps, months } = statistics;
+  const session = sessions?.find(({ id }) => id === source);
   const { solve_count, dnf_count, personal_best: best, mean_ms } = overview;
   const { metrics, distribution, solve_count: covered } = times;
   const { points } = trends;
@@ -67,14 +68,16 @@ export function PerformancePage() {
   };
 
   // An average never has solves of several sessions, so only the longest counts.
-  const longest = sessionId === null ? longestOf(sessions) : undefined;
+  const longest = isPuzzle(source)
+    ? longestOf(sessions?.filter((item) => item.puzzle === source))
+    : undefined;
   const solveCount = longest ? longest.solve_count : solve_count;
   const list = {
     title: session ? 'Best times in this session' : 'Best times',
     metrics,
     solveCount,
     bestSolveId: best?.solve_id,
-    search: sessionSearch(sessionId),
+    search: sourceSearch(source),
   };
 
   if (!best || mean_ms === null || !points.some(({ ao12 }) => ao12)) {

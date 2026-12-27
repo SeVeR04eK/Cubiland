@@ -2,6 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 import { overviewQuery, RECENT_SOLVES, timesQuery } from '../api/queries';
+import type { Puzzle } from '@/shared/lib/puzzles';
+
 import type { Page, Solve, StatisticsOverview, StatisticsResult, TimedSolve } from '../api/types';
 import {
   byNewest,
@@ -31,8 +33,10 @@ interface MemberSolves {
   recent: Page<Solve> | undefined;
   /** Solves of the session that wait in this browser. */
   unsavedHere: readonly TimedSolve[];
-  /** Those of every session. */
-  unsaved: readonly TimedSolve[];
+  /** Those of every session with this cube. */
+  unsavedWithCube: readonly TimedSolve[];
+  /** The cube of the session. */
+  puzzle: Puzzle;
 }
 
 /**
@@ -41,11 +45,17 @@ interface MemberSolves {
  * solve of the session is loaded they are calculated here. In a longer session
  * the API adds the best averages of the solves that are not.
  */
-export function useSessionStatistics({ sessionId, recent, unsavedHere, unsaved }: MemberSolves) {
+export function useSessionStatistics({
+  sessionId,
+  recent,
+  unsavedHere,
+  unsavedWithCube,
+  puzzle,
+}: MemberSolves) {
   // Loaded in time for the first solve that no longer fits.
   const long = recent !== undefined && recent.pagination.total >= RECENT_SOLVES;
-  const times = useQuery({ ...timesQuery(sessionId), enabled: long });
-  const all = useQuery(overviewQuery(null));
+  const times = useQuery({ ...timesQuery(sessionId ?? puzzle), enabled: long });
+  const all = useQuery(overviewQuery(puzzle));
 
   const statistics = useMemo((): SessionMetric[] | undefined => {
     if (!recent) return undefined;
@@ -92,7 +102,7 @@ export function useSessionStatistics({ sessionId, recent, unsavedHere, unsaved }
 
   return {
     statistics,
-    personalBest: all.data && personalBestOf(all.data.personal_best, recent, unsaved),
+    personalBest: all.data && personalBestOf(all.data.personal_best, recent, unsavedWithCube),
     hasFailed: long && times.isError && !times.data,
     retry: () => void times.refetch(),
   };
@@ -104,7 +114,7 @@ export interface PersonalBest {
 }
 
 /**
- * The fastest of all the user's solves: the saved one, unless one on this page
+ * The fastest of all the user's solves with a cube: the saved one, unless one on this page
  * beats it. It is null before the first time, and unknown when the saved one
  * has got another penalty since.
  */

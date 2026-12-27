@@ -2,13 +2,18 @@ import { Keyboard, Settings, SkipForward, Timer } from 'lucide-react';
 import { Link } from 'react-router';
 
 import { cx } from '@/shared/lib/cx';
+import { type Puzzle, USUAL_PUZZLE } from '@/shared/lib/puzzles';
 import { Button, Skeleton, StatusMessage } from '@/shared/ui';
 
 import type { ScrambleState } from '../model/useScrambles';
 import styles from './Scramble.module.css';
 
+/** About how many moves the scrambles of a cube have. */
+const MOVE_COUNTS: Record<Puzzle, number> = { CUBE_2: 11, CUBE_3: 20, CUBE_4: 45 };
+
 interface ScrambleProps {
   scramble: ScrambleState;
+  puzzle?: Puzzle;
   /** The generator works only after the page is loaded again. */
   needsReload: boolean;
   onNext: () => void;
@@ -26,6 +31,7 @@ interface ScrambleProps {
 /** The moves that scramble the cube, in columns, and beside them what can be changed. */
 export function Scramble({
   scramble,
+  puzzle = USUAL_PUZZLE,
   needsReload,
   onNext,
   dimmed = false,
@@ -35,9 +41,13 @@ export function Scramble({
   canSkip = true,
 }: ScrambleProps) {
   const hasFailed = scramble.status === 'error';
+  const isLong = MOVE_COUNTS[puzzle] > 25;
   return (
     <>
-      <div data-no-hold className={cx(styles.scramble, dimmed && styles.dimmed)}>
+      <div
+        data-no-hold
+        className={cx(styles.scramble, dimmed && styles.dimmed, isLong && styles.many)}
+      >
         <h2 className="visually-hidden">Scramble</h2>
         {scramble.status === 'ready' && (
           <p className={styles.moves}>
@@ -46,12 +56,17 @@ export function Scramble({
             ))}
           </p>
         )}
-        {scramble.status === 'loading' && (
+        {scramble.status === 'loading' && isLong && (
+          <p role="status" className={styles.wait}>
+            Preparing the scramble. The first one for this cube takes a few seconds.
+          </p>
+        )}
+        {scramble.status === 'loading' && !isLong && (
           <div className={cx(styles.moves, styles.shapes)}>
             <p role="status" className="visually-hidden">
               Preparing the scramble
             </p>
-            {Array.from({ length: 20 }, (_, index) => (
+            {Array.from({ length: MOVE_COUNTS[puzzle] }, (_, index) => (
               <Skeleton key={index} />
             ))}
           </div>

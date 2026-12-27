@@ -55,7 +55,7 @@ export function SolveHistoryPage() {
   const { solveId } = useParams();
   const isPhone = usePhoneLayout();
   const navigate = useNavigate();
-  const { sessions, session, sessionId, search, isPending } = useSessionFilter();
+  const { sessions, session, source, puzzle, search, isPending } = useSessionFilter();
   const close = useDialogRoute({ pathname: '/statistics/history', search });
   const { withChanges, setPenalty, remove } = useSolveChanges();
   const [asked, setAsked] = useState<Solve | null>(null);
@@ -75,14 +75,14 @@ export function SolveHistoryPage() {
   }, [solveId]);
 
   /** What the address named when the user came. */
-  const [arrival, setArrival] = useState(() => solveId && { solveId, sessionId });
+  const [arrival, setArrival] = useState(() => solveId && { solveId, source });
   // Without a solve the newest one is open, and another session begins with its own.
-  if (arrival && (!solveId || (sessions && sessionId !== arrival.sessionId))) {
+  if (arrival && (!solveId || (sessions && source !== arrival.source))) {
     setArrival(undefined);
   }
   const around = isPhone || !arrival ? undefined : arrival.solveId;
   const newerSolves = useQuery({
-    ...newerSolvesQuery(around ?? '', sessionId),
+    ...newerSolvesQuery(around ?? '', source),
     enabled: around !== undefined,
   });
   /** Whether it is known where the list begins. One that is not found has no place in it. */
@@ -90,14 +90,14 @@ export function SolveHistoryPage() {
   const start = around ? Math.max(0, (newerSolves.data ?? 0) - HISTORY_PAGE / 2) : 0;
 
   const history = useInfiniteQuery({
-    ...historyQuery(sessionId, start),
+    ...historyQuery(source, start),
     enabled: hasStart,
     // The solves of the session before stay until the next ones are there.
     placeholderData: start === 0 ? keepPreviousData : undefined,
   });
   const isLoading = !hasStart || history.isPending;
-  // Of all sessions, whichever is shown.
-  const overview = useQuery(overviewQuery(null));
+  // Of all sessions with the cube, whichever is shown.
+  const overview = useQuery(overviewQuery(puzzle));
   const personalBestId = overview.data?.personal_best?.solve_id;
 
   const pages = (hasStart && history.data?.pages) || [];
@@ -129,15 +129,16 @@ export function SolveHistoryPage() {
     if (openId && detailsRef.current) detailsRef.current.scrollTop = 0;
   }, [openId]);
 
+  const openSession = sessions?.find(({ id }) => id === open?.session_id);
   const index = open ? solves.indexOf(open) : -1;
   /** How many newer solves its session has, if the list can tell. */
   let newer: number | undefined;
   if (open && index >= 0) {
     if (left === 0) newer = solves.slice(0, index).filter(isOfSession(open)).length;
-    else if (sessionId || sessions?.length === 1) newer = left + index;
+    else if (session || sessions?.length === 1) newer = left + index;
   }
   const isCounted = open !== undefined && (isAsked || (index >= 0 && newer === undefined));
-  const inSession = sessions?.find(({ id }) => id === open?.session_id)?.solve_count;
+  const inSession = openSession?.solve_count;
   const counted = useQuery({ ...solveNumberQuery(open), enabled: isCounted });
   const number = isCounted
     ? counted.data
@@ -147,7 +148,7 @@ export function SolveHistoryPage() {
 
   const sheetRef = useRef<HTMLElement>(null);
   const openRowRef = useCentred(around !== undefined && listed?.id === around);
-  useSteadyList(sheetRef, `${sessionId} ${start}`, left);
+  useSteadyList(sheetRef, `${source} ${start}`, left);
 
   const failure = loadFailure([newerSolves, history]);
   useFailureMessage(
@@ -184,8 +185,9 @@ export function SolveHistoryPage() {
         solve={open}
         number={number}
         isLoading={isPending || overview.isPending || (isCounted && counted.isPending)}
-        sessionName={names.get(open.session_id)}
-        sessionId={sessionId}
+        sessionName={openSession?.name}
+        puzzle={openSession?.puzzle}
+        source={source}
         search={search}
         isPersonalBest={open.id === personalBestId}
         onPenalty={(penalty) => setPenalty(open, penalty)}

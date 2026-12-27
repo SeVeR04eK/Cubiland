@@ -5,6 +5,7 @@ import { useTimeDecimals } from '@/features/settings';
 import { ShareButton } from '@/features/sharing';
 import { cx } from '@/shared/lib/cx';
 import { formatFullDay } from '@/shared/lib/formatDate';
+import { type Puzzle, titleFor } from '@/shared/lib/puzzles';
 import { Button } from '@/shared/ui';
 
 import type { Penalty, TimedSolve } from '../api/types';
@@ -17,6 +18,7 @@ import styles from './SolveResult.module.css';
 
 interface SolveResultProps {
   solve: TimedSolve;
+  puzzle: Puzzle;
   /** What is new about it. */
   remark: Remark | undefined;
   inspects: boolean;
@@ -25,7 +27,14 @@ interface SolveResultProps {
 }
 
 /** What there is to say about the solve that just ended, and to correct in it. */
-export function SolveResult({ solve, remark, inspects, onPenalty, onDelete }: SolveResultProps) {
+export function SolveResult({
+  solve,
+  puzzle,
+  remark,
+  inspects,
+  onPenalty,
+  onDelete,
+}: SolveResultProps) {
   const isTyping = useTimeEntry((state) => state.isTyped);
   const decimals = useTimeDecimals();
   const [deleting, setDeleting] = useState(false);
@@ -58,7 +67,8 @@ export function SolveResult({ solve, remark, inspects, onPenalty, onDelete }: So
         {remark?.kind === 'record' && (
           <ShareButton
             result={{
-              title: 'Personal best',
+              title: titleFor(puzzle, 'Personal best'),
+              puzzle,
               isRecord: true,
               time: formatResult(solve, decimals),
               scramble: solve.scramble,

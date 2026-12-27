@@ -1,5 +1,6 @@
-import { BODY_COLOR, FACE_ON_BODY, NET_FACES, NET_HEIGHT, NET_WIDTH } from '@/shared/lib/cubeNet';
-import { cubeStateFromMoves, splitMoves } from '@/shared/lib/cubeState';
+import { BODY_COLOR, faceOnBody, NET_FACES, NET_HEIGHT, NET_WIDTH } from '@/shared/lib/cubeNet';
+import { type CubeState, splitMoves } from '@/shared/lib/cubeState';
+import { type Puzzle, scrambledCube } from '@/shared/lib/puzzles';
 import { SIGN, SIGN_SHAPES } from '@/shared/ui/Logo/sign';
 import { STICKER_COLORS } from '@/shared/ui/stickerColors';
 
@@ -7,6 +8,7 @@ import { STICKER_COLORS } from '@/shared/ui/stickerColors';
 export interface SharedResult {
   /** Such as "Personal best" or "Average of 5". */
   title: string;
+  puzzle: Puzzle;
   /** Records are yellow, and nothing else is. */
   isRecord?: boolean;
   /** Such as "9.87". */
@@ -66,16 +68,25 @@ export async function drawResult(canvas: HTMLCanvasElement, result: SharedResult
   context.textBaseline = 'alphabetic';
 
   drawTitle(context, look, result);
-  const { solves, scramble } = result;
-  const hasNets = solves && solves.length <= MOST_IN_ROW && solves.some((solve) => solve.scramble);
+  const { solves } = result;
+  const cubeOf = (scramble: string | null | undefined) =>
+    scramble ? scrambledCube(scramble, result.puzzle) : null;
+  const cube = cubeOf(result.scramble);
+  const hasNets =
+    solves && solves.length <= MOST_IN_ROW && solves.some((solve) => cubeOf(solve.scramble));
   const hasTimes = solves && !hasNets && solves.length <= MOST_TIMES;
-  const isFull = scramble || hasNets || (hasTimes && solves.length > MOST_IN_ROW);
+  const isFull = cube || hasNets || (hasTimes && solves.length > MOST_IN_ROW);
   // With little below it, the time stands lower, in the middle of the picture.
   const timeBottom = isFull ? 470 : 590;
   drawTime(context, look, digits, result.time, timeBottom);
-  if (scramble) drawSolve(context, look, scramble);
-  else if (hasNets) drawNets(context, look, solves);
-  else if (hasTimes) drawTimes(context, look, solves, timeBottom + 160);
+  if (cube) drawSolve(context, look, result.scramble!, cube);
+  else if (hasNets) {
+    drawNets(
+      context,
+      look,
+      solves.map(({ time, scramble }) => ({ time, cube: cubeOf(scramble) })),
+    );
+  } else if (hasTimes) drawTimes(context, look, solves, timeBottom + 160);
   else if (result.note) {
     drawText(context, result.note, MARGIN, timeBottom + 120, `400 48px ${FONT}`, look.quiet);
   }
@@ -138,13 +149,13 @@ function drawTime(
 function drawNet(
   context: CanvasRenderingContext2D,
   look: Look,
-  scramble: string,
+  state: CubeState,
   x: number,
   y: number,
   width: number,
 ) {
-  const state = cubeStateFromMoves(scramble);
-  const { corner, inset, step, sticker, radius } = FACE_ON_BODY;
+  const inRow = Math.sqrt(state.U.length);
+  const { corner, inset, step, sticker, radius } = faceOnBody(inRow);
   context.save();
   context.translate(x, y);
   context.scale(width / NET_WIDTH, width / NET_WIDTH);
@@ -157,8 +168,8 @@ function drawNet(
   for (const face of NET_FACES) {
     box(face.x, face.y, 100, corner, BODY_COLOR);
     [...state[face.face]].forEach((color, index) => {
-      const left = face.x + inset + (index % 3) * step;
-      const top = face.y + inset + Math.floor(index / 3) * step;
+      const left = face.x + inset + (index % inRow) * step;
+      const top = face.y + inset + Math.floor(index / inRow) * step;
       box(left, top, sticker, radius, look.sticker(color));
     });
   }
@@ -166,18 +177,32 @@ function drawNet(
 }
 
 /** The cube and beside it the moves, in columns. */
-function drawSolve(context: CanvasRenderingContext2D, look: Look, scramble: string) {
+function drawSolve(
+  context: CanvasRenderingContext2D,
+  look: Look,
+  scramble: string,
+  cube: CubeState,
+) {
   const top = 556;
   const width = 420;
-  drawNet(context, look, scramble, MARGIN, top, width);
+  drawNet(context, look, cube, MARGIN, top, width);
   const moves = splitMoves(scramble);
   const columns = moves.length > 24 ? 6 : 4;
+  // Of a 4×4×4 there are twice as many.
+  const rowHeight = moves.length > 36 ? 44 : 56;
   const left = MARGIN + width + 72;
   const step = (SIDE - MARGIN - left) / columns;
   const font = `500 ${columns > 4 ? 30 : 42}px ${FONT}`;
   moves.forEach((move, index) => {
     const row = Math.floor(index / columns);
-    drawText(context, move, left + (index % columns) * step, top + 40 + row * 56, font, look.ink);
+    drawText(
+      context,
+      move,
+      left + (index % columns) * step,
+      top + 40 + row * rowHeight,
+      font,
+      look.ink,
+    );
   });
 }
 
@@ -185,16 +210,16 @@ function drawSolve(context: CanvasRenderingContext2D, look: Look, scramble: stri
 function drawNets(
   context: CanvasRenderingContext2D,
   look: Look,
-  solves: NonNullable<SharedResult['solves']>,
+  solves: { time: string; cube: CubeState | null }[],
 ) {
   const gap = 28;
   const width = (WIDTH - gap * (solves.length - 1)) / solves.length;
   const height = (width / NET_WIDTH) * NET_HEIGHT;
   // In the middle between the time and the foot.
   const top = 730 - (height + 64) / 2;
-  solves.forEach(({ time, scramble }, index) => {
+  solves.forEach(({ time, cube }, index) => {
     const x = MARGIN + index * (width + gap);
-    if (scramble) drawNet(context, look, scramble, x, top, width);
+    if (cube) drawNet(context, look, cube, x, top, width);
     const font = `500 ${time.length > 8 ? 28 : 36}px ${FONT}`;
     const color = time.startsWith('(') ? look.quiet : look.ink;
     drawText(context, time, x + width / 2, top + height + 64, font, color, 'center');

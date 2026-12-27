@@ -40,6 +40,13 @@
   font: 500 24px / 40px var(--font);
 }
 
+.sentence {
+  max-width: 480px;
+  margin-top: 36px;
+  color: var(--ink);
+  font: var(--type-reading);
+}
+
 .actions {
   position: relative;
   display: flex;
