@@ -126,6 +126,7 @@ The overview (03-01) also suggests practice from the finished lessons.
 4. Below the penalty the user can write a note and the solution (no frame). The solution is shown step by step, with the cube after the chosen one.
 5. Deleting a solve asks first (13-01) and works out the averages again.
 6. "Export" beside the title saves the solves of the chosen sessions as a file, and "Import" adds those of a file from csTimer. Before the first solve the empty page leads to the import as well. Both have no frame; the dialogs look like those of 13-01.
+7. "Share" makes a square picture of the solve in the look of the user. A dialog shows it, and the user can hand it to another app, save it or copy it (no frame). A best average, a new personal best in the timer and a result of the weekly competition have the same button.
 
 ### UF-07 — Statistics & Progress
 
