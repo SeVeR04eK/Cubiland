@@ -206,6 +206,7 @@ def test_shared_kernel_imports_no_module_or_wiring(path: Path) -> None:
         "content_management",
         "learning",
         "media",
+        "news",
         "practice",
         "progression",
         "shop",

@@ -15,6 +15,7 @@ from src.composition.data_export import build_data_export_router
 from src.composition.health import router as health_router
 from src.composition.learning import build_learning_router
 from src.composition.media import build_media_router, build_user_profiles_router
+from src.composition.news import build_news_router
 from src.composition.practice import build_practice_router
 from src.composition.progression import build_progression_router
 from src.composition.shop import build_shop_router
@@ -94,6 +95,7 @@ api_router.include_router(build_practice_router())
 api_router.include_router(build_algorithms_router())
 api_router.include_router(build_progression_router())
 api_router.include_router(build_shop_router())
+api_router.include_router(build_news_router())
 api_router.include_router(build_data_export_router())
 api_router.include_router(build_admin_courses_router())
 api_router.include_router(build_admin_visits_router())
