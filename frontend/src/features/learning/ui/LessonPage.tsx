@@ -15,6 +15,7 @@ import {
   lessonPath,
   lessonsInOrder,
   lessonState,
+  needsPremium,
   nextLesson,
   whatOpens,
 } from '../lib/course';
@@ -52,6 +53,24 @@ function LessonLoader({ courseId, lessonId }: { courseId: string; lessonId: stri
         title="This lesson is not here"
         text="It does not exist, or it is not open at the moment."
         actions={<ButtonLink to={coursePath(courseId)}>Go to the course</ButtonLink>}
+      />
+    );
+  }
+
+  if (needsPremium(lesson.error)) {
+    return (
+      <MatPage
+        cube="stuck"
+        title="This lesson is in Premium"
+        text="The beginner course stays free. Premium adds more courses after it."
+        actions={
+          <>
+            <ButtonLink to="/premium">See Premium</ButtonLink>
+            <ButtonLink to={coursePath(courseId)} kind="secondary">
+              Go to the course
+            </ButtonLink>
+          </>
+        }
       />
     );
   }

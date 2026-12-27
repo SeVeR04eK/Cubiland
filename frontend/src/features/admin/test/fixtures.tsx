@@ -57,6 +57,7 @@ export function courseOf(changes: Partial<AdminCourseOutline> = {}): AdminCourse
     description: 'Blocks first, then the last layer.',
     puzzle: '3×3×3',
     skill_level: 'INTERMEDIATE',
+    needs_premium: false,
     status: 'PUBLISHED',
     source: 'PANEL',
     lesson_count: lessons.filter(({ status }) => status !== 'ARCHIVED').length,

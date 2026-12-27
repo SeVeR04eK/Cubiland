@@ -1,5 +1,5 @@
 export { coursesQuery, learningStreakQuery, lessonQuery } from './api/queries';
-export type { LessonBlock, LessonContent, SkillLevel } from './api/types';
+export type { Course, LessonBlock, LessonContent, SkillLevel } from './api/types';
 export { coursePath, courseToContinue, lessonPath, nextLesson, startLabel } from './lib/course';
 export { imageUrl } from './lib/imageUrl';
 export { lessonGuide } from './lib/lessonGuides';

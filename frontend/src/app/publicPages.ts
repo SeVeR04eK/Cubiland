@@ -51,13 +51,13 @@ const PAGES: PublicPage[] = [
     path: `/courses/${FULL_CFOP_COURSE_ID}`,
     title: 'Full CFOP',
     description:
-      'Twenty free lessons on all 21 PLL and 57 OLL cases, in groups that look alike, with a picture and the moves of each.',
+      'Twenty lessons on all 21 PLL and 57 OLL cases, in groups that look alike, with a picture and the moves of each.',
   },
   {
     path: `/courses/${ADVANCED_F2L_COURSE_ID}`,
     title: 'Advanced F2L',
     description:
-      'Nine free lessons on the first two layers of the cube: use all four slots, save moves with an empty one, and find the next pair in time.',
+      'Nine lessons on the first two layers of the cube: use all four slots, save moves with an empty one, and find the next pair in time.',
   },
   {
     path: `/courses/${FINGER_TRICKS_COURSE_ID}`,

@@ -157,7 +157,25 @@ describe('CourseEditorPage', () => {
       description: 'Blocks first, then the last layer.',
       puzzle: '3×3×3',
       skill_level: 'INTERMEDIATE',
+      needs_premium: false,
     });
+  });
+
+  it('puts the course into Premium, where there is Premium', async () => {
+    const { sent } = stubAdminApi({
+      '/features': { status: 200, body: { chat: false, premium: true } },
+      [COURSE]: { status: 200, body: courseOf() },
+      [`PUT ${COURSE}`]: { status: 200, body: courseOf({ needs_premium: true }) },
+    });
+    renderAdmin(COURSE);
+    await screen.findByRole('heading', { level: 1, name: 'Roux' });
+
+    await userEvent.click(button('Edit details'));
+    await userEvent.click(await dialog().findByRole('checkbox', { name: 'Lessons need Premium' }));
+    await userEvent.click(button('Save course'));
+
+    expect(await screen.findByText(/Intermediate, 3×3×3, Premium/)).toBeInTheDocument();
+    expect(sent[0]?.body).toMatchObject({ needs_premium: true });
   });
 
   it('adds, edits and deletes a section', async () => {

@@ -10,6 +10,8 @@ export interface Course {
   /** Published lessons only. */
   lesson_count: number;
   published_at: string;
+  /** Its lessons belong to Premium, if there is Premium. */
+  needs_premium: boolean;
 }
 
 export interface LessonSummary {
@@ -17,6 +19,8 @@ export interface LessonSummary {
   title: string;
   /** Defines the order only; it may have gaps, so never show it. */
   position: number;
+  /** What the reader can do afterwards. */
+  objective: string;
 }
 
 export interface CourseSection {

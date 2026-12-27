@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { setAuthState } from '@/features/identity/test/fixtures';
 
+import { premiumAnswers, subscription } from '@/features/premium/test/fixtures';
+
 import { course, renderLearning, returnToTab, sections, stubApi } from '../test/fixtures';
 
 const PATH = '/courses/course-1';
@@ -117,12 +119,60 @@ describe('CoursePage', () => {
     expect(requests).not.toContain('GET /courses/course-1/progress');
   });
 
-  it('shows the lessons without a text that could not be loaded', async () => {
-    stubApi({ '/lessons/cross': { status: 500 } });
+  it('says what each lesson is about without loading the lessons', async () => {
+    const { requests } = stubApi();
     renderLearning(PATH);
 
     expect(await screen.findByRole('button', { name: '2. White cross' })).toBeInTheDocument();
     expect(row(1)).toHaveTextContent('Read a sequence of moves.');
+    expect(row(2)).toHaveTextContent('Build a white cross.');
+    expect(requests.filter((request) => request.includes('/lessons/'))).toEqual([]);
+  });
+
+  describe('when the course needs Premium', () => {
+    const closed = { [PATH]: { status: 200, body: { ...course, needs_premium: true } } };
+
+    it.each(['authenticated', 'anonymous'] as const)(
+      'shows the lessons, and leads to Premium: %s',
+      async (state) => {
+        setAuthState(state);
+        stubApi({ ...premiumAnswers(null), ...closed });
+        const router = renderLearning(PATH);
+
+        expect(await screen.findByText('This course is part of Premium.')).toBeVisible();
+        expect(screen.queryByRole('link', { name: /lesson 1/ })).not.toBeInTheDocument();
+        await userEvent.click(screen.getByRole('button', { name: '1. Notation' }));
+
+        const dialog = within(screen.getByRole('dialog', { name: 'This lesson is in Premium' }));
+        expect(dialog.getByRole('link', { name: 'See Premium' })).toHaveAttribute(
+          'href',
+          '/premium',
+        );
+        await userEvent.click(dialog.getByRole('button', { name: 'Close' }));
+        expect(router.state.location.pathname).toBe(PATH);
+      },
+    );
+
+    it('keeps what was finished when Premium has ended', async () => {
+      stubApi({ ...premiumAnswers(null), ...closed }, { completed: ['notation'] });
+      renderLearning(PATH);
+
+      await screen.findByText('This course is part of Premium.');
+      expect(row(1)).toHaveTextContent('Done');
+      await userEvent.click(within(row(1)).getByRole('button', { name: '1. Notation' }));
+      expect(screen.getByRole('dialog', { name: 'This lesson is in Premium' })).toBeVisible();
+    });
+
+    it.each([
+      ['with Premium', premiumAnswers(subscription)],
+      ['while there is no Premium', {}],
+    ])('is open %s', async (_, answers) => {
+      stubApi({ ...closed, ...answers });
+      renderLearning(PATH);
+
+      expect(await screen.findAllByRole('link', { name: 'Start lesson 1' })).toHaveLength(2);
+      expect(screen.queryByText(/Premium/)).not.toBeInTheDocument();
+    });
   });
 
   it.each([

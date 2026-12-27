@@ -75,7 +75,13 @@ describe('CoursesPage', () => {
     expect(router.state.location.pathname).toBe('/admin/courses/course-1');
     expect(sent[0]).toEqual({
       request: `POST ${LIST}`,
-      body: { title: 'Roux', description: 'Blocks', puzzle: '3×3×3', skill_level: 'ADVANCED' },
+      body: {
+        title: 'Roux',
+        description: 'Blocks',
+        puzzle: '3×3×3',
+        skill_level: 'ADVANCED',
+        needs_premium: false,
+      },
     });
   });
 

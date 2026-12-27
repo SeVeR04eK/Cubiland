@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { setAuthState } from '@/features/identity/test/fixtures';
+import { course } from '@/features/learning/test/fixtures';
 import { stubPhone } from '@/features/solving/test/fixtures';
 
 import { premiumAnswers, renderPremium, subscription } from '../test/fixtures';
@@ -32,6 +33,22 @@ describe('PremiumPage', () => {
     expect(cells('Timer, sessions')).toEqual(['Included', 'Included']);
     expect(cells('Weekly challenges')).toEqual(['One every week', 'All of them']);
     expect(requests).not.toContain('GET /premium/me');
+  });
+
+  it('names the courses of each plan', async () => {
+    const items = [
+      { ...course, title: 'Beginner 3×3×3' },
+      { ...course, title: 'CFOP' },
+      { ...course, title: 'Full CFOP', needs_premium: true },
+    ];
+    open({
+      ...premiumAnswers(null),
+      '/courses': { status: 200, body: { items, pagination: { total: 3 } } },
+    });
+
+    await screen.findByRole('row', { name: /^Courses: Beginner 3×3×3 and CFOP/ });
+    expect(cells('Courses')).toEqual(['Included', 'Included']);
+    expect(cells('Advanced courses: Full CFOP')).toEqual(['–Not included', 'Included']);
   });
 
   it('shows only whether something is included on a phone', () => {

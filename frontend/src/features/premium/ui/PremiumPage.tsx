@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Check } from 'lucide-react';
 
 import { useAuthStore } from '@/features/identity';
+import { type Course, coursesQuery } from '@/features/learning';
 import { formatLongDay } from '@/shared/lib/formatDate';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
@@ -11,6 +12,8 @@ import { plansQuery, subscriptionQuery } from '../api/premiumApi';
 import { formatPrice } from '../lib/prices';
 import styles from './PremiumPage.module.css';
 
+const LIST = new Intl.ListFormat('en-GB');
+
 interface PlanRow {
   name: string;
   /** Whether it is included, or how much of it. */
@@ -19,7 +22,7 @@ interface PlanRow {
 }
 
 const ROWS: PlanRow[] = [
-  { name: 'All courses, lessons and algorithms', free: true, premium: true },
+  { name: 'All algorithms and drills', free: true, premium: true },
   { name: 'Timer, sessions and solve history', free: true, premium: true },
   { name: 'Community, news and competitions', free: true, premium: true },
   { name: 'Stars, achievements and leaderboards', free: true, premium: true },
@@ -29,7 +32,7 @@ const ROWS: PlanRow[] = [
 
 /** The columns are too narrow for text here. */
 const PHONE_ROWS: PlanRow[] = [
-  { name: 'Courses and algorithms', free: true, premium: true },
+  { name: 'Algorithms and drills', free: true, premium: true },
   { name: 'Timer, sessions and history', free: true, premium: true },
   { name: 'Community and competitions', free: true, premium: true },
   { name: 'Stars and achievements', free: true, premium: true },
@@ -38,12 +41,30 @@ const PHONE_ROWS: PlanRow[] = [
   { name: 'All weekly challenges', free: false, premium: true },
 ];
 
+/** Which courses are in each plan; administrators decide that. */
+function courseRows(courses: Course[] | undefined): PlanRow[] {
+  const named = (name: string, isPremium: boolean) => {
+    const titles = courses
+      ?.filter(({ needs_premium }) => needs_premium === isPremium)
+      .map(({ title }) => title);
+    return {
+      name: titles ? `${name}: ${LIST.format(titles)}` : name,
+      isEmpty: titles?.length === 0,
+    };
+  };
+  return [
+    { ...named('Courses', false), free: true, premium: true },
+    { ...named('Advanced courses', true), free: false, premium: true },
+  ].filter(({ isEmpty }) => !isEmpty);
+}
+
 /** What Premium adds, and what stays free. */
 export function PremiumPage() {
   usePageTitle('Premium');
   const isPhone = usePhoneLayout();
   const signedIn = useAuthStore((state) => state.status === 'authenticated');
   const subscription = useQuery({ ...subscriptionQuery(), enabled: signedIn }).data;
+  const courses = useQuery(coursesQuery()).data;
   const monthly = useQuery(plansQuery()).data?.find(({ plan }) => plan === 'MONTHLY');
 
   return (
@@ -51,8 +72,8 @@ export function PremiumPage() {
       <section data-ground="mat" className={styles.mat}>
         <h1 className={styles.title}>Premium</h1>
         <p className={styles.lead}>
-          Learning to solve the cube stays free. Premium adds all weekly challenges and trends over
-          months.
+          Learning to solve the cube stays free. Premium adds advanced courses, all weekly
+          challenges and trends over months.
         </p>
         {subscription ? (
           <div className={styles.actions}>
@@ -84,13 +105,15 @@ export function PremiumPage() {
             </tr>
           </thead>
           <tbody>
-            {(isPhone ? PHONE_ROWS : ROWS).map(({ name, free, premium }) => (
-              <tr key={name}>
-                <th scope="row">{name}</th>
-                <Included value={free} />
-                <Included value={premium} />
-              </tr>
-            ))}
+            {[...courseRows(courses), ...(isPhone ? PHONE_ROWS : ROWS)].map(
+              ({ name, free, premium }) => (
+                <tr key={name}>
+                  <th scope="row">{name}</th>
+                  <Included value={free} />
+                  <Included value={premium} />
+                </tr>
+              ),
+            )}
           </tbody>
         </table>
       </div>

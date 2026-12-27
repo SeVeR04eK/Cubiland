@@ -32,7 +32,7 @@ export function AfterPayment() {
       {subscription ? (
         <MatPage
           title="You have Premium"
-          text="Thank you. All weekly challenges and the trends over months are open now."
+          text="Thank you. All courses, all weekly challenges and the trends over months are open now."
           actions={
             <>
               <ButtonLink to="/community/challenges">See the challenges</ButtonLink>

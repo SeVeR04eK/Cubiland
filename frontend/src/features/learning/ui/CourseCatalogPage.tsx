@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 
 import { type LoginLocationState, useAuthStore } from '@/features/identity';
+import { useFeature } from '@/services/features';
 import { cx } from '@/shared/lib/cx';
 import { numberWord } from '@/shared/lib/numberWords';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
@@ -65,8 +66,9 @@ export function CourseCatalogPage() {
 }
 
 function Courses({ shown, others }: { shown: CourseEntry; others: CourseEntry[] }) {
-  const { course, lessons, progress } = shown;
+  const { course, lessons, progress, isClosed } = shown;
   const next = nextLesson(lessons, progress);
+  const hasPremium = useFeature('premium');
   const [chosen, setChosen] = useState<LessonSummary | null>(null);
 
   return (
@@ -82,14 +84,17 @@ function Courses({ shown, others }: { shown: CourseEntry; others: CourseEntry[] 
         <ol className={styles.lessons}>
           {lessons.map((lesson) => {
             const state = lessonState(progress, lesson.id);
+            const isLocked = state === 'LOCKED' || isClosed;
             const content = (
               <>
                 <LessonCube lessonId={lesson.id} ground="mat" className={styles.cube} />
                 <span className={cx(styles.state, state === 'COMPLETED' && styles.done)}>
                   {state === 'COMPLETED' && <Check aria-hidden="true" className={styles.icon} />}
                   {state === 'COMPLETED' && 'Done'}
-                  {state === 'LOCKED' && <Lock aria-label="Locked" className={styles.icon} />}
-                  {lesson.id === next?.id && 'Up next'}
+                  {isLocked && state !== 'COMPLETED' && (
+                    <Lock aria-label="Locked" className={styles.icon} />
+                  )}
+                  {lesson.id === next?.id && !isClosed && 'Up next'}
                 </span>
                 {/* The space keeps the two words apart when they are read aloud. */}{' '}
                 <span className={styles.name}>{lesson.title}</span>
@@ -97,7 +102,7 @@ function Courses({ shown, others }: { shown: CourseEntry; others: CourseEntry[] 
             );
             return (
               <li key={lesson.id}>
-                {state === 'LOCKED' ? (
+                {isLocked ? (
                   <button
                     type="button"
                     className={cx(styles.lesson, styles.locked)}
@@ -123,7 +128,10 @@ function Courses({ shown, others }: { shown: CourseEntry; others: CourseEntry[] 
             Lessons open one after another. Finish one and the next is unlocked; finished lessons
             stay open, so you can go back to a step at any time.
           </p>
-          <p>You need any {course.puzzle} cube. The course is free.</p>
+          <p>
+            You need any {course.puzzle} cube. The course is{' '}
+            {hasPremium && course.needs_premium ? 'part of Premium' : 'free'}.
+          </p>
           <TextLink to={coursePath(course.id)} className={styles.all}>
             {lessons.length === 1
               ? 'See the lesson'
@@ -142,7 +150,10 @@ function Courses({ shown, others }: { shown: CourseEntry; others: CourseEntry[] 
                     </Link>
                   </h3>
                   <p className={styles.rowText}>{other.description}</p>
-                  <span className={styles.rowState}>{lessonCount(other.lesson_count)}</span>
+                  <span className={styles.rowState}>
+                    {hasPremium && other.needs_premium && 'Premium, '}
+                    {lessonCount(other.lesson_count)}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -155,6 +166,7 @@ function Courses({ shown, others }: { shown: CourseEntry; others: CourseEntry[] 
         lessons={lessons}
         next={next}
         lesson={chosen}
+        isClosed={isClosed}
         onClose={() => setChosen(null)}
       />
     </main>
@@ -162,9 +174,17 @@ function Courses({ shown, others }: { shown: CourseEntry; others: CourseEntry[] 
 }
 
 /** The one main action: it goes on with the course, or it makes that possible. */
-function CourseAction({ entry: { course, lessons, progress } }: { entry: CourseEntry }) {
+function CourseAction({ entry }: { entry: CourseEntry }) {
+  const { course, lessons, progress, isClosed } = entry;
   const first = lessons[0];
   if (!first) return null;
+  if (isClosed) {
+    return (
+      <ButtonLink to="/premium" className={styles.action}>
+        See Premium
+      </ButtonLink>
+    );
+  }
   if (!progress) {
     const state: LoginLocationState = { from: lessonPath(course.id, first.id) };
     return (
