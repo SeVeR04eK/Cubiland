@@ -17,6 +17,16 @@
   font: 500 19px / 34px var(--font);
 }
 
+/* Those that the connected cube has behind it. */
+.done {
+  color: var(--text-quiet);
+}
+
+.next {
+  text-decoration: underline 3px var(--accent);
+  text-underline-offset: 6px;
+}
+
 .wait {
   max-width: 380px;
   margin: 0;
@@ -70,6 +80,10 @@
   font: var(--type-label);
   text-decoration: none;
   cursor: pointer;
+}
+
+.connected {
+  color: var(--accent);
 }
 
 @media (hover: hover) and (pointer: fine) {

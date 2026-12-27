@@ -329,6 +329,34 @@ Create a second client with `http://localhost:3000/api/v1/auth/google/callback` 
 address. A client can have several addresses, but the secret of the website should not be
 on your computer.
 
+## Timers and Cubes with Bluetooth
+
+Users can connect a GAN timer or a smart cube with the timer at `/timer`. This was
+built with a stand-in for both and never with a real one, so it is switched off until
+you have tried it.
+
+You need Chrome or Edge on a computer or on Android; Safari and Firefox cannot do it.
+These devices are known to the library that Cubiland uses:
+
+- **Timers:** GAN Smart Timer, GAN Halo
+- **Cubes:** GAN 356 i 3, 356 i Carry and Carry S, Mini ui, 12 ui and 14 ui, Monster Go
+  3Ai, MoYu AI 2023
+
+1. Set `BLUETOOTH_ENABLED=true` in the `.env` on your computer, and start the API again
+   with `docker compose up -d api`. Browsers allow Bluetooth on `localhost` and with
+   HTTPS, but not at an address such as `http://192.168.0.10`.
+2. Open the timer, choose "Connect" and connect your timer. Compare a few times with
+   those on its display, once with inspection and once without.
+3. Connect your cube. For most cubes, you have to type their Bluetooth address once. The
+   page explains where to find it.
+4. Follow a scramble, make a wrong turn on purpose, and solve the cube. The page of the
+   solve in the history has the steps, if they are switched on, and the solution.
+5. Switch the device off while it is connected. A message says so, and the spacebar works
+   again.
+6. Set `BLUETOOTH_ENABLED=true` on the server.
+
+With `false`, nobody can connect a device any more. Solves stay as they are.
+
 ## Visitors
 
 ``` bash

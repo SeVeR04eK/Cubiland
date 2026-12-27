@@ -13,10 +13,13 @@ import { endUndo } from '../lib/offerUndo';
 import { prepareSound } from '../lib/sound';
 import { lengthsOf, STEP_COUNTS, stepTimes } from '../lib/steps';
 import { useTimeEntry } from '../model/timeEntry';
+import { useStartingDevice } from '../model/connectedDevice';
+import { useCubeProgress, useDevice } from '../model/useDevice';
 import { useHoldTimer } from '../model/useHoldTimer';
 import { useInspectionAlerts } from '../model/useInspectionAlerts';
 import type { Scrambles } from '../model/useScrambles';
 import { Clock } from './Clock';
+import { DeviceTool } from './DeviceTool';
 import { StartHint } from './Hints';
 import { InspectionNotes, SecondStickers } from './Inspection';
 import { Scramble } from './Scramble';
@@ -74,13 +77,24 @@ export function TimerScreen({
   const settings = useTimerSettings();
   const decimals = useTimeDecimals();
   const isTyping = useTimeEntry((state) => state.isTyped);
-  const { attempt, cancelInspection, surfaceProps, onToggleClick } = useHoldTimer({
+  const device = useStartingDevice(puzzle);
+  const cube = useCubeProgress(puzzle, moves);
+  const isUnscrambled = device === 'cube' && !cube.progress?.isScrambled;
+  const {
+    attempt,
+    device: clock,
+    cancelInspection,
+    surfaceProps,
+    onToggleClick,
+  } = useHoldTimer({
     settings,
     disabled: paused || moves === null || isTyping,
+    hasDevice: device !== null,
+    isUnscrambled,
     onInspect: ({ inspection_alerts }) => {
       if (inspection_alerts) prepareSound();
     },
-    onFinish: ({ durationMs, stepEnds, penalty, settings }) => {
+    onFinish: ({ durationMs, stepEnds, penalty, settings, solution }) => {
       const atMost = (ms: number) => Math.min(ms, MAX_DURATION_MS);
       onSolve(
         {
@@ -89,6 +103,7 @@ export function TimerScreen({
           step_ends_ms: stepEnds.length > 0 ? stepEnds.map(atMost) : null,
           penalty,
           scramble: moves,
+          ...(solution && { reconstruction: solution }),
           solved_at: new Date().toISOString(),
         },
         settings,
@@ -96,6 +111,7 @@ export function TimerScreen({
       next();
     },
   });
+  useDevice({ puzzle, scramble: moves, cube, clock });
   /** It is saved even with auto-save off: whoever types a time wants to keep it. */
   function saveTyped(durationMs: number) {
     endUndo();
@@ -120,6 +136,8 @@ export function TimerScreen({
   }, [running]);
   const inspecting = inspectedFrom !== null;
   const inspects = settings.inspection !== 'OFF';
+  /** The button could only begin an inspection, and that is not possible now. */
+  const waitsForDevice = device !== null && (inspecting || !inspects || isUnscrambled);
   const call = useInspectionAlerts(attempt.settings.inspection_alerts ? inspectedFrom : null);
 
   // More than two digits cannot be read while they run.
@@ -134,7 +152,7 @@ export function TimerScreen({
     };
   }
   const isHeld = phase === 'holding' || phase === 'armed';
-  const stepCount = STEP_COUNTS[attempt.settings.timed_steps];
+  const stepCount = device ? 1 : STEP_COUNTS[attempt.settings.timed_steps];
   const lastSteps = lastSolve ? stepTimes(lastSolve) : [];
 
   const atRest = lastSolve ? formatResult(lastSolve, decimals) : formatTime(0, decimals);
@@ -148,7 +166,11 @@ export function TimerScreen({
   ) : (
     <div className={styles.hint}>
       {hint ||
-        (isTyping ? 'Type your time, such as 12.34 or 1234.' : <StartHint inspects={inspects} />)}
+        (isTyping ? (
+          'Type your time, such as 12.34 or 1234.'
+        ) : (
+          <StartHint inspects={inspects} puzzle={puzzle} />
+        ))}
     </div>
   );
 
@@ -166,6 +188,8 @@ export function TimerScreen({
           onTyping={(isTyped) => useTimeEntry.setState({ isTyped })}
           onNext={next}
           canSkip={canSkip}
+          progress={isTyping ? null : cube.progress}
+          tool={<DeviceTool puzzle={puzzle} />}
         />
         <div className={cx(styles.stage, isTyping && styles.typing)}>
           {isTyping ? (
@@ -207,7 +231,7 @@ export function TimerScreen({
               <Button
                 kind="secondary"
                 size="small"
-                aria-disabled={!running && moves === null}
+                aria-disabled={!running && (moves === null || waitsForDevice)}
                 className={styles.start}
                 onClick={onToggleClick}
               >

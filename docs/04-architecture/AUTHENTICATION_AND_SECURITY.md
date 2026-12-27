@@ -479,7 +479,7 @@ Nginx adds these headers to the app and to the answers of the API. They are set 
 | `Strict-Transport-Security` | HTTPS without a first request over HTTP, for one year. Subdomains are not included |
 | `Referrer-Policy: strict-origin` | Other pages and logs never see a path, which may hold a token from an email |
 | `X-Content-Type-Options: nosniff` | Files are used only as the type that they are sent as |
-| `Permissions-Policy` | No access to the camera, the microphone, the location, Bluetooth, USB or payments |
+| `Permissions-Policy` | No access to the camera, the microphone, the location, USB or payments. Bluetooth is allowed for the own pages, where the browser asks the user for each device |
 | `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy` | Other sites cannot reach the window or load files of the app |
 
 A feature that loads something from another origin or uses one of these devices has to extend the policy, and only by what it needs.

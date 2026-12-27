@@ -14,7 +14,14 @@ const PAYING = 'What happens when I pay for Premium?';
 
 const GOOGLE = 'What happens when I sign in with Google?';
 
-function openPage(features: { chat: boolean; premium: boolean; google_sign_in?: boolean }) {
+const CONNECTING = 'What happens when I connect a timer or a cube?';
+
+function openPage(features: {
+  chat: boolean;
+  premium: boolean;
+  google_sign_in?: boolean;
+  bluetooth?: boolean;
+}) {
   stubApi({ '/features': { status: 200, body: features } });
   renderRoutes(
     [
@@ -53,11 +60,18 @@ describe('PrivacyPage', () => {
     expect(screen.getByText(PAYING)).toBeVisible();
   });
 
+  it('says what a connected timer or cube tells', async () => {
+    openPage({ chat: false, premium: false, bluetooth: true });
+
+    expect(await screen.findByText(CONNECTING)).toBeVisible();
+  });
+
   it('does not mention a chat that is switched off', async () => {
     openPage({ chat: false, premium: false });
 
     expect(await screen.findByText('What do others see of me?')).toBeVisible();
     expect(screen.queryByText(GOOGLE)).not.toBeInTheDocument();
+    expect(screen.queryByText(CONNECTING)).not.toBeInTheDocument();
     expect(screen.queryByText(MESSAGES)).not.toBeInTheDocument();
   });
 });

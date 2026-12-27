@@ -1,0 +1,75 @@
+.dialog {
+  width: min(520px, 100% - 40px);
+  /* Not as in the tools that it stands between. */
+  white-space: normal;
+}
+
+.devices {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.device {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 24px;
+  align-items: center;
+  padding-block: 16px;
+}
+
+.device + .device {
+  border-top: 1px solid var(--line);
+}
+
+.name {
+  margin: 0;
+  color: var(--ink);
+  font: var(--type-label);
+}
+
+.text {
+  color: var(--text-quiet);
+  font: var(--type-reading);
+}
+
+.device .text,
+.text > p {
+  margin: 4px 0 0;
+}
+
+.about {
+  margin: 16px 0 0;
+}
+
+.reset {
+  margin-top: 12px;
+}
+
+.answer {
+  min-height: 24px;
+  margin: 8px 0 0;
+  color: var(--text-quiet);
+  font: var(--type-reading);
+}
+
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 20px;
+}
+
+/* To copy it as a whole. */
+.address {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+@media (max-width: 479px) {
+  .device {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+}

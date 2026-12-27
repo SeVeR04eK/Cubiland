@@ -21,6 +21,7 @@ export function renderRoutes(
     chat: features.includes('chat'),
     premium: features.includes('premium'),
     google_sign_in: features.includes('google_sign_in'),
+    bluetooth: features.includes('bluetooth'),
   });
   render(
     <QueryClientProvider client={client}>

@@ -126,6 +126,7 @@ Algorithm notation conventions, practice modes, attempt scoring, and mastery rul
 - Save fails: system informs the user, keeps the result in the browser and saves it on request, with the next solve or on the next visit.
 - There is no connection: whoever was signed in before opens the timer all the same. The solves wait in the browser and are saved once the user is connected and signed in. All other pages need a connection.
 - User measures with another timer: the user types the time in the place of the clock. The device remembers this choice.
+- User has a timer or a cube with Bluetooth: the user connects it once per visit. The timer starts and stops the clock; the cube does so with its first turn and when it is solved. If the connection is lost, the page says so and the usual controls work again.
 - User groups solves: every solve goes into the chosen session. The user can create, rename and delete sessions; deleting one deletes its solves. A new session is for the 2×2×2, the 3×3×3 or the 4×4×4, and the timer shows scrambles for the cube of the chosen one. Sessions can be put into folders.
 - User edits or deletes a solve: statistics must be recalculated or updated consistently.
 

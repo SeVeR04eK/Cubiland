@@ -17,8 +17,10 @@
   font-weight: 400;
 }
 
+/* With "Share", they are wider than a phone. */
 .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   justify-content: center;
   margin-top: 28px;

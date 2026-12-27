@@ -26,6 +26,8 @@ test('the timer works without a connection, and its solves are saved afterwards'
   await page.getByRole('button', { name: 'Save your solves' }).click();
 
   await expect(page).toHaveURL('/timer');
+  // A reload while the session is renewed would end it, as its token was used already.
+  await expect(page.getByRole('button', { name: /^Account menu/ })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('link', { name: 'See this solve' })).toBeVisible();
 });

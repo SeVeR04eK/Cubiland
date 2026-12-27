@@ -169,6 +169,7 @@ Release order and scope depend on user demand, validation, and product capacity.
 | Sign-in with Google | D | Post-MVP; ready but switched off until there is a client at Google, rules in BR-ACC-008 to BR-ACC-010 |
 | Beginner 3×3×3 course | B | MVP confirmed |
 | Timer | B | MVP confirmed; scrambles from cubing.js |
+| Timers and cubes with Bluetooth | D | Post-MVP; ready but switched off until they were tried with real ones, rules in BR-SLV-019 and BR-SLV-020 |
 | Solve history | B | MVP confirmed |
 | Basic statistics | B | MVP confirmed |
 | Settings | B | Partial MVP (essential only) |

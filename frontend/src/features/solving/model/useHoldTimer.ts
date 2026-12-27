@@ -42,7 +42,12 @@ export interface FinishedAttempt {
   stepEnds: number[];
   penalty: Penalty;
   settings: TimerSettings;
+  /** The moves of the solve as text, if a connected cube has told them. */
+  solution?: string;
 }
+
+/** What a connected timer or cube has measured. */
+type MeasuredSolve = Pick<FinishedAttempt, 'durationMs' | 'stepEnds' | 'solution'>;
 
 /** Hands that come down on several keys are one press. No step is this short. */
 const SHORTEST_STEP_MS = 100;
@@ -57,6 +62,13 @@ interface HoldTimerOptions {
   settings: TimerSettings;
   /** The timer cannot be started, for example while a dialog is open. */
   disabled: boolean;
+  /**
+   * A connected timer or cube starts and stops the clock. The spacebar and the screen then
+   * only begin the inspection, and can still stop a solve.
+   */
+  hasDevice?: boolean;
+  /** The inspection has to wait, because the connected cube is not scrambled yet. */
+  isUnscrambled?: boolean;
   /** Called while the input that began the inspection is handled. */
   onInspect: (settings: TimerSettings) => void;
   onFinish: (attempt: FinishedAttempt) => void;
@@ -72,7 +84,14 @@ interface HoldTimerOptions {
  * Times come from the input events, not from when their handlers run, so a
  * busy page does not make a solve longer.
  */
-export function useHoldTimer({ settings, disabled, onInspect, onFinish }: HoldTimerOptions) {
+export function useHoldTimer({
+  settings,
+  disabled,
+  hasDevice = false,
+  isUnscrambled = false,
+  onInspect,
+  onFinish,
+}: HoldTimerOptions) {
   const [attempt, setAttempt] = useState<Attempt>({
     phase: 'ready',
     settings,
@@ -101,10 +120,16 @@ export function useHoldTimer({ settings, disabled, onInspect, onFinish }: HoldTi
     move('ready', { inspectedFrom: null });
   }
 
+  /** Whether a press begins the inspection while a device is connected. */
+  function canInspect() {
+    return current.current.phase === 'ready' && settings.inspection !== 'OFF' && !isUnscrambled;
+  }
+
   /** The spacebar goes down, or a finger. */
   function press() {
     const { phase } = current.current;
     if (disabled || (phase !== 'ready' && phase !== 'inspecting')) return false;
+    if (hasDevice && !canInspect()) return false;
     if (phase === 'ready' && settings.inspection !== 'OFF') {
       move('pressed', { settings });
       return true;
@@ -134,6 +159,8 @@ export function useHoldTimer({ settings, disabled, onInspect, onFinish }: HoldTi
   function release(time: number) {
     const { phase } = current.current;
     if (phase === 'pressed') inspect(time);
+    // What the hands on a connected timer hold, no key or finger lets go.
+    else if (hasDevice) return;
     else if (phase === 'armed') begin(time);
     else cancelHold();
   }
@@ -151,7 +178,8 @@ export function useHoldTimer({ settings, disabled, onInspect, onFinish }: HoldTi
     const { phase, startedAt, stepEnds, penalty, settings: chosen } = current.current;
     if (phase !== 'running') return;
     const durationMs = Math.max(0, Math.floor(time - startedAt));
-    const steps = STEP_COUNTS[chosen.timed_steps];
+    // A device measures the steps itself, or not at all.
+    const steps = hasDevice ? 1 : STEP_COUNTS[chosen.timed_steps];
     if (steps > 1 && durationMs - (stepEnds.at(-1) ?? 0) < SHORTEST_STEP_MS) return;
     if (stepEnds.length + 1 < steps) {
       move('running', { stepEnds: [...stepEnds, durationMs] });
@@ -160,6 +188,39 @@ export function useHoldTimer({ settings, disabled, onInspect, onFinish }: HoldTi
     reset();
     onFinish({ durationMs, stepEnds, penalty, settings: chosen });
   }
+
+  /** For what a connected device reports. It decides itself when a solve begins and ends. */
+  const device = {
+    /** Hands are on the timer; with `armed`, letting go starts it. */
+    hold(armed: boolean) {
+      const { phase } = current.current;
+      if (disabled || phase === 'running' || isBehindDialog()) return;
+      move(armed ? 'armed' : 'holding', current.current.inspectedFrom === null ? { settings } : {});
+    },
+    letGo: cancelHold,
+    /** The button of the timer begins the inspection. */
+    inspect(time: number) {
+      if (disabled || isBehindDialog() || !canInspect()) return;
+      move('pressed', { settings });
+      inspect(time);
+    },
+    /** Returns whether the solve has begun. */
+    start(time: number): boolean {
+      const { phase, inspectedFrom } = current.current;
+      if (disabled || phase === 'running' || isBehindDialog()) return false;
+      if (inspectedFrom === null) move(phase, { settings });
+      begin(time);
+      return true;
+    },
+    isRunning: () => current.current.phase === 'running',
+    /** Asks for what was measured with the settings that the solve began with. */
+    stop(measure: (settings: TimerSettings) => MeasuredSolve) {
+      const { phase, penalty, settings: chosen } = current.current;
+      if (phase !== 'running') return;
+      reset();
+      onFinish({ ...measure(chosen), penalty, settings: chosen });
+    },
+  };
 
   const handleKeyDown = useEffectEvent((event: KeyboardEvent, focusedByPointer: boolean) => {
     const { phase, inspectedFrom, settings: chosen } = current.current;
@@ -271,6 +332,7 @@ export function useHoldTimer({ settings, disabled, onInspect, onFinish }: HoldTi
   return {
     /** The attempt under way. Its times are on the clock of performance.now(). */
     attempt,
+    device,
     cancelInspection: reset,
     /** For the surface that is held on a touch screen. Its controls are left alone. */
     surfaceProps: {
@@ -292,7 +354,7 @@ export function useHoldTimer({ settings, disabled, onInspect, onFinish }: HoldTi
       const { phase } = current.current;
       if (phase === 'running') {
         stop(event.timeStamp);
-      } else if (!disabled) {
+      } else if (!disabled && (!hasDevice || canInspect())) {
         if (phase === 'ready') move('ready', { settings });
         if (phase === 'ready' && settings.inspection !== 'OFF') inspect(event.timeStamp);
         else begin(event.timeStamp);
