@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useRef, useState } from 'react';
 
 import { isBluetoothOn, NoAddressError, UnreadableDeviceError } from '../lib/bluetooth';
@@ -71,12 +72,14 @@ export function useConnecting(onConnected: () => void) {
 async function reasonFor(error: unknown, kind: DeviceKind): Promise<string | null> {
   if (error instanceof NoAddressError) return null;
   if (error instanceof UnreadableDeviceError) {
-    return 'The cube was found, but its messages cannot be read. Check its address and try again.';
+    return t`The cube was found, but its messages cannot be read. Check its address and try again.`;
   }
   // The browser says the same when it has no Bluetooth and when the user has chosen nothing.
   if (error instanceof DOMException && error.name === 'NotFoundError') {
     const isOn = await isBluetoothOn().catch(() => true);
-    return isOn ? null : 'Bluetooth is switched off, or this device has none.';
+    return isOn ? null : t`Bluetooth is switched off, or this device has none.`;
   }
-  return `The ${kind} did not answer. Switch it on, keep it near and close other apps that use it.`;
+  return kind === 'timer'
+    ? t`The timer did not answer. Switch it on, keep it near and close other apps that use it.`
+    : t`The cube did not answer. Switch it on, keep it near and close other apps that use it.`;
 }

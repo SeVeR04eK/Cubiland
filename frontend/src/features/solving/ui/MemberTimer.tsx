@@ -1,8 +1,9 @@
+import { plural, t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 
 import { timerSettingsQuery, useTimeDecimals, useTimerSettings } from '@/features/settings';
-import { countOf } from '@/shared/lib/countOf';
 import { type Puzzle, USUAL_PUZZLE } from '@/shared/lib/puzzles';
 import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
 import {
@@ -135,14 +136,14 @@ export function MemberTimer({ userId }: { userId: string }) {
     if (isOptional) return;
     if (await changePenalty(queryClient, { ...solve, user_id: userId }, penalty)) return;
     show(solve.penalty);
-    toast.error('The penalty could not be changed');
+    toast.error(t`The penalty could not be changed`);
   }
 
   async function remove({ solve }: LastSolve) {
     try {
       await deleteSolve(queryClient, solve);
     } catch {
-      toast.error('The solve could not be deleted');
+      toast.error(t`The solve could not be deleted`);
       return;
     }
     changeLast(solve.id, (current) => ({ ...current, isDeleted: true }));
@@ -151,8 +152,8 @@ export function MemberTimer({ userId }: { userId: string }) {
         await restoreSolve(queryClient, solve);
         changeLast(solve.id, (current) => ({ ...current, isDeleted: false }));
       } catch {
-        toast.error('The solve could not be restored', {
-          action: { label: 'Try again', onSelect: () => void undo() },
+        toast.error(t`The solve could not be restored`, {
+          action: { label: t`Try again`, onSelect: () => void undo() },
         });
       }
     }
@@ -180,22 +181,25 @@ export function MemberTimer({ userId }: { userId: string }) {
   const others = failed.length - (isLastUnsaved ? 1 : 0);
   useFailureMessage(
     {
-      title: others === 1 ? '1 solve is not saved yet' : `${others} solves are not saved yet`,
-      retryLabel: 'Save again',
+      title: plural(others, {
+        one: '# solve is not saved yet',
+        other: '# solves are not saved yet',
+      }),
+      retryLabel: t`Save again`,
     },
     others > 0 && !retrying,
     () => void retry(),
   );
   useFailureMessage(
     {
-      title: 'Your timer settings could not be loaded',
-      description: 'The timer uses the usual ones.',
+      title: t`Your timer settings could not be loaded`,
+      description: t`The timer uses the usual ones.`,
     },
     settings.isLoadingError,
     () => void settings.refetch(),
   );
   useFailureMessage(
-    { title: 'Some averages could not be loaded' },
+    { title: t`Some averages could not be loaded` },
     member.lacksAverages,
     member.reloadAverages,
   );
@@ -279,7 +283,9 @@ export function MemberTimer({ userId }: { userId: string }) {
                       />
                     </div>
                   ) : member.hasFailedToLoad ? (
-                    <h2 className={styles.title}>Your session</h2>
+                    <h2 className={styles.title}>
+                      <Trans>Your session</Trans>
+                    </h2>
                   ) : (
                     <Skeleton width={120} height={24} />
                   )
@@ -293,15 +299,19 @@ export function MemberTimer({ userId }: { userId: string }) {
                 link={
                   total ? (
                     <TextLink to={`/statistics/history${sessionId ? `?session=${sessionId}` : ''}`}>
-                      {total === 1 ? 'See this solve' : `All ${countOf(total, 'solve')}`}
+                      {plural(total, { one: 'See this solve', other: 'All # solves' })}
                     </TextLink>
                   ) : undefined
                 }
                 failure={
                   member.hasFailedToLoad && total === undefined ? (
                     <div className={styles.failure}>
-                      <StatusMessage tone="error">Your solves could not be loaded.</StatusMessage>
-                      <LinkButton onClick={member.reload}>Try again</LinkButton>
+                      <StatusMessage tone="error">
+                        <Trans>Your solves could not be loaded.</Trans>
+                      </StatusMessage>
+                      <LinkButton onClick={member.reload}>
+                        <Trans>Try again</Trans>
+                      </LinkButton>
                     </div>
                   ) : undefined
                 }

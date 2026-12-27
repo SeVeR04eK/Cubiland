@@ -1,13 +1,15 @@
+import { ph, plural, t } from '@lingui/core/macro';
+
 import type { Goal, GoalKind, StatisticsTimes } from '../api/types';
 import { formatTime } from './formatTime';
 
 /** In the order in which they are shown. */
 export const GOALS: readonly { kind: GoalKind; label: string }[] = [
-  { kind: 'SINGLE', label: 'Single' },
-  { kind: 'AO5', label: 'Average of 5' },
-  { kind: 'AO12', label: 'Average of 12' },
-  { kind: 'AO100', label: 'Average of 100' },
-  { kind: 'SOLVES_A_DAY', label: 'Solves a day' },
+  { kind: 'SINGLE', label: t`Single` },
+  { kind: 'AO5', label: t`Average of 5` },
+  { kind: 'AO12', label: t`Average of 12` },
+  { kind: 'AO100', label: t`Average of 100` },
+  { kind: 'SOLVES_A_DAY', label: t`Solves a day` },
 ];
 
 /** A target as it was typed: with thousandths only if it has any. */
@@ -16,9 +18,10 @@ export const formatTarget = (ms: number) => formatTime(ms, ms % 10 === 0 ? 2 : 3
 /** The goal in words, such as "Average of 12 under 20.00". */
 export function goalTitle({ kind, target }: Goal): string {
   if (kind === 'SOLVES_A_DAY') {
-    return `${target.toLocaleString('en-GB')} ${target === 1 ? 'solve' : 'solves'} a day`;
+    return plural(target, { one: '# solve a day', other: '# solves a day' });
   }
-  return `${GOALS.find((goal) => goal.kind === kind)!.label} under ${formatTarget(target)}`;
+  const { label } = GOALS.find((goal) => goal.kind === kind)!;
+  return t`${label} under ${ph({ time: formatTarget(target) })}`;
 }
 
 /** What the user has done so far. Each is undefined while it is not known. */

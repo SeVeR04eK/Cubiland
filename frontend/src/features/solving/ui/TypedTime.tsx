@@ -1,3 +1,4 @@
+import { Trans } from '@lingui/react/macro';
 import {
   type CSSProperties,
   type ReactNode,
@@ -66,7 +67,7 @@ export function TypedTime({
         onSubmit={save}
       >
         <label htmlFor={`${id}-time`} className="visually-hidden">
-          Time
+          <Trans>Time</Trans>
         </label>
         <input
           ref={fieldRef}
@@ -94,15 +95,17 @@ export function TypedTime({
           {durationMs !== null ? (
             // What it was read as, because a time can be typed without the point.
             <Button type="submit" form={id}>
-              Save{' '}
-              {formatTime(
-                durationMs,
-                durationMs % 10 > 0 ? 3 : (Math.max(decimals, 2) as Decimals),
-              )}
+              <Trans>
+                Save{' '}
+                {formatTime(
+                  durationMs,
+                  durationMs % 10 > 0 ? 3 : (Math.max(decimals, 2) as Decimals),
+                )}
+              </Trans>
             </Button>
           ) : (
             <p role={isRefused ? 'alert' : undefined} className={cx(isRefused && styles.refused)}>
-              Write it like 12.34 or 1:02.45.
+              <Trans>Write it like 12.34 or 1:02.45.</Trans>
             </p>
           )}
         </div>

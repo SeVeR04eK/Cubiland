@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useEffect, useRef } from 'react';
 import { useBlocker } from 'react-router';
 
@@ -42,17 +44,17 @@ export function LeaveQuestion({ solve, onSave, isSaving, failure }: LeaveQuestio
     <Dialog
       open={blocker.state === 'blocked'}
       onClose={() => blocker.reset?.()}
-      closeLabel="Stay here"
-      title="One solve is not saved"
-      description={`If you leave now, ${formatMeasured(solve, decimals)} is lost. Save it first or leave without it.`}
+      closeLabel={t`Stay here`}
+      title={t`One solve is not saved`}
+      description={t`If you leave now, ${formatMeasured(solve, decimals)} is lost. Save it first or leave without it.`}
       status={failure ? { tone: 'error', message: failure } : undefined}
       actions={
         <>
-          <Button loading={isSaving} loadingLabel="Saving" onClick={() => onSave(leave)}>
-            Save and leave
+          <Button loading={isSaving} loadingLabel={t`Saving`} onClick={() => onSave(leave)}>
+            <Trans>Save and leave</Trans>
           </Button>
           <Button kind="secondary" onClick={() => blocker.proceed?.()}>
-            Leave without it
+            <Trans>Leave without it</Trans>
           </Button>
         </>
       }

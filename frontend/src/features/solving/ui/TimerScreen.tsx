@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { type ReactNode, useEffect } from 'react';
 
 import { type TimerSettings, useTimeDecimals, useTimerSettings } from '@/features/settings';
@@ -58,7 +60,7 @@ interface TimerScreenProps {
 
 /** The timer itself: scramble, clock and the scrambled cube. What happens to a solve is up to the caller. */
 export function TimerScreen({
-  title = 'Timer',
+  title = t`Timer`,
   puzzle = USUAL_PUZZLE,
   scrambles: { scramble, needsReload, canSkip, next },
   lastSolve,
@@ -67,7 +69,7 @@ export function TimerScreen({
   hint,
   result,
   sheet,
-  sheetLabel = 'This session',
+  sheetLabel = t`This session`,
   paused = false,
   isChoosing = false,
   hasSettings = false,
@@ -136,6 +138,7 @@ export function TimerScreen({
   }, [running]);
   const inspecting = inspectedFrom !== null;
   const inspects = settings.inspection !== 'OFF';
+  const lastTime = lastSolve ? formatMeasured(lastSolve, decimals) : '';
   /** The button could only begin an inspection, and that is not possible now. */
   const waitsForDevice = device !== null && (inspecting || !inspects || isUnscrambled);
   const call = useInspectionAlerts(attempt.settings.inspection_alerts ? inspectedFrom : null);
@@ -167,7 +170,7 @@ export function TimerScreen({
     <div className={styles.hint}>
       {hint ||
         (isTyping ? (
-          'Type your time, such as 12.34 or 1234.'
+          t`Type your time, such as 12.34 or 1234.`
         ) : (
           <StartHint inspects={inspects} puzzle={puzzle} />
         ))}
@@ -177,7 +180,12 @@ export function TimerScreen({
   return (
     <main className={styles.page}>
       <h1 className="visually-hidden">{title}</h1>
-      <section aria-label="Solve timer" data-ground="mat" className={styles.mat} {...surfaceProps}>
+      <section
+        aria-label={t`Solve timer`}
+        data-ground="mat"
+        className={styles.mat}
+        {...surfaceProps}
+      >
         <Scramble
           scramble={scramble}
           puzzle={puzzle}
@@ -237,18 +245,22 @@ export function TimerScreen({
               >
                 {running
                   ? stepEnds.length + 1 < stepCount
-                    ? 'End step'
-                    : 'Stop solve'
+                    ? t`End step`
+                    : t`Stop solve`
                   : inspects && !inspecting
-                    ? 'Start inspection'
-                    : 'Start solve'}
+                    ? t`Start inspection`
+                    : t`Start solve`}
               </Button>
               {below}
             </>
           )}
         </div>
         <div className={cx(styles.check, moves === null && styles.unknown)}>
-          {!lastSolve && <p>Check your scramble: green in front, white on top.</p>}
+          {!lastSolve && (
+            <p>
+              <Trans>Check your scramble: green in front, white on top.</Trans>
+            </p>
+          )}
           <CubeNet
             state={(moves && scrambledCube(moves, puzzle)) || solvedPuzzle(puzzle)}
             className={styles.net}
@@ -257,7 +269,7 @@ export function TimerScreen({
         <p role="status" className="visually-hidden">
           {!running &&
             lastSolve &&
-            `${isTyping ? 'Your time is' : 'Stopped at'} ${formatMeasured(lastSolve, decimals)}`}
+            (isTyping ? t`Your time is ${lastTime}` : t`Stopped at ${lastTime}`)}
         </p>
       </section>
       <aside aria-label={sheetLabel} data-ground="sheet" className={styles.sheet}>

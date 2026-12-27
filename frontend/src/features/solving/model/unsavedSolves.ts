@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { QueryClient } from '@tanstack/react-query';
 import { create } from 'zustand';
 
@@ -154,7 +155,7 @@ async function saveInNewestSession(queryClient: QueryClient, solve: UnsavedSolve
   changeUnsavedSolve(solve.id, { session_id: session.id });
   const saved = await save(queryClient, { ...solve, session_id: session.id });
   toast.info('Session not found', {
-    description: `It was deleted, so your solve was saved in ${session.name}.`,
+    description: t`It was deleted, so your solve was saved in ${session.name}.`,
   });
   return saved;
 }

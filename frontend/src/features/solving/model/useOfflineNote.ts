@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useEffectEvent } from 'react';
 
 import { toast } from '@/shared/ui';
@@ -9,7 +10,7 @@ export function useOfflineNote(onOnline: () => void): void {
   useEffect(() => {
     let note: number | null = null;
     function show() {
-      note ??= toast.info('You are offline. New solves wait here.', { duration: null });
+      note ??= toast.info(t`You are offline. New solves wait here.`, { duration: null });
     }
     function hide() {
       if (note !== null) toast.dismiss(note);

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -45,7 +46,7 @@ export function useSolveChanges() {
     onError: (error, change) => {
       // Deleted meanwhile, for example in another tab.
       if (error instanceof ApiError && error.status === 404) forgetSolve(queryClient, change.solve);
-      else toast.error('The penalty could not be changed');
+      else toast.error(t`The penalty could not be changed`);
       settle(change);
     },
   });
@@ -54,8 +55,8 @@ export function useSolveChanges() {
     try {
       await restoreSolve(queryClient, solve);
     } catch {
-      toast.error('The solve could not be restored', {
-        action: { label: 'Try again', onSelect: () => void undo(solve) },
+      toast.error(t`The solve could not be restored`, {
+        action: { label: t`Try again`, onSelect: () => void undo(solve) },
       });
     }
   }

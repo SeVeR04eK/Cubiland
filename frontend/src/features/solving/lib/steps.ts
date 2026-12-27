@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+
 import type { TimerSettings } from '@/features/settings';
 
 import type { TimedSolve } from '../api/types';
@@ -10,13 +12,13 @@ export const STEP_COUNTS: Record<TimerSettings['timed_steps'], number> = {
 };
 
 const NAMES: Record<number, string[]> = {
-  3: ['Cross', 'F2L', 'Last layer'],
-  4: ['Cross', 'F2L', 'OLL', 'PLL'],
+  3: [t`Cross`, 'F2L', t`Last layer`],
+  4: [t`Cross`, 'F2L', 'OLL', 'PLL'],
 };
 
 /** What so many steps are called. Another timer can have divided a solve differently. */
 export const stepNames = (count: number): string[] =>
-  NAMES[count] ?? Array.from({ length: count }, (_, index) => `Step ${index + 1}`);
+  NAMES[count] ?? Array.from({ length: count }, (_, index) => t`Step ${index + 1}`);
 
 /** How long the steps took that ended at these times, one after the other. */
 export const lengthsOf = (ends: readonly number[]): number[] =>

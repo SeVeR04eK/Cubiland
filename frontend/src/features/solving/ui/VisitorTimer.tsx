@@ -1,8 +1,9 @@
+import { plural, t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useMemo, useState } from 'react';
 
 import type { LoginLocationState } from '@/features/identity';
 import { useTimeDecimals, useTimerSettings } from '@/features/settings';
-import { countOf } from '@/shared/lib/countOf';
 import { USUAL_PUZZLE } from '@/shared/lib/puzzles';
 import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
 import { ButtonLink, LinkButton, TextLink } from '@/shared/ui';
@@ -85,7 +86,11 @@ export function VisitorTimer() {
       }
       sheet={
         <SessionSheet
-          name={<h2 className={sheetStyles.title}>This visit</h2>}
+          name={
+            <h2 className={sheetStyles.title}>
+              <Trans>This visit</Trans>
+            </h2>
+          }
           solves={newestFirst}
           total={total}
           metrics={metrics.filter(
@@ -96,7 +101,7 @@ export function VisitorTimer() {
           link={
             !isPhone && total > SHOWN_SOLVES ? (
               <LinkButton aria-expanded={showsAll} onClick={() => setShowsAll(!showsAll)}>
-                {showsAll ? 'Only the last solves' : `All ${countOf(total, 'solve')}`}
+                {showsAll ? t`Only the last solves` : t`All ${total} solves`}
               </LinkButton>
             ) : undefined
           }
@@ -109,7 +114,10 @@ export function VisitorTimer() {
 
 /** Solves of an account whose session ended before they were saved. */
 const waitingText = (count: number) =>
-  `${count} ${count === 1 ? 'solve' : 'solves'} from your account wait${count === 1 ? 's' : ''} here.`;
+  plural(count, {
+    one: '# solve from your account waits here.',
+    other: '# solves from your account wait here.',
+  });
 
 function AccountNote({ waiting }: { waiting: number }) {
   return (
@@ -118,31 +126,37 @@ function AccountNote({ waiting }: { waiting: number }) {
         <>
           <h3 className={styles.title}>{waitingText(waiting)}</h3>
           <p className={styles.text}>
-            Sign in to save {waiting === 1 ? 'it' : 'them'}. Times that you make without an account
-            are gone when you reload or close this page.
+            {plural(waiting, { one: 'Sign in to save it.', other: 'Sign in to save them.' })}{' '}
+            <Trans>
+              Times that you make without an account are gone when you reload or close this page.
+            </Trans>
           </p>
         </>
       ) : (
         <>
-          <h3 className={styles.title}>These times are not saved</h3>
+          <h3 className={styles.title}>
+            <Trans>These times are not saved</Trans>
+          </h3>
           <p className={styles.text}>
-            They are gone when you reload or close this page. With a free account you keep every
-            solve and see your progress.
+            <Trans>
+              They are gone when you reload or close this page. With a free account you keep every
+              solve and see your progress.
+            </Trans>
           </p>
         </>
       )}
       <div className={styles.actions}>
         {waiting > 0 ? (
           <ButtonLink to="/login" state={FROM_TIMER} size="small">
-            Sign in
+            <Trans>Sign in</Trans>
           </ButtonLink>
         ) : (
           <>
             <ButtonLink to="/register" state={FROM_TIMER} size="small">
-              Create account
+              <Trans>Create account</Trans>
             </ButtonLink>
             <TextLink to="/login" state={FROM_TIMER}>
-              Sign in
+              <Trans>Sign in</Trans>
             </TextLink>
           </>
         )}
@@ -155,14 +169,14 @@ function AccountNote({ waiting }: { waiting: number }) {
 function ShortNote({ waiting }: { waiting: number }) {
   return (
     <p className={styles.shortNote}>
-      <span>{waiting > 0 ? waitingText(waiting) : 'These times are not saved.'} </span>
+      <span>{waiting > 0 ? waitingText(waiting) : t`These times are not saved.`} </span>
       {waiting > 0 ? (
         <TextLink to="/login" state={FROM_TIMER}>
-          Sign in
+          <Trans>Sign in</Trans>
         </TextLink>
       ) : (
         <TextLink to="/register" state={FROM_TIMER}>
-          Create account
+          <Trans>Create account</Trans>
         </TextLink>
       )}
     </p>

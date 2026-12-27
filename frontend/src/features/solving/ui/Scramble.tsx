@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { Keyboard, Settings, SkipForward, Timer } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
@@ -57,7 +59,9 @@ export function Scramble({
         data-no-hold
         className={cx(styles.scramble, dimmed && styles.dimmed, isLong && styles.many)}
       >
-        <h2 className="visually-hidden">Scramble</h2>
+        <h2 className="visually-hidden">
+          <Trans>Scramble</Trans>
+        </h2>
         {scramble.status === 'ready' && (
           <p className={styles.moves}>
             {scramble.moves.split(' ').map((move, index) => (
@@ -76,13 +80,13 @@ export function Scramble({
         {scramble.status === 'ready' && progress && <CubeGuide progress={progress} />}
         {scramble.status === 'loading' && isLong && (
           <p role="status" className={styles.wait}>
-            Preparing the scramble. The first one for this cube takes a few seconds.
+            <Trans>Preparing the scramble. The first one for this cube takes a few seconds.</Trans>
           </p>
         )}
         {scramble.status === 'loading' && !isLong && (
           <div className={cx(styles.moves, styles.shapes)}>
             <p role="status" className="visually-hidden">
-              Preparing the scramble
+              <Trans>Preparing the scramble</Trans>
             </p>
             {Array.from({ length: MOVE_COUNTS[puzzle] }, (_, index) => (
               <Skeleton key={index} />
@@ -92,8 +96,8 @@ export function Scramble({
         {hasFailed && (
           <StatusMessage tone="error" className={styles.failure}>
             {needsReload
-              ? 'There is no scramble. Load the page again to get one.'
-              : 'The scramble could not be prepared. The clock starts when there is one.'}
+              ? t`There is no scramble. Load the page again to get one.`
+              : t`The scramble could not be prepared. The clock starts when there is one.`}
           </StatusMessage>
         )}
       </div>
@@ -104,7 +108,7 @@ export function Scramble({
             size="small"
             onClick={needsReload ? () => window.location.reload() : onNext}
           >
-            {needsReload ? 'Load the page again' : 'Try again'}
+            {needsReload ? t`Load the page again` : t`Try again`}
           </Button>
         ) : (
           canSkip && (
@@ -116,7 +120,9 @@ export function Scramble({
               onClick={() => scramble.status === 'ready' && onNext()}
             >
               <span>
-                Next <span className={styles.long}>scramble</span>
+                <Trans>
+                  Next <span className={styles.long}>scramble</span>
+                </Trans>
               </span>
             </Button>
           )
@@ -130,18 +136,20 @@ export function Scramble({
             )}
             {isTyping ? (
               <span>
-                Use <span className={styles.long}>the</span> clock
+                <Trans>
+                  Use <span className={styles.long}>the</span> clock
+                </Trans>
               </span>
             ) : (
-              'Type times'
+              t`Type times`
             )}
           </button>
         )}
         {tool}
         {hasSettings && (
-          <Link to="/settings" aria-label="Timer settings" className={styles.tool}>
+          <Link to="/settings" aria-label={t`Timer settings`} className={styles.tool}>
             <Settings aria-hidden="true" size={18} />
-            Settings
+            <Trans>Settings</Trans>
           </Link>
         )}
       </div>

@@ -1,3 +1,4 @@
+import { Trans } from '@lingui/react/macro';
 import { ChevronDown, Pencil, Plus } from 'lucide-react';
 
 import { puzzleName, USUAL_PUZZLE } from '@/shared/lib/puzzles';
@@ -93,11 +94,11 @@ export function SessionPicker({
           />
           <button type="button" className={styles.action} onClick={() => manage('new')}>
             <Plus aria-hidden="true" size={20} />
-            New session
+            <Trans>New session</Trans>
           </button>
           <button type="button" className={styles.action} onClick={() => manage('change')}>
             <Pencil aria-hidden="true" size={18} />
-            Rename, move or delete
+            <Trans>Rename, move or delete</Trans>
           </button>
         </div>
       )}
