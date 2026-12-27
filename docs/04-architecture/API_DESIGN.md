@@ -439,17 +439,19 @@ Public learning endpoints return only content with a `PUBLISHED` status. Draft a
 
 A lesson is available only when both the lesson and its parent course are published. A section is available only while it contains an available lesson. Content that is missing or not available returns `404 Not Found` in both cases.
 
-`GET /courses` is paginated (Section 3.3) and ordered by `position`. A course contains `id`, `title`, `description`, `puzzle`, `skill_level` (`BEGINNER`, `INTERMEDIATE` or `ADVANCED`), `position`, `lesson_count` (published lessons only) and `published_at`. In the list it also contains its `sections`, as the next endpoint returns them, so that a page with all courses needs one request instead of one for each course.
+`GET /courses` is paginated (Section 3.3) and ordered by `position`. A course contains `id`, `title`, `description`, `puzzle`, `skill_level` (`BEGINNER`, `INTERMEDIATE` or `ADVANCED`), `position`, `lesson_count` (published lessons only), `published_at` and `needs_premium`. In the list it also contains its `sections`, as the next endpoint returns them, so that a page with all courses needs one request instead of one for each course.
 
-`GET /courses/{course_id}/sections` returns `{"items": [...]}` without pagination. A section contains `id`, `course_id`, `title`, `description` (nullable), `position` and `lessons`, a summary (`id`, `title`, `position`) of each published lesson in order. `GET /sections/{section_id}/lessons` returns the same summaries as `{"items": [...]}`.
+`GET /courses/{course_id}/sections` returns `{"items": [...]}` without pagination. A section contains `id`, `course_id`, `title`, `description` (nullable), `position` and `lessons`, a summary (`id`, `title`, `position`, `objective`) of each published lesson in order. `GET /sections/{section_id}/lessons` returns the same summaries as `{"items": [...]}`.
 
 `position` defines the order only. Unpublished lessons leave gaps, so clients number lessons by their place in the list.
+
+`needs_premium` says that the lessons of the course open only with [Premium](#16-premium-api). It has no effect while Premium is switched off.
 
 ### 6.2 Lesson Endpoints
 
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
-| GET | `/lessons/{lesson_id}` | Retrieve published lesson content | Public |
+| GET | `/lessons/{lesson_id}` | Retrieve published lesson content | Public, or with Premium |
 | GET | `/lessons/{lesson_id}/progress` | Retrieve the user's progress in a lesson | Authenticated |
 | PUT | `/lessons/{lesson_id}/progress` | Record that the user opened a lesson | Authenticated |
 | POST | `/lessons/{lesson_id}/complete` | Explicitly mark a lesson as completed | Authenticated |
@@ -477,7 +479,7 @@ A lesson is available only when both the lesson and its parent course are publis
 
 Texts are plain text. New block types may be added within version 1.
 
-The web app opens lessons only for signed-in users and invites visitors to create an account. This is a product choice in the interface (DEC-020), not access control: the lesson content itself is public.
+The web app opens lessons only for signed-in users and invites visitors to create an account. This is a product choice in the interface (DEC-020), not access control: the lesson content itself is public, unless its course needs Premium.
 
 The progress endpoints return the user's progress in the lesson:
 
@@ -505,6 +507,7 @@ The progress endpoints return the user's progress in the lesson:
 - A completed lesson is never locked, also when a new lesson is added before it.
 - The lesson whose turn it is can be completed without an earlier PUT request.
 - The lock concerns progress only. The content of a locked lesson is as public as that of any other lesson.
+- While Premium is switched on, GET of the content, PUT and POST return 403 for a course that needs it to those who do not have it, visitors included. The stored progress can always be read.
 - A lesson that is missing or not available returns 404.
 
 Progress belongs to the authenticated user, who is known from the access token alone. A client cannot read or modify another user's progress.
@@ -1160,13 +1163,13 @@ Every administrative endpoint requires authentication and server-side authorizat
 | GET | `/admin/courses` | List all courses in their order, whatever their status |
 | POST | `/admin/courses` | Create a draft after the last course |
 | GET | `/admin/courses/{course_id}` | Retrieve a course with its sections and lessons |
-| PUT | `/admin/courses/{course_id}` | Replace `title`, `description`, `puzzle` and `skill_level` |
+| PUT | `/admin/courses/{course_id}` | Replace `title`, `description`, `puzzle`, `skill_level` and `needs_premium` |
 | DELETE | `/admin/courses/{course_id}` | Delete a course that was never published, with everything in it |
 | POST | `/admin/courses/{course_id}/publish` | Publish a course; `{"with_lessons": true}` publishes its drafts too |
 | POST | `/admin/courses/{course_id}/unpublish` | Turn a published or archived course into a draft |
 | POST | `/admin/courses/{course_id}/archive` | Archive a course |
 
-A course in an answer has the four fields above and `id`, `status`, `source`, `lesson_count` (without archived lessons), `published_lesson_count`, `is_deletable` and `updated_at`. Every answer about one course also has its `sections`, each with `id`, `title`, `description` and the `id`, `title`, `status`, `is_deletable` and `updated_at` of its `lessons`.
+A course in an answer has the five fields above and `id`, `status`, `source`, `lesson_count` (without archived lessons), `published_lesson_count`, `is_deletable` and `updated_at`. Every answer about one course also has its `sections`, each with `id`, `title`, `description` and the `id`, `title`, `status`, `is_deletable` and `updated_at` of its `lessons`.
 
 `source` is `FILES` as long as the course is as the import has left it. The first change in the panel makes it `PANEL`, and from then on the import leaves the course alone (see [ADR-0013](decisions/ADR-0013-course-content-import.md)). Saving the same details again is no change.
 

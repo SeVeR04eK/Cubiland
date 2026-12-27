@@ -278,7 +278,7 @@ Premium is not part of the MVP. It is ready since 2026-12-26 and switched off. A
 ### AC-PRE-03 — Expired entitlement
 - **Given** a Premium entitlement has expired according to the trusted entitlement source,
 - **When** the system evaluates access,
-- **Then** the months and two of the weekly challenges are locked again, and nothing that the user has saved or earned is deleted.
+- **Then** the courses that need Premium, the months and two of the weekly challenges are locked again, and nothing that the user has saved or earned is deleted.
 
 ### AC-PRE-04 — A cancelled subscription
 - **Given** a user has paid for a year and cancels after a month,
@@ -287,8 +287,13 @@ Premium is not part of the MVP. It is ready since 2026-12-26 and switched off. A
 
 ### AC-PRE-05 — Premium that is switched off
 - **Given** Premium is switched off,
-- **When** anyone opens `/premium` or asks for a challenge or the months,
+- **When** anyone opens `/premium` or asks for a lesson, a challenge or the months,
 - **Then** the page does not exist, and nothing is locked.
+
+### AC-PRE-06 — A course that needs Premium
+- **Given** Premium is switched on, a course needs it and a user does not have it,
+- **When** they open the course and choose a lesson,
+- **Then** they see what the course teaches, and a question leads them to Premium in place of the lesson.
 
 ## 11. Administration
 

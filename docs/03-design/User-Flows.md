@@ -171,7 +171,7 @@ Items never make a solve faster. All items and prices in the design are samples.
 **Goal:** Let users compare the plans and subscribe.
 
 1. The user opens Premium from the account menu, the account page or a lesson that belongs to Premium (13-01).
-2. The page (11-02) compares Free and Premium. The beginner course stays free.
+2. The page (11-02) compares Free and Premium, and names the courses of each. The beginner course stays free.
 3. The checkout (11-03) offers a monthly or yearly payment and then leads to the page of the payment service.
 4. Stripe leads back to the checkout, which waits until the payment has arrived.
 

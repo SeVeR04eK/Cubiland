@@ -69,7 +69,7 @@ The table preserves the current product decisions and original prioritization. U
 - **User value:** Support advanced method learning and continued performance improvement.
 - **Priority:** Must-have
 - **MVP:** **No** — Full CFOP is explicitly excluded from the MVP.
-- **Premium:** TBD for future release
+- **Premium:** Yes. **Decided 2026-12-26:** its lessons need Premium once Premium is switched on.
 - **Decision confirmed 2026-11-22:** Full CFOP is not part of the MVP and will be considered for a later phase.
 
 ### 2.7 Timer
@@ -143,7 +143,7 @@ The table preserves the current product decisions and original prioritization. U
 - **User value:** Expand learning opportunities for subscribers.
 - **Priority:** Should-have
 - **MVP:** No
-- **Premium:** Yes
+- **Premium:** Yes. **Decided 2026-12-26:** whole courses belong to Premium: Full CFOP and Advanced F2L.
 
 ### 2.16 In-game Currency
 
@@ -224,7 +224,7 @@ The table preserves the current product decisions and original prioritization. U
 | 3×3×3 CFOP | Should-have | **No** | TBD |
 | Other Courses | Nice-to-have | No | TBD |
 | Lesson Reminders | Should-have | No | No |
-| Full CFOP | Must-have | **No** | TBD |
+| Full CFOP | Must-have | **No** | Yes |
 | Timer | Must-have | Yes | No |
 | Statistics and Analysis | Must-have | Yes | Partly |
 | Community Chat | Nice-to-have | No | No |

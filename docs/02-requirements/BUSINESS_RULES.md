@@ -45,7 +45,7 @@ A rule marked **TBD** is intentionally unresolved. It must not be implemented ba
 |---|---|
 | BR-LRN-001 | The initial learning focus is the 3×3×3 cube. |
 | BR-LRN-002 | The beginner course is part of the confirmed MVP scope. |
-| BR-LRN-003 | A user may access a course or lesson only if it is published and the user has the required entitlement. |
+| BR-LRN-003 | A user sees a course only if it is published, and opens a lesson only if it is published too. In a course that needs Premium this also takes Premium (BR-PRE-011). |
 | BR-LRN-004 | **Decision confirmed 2026-12-23:** Users complete the lessons of a course one by one, in the order of the course. A lesson stays locked until every lesson before it is completed. A lesson is completed with an explicit action, can then be opened again and stays completed. |
 | BR-LRN-005 | **Decision confirmed 2026-11-22:** CFOP and Full CFOP are explicitly excluded from the MVP. They will be considered for future phases. |
 | BR-LRN-006 | Additional puzzle types and methods may be added in later product stages; exact scope is **TBD**. |
@@ -234,14 +234,15 @@ Premium is not part of the MVP. It is ready since 2026-12-26 and switched off. A
 |---|---|
 | BR-PRE-001 | Cubiland has a free plan and Premium. Premium is a subscription that is paid every month or every year. |
 | BR-PRE-002 | Access to restricted content and features depends on the user's current entitlement. |
-| BR-PRE-003 | **Decided 2026-12-26:** Two things belong to Premium: the comparison of the months in the statistics (FR-STA-009), and two of the three weekly challenges. Everything else is free, also the beginner course, the timer, the solve history, the best times, the community and the shop. |
+| BR-PRE-003 | **Decided 2026-12-26:** Three things belong to Premium: the courses that need it (BR-PRE-011), the comparison of the months in the statistics (FR-STA-009), and two of the three weekly challenges. Everything else is free, also the beginner course, the timer, the solve history, the best times, the community and the shop. |
 | BR-PRE-004 | Premium status must be based on trusted subscription or entitlement data, not a client-provided flag. |
 | BR-PRE-005 | **Decided 2026-12-26:** A cancelled subscription lasts until the end of the time that is paid for. If a payment fails, Premium stays while Stripe tries it again, and ends when Stripe gives up. Refunds are made by hand at Stripe and are **TBD**. |
 | BR-PRE-006 | Premium must not be assumed to grant gameplay advantages through cosmetic purchases. |
 | BR-PRE-007 | **Decided 2026-12-26:** With Premium, the two other challenges count from the week in which the subscription began. Coins that were earned stay after it ends. |
-| BR-PRE-008 | **Decided 2026-12-26:** Nothing is deleted when Premium ends. The months are shown again as soon as it is back. |
+| BR-PRE-008 | **Decided 2026-12-26:** Nothing is deleted when Premium ends. The months are shown again and the courses go on as soon as it is back. |
 | BR-PRE-009 | **Decided 2026-12-26:** Deleting an account ends its subscription at once. If Stripe cannot be reached, the account is not deleted either, so that nobody pays for an account that is gone. |
 | BR-PRE-010 | **Decided 2026-12-26:** Nobody can have two subscriptions at the same time. There is no trial period. |
+| BR-PRE-011 | **Decided 2026-12-26:** A course belongs to Premium as a whole, because its lessons are completed one by one. These are Full CFOP and Advanced F2L; the beginner course stays free. Everyone can see what is in a course that needs Premium, but its lessons open only with it. Administrators can change which courses need it. |
 
 The design names 4.99 € a month and 49.90 € a year. The real prices are those at Stripe, and the pages show them from there.
 

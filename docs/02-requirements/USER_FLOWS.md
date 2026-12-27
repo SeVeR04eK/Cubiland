@@ -73,7 +73,7 @@ Sign-in uses email or username with a password; verification, session policy, an
 6. User starts an available lesson.
 
 **Alternative paths**
-- Course requires Premium: show the access state and the approved Premium information.
+- Course requires Premium, which is switched on and which the user does not have: the list says so, and the course shows its lessons as locked. A locked lesson and the button of the course lead to Premium.
 - Course is unavailable or unpublished: do not allow the user to start it.
 - User has existing progress: resuming opens the first lesson that is not completed; the course overview shows the state of every lesson.
 

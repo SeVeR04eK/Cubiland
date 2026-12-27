@@ -331,7 +331,9 @@ Query:
 | `…/lessons/:lessonId/complete`         | Confirms a completed lesson          | Sent to sign in, then back to it |
 
 Only the interface asks for an account; the API serves published lessons to
-everyone.
+everyone. The exception is a course with `needs_premium` while [Premium](#premium) is on.
+Its pages show the lessons, `LessonDialog` says that they are in Premium, and
+`courseToContinue` passes over it for those who do not have it.
 
 **Progress.** Lessons are completed one by one. The API decides which lessons
 are locked; `lessonState` in `lib/course.ts` turns its answer into what a page

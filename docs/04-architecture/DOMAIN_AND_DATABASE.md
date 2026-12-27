@@ -225,6 +225,7 @@ Candidate attributes:
 - `description`
 - `puzzle`
 - `skill_level` (`BEGINNER`, `INTERMEDIATE` or `ADVANCED`)
+- `needs_premium` (whether its lessons open only with Premium)
 - `status`
 - `source` (`FILES`, or `PANEL` once an administrator has changed the course)
 - `position`
