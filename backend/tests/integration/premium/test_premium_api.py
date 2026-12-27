@@ -3,12 +3,15 @@
 from collections.abc import AsyncIterator
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
+from uuid import uuid4
 
 import pytest
 
 from src.composition import premium_access
 from src.core.config import settings
 from src.modules.identity.application.exceptions import SubscriptionNotEndedError
+from src.modules.learning.domain import LessonContent
+from src.modules.learning.domain.lesson_content import MovesBlock
 from src.modules.premium.domain import Plan, Subscription
 from tests.integration.community.community_api import (
     CommunityApi,
@@ -159,12 +162,46 @@ async def test_lessons_of_premium_open_only_with_premium(
     assert progress["completed_lesson_count"] == 1
 
 
+async def test_videos_belong_to_premium(
+    api: CommunityApi, payments: FakePayments
+) -> None:
+    content = LessonContent(1, "Learn it.", (MovesBlock("R U", "Two moves."),))
+    item, without = replace(lesson("Corners"), content=content), lesson("Reading")
+    await import_courses(api.sessions, course(section(item, without)))
+    path = f"lessons/{item.id}/video"
+
+    # The lesson itself is free.
+    assert await api.status("GET", f"lessons/{item.id}") == 200
+    assert await api.status("GET", path) == 403
+    marta, api.user = api.user, None
+    assert await api.status("GET", path) == 403
+    api.user = marta
+
+    await _pay(api, payments, _running())
+    assert await api.json("GET", path) == {
+        "lesson_id": str(item.id),
+        "title": "Corners",
+        "parts": [
+            {
+                "title": "Start",
+                "scenes": [
+                    {"type": "paragraph", "text": "Learn it."},
+                    {"type": "moves", "notation": "R U", "description": "Two moves."},
+                ],
+            }
+        ],
+    }
+    assert await api.status("GET", f"lessons/{without.id}/video") == 404
+    assert await api.status("GET", f"lessons/{uuid4()}/video") == 404
+
+
 async def test_lessons_of_premium_are_open_while_it_is_off(api: CommunityApi) -> None:
     item = lesson("Dots")
     await import_courses(api.sessions, course(section(item), needs_premium=True))
 
     for method, path in LESSON_ROUTES:
         assert await api.status(method, path.format(item.id)) == 200
+    assert await api.status("GET", f"lessons/{item.id}/video") == 404
 
 
 async def test_ended_and_deleted_customers_lose_premium(

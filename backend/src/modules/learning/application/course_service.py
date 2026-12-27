@@ -14,6 +14,7 @@ from src.modules.learning.domain import (
     LessonSummary,
     PublishedCourseRepository,
 )
+from src.modules.learning.domain.lesson_video import VideoPart, video_of
 
 
 @dataclass(frozen=True, slots=True)
@@ -50,11 +51,17 @@ class LessonInCourse:
     course_id: UUID
 
 
+@dataclass(frozen=True, slots=True)
+class LessonVideo:
+    lesson: Lesson
+    parts: tuple[VideoPart, ...]
+
+
 class CourseService:
     """Serves published courses, sections and lessons to any visitor.
 
-    Only the lessons themselves can need Premium, so that everyone sees what is
-    in a course.
+    Only the lessons themselves and their videos can need Premium, so that
+    everyone sees what is in a course.
     """
 
     def __init__(self, courses: PublishedCourseRepository) -> None:
@@ -102,6 +109,18 @@ class CourseService:
         if course.needs_premium and not has_premium:
             raise PremiumNeededError()
         return LessonInCourse(lesson, course.id)
+
+    async def get_lesson_video(
+        self, lesson_id: UUID, *, has_premium: bool
+    ) -> LessonVideo:
+        """The video of a lesson. All of them belong to Premium."""
+        lesson = (await self.get_lesson(lesson_id, has_premium=has_premium)).lesson
+        parts = video_of(lesson.content)
+        if not parts:
+            raise ContentNotAvailableError()
+        if not has_premium:
+            raise PremiumNeededError()
+        return LessonVideo(lesson, parts)
 
     async def _outline(self, course_ids: Sequence[UUID]) -> list[SectionOutline]:
         """The visible sections of the courses with their visible lessons."""
