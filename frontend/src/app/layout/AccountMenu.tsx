@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ChevronDown,
   ChevronRight,
+  Crown,
   House,
   LogOut,
   type LucideIcon,
@@ -19,6 +20,7 @@ import { Link, useNavigate } from 'react-router';
 import { accountQuery, pictureOf, useAuthStore } from '@/features/identity';
 import { achievementsQuery } from '@/features/progression';
 import { coinsQuery } from '@/features/shop';
+import { useFeature } from '@/services/features';
 import { countOf } from '@/shared/lib/countOf';
 import { cx } from '@/shared/lib/cx';
 import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
@@ -43,6 +45,7 @@ const LINKS: MenuLink[] = [
   { to: '/account', label: 'Account', icon: User },
   { to: '/settings', label: 'Timer settings', icon: Settings },
 ];
+const PREMIUM_LINK = { to: '/premium', label: 'Premium', icon: Crown };
 const ADMIN_LINK = { to: '/admin', label: 'Admin panel', icon: SquarePen };
 
 /**
@@ -66,7 +69,12 @@ export function AccountMenu() {
   const account = useQuery({ ...accountQuery(), enabled: open });
   // On the way to the button, so that the menu does not grow under the pointer.
   const loadAccount = () => void queryClient.prefetchQuery(accountQuery());
-  const links: MenuLink[] = account.data?.is_admin ? [...LINKS, ADMIN_LINK] : LINKS;
+  const hasPremium = useFeature('premium');
+  const links: MenuLink[] = [
+    ...LINKS,
+    ...(hasPremium ? [PREMIUM_LINK] : []),
+    ...(account.data?.is_admin ? [ADMIN_LINK] : []),
+  ];
   const stars = achievements.data && countOf(achievements.data.stars, 'star');
   // Both at once, so that the line does not grow while it is read.
   const earned =

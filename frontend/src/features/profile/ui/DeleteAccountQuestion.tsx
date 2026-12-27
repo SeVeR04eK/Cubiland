@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query';
 import { type FormEvent, useId, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 
@@ -7,7 +8,9 @@ import {
   PASSWORD_MAX_LENGTH,
   useAuthStore,
 } from '@/features/identity';
+import { subscriptionQuery } from '@/features/premium';
 import { ApiError, isUnconfirmed, REQUEST_TIMEOUT_MS, withDeadline } from '@/services/api';
+import { useFeature } from '@/services/features';
 import { useMounted } from '@/shared/lib/useMounted';
 import { Button, Dialog, PasswordField, toast } from '@/shared/ui';
 
@@ -26,6 +29,11 @@ export function DeleteAccountQuestion({ open, onClose }: DeleteAccountQuestionPr
   const [failure, setFailure] = useState<string>();
   const [isDeleting, setIsDeleting] = useState(false);
   const fieldRef = useRef<HTMLInputElement>(null);
+  const hasPremium = useFeature('premium');
+  const subscription = useQuery({ ...subscriptionQuery(), enabled: hasPremium }).data;
+  // Also said while it is not known whether there is one.
+  const premium = subscription ? 'your Premium subscription' : 'a Premium subscription';
+  const mayPay = hasPremium && subscription !== null;
 
   function close() {
     // The request cannot be taken back once it is sent.
@@ -82,7 +90,7 @@ export function DeleteAccountQuestion({ open, onClose }: DeleteAccountQuestionPr
       open={open}
       onClose={close}
       title="Delete your account?"
-      description="Your solves, lessons, stars and coins are deleted with it. This cannot be undone."
+      description={`Your solves, lessons, stars and coins are deleted with it${mayPay ? `, and ${premium} ends at once` : ''}. This cannot be undone.`}
       status={failure ? { tone: 'error', message: failure } : undefined}
       actions={
         <>

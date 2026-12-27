@@ -3,6 +3,7 @@ import { Check } from 'lucide-react';
 
 import { useAuthStore } from '@/features/identity';
 import { CoinIcon } from '@/features/shop';
+import { useFeature } from '@/services/features';
 import { countOf } from '@/shared/lib/countOf';
 import { formatClock, formatLongDay } from '@/shared/lib/formatDate';
 import { loadFailure } from '@/shared/lib/loadFailure';
@@ -25,6 +26,8 @@ export function ChallengesPage() {
   const own = useQuery({ ...ownChallengesQuery(), enabled: signedIn });
   const everyones = useQuery({ ...challengesQuery(), enabled: !signedIn });
   const week = signedIn ? own.data : everyones.data;
+  const hasPremium = useFeature('premium');
+  const hasLocked = own.data?.items.some(({ is_locked }) => is_locked);
   const { hasFailed, isRetrying, retry } = loadFailure([signedIn ? own : everyones]);
 
   if (hasFailed) {
@@ -62,6 +65,7 @@ export function ChallengesPage() {
         </p>
         {signedIn ? (
           <p>
+            {hasLocked && 'The first one is free. '}
             Each one brings 20 coins for the <TextLink to="/shop">shop</TextLink>.
             {own.data &&
               own.data.completed_count > 0 &&
@@ -71,6 +75,13 @@ export function ChallengesPage() {
           <p>
             <TextLink to="/register">Create an account</TextLink> to take part. Each one brings 20
             coins for the shop.
+            {hasPremium && (
+              <>
+                {' '}
+                The first one is free, and the others are part of{' '}
+                <TextLink to="/premium">Premium</TextLink>.
+              </>
+            )}
           </p>
         )}
         <p className={styles.note}>Days and weeks begin at midnight in UTC.</p>
@@ -99,7 +110,15 @@ function Row({ challenge }: { challenge: Challenge | OwnChallenge }) {
   );
 }
 
-function Progress({ challenge: { target, current, completed_at } }: { challenge: OwnChallenge }) {
+function Progress({ challenge }: { challenge: OwnChallenge }) {
+  const { target, current, completed_at, is_locked } = challenge;
+  if (is_locked) {
+    return (
+      <p className={styles.locked}>
+        Part of <TextLink to="/premium">Premium</TextLink>
+      </p>
+    );
+  }
   if (completed_at) {
     return (
       <p className={styles.completed}>

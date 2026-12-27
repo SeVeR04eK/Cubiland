@@ -11,6 +11,8 @@ export interface OwnChallenge extends Challenge {
   /** Can be more than the target. */
   current: number;
   completed_at: string | null;
+  /** It needs Premium, which the user does not have. */
+  is_locked: boolean;
 }
 
 interface Week<Item> {

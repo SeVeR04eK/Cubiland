@@ -2,14 +2,18 @@ import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 
 import { accountQuery } from '@/features/identity';
+import { useFeature } from '@/services/features';
 import { formatLongDay } from '@/shared/lib/formatDate';
 import { LinkButton, Skeleton, TextLink } from '@/shared/ui';
 
 import styles from './AccountPage.module.css';
+import { AccountRow as Row } from './AccountRow';
+import { Plan } from './Plan';
 
 /** What the user signs in with. */
 export function AccountDetails({ username }: { username: string }) {
   const account = useQuery(accountQuery());
+  const hasPremium = useFeature('premium');
   const email = account.data?.email;
 
   const pending = account.data?.pending_email;
@@ -68,27 +72,8 @@ export function AccountDetails({ username }: { username: string }) {
         >
           {password}
         </Row>
+        {hasPremium && <Plan />}
       </dl>
     </section>
-  );
-}
-
-function Row({
-  name,
-  action,
-  children,
-}: {
-  name: string;
-  action?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <div className={styles.row}>
-      <dt>{name}</dt>
-      <dd>
-        <span className={styles.value}>{children}</span>
-        {action}
-      </dd>
-    </div>
   );
 }

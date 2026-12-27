@@ -1,0 +1,168 @@
+/* The mat ends in the middle of the page, however wide it is. */
+.page {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+}
+
+.mat {
+  padding: 56px;
+  padding-left: max(var(--page-margin), 100% - 504px - 56px);
+}
+
+.title {
+  font: var(--type-page-title);
+  letter-spacing: var(--tracking-page-title);
+}
+
+.lead {
+  margin-top: 12px;
+  color: var(--text-light);
+  font: var(--type-lead);
+}
+
+.sheet {
+  padding: 56px 80px 56px 72px;
+}
+
+.sheet > form {
+  max-width: 648px;
+}
+
+.plans {
+  display: grid;
+  gap: 12px;
+  max-width: 648px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.question {
+  margin-bottom: 24px;
+  padding: 0;
+  font: var(--type-section-title);
+  letter-spacing: var(--tracking-section-title);
+}
+
+.plan {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  min-height: 92px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.chosen {
+  border-color: var(--action-ground);
+  outline: 1px solid var(--action-ground);
+  outline-offset: -2px;
+}
+
+.plan:has(:focus-visible) {
+  outline: 3px solid var(--action-ground);
+  outline-offset: 3px;
+}
+
+.radio {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--action-ground);
+  cursor: inherit;
+}
+
+.radio:focus-visible {
+  outline: none;
+}
+
+.name,
+.about {
+  display: block;
+}
+
+.name,
+.price {
+  font: var(--type-row-title);
+}
+
+.price {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.about {
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.total {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  font: var(--type-row-title-quiet);
+}
+
+.total strong {
+  font: var(--type-section-title);
+  font-variant-numeric: tabular-nums;
+}
+
+.error {
+  margin-top: 24px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin-top: 32px;
+}
+
+.note {
+  max-width: 520px;
+  margin-top: 24px;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+@media (max-width: 959px) {
+  .page {
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mat {
+    padding: 16px var(--page-gutter) 28px;
+  }
+
+  .lead {
+    margin-top: 8px;
+    font: var(--type-reading);
+  }
+
+  .sheet {
+    padding: 28px var(--page-gutter) 48px;
+  }
+
+  .question {
+    margin-bottom: 16px;
+  }
+
+  .plan {
+    padding: 16px;
+  }
+
+  .actions {
+    flex-direction: column;
+  }
+}

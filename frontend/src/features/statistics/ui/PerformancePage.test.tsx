@@ -2,7 +2,8 @@ import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { setAuthState, testUser } from '@/features/identity/test/fixtures';
+import { jsonResponse, setAuthState, testUser } from '@/features/identity/test/fixtures';
+import { premiumAnswers } from '@/features/premium/test/fixtures';
 import { addUnsavedSolve } from '@/features/solving/model/unsavedSolves';
 import {
   resetSolvingStores,
@@ -264,6 +265,28 @@ describe('PerformancePage', () => {
       await userEvent.click(table.getByRole('button', { name: 'Show all 14 months' }));
       expect(cells(table)).toHaveLength(14);
       expect(cells(table).at(-1)?.[0]).toBe('October 2025Oct 2025');
+    });
+
+    it('lead to Premium for someone who would need it for them', async () => {
+      const api = stubMonths(20_000, 22_500);
+      const answers = premiumAnswers(null);
+      const solving = fetch;
+      const asked: string[] = [];
+      vi.stubGlobal('fetch', (input: string, init?: RequestInit) => {
+        const path = String(input).replace(/^.*\/api\/v1|\?.*$/g, '');
+        asked.push(path);
+        const answer = answers[path as keyof typeof answers];
+        return answer
+          ? Promise.resolve(jsonResponse(answer.status, answer.body))
+          : solving(input, init);
+      });
+      renderStatistics();
+
+      const section = await months();
+      expect(section.getByRole('link', { name: 'Premium' })).toHaveAttribute('href', '/premium');
+      expect(section.queryByRole('table')).not.toBeInTheDocument();
+      expect(api.solves).not.toHaveLength(0);
+      expect(asked).not.toContain('/statistics/months');
     });
 
     it('are not there while there is only one', async () => {

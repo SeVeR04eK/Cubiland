@@ -7,6 +7,7 @@ import { RequireAuth, useAuthStore } from '@/features/identity';
 import { setAuthState, testUser } from '@/features/identity/test/fixtures';
 import { renderRoutes } from '@/features/identity/test/renderRoutes';
 import { stubApi } from '@/features/learning/test/fixtures';
+import { premiumAnswers, subscription } from '@/features/premium/test/fixtures';
 import { ApiError } from '@/services/api';
 import { useToastStore } from '@/shared/ui/Toast/toastStore';
 import { setCsrfCookie } from '@/test/cookies';
@@ -72,6 +73,47 @@ describe('AccountPage', () => {
     const value = screen.getByText(name, { selector: 'dt' }).nextElementSibling;
     return within(value as HTMLElement);
   };
+
+  describe('the plan', () => {
+    it('is not there while Premium is switched off', async () => {
+      renderAccount();
+      await row('Email').findByText(EMAIL);
+
+      expect(screen.queryByText('Plan')).not.toBeInTheDocument();
+    });
+
+    it('leads from the free one to Premium', async () => {
+      stubAccount(premiumAnswers(null));
+      renderAccount();
+
+      expect(await screen.findByText('Free')).toBeInTheDocument();
+      expect(row('Plan').getByRole('link', { name: 'See Premium' })).toHaveAttribute(
+        'href',
+        '/premium',
+      );
+    });
+
+    it.each([
+      [{}, 'Paid every year, next on 26 December 2027.'],
+      [{ is_cancelled: true }, 'Cancelled. You have it until 26 December 2027.'],
+      [{ is_past_due: true }, 'The last payment failed. Check how you pay, or Premium ends.'],
+    ])('says how it goes on (%o)', async (changes, expected) => {
+      stubAccount(premiumAnswers({ ...subscription, ...changes }));
+      renderAccount();
+
+      expect(await screen.findByText(expected)).toBeInTheDocument();
+    });
+
+    it('says if the page for changing it does not open', async () => {
+      stubAccount({ ...premiumAnswers(subscription), 'POST /premium/portal': { status: 503 } });
+      renderAccount();
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Manage your plan' }));
+
+      expect(await screen.findAllByText(/Your plan could not be opened/)).not.toHaveLength(0);
+      expect(screen.getByRole('button', { name: 'Manage your plan' })).toBeEnabled();
+    });
+  });
 
   it('shows the profile and the account, and leads to editing', async () => {
     setAuthState('authenticated', { ...testUser, bio: 'CFOP, mostly 3×3×3.' });
@@ -309,6 +351,30 @@ describe('AccountPage', () => {
         ]),
       );
       expect(saved).toHaveLength(0);
+    });
+
+    it('says that the subscription ends with the account', async () => {
+      stubAccount(premiumAnswers(subscription));
+      renderAccount();
+      await screen.findByRole('button', { name: 'Manage your plan' });
+
+      await press('Delete account');
+
+      expect(screen.getByRole('dialog')).toHaveTextContent(
+        'your Premium subscription ends at once',
+      );
+    });
+
+    it('says so as well when nobody knows whether there is one', async () => {
+      stubAccount({ ...premiumAnswers(null), '/premium/me': { status: 503 } });
+      renderAccount();
+      await screen.findByRole('heading', { name: 'Your account' });
+
+      await press('Delete account');
+
+      await waitFor(() =>
+        expect(screen.getByRole('dialog')).toHaveTextContent('a Premium subscription ends at once'),
+      );
     });
 
     async function deleteWith(password: string) {

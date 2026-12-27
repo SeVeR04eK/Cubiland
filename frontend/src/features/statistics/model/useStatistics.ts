@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import { useIsLocked } from '@/features/premium';
 import { overviewQuery, timesQuery } from '@/features/solving';
 import { loadFailure } from '@/shared/lib/loadFailure';
 
@@ -17,21 +18,24 @@ export function useStatistics(sessionId: string | null) {
   const times = useQuery(timesQuery(sessionId));
   const trends = useQuery(trendsQuery(sessionId));
   const steps = useQuery(stepsQuery(sessionId));
-  const months = useQuery(monthsQuery(sessionId));
-  const queries = [overview, times, trends, steps, months];
+  // The long-term trend belongs to Premium.
+  const isLocked = useIsLocked();
+  const loadedMonths = useQuery({ ...monthsQuery(sessionId), enabled: isLocked === false });
+  const months = isLocked ? null : loadedMonths.data?.months;
+  const queries = [overview, times, trends, steps, loadedMonths];
 
-  const loaded = overview.data &&
-    times.data &&
-    trends.data &&
-    steps.data &&
-    months.data && {
-      sessionId,
-      overview: overview.data,
-      times: times.data,
-      trends: trends.data,
-      steps: steps.data,
-      months: months.data.months,
-    };
+  const loaded =
+    overview.data && times.data && trends.data && steps.data && months !== undefined
+      ? {
+          sessionId,
+          overview: overview.data,
+          times: times.data,
+          trends: trends.data,
+          steps: steps.data,
+          /** null for someone who would need Premium for them. */
+          months,
+        }
+      : undefined;
   const [last, setLast] = useState(loaded);
   if (
     loaded &&

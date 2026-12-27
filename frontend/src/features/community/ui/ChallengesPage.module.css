@@ -49,6 +49,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+.locked {
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
 .bar {
   height: 8px;
   margin-top: 8px;

@@ -25,15 +25,21 @@ const week = {
     ],
   },
 };
-const ownWeek = (completed_count = 1) => ({
+const ownWeek = (completed_count = 1, isLocked = false) => ({
   status: 200,
   body: {
     ends_at: ENDS_AT,
     completed_count,
     items: [
-      { kind: 'SOLVES', target: 50, current: 32, completed_at: null },
-      { kind: 'SOLVE_DAYS', target: 4, current: 6, completed_at: '2026-12-24T12:00:00Z' },
-      { kind: 'DRILLS', target: 5, current: 0, completed_at: null },
+      { kind: 'SOLVES', target: 50, current: 32, completed_at: null, is_locked: false },
+      {
+        kind: 'SOLVE_DAYS',
+        target: 4,
+        current: 6,
+        completed_at: '2026-12-24T12:00:00Z',
+        is_locked: false,
+      },
+      { kind: 'DRILLS', target: 5, current: 0, completed_at: null, is_locked: isLocked },
     ],
   },
 });
@@ -95,7 +101,31 @@ describe('ChallengesPage', () => {
       'href',
       '/register',
     );
-    expect(requests).toEqual([`GET ${PUBLIC}`]);
+    expect(requests).not.toContain(`GET ${OWN}`);
+    expect(screen.queryByRole('link', { name: 'Premium' })).not.toBeInTheDocument();
+  });
+
+  it('says which challenges are part of Premium', async () => {
+    renderChallenges({ [OWN]: ownWeek(1, true) });
+
+    const locked = await rowOf('Finish 5 drills');
+    expect(locked.getByRole('link', { name: 'Premium' })).toHaveAttribute('href', '/premium');
+    expect(locked.queryByText('0 of 5')).not.toBeInTheDocument();
+    expect((await rowOf('Save 50 solves')).getByText('32 of 50')).toBeInTheDocument();
+    expect(screen.getByText(/The first one is free/)).toBeInTheDocument();
+  });
+
+  it('tells visitors what is free once there is Premium', async () => {
+    setAuthState('anonymous');
+    renderChallenges({
+      [PUBLIC]: week,
+      '/features': { status: 200, body: { chat: false, premium: true } },
+    });
+
+    expect(await screen.findByRole('link', { name: 'Premium' })).toHaveAttribute(
+      'href',
+      '/premium',
+    );
   });
 
   it('loads the challenges again after a failure', async () => {
