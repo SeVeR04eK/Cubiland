@@ -5,6 +5,7 @@ import { expect, vi } from 'vitest';
 
 import { jsonResponse } from '@/features/identity/test/fixtures';
 import { DEFAULT_TIMER_SETTINGS, type UserSettings } from '@/features/settings';
+import { type Puzzle, USUAL_PUZZLE } from '@/shared/lib/puzzles';
 import { Toaster } from '@/shared/ui';
 import { useToastStore } from '@/shared/ui/Toast/toastStore';
 
@@ -33,11 +34,12 @@ import { TimerPage } from '../ui/TimerPage';
 
 const DATE = '2026-12-22T10:00:00Z';
 
-export function session(id: string, name: string): SolveSession {
+export function session(id: string, name: string, puzzle: Puzzle = USUAL_PUZZLE): SolveSession {
   return {
     id,
     name,
     folder: null,
+    puzzle,
     solve_count: 0,
     best_ms: null,
     last_solved_at: null,
@@ -285,6 +287,15 @@ export function stubSolvingApi(sessions = [session('session-1', 'Session 1')]) {
     },
   };
 
+  /** Whether a request is about a solve: with a session or a cube in it. */
+  const isOf = (query: URLSearchParams, usual: Puzzle | null) => {
+    const sessionId = query.get('session_id');
+    const puzzle = sessionId ? null : (query.get('puzzle') ?? usual);
+    return ({ session_id }: Solve) =>
+      (!sessionId || session_id === sessionId) &&
+      (!puzzle || api.sessions.find(({ id }) => id === session_id)?.puzzle === puzzle);
+  };
+
   function answer(method: string, path: string, query: URLSearchParams, body: unknown): Response {
     if (path === '/users/me/settings') {
       if (method === 'PATCH')
@@ -311,9 +322,9 @@ export function stubSolvingApi(sessions = [session('session-1', 'Session 1')]) {
           pagination: { limit: 100, offset: 0, total: items.length },
         });
       }
-      const { name } = (body ?? {}) as { name: string };
+      const { name, puzzle } = (body ?? {}) as { name: string; puzzle: Puzzle };
       if (method === 'POST') {
-        const created = session(`session-${api.sessions.length + 1}`, name);
+        const created = session(`session-${api.sessions.length + 1}`, name, puzzle);
         api.sessions = [created, ...api.sessions];
         return jsonResponse(201, created);
       }
@@ -334,21 +345,20 @@ export function stubSolvingApi(sessions = [session('session-1', 'Session 1')]) {
     }
 
     if (collection === 'statistics') {
-      const sessionId = query.get('session_id');
-      const solves = api.solves.filter((solve) => !sessionId || solve.session_id === sessionId);
+      const solves = api.solves.filter(isOf(query, USUAL_PUZZLE));
       if (id === 'steps') return jsonResponse(200, stepsOf(solves));
       if (id === 'months') return jsonResponse(200, { months: monthsOf(solves) });
       return jsonResponse(200, metric ? bestSolvesOf(metric, solves) : statisticsOf(id, solves));
     }
 
     if (method === 'GET' && !id) {
-      const sessionId = query.get('session_id');
+      const isWanted = isOf(query, null);
       const [from, to] = [query.get('from'), query.get('to')];
       const all = api.solves.filter(
-        ({ session_id, solved_at }) =>
-          (!sessionId || session_id === sessionId) &&
-          (!from || Date.parse(solved_at) >= Date.parse(from)) &&
-          (!to || Date.parse(solved_at) <= Date.parse(to)),
+        (solve) =>
+          isWanted(solve) &&
+          (!from || Date.parse(solve.solved_at) >= Date.parse(from)) &&
+          (!to || Date.parse(solve.solved_at) <= Date.parse(to)),
       );
       if (query.get('sort_order') === 'asc') all.reverse();
       const [limit, offset] = [Number(query.get('limit')), Number(query.get('offset'))];
@@ -433,7 +443,7 @@ export function resetSolvingStores(): void {
   localStorage.clear();
   useUnsavedSolves.setState({ solves: [], saving: false, failed: [] });
   useVisitorSolves.setState({ solves: [] });
-  useSelectedSession.setState({ userId: null, sessionId: null });
+  useSelectedSession.setState({ userId: null, sessionId: null, puzzle: USUAL_PUZZLE });
   useTimeEntry.setState({ isTyped: false });
   useToastStore.setState({ toasts: [] });
 }

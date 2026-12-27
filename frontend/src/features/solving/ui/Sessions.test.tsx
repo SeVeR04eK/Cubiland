@@ -128,6 +128,23 @@ describe('the sessions', () => {
     expect(api.sessions.map(({ name }) => name)).toEqual(['Big cubes', 'Evening', 'First']);
   });
 
+  it('can be for another cube, which they name from then on', async () => {
+    const { api, user } = await openSessions('New session');
+    await user.type(sheet().getByLabelText('New session'), 'Big');
+    const cube = within(sheet().getByRole('radiogroup', { name: 'Cube of the new session' }));
+    expect(cube.getByRole('radio', { name: '3×3×3' })).toBeChecked();
+
+    await user.click(cube.getByRole('radio', { name: '4×4×4' }));
+    await user.click(sheet().getByRole('button', { name: 'Create session' }));
+
+    await user.click(await toggle('Big 4×4×4'));
+    expect(api.sessions[0]).toMatchObject({ name: 'Big', puzzle: 'CUBE_4' });
+    expect(screen.getByRole('button', { name: 'Big 4×4×4, 0 solves' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'First 2 solves' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Rename, move or delete' }));
+    expect(rows()[0]).toHaveTextContent(/^BigIn use.*4×4×4, No solves yet/);
+  });
+
   it('are created once, also with a second press', async () => {
     const { api, user } = await openSessions('New session');
     api.failures['POST /solve-sessions'] = 'pending';

@@ -10,11 +10,13 @@ import {
   type Penalty,
   PenaltyButtons,
   type Solve,
+  type SolveSource,
   stepTimes,
 } from '@/features/solving';
-import { cubeStateFromMoves, splitMoves } from '@/shared/lib/cubeState';
+import { splitMoves } from '@/shared/lib/cubeState';
 import { cx } from '@/shared/lib/cx';
 import { formatClock, formatDay, formatFullDay } from '@/shared/lib/formatDate';
+import { type Puzzle, puzzleName, scrambledCube, titleFor } from '@/shared/lib/puzzles';
 import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
 import { Button, CubeNet, RecordTag, Skeleton, TextLink } from '@/shared/ui';
 
@@ -28,10 +30,12 @@ interface SolveDetailsProps {
   /** Which one it is in its session, if that is known. */
   number: number | undefined;
   sessionName: string | undefined;
+  /** The cube of its session; unknown until that is loaded. */
+  puzzle: Puzzle | undefined;
   /** More about it is on its way: its number, its session or whether it is the best. */
   isLoading: boolean;
-  /** The session that the statistics are about; null for all. */
-  sessionId: string | null;
+  /** What the statistics are about. */
+  source: SolveSource;
   /** Keeps the chosen session in the address. */
   search: string;
   isPersonalBest: boolean;
@@ -44,8 +48,9 @@ export function SolveDetails({
   solve,
   number,
   sessionName,
+  puzzle,
   isLoading,
-  sessionId,
+  source,
   search,
   isPersonalBest,
   onPenalty,
@@ -57,6 +62,7 @@ export function SolveDetails({
   const Heading = isPhone ? 'h1' : 'h2';
   const { penalty, scramble, solved_at } = solve;
   const steps = stepTimes(solve);
+  const cube = scramble && puzzle ? scrambledCube(scramble, puzzle) : null;
 
   return (
     <article>
@@ -79,13 +85,19 @@ export function SolveDetails({
       )}
       {scramble && (
         <>
-          <CubeNet state={cubeStateFromMoves(scramble)} className={styles.net} />
+          {cube && <CubeNet state={cube} className={styles.net} />}
           <p className="visually-hidden">Scramble: {scramble}</p>
-          <p aria-hidden="true" className={styles.moves}>
-            {splitMoves(scramble).map((move, index) => (
-              <span key={index}>{move}</span>
-            ))}
-          </p>
+          {puzzle && !cube ? (
+            <p aria-hidden="true" className={styles.sentence}>
+              {scramble}
+            </p>
+          ) : (
+            <p aria-hidden="true" className={styles.moves}>
+              {splitMoves(scramble).map((move, index) => (
+                <span key={index}>{move}</span>
+              ))}
+            </p>
+          )}
         </>
       )}
       <div className={styles.actions}>
@@ -93,10 +105,13 @@ export function SolveDetails({
         <Button kind="secondary" size="small" icon={<Trash2 size={18} />} onClick={onDelete}>
           Delete
         </Button>
-        {penalty !== 'DNF' && (
+        {penalty !== 'DNF' && puzzle && (
           <ShareButton
             result={{
-              title: isPersonalBest ? 'Personal best' : '3×3×3 solve',
+              title: isPersonalBest
+                ? titleFor(puzzle, 'Personal best')
+                : `${puzzleName(puzzle)} solve`,
+              puzzle,
               isRecord: isPersonalBest,
               time: formatResult(solve, decimals),
               scramble,
@@ -116,8 +131,8 @@ export function SolveDetails({
           <StepBars times={steps} />
         </section>
       )}
-      <SolveNotes key={solve.id} solve={solve} />
-      {!isPhone && <Averages solve={solve} sessionId={sessionId} search={search} />}
+      <SolveNotes key={solve.id} solve={solve} puzzle={puzzle} />
+      {!isPhone && <Averages solve={solve} source={source} search={search} />}
     </article>
   );
 }
@@ -125,11 +140,11 @@ export function SolveDetails({
 /** A component of its own, so that a phone does not load what it does not show. */
 function Averages({
   solve,
-  sessionId,
+  source,
   search,
-}: Pick<SolveDetailsProps, 'solve' | 'sessionId' | 'search'>) {
+}: Pick<SolveDetailsProps, 'solve' | 'source' | 'search'>) {
   const decimals = useTimeDecimals();
-  const averages = useAveragesOf(solve, sessionId);
+  const averages = useAveragesOf(solve, source);
   if (averages.length === 0) return null;
 
   return (

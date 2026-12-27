@@ -67,7 +67,9 @@ class CommunityApi(httpx2.AsyncClient):
         )
         return user_id
 
-    async def solve(self, user_id: UserId, *durations_ms: int) -> None:
+    async def solve(
+        self, user_id: UserId, *durations_ms: int, puzzle: str = "CUBE_3"
+    ) -> None:
         """Save solves a minute apart, in a session of their own."""
         session_id = uuid4()
         await self.store(
@@ -75,6 +77,7 @@ class CommunityApi(httpx2.AsyncClient):
                 id=session_id,
                 user_id=user_id.value,
                 name=str(session_id),
+                puzzle=puzzle,
                 created_at=NOW,
                 updated_at=NOW,
             )

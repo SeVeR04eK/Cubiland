@@ -6,6 +6,7 @@ from typing import Protocol
 from uuid import UUID
 
 from src.modules.solving.domain.entities import Solve
+from src.modules.solving.domain.puzzle import Puzzle
 from src.shared.domain import UserId
 
 
@@ -24,6 +25,7 @@ class SolveFilter:
     """Which of a user's solves to read. Both time limits are inclusive."""
 
     session_id: UUID | None = None
+    puzzle: Puzzle | None = None
     solved_from: datetime | None = None
     solved_to: datetime | None = None
 
@@ -58,8 +60,10 @@ class SolveRepository(Protocol):
         """Store new solves whose ids the application has chosen."""
         ...
 
-    async def list_like(self, user_id: UserId, solves: Sequence[Solve]) -> list[Solve]:
-        """Return stored solves that may be the same as these.
+    async def list_like(
+        self, user_id: UserId, puzzle: Puzzle, solves: Sequence[Solve]
+    ) -> list[Solve]:
+        """Return stored solves of this cube that may be the same as these.
 
         They have the duration of one of them and are from the same period, to
         the second.

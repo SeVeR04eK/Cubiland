@@ -60,7 +60,8 @@ class SolveImportService:
                 for item in imported
             ]
             # Counted, because two solves of a file can look the same.
-            known = Counter(map(_look, await work.solves.list_like(user_id, solves)))
+            similar = await work.solves.list_like(user_id, session.puzzle, solves)
+            known = Counter(map(_look, similar))
             added = []
             for solve in solves:
                 if known[_look(solve)] > 0:

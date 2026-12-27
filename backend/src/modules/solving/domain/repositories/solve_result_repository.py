@@ -4,6 +4,7 @@ from datetime import datetime
 from typing import Protocol
 from uuid import UUID
 
+from src.modules.solving.domain.puzzle import SolveSource
 from src.shared.domain import UserId, WeekCount
 
 
@@ -70,11 +71,11 @@ class SolveMilestones:
     """
 
     solve_count: int
-    # None without a solve that is not a DNF.
+    # Of the 3×3×3; None without a solve that is not a DNF.
     best_ms: int | None
     # By number: 100 has the time of the hundredth solve.
     reached_at: Mapping[int, datetime]
-    # By limit in milliseconds, which the time has to be below.
+    # By limit in milliseconds, which the time of a 3×3×3 has to be below.
     beaten_at: Mapping[int, datetime]
 
 
@@ -83,18 +84,15 @@ class SolveResultRepository(Protocol):
 
     The time of a result includes the penalty. Solves are ordered as in the
     solve history: by ``solved_at``, and by ``id`` where that is equal. Every
-    method is limited to one user, and to one session if ``session_id`` is
-    given. A session of another user contains nothing.
+    method is limited to one user. A session of another user contains nothing.
     """
 
-    async def summarize(
-        self, user_id: UserId, session_id: UUID | None
-    ) -> SolveSummary: ...
+    async def summarize(self, user_id: UserId, source: SolveSource) -> SolveSummary: ...
 
     async def summarize_groups(
         self,
         user_id: UserId,
-        session_id: UUID | None,
+        source: SolveSource,
         *,
         max_groups: int,
         last_times: int,
@@ -108,7 +106,7 @@ class SolveResultRepository(Protocol):
         ...
 
     async def summarize_periods(
-        self, user_id: UserId, session_id: UUID | None, *, starts: Sequence[datetime]
+        self, user_id: UserId, source: SolveSource, *, starts: Sequence[datetime]
     ) -> list[SolvePeriod]:
         """Add up the solves of each period, the newest first.
 
@@ -119,7 +117,7 @@ class SolveResultRepository(Protocol):
         ...
 
     def newest_times(
-        self, user_id: UserId, session_id: UUID | None, *, limit: int
+        self, user_id: UserId, source: SolveSource, *, limit: int
     ) -> AsyncIterator[SessionTimes]:
         """Read the times of the newest solves in parts, session by session.
 
@@ -128,7 +126,7 @@ class SolveResultRepository(Protocol):
         ...
 
     async def newest_step_times(
-        self, user_id: UserId, session_id: UUID | None, *, limit: int
+        self, user_id: UserId, source: SolveSource, *, limit: int
     ) -> list[tuple[int, ...]]:
         """Read how long each step took in the newest solves that have steps.
 
@@ -138,7 +136,9 @@ class SolveResultRepository(Protocol):
 
     async def find_milestones(
         self, user_id: UserId, *, counts: Sequence[int], limits_ms: Sequence[int]
-    ) -> SolveMilestones: ...
+    ) -> SolveMilestones:
+        """Count the solves of every cube, but look only at times of the 3×3×3."""
+        ...
 
     async def count_by_week(
         self, user_id: UserId, *, since: datetime, numbers: Sequence[int]

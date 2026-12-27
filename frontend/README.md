@@ -303,7 +303,8 @@ so a new solve or a completed lesson shows here as well.
   not completed (`courseToContinue`).
 - **Last solves:** at most twelve, all from the session used last, because the
   average in the chart never mixes sessions (`latestSolvesQuery`). The best results
-  beside them are of all sessions.
+  beside them are of all sessions with the same cube, which the titles name unless
+  it is the 3×3×3.
 - **Goals:** `distanceTo` in the solving feature compares each goal with the best
   results and the solves of today, which the page loads anyway. The timer uses it as
   well, to say when a solve reaches a goal.
@@ -446,6 +447,13 @@ all sessions has what is needed to create, rename and delete them. The choice is
 remembered in the browser. The sheet shows the averages of the session and its
 latest solves, newest first.
 
+**Cubes.** Each session is for one cube, the `Puzzle` of `@/shared/lib/puzzles`,
+which is chosen with its creation. The timer takes the scrambles and the net from
+it. Times of different cubes are never compared, so requests and queries for
+statistics take a `SolveSource`: the id of a session, or a cube for all sessions
+with it (`lib/solveSource.ts`). The name of a cube is shown everywhere but for the
+3×3×3, which most users never leave.
+
 **Averages.** `lib/averages.ts` follows the same rules as the API, which are in
 [BUSINESS_RULES.md](../docs/02-requirements/BUSINESS_RULES.md), section 6.1;
 change both together. The timer calculates in the browser so that solves that
@@ -455,7 +463,7 @@ fits in. In a longer session `/statistics/times` and `/statistics/overview` add
 the best averages and the mean. A best average that an unsaved solve may have
 changed stays empty there until the solve is saved. So do the mean and every best while an
 unsaved solve is older than the loaded ones, because it may already be stored. The PB badge marks the fastest of all the
-user's solves, not only of the session.
+user's solves with the same cube, not only of the session.
 
 **Changes.** `useSolveChanges` corrects the penalty of a saved solve, which is
 shown before the API answers, and deletes solves, which a message can undo.
@@ -468,15 +476,19 @@ they are gone after a reload. They are not moved into an account.
 
 ## Scrambles
 
-`generateScramble` in `src/features/solving/lib` returns a random-state 3×3×3
-scramble as text. `useScrambles` keeps the next one ready during a solve. It is
+`generateScramble` in `src/features/solving/lib` returns a random-state scramble
+for one of the cubes as text. `useScrambles` keeps the next one ready during a
+solve, and the open one of each cube while the user changes sessions. It is
 generated in the browser by [cubing.js](https://js.cubing.net/cubing/) in a web
 worker, and the library is loaded with the first scramble. It rejects when the
-library cannot be loaded or does not answer within 30 seconds. If the worker
+library cannot be loaded or does not answer within 30 seconds. The 4×4×4 has two
+minutes, because its first scramble needs large tables. If the worker
 could not start, trying again fails too until the page is reloaded.
 
 `cubeStateFromMoves` from `@/shared/lib/cubeState` turns a scramble or an
-algorithm into the state that `Cube` and `CubeNet` draw. Show a scramble with
+algorithm into the state that `Cube` and `CubeNet` draw. For the scramble of a
+saved solve use `scrambledCube`, which returns null when it cannot be read:
+csTimer has some that are whole sentences. Show a scramble with
 `CubeNet`, because only all six sides together show whether a cube is scrambled
 correctly. `Cube` hides three of them and is for lessons and for pictures:
 
@@ -655,8 +667,9 @@ the feature on their own, so nobody else downloads it.
 ## Statistics
 
 `src/features/statistics` holds three pages, which need an account.
-`StatisticsLayout` gives the first two their tabs and the choice of a session.
-The choice stays in the address, `?session=<id>`, on every page.
+`StatisticsLayout` gives the first two their tabs and the choice of a session, or
+of all sessions with one cube. The choice stays in the address, `?session=<id>` or
+`?cube=4x4x4`, on every page.
 
 **Performance** at `/statistics` says how the average of 12 has changed since
 the first one, and shows every solve, the best times and how the times are

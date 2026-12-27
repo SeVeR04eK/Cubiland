@@ -8,9 +8,11 @@ import {
   LATEST_SOLVES,
   type Solve,
   SolveLink,
+  sourceSearch,
 } from '@/features/solving';
 import { countOf } from '@/shared/lib/countOf';
 import { cx } from '@/shared/lib/cx';
+import { type Puzzle, puzzleName, USUAL_PUZZLE } from '@/shared/lib/puzzles';
 import { TextLink } from '@/shared/ui';
 
 import { type LastSolves as Chart, lastSolvesOf } from '../lib/lastSolves';
@@ -26,15 +28,16 @@ function shortTime(ms: number, decimals: Decimals): string {
 interface LastSolvesProps {
   /** Newest first; undefined when they could not be loaded. */
   solves: Solve[] | undefined;
+  puzzle: Puzzle;
 }
 
 /** The solves of the last average of 12 beside each other, faster ones lower. */
-export function LastSolves({ solves: latest }: LastSolvesProps) {
+export function LastSolves({ solves: latest, puzzle }: LastSolvesProps) {
   const decimals = useTimeDecimals();
   if (!latest) {
     return (
       <section aria-labelledby="last-solves">
-        <Head title="Last solves" />
+        <Head title="Last solves" puzzle={puzzle} />
         <p className={styles.failure}>Your last solves could not be loaded.</p>
       </section>
     );
@@ -44,7 +47,7 @@ export function LastSolves({ solves: latest }: LastSolvesProps) {
   const count = latest.length;
   return (
     <section aria-labelledby="last-solves">
-      <Head title={count === 1 ? 'Your last solve' : `Last ${count} solves`} />
+      <Head title={count === 1 ? 'Your last solve' : `Last ${count} solves`} puzzle={puzzle} />
       <div className={styles.chart}>
         <Lines chart={chart} />
         <ol aria-labelledby="last-solves" className={styles.solves}>
@@ -62,7 +65,7 @@ export function LastSolves({ solves: latest }: LastSolvesProps) {
                 <span aria-hidden="true" className={styles.sticker} />
               )}
               <span className={styles.time}>
-                <SolveLink solveId={id}>
+                <SolveLink solveId={id} source={puzzle}>
                   {shortTime(result, decimals)}
                   {isBest && <span className="visually-hidden">, the best</span>}
                 </SolveLink>
@@ -76,13 +79,14 @@ export function LastSolves({ solves: latest }: LastSolvesProps) {
   );
 }
 
-function Head({ title }: { title: string }) {
+function Head({ title, puzzle }: { title: string; puzzle: Puzzle }) {
   return (
     <div className={styles.head}>
       <h2 id="last-solves" className={styles.heading}>
         {title}
+        {puzzle !== USUAL_PUZZLE && ` with the ${puzzleName(puzzle)}`}
       </h2>
-      <TextLink to="/statistics/history" className={styles.history}>
+      <TextLink to={`/statistics/history${sourceSearch(puzzle)}`} className={styles.history}>
         <span className={styles.largeOnly}>Solve history</span>
         <span className={styles.phoneOnly}>History</span>
       </TextLink>

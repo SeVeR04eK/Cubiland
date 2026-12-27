@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 
+import { type SolveSource, sourceQuery } from '@/features/solving';
 import { apiRequest } from '@/services/api';
 
 export interface StepStatistics {
@@ -9,13 +10,12 @@ export interface StepStatistics {
   steps: { mean_ms: number; best_ms: number }[];
 }
 
-/** How long each step of a solve takes, in one session or with null in all. */
-export const stepsQuery = (sessionId: string | null) =>
+/** How long each step of a solve takes, in a session or with a cube. */
+export const stepsQuery = (source: SolveSource) =>
   queryOptions({
-    queryKey: ['statistics', 'steps', sessionId],
+    queryKey: ['statistics', 'steps', source],
     queryFn: ({ signal }) =>
-      apiRequest<StepStatistics>(
-        `/statistics/steps${sessionId === null ? '' : `?session_id=${encodeURIComponent(sessionId)}`}`,
-        { signal },
-      ),
+      apiRequest<StepStatistics>(`/statistics/steps?${new URLSearchParams(sourceQuery(source))}`, {
+        signal,
+      }),
   });

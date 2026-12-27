@@ -6,9 +6,11 @@ import { useTimeDecimals } from '@/features/settings';
 import { countOf } from '@/shared/lib/countOf';
 import { cx } from '@/shared/lib/cx';
 import { formatDay, formatDayAndTime } from '@/shared/lib/formatDate';
+import { puzzleName, PUZZLES, USUAL_PUZZLE } from '@/shared/lib/puzzles';
 import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
 import {
   Button,
+  Choice,
   Dialog,
   IconButton,
   LinkButton,
@@ -25,6 +27,8 @@ import { Folder } from './Folder';
 import { NAME_MAX_LENGTH } from './sessionName';
 import { type SessionQuestion, SessionQuestions } from './SessionQuestions';
 import styles from './Sessions.module.css';
+
+const CUBES = PUZZLES.map((puzzle) => ({ value: puzzle, label: puzzleName(puzzle) }));
 
 interface SessionsProps {
   /** Whether they are open, and whether the user wants to begin a new one. */
@@ -122,6 +126,7 @@ function SessionList({
   const { create } = useSessionChanges();
   const [name, setName] = useState('');
   const [nameError, setNameError] = useState<string>();
+  const [puzzle, setPuzzle] = useState(USUAL_PUZZLE);
   const fieldRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -137,7 +142,7 @@ function SessionList({
       fieldRef.current?.focus();
       return;
     }
-    create.mutate(trimmed, { onSuccess: ({ id }) => onSelect(id) });
+    create.mutate({ name: trimmed, puzzle }, { onSuccess: ({ id }) => onSelect(id) });
   }
 
   return (
@@ -178,6 +183,13 @@ function SessionList({
             setName(event.target.value);
             setNameError(undefined);
           }}
+        />
+        <Choice
+          label="Cube of the new session"
+          options={CUBES}
+          value={puzzle}
+          onChange={setPuzzle}
+          className={styles.cube}
         />
         {create.isError && (
           <StatusMessage tone="error" className={styles.notCreated}>
@@ -276,6 +288,7 @@ function SessionItem({ session, isCurrent, isPhone, onSelect, onAsk }: SessionIt
   const { name, solve_count: count, best_ms: best, last_solved_at: last } = session;
 
   const parts = [count === 0 ? 'No solves yet' : countOf(count, 'solve')];
+  if (session.puzzle !== USUAL_PUZZLE) parts.unshift(puzzleName(session.puzzle));
   if (best !== null) parts.push(`best ${formatTime(best, decimals)}`);
   if (last && isPhone) parts.push(`last ${formatDay(last)}`);
 

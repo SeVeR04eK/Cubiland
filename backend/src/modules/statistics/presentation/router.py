@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Depends, Query
 
 from src.core.schema_types import TimeZoneName
+from src.modules.solving.domain import Puzzle, SolveSource
 from src.modules.statistics.application.statistics_service import StatisticsService
 from src.modules.statistics.domain import Metric
 from src.modules.statistics.presentation.schemas import (
@@ -22,10 +23,22 @@ from src.shared.domain import UserId
 
 type CurrentUserIdDependency = Callable[..., Awaitable[UserId]]
 type StatisticsServiceDependency = Callable[..., Awaitable[StatisticsService]]
-type SessionId = Annotated[
-    UUID | None,
-    Query(description="Limits the statistics to one session. Defaults to all solves."),
-]
+
+
+def _source(
+    session_id: Annotated[
+        UUID | None,
+        Query(description="Limits the statistics to one session."),
+    ] = None,
+    puzzle: Annotated[
+        Puzzle,
+        Query(description="Which cube they are about. A session has its own."),
+    ] = Puzzle.CUBE_3,
+) -> SolveSource:
+    return session_id or puzzle
+
+
+type Source = Annotated[SolveSource, Depends(_source)]
 
 
 def build_router(
@@ -46,42 +59,42 @@ def build_router(
     @router.get("/overview")
     async def get_overview(
         user_id: Annotated[UserId, Depends(current_user_id)],
+        source: Source,
         service: Annotated[StatisticsService, Depends(statistics_service)],
-        session_id: SessionId = None,
     ) -> StatisticsOverviewResponse:
         return StatisticsOverviewResponse.from_overview(
-            await service.get_overview(user_id, session_id)
+            await service.get_overview(user_id, source)
         )
 
     @router.get("/times")
     async def get_times(
         user_id: Annotated[UserId, Depends(current_user_id)],
+        source: Source,
         service: Annotated[StatisticsService, Depends(statistics_service)],
-        session_id: SessionId = None,
     ) -> TimeStatisticsResponse:
         return TimeStatisticsResponse.from_statistics(
-            await service.get_times(user_id, session_id)
+            await service.get_times(user_id, source)
         )
 
     @router.get("/times/{metric}/best")
     async def get_best_solves(
         metric: Metric,
         user_id: Annotated[UserId, Depends(current_user_id)],
+        source: Source,
         service: Annotated[StatisticsService, Depends(statistics_service)],
-        session_id: SessionId = None,
     ) -> BestSolvesResponse:
         """Return the solves of the best result of a metric."""
         return BestSolvesResponse.from_best(
-            await service.get_best_solves(user_id, session_id, metric)
+            await service.get_best_solves(user_id, source, metric)
         )
 
     @router.get("/trends")
     async def get_trends(
         user_id: Annotated[UserId, Depends(current_user_id)],
+        source: Source,
         service: Annotated[StatisticsService, Depends(statistics_service)],
-        session_id: SessionId = None,
     ) -> TrendResponse:
-        points = await service.get_trend(user_id, session_id)
+        points = await service.get_trend(user_id, source)
         return TrendResponse(
             points=[TrendPointResponse.from_point(point) for point in points]
         )
@@ -98,11 +111,11 @@ def build_router(
             ),
         ],
         user_id: Annotated[UserId, Depends(premium_user_id)],
+        source: Source,
         service: Annotated[StatisticsService, Depends(statistics_service)],
-        session_id: SessionId = None,
     ) -> MonthsResponse:
         """The long-term trend, which belongs to Premium."""
-        months = await service.get_months(user_id, session_id, ZoneInfo(time_zone))
+        months = await service.get_months(user_id, source, ZoneInfo(time_zone))
         return MonthsResponse(
             months=[MonthResponse.from_month(month) for month in months]
         )
@@ -110,11 +123,11 @@ def build_router(
     @router.get("/steps")
     async def get_steps(
         user_id: Annotated[UserId, Depends(current_user_id)],
+        source: Source,
         service: Annotated[StatisticsService, Depends(statistics_service)],
-        session_id: SessionId = None,
     ) -> StepStatisticsResponse:
         return StepStatisticsResponse.from_statistics(
-            await service.get_steps(user_id, session_id)
+            await service.get_steps(user_id, source)
         )
 
     return router

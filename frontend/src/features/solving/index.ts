@@ -45,6 +45,7 @@ export { distanceTo, formatTarget, GOALS, goalTitle } from './lib/goals';
 export { newId } from './lib/newId';
 export { parseTime } from './lib/parseTime';
 export type { CubeToScramble } from './lib/scrambleTo';
+export { puzzlesOf, type SolveSource, sourceQuery, sourceSearch } from './lib/solveSource';
 export { stepNames, stepTimes } from './lib/steps';
 export { importSessions } from './model/importSessions';
 export { saveUnsavedSolves, useUnsavedSolves } from './model/unsavedSolves';

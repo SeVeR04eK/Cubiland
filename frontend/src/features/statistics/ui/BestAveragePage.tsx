@@ -14,12 +14,12 @@ import {
   PersonalBestBadge,
   resultOf,
   SolveLink,
-  sessionsQuery,
   solveNumberQuery,
+  type SolveSource,
   type StatisticsResult,
   toAverage,
 } from '@/features/solving';
-import { cubeStateFromMoves, spacedMoves } from '@/shared/lib/cubeState';
+import { spacedMoves } from '@/shared/lib/cubeState';
 import { cx } from '@/shared/lib/cx';
 import {
   formatClock,
@@ -30,6 +30,7 @@ import {
 } from '@/shared/lib/formatDate';
 import { loadFailure } from '@/shared/lib/loadFailure';
 import { numberWord } from '@/shared/lib/numberWords';
+import { isPuzzle, type Puzzle, scrambledCube, titleFor } from '@/shared/lib/puzzles';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { Button, ButtonLink, CubeNet, MatPage, Skeleton } from '@/shared/ui';
 
@@ -67,11 +68,10 @@ export function BestAveragePage() {
 }
 
 function SolvesOfAverage({ average }: { average: Average }) {
-  const { sessionId, search } = useSessionFilter();
+  const { sessions, source, puzzle, search } = useSessionFilter();
   const decimals = useTimeDecimals();
-  const best = useQuery(bestSolvesQuery(average.metric, sessionId));
-  const sessions = useQuery(sessionsQuery());
-  const personalBestId = useQuery(overviewQuery(null)).data?.personal_best?.solve_id;
+  const best = useQuery(bestSolvesQuery(average.metric, source));
+  const personalBestId = useQuery(overviewQuery(puzzle)).data?.personal_best?.solve_id;
   const first = best.data?.solves[0];
   const number = useQuery(solveNumberQuery(first));
 
@@ -95,7 +95,7 @@ function SolvesOfAverage({ average }: { average: Average }) {
       />
     );
   }
-  if (!best.data) return <AverageLoading average={average} search={search} />;
+  if (!best.data) return <AverageLoading average={average} puzzle={puzzle} search={search} />;
 
   const { result, solves } = best.data;
   if (!result || solves.length === 0) {
@@ -118,19 +118,21 @@ function SolvesOfAverage({ average }: { average: Average }) {
 
   const leftOut = leftOutOf(solves);
   const isLong = solves.some((solve) => formatResult(solve, decimals).length > 9);
-  const sessionName = sessions.data?.find(({ id }) => id === solves[0]!.session_id)?.name;
+  const session = sessions?.find(({ id }) => id === solves[0]!.session_id);
   return (
     <main className={styles.page}>
       <section data-ground="mat" className={styles.mat}>
         <BackLink search={search} />
-        <h1 className={styles.title}>Best {nameOf(average)}</h1>
+        <h1 className={styles.title}>{titleFor(puzzle, `Best ${nameOf(average)}`)}</h1>
         <div className={styles.result}>
           <BigTime text={formatAverage(toAverage(result), decimals)} className={styles.time} />
           <p className={styles.rule}>{ruleOf(average)}</p>
         </div>
         {result.time_ms !== null && (
           <div className={styles.share}>
-            <ShareButton result={toShare(average, result, solves, decimals, sessionId === null)} />
+            <ShareButton
+              result={toShare(average, result, solves, decimals, puzzle, isPuzzle(source))}
+            />
           </div>
         )}
         {solves.length <= MOST_NETS && (
@@ -139,7 +141,8 @@ function SolvesOfAverage({ average }: { average: Average }) {
               <NetOf
                 key={solve.id}
                 solve={solve}
-                sessionId={sessionId}
+                puzzle={session?.puzzle}
+                source={source}
                 leftOut={leftOut.get(solve.id)}
                 isPersonalBest={solve.id === personalBestId}
               />
@@ -156,10 +159,10 @@ function SolvesOfAverage({ average }: { average: Average }) {
             <SolveRow
               key={solve.id}
               solve={solve}
-              sessionId={sessionId}
+              source={source}
               // They follow each other in their session.
               number={number.data && number.data + index}
-              sessionName={sessionName}
+              sessionName={session?.name}
               isPersonalBest={solve.id === personalBestId}
             />
           ))}
@@ -178,11 +181,13 @@ function toShare(
   result: StatisticsResult,
   solves: SolveOfAverage[],
   decimals: Decimals,
+  puzzle: Puzzle,
   isRecord: boolean,
 ): SharedResult {
   const fastest = solves.reduce((best, solve) => (resultOf(solve) < resultOf(best) ? solve : best));
   return {
-    title: `Best ${nameOf(average)}`,
+    title: titleFor(puzzle, `Best ${nameOf(average)}`),
+    puzzle,
     isRecord,
     time: formatAverage(toAverage(result), decimals),
     // So many times would be too small to read.
@@ -215,29 +220,27 @@ function BackLink({ search }: { search: string }) {
 
 interface SolveProps {
   solve: SolveOfAverage;
-  /** The session that the statistics are about; null for all. */
-  sessionId: string | null;
+  /** What the statistics are about. */
+  source: SolveSource;
   isPersonalBest: boolean;
 }
 
-function NetOf({
-  solve,
-  sessionId,
-  leftOut,
-  isPersonalBest,
-}: SolveProps & { leftOut: LeftOut | undefined }) {
+interface NetProps extends SolveProps {
+  /** Unknown until the sessions are loaded. */
+  puzzle: Puzzle | undefined;
+  leftOut: LeftOut | undefined;
+}
+
+function NetOf({ solve, source, puzzle, leftOut, isPersonalBest }: NetProps) {
   const decimals = useTimeDecimals();
   const result = formatResult(solve, decimals);
+  const cube = solve.scramble && puzzle ? scrambledCube(solve.scramble, puzzle) : null;
   const role = leftOut ? `${leftOut === 'fastest' ? 'Fastest' : 'Slowest'}, left out` : 'Counts';
   return (
     <li className={cx(leftOut && styles.leftOut)}>
-      {solve.scramble ? (
-        <CubeNet state={cubeStateFromMoves(solve.scramble)} className={styles.net} />
-      ) : (
-        <span className={styles.net} />
-      )}
+      {cube ? <CubeNet state={cube} className={styles.net} /> : <span className={styles.net} />}
       <p className={styles.netTime}>
-        <SolveLink solveId={solve.id} sessionId={sessionId}>
+        <SolveLink solveId={solve.id} source={source}>
           {leftOut ? `(${result})` : result}
         </SolveLink>
       </p>
@@ -255,7 +258,7 @@ interface SolveRowProps extends SolveProps {
   sessionName: string | undefined;
 }
 
-function SolveRow({ solve, sessionId, number, sessionName, isPersonalBest }: SolveRowProps) {
+function SolveRow({ solve, source, number, sessionName, isPersonalBest }: SolveRowProps) {
   const decimals = useTimeDecimals();
   const result = formatResult(solve, decimals);
   const clock = formatClock(solve.solved_at);
@@ -263,7 +266,7 @@ function SolveRow({ solve, sessionId, number, sessionName, isPersonalBest }: Sol
     <li className={styles.row}>
       <span className={styles.number}>{number}</span>
       <span className={cx(styles.rowTime, solve.is_left_out && styles.notCounted)}>
-        <SolveLink solveId={solve.id} sessionId={sessionId}>
+        <SolveLink solveId={solve.id} source={source}>
           {solve.is_left_out ? `(${result})` : result}
         </SolveLink>
         {isPersonalBest && <PersonalBestBadge />}
@@ -287,7 +290,13 @@ function SolveRow({ solve, sessionId, number, sessionName, isPersonalBest }: Sol
   );
 }
 
-function AverageLoading({ average, search }: { average: Average; search: string }) {
+interface AverageLoadingProps {
+  average: Average;
+  puzzle: Puzzle;
+  search: string;
+}
+
+function AverageLoading({ average, puzzle, search }: AverageLoadingProps) {
   return (
     <main className={styles.page}>
       <p role="status" className="visually-hidden">
@@ -295,7 +304,7 @@ function AverageLoading({ average, search }: { average: Average; search: string 
       </p>
       <div data-ground="mat" className={styles.mat}>
         <BackLink search={search} />
-        <h1 className={styles.title}>Best {nameOf(average)}</h1>
+        <h1 className={styles.title}>{titleFor(puzzle, `Best ${nameOf(average)}`)}</h1>
         <div className={styles.result}>
           <Skeleton className={styles.timeShape} />
           <p className={styles.rule}>{ruleOf(average)}</p>

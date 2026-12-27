@@ -3,15 +3,18 @@ import { create } from 'zustand';
 
 import { useAuthStore } from '@/features/identity';
 import { ApiError } from '@/services/api';
+import { type Puzzle, puzzleName, USUAL_PUZZLE } from '@/shared/lib/puzzles';
 import { toast } from '@/shared/ui';
 
 import { sessionsQuery, showSavedSolve } from '../api/queries';
-import { createSolve, updateSolve } from '../api/solvingApi';
+import { createSession, createSolve, updateSolve } from '../api/solvingApi';
 import type { Solve, SolveSession, TimedSolve } from '../api/types';
 
 /** A signed-in user's solve that the API has not confirmed yet. */
 export interface UnsavedSolve extends TimedSolve {
   user_id: string;
+  /** Its cube, in case its session is deleted. Missing for the usual one. */
+  puzzle?: Puzzle;
 }
 
 interface UnsavedSolvesState {
@@ -103,19 +106,30 @@ export function dropUnsavedSolves(sessionId: string): void {
   );
 }
 
-/** The newest session, which the timer uses until the user chooses one. */
-function newest([session]: SolveSession[]): SolveSession {
-  // The API creates a session for a user without any.
-  if (!session) throw new Error('The API returned no session.');
-  return session;
+/**
+ * The newest session with a cube, which is the best guess for a solve without one.
+ * The API creates a session for a user without any, but not for each cube.
+ */
+async function newestWith(
+  queryClient: QueryClient,
+  sessions: SolveSession[],
+  puzzle: Puzzle,
+): Promise<SolveSession> {
+  const newest = sessions.find((session) => session.puzzle === puzzle);
+  if (newest) return newest;
+  const created = await createSession({ name: puzzleName(puzzle), puzzle });
+  queryClient.setQueryData(sessionsQuery().queryKey, (current) => current && [created, ...current]);
+  return created;
 }
 
 /** The session a solve goes into. One that ended before they were loaded has none yet. */
 export async function sessionIdOf(
   queryClient: QueryClient,
-  { session_id }: TimedSolve,
+  { session_id, puzzle = USUAL_PUZZLE }: Pick<UnsavedSolve, 'session_id' | 'puzzle'>,
 ): Promise<string> {
-  return session_id ?? newest(await queryClient.ensureQueryData(sessionsQuery())).id;
+  if (session_id !== null) return session_id;
+  const sessions = await queryClient.ensureQueryData(sessionsQuery());
+  return (await newestWith(queryClient, sessions, puzzle)).id;
 }
 
 async function save(queryClient: QueryClient, solve: UnsavedSolve): Promise<Solve> {
@@ -135,7 +149,8 @@ async function save(queryClient: QueryClient, solve: UnsavedSolve): Promise<Solv
 
 /** Saves a solve whose session was deleted, for example in another tab. */
 async function saveInNewestSession(queryClient: QueryClient, solve: UnsavedSolve): Promise<Solve> {
-  const session = newest(await queryClient.fetchQuery({ ...sessionsQuery(), staleTime: 0 }));
+  const sessions = await queryClient.fetchQuery({ ...sessionsQuery(), staleTime: 0 });
+  const session = await newestWith(queryClient, sessions, solve.puzzle ?? USUAL_PUZZLE);
   changeUnsavedSolve(solve.id, { session_id: session.id });
   const saved = await save(queryClient, { ...solve, session_id: session.id });
   toast.info('Session not found', {

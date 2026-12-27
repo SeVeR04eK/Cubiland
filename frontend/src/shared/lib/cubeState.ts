@@ -24,6 +24,13 @@ export const SOLVED_CUBE: CubeState = {
 
 export const FACES = Object.keys(SOLVED_CUBE) as Array<keyof CubeState>;
 
+/** The same for a cube with another number of layers, such as 4 for the 4×4×4. */
+export function solvedCube(layers: number): CubeState {
+  const cube = { ...SOLVED_CUBE };
+  for (const face of FACES) cube[face] = SOLVED_CUBE[face].charAt(0).repeat(layers ** 2);
+  return cube;
+}
+
 /**
  * Where the sticker in each row and column of a face sits in space. Cubies are
  * at -1, 0 and 1, and a sticker lies outside its cubie, at 2 or -2 on the axis
@@ -112,25 +119,66 @@ export function invertMoves(moves: string): string {
 }
 
 /**
+ * Where a sticker of a cube with any number of layers sits. The cubies are 2 apart,
+ * so that a cube of an even size has its middle at 0 too, and a sticker lies
+ * outside its cubie.
+ */
+function stickerPoint(face: keyof CubeState, row: number, column: number, size: number): Point {
+  const [x, y] = [2 * column - (size - 1), size - 1 - 2 * row];
+  const outside = size + 1;
+  switch (face) {
+    case 'U':
+      return [x, outside, -y];
+    case 'D':
+      return [x, -outside, y];
+    case 'F':
+      return [x, y, outside];
+    case 'B':
+      return [-x, y, -outside];
+    case 'R':
+      return [outside, y, -x];
+    case 'L':
+      return [-outside, y, x];
+  }
+}
+
+/** Whether a turn takes along what is at this place on its axis. */
+function isTurned({ layers }: Turn, place: number, size: number): boolean {
+  if (layers.length === 3) return true;
+  if (!layers.includes(1) && !layers.includes(-1)) return place === 0;
+  // Counted from the side that turns: a wide turn takes two layers.
+  const side = layers.includes(1) ? 1 : -1;
+  return place * side > size - 1 - 2 * layers.length;
+}
+
+/**
  * Turns a scramble or an algorithm, such as "R U2 F'", into the cube it leads
- * to, ready for `Cube`. Starts from a solved cube unless `start` is given.
- * Understands face turns, wide turns (`r` or `Rw`), slices and rotations, and
- * throws an `Error` for anything else.
+ * to, ready for `Cube`. Starts from a solved 3×3×3 unless `start` is given, which
+ * can have another size. Understands face turns, wide turns (`r` or `Rw`), slices
+ * and rotations, and throws an `Error` for anything else, also for turns that a
+ * cube of this size does not have.
  */
 export function cubeStateFromMoves(moves: string, start: CubeState = SOLVED_CUBE): CubeState {
-  const turns = splitMoves(moves).map(parseMove);
+  const size = Math.sqrt(start.U.length);
+  const turns = splitMoves(moves).map((move) => {
+    const turn = parseMove(move);
+    const { length } = turn.layers;
+    const isSlice = length === 1 && turn.layers[0] === 0;
+    if ((isSlice && size % 2 === 0) || (length === 2 && size < 3)) {
+      throw new Error(`Unknown move: ${move}`);
+    }
+    return turn;
+  });
 
   // Follow every sticker to where the moves take it.
   const colorAt = new Map<string, string>();
   for (const face of FACES) {
     [...start[face]].forEach((color, index) => {
-      let point = STICKER_POINTS[face](Math.floor(index / 3), index % 3);
-      for (const { axis, layers, quarters } of turns) {
-        // Stickers at 2 and -2 belong to the outer layers.
-        const layer = Math.max(-1, Math.min(1, point[axis])) as Layer;
-        if (!layers.includes(layer)) continue;
-        for (let quarter = 0; quarter < (quarters + 4) % 4; quarter += 1) {
-          point = quarterTurn(point, axis);
+      let point = stickerPoint(face, Math.floor(index / size), index % size, size);
+      for (const turn of turns) {
+        if (!isTurned(turn, point[turn.axis], size)) continue;
+        for (let quarter = 0; quarter < (turn.quarters + 4) % 4; quarter += 1) {
+          point = quarterTurn(point, turn.axis);
         }
       }
       colorAt.set(point.join(), color);
@@ -140,9 +188,9 @@ export function cubeStateFromMoves(moves: string, start: CubeState = SOLVED_CUBE
   const end = { ...start };
   for (const face of FACES) {
     end[face] = Array.from(
-      { length: 9 },
+      { length: size ** 2 },
       (_, index) =>
-        colorAt.get(STICKER_POINTS[face](Math.floor(index / 3), index % 3).join()) ?? '',
+        colorAt.get(stickerPoint(face, Math.floor(index / size), index % size, size).join()) ?? '',
     ).join('');
   }
   return end;

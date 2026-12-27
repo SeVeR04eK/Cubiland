@@ -188,6 +188,33 @@ describe('unsaved solves', () => {
     ]);
   });
 
+  it('never puts a solve into a session for another cube', async () => {
+    const api = stubSolvingApi([
+      session('big', 'Big', 'CUBE_4'),
+      session('session-1', 'First'),
+      session('small', 'Small', 'CUBE_2'),
+    ]);
+    addUnsavedSolve(unsaved('a', { session_id: null }));
+    addUnsavedSolve(unsaved('b', { session_id: 'deleted', puzzle: 'CUBE_2' }));
+
+    await save();
+
+    expect(api.solves).toMatchObject([
+      { id: 'b', session_id: 'small' },
+      { id: 'a', session_id: 'session-1' },
+    ]);
+  });
+
+  it('creates a session when the only one for a cube was deleted', async () => {
+    const api = stubSolvingApi([session('session-1', 'First')]);
+    addUnsavedSolve(unsaved('a', { session_id: 'deleted', puzzle: 'CUBE_4' }));
+
+    await save();
+
+    expect(api.sessions[0]).toMatchObject({ name: '4×4×4', puzzle: 'CUBE_4' });
+    expect(api.solves).toMatchObject([{ id: 'a', session_id: api.sessions[0]!.id }]);
+  });
+
   it('knows which solves could not be saved', async () => {
     const api = stubSolvingApi();
     api.failures['POST /solves'] = 'network-error';

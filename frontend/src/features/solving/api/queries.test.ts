@@ -3,9 +3,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createTestClient, session, storedSolve, stubSolvingApi } from '../test/fixtures';
 import {
   forgetSolve,
+  historyQuery,
   latestSolvesQuery,
   overviewQuery,
   recentSolvesQuery,
+  sessionsQuery,
   showSavedSolve,
   solvesTodayQuery,
 } from './queries';
@@ -85,6 +87,29 @@ describe('the solves of all sessions', () => {
 
     expect(isStale(latestSolvesQuery())).toBe(true);
     expect(isStale(solvesTodayQuery())).toBe(true);
+  });
+
+  it('lose a deleted solve only in the list of its cube', () => {
+    const client = createTestClient();
+    client.setQueryData(sessionsQuery().queryKey, [session('session-1', 'Big', 'CUBE_4')]);
+    const page = {
+      items: [newest, older],
+      pagination: { limit: 50, offset: 0, total: 2 },
+    };
+    const lists = (['CUBE_4', 'CUBE_3'] as const).map((puzzle) => historyQuery(puzzle));
+    for (const { queryKey } of lists) {
+      client.setQueryData(queryKey, {
+        pages: [page],
+        pageParams: [{ offset: 0, limit: 50 }],
+      });
+    }
+
+    forgetSolve(client, newest);
+
+    const totals = lists.map(
+      ({ queryKey }) => client.getQueryData(queryKey)?.pages[0]?.pagination.total,
+    );
+    expect(totals).toEqual([1, 2]);
   });
 
   it('lose a deleted solve at once', () => {

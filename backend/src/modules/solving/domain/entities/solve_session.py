@@ -4,6 +4,7 @@ from typing import TypedDict
 from uuid import UUID
 
 from src.modules.solving.domain.exceptions import InvalidSolveSessionError
+from src.modules.solving.domain.puzzle import Puzzle
 from src.shared.domain import UserId
 
 # These match the column lengths in SolveSessionModel.
@@ -23,7 +24,8 @@ class SessionChanges(TypedDict, total=False):
 class SolveSession:
     """A user's named group of solves. Deleting it deletes its solves.
 
-    ``folder`` names the folder that the user has put it into, if any.
+    ``folder`` names the folder that the user has put it into, if any. ``puzzle``
+    stays the same, because the solves of a session are compared with each other.
     """
 
     id: UUID
@@ -32,6 +34,7 @@ class SolveSession:
     created_at: datetime
     updated_at: datetime
     folder: str | None = None
+    puzzle: Puzzle = Puzzle.CUBE_3
 
     def __post_init__(self) -> None:
         if not _is_name(self.name, MAX_SESSION_NAME_LENGTH):

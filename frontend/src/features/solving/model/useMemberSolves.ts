@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
+import { USUAL_PUZZLE } from '@/shared/lib/puzzles';
+
 import { recentSolvesQuery } from '../api/queries';
 import { byNewest } from '../lib/averages';
 import { useUnsavedSolves } from './unsavedSolves';
@@ -9,7 +11,7 @@ import { useSessionStatistics } from './useSessionStatistics';
 
 /** The current session of a signed-in user, with the solves that are not saved yet. */
 export function useMemberSolves(userId: string) {
-  const { sessions, session, sessionId } = useCurrentSession(userId);
+  const { sessions, session, sessionId, puzzle } = useCurrentSession(userId);
   const recent = useQuery({ ...recentSolvesQuery(sessionId ?? ''), enabled: sessionId !== null });
 
   const waiting = useUnsavedSolves((state) => state.solves);
@@ -18,10 +20,15 @@ export function useMemberSolves(userId: string) {
     () => waiting.filter((solve) => solve.user_id === userId),
     [waiting, userId],
   );
+  // Personal bests are those of one cube.
+  const unsavedWithCube = useMemo(
+    () => unsaved.filter((solve) => (solve.puzzle ?? USUAL_PUZZLE) === puzzle),
+    [unsaved, puzzle],
+  );
   // Without a session it ended before they were loaded, and goes into this one.
   const unsavedHere = useMemo(
-    () => unsaved.filter((solve) => (solve.session_id ?? sessionId) === sessionId),
-    [unsaved, sessionId],
+    () => unsavedWithCube.filter((solve) => (solve.session_id ?? sessionId) === sessionId),
+    [unsavedWithCube, sessionId],
   );
   // A solve whose save went through without an answer is in both lists.
   const saved = (recent.data?.items ?? []).filter(
@@ -31,13 +38,15 @@ export function useMemberSolves(userId: string) {
     sessionId,
     recent: recent.data,
     unsavedHere,
-    unsaved,
+    unsavedWithCube,
+    puzzle,
   });
 
   return {
     sessions,
     session,
     sessionId,
+    puzzle,
     /** Newest first; of a long session only the last ones. */
     solves: [...unsavedHere, ...saved].sort(byNewest),
     /** Those that are not saved yet, in any session. */

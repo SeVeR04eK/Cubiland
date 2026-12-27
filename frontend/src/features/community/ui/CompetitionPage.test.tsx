@@ -115,6 +115,7 @@ describe('CompetitionPage', () => {
 
     expect(drawResult).toHaveBeenLastCalledWith(expect.anything(), {
       title: 'Weekly competition, 2nd place',
+      puzzle: 'CUBE_3',
       time: '12.34',
       solves: ['12.00', '(9.00)', '13.00', '12.02', '(14.00)'].map((time) => ({
         time,

@@ -2,6 +2,7 @@ import { Check } from 'lucide-react';
 
 import { countOf } from '@/shared/lib/countOf';
 import { cx } from '@/shared/lib/cx';
+import { puzzleName, USUAL_PUZZLE } from '@/shared/lib/puzzles';
 
 import type { SolveSession } from '../api/types';
 import { byFolder } from '../lib/folders';
@@ -49,7 +50,7 @@ interface SessionChoiceProps extends Pick<SessionChoicesProps, 'onSelect'> {
 }
 
 function SessionChoice({ session, isCurrent, onSelect }: SessionChoiceProps) {
-  const { id, name, solve_count } = session;
+  const { id, name, puzzle, solve_count } = session;
   return (
     <li>
       <button
@@ -61,7 +62,10 @@ function SessionChoice({ session, isCurrent, onSelect }: SessionChoiceProps) {
         <span className={styles.name} title={name}>
           {name}
         </span>{' '}
-        <span className={styles.count}>{countOf(solve_count, 'solve')}</span>
+        <span className={styles.count}>
+          {puzzle !== USUAL_PUZZLE && `${puzzleName(puzzle)}, `}
+          {countOf(solve_count, 'solve')}
+        </span>
         <span aria-hidden="true" className={styles.check}>
           {isCurrent && <Check size={20} strokeWidth={3} />}
         </span>

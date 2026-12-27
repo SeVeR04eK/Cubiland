@@ -1,7 +1,7 @@
-import { BODY_COLOR, FACE_ON_BODY } from '@/shared/lib/cubeNet';
+import { BODY_COLOR, faceOnBody } from '@/shared/lib/cubeNet';
 
 export interface StickerFaceProps {
-  /** The colour of each of the nine stickers, row by row. */
+  /** The colour of each sticker, row by row. A face without a body has nine. */
   colors: readonly string[];
   size: number;
   /** Draws the black body of the cube behind the stickers. */
@@ -15,23 +15,24 @@ export interface StickerFaceProps {
  * The proportions of the design, on a face that is 100 wide. Nine loose stickers
  * fill the whole width; on a body they leave a margin around them.
  */
-const LOOSE = { inset: 0, step: 35.34, sticker: 29.33, radius: 5.87 };
+const LOOSE = { corner: 0, inset: 0, step: 35.34, sticker: 29.33, radius: 5.87 };
 
 /** The shapes of a face that is 100 wide, for a picture with more than one. */
 export function StickerFaceShapes({
   colors,
   body = false,
 }: Pick<StickerFaceProps, 'colors' | 'body'>) {
-  const { inset, step, sticker, radius } = body ? FACE_ON_BODY : LOOSE;
+  const inRow = Math.sqrt(colors.length);
+  const { corner, inset, step, sticker, radius } = body ? faceOnBody(inRow) : LOOSE;
 
   return (
     <>
-      {body && <rect width={100} height={100} rx={FACE_ON_BODY.corner} fill={BODY_COLOR} />}
+      {body && <rect width={100} height={100} rx={corner} fill={BODY_COLOR} />}
       {colors.map((color, index) => (
         <rect
           key={index}
-          x={inset + (index % 3) * step}
-          y={inset + Math.floor(index / 3) * step}
+          x={inset + (index % inRow) * step}
+          y={inset + Math.floor(index / inRow) * step}
           width={sticker}
           height={sticker}
           rx={radius}

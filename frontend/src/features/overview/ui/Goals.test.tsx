@@ -18,7 +18,7 @@ import { Goals } from './Goals';
 /** The section with the data that the overview gives to it. */
 function Loaded() {
   const goals = useQuery(goalsQuery()).data;
-  const times = useQuery(timesQuery(null)).data;
+  const times = useQuery(timesQuery('CUBE_3')).data;
   const solvesToday = useQuery(solvesTodayQuery()).data;
   return goals && times && <Goals goals={goals} times={times} solvesToday={solvesToday} />;
 }

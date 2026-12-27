@@ -12,6 +12,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
@@ -32,6 +33,9 @@ class SolveSessionModel(Base):
     name: Mapped[str] = mapped_column(String(50), nullable=False)
     # Only a name: a folder begins with its first session and ends with its last.
     folder: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    puzzle: Mapped[str] = mapped_column(
+        String(20), server_default=text("'CUBE_3'"), nullable=False
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False
     )
@@ -43,6 +47,9 @@ class SolveSessionModel(Base):
         # Target of the solves' foreign key. It starts with user_id, so it also
         # serves as the index for listing a user's sessions.
         UniqueConstraint("user_id", "id", name="uq_solving_sessions_user_id_id"),
+        CheckConstraint(
+            "puzzle IN ('CUBE_2', 'CUBE_3', 'CUBE_4')", name="puzzle_valid"
+        ),
     )
 
 

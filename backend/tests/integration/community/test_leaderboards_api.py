@@ -72,6 +72,20 @@ async def test_the_best_times_are_ranked(api: CommunityApi) -> None:
     assert await _board(api, "AO100") == []
 
 
+async def test_only_times_of_the_usual_cube_are_ranked(api: CommunityApi) -> None:
+    user_id = await api.add_person("small")
+    await api.solve(user_id, 3_000, 3_100, 3_200, puzzle="CUBE_2")
+    await _renew(api)
+    assert await _board(api, "SINGLE") == []
+
+    await api.solve(user_id, 12_000)
+    await _renew(api)
+
+    assert await _board(api, "SINGLE") == [(1, "small", 12_000)]
+    person = await api.json("GET", "people/small")
+    assert "12000" in str(person) and "3000" not in str(person)
+
+
 async def test_only_visible_profiles_are_ranked(api: CommunityApi) -> None:
     for username, visibility in (
         ("public", {"is_public": True}),

@@ -50,6 +50,7 @@ The table preserves the current product decisions and original prioritization. U
 
 - **Description:** Additional solving methods and courses for other twisty puzzles.
 - **User value:** Expand the range of learning opportunities available on the platform.
+- **State:** The timer has sessions for the 2×2×2 and the 4×4×4. There are no courses for them yet.
 - **Priority:** Nice-to-have
 - **MVP:** No
 - **Premium:** TBD

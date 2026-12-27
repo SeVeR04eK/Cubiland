@@ -11,6 +11,20 @@
   font: var(--type-scramble);
 }
 
+/* Those of the big cubes: more moves than usual, and longer ones. */
+.many .moves {
+  grid-template-columns: repeat(16, minmax(0, 47px));
+  font: 500 19px / 34px var(--font);
+}
+
+.wait {
+  max-width: 380px;
+  margin: 0;
+  color: var(--text-quiet);
+  font: var(--type-reading);
+  animation: appear var(--duration-transition) ease 300ms backwards;
+}
+
 /* A scramble is usually there at once, so its shapes wait for a moment. */
 .shapes {
   align-items: center;
@@ -85,6 +99,11 @@
     font: 500 24px / 40px var(--font);
   }
 
+  .many .moves {
+    grid-template-columns: repeat(16, minmax(0, 42px));
+    font: 500 18px / 30px var(--font);
+  }
+
   .shapes {
     grid-auto-rows: 40px;
   }
@@ -99,6 +118,15 @@
     grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
     max-width: 550px;
     font: var(--type-scramble);
+  }
+
+  .many .moves {
+    grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+    font: 500 16px / 26px var(--font);
+  }
+
+  .dimmed .wait {
+    color: var(--mat-line);
   }
 
   .shapes {

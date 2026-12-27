@@ -90,6 +90,33 @@ describe('SolveHistoryPage', () => {
       expect(await openTime('1:04.45+')).toBeInTheDocument();
     });
 
+    it('has the solves of one cube at a time', async () => {
+      const api = stubHistory();
+      api.sessions = [session('big', 'Big', 'CUBE_4'), ...api.sessions];
+      api.solves = [
+        storedSolve('big-1', 'big', {
+          duration_ms: 90_000,
+          scramble: 'Rw U Fw2',
+          solved_at: '2026-11-13T10:00:00',
+        }),
+        ...api.solves,
+      ];
+      const { address } = renderStatistics(HISTORY);
+      await row('48');
+      expect(screen.queryByRole('region', { name: '13 November' })).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'All 3×3×3' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+
+      await userEvent.click(screen.getByRole('button', { name: 'All 4×4×4' }));
+
+      await waitFor(() => expect(times('13 November')).toEqual(['1:30.00PB']));
+      expect(address()).toBe(`${HISTORY}?cube=4x4x4`);
+      expect(await openTime('1:30.00')).toBeInTheDocument();
+      expect(screen.queryByRole('region', { name: '12 November' })).not.toBeInTheDocument();
+    });
+
     it('loads earlier days on request', async () => {
       const api = stubSolvingApi([session('main', 'Session 1')]);
       api.solves = [
@@ -225,6 +252,17 @@ describe('SolveHistoryPage', () => {
   });
 
   describe('the open solve', () => {
+    it('is shown in full with a scramble that no program can read', async () => {
+      const api = stubHistory();
+      api.solves[0]!.scramble = 'turn the top face clockwise by 90 degrees';
+      renderStatistics(HISTORY);
+
+      expect(await openTime('50.00')).toBeInTheDocument();
+      expect(
+        details().getByText('Scramble: turn the top face clockwise by 90 degrees'),
+      ).toBeInTheDocument();
+    });
+
     it('is the newest until another one is chosen', async () => {
       stubHistory();
       const { router, address } = renderStatistics(HISTORY);

@@ -9,6 +9,7 @@ import { cx } from '@/shared/lib/cx';
 import { formatClock, formatFullDay, formatLongDay } from '@/shared/lib/formatDate';
 import { loadFailure } from '@/shared/lib/loadFailure';
 import { useAddressState } from '@/shared/lib/useAddressState';
+import { USUAL_PUZZLE } from '@/shared/lib/puzzles';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { Button, ButtonLink, LinkButton, MatPage, Skeleton, TextLink } from '@/shared/ui';
 
@@ -160,6 +161,7 @@ function OwnPart({
           <ShareButton
             result={{
               title: `Weekly competition, ${ordinal(place ?? 1)} place`,
+              puzzle: USUAL_PUZZLE,
               time: average,
               solves: solves.map((solve, index) => {
                 const time = formatResult(solve, decimals);

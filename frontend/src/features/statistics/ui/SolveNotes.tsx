@@ -1,17 +1,24 @@
 import { useState } from 'react';
 
 import type { Solve } from '@/features/solving';
-import { cubeStateFromMoves, spacedMoves } from '@/shared/lib/cubeState';
+import { spacedMoves } from '@/shared/lib/cubeState';
 import { cx } from '@/shared/lib/cx';
+import { type Puzzle, scrambledCube } from '@/shared/lib/puzzles';
 import { CubeNet, LinkButton } from '@/shared/ui';
 
-import { readSolution, type Solution, solves } from '../lib/reconstruction';
+import { isUnsolved, readSolution, type Solution } from '../lib/reconstruction';
 import { turnsOf } from '../lib/solutionTexts';
 import { NotesDialog } from './NotesDialog';
 import styles from './SolveNotes.module.css';
 
+interface SolveNotesProps {
+  solve: Solve;
+  /** Unknown until its session is loaded. */
+  puzzle: Puzzle | undefined;
+}
+
 /** What the user has written about a solve: a note and the moves of the solution. */
-export function SolveNotes({ solve }: { solve: Solve }) {
+export function SolveNotes({ solve, puzzle }: SolveNotesProps) {
   const { note, reconstruction, scramble, duration_ms } = solve;
   const [isWriting, setIsWriting] = useState(false);
   const solution = reconstruction === null ? null : readSolution(reconstruction);
@@ -43,31 +50,41 @@ export function SolveNotes({ solve }: { solve: Solve }) {
             key={reconstruction}
             solution={solution}
             scramble={scramble}
+            puzzle={puzzle}
             durationMs={duration_ms}
           />
         ))}
-      <NotesDialog solve={solve} open={isWriting} onClose={() => setIsWriting(false)} />
+      <NotesDialog
+        solve={solve}
+        puzzle={puzzle}
+        open={isWriting}
+        onClose={() => setIsWriting(false)}
+      />
     </section>
   );
 }
 
-interface SolutionStepsProps {
+interface SolutionStepsProps extends Pick<SolveNotesProps, 'puzzle'> {
   solution: Solution;
   scramble: string | null;
   durationMs: number;
 }
 
 /** The steps of a solution. The cube shows what it looks like after the chosen one. */
-function SolutionSteps({ solution, scramble, durationMs }: SolutionStepsProps) {
+function SolutionSteps({ solution, scramble, puzzle, durationMs }: SolutionStepsProps) {
   const { steps, turnCount } = solution;
   const [chosen, setChosen] = useState(0);
   const done = steps.slice(0, chosen + 1).flatMap(({ moves }) => moves);
+  const cube = scramble && puzzle ? scrambledCube([scramble, ...done].join(' '), puzzle) : null;
 
   return (
     <>
       <p className={styles.count}>
         {turnsOf(turnCount, durationMs)}
-        {scramble && !solves(solution, scramble) && ' They do not solve this scramble.'}
+        {scramble &&
+          puzzle &&
+          isUnsolved(solution, scramble, puzzle) &&
+          ' They do not solve this scramble.'}
       </p>
       <div className={styles.solution}>
         <ol aria-label="Solution" className={styles.steps}>
@@ -82,7 +99,7 @@ function SolutionSteps({ solution, scramble, durationMs }: SolutionStepsProps) {
             );
             return (
               <li key={index}>
-                {scramble ? (
+                {cube ? (
                   <button
                     type="button"
                     aria-pressed={index === chosen}
@@ -98,12 +115,7 @@ function SolutionSteps({ solution, scramble, durationMs }: SolutionStepsProps) {
             );
           })}
         </ol>
-        {scramble && (
-          <CubeNet
-            state={cubeStateFromMoves([scramble, ...done].join(' '))}
-            className={styles.net}
-          />
-        )}
+        {cube && <CubeNet state={cube} className={styles.net} />}
       </div>
     </>
   );

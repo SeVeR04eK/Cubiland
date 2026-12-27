@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 
+import { type SolveSource, sourceQuery } from '@/features/solving';
 import { apiRequest } from '@/services/api';
 import { localTimeZone } from '@/shared/lib/timeZone';
 
@@ -13,13 +14,12 @@ export interface MonthStatistics {
   best_ms: number | null;
 }
 
-/** The months with solves of one session, or with null of all, the newest first. */
-export const monthsQuery = (sessionId: string | null) =>
+/** The months with solves of a session or a cube, the newest first. */
+export const monthsQuery = (source: SolveSource) =>
   queryOptions({
-    queryKey: ['statistics', 'months', sessionId],
+    queryKey: ['statistics', 'months', source],
     queryFn: ({ signal }) => {
-      const query = new URLSearchParams({ time_zone: localTimeZone() });
-      if (sessionId !== null) query.set('session_id', sessionId);
+      const query = new URLSearchParams({ time_zone: localTimeZone(), ...sourceQuery(source) });
       return apiRequest<{ months: MonthStatistics[] }>(`/statistics/months?${query}`, { signal });
     },
   });

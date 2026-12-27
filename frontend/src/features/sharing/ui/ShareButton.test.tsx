@@ -19,6 +19,7 @@ vi.mock('@/shared/lib/saveFile', () => ({ saveBlob }));
 
 const RESULT: SharedResult = {
   title: 'Personal best',
+  puzzle: 'CUBE_3',
   time: '1:02.45',
   date: '26 December 2026',
   scramble: "R U R'",

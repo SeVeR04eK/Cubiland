@@ -6,8 +6,11 @@ import {
   skipToken,
 } from '@tanstack/react-query';
 
+import { USUAL_PUZZLE } from '@/shared/lib/puzzles';
+
 import { byNewest } from '../lib/averages';
 import { localDay } from '../lib/localDay';
+import type { SolveSource } from '../lib/solveSource';
 import { fetchOverview, fetchSessions, fetchSolve, fetchSolves, fetchTimes } from './solvingApi';
 import type { Page, Solve } from './types';
 
@@ -23,19 +26,18 @@ export const sessionsQuery = () =>
 export const recentSolvesQuery = (sessionId: string) =>
   queryOptions({
     queryKey: ['solves', 'recent', sessionId],
-    queryFn: ({ signal }) => fetchSolves({ sessionId, limit: RECENT_SOLVES }, signal),
+    queryFn: ({ signal }) => fetchSolves({ source: sessionId, limit: RECENT_SOLVES }, signal),
   });
 
 const HISTORY_KEY = ['solves', 'history'];
 
 /**
- * The solves of one session, or of all with null, loaded part by part in both
- * directions. It begins after as many of the newest as start says.
+ * The solves of a session or a cube, loaded part by part in both directions. It begins after as many of the newest as start says.
  */
-export const historyQuery = (sessionId: string | null, start = 0) =>
+export const historyQuery = (source: SolveSource, start = 0) =>
   infiniteQueryOptions({
-    queryKey: [...HISTORY_KEY, sessionId, start],
-    queryFn: ({ pageParam, signal }) => fetchSolves({ sessionId, ...pageParam }, signal),
+    queryKey: [...HISTORY_KEY, source, start],
+    queryFn: ({ pageParam, signal }) => fetchSolves({ source, ...pageParam }, signal),
     initialPageParam: { offset: start, limit: HISTORY_PAGE },
     getNextPageParam: ({ items, pagination }, pages, _, [first]) => {
       // Counted, because the solves after a deleted one move up.
@@ -52,19 +54,19 @@ export const historyQuery = (sessionId: string | null, start = 0) =>
   });
 
 /**
- * How many newer solves there are in one session, or in all with null. The answer is
+ * How many newer solves there are in a session, or with a cube. The answer is
  * null for a solve that cannot be loaded, which has no place among the others.
  */
-export const newerSolvesQuery = (solveId: string, sessionId: string | null) =>
+export const newerSolvesQuery = (solveId: string, source: SolveSource) =>
   queryOptions({
     // Not among the solves, and asked for only once: the history begins at it,
     // and must not begin elsewhere while the user looks at it.
-    queryKey: ['newer-solves', solveId, sessionId],
+    queryKey: ['newer-solves', solveId, source],
     queryFn: async ({ client, signal }) => {
       const solve = await client.ensureQueryData(solveQuery(solveId)).catch(() => null);
       if (!solve) return null;
       const period = { from: solve.solved_at };
-      const page = await fetchSolves({ sessionId, limit: 1, period }, signal);
+      const page = await fetchSolves({ source, limit: 1, period }, signal);
       return Math.max(0, page.pagination.total - 1);
     },
     staleTime: Infinity,
@@ -82,17 +84,17 @@ export const latestSolvesQuery = () =>
   });
 
 async function fetchLatestSolves(signal: AbortSignal): Promise<Page<Solve>> {
-  const latest = await fetchSolves({ sessionId: null, limit: LATEST_SOLVES }, signal);
+  const latest = await fetchSolves({ source: null, limit: LATEST_SOLVES }, signal);
   const sessionId = latest.items[0]?.session_id;
   if (sessionId === undefined || latest.items.every((solve) => solve.session_id === sessionId)) {
     return latest;
   }
-  const ofSession = await fetchSolves({ sessionId, limit: LATEST_SOLVES }, signal);
+  const ofSession = await fetchSolves({ source: sessionId, limit: LATEST_SOLVES }, signal);
   // Its only solve may have been deleted on another device in the meantime.
   return ofSession.items.length > 0 ? ofSession : fetchLatestSolves(signal);
 }
 
-/** How many solves the user has saved today, in any session. */
+/** How many solves the user has saved today, with any cube. */
 export const solvesTodayQuery = () =>
   queryOptions({
     queryKey: ['solves', 'today'],
@@ -100,7 +102,7 @@ export const solvesTodayQuery = () =>
       // Asked for here and not in the key, so that loading it again after
       // midnight counts the new day.
       const period = localDay();
-      const page = await fetchSolves({ sessionId: null, limit: 1, period }, signal);
+      const page = await fetchSolves({ source: null, limit: 1, period }, signal);
       return page.pagination.total;
     },
   });
@@ -114,7 +116,7 @@ export const solveNumberQuery = (
     queryFn: solve
       ? async ({ signal }) => {
           const period = { to: solve.solved_at };
-          const page = await fetchSolves({ sessionId: solve.session_id, limit: 1, period }, signal);
+          const page = await fetchSolves({ source: solve.session_id, limit: 1, period }, signal);
           return page.pagination.total;
         }
       : skipToken,
@@ -129,18 +131,18 @@ export const solveQuery = (solveId: string) =>
 /** Everything that is calculated from saved solves. */
 const STATISTICS_KEY = ['statistics'];
 
-/** Personal best and mean of one session, or of all solves with null. */
-export const overviewQuery = (sessionId: string | null) =>
+/** Personal best and mean of a session or a cube. */
+export const overviewQuery = (source: SolveSource) =>
   queryOptions({
-    queryKey: [...STATISTICS_KEY, 'overview', sessionId],
-    queryFn: ({ signal }) => fetchOverview(sessionId, signal),
+    queryKey: [...STATISTICS_KEY, 'overview', source],
+    queryFn: ({ signal }) => fetchOverview(source, signal),
   });
 
-/** The averages of one session, or with null the best of any session. */
-export const timesQuery = (sessionId: string | null) =>
+/** The averages of a session, or the best of any session with a cube. */
+export const timesQuery = (source: SolveSource) =>
   queryOptions({
-    queryKey: [...STATISTICS_KEY, 'times', sessionId],
-    queryFn: ({ signal }) => fetchTimes(sessionId, signal),
+    queryKey: [...STATISTICS_KEY, 'times', source],
+    queryFn: ({ signal }) => fetchTimes(source, signal),
   });
 
 /**
@@ -206,9 +208,12 @@ function changeLists(
     queryClient.setQueryData<Page<Solve>>(queryKey, (page) => page && changePage(page));
   }
   resetStatistics(queryClient);
-  for (const list of [session_id, null]) {
+  const sessions = queryClient.getQueryData(sessionsQuery().queryKey);
+  const puzzle = sessions?.find(({ id }) => id === session_id)?.puzzle;
+  // Without the sessions no list of a cube can be open.
+  for (const source of [session_id, puzzle ?? USUAL_PUZZLE]) {
     queryClient.setQueriesData<InfiniteData<Page<Solve>>>(
-      { queryKey: [...HISTORY_KEY, list] },
+      { queryKey: [...HISTORY_KEY, source] },
       (data) => data && { ...data, pages: data.pages.map(changePage) },
     );
   }

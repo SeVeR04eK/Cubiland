@@ -159,7 +159,7 @@ function MarkedTime({ solve, isUnsaved, isBest, hasDetails }: MarkedTimeProps) {
         isBest && <PersonalBestBadge />
       )}
       {hasDetails && isKnown ? (
-        <SolveLink solveId={solve.id} sessionId={solve.session_id}>
+        <SolveLink solveId={solve.id} source={solve.session_id ?? undefined}>
           {time}
         </SolveLink>
       ) : (

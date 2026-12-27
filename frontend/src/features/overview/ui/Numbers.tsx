@@ -4,18 +4,19 @@ import { useTimeDecimals } from '@/features/settings';
 import { DNF, formatAverage, toAverage } from '@/features/solving';
 import { cx } from '@/shared/lib/cx';
 import { isToday } from '@/shared/lib/formatDate';
+import { puzzleName, USUAL_PUZZLE } from '@/shared/lib/puzzles';
 import { RecordTag } from '@/shared/ui';
 
 import type { Overview } from '../model/useOverview';
 import styles from './Numbers.module.css';
 
-interface NumbersProps extends Pick<Overview, 'times' | 'solvesToday' | 'streak'> {
+interface NumbersProps extends Pick<Overview, 'puzzle' | 'times' | 'solvesToday' | 'streak'> {
   /** Whether there are no solves yet, and so nothing to count. */
   isFirstDay: boolean;
 }
 
-/** The best of all sessions, and what the user has done today. */
-export function Numbers({ isFirstDay, times, solvesToday, streak }: NumbersProps) {
+/** The best of all sessions with a cube, and what the user has done today. */
+export function Numbers({ isFirstDay, puzzle, times, solvesToday, streak }: NumbersProps) {
   const decimals = useTimeDecimals();
   const bestOf = (name: string) => times?.metrics.find(({ metric }) => metric === name)?.best;
   const single = bestOf('SINGLE');
@@ -30,7 +31,7 @@ export function Numbers({ isFirstDay, times, solvesToday, streak }: NumbersProps
   return (
     <section aria-labelledby="your-numbers" className={cx(isFirstDay && styles.isFirstDay)}>
       <h2 id="your-numbers" className={styles.heading}>
-        Your numbers
+        {puzzle === USUAL_PUZZLE ? 'Your numbers' : `Your ${puzzleName(puzzle)} numbers`}
       </h2>
       <dl className={styles.rows}>
         <Row name="Best single">

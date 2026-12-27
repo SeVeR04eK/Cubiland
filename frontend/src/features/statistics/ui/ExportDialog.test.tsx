@@ -62,8 +62,8 @@ describe('exporting solves', () => {
       text
         .split('\r\n')
         .slice(1, -1)
-        .map((line: string) => line.split(',').slice(0, 3).join()),
-    ).toEqual(['Evenings,1,10.003', 'Session 1,1,10.001', 'Session 1,2,10.002']);
+        .map((line: string) => line.split(',').slice(0, 4).join()),
+    ).toEqual(['Evenings,3×3×3,1,10.003', 'Session 1,3×3×3,1,10.001', 'Session 1,3×3×3,2,10.002']);
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 

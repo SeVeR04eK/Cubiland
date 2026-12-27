@@ -9,6 +9,7 @@ from src.modules.solving.application.exceptions import (
 from src.modules.solving.application.unit_of_work import SolvingUnitOfWork
 from src.modules.solving.domain import (
     FIRST_SESSION_NAME,
+    Puzzle,
     SessionChanges,
     SessionSummary,
     SolveSession,
@@ -58,8 +59,10 @@ class SolveSessionService:
                 total=await work.sessions.count_sessions(user_id),
             )
 
-    async def create_session(self, user_id: UserId, name: str) -> SessionOverview:
-        session = _new_session(user_id, name)
+    async def create_session(
+        self, user_id: UserId, name: str, puzzle: Puzzle
+    ) -> SessionOverview:
+        session = _new_session(user_id, name, puzzle)
         async with self._unit_of_work.transaction() as work:
             await work.sessions.add(session)
         return SessionOverview(session)
@@ -100,23 +103,33 @@ class SolveSessionService:
                 raise SolveSessionNotFoundError()
 
 
-async def first_session(work: SolvingUnitOfWork, user_id: UserId) -> SolveSession:
-    """Return the user's oldest session, creating one if there is none."""
-    session = await work.sessions.get_oldest_for_solve(user_id)
+async def first_session(
+    work: SolvingUnitOfWork, user_id: UserId, puzzle: Puzzle | None = None
+) -> SolveSession:
+    """Return the user's oldest session, of one cube if it is given.
+
+    If there is none, it is created for that cube, or for the 3×3×3.
+    """
+    session = await work.sessions.get_oldest_for_solve(user_id, puzzle)
     if session is not None:
         return session
     # Two requests can both find no session, for example from two tabs. The
     # second waits for the lock and then has to look again.
     await work.sessions.lock_first_session(user_id)
-    session = await work.sessions.get_oldest_for_solve(user_id)
+    session = await work.sessions.get_oldest_for_solve(user_id, puzzle)
     if session is None:
-        session = _new_session(user_id, FIRST_SESSION_NAME)
+        session = _new_session(user_id, FIRST_SESSION_NAME, puzzle or Puzzle.CUBE_3)
         await work.sessions.add(session)
     return session
 
 
-def _new_session(user_id: UserId, name: str) -> SolveSession:
+def _new_session(user_id: UserId, name: str, puzzle: Puzzle) -> SolveSession:
     now = datetime.now(UTC)
     return SolveSession(
-        id=uuid4(), user_id=user_id, name=name, created_at=now, updated_at=now
+        id=uuid4(),
+        user_id=user_id,
+        name=name,
+        puzzle=puzzle,
+        created_at=now,
+        updated_at=now,
     )

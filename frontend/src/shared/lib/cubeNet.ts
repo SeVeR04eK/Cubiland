@@ -1,7 +1,15 @@
 import type { CubeState } from './cubeState';
 
-/** The nine stickers on the black body of a face that is 100 wide. */
-export const FACE_ON_BODY = { corner: 14, inset: 5, step: 31.67, sticker: 26.67, radius: 5.34 };
+/** The margin around the stickers on the black body of a face, and the gap between them. */
+const INSET = 5;
+const GAP = 5;
+
+/** The proportions of a face that is 100 wide, with so many stickers in a row. */
+export function faceOnBody(stickersInRow: number) {
+  const step = (100 - 2 * INSET + GAP) / stickersInRow;
+  const sticker = step - GAP;
+  return { corner: 14, inset: INSET, step, sticker, radius: sticker / 5 };
+}
 
 export const BODY_COLOR = '#0b0c0e';
 

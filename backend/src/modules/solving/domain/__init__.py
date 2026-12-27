@@ -21,6 +21,7 @@ from src.modules.solving.domain.exceptions import (
     InvalidSolveSessionError,
     SolvingDomainError,
 )
+from src.modules.solving.domain.puzzle import Puzzle, SolveSource
 from src.modules.solving.domain.repositories import (
     FastestSolve,
     SessionSummary,
@@ -51,6 +52,7 @@ __all__ = [
     "InvalidSolveError",
     "InvalidSolveSessionError",
     "Penalty",
+    "Puzzle",
     "SessionSummary",
     "SessionChanges",
     "Solve",
@@ -65,6 +67,7 @@ __all__ = [
     "SolveSession",
     "SolveSessionRepository",
     "SolveSort",
+    "SolveSource",
     "SolveSummary",
     "SolvingDomainError",
     "SortOrder",

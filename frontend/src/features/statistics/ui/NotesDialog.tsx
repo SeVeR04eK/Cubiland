@@ -1,9 +1,10 @@
 import { type FormEvent, useId, useRef, useState } from 'react';
 
 import { type Solve, useSolveNotes } from '@/features/solving';
+import type { Puzzle } from '@/shared/lib/puzzles';
 import { Button, Dialog, TextArea } from '@/shared/ui';
 
-import { readSolution, solves } from '../lib/reconstruction';
+import { isUnsolved, readSolution, solves } from '../lib/reconstruction';
 import { turnsOf } from '../lib/solutionTexts';
 import styles from './NotesDialog.module.css';
 
@@ -13,12 +14,14 @@ const MAX_SOLUTION = 2_000;
 
 interface NotesDialogProps {
   solve: Solve;
+  /** Unknown until its session is loaded. */
+  puzzle: Puzzle | undefined;
   open: boolean;
   onClose: () => void;
 }
 
 /** Where the user writes a note and the moves of the solution. */
-export function NotesDialog({ solve, open, onClose }: NotesDialogProps) {
+export function NotesDialog({ solve, puzzle, open, onClose }: NotesDialogProps) {
   const formId = useId();
   const solutionRef = useRef<HTMLTextAreaElement>(null);
   const save = useSolveNotes();
@@ -109,7 +112,7 @@ export function NotesDialog({ solve, open, onClose }: NotesDialogProps) {
           name="solution"
           rows={6}
           placeholder={"x2 // inspection\nD' R2 F R // cross"}
-          hint={aboutSolution(solution, solve)}
+          hint={aboutSolution(solution, solve, puzzle)}
           error={error}
           maxLength={MAX_SOLUTION}
           autoCapitalize="off"
@@ -129,11 +132,16 @@ export function NotesDialog({ solve, open, onClose }: NotesDialogProps) {
 }
 
 /** While the user is writing, so that a slip shows where it happens. */
-function aboutSolution(text: string, { scramble, duration_ms }: Solve): string {
+function aboutSolution(
+  text: string,
+  { scramble, duration_ms }: Solve,
+  puzzle: Puzzle | undefined,
+): string {
   const solution = readSolution(text);
   if ('wrongMove' in solution || solution.turnCount === 0)
     return 'One step in each line. Its name can stand behind two slashes.';
   const turns = turnsOf(solution.turnCount, duration_ms);
-  if (!scramble) return turns;
-  return `${turns} ${solves(solution, scramble) ? 'The cube is solved.' : 'The cube is not solved yet.'}`;
+  if (!scramble || !puzzle) return turns;
+  if (solves(solution, scramble, puzzle)) return `${turns} The cube is solved.`;
+  return isUnsolved(solution, scramble, puzzle) ? `${turns} The cube is not solved yet.` : turns;
 }

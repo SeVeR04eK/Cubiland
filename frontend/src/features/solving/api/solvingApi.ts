@@ -1,5 +1,6 @@
 import { ApiError, apiRequest } from '@/services/api';
 
+import { type SolveSource, sourceQuery } from '../lib/solveSource';
 import type {
   ImportedSolve,
   Page,
@@ -77,26 +78,31 @@ export function deleteSolve(solveId: string): Promise<void> {
 }
 
 interface SolvesQuery {
-  sessionId: string | null;
+  /** null for every solve, whichever cube it was. */
+  source: SolveSource | null;
   limit: number;
   offset?: number;
   /** The first and the last moment to include. */
   period?: { from?: string; to?: string };
 }
 
-/** Part of the user's solves, or of those in one session, newest first. */
+/** Part of the user's solves, newest first. */
 export function fetchSolves(
-  { sessionId, limit, offset = 0, period }: SolvesQuery,
+  { source, limit, offset = 0, period }: SolvesQuery,
   signal?: AbortSignal,
 ): Promise<Page<Solve>> {
-  const query = new URLSearchParams({ limit: String(limit), offset: String(offset), ...period });
-  if (sessionId !== null) query.set('session_id', sessionId);
+  const query = new URLSearchParams({
+    limit: String(limit),
+    offset: String(offset),
+    ...period,
+    ...(source !== null && sourceQuery(source)),
+  });
   return apiRequest<Page<Solve>>(`/solves?${query}`, { signal });
 }
 
-/** Every solve of the user, or of one session, oldest first. */
+/** Every solve of a session or a cube, or with null of the user, oldest first. */
 export async function fetchAllSolves(
-  sessionId: string | null,
+  source: SolveSource | null,
   signal?: AbortSignal,
 ): Promise<Solve[]> {
   // By id, because an older solve that is added meanwhile moves the others down.
@@ -107,14 +113,14 @@ export async function fetchAllSolves(
       limit: String(MAX_SOLVES),
       offset: String(offset),
       sort_order: 'asc',
+      ...(source !== null && sourceQuery(source)),
     });
-    if (sessionId !== null) query.set('session_id', sessionId);
     const { items, pagination } = await patiently(() =>
       apiRequest<Page<Solve>>(`/solves?${query}`, { signal }),
     );
     if (pagination.total < total) {
       // One that is deleted moves the others up, past the part that comes next.
-      return fetchAllSolves(sessionId, signal);
+      return fetchAllSolves(source, signal);
     }
     total = pagination.total;
     for (const solve of items) solves.set(solve.id, solve);
@@ -149,8 +155,10 @@ export async function fetchSessions(signal?: AbortSignal): Promise<SolveSession[
   }
 }
 
-export function createSession(name: string): Promise<SolveSession> {
-  return apiRequest<SolveSession>('/solve-sessions', { method: 'POST', body: { name } });
+export function createSession(
+  session: Pick<SolveSession, 'name' | 'puzzle'>,
+): Promise<SolveSession> {
+  return apiRequest<SolveSession>('/solve-sessions', { method: 'POST', body: session });
 }
 
 /** Renames the session, or puts it into a folder. A folder of null means none. */
@@ -179,21 +187,16 @@ export function deleteSession(sessionId: string): Promise<void> {
   });
 }
 
-const ofSession = (sessionId: string | null) =>
-  sessionId === null ? '' : `?${new URLSearchParams({ session_id: sessionId })}`;
+const of = (source: SolveSource) => `?${new URLSearchParams(sourceQuery(source))}`;
 
-/** Personal best and mean of all solves, or of those in one session. */
 export function fetchOverview(
-  sessionId: string | null,
+  source: SolveSource,
   signal?: AbortSignal,
 ): Promise<StatisticsOverview> {
-  return apiRequest<StatisticsOverview>(`/statistics/overview${ofSession(sessionId)}`, { signal });
+  return apiRequest<StatisticsOverview>(`/statistics/overview${of(source)}`, { signal });
 }
 
 /** The single and every average, current and best. */
-export function fetchTimes(
-  sessionId: string | null,
-  signal?: AbortSignal,
-): Promise<StatisticsTimes> {
-  return apiRequest<StatisticsTimes>(`/statistics/times${ofSession(sessionId)}`, { signal });
+export function fetchTimes(source: SolveSource, signal?: AbortSignal): Promise<StatisticsTimes> {
+  return apiRequest<StatisticsTimes>(`/statistics/times${of(source)}`, { signal });
 }

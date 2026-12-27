@@ -145,8 +145,8 @@ Implemented Learning functionality includes:
 Implemented Solving functionality includes:
 
 - Saving, listing, viewing, correcting and deleting solves.
-- Solve sessions that group them.
-- Statistics of all solves or one session: personal best, mean, current and best averages, and solve times over time.
+- Solve sessions that group them, each for the 2×2×2, the 3×3×3 or the 4×4×4.
+- Statistics of one session or of all solves with one cube: personal best, mean, current and best averages, and solve times over time.
 
 Implemented frontend foundations include:
 

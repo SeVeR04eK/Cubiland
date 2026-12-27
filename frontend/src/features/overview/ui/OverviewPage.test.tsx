@@ -221,6 +221,37 @@ describe('OverviewPage', () => {
     expect(number('Solves today')).toBe('3');
   });
 
+  it('is about the cube that was solved last', async () => {
+    const { solving } = stubApis();
+    solving.sessions.push(session('big', 'Big', 'CUBE_4'));
+    solving.solves = solves(20_000, 90_000, 95_000).map((solve) =>
+      solve.duration_ms > 60_000 ? { ...solve, session_id: 'big' } : solve,
+    );
+    renderPage();
+    await title('Notation');
+
+    expect(chart('Last 2 solves with the 4×4×4')).toEqual(['1:30.00, the best', '1:35.00']);
+    expect(screen.getByRole('heading', { name: 'Your 4×4×4 numbers' })).toBeInTheDocument();
+    expect(number('Best single')).toMatch(/1:30\.00$/);
+    // Of every cube.
+    expect(number('Solves today')).toBe('3');
+    expect(screen.getByRole('link', { name: /^Solve history/ })).toHaveAttribute(
+      'href',
+      '/statistics/history?cube=4x4x4',
+    );
+  });
+
+  it('shows no last solves while their cube is not known', async () => {
+    const { solving } = stubApis();
+    solving.solves = solves(40_000, 42_000);
+    solving.failures = { 'GET /solve-sessions': { status: 503 } };
+    renderPage();
+    await title('Notation');
+
+    expect(screen.getByText('Your last solves could not be loaded.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Last solves' })).toBeInTheDocument();
+  });
+
   it('has no best solve and no average when none has a time', async () => {
     const { solving } = stubApis();
     solving.solves = solves(...Array.from({ length: 12 }, () => 'DNF' as const));

@@ -1,12 +1,13 @@
 import type { ImportedSolve } from '@/features/solving';
+import { type Puzzle, PUZZLES, USUAL_PUZZLE } from '@/shared/lib/puzzles';
 
 /** A session as csTimer has written it. */
 export interface FileSession {
   /** Its number in the file. */
   id: number;
   name: string;
-  /** Whether it is about whole solves of the 3×3×3, which are all that Cubiland knows. */
-  isUsable: boolean;
+  /** Missing for what Cubiland does not know: other puzzles, and parts of a solve. */
+  puzzle: Puzzle | undefined;
   /** Oldest first. */
   solves: ImportedSolve[];
 }
@@ -27,7 +28,11 @@ const PLUS_TWO_MS = 2_000;
 const BEFORE_DATES = Date.UTC(2017, 0, 1) / 1000;
 const DAY = 86_400;
 /** csTimer's names of the scrambles for whole solves, also one-handed, blindfolded and by feet. */
-const WHOLE_SOLVES = ['333', '333o', '333noob', '333oh', '333ni', '333ft'];
+const WHOLE_SOLVES: Record<Puzzle, string[]> = {
+  CUBE_2: ['222so', '222o', '2223', '222nb', '222easy'],
+  CUBE_3: ['333', '333o', '333noob', '333oh', '333ni', '333ft'],
+  CUBE_4: ['444wca', '444', '444m', '444yj', '444bld'],
+};
 
 type Json = Record<string, unknown>;
 
@@ -68,7 +73,7 @@ export function readCsTimerFile(text: string): CsTimerFile | null {
     return {
       id: Number(number),
       name: nameOf(data.name, number),
-      isUsable: isWholeCube(data),
+      puzzle: puzzleOf(data),
       rank: typeof data.rank === 'number' ? data.rank : Number(number),
       solves,
     };
@@ -77,7 +82,7 @@ export function readCsTimerFile(text: string): CsTimerFile | null {
     sessions: sessions
       .filter(({ solves }) => solves.length > 0)
       .toSorted((a, b) => a.rank - b.rank)
-      .map(({ id, name, isUsable, solves }) => ({ id, name, isUsable, solves })),
+      .map(({ id, name, puzzle, solves }) => ({ id, name, puzzle, solves })),
     undated,
   };
 }
@@ -97,9 +102,10 @@ function cut(text: string, length: number): string {
 }
 
 /** The kind of scramble decides it. Without one, csTimer uses those for the 3×3×3. */
-function isWholeCube({ opt, scr }: Json): boolean {
+function puzzleOf({ opt, scr }: Json): Puzzle | undefined {
   const kind = (isObject(opt) ? opt.scrType : undefined) ?? scr;
-  return kind === undefined || WHOLE_SOLVES.includes(String(kind));
+  if (kind === undefined) return USUAL_PUZZLE;
+  return PUZZLES.find((puzzle) => WHOLE_SOLVES[puzzle].includes(String(kind)));
 }
 
 /**

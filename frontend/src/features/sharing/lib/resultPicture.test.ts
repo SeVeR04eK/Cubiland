@@ -42,7 +42,13 @@ function fakeCanvas() {
 
 async function draw(result: Partial<SharedResult>) {
   const { canvas, texts, shapes } = fakeCanvas();
-  await drawResult(canvas, { title: 'Solve', time: '9.87', date: '26 December 2026', ...result });
+  await drawResult(canvas, {
+    title: 'Solve',
+    puzzle: 'CUBE_3',
+    time: '9.87',
+    date: '26 December 2026',
+    ...result,
+  });
   return { texts, words: texts.map(({ text }) => text), shapes: shapes.count };
 }
 
@@ -65,6 +71,20 @@ describe('drawResult', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     Reflect.deleteProperty(document, 'fonts');
+  });
+
+  it.each([
+    ['CUBE_2', "R U R'", 6 * 5],
+    ['CUBE_3', "R U R'", 6 * 10],
+    ['CUBE_4', "Rw U R'", 6 * 17],
+  ] as const)('draws the %s with all its stickers', async (puzzle, scramble, count) => {
+    expect((await draw({ puzzle, scramble })).shapes).toBe(count + SIGN);
+  });
+
+  it('leaves out a cube whose scramble it cannot read', async () => {
+    const { shapes, words } = await draw({ scramble: 'turn the top face' });
+    expect(shapes).toBe(SIGN);
+    expect(words).not.toContain('turn');
   });
 
   it('shows the time, the cube and the moves of a solve', async () => {
