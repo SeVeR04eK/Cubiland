@@ -147,7 +147,7 @@ A screen in the design does not mean that the page is part of the first release.
 
 ## 6. Future Expansion
 
-Premium adds two courses, the comparison of the months and two of the weekly challenges. Lessons as videos come later.
+Premium adds two courses, the videos of the lessons, the comparison of the months and two of the weekly challenges.
 
 ## 7. Information Architecture Reference
 

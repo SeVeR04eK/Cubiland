@@ -112,6 +112,7 @@ The table preserves the current product decisions and original prioritization. U
 - **Priority:** Should-have
 - **MVP:** No
 - **Premium:** Yes
+- **Decided 2026-12-26:** A video is not filmed. A cube does the moves of the lesson, and the text runs along as captions. The rules are in BR-LRN-010 and BR-PRE-012 in `../02-requirements/BUSINESS_RULES.md`.
 
 ### 2.12 Scramble of the Day
 
