@@ -1,0 +1,10 @@
+.guide {
+  margin: 8px 0 0;
+  color: var(--text-quiet);
+  font: var(--type-reading);
+}
+
+.moves {
+  color: var(--ink);
+  font-weight: 500;
+}

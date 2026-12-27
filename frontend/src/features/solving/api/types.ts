@@ -17,6 +17,8 @@ export interface TimedSolve {
   step_ends_ms?: number[] | null;
   penalty: Penalty;
   scramble: string | null;
+  /** The solution, if a connected cube has told it. The user can change it later. */
+  reconstruction?: string | null;
   solved_at: string;
 }
 
@@ -28,7 +30,7 @@ export interface SolveNotes {
 }
 
 /** A solve as the API returns it. */
-export interface Solve extends TimedSolve, SolveNotes {
+export interface Solve extends Omit<TimedSolve, 'reconstruction'>, SolveNotes {
   session_id: string;
   created_at: string;
   updated_at: string;

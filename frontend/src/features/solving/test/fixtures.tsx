@@ -272,6 +272,8 @@ export function stubSolvingApi(sessions = [session('session-1', 'Session 1')]) {
     sessions,
     solves: [] as Solve[],
     settings: DEFAULT_TIMER_SETTINGS as typeof DEFAULT_TIMER_SETTINGS & Partial<UserSettings>,
+    /** The parts that the server has switched on. */
+    features: {} as Record<string, boolean>,
     failures: {} as Record<string, Failure>,
     goals: new Map<string, number>(),
     requests: [] as { request: string; body?: unknown }[],
@@ -297,6 +299,7 @@ export function stubSolvingApi(sessions = [session('session-1', 'Session 1')]) {
   };
 
   function answer(method: string, path: string, query: URLSearchParams, body: unknown): Response {
+    if (path === '/features') return jsonResponse(200, api.features);
     if (path === '/users/me/settings') {
       if (method === 'PATCH')
         api.settings = { ...api.settings, ...(body as Partial<UserSettings>) };

@@ -1,11 +1,14 @@
 import { Keyboard, Settings, SkipForward, Timer } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
 import { cx } from '@/shared/lib/cx';
 import { type Puzzle, USUAL_PUZZLE } from '@/shared/lib/puzzles';
 import { Button, Skeleton, StatusMessage } from '@/shared/ui';
 
+import type { ScrambleProgress } from '../lib/scrambleProgress';
 import type { ScrambleState } from '../model/useScrambles';
+import { CubeGuide } from './CubeGuide';
 import styles from './Scramble.module.css';
 
 /** About how many moves the scrambles of a cube have. */
@@ -26,6 +29,10 @@ interface ScrambleProps {
   onTyping?: (isTyping: boolean) => void;
   /** Whether there can be another scramble instead of this one. */
   canSkip?: boolean;
+  /** How far the connected cube is; null without one. */
+  progress?: ScrambleProgress | null;
+  /** Another tool, after the others that change how solves are timed. */
+  tool?: ReactNode;
 }
 
 /** The moves that scramble the cube, in columns, and beside them what can be changed. */
@@ -39,6 +46,8 @@ export function Scramble({
   isTyping = false,
   onTyping,
   canSkip = true,
+  progress = null,
+  tool,
 }: ScrambleProps) {
   const hasFailed = scramble.status === 'error';
   const isLong = MOVE_COUNTS[puzzle] > 25;
@@ -52,10 +61,19 @@ export function Scramble({
         {scramble.status === 'ready' && (
           <p className={styles.moves}>
             {scramble.moves.split(' ').map((move, index) => (
-              <span key={index}>{move} </span>
+              <span
+                key={index}
+                className={cx(
+                  progress && index < progress.done && styles.done,
+                  progress?.wayBack?.length === 0 && index === progress.done && styles.next,
+                )}
+              >
+                {move}{' '}
+              </span>
             ))}
           </p>
         )}
+        {scramble.status === 'ready' && progress && <CubeGuide progress={progress} />}
         {scramble.status === 'loading' && isLong && (
           <p role="status" className={styles.wait}>
             Preparing the scramble. The first one for this cube takes a few seconds.
@@ -119,6 +137,7 @@ export function Scramble({
             )}
           </button>
         )}
+        {tool}
         {hasSettings && (
           <Link to="/settings" aria-label="Timer settings" className={styles.tool}>
             <Settings aria-hidden="true" size={18} />

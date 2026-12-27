@@ -146,6 +146,17 @@ const PREMIUM: TextSection = {
   ),
 };
 
+const BLUETOOTH: TextSection = {
+  question: 'What happens when I connect a timer or a cube?',
+  answer: (
+    <p>
+      Your browser talks to it directly. Cubiland gets only the solve, as with any other timer, and
+      from a cube also the turns that you made. If you type the address of a cube, it stays in your
+      browser.
+    </p>
+  ),
+};
+
 const GOOGLE: TextSection = {
   question: 'What happens when I sign in with Google?',
   answer: (
@@ -163,8 +174,10 @@ export function PrivacyPage() {
   const hasChat = useFeature('chat');
   const hasPremium = useFeature('premium');
   const hasGoogle = useFeature('google_sign_in');
+  const hasBluetooth = useFeature('bluetooth');
   const sections = SECTIONS.flatMap((section) => {
     if (hasChat && section.question === 'What do others see of me?') return [section, CHAT];
+    if (hasBluetooth && section.question === 'Are there cookies?') return [section, BLUETOOTH];
     if (section.question !== 'Who else gets data?') return [section];
     return [section, hasGoogle && GOOGLE, hasPremium && PREMIUM].filter((part) => part !== false);
   });

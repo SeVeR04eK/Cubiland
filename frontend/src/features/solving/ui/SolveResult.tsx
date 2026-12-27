@@ -78,7 +78,11 @@ export function SolveResult({
         )}
       </div>
       <p className={styles.hint}>
-        {isTyping ? 'Type the time of the next solve.' : <NextHint inspects={inspects} />}
+        {isTyping ? (
+          'Type the time of the next solve.'
+        ) : (
+          <NextHint inspects={inspects} puzzle={puzzle} />
+        )}
       </p>
     </>
   );

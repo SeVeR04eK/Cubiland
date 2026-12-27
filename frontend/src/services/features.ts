@@ -9,6 +9,8 @@ interface Features {
   premium: boolean;
   /** Users can sign in with their Google account, next to an email and a password. */
   google_sign_in: boolean;
+  /** A timer or a cube can be connected with Bluetooth. */
+  bluetooth: boolean;
 }
 
 export const featuresQuery = () =>
