@@ -5,6 +5,7 @@ import { loadEnv, type Plugin, type ProxyOptions } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 import { publicPages } from './vite/publicPages';
+import { serviceWorker } from './vite/serviceWorker';
 
 // 127.0.0.1 rather than localhost: Node may resolve localhost to ::1, while
 // Docker Compose publishes the API on 127.0.0.1 only.
@@ -53,6 +54,7 @@ export default defineConfig(({ mode }) => {
       react(),
       preloadTextFont,
       publicPages({ siteUrl: env.SITE_URL || DEFAULT_SITE_URL, alias: ALIAS }),
+      serviceWorker(),
     ],
     resolve: { alias: ALIAS },
     server: {

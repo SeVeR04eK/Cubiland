@@ -59,7 +59,11 @@
 
   /* Layout */
   --page-width: 1280px;
-  --page-margin: clamp(32px, 5.5556vw, 80px);
+  --page-margin: max(
+    clamp(32px, 5.5556vw, 80px),
+    env(safe-area-inset-left),
+    env(safe-area-inset-right)
+  );
   /* Aligns the content with a centred page on screens wider than the design. */
   --page-gutter: max(var(--page-margin), (100% - var(--page-width)) / 2);
 
@@ -120,7 +124,8 @@
 @media (max-width: 959px) {
   :root {
     --page-width: 720px;
-    --page-margin: 20px;
+    /* A phone on its side has its camera there. */
+    --page-margin: max(20px, env(safe-area-inset-left), env(safe-area-inset-right));
 
     --type-start: 600 46px / 49px var(--font);
     --tracking-start: -1.1px;

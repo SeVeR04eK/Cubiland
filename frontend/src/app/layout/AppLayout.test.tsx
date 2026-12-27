@@ -94,6 +94,24 @@ describe('AppLayout', () => {
     );
   });
 
+  it('explains on an iPhone how the app is installed, because only the user can do it', async () => {
+    Object.defineProperty(navigator, 'standalone', { value: false, configurable: true });
+    renderLayout();
+    const user = await openMenu();
+
+    await user.click(screen.getByRole('button', { name: 'Install the app' }));
+
+    expect(screen.getByRole('dialog', { name: 'Install the app' })).toHaveTextContent(
+      'Add to Home Screen',
+    );
+    cleanup();
+
+    Reflect.deleteProperty(navigator, 'standalone');
+    renderLayout();
+    await openMenu();
+    expect(screen.queryByRole('button', { name: 'Install the app' })).not.toBeInTheDocument();
+  });
+
   it('shows the logo, the destinations, the account and the page', () => {
     renderLayout('/account');
 

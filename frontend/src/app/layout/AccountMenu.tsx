@@ -28,6 +28,7 @@ import { usePopover } from '@/shared/lib/usePopover';
 import { Avatar } from '@/shared/ui';
 
 import styles from './AccountMenu.module.css';
+import { InstallItem } from './InstallItem';
 
 interface MenuLink {
   to: string;
@@ -134,6 +135,7 @@ export function AccountMenu() {
                 </Link>
               </li>
             ))}
+            <InstallItem />
           </ul>
           <button
             type="button"
