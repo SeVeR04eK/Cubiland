@@ -16,7 +16,10 @@ const queryClient = createQueryClient();
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <SessionGate queryClient={queryClient}>
+      <SessionGate
+        queryClient={queryClient}
+        openTimer={() => void router.navigate('/timer', { replace: true })}
+      >
         <RouterProvider router={router} />
       </SessionGate>
       <Toaster />

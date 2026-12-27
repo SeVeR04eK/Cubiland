@@ -23,8 +23,8 @@ import {
 import { SessionSheet, SHOWN_SOLVES } from './SessionSheet';
 import sheetStyles from './SessionSheet.module.css';
 import { SolveResult } from './SolveResult';
+import styles from './TimerNote.module.css';
 import { TimerScreen } from './TimerScreen';
-import styles from './VisitorTimer.module.css';
 
 const FROM_TIMER: LoginLocationState = { from: '/timer' };
 

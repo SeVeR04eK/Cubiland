@@ -19,6 +19,7 @@ import { resultOf } from '../lib/averages';
 import { remarkOn, type Standing } from '../lib/remark';
 import { changePenalty } from '../model/changePenalty';
 import { deleteSolve, restoreSolve } from '../model/deleteSolve';
+import { rememberSession } from '../model/offlineTimer';
 import { selectSession } from '../model/selectedSession';
 import {
   addUnsavedSolve,
@@ -92,6 +93,11 @@ export function MemberTimer({ userId }: { userId: string }) {
     void saveUnsavedSolves(queryClient, userId);
   }, [queryClient, userId]);
   useOfflineNote(() => void saveUnsavedSolves(queryClient, userId));
+
+  // For the timer without a connection.
+  useEffect(() => {
+    if (session) rememberSession(userId, session);
+  }, [userId, session]);
 
   // The scramble that the page was opened with is one of the 3×3×3.
   const isWaiting = useRef(given !== undefined);
