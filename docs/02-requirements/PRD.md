@@ -159,18 +159,11 @@ Detailed rules are specified in `BUSINESS_RULES.md`.
 
 ## 10. Monetisation
 
-Cubiland is planned to use a Free and Premium model.
+Cubiland has a free plan and Premium, a subscription that is paid every month or every year. What belongs to each plan, and what happens when a subscription ends, is defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), section 11.
 
-The product must define:
-- which capabilities are available to all users;
-- which capabilities or content require Premium;
-- how Premium access is granted and managed;
-- how subscription status affects access to content and features;
-- what happens when a subscription expires or is cancelled.
+**Decision confirmed 2026-11-22:** Premium subscriptions and payment integration are explicitly excluded from the MVP.
 
-The exact feature split, subscription plans, prices, billing intervals, trial policy, and regional availability are TBD. No specific paywall behaviour should be implemented until these decisions are approved.
-
-**Decision confirmed 2026-11-22:** Premium subscriptions and payment integration are explicitly excluded from the MVP. The provisional preferred payment solution for a future monetization phase is Stripe with Stripe Billing, but this is not an MVP requirement.
+**Decision confirmed 2026-12-26:** Premium is ready, with Stripe as the payment service, and stays switched off until the prices, the terms and the taxes are decided. Until then everything is free.
 
 ## 11. User and System Roles
 
@@ -231,14 +224,14 @@ The following questions are tracked as TBD decisions. Where a decision has alrea
 | 1 | What exact learning methods and course content are included in the MVP? | **Decided 2026-11-22** | Only the beginner 3×3×3 course is included in MVP. CFOP is excluded. |
 | 2 | Is CFOP included in the MVP, and what is the distinction between the CFOP and Full CFOP feature entries? | **Decided 2026-11-22** | Both CFOP and Full CFOP are excluded from MVP. |
 | 3 | What is the intended schedule, cadence, and notification channels for Lesson Reminders? | Open | Reminder functionality is intended as a cron-style reminder for users to take lessons. |
-| 4 | Which statistics are available to free users, and which require Premium? | Open | Original notation `50/50` retained. |
+| 4 | Which statistics are available to free users, and which require Premium? | **Decided 2026-12-26** | Only the comparison of the months requires Premium. |
 | 5 | Which challenges or tasks are included in the initial release? | **Decided 2026-11-22** | Practice challenges are excluded from MVP. |
 | 6 | How are user levels calculated, and what do they unlock? | **Decided 2026-12-26** | From the stars alone. A level unlocks nothing. |
 | 7 | How are stars awarded, and exactly how do they affect leaderboards? | **Decided 2026-12-26** | Each achievement brings a fixed number of stars. The stars have a leaderboard of their own. |
 | 8 | Which achievements exist, and which achievements award currency? | **Decided 2026-12-26** | The 14 achievements of `BUSINESS_RULES.md`, section 9. All but the two for lessons bring coins, as listed in section 8. |
 | 9 | What are the currency earning and spending rules? | **Decided 2026-12-26** | See `BUSINESS_RULES.md`, sections 8 and 10. |
 | 10 | Which cosmetic items are available in the shop at launch? | **Decided 2026-12-26** | Four kinds of timer digits, five mats and four sticker sets. |
-| 11 | What is the exact Free/Premium feature and content split? | Open | Premium is excluded from MVP. |
+| 11 | What is the exact Free/Premium feature and content split? | **Decided 2026-12-26** | See `BUSINESS_RULES.md`, section 11. |
 | 12 | What are the account, profile, and settings requirements? | Open | Only essential settings included in MVP. |
 | 13 | Which languages are supported initially? | Open | |
 | 14 | What administrative tools are required to manage courses, algorithms, and other content? | Partly decided | The admin panel is excluded from MVP. MVP course content is loaded from repository files with an import command (decided 2026-12-22). The panel that followed manages courses, sections and lessons and shows the visits; algorithms and exercises are open. |

@@ -135,7 +135,7 @@ Penalties, inspection settings, and millisecond precision are decided in the arc
 
 The solve history needs an account. It opens with the session that is current in the timer, newest solve first, and can show another session or all of them. A solve opens with its result, measured time, date, session and scramble. There the user can set or remove its penalty, write a note and the moves of the solution, or delete it after a confirmation; nothing else about a solve can be changed. A solve that is no DNF can also be shared as a picture with its time, scramble and date. The picture is made in the browser and never names the user.
 
-The available statistics, their formulas and the limit for very long histories are defined in section 6.1 of [BUSINESS_RULES.md](BUSINESS_RULES.md). They cover all solves or one session. Filtering by a time range and Premium restrictions are TBD. Statistics must be calculated from the applicable valid solve records and clearly identify the selected scope.
+The available statistics, their formulas and the limit for very long histories are defined in section 6.1 of [BUSINESS_RULES.md](BUSINESS_RULES.md). They cover all solves or one session. Filtering by a time range is TBD. Once Premium is switched on, comparing the months belongs to it. Statistics must be calculated from the applicable valid solve records and clearly identify the selected scope.
 
 The Performance page covers the saved solves of all sessions; each best average there comes from one session. The user can open the solves of a best average, with their session and the ones that are left out. The fastest saved solve is marked as the personal best there, in the solve history and in the solve details. The timer shows the current and best averages of the chosen session and marks the personal best of all solves. There, solves that are not saved yet count as well, and so do those of a visitor, so that the numbers match the solves on the screen.
 
@@ -174,16 +174,25 @@ Only cosmetic items are intended for the shop. The items, their prices and the o
 
 ## 13. Flow: Free and Premium Access
 
-**Decision confirmed 2026-11-22:** Premium subscriptions and payment integration are explicitly excluded from the MVP. This flow is retained for future phase planning. The provisional preferred payment solution for a future monetization phase is Stripe with Stripe Billing.
+Premium is not part of the MVP. It is ready since 2026-12-26 and switched off. As long as it is off, everything is free. Its pages do not exist then.
 
-1. User requests a course, lesson, feature, or other gated resource.
-2. System checks the user's current entitlement.
-3. If access is included in the user's entitlement, system grants access.
-4. If access requires Premium and the user does not have it, system presents the approved upgrade route.
-5. If the user obtains Premium, the entitlement is updated after confirmation from the subscription/payment provider.
-6. System grants access while the entitlement is active.
+1. User opens Premium from the account menu, the account page, or a place that says that something is part of Premium.
+2. The page compares the two plans. Visitors can read it as well.
+3. User chooses to get Premium. Visitors sign in first and come back to the same page.
+4. User chooses to pay every month or every year, and sees what is paid today.
+5. System leads to the payment page of Stripe, where the user enters the email address for the receipts and how to pay.
+6. After the payment, Stripe leads back and tells the server about it. The page waits for that, and then says that Premium has begun.
+7. The account page shows the plan, when it is paid again, and a way to the page of Stripe where the user can cancel, change how to pay, and see the receipts.
 
-Subscription provider, billing flow, cancellation, expiration, grace periods, refunds, and entitlement refresh rules are TBD. Access checks must be enforced server-side for protected resources.
+**Alternative paths**
+- User leaves the payment page: nothing is charged, and the choice of the plan is shown again.
+- The payment takes longer to arrive: the page says so, and that nobody has to pay again.
+- User already has Premium: the page offers the account page in place of a second subscription.
+- User cancels: Premium stays until the end of the time that is paid for, and the account page says until when.
+- A later payment fails: the account page says so. Premium stays while Stripe tries it again.
+- User deletes the account: the question says that Premium ends at once.
+
+The server checks each time whether a user has Premium. What the page shows is never enough.
 
 ## 14. Flow: Challenges and Competitions
 
@@ -271,7 +280,7 @@ The following journey-related policies are tracked as TBD.
 | 6 | History | Statistical recalculation after a change (editing and deleting solves decided in section 10) | **Decided** — statistics are calculated from the stored solves on every request |
 | 7 | Progression | Stars, levels, achievement, and currency calculation | **Decided 2026-12-26** — see `BUSINESS_RULES.md`, sections 7 to 9 |
 | 8 | Shop | Shop catalogue, purchase confirmation, and refund policy | **Decided 2026-12-26** — see `BUSINESS_RULES.md`, section 10. A purchase is confirmed in a dialog, and there are no refunds |
-| 9 | Monetisation | Free/Premium entitlement matrix and subscription lifecycle | **Decided 2026-11-22** | Excluded from MVP; retained for future phase. |
+| 9 | Monetisation | Free/Premium entitlement matrix and subscription lifecycle | **Decided 2026-12-26** | See `BUSINESS_RULES.md`, section 11. Ready but switched off. |
 | 10 | Social | Challenge, competition, and community scope | Open |
 | 11 | Settings | Privacy (account deletion decided in `BUSINESS_RULES.md`, BR-ACC-005; timer settings decided in `../04-architecture/API_DESIGN.md`, section 5.2) | Open |
 | 12 | Administration | Administrator permissions and content workflows | **Decided 2026-12-22** | Excluded from MVP; retained for future phase. |

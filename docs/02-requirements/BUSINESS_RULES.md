@@ -228,16 +228,22 @@ The digits change every large time, the mat the dark ground of every page, and t
 
 ## 11. Free and Premium Rules
 
-**Decision confirmed 2026-11-22:** Premium subscriptions and payment integration are explicitly excluded from the MVP. The rules in this section are retained for future phase planning. The provisional preferred payment solution for a future monetization phase is Stripe with Stripe Billing.
+Premium is not part of the MVP. It is ready since 2026-12-26 and switched off. As long as it is off, everything is free. The payment service is Stripe.
 
 | ID | Rule |
 |---|---|
-| BR-PRE-001 | Cubiland is planned to provide Free and Premium access models. |
+| BR-PRE-001 | Cubiland has a free plan and Premium. Premium is a subscription that is paid every month or every year. |
 | BR-PRE-002 | Access to restricted content and features depends on the user's current entitlement. |
-| BR-PRE-003 | The exact Free/Premium feature matrix is **TBD**. |
+| BR-PRE-003 | **Decided 2026-12-26:** Two things belong to Premium: the comparison of the months in the statistics (FR-STA-009), and two of the three weekly challenges. Everything else is free, also the beginner course, the timer, the solve history, the best times, the community and the shop. |
 | BR-PRE-004 | Premium status must be based on trusted subscription or entitlement data, not a client-provided flag. |
-| BR-PRE-005 | Subscription expiration, cancellation, grace periods, refunds, and entitlement revocation are **TBD**. |
+| BR-PRE-005 | **Decided 2026-12-26:** A cancelled subscription lasts until the end of the time that is paid for. If a payment fails, Premium stays while Stripe tries it again, and ends when Stripe gives up. Refunds are made by hand at Stripe and are **TBD**. |
 | BR-PRE-006 | Premium must not be assumed to grant gameplay advantages through cosmetic purchases. |
+| BR-PRE-007 | **Decided 2026-12-26:** With Premium, the two other challenges count from the week in which the subscription began. Coins that were earned stay after it ends. |
+| BR-PRE-008 | **Decided 2026-12-26:** Nothing is deleted when Premium ends. The months are shown again as soon as it is back. |
+| BR-PRE-009 | **Decided 2026-12-26:** Deleting an account ends its subscription at once. If Stripe cannot be reached, the account is not deleted either, so that nobody pays for an account that is gone. |
+| BR-PRE-010 | **Decided 2026-12-26:** Nobody can have two subscriptions at the same time. There is no trial period. |
+
+The design names 4.99 € a month and 49.90 € a year. The real prices are those at Stripe, and the pages show them from there.
 
 ## 12. Challenges and Competitions
 
@@ -289,15 +295,15 @@ The digits change every large time, the mat the dark ground of every page, and t
 | DEC-005 | Currency earning/spending rules | **Decided 2026-12-26** — see section 8 |
 | DEC-006 | Achievement catalogue and rewards | **Decided 2026-12-26** — see section 9 |
 | DEC-007 | Level and XP model | **Decided 2026-12-26** — see BR-LVL-002 and BR-LVL-003 |
-| DEC-008 | Free/Premium feature matrix | **Decided 2026-11-22** | Premium excluded from MVP. |
-| DEC-009 | Statistics included in Free and Premium | TBD |
+| DEC-008 | Free/Premium feature matrix | **Decided 2026-12-26** — see BR-PRE-003. |
+| DEC-009 | Statistics included in Free and Premium | **Decided 2026-12-26** — see BR-PRE-003. |
 | DEC-010 | Shop catalogue and prices | **Decided 2026-12-26** — see section 10 |
 | DEC-011 | Solve penalties and DNF treatment | **Decided 2026-12-23** | Stored per BR-SLV-003: `NONE`, `PLUS_TWO`, `DNF` enum with the raw measured duration preserved. Counted in statistics per section 6.1. |
 | DEC-012 | Competition and leaderboard rules | **Decided 2026-12-26** — see BR-CMP-002 to BR-CMP-009. |
 | DEC-013 | Challenge formats and rewards | **Decided 2026-12-26** — see BR-CHL-002 to BR-CHL-004. |
 | DEC-014 | Community moderation policy | **Partly decided 2026-12-26** — see BR-COM-002 and BR-COM-008. Who moderates the chat, and blocking other users, are TBD. |
 | DEC-015 | Initial languages | TBD |
-| DEC-016 | Subscription provider and lifecycle policy | **Decided 2026-11-22** | Premium excluded from MVP; Stripe is provisional future choice. |
+| DEC-016 | Subscription provider and lifecycle policy | **Decided 2026-12-26** — Stripe, see BR-PRE-005 to BR-PRE-010. Refunds and taxes are TBD. |
 | DEC-017 | Admin panel scope | **Decided 2026-12-22** | Excluded from MVP. |
 | DEC-018 | Timer scramble source | **Decided 2026-12-22** | Generated in the browser with cubing.js. |
 | DEC-019 | MVP course content source | **Decided 2026-12-22** | Repository files loaded with a backend import command. |

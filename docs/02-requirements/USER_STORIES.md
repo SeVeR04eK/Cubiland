@@ -76,7 +76,7 @@ Priorities below are provisional and must be reconciled with the approved Phase 
 | US-STA-01 | As a speedcuber, I want to see basic statistics for my solves so that I can understand my current performance. | Must |
 | US-STA-02 | As a speedcuber, I want to review performance over time so that I can identify improvement or regression. | Must |
 | US-STA-03 | As a speedcuber, I want to filter statistics by a relevant period or session so that I can analyse a specific part of my practice. | Should |
-| US-STA-04 | As a user, I want to understand which statistics are available on my plan so that I know what Premium adds. | TBD |
+| US-STA-04 | As a user, I want to understand which statistics are available on my plan so that I know what Premium adds. | Post-MVP |
 
 ## 8. Progression and Gamification
 
@@ -123,7 +123,7 @@ Priorities below are provisional and must be reconciled with the approved Phase 
 
 ## 12. Premium and Subscription
 
-**Decision confirmed 2026-11-22:** Premium subscriptions and payment integration are explicitly excluded from the MVP. The stories in this section are retained for future phase planning. The provisional preferred payment solution for a future monetization phase is Stripe with Stripe Billing.
+Premium is not part of the MVP. It is ready since 2026-12-26 and switched off. As long as it is off, everything is free.
 
 | ID | User story | Priority |
 |---|---|---|

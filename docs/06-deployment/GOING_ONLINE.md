@@ -16,6 +16,8 @@ yours. [DEPLOYMENT.md](DEPLOYMENT.md) has the commands.
       at the moment.
 - [ ] Who reads the reports about public profiles (`/admin/reports`), and how often.
       Nobody is told when a new one arrives. Read the community rules at `/rules`, too.
+- [ ] Whether to begin with [Premium](DEPLOYMENT.md#premium). It can wait: while it is
+      switched off, everything is free.
 - [ ] Read `/privacy` and have it checked. It describes what the software does. It
       cannot know your contracts, for example where your server is.
 
@@ -28,6 +30,7 @@ yours. [DEPLOYMENT.md](DEPLOYMENT.md) has the commands.
 | Emails | [Resend](https://resend.com) | Yes |
 | Backups | S3-compatible storage of another company than the server | Yes |
 | Pictures | A second bucket in S3-compatible storage; any provider | Only for profile pictures and for pictures that you upload for lessons |
+| Payments | [Stripe](https://stripe.com) | Only for Premium |
 | Uptime and heartbeats | [UptimeRobot](https://uptimerobot.com), [Healthchecks](https://healthchecks.io) | Recommended |
 | Errors | [Sentry](https://sentry.io) | Recommended |
 

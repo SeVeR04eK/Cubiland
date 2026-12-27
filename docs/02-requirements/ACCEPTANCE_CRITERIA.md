@@ -263,7 +263,7 @@ The conditions and stars are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), 
 
 ## 10. Premium Entitlements
 
-**Decision confirmed 2026-11-22:** Premium subscriptions and payment integration are explicitly excluded from the MVP. The criteria in this section are retained for future phase planning. The provisional preferred payment solution for a future monetization phase is Stripe with Stripe Billing.
+Premium is not part of the MVP. It is ready since 2026-12-26 and switched off. As long as it is off, everything is free.
 
 ### AC-PRE-01 — Active Premium access
 - **Given** a user has a valid active Premium entitlement,
@@ -278,7 +278,17 @@ The conditions and stars are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), 
 ### AC-PRE-03 — Expired entitlement
 - **Given** a Premium entitlement has expired according to the trusted entitlement source,
 - **When** the system evaluates access,
-- **Then** it applies the approved post-expiration access policy.
+- **Then** the months and two of the weekly challenges are locked again, and nothing that the user has saved or earned is deleted.
+
+### AC-PRE-04 — A cancelled subscription
+- **Given** a user has paid for a year and cancels after a month,
+- **When** they open the account page,
+- **Then** it says until when they have Premium, and they have it until then.
+
+### AC-PRE-05 — Premium that is switched off
+- **Given** Premium is switched off,
+- **When** anyone opens `/premium` or asks for a challenge or the months,
+- **Then** the page does not exist, and nothing is locked.
 
 ## 11. Administration
 
@@ -326,7 +336,7 @@ The following cannot be finalised until business rules are approved:
 - Timer precision, penalties, DNF, and scramble behaviour.
 - **Decided 2026-12-26:** Star thresholds, levels and the achievement catalogue are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), sections 7 and 9.
 - **Decided 2026-12-26:** Coin amounts, the items of the shop and their prices are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), sections 8 and 10.
-- **Decision confirmed 2026-11-22:** Free/Premium feature matrix and subscription lifecycle are excluded from MVP.
+- **Decision confirmed 2026-12-26:** The Free/Premium feature matrix and the subscription lifecycle are defined in `BUSINESS_RULES.md`, section 11.
 - Challenge and competition scoring, eligibility, and anti-cheat rules.
 - Community moderation and reporting outcomes.
 - Notification and reminder behaviour.

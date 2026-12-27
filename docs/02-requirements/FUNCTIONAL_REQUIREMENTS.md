@@ -188,18 +188,19 @@ Initial languages, content sources, editorial process, and localisation scope ar
 
 ## 13. Premium and Entitlements
 
-**Decision confirmed 2026-11-22:** Premium subscriptions and payment integration are explicitly excluded from the MVP. The requirements in this section are retained for future phase planning. The provisional preferred payment solution for a future monetization phase is Stripe with Stripe Billing.
+Premium is not part of the MVP. It is ready since 2026-12-26 and switched off. As long as it is off, everything is free. The rules are in [BUSINESS_RULES.md](BUSINESS_RULES.md), section 11.
 
 | ID | Requirement | Priority |
 |---|---|---|
-| FR-PRE-001 | The system MUST represent whether an account has an active Premium entitlement. | TBD (Post-MVP) |
-| FR-PRE-002 | The system MUST check entitlement before granting access to Premium-restricted resources. | TBD (Post-MVP) |
-| FR-PRE-003 | The system MUST distinguish Free access from Premium access according to an approved feature matrix. | TBD (Post-MVP) |
-| FR-PRE-004 | The system MUST update entitlement state based on trusted subscription status information. | TBD (Post-MVP) |
-| FR-PRE-005 | The system MUST handle entitlement expiration or cancellation according to an approved policy. | TBD (Post-MVP) |
-| FR-PRE-006 | The system SHOULD explain the access requirement when a user attempts to open Premium-restricted content. | TBD (Post-MVP) |
+| FR-PRE-001 | The system MUST represent whether an account has an active Premium entitlement. | MUST (Post-MVP) |
+| FR-PRE-002 | The system MUST check entitlement before granting access to Premium-restricted resources. | MUST (Post-MVP) |
+| FR-PRE-003 | The system MUST distinguish Free access from Premium access according to an approved feature matrix. | MUST (Post-MVP) |
+| FR-PRE-004 | The system MUST update entitlement state based on trusted subscription status information. | MUST (Post-MVP) |
+| FR-PRE-005 | The system MUST handle entitlement expiration or cancellation according to an approved policy. | MUST (Post-MVP) |
+| FR-PRE-006 | The system SHOULD explain the access requirement when a user attempts to open Premium-restricted content. | SHOULD (Post-MVP) |
+| FR-PRE-007 | The system MUST let users pay, change how they pay and cancel only on the pages of the payment service, and MUST NOT receive the number of a card. | MUST (Post-MVP) |
 
-Payment provider, subscription plans, pricing, trials, grace periods, refunds, cancellation UX, and regional rules are TBD.
+Refunds, taxes and regional rules are TBD.
 
 ## 14. Administration and Content Management
 

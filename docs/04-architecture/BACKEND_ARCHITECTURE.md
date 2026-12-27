@@ -366,6 +366,14 @@ The scrambles of the competition have to be the same for everyone, but only the 
 
 Holds the articles that administrators write about speedcubing. `NewsEditor` is for them, and `NewsService` for everyone. News uses no other module.
 
+### 5.16 Premium
+
+Knows who has a subscription. `PremiumService` leads users to the pages of Stripe and keeps a copy of their subscription ([ADR-0016](decisions/ADR-0016-payments-with-stripe-checkout.md)). `StripePayments` is the only class that talks to Stripe. Premium uses no other module, and does not know what belongs to it.
+
+What belongs to Premium is decided where it is offered: `free_challenges_of` in Progression, and `premium_user_id` in `src/composition/premium.py` for a whole route. Both use only the stored copy, so Cubiland works as usual while Stripe does not. Identity ends the subscription of a deleted account through its port `Subscriptions`.
+
+The module is switched on with `PREMIUM_ENABLED`. While it is off, everything is free.
+
 ## 6. Module Boundaries and Dependencies
 
 Modules should remain logically independent.

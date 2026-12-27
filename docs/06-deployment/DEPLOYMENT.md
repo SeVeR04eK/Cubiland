@@ -213,6 +213,71 @@ docker compose exec db psql -U cubiland \
   -c "DELETE FROM community_reports WHERE message_id IS NOT NULL"
 ```
 
+## Premium
+
+Premium is switched off, and everything is free. Users pay on the pages of
+[Stripe](https://stripe.com), which needs an account with your business and your bank.
+
+### Decide
+
+- The prices. The design has 4.99 € a month and 49.90 € a year.
+- The terms: who sells, how to cancel, and when somebody gets money back. In the EU,
+  consumers can usually withdraw from a contract within 14 days. Have them checked, put
+  them on a page, and link to it in Stripe's settings for Checkout.
+- The taxes. Selling to consumers in other countries can mean paying VAT there. Stripe
+  Tax can calculate it, but `StripePayments` does not ask for that yet.
+
+### Set Up Stripe
+
+Do all of this in the test mode first. It has keys, prices and messages of its own, and
+takes the card `4242 4242 4242 4242`.
+
+1. Create one product, "Cubiland Premium", with two recurring prices: one for each month
+   and one for each year.
+2. Save the settings of the customer portal. Let customers cancel at the end of the paid
+   time, change how they pay, and see their invoices. Without saved settings, nobody can
+   open it.
+3. Limit customers to one subscription in the settings for Checkout.
+4. Choose in the settings for failed payments that a subscription is cancelled when all
+   attempts have failed. Until then, the user keeps Premium.
+5. Create a restricted key that may write customers, Checkout sessions and sessions of
+   the customer portal, and read prices and subscriptions.
+6. Add a webhook endpoint for `https://<your domain>/api/v1/webhooks/stripe` with the
+   events `customer.subscription.created`, `customer.subscription.updated`,
+   `customer.subscription.deleted` and `customer.deleted`.
+
+### Switch It On
+
+Put these into `.env`, and start the API again with `docker compose up -d api`:
+
+| Setting | Value |
+|---|---|
+| `PREMIUM_ENABLED` | `true` |
+| `STRIPE_SECRET_KEY` | The restricted key, `rk_live_…` |
+| `STRIPE_WEBHOOK_SECRET` | The signing secret of the webhook endpoint, `whsec_…` |
+| `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_YEARLY` | The IDs of the two prices, `price_…` |
+
+Then buy Premium yourself, cancel it on the account page, and give yourself the money
+back in Stripe. The page about privacy says what Stripe gets as soon as Premium is on.
+
+A changed price needs a new price in Stripe and its ID in `.env`. Running subscriptions
+keep the old one.
+
+### Switch It Off
+
+End the subscriptions in Stripe first, because switching it off does not: people would
+pay for what is free then. Keep the four `STRIPE_*` settings, so that the messages still
+arrive and accounts can be deleted.
+
+### Try It on Your Computer
+
+The [Stripe CLI](https://docs.stripe.com/stripe-cli) brings the messages of the test mode
+to your computer. It prints the value for `STRIPE_WEBHOOK_SECRET`:
+
+``` bash
+stripe listen --forward-to localhost:8000/api/v1/webhooks/stripe
+```
+
 ## Visitors
 
 ``` bash

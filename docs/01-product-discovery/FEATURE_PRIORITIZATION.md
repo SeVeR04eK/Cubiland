@@ -86,7 +86,7 @@ The table preserves the current product decisions and original prioritization. U
 - **User value:** Help users understand performance, identify trends, and track improvement.
 - **Priority:** Must-have
 - **MVP:** Yes
-- **Premium:** 50/50 — original notation retained; exact Free/Premium split is an open decision.
+- **Premium:** Partly. **Decided 2026-12-26:** comparing the months belongs to Premium, and everything else is free.
 
 ### 2.9 Community Chat
 
@@ -102,7 +102,7 @@ The table preserves the current product decisions and original prioritization. U
 - **User value:** Add variety, motivation, and friendly competition to regular practice.
 - **Priority:** Nice-to-have
 - **MVP:** No
-- **Premium:** 50/50 — original notation retained; plan availability is an open decision.
+- **Premium:** Partly. **Decided 2026-12-26:** one of the three weekly challenges is free. Competitions are free.
 - **Decided 2026-12-26:** Every week has three challenges for everyone, which bring coins. The rules are in `../02-requirements/BUSINESS_RULES.md`, section 12.
 
 ### 2.11 Video Lessons
@@ -151,7 +151,7 @@ The table preserves the current product decisions and original prioritization. U
 - **User value:** Provide an additional reward loop and support cosmetic personalization.
 - **Priority:** Nice-to-have
 - **MVP:** No
-- **Premium:** 50/50 — original notation retained; exact availability for Free and Premium users is an open decision.
+- **Premium:** No. **Decided 2026-12-26:** everyone earns coins. Premium only adds the coins of two more challenges a week.
 - **Product rule:** Currency is separate from stars. It is intended for cosmetic purchases and does not provide gameplay or learning advantages.
 
 ### 2.17 Shop
@@ -160,7 +160,7 @@ The table preserves the current product decisions and original prioritization. U
 - **User value:** Allow users to personalize their experience and enjoy optional rewards.
 - **Priority:** Nice-to-have
 - **MVP:** No
-- **Premium:** TBD
+- **Premium:** No
 - **Product rule:** Cosmetic purchases are for personalization and do not provide gameplay advantages.
 
 ### 2.19 Competitions
@@ -226,16 +226,16 @@ The table preserves the current product decisions and original prioritization. U
 | Lesson Reminders | Should-have | No | No |
 | Full CFOP | Must-have | **No** | TBD |
 | Timer | Must-have | Yes | No |
-| Statistics and Analysis | Must-have | Yes | 50/50 |
+| Statistics and Analysis | Must-have | Yes | Partly |
 | Community Chat | Nice-to-have | No | No |
-| Tasks and Challenges | Nice-to-have | No | 50/50 |
+| Tasks and Challenges | Nice-to-have | No | Partly |
 | Video Lessons | Should-have | No | Yes |
 | Scramble of the Day | Nice-to-have | No | No |
 | Languages | Nice-to-have | No | No |
 | News of the Speedcubing World | Nice-to-have | No | No |
 | Premium Lessons | Should-have | No | Yes |
-| In-game Currency | Nice-to-have | **No** | 50/50 |
-| Shop | Nice-to-have | No | TBD |
+| In-game Currency | Nice-to-have | **No** | No |
+| Shop | Nice-to-have | No | No |
 | Competitions | Nice-to-have | No | No |
 | Settings | Must-have | **Partial** | No |
 | Stars | Should-have | No | No |
@@ -252,10 +252,10 @@ The following decisions will be resolved during Requirements Engineering. Where 
 | 1 | Final name, schedule, and behavior of Lesson Reminders | Open | Reminder functionality is intended as a cron-style reminder for users to take lessons. |
 | 2 | Relationship between the 3×3×3 CFOP course and Full CFOP | **Decided 2026-11-22** | Both are excluded from MVP and planned for future phases. |
 | 3 | Meaning of the original `Inc.` notation and exact CFOP MVP scope | **Decided 2026-11-22** | CFOP is excluded from MVP. |
-| 4 | Free/Premium division for Statistics and Analysis | Open | Original notation `50/50` retained. |
-| 5 | Free/Premium availability of Tasks and Challenges | Open | Original notation `50/50` retained. |
-| 6 | Free/Premium availability and earning rules for In-game Currency | Open | Original notation `50/50` retained. |
-| 7 | Free/Premium treatment of the Shop | Open | Cosmetic-only; no gameplay advantages. |
+| 4 | Free/Premium division for Statistics and Analysis | **Decided 2026-12-26** | Only comparing the months belongs to Premium. |
+| 5 | Free/Premium availability of Tasks and Challenges | **Decided 2026-12-26** | One of three weekly challenges is free. |
+| 6 | Free/Premium availability and earning rules for In-game Currency | **Decided 2026-12-26** | Free; see `../02-requirements/BUSINESS_RULES.md`, sections 8 and 11. |
+| 7 | Free/Premium treatment of the Shop | **Decided 2026-12-26** | Free. Cosmetic-only; no gameplay advantages. |
 | 8 | Meaning of the `50/50` MVP notation for Settings | **Decided 2026-11-22** | Only essential settings included in MVP. |
 | 9 | Star-awarding rules | Open | Stars are a score metric, not spendable currency. |
 | 10 | Achievement conditions and which achievements grant currency | Open | Selected achievements may grant currency. |
