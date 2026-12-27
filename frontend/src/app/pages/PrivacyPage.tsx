@@ -66,8 +66,8 @@ const SECTIONS: TextSection[] = [
     question: 'Are there cookies?',
     answer: (
       <p>
-        Two, and only after you sign in. One keeps you signed in, and the other protects your
-        account from requests of other sites. If a solve cannot be saved, your browser keeps it
+        Two that stay, and only after you sign in. One keeps you signed in, and the other protects
+        your account from requests of other sites. If a solve cannot be saved, your browser keeps it
         until it is. It also remembers your theme, the settings and the session of your timer, and
         what you use from the shop.
       </p>
@@ -146,14 +146,27 @@ const PREMIUM: TextSection = {
   ),
 };
 
+const GOOGLE: TextSection = {
+  question: 'What happens when I sign in with Google?',
+  answer: (
+    <p>
+      Google learns that you use Cubiland. It tells Cubiland your email address and a number that
+      stands for your Google account, and nothing else: not your name, not your picture, not your
+      contacts. Both are stored with your account until you disconnect Google or delete the account.
+      On the way, two more cookies keep your place for at most ten minutes.
+    </p>
+  ),
+};
+
 /** What happens with the data of the people who use Cubiland. */
 export function PrivacyPage() {
   const hasChat = useFeature('chat');
   const hasPremium = useFeature('premium');
+  const hasGoogle = useFeature('google_sign_in');
   const sections = SECTIONS.flatMap((section) => {
     if (hasChat && section.question === 'What do others see of me?') return [section, CHAT];
-    if (hasPremium && section.question === 'Who else gets data?') return [section, PREMIUM];
-    return [section];
+    if (section.question !== 'Who else gets data?') return [section];
+    return [section, hasGoogle && GOOGLE, hasPremium && PREMIUM].filter((part) => part !== false);
   });
   return (
     <TextPage

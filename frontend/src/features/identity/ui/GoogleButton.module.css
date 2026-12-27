@@ -1,0 +1,38 @@
+/*
+ * The colours, the frame and the distances are those that Google asks for, so they
+ * are not tokens: https://developers.google.com/identity/branding-guidelines
+ */
+[data-ground] button.google[type='button'] {
+  padding-inline: 12px;
+  border: 1px solid #747775;
+  background-color: #fff;
+  color: #1f1f1f;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-ground] button.google[type='button']:hover {
+    background-color: #f2f2f2;
+  }
+}
+
+@media screen {
+  :root[data-theme='dark'] [data-ground] button.google[type='button'] {
+    border-color: #8e918f;
+    background-color: #131314;
+    color: #e3e3e3;
+  }
+
+  :root[data-theme='dark'] [data-ground] button.google[type='button']:hover {
+    background-color: #232325;
+  }
+}
+
+.logo {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+.failure {
+  margin-top: 12px;
+}

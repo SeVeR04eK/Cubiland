@@ -2,17 +2,20 @@ import { type FormEvent, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 
 import { ApiError } from '@/services/api';
+import { useFeature } from '@/services/features';
 import { cx } from '@/shared/lib/cx';
 import { dailyScramble } from '@/shared/lib/dailyScramble';
 import { useMounted } from '@/shared/lib/useMounted';
 import { Button, Cube, PasswordField, StatusMessage, TextField, TextLink } from '@/shared/ui';
 
 import { loginErrorMessage } from '../lib/authErrors';
-import { safeRedirectPath } from '../lib/redirect';
+import { type LoginLocationState, pathAfterSignIn } from '../lib/redirect';
 import { type SignOutReason, useAuthStore } from '../model/authStore';
+import { useGoogleReturn } from '../model/useGoogleReturn';
 import styles from './AuthForm.module.css';
 import { AuthPage } from './AuthPage';
 import type { ForgotPasswordLocationState } from './ForgotPasswordPage';
+import { GoogleButton } from './GoogleButton';
 import type { ResendVerificationLocationState } from './ResendVerificationPage';
 import { TodaysScramble } from './TodaysScramble';
 
@@ -36,6 +39,8 @@ const SIGN_OUT_NOTICES: Record<SignOutReason, string> = {
   'other-tab': 'You signed out in another tab.',
 };
 
+const GOOGLE_FAILED = 'Google could not sign you in. Try it again, or use your password.';
+
 function validate(identifier: string, password: string): FieldErrors {
   const errors: FieldErrors = {};
   if (!identifier.trim()) errors.identifier = 'Enter your email or username.';
@@ -49,13 +54,18 @@ export function LoginPage() {
   const isMounted = useMounted();
   const login = useAuthStore((state) => state.login);
   const signOutReason = useAuthStore((state) => state.signOutReason);
+  const hasGoogle = useFeature('google_sign_in');
+  const fromGoogle = useGoogleReturn();
+  const nextPage = pathAfterSignIn(location);
 
   const [scramble] = useState(() => dailyScramble());
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
-  const [failure, setFailure] = useState<Failure | null>(null);
+  const [failure, setFailure] = useState<Failure | null>(
+    fromGoogle === 'failed' ? { message: GOOGLE_FAILED, rejected: false } : null,
+  );
 
   const identifierRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
@@ -84,13 +94,14 @@ export function LoginPage() {
       });
       return;
     }
-    await navigate(safeRedirectPath(location.state), { replace: true });
+    await navigate(nextPage, { replace: true });
   }
 
   // Saves typing the address again on the pages that ask for it.
   const typedEmail = identifier.includes('@') ? identifier.trim() : '';
   const recoveryState: ForgotPasswordLocationState = { email: typedEmail };
   const resendState: ResendVerificationLocationState = { email: typedEmail };
+  const registerState: LoginLocationState = { from: nextPage };
 
   return (
     <AuthPage
@@ -157,9 +168,12 @@ export function LoginPage() {
           Sign in
         </Button>
       </form>
+      {hasGoogle && (
+        <GoogleButton fullWidth purpose="SIGN_IN" returnTo={nextPage} className={styles.google} />
+      )}
       <p className={styles.below}>
         New here?{' '}
-        <TextLink to="/register" state={location.state}>
+        <TextLink to="/register" state={registerState}>
           Create an account
         </TextLink>
       </p>

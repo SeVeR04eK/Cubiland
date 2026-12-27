@@ -12,7 +12,9 @@ const MESSAGES = 'What happens with my messages in the chat?';
 
 const PAYING = 'What happens when I pay for Premium?';
 
-function openPage(features: { chat: boolean; premium: boolean }) {
+const GOOGLE = 'What happens when I sign in with Google?';
+
+function openPage(features: { chat: boolean; premium: boolean; google_sign_in?: boolean }) {
   stubApi({ '/features': { status: 200, body: features } });
   renderRoutes(
     [
@@ -44,10 +46,18 @@ describe('PrivacyPage', () => {
     expect(screen.queryByText(MESSAGES)).not.toBeInTheDocument();
   });
 
+  it('says what Google tells while users can sign in with it', async () => {
+    openPage({ chat: false, premium: true, google_sign_in: true });
+
+    expect(await screen.findByText(GOOGLE)).toBeVisible();
+    expect(screen.getByText(PAYING)).toBeVisible();
+  });
+
   it('does not mention a chat that is switched off', async () => {
     openPage({ chat: false, premium: false });
 
     expect(await screen.findByText('What do others see of me?')).toBeVisible();
+    expect(screen.queryByText(GOOGLE)).not.toBeInTheDocument();
     expect(screen.queryByText(MESSAGES)).not.toBeInTheDocument();
   });
 });

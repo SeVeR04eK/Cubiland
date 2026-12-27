@@ -44,7 +44,7 @@ function renderPage() {
 
 const stub = (answers: Parameters<typeof stubApi>[0] = {}) =>
   stubApi({
-    '/auth/account': { status: 200, body: { email: EMAIL, password_changed_at: null } },
+    '/auth/account': { status: 200, body: { email: EMAIL, has_password: true } },
     '/auth/password/change': { status: 204 },
     '/auth/password/forgot': { status: 204 },
     ...answers,
@@ -54,7 +54,8 @@ const requests = (path: string) =>
   vi.mocked(fetch).mock.calls.filter(([url]) => String(url).endsWith(path));
 
 async function change(current: string, next: string) {
-  if (current) await userEvent.type(screen.getByLabelText('Current password'), current);
+  const field = await screen.findByLabelText('Current password');
+  if (current) await userEvent.type(field, current);
   if (next) await userEvent.type(screen.getByLabelText('New password'), next);
   await userEvent.click(screen.getByRole('button', { name: 'Save password' }));
 }

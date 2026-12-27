@@ -76,8 +76,11 @@ export function changePassword(currentPassword: string, newPassword: string): Pr
   });
 }
 
-/** Deletes the account with everything that belongs to it, which also ends every session. */
-export function deleteAccount(password: string): Promise<void> {
+/**
+ * Deletes the account with everything that belongs to it, which also ends every
+ * session. A user without a password has to come from Google instead.
+ */
+export function deleteAccount(password?: string): Promise<void> {
   return apiRequest<void>('/auth/account/delete', {
     method: 'POST',
     body: { password },
@@ -85,8 +88,11 @@ export function deleteAccount(password: string): Promise<void> {
   });
 }
 
-/** Sends a link to the new address. The old one stays until the link is opened. */
-export function requestEmailChange(newEmail: string, password: string): Promise<void> {
+/**
+ * Sends a link to the new address. The old one stays until the link is opened.
+ * A user without a password has to come from Google instead.
+ */
+export function requestEmailChange(newEmail: string, password?: string): Promise<void> {
   return apiRequest<void>('/auth/email/change', {
     method: 'POST',
     body: { new_email: newEmail, password },

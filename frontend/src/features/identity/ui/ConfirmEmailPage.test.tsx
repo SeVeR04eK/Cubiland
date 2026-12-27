@@ -12,6 +12,8 @@ import { ConfirmEmailPage } from './ConfirmEmailPage';
 const ACCOUNT = {
   email: 'old@example.com',
   password_changed_at: null,
+  has_password: true,
+  google_email: null,
   pending_email: null,
   is_admin: false,
 };

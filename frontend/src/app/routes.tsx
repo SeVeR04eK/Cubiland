@@ -5,6 +5,8 @@ import {
   CheckEmailPage,
   ConfirmEmailPage,
   ForgotPasswordPage,
+  GoogleConnectPage,
+  GoogleRegisterPage,
   LoginPage,
   RegisterPage,
   RequireAdmin,
@@ -366,7 +368,9 @@ export const routes: RouteObject[] = [
         element: <RequireGuest />,
         children: [
           { path: 'login', element: <LoginPage /> },
+          { path: 'login/google', element: <GoogleConnectPage /> },
           { path: 'register', element: <RegisterPage /> },
+          { path: 'register/google', element: <GoogleRegisterPage /> },
           { path: 'check-email', element: <CheckEmailPage /> },
           { path: 'forgot-password', element: <ForgotPasswordPage /> },
           { path: 'resend-verification', element: <ResendVerificationPage /> },

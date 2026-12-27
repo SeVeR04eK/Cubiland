@@ -4,23 +4,28 @@ import { useNavigate } from 'react-router';
 
 import {
   accountErrorMessage,
+  accountQuery,
   authApi,
+  GoogleButton,
   PASSWORD_MAX_LENGTH,
   useAuthStore,
 } from '@/features/identity';
 import { subscriptionQuery } from '@/features/premium';
 import { ApiError, isUnconfirmed, REQUEST_TIMEOUT_MS, withDeadline } from '@/services/api';
 import { useFeature } from '@/services/features';
+import { loadFailure } from '@/shared/lib/loadFailure';
 import { useMounted } from '@/shared/lib/useMounted';
 import { Button, Dialog, PasswordField, toast } from '@/shared/ui';
 
 interface DeleteAccountQuestionProps {
   open: boolean;
+  /** Google has just confirmed who it is, which counts for ten minutes. */
+  isOwnerShown: boolean;
   onClose: () => void;
 }
 
-/** Asks for the password before the account is deleted. */
-export function DeleteAccountQuestion({ open, onClose }: DeleteAccountQuestionProps) {
+/** Asks for the password, or for the Google account in its place, before the account is deleted. */
+export function DeleteAccountQuestion({ open, isOwnerShown, onClose }: DeleteAccountQuestionProps) {
   const formId = useId();
   const navigate = useNavigate();
   const isMounted = useMounted();
@@ -29,11 +34,19 @@ export function DeleteAccountQuestion({ open, onClose }: DeleteAccountQuestionPr
   const [failure, setFailure] = useState<string>();
   const [isDeleting, setIsDeleting] = useState(false);
   const fieldRef = useRef<HTMLInputElement>(null);
+  const query = useQuery(accountQuery());
+  const account = query.data;
+  // Without the account, nobody knows what shows that it is the owner.
+  const { hasFailed, isRetrying, retry } = loadFailure([query]);
+  const hasPassword = account?.has_password ?? !hasFailed;
+  const [isShown, setIsShown] = useState(isOwnerShown);
+  const needsGoogle = account !== undefined && !hasPassword && !isShown;
   const hasPremium = useFeature('premium');
   const subscription = useQuery({ ...subscriptionQuery(), enabled: hasPremium }).data;
   // Also said while it is not known whether there is one.
   const premium = subscription ? 'your Premium subscription' : 'a Premium subscription';
   const mayPay = hasPremium && subscription !== null;
+  const problem = hasFailed ? 'Your account did not load. Check your connection.' : failure;
 
   function close() {
     // The request cannot be taken back once it is sent.
@@ -60,13 +73,13 @@ export function DeleteAccountQuestion({ open, onClose }: DeleteAccountQuestionPr
     event.preventDefault();
     if (isDeleting) return;
     setFailure(undefined);
-    if (!password) {
+    if (hasPassword && !password) {
       refuse('Enter your password.');
       return;
     }
 
     setIsDeleting(true);
-    const request = authApi.deleteAccount(password);
+    const request = authApi.deleteAccount(hasPassword ? password : undefined);
     try {
       await withDeadline(request, REQUEST_TIMEOUT_MS);
     } catch (reason) {
@@ -76,7 +89,11 @@ export function DeleteAccountQuestion({ open, onClose }: DeleteAccountQuestionPr
         void request.then(finish, () => useAuthStore.getState().checkSession('logout-all'));
         setFailure(`${accountErrorMessage(reason)} Your account may already be deleted.`);
       } else if (reason instanceof ApiError && reason.status === 400) {
-        refuse('This is not your password.');
+        if (hasPassword) refuse('This is not your password.');
+        else {
+          setIsShown(false);
+          setFailure('That was another Google account, or it is too long ago. Show it once more.');
+        }
       } else {
         setFailure(accountErrorMessage(reason));
       }
@@ -90,42 +107,61 @@ export function DeleteAccountQuestion({ open, onClose }: DeleteAccountQuestionPr
       open={open}
       onClose={close}
       title="Delete your account?"
-      description={`Your solves, lessons, stars and coins are deleted with it${mayPay ? `, and ${premium} ends at once` : ''}. This cannot be undone.`}
-      status={failure ? { tone: 'error', message: failure } : undefined}
+      description={`Your solves, lessons, stars and coins are deleted with it${mayPay ? `, and ${premium} ends at once` : ''}. This cannot be undone.${needsGoogle ? ` To show that it is you, go on as ${account?.google_email}.` : ''}`}
+      status={problem ? { tone: 'error', message: problem } : undefined}
       actions={
         <>
+          {hasFailed ? (
+            <Button loading={isRetrying} loadingLabel="Loading" onClick={retry}>
+              Load it again
+            </Button>
+          ) : needsGoogle ? (
+            <GoogleButton fullWidth purpose="CONFIRM" returnTo="/account" />
+          ) : (
+            <Button
+              kind="destructive"
+              type="submit"
+              form={formId}
+              loading={isDeleting}
+              loadingLabel="Deleting"
+            >
+              Delete account
+            </Button>
+          )}
           <Button
-            kind="destructive"
-            type="submit"
-            form={formId}
-            loading={isDeleting}
-            loadingLabel="Deleting"
+            kind="secondary"
+            fullWidth={needsGoogle}
+            // Without a field, the first button would get it, which deletes at once.
+            data-autofocus={!hasPassword || undefined}
+            disabled={isDeleting}
+            onClick={close}
           >
-            Delete account
-          </Button>
-          <Button kind="secondary" disabled={isDeleting} onClick={close}>
             Keep it
           </Button>
         </>
       }
     >
-      <form id={formId} noValidate style={{ marginTop: 16 }} onSubmit={handleSubmit}>
-        <PasswordField
-          ref={fieldRef}
-          data-autofocus
-          label="Password"
-          name="password"
-          autoComplete="current-password"
-          value={password}
-          maxLength={PASSWORD_MAX_LENGTH}
-          required
-          readOnly={isDeleting}
-          error={error}
-          onChange={(event) => {
-            setPassword(event.target.value);
-            setError(undefined);
-          }}
-        />
+      <form id={formId} noValidate onSubmit={handleSubmit}>
+        {hasPassword && (
+          <div style={{ marginTop: 16 }}>
+            <PasswordField
+              ref={fieldRef}
+              data-autofocus
+              label="Password"
+              name="password"
+              autoComplete="current-password"
+              value={password}
+              maxLength={PASSWORD_MAX_LENGTH}
+              required
+              readOnly={isDeleting}
+              error={error}
+              onChange={(event) => {
+                setPassword(event.target.value);
+                setError(undefined);
+              }}
+            />
+          </div>
+        )}
       </form>
     </Dialog>
   );

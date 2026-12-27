@@ -41,6 +41,8 @@ interface AuthState {
   initialize: () => Promise<void>;
   /** Signs in; throws ApiError so the form can show what went wrong. */
   login: (credentials: LoginCredentials) => Promise<CurrentUser>;
+  /** Signs in with whatever request opens a session, in the same way as `login`. */
+  openSession: (request: () => Promise<TokenResponse>) => Promise<CurrentUser>;
   logout: () => Promise<void>;
   /**
    * Signs out on every device; throws ApiError and stays signed in on
@@ -99,6 +101,19 @@ async function revokeSession(): Promise<boolean> {
   } finally {
     clearTimeout(timer);
   }
+}
+
+/**
+ * Ends the session whose sign-out has not reached the server, or fails. Needed before
+ * the user leaves for Google: on the way back, the app would end the new one instead.
+ */
+export async function finishPendingLogout(): Promise<void> {
+  if (!hasPendingLogout()) return;
+  // The cookies are gone, and the session with them: the server would refuse for good.
+  const hasSession = readCsrfToken() !== null;
+  if (hasSession && !(await revokeSession()))
+    throw new Error('The earlier session could not be ended.');
+  setPendingLogout(false);
 }
 
 /** The server rejected the credentials, as opposed to failing to answer. */
@@ -171,11 +186,13 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
     return run;
   },
 
-  login: async (credentials) => {
+  login: (credentials) => get().openSession(() => authApi.login(credentials)),
+
+  openSession: async (request) => {
     const csrfBefore = readCsrfToken();
     let tokens: TokenResponse;
     try {
-      tokens = await authApi.login(credentials);
+      tokens = await request();
     } catch (error) {
       // Cookies arrive before the body. If the answer broke off in between,
       // this browser holds a new session: show it now rather than on the

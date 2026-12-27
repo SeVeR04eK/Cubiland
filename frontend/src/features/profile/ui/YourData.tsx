@@ -15,9 +15,14 @@ async function downloadData() {
   saveFile(`cubiland-data-${day}.json`, 'application/json', JSON.stringify(data, null, 2));
 }
 
+interface YourDataProps {
+  /** Google has just confirmed that it is the owner who wants to delete the account. */
+  isOwnerShown: boolean;
+}
+
 /** Everything that is kept about the user: as a file, or gone for good. */
-export function YourData() {
-  const [deleting, setDeleting] = useState(false);
+export function YourData({ isOwnerShown }: YourDataProps) {
+  const [deleting, setDeleting] = useState(isOwnerShown);
   const download = useMutation({
     mutationFn: downloadData,
     onError: () => {
@@ -50,7 +55,11 @@ export function YourData() {
           Delete account
         </Button>
       </div>
-      <DeleteAccountQuestion open={deleting} onClose={() => setDeleting(false)} />
+      <DeleteAccountQuestion
+        open={deleting}
+        isOwnerShown={isOwnerShown}
+        onClose={() => setDeleting(false)}
+      />
     </section>
   );
 }

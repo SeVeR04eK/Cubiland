@@ -35,6 +35,10 @@
   margin-top: var(--above-submit);
 }
 
+.google {
+  margin-top: 12px;
+}
+
 .below {
   margin-top: 24px;
   color: var(--text-quiet);
@@ -105,7 +109,7 @@
     margin-top: 18px;
   }
 
-  .signIn + .below {
+  .signIn ~ .below {
     margin-block: 20px 28px;
   }
 
