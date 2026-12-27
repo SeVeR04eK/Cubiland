@@ -7,6 +7,7 @@ import { Button, LinkButton, toast } from '@/shared/ui';
 
 import type { TimedSolve } from '../api/types';
 import { calculateStatistics } from '../lib/averages';
+import { offerUndo } from '../lib/offerUndo';
 import { useOfflineTimer } from '../model/offlineTimer';
 import {
   addUnsavedSolve,
@@ -95,12 +96,7 @@ export function OfflineTimer({ userId, onConnect }: OfflineTimerProps) {
 
   function remove(solve: TimedSolve) {
     dropUnsavedSolve(solve.id);
-    toast.success('Solve deleted', {
-      action: {
-        label: 'Undo',
-        onSelect: () => addUnsavedSolve({ ...solve, user_id: userId, puzzle }),
-      },
-    });
+    offerUndo(() => addUnsavedSolve({ ...solve, user_id: userId, puzzle }));
   }
 
   let result;

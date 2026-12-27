@@ -75,7 +75,8 @@ type-check, tests, the build and the Docker image build.
 
 The tests in `e2e/` cover what only the whole application can show: signing up,
 confirming the email, signing in and out, replacing a forgotten password, timing
-without a connection, and what link previews and search engines read.
+without a connection, what link previews and search engines read, and whether the
+main pages keep to the rules of accessibility that a program can check.
 Install the browser once with `npx playwright install chromium`, and keep Docker
 running.
 
@@ -471,7 +472,8 @@ unsaved solve is older than the loaded ones, because it may already be stored. T
 user's solves with the same cube, not only of the session.
 
 **Changes.** `useSolveChanges` corrects the penalty of a saved solve, which is
-shown before the API answers, and deletes solves, which a message can undo.
+shown before the API answers, and deletes solves, which a message can undo until
+the next solve starts (`lib/offerUndo.ts`).
 Changes made in one place go through `showSavedSolve`, `showChangedSolve` or
 `forgetSolve` in `api/queries.ts`, which update every loaded list and the
 statistics.
@@ -528,7 +530,8 @@ timer. `lib/drills.ts` lists the ones that can be done, with their texts.
 - **`/practice/:drill?`** is the list with one drill open to be started. On a
   phone its card stands in its place in the list.
 - **`/practice/:drill/run`** is the drill itself, without the navigation. Answers
-  can be given with the keys 1 to 4. Stopping leaves no result.
+  can be given with the keys 1 to 4 while the focus is in the drill. Stopping leaves
+  no result.
 - **`/practice/:drill/result`** gets the finished drill as router state, so it also
   survives a reload.
 
@@ -854,6 +857,30 @@ it once, with a name that also fits while the page is loading.
 Toasts render behind an open modal dialog, which sits in the browser's top
 layer. Report the outcome of an action started in a dialog with the
 dialog's `status` prop instead.
+
+## Accessibility
+
+Every page has to meet WCAG 2.2 AA. `e2e/accessibility.spec.ts` runs
+[axe](https://github.com/dequelabs/axe-core) on the main pages in both themes. It
+finds missing names, low contrast and content outside of landmarks, but not whether
+a page makes sense without seeing it. For a new page, also check these by hand:
+
+- **Keyboard:** Tab reaches everything, in the order of the page, and the ring is
+  seen. What is dragged can also be moved with buttons (`CropDialog`). Single keys
+  other than the spacebar work only while the focus is in the part they belong to.
+- **Names:** an `aria-label` begins with the text that is seen, so that people who
+  speak to their computer can say it.
+- **A new page:** `usePageTitle` names it, and `PageAnnouncer` says that name to
+  screen readers. If the focus was on something that is gone, it goes to the page.
+- **Small screens and large text:** nothing is cut or needs scrolling to the side at
+  a width of 320 px, or with the
+  [text spacing](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html) of
+  WCAG.
+- **Contrast themes:** Chromium shows them under "Emulate CSS media feature
+  forced-colors". The system then sets all colours and removes shadows. A mark that
+  is only a colour needs `forced-color-adjust: none`, and a control without a border
+  gets one in `@media (forced-colors: active)`. `global.css` colours what is pressed
+  or current.
 
 ## Docker image
 

@@ -71,3 +71,9 @@
     padding-inline: 14px;
   }
 }
+
+@media (forced-colors: active) {
+  .answer {
+    border: 1px solid ButtonBorder;
+  }
+}

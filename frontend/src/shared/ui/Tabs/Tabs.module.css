@@ -21,6 +21,8 @@
   left: 0;
   height: 3px;
   background-color: transparent;
+  /* The colour is all there is to see. */
+  forced-color-adjust: none;
   content: '';
 }
 

@@ -54,3 +54,10 @@
 .icon {
   display: inline-flex;
 }
+
+@media (forced-colors: active) {
+  .filled,
+  .outline {
+    border: 1px solid ButtonBorder;
+  }
+}

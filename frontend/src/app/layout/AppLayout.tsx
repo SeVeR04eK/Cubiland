@@ -1,8 +1,9 @@
 import { ArrowLeft, BookOpen, ChartLine, Grid3x3, Repeat2, Timer, Users } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
 
 import { type LoginLocationState, useAuthStore } from '@/features/identity';
+import { endUndo } from '@/features/solving';
 import { cx } from '@/shared/lib/cx';
 import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
 import { ButtonLink, Logo, TopBarEndContext } from '@/shared/ui';
@@ -39,6 +40,10 @@ export function AppLayout() {
   const [topBarEnd, setTopBarEnd] = useState<HTMLElement | null>(null);
   // The start page shows visitors where to begin, so it has no tab bar.
   const hasTabBar = tabBar && (signedIn || pathname !== '/');
+
+  // Whoever goes to another part of the app no longer thinks of the solve.
+  const part = pathname.split('/')[1];
+  useEffect(() => endUndo, [part]);
 
   return (
     <div className={cx(styles.layout, hasTabBar && styles.hasTabBar)}>

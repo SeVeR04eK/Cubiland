@@ -44,6 +44,8 @@
   height: 10px;
   border-radius: 2px;
   background: var(--accent);
+  /* The colour is all there is to see. */
+  forced-color-adjust: none;
   box-shadow: 0 0 0 2px var(--ground);
   transform: translate(-50%, -50%);
 }

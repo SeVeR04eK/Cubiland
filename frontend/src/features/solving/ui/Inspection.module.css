@@ -14,6 +14,8 @@
   aspect-ratio: 1;
   border-radius: 20.5%;
   background-color: #fff;
+  /* The colour is all there is to see. */
+  forced-color-adjust: none;
   transition: background-color var(--duration-feedback) ease;
 }
 
@@ -108,5 +110,13 @@
 
   .cancel {
     margin-top: 8px;
+  }
+}
+
+/* The user can have chosen a white ground, on which a white one is not seen. */
+@media (forced-colors: active) {
+  .sticker {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
   }
 }

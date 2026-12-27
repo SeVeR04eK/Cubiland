@@ -2,6 +2,7 @@
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
+  outline: none;
   background-color: var(--ground);
   color: var(--ink);
 }
@@ -37,6 +38,8 @@
   aspect-ratio: 1;
   border-radius: 5px;
   background-color: var(--mat-control);
+  /* The colour is all there is to see. */
+  forced-color-adjust: none;
 }
 
 .right {
@@ -78,5 +81,13 @@
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+}
+
+/* The user can have chosen a white ground, on which a white one is not seen. */
+@media (forced-colors: active) {
+  .sticker {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
   }
 }

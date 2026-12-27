@@ -1,6 +1,6 @@
 .filter {
   flex: none;
-  max-width: 260px;
+  max-width: 100%;
   min-height: 44px;
   padding: 9px 18px;
   overflow: hidden;

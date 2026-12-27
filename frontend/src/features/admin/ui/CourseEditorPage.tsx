@@ -173,7 +173,7 @@ function CourseEditor({ course }: { course: AdminCourseOutline }) {
               <div className={styles.sectionActions}>
                 <TextLink to={newLessonPath(id, section.id)}>Write a lesson</TextLink>
                 <LinkButton
-                  aria-label={`Edit the section ${section.title}`}
+                  aria-label={`Edit section ${section.title}`}
                   onClick={() => setDialog({ kind: 'section', section })}
                 >
                   Edit section

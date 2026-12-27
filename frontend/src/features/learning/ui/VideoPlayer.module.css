@@ -109,6 +109,8 @@
   overflow: hidden;
   border-radius: 3px;
   background-color: var(--mat-control);
+  /* The colour is all there is to see. */
+  forced-color-adjust: none;
 }
 
 /* It grows without a new layout, because it does so with every frame. */

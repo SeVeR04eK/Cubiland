@@ -68,3 +68,15 @@
     width: 100%;
   }
 }
+
+/* There are no shadows then, so the edge needs a line of its own. */
+@media (forced-colors: active) {
+  .field {
+    outline: 1px solid ButtonBorder;
+    outline-offset: -1px;
+  }
+
+  .field:focus-within:has(.input:focus) {
+    outline: 3px solid Highlight;
+  }
+}

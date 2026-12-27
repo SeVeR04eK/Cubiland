@@ -74,7 +74,7 @@ describe('AppLayout', () => {
 
   async function openMenu() {
     const user = userEvent.setup();
-    await user.click(screen.getByRole('button', { name: 'Account menu' }));
+    await user.click(screen.getByRole('button', { name: /^Account menu/ }));
     return user;
   }
 
@@ -124,7 +124,7 @@ describe('AppLayout', () => {
       ['Statistics', '/statistics'],
       ['Community', '/community'],
     ]);
-    expect(screen.getByRole('button', { name: 'Account menu' })).toHaveTextContent('Speedy Cuber');
+    expect(screen.getByRole('button', { name: /^Account menu/ })).toHaveTextContent('Speedy Cuber');
     expect(screen.getByText('Account page')).toBeInTheDocument();
   });
 
@@ -145,7 +145,7 @@ describe('AppLayout', () => {
     setAuthState('anonymous');
     const router = renderLayout('/?board=ao5');
 
-    expect(screen.queryByRole('button', { name: 'Account menu' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Account menu/ })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Create account' })).toHaveAttribute(
       'href',
       '/register',
@@ -196,7 +196,7 @@ describe('AppLayout', () => {
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Account menu' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: /^Account menu/ })).toHaveFocus();
 
     await openMenu();
     await user.click(screen.getByText('Page'));

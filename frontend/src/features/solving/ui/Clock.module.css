@@ -124,3 +124,16 @@
     --clock-size: min(190px, 46.667vh, 88vw / var(--clock-width));
   }
 }
+
+/* That it is time to let go must be seen without the green. */
+@media (forced-colors: active) {
+  .backdrop.go {
+    background-color: Highlight;
+  }
+
+  /* On its own ground, and not on the one that every text gets from the system. */
+  .backdrop.go + .content {
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}

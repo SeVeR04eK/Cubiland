@@ -1,16 +1,18 @@
 import { useMutation } from '@tanstack/react-query';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from 'lucide-react';
 import {
   type KeyboardEvent,
   type PointerEvent,
   type RefObject,
   useEffect,
+  useId,
   useRef,
   useState,
 } from 'react';
 
 import type { CurrentUser } from '@/features/identity';
 import { pictureFile } from '@/shared/lib/pictureFile';
-import { Button, Dialog } from '@/shared/ui';
+import { Button, Dialog, IconButton } from '@/shared/ui';
 
 import * as profileApi from '../api/profileApi';
 import { type Crop, MAX_ZOOM, middleOf, moved, zoomed } from '../lib/pictureCrop';
@@ -27,6 +29,13 @@ const ARROWS: Record<string, readonly [right: number, down: number]> = {
   ArrowUp: [0, -STEP],
   ArrowDown: [0, STEP],
 };
+/** For those who can neither drag nor type. */
+const BUTTONS = [
+  { label: 'Move left', arrow: 'ArrowLeft', icon: ArrowLeft },
+  { label: 'Move up', arrow: 'ArrowUp', icon: ArrowUp },
+  { label: 'Move down', arrow: 'ArrowDown', icon: ArrowDown },
+  { label: 'Move right', arrow: 'ArrowRight', icon: ArrowRight },
+];
 
 interface CropDialogProps {
   /** The chosen picture. The dialog is open as long as there is one. */
@@ -54,7 +63,7 @@ export function CropDialog({ picture, onClose, onSaved }: CropDialogProps) {
       open={picture !== null}
       onClose={close}
       title="Choose what to show"
-      description="Drag the picture to move it."
+      description="Drag the picture or use the arrows to move it."
       status={
         saving.isError
           ? { tone: 'error', message: pictureFailure(saving.error, 'saved') }
@@ -112,6 +121,8 @@ function CropArea({ picture, canvasRef, disabled }: CropAreaProps) {
     move(...arrow);
   }
 
+  const size = useId();
+
   return (
     <div className={styles.area}>
       <canvas
@@ -126,9 +137,10 @@ function CropArea({ picture, canvasRef, disabled }: CropAreaProps) {
         onPointerMove={handlePointerMove}
         onKeyDown={handleKeyDown}
       />
-      <label className={styles.zoom}>
-        Size
+      <div className={styles.controls}>
+        <label htmlFor={size}>Size</label>
         <input
+          id={size}
           type="range"
           min={1}
           max={MAX_ZOOM}
@@ -141,7 +153,19 @@ function CropArea({ picture, canvasRef, disabled }: CropAreaProps) {
             setCrop((current) => zoomed(picture, current, next));
           }}
         />
-      </label>
+        <div role="group" aria-label="Place" className={styles.arrows}>
+          {BUTTONS.map(({ label, arrow, icon: Icon }) => (
+            <IconButton
+              key={arrow}
+              label={label}
+              icon={<Icon size={20} />}
+              variant="ghost"
+              disabled={disabled}
+              onClick={() => move(...ARROWS[arrow]!)}
+            />
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

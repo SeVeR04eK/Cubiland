@@ -77,6 +77,8 @@
   left: 0;
   height: 3px;
   background-color: var(--brand-azure);
+  /* The colour is all there is to see. */
+  forced-color-adjust: none;
   content: '';
 }
 

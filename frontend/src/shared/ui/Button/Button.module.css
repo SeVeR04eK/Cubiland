@@ -160,3 +160,10 @@
   color: var(--sheet-text);
   pointer-events: none;
 }
+
+/* Without its ground only the edge tells it from the text around it. */
+@media (forced-colors: active) {
+  .button {
+    border: 1px solid ButtonBorder;
+  }
+}

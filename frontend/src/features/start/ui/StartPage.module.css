@@ -28,6 +28,8 @@
 }
 
 .start {
+  /* Up to the cube, also where the user has chosen wider letters. */
+  max-width: min(670px, 46.5vw);
   font: var(--type-start);
   letter-spacing: var(--tracking-start);
 }
@@ -319,7 +321,8 @@
 
 .links {
   display: flex;
-  gap: 32px;
+  flex-wrap: wrap;
+  gap: 12px 32px;
 }
 
 .links > a {
@@ -357,8 +360,12 @@
     padding-top: 36px;
   }
 
+  .start,
   .promise {
     max-width: none;
+  }
+
+  .promise {
     margin-top: 16px;
   }
 
@@ -564,6 +571,6 @@
   }
 
   .links {
-    gap: 24px;
+    column-gap: 24px;
   }
 }

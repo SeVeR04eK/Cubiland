@@ -259,7 +259,9 @@ messages, loading shapes, the session list and the account menu.
 - **Dialogs:** the title says what happens and the first button repeats it. Red
   is only for things that cannot be brought back.
 - **Messages:** they appear at the foot of the page, with an action such as
-  "Undo" or "Try again" when there is one.
+  "Undo" or "Try again" when there is one. One with an action, or about something
+  that failed, stays until the user closes it or goes on; the others leave after
+  five seconds.
 
 ## 8. Component States
 
@@ -319,8 +321,12 @@ The widths in between are not designed, and not every desktop screen has a
 phone version (see the [Sitemap](Sitemap.md)). The app uses the layout for
 phones up to 959 px, and above that keeps the content at most 1280 px wide.
 
-Every device keeps full functionality; mobile is not a reduced version. The
-accessibility target is WCAG 2.2 AA.
+Every device keeps full functionality; mobile is not a reduced version. The pages
+work from a width of 320 px, also with wider letters and more space between lines.
+
+The accessibility target is WCAG 2.2 AA. With a contrast theme of Windows the
+colours of the user replace those of this document. Stickers, bars and other marks
+keep theirs, because the colour is all there is to see.
 
 ## 11. Implementation
 

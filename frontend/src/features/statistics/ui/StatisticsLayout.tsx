@@ -21,7 +21,7 @@ export function StatisticsLayout() {
     <>
       {/* A phone shows an open solve on a page of its own. */}
       {!(isPhone && isSolveOpen) && (
-        <div data-ground="mat" className={styles.head}>
+        <section aria-label="What is shown" data-ground="mat" className={styles.head}>
           <Tabs
             label="Statistics"
             tabs={[
@@ -37,7 +37,7 @@ export function StatisticsLayout() {
               onSelect={select}
             />
           )}
-        </div>
+        </section>
       )}
       <Outlet />
     </>

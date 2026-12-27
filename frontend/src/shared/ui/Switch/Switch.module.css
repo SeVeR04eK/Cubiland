@@ -6,6 +6,8 @@
   margin: 0;
   border-radius: var(--radius-control);
   background-color: var(--sheet-border);
+  /* The colour is all there is to see. */
+  forced-color-adjust: none;
   appearance: none;
   cursor: pointer;
   transition: background-color var(--duration-feedback) ease;
