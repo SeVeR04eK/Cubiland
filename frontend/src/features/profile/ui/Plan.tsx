@@ -1,13 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
-import {
-  openPortal,
-  type Subscription,
-  subscriptionQuery,
-  usePaymentPage,
-} from '@/features/premium';
+import { openPortal, type Subscription, subscriptionQuery } from '@/features/premium';
 import { formatLongDay } from '@/shared/lib/formatDate';
+import { useExternalPage } from '@/shared/lib/useExternalPage';
 import { LinkButton, Skeleton, TextLink, toast } from '@/shared/ui';
 
 import styles from './AccountPage.module.css';
@@ -57,7 +53,7 @@ function describe({ plan, period_ends_at, is_cancelled, is_past_due }: Subscript
 }
 
 function Manage() {
-  const { open, isOpening, error } = usePaymentPage(openPortal);
+  const { open, isOpening, error } = useExternalPage(openPortal);
   useEffect(() => {
     if (error) toast.error('Your plan could not be opened. Try it again later.');
   }, [error]);

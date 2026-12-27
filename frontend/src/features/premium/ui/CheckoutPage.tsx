@@ -5,6 +5,7 @@ import { useSearchParams } from 'react-router';
 import { ApiError } from '@/services/api';
 import { cx } from '@/shared/lib/cx';
 import { loadFailure } from '@/shared/lib/loadFailure';
+import { useExternalPage } from '@/shared/lib/useExternalPage';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { Button, ButtonLink, MatPage, Skeleton, StatusMessage } from '@/shared/ui';
 
@@ -16,7 +17,6 @@ import {
   subscriptionQuery,
 } from '../api/premiumApi';
 import { formatPrice, savingOf } from '../lib/prices';
-import { usePaymentPage } from '../model/usePaymentPage';
 import { AfterPayment } from './AfterPayment';
 import styles from './CheckoutPage.module.css';
 
@@ -72,7 +72,7 @@ export function CheckoutPage() {
 function PlanForm({ prices }: { prices: PlanPrice[] }) {
   const group = useId();
   const [plan, setPlan] = useState<Plan>('YEARLY');
-  const { open, isOpening, error } = usePaymentPage(startCheckout);
+  const { open, isOpening, error } = useExternalPage(startCheckout);
   const priceOf = (wanted: Plan) => prices.find((price) => price.plan === wanted);
   const monthly = priceOf('MONTHLY');
   const yearly = priceOf('YEARLY');
