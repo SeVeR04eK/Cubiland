@@ -1,0 +1,60 @@
+.sheet {
+  flex: 1;
+  padding: 64px var(--page-gutter) 96px;
+}
+
+.article {
+  display: grid;
+  grid-template-columns: minmax(0, 400fr) minmax(0, 792fr);
+  column-gap: clamp(40px, 6.1111vw, 88px);
+}
+
+.title {
+  font: var(--type-page-title);
+  letter-spacing: var(--tracking-page-title);
+  overflow-wrap: anywhere;
+}
+
+.date {
+  margin-top: 12px;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.text {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  max-width: 680px;
+  margin-top: 6px;
+  font: var(--type-reading);
+  overflow-wrap: anywhere;
+}
+
+/* A line that the author has ended stays one. */
+.text > p {
+  white-space: pre-line;
+}
+
+.source {
+  color: var(--text-quiet);
+}
+
+.source a {
+  font: inherit;
+}
+
+@media (max-width: 959px) {
+  .sheet {
+    padding-block: 28px 48px;
+  }
+
+  .article {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 24px;
+  }
+
+  .text {
+    margin-top: 0;
+  }
+}

@@ -6,6 +6,7 @@ import styles from './AdminLayout.module.css';
 
 const TABS = [
   { to: '/admin', label: 'Courses', end: true },
+  { to: '/admin/news', label: 'News' },
   { to: '/admin/visits', label: 'Visits' },
   { to: '/admin/reports', label: 'Reports' },
 ];

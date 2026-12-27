@@ -41,6 +41,7 @@ import {
 import { AchievementsPage, ProfileLayout, StarsPage } from '@/features/progression';
 import { CoinsPage, ShopLayout, ShopPage, TryOut, YoursPage } from '@/features/shop';
 import { TimerPage } from '@/features/solving';
+import { ArticlePage, NEWS_PATH, NewsPage } from '@/features/news';
 import {
   BestAveragePage,
   PerformancePage,
@@ -73,6 +74,11 @@ function toStatistics({ params, request }: LoaderFunctionArgs) {
 const adminPage = (name: keyof typeof import('@/features/admin')) => async () => ({
   Component: (await import('@/features/admin'))[name],
 });
+
+const BACK_TO_NEWS: PageFrame = {
+  back: { label: 'News', to: () => '/admin/news' },
+  tabBar: false,
+};
 
 const BACK_TO_COURSE: PageFrame = {
   back: { label: 'Course', to: ({ courseId }) => `/admin/courses/${courseId}` },
@@ -158,9 +164,20 @@ export const routes: RouteObject[] = [
                         lazy: adminPage('AdminLayout'),
                         children: [
                           { index: true, lazy: adminPage('CoursesPage') },
+                          { path: 'news', lazy: adminPage('ArticlesPage') },
                           { path: 'visits', lazy: adminPage('VisitsPage') },
                           { path: 'reports', lazy: adminPage('ReportsPage') },
                         ],
+                      },
+                      {
+                        path: 'news/new',
+                        lazy: adminPage('NewArticlePage'),
+                        handle: BACK_TO_NEWS,
+                      },
+                      {
+                        path: 'news/:articleId',
+                        lazy: adminPage('ArticleEditorPage'),
+                        handle: BACK_TO_NEWS,
                       },
                       {
                         path: 'courses/:courseId',
@@ -265,6 +282,7 @@ export const routes: RouteObject[] = [
                   { index: true, element: <LeaderboardPage /> },
                   { path: 'competition', element: <CompetitionPage /> },
                   { path: 'challenges', element: <ChallengesPage /> },
+                  { path: 'news', element: <NewsPage /> },
                   {
                     element: <RequireAuth />,
                     children: [{ path: 'friends', element: <FriendsPage /> }],
@@ -284,6 +302,11 @@ export const routes: RouteObject[] = [
                     } satisfies PageFrame,
                   },
                 ],
+              },
+              {
+                path: 'community/news/:slug',
+                element: <ArticlePage />,
+                handle: { back: { label: 'News', to: () => NEWS_PATH } } satisfies PageFrame,
               },
               { path: 'people/:username', element: <PersonPage /> },
               { path: 'friends', element: <InvitationPage /> },

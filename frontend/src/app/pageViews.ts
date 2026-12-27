@@ -7,7 +7,15 @@ type Router = Pick<ReturnType<typeof createBrowserRouter>, 'state' | 'subscribe'
 /** Long enough that a page which only leads on to another is not counted. */
 const SETTLED_AFTER_MS = 1000;
 /** The parameters that say which content a page shows. Others can belong to a user. */
-const CONTENT_PARAMS = new Set(['answer', 'average', 'caseId', 'courseId', 'drill', 'lessonId']);
+const CONTENT_PARAMS = new Set([
+  'answer',
+  'average',
+  'caseId',
+  'courseId',
+  'drill',
+  'lessonId',
+  'slug',
+]);
 
 /**
  * Tells the API which pages are opened, so that it can count them. It sends
