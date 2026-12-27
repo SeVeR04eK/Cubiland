@@ -134,6 +134,7 @@ export function CourseDialog({
             options={LEVELS}
             value={values.skill_level}
             disabled={change.isPending}
+            className={styles.options}
             onChange={(skill_level) => setTyped({ ...typed, skill_level })}
           />
         </div>

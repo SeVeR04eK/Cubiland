@@ -75,9 +75,12 @@
 }
 
 /* Set by script. Until then nothing of the copy is shown. */
+/* The copy lies as the row does, which can be a column where there is little room. */
 .selected {
   position: absolute;
   inset: 0;
+  flex-direction: inherit;
+  align-items: inherit;
   clip-path: inset(50%);
   pointer-events: none;
   transition: clip-path var(--duration-transition) var(--easing-out);
