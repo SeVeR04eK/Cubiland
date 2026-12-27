@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useMutation } from '@tanstack/react-query';
 
 import { type CurrentUser, useAuthStore } from '@/features/identity';
@@ -15,8 +17,8 @@ export function PublicProfile({ user }: { user: CurrentUser }) {
     mutationFn: (is_public: boolean) => updateProfile({ is_public }),
     onSuccess: updateUser,
     onError: () => {
-      toast.error('Your profile was not changed', {
-        description: 'Check your connection, then try again.',
+      toast.error(t`Your profile was not changed`, {
+        description: t`Check your connection, then try again.`,
       });
     },
   });
@@ -27,10 +29,10 @@ export function PublicProfile({ user }: { user: CurrentUser }) {
     const link = new URL(path, window.location.origin).href;
     try {
       await navigator.clipboard.writeText(link);
-      toast.success('Link copied');
+      toast.success(t`Link copied`);
     } catch {
       // Some browsers refuse it. The link can still be copied by hand.
-      toast.error('The link was not copied', { description: link });
+      toast.error(t`The link was not copied`, { description: link });
     }
   }
 
@@ -38,10 +40,10 @@ export function PublicProfile({ user }: { user: CurrentUser }) {
     <section aria-labelledby="public-profile">
       <div className={styles.switchRow}>
         <h2 id="public-profile" className={styles.signOutHeading}>
-          Public profile
+          <Trans>Public profile</Trans>
         </h2>
         <Switch
-          label="Public profile"
+          label={t`Public profile`}
           describedBy="public-profile-text"
           checked={isPublic}
           disabled={change.isPending}
@@ -49,23 +51,31 @@ export function PublicProfile({ user }: { user: CurrentUser }) {
         />
       </div>
       <p id="public-profile-text" className={styles.explanation}>
-        If on, everyone can see your picture, names, bio, best times, stars and patterns, and you
-        have a place on the <TextLink to="/community">leaderboards</TextLink> and in competitions.
-        If off, only your <TextLink to="/community/friends">friends</TextLink> see your profile.
-        Your email, sessions and other solves always stay private. The{' '}
-        <TextLink to="/rules">community rules</TextLink> apply.
+        <Trans>
+          If on, everyone can see your picture, names, bio, best times, stars and patterns, and you
+          have a place on the <TextLink to="/community">leaderboards</TextLink> and in competitions.
+          If off, only your <TextLink to="/community/friends">friends</TextLink> see your profile.
+          Your email, sessions and other solves always stay private. The{' '}
+          <TextLink to="/rules">community rules</TextLink> apply.
+        </Trans>
       </p>
       {user.is_hidden && (
         <p className={styles.explanation}>
-          An administrator has hidden your profile, so others do not see it at the moment. If you
-          think that this is wrong, write to{' '}
-          <TextLink to={`mailto:${env.contactEmail}`}>{env.contactEmail}</TextLink>.
+          <Trans>
+            An administrator has hidden your profile, so others do not see it at the moment. If you
+            think that this is wrong, write to{' '}
+            <TextLink to={`mailto:${env.contactEmail}`}>{env.contactEmail}</TextLink>.
+          </Trans>
         </p>
       )}
       <p className={styles.links}>
-        <TextLink to={path}>See your profile</TextLink>
+        <TextLink to={path}>
+          <Trans>See your profile</Trans>
+        </TextLink>
         {isPublic && !user.is_hidden && (
-          <LinkButton onClick={() => void copyLink()}>Copy the link</LinkButton>
+          <LinkButton onClick={() => void copyLink()}>
+            <Trans>Copy the link</Trans>
+          </LinkButton>
         )}
       </p>
     </section>

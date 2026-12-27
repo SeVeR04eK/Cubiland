@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { type FormEvent, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -45,7 +47,7 @@ export function ChangePasswordPage() {
 
 /** For a user who has only signed in with Google until now. */
 function FirstPassword({ user, email }: { user: CurrentUser; email: string }) {
-  usePageTitle('Choose a password');
+  usePageTitle(t`Choose a password`);
   const link = usePasswordLink();
   return (
     <main className={accountStyles.page}>
@@ -56,27 +58,31 @@ function FirstPassword({ user, email }: { user: CurrentUser; email: string }) {
         username={user.username}
       >
         <p className={styles.note}>
-          Google goes on working. You can disconnect it once you have a password.
+          <Trans>Google goes on working. You can disconnect it once you have a password.</Trans>
         </p>
       </ProfileMat>
       <div data-ground="sheet" className={accountStyles.sheet}>
         <div>
-          <h1 className={styles.title}>Choose a password</h1>
+          <h1 className={styles.title}>
+            <Trans>Choose a password</Trans>
+          </h1>
           <div className={styles.form}>
             <p>
-              We send a link to <strong>{email}</strong>. It opens the page on which you choose your
-              password. After that you are signed out everywhere and sign in again.
+              <Trans>
+                We send a link to <strong>{email}</strong>. It opens the page on which you choose
+                your password. After that you are signed out everywhere and sign in again.
+              </Trans>
             </p>
             <div className={styles.actions}>
               <Button
                 loading={link.isPending}
-                loadingLabel="Sending"
+                loadingLabel={t`Sending`}
                 onClick={() => link.mutate(email)}
               >
-                Send the link
+                <Trans>Send the link</Trans>
               </Button>
               <ButtonLink to="/account" kind="secondary">
-                Cancel
+                <Trans>Cancel</Trans>
               </ButtonLink>
             </div>
           </div>
@@ -87,7 +93,7 @@ function FirstPassword({ user, email }: { user: CurrentUser; email: string }) {
 }
 
 function PasswordEditor({ user }: { user: CurrentUser }) {
-  usePageTitle('Change password');
+  usePageTitle(t`Change password`);
   const navigate = useNavigate();
   const isMounted = useMounted();
   const [current, setCurrent] = useState('');
@@ -122,10 +128,10 @@ function PasswordEditor({ user }: { user: CurrentUser }) {
     if (isSaving) return;
     setFailure(undefined);
     const found: PasswordErrors = {
-      current: current ? undefined : 'Enter your current password.',
+      current: current ? undefined : t`Enter your current password.`,
       next:
         current && current === next
-          ? 'This is your current password. Choose another.'
+          ? t`This is your current password. Choose another.`
           : validateNewPassword(next),
     };
     if (found.current || found.next) {
@@ -142,9 +148,9 @@ function PasswordEditor({ user }: { user: CurrentUser }) {
       if (isUnconfirmed(error)) {
         // The server may still save it, or have saved it.
         void request.then(finish, () => useAuthStore.getState().checkSession('logout-all'));
-        setFailure(`${accountErrorMessage(error)} Your new password may already be saved.`);
+        setFailure(`${accountErrorMessage(error)} ${t`Your new password may already be saved.`}`);
       } else if (error instanceof ApiError && error.status === 400) {
-        refuse({ current: 'This is not your current password.' });
+        refuse({ current: t`This is not your current password.` });
       } else if (error instanceof ApiError && error.status === 422) {
         refuse({ next: PASSWORD_REFUSED });
       } else {
@@ -164,12 +170,16 @@ function PasswordEditor({ user }: { user: CurrentUser }) {
         username={user.username}
       >
         <p className={styles.note}>
-          With a new password you are signed out everywhere. Sign in again on each device you use.
+          <Trans>
+            With a new password you are signed out everywhere. Sign in again on each device you use.
+          </Trans>
         </p>
       </ProfileMat>
       <div data-ground="sheet" className={accountStyles.sheet}>
         <div>
-          <h1 className={styles.title}>Change password</h1>
+          <h1 className={styles.title}>
+            <Trans>Change password</Trans>
+          </h1>
           <form className={styles.form} noValidate onSubmit={handleSubmit}>
             {failure && (
               <StatusMessage tone="error" boxed>
@@ -178,7 +188,7 @@ function PasswordEditor({ user }: { user: CurrentUser }) {
             )}
             <PasswordField
               ref={currentRef}
-              label="Current password"
+              label={t`Current password`}
               name="current-password"
               autoComplete="current-password"
               value={current}
@@ -193,10 +203,10 @@ function PasswordEditor({ user }: { user: CurrentUser }) {
             />
             <PasswordField
               ref={nextRef}
-              label="New password"
+              label={t`New password`}
               name="new-password"
               autoComplete="new-password"
-              hint={`At least ${PASSWORD_MIN_LENGTH} characters.`}
+              hint={t`At least ${PASSWORD_MIN_LENGTH} characters.`}
               value={next}
               maxLength={PASSWORD_MAX_LENGTH}
               required
@@ -208,11 +218,11 @@ function PasswordEditor({ user }: { user: CurrentUser }) {
               }}
             />
             <div className={styles.actions}>
-              <Button type="submit" loading={isSaving} loadingLabel="Saving">
-                Save password
+              <Button type="submit" loading={isSaving} loadingLabel={t`Saving`}>
+                <Trans>Save password</Trans>
               </Button>
               <ButtonLink to="/account" kind="secondary">
-                Cancel
+                <Trans>Cancel</Trans>
               </ButtonLink>
             </div>
           </form>
@@ -228,12 +238,12 @@ function usePasswordLink() {
   return useMutation({
     mutationFn: authApi.requestPasswordReset,
     onSuccess: (_, address) =>
-      toast.success('We have sent you a link', {
-        description: `Open the email to ${address} to choose a new password.`,
+      toast.success(t`We have sent you a link`, {
+        description: t`Open the email to ${address} to choose a new password.`,
       }),
     onError: () =>
-      toast.error('The link could not be sent', {
-        description: 'Your password has not changed. Try again in a moment.',
+      toast.error(t`The link could not be sent`, {
+        description: t`Your password has not changed. Try again in a moment.`,
       }),
   });
 }
@@ -246,15 +256,17 @@ function ForgottenPassword() {
 
   return (
     <p className={styles.forgotten}>
-      You don’t remember it?{' '}
-      <LinkButton
-        aria-disabled={link.isPending}
-        onClick={() => !link.isPending && link.mutate(email)}
-      >
-        Get a link by email
-      </LinkButton>
+      <Trans>
+        You don’t remember it?{' '}
+        <LinkButton
+          aria-disabled={link.isPending}
+          onClick={() => !link.isPending && link.mutate(email)}
+        >
+          Get a link by email
+        </LinkButton>
+      </Trans>
       <span role="status" className="visually-hidden">
-        {link.isPending && 'Sending the link'}
+        {link.isPending && t`Sending the link`}
       </span>
     </p>
   );

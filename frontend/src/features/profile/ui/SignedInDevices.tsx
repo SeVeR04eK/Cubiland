@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
 
@@ -8,8 +10,8 @@ import { endSession, type Session, sessionsQuery } from '../api/sessionsApi';
 import styles from './AccountPage.module.css';
 
 function deviceName({ browser, system }: Session): string {
-  if (browser && system) return `${browser} on ${system}`;
-  return browser ?? (system ? `A browser on ${system}` : 'Unknown device');
+  if (browser && system) return t`${browser} on ${system}`;
+  return browser ?? (system ? t`A browser on ${system}` : t`Unknown device`);
 }
 
 /** Where the user is signed in, with a way to sign out there. */
@@ -35,8 +37,10 @@ export function SignedInDevices() {
   } else if (sessions.isError) {
     content = (
       <p className={styles.notLoaded}>
-        Your devices could not be loaded.{' '}
-        <LinkButton onClick={() => void sessions.refetch()}>Load again</LinkButton>
+        <Trans>
+          Your devices could not be loaded.{' '}
+          <LinkButton onClick={() => void sessions.refetch()}>Load again</LinkButton>
+        </Trans>
       </p>
     );
   }
@@ -44,7 +48,7 @@ export function SignedInDevices() {
   return (
     <section aria-labelledby="devices">
       <h2 ref={headingRef} id="devices" tabIndex={-1} className={styles.heading}>
-        Signed-in devices
+        <Trans>Signed-in devices</Trans>
       </h2>
       {content}
     </section>
@@ -68,10 +72,10 @@ function Device({ session, onFocusLost }: DeviceProps) {
       queryClient.setQueryData(sessionsQuery().queryKey, (sessions) =>
         sessions?.filter(({ id }) => id !== session.id),
       );
-      toast.success(`${name} is signed out`);
+      toast.success(t`${name} is signed out`);
     },
     onError: () => {
-      toast.error(`${name} could not be signed out`, { description: 'Try again in a moment.' });
+      toast.error(t`${name} could not be signed out`, { description: t`Try again in a moment.` });
     },
   });
 
@@ -81,17 +85,17 @@ function Device({ session, onFocusLost }: DeviceProps) {
         {name}
         <span className={styles.detail}>
           {session.is_current
-            ? 'This device'
-            : `Last used ${formatDayAndTime(session.last_used_at)}`}
+            ? t`This device`
+            : t`Last used ${formatDayAndTime(session.last_used_at)}`}
         </span>
       </span>
       {!session.is_current && (
         <LinkButton
-          aria-label={`Sign out ${name}`}
+          aria-label={t`Sign out ${name}`}
           aria-disabled={end.isPending}
           onClick={() => !end.isPending && end.mutate()}
         >
-          Sign out
+          <Trans>Sign out</Trans>
         </LinkButton>
       )}
     </li>

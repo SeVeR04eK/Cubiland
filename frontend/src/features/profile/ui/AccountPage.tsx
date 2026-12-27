@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
@@ -18,7 +20,7 @@ import { YourData } from './YourData';
 
 /** What the user has told about themself, their account and their lessons. */
 export function AccountPage() {
-  usePageTitle('Account');
+  usePageTitle(t`Account`);
   const user = useAuthStore((state) => state.user);
   const lessons = useCourseList();
   const reminder = useQuery(reminderQuery());
@@ -26,7 +28,7 @@ export function AccountPage() {
   const fromGoogle = useGoogleReturn();
   useEffect(() => {
     if (fromGoogle !== 'failed') return;
-    toast.error('That did not work with Google', { description: 'Try it again in a moment.' });
+    toast.error(t`That did not work with Google`, { description: t`Try it again in a moment.` });
   }, [fromGoogle]);
   // Signing out empties the store just before the guard leaves this page.
   if (!user) return null;
@@ -36,7 +38,7 @@ export function AccountPage() {
       <ProfileMat name={user.display_name} picture={pictureOf(user)} username={user.username}>
         {user.bio && <p className={styles.bio}>{user.bio}</p>}
         <ButtonLink to="/account/edit" kind="secondary" className={styles.edit}>
-          Edit profile
+          <Trans>Edit profile</Trans>
         </ButtonLink>
       </ProfileMat>
       <div data-ground="sheet" className={styles.sheet}>
@@ -44,7 +46,7 @@ export function AccountPage() {
         <PublicProfile user={user} />
         <section aria-labelledby="activity">
           <h2 id="activity" className={styles.heading}>
-            Your activity
+            <Trans>Your activity</Trans>
           </h2>
           <LessonActivity />
         </section>

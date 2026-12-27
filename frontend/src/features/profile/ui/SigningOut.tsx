@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
@@ -44,8 +46,8 @@ export function SigningOut() {
       // Without an answer, the server may still have ended the sessions.
       setFailure(
         error instanceof ApiError && error.isNetworkError
-          ? 'The server did not confirm the sign-out. Try again in a moment.'
-          : 'You could not be signed out. Try again in a moment.',
+          ? t`The server did not confirm the sign-out. Try again in a moment.`
+          : t`You could not be signed out. Try again in a moment.`,
       );
     }
   }
@@ -53,44 +55,46 @@ export function SigningOut() {
   return (
     <section aria-labelledby="signing-out">
       <h2 id="signing-out" className={styles.signOutHeading}>
-        Signing out
+        <Trans>Signing out</Trans>
       </h2>
       <p className={styles.explanation}>
-        Signing out everywhere ends every open session, also on devices you no longer use.
+        <Trans>
+          Signing out everywhere ends every open session, also on devices you no longer use.
+        </Trans>
       </p>
       <div className={styles.actions}>
         <Button
           kind="secondary"
           size="small"
           loading={signingOut}
-          loadingLabel="Signing out"
+          loadingLabel={t`Signing out`}
           onClick={handleSignOut}
         >
-          Sign out
+          <Trans>Sign out</Trans>
         </Button>
         <Button kind="secondary" size="small" onClick={() => setConfirming(true)}>
-          Sign out everywhere
+          <Trans>Sign out everywhere</Trans>
         </Button>
       </div>
 
       <Dialog
         open={confirming}
         onClose={closeDialog}
-        title="Sign out on every device?"
-        description="You sign in again on each device you use. Your solves and lessons stay."
+        title={t`Sign out on every device?`}
+        description={t`You sign in again on each device you use. Your solves and lessons stay.`}
         status={failure ? { tone: 'error', message: failure } : undefined}
         actions={
           <>
             <Button
               size="small"
               loading={endingAll}
-              loadingLabel="Signing out"
+              loadingLabel={t`Signing out`}
               onClick={handleSignOutAll}
             >
-              Sign out everywhere
+              <Trans>Sign out everywhere</Trans>
             </Button>
             <Button kind="secondary" size="small" disabled={endingAll} onClick={closeDialog}>
-              Cancel
+              <Trans>Cancel</Trans>
             </Button>
           </>
         }

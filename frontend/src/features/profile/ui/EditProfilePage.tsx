@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 
@@ -34,7 +36,7 @@ type SubmitState =
 
 /** Changes the name, the username and what the user says about themself. */
 export function EditProfilePage() {
-  usePageTitle('Edit profile');
+  usePageTitle(t`Edit profile`);
   const user = useAuthStore((state) => state.user);
   return user && <ProfileEditor user={user} />;
 }
@@ -100,7 +102,7 @@ function ProfileEditor({ user }: { user: CurrentUser }) {
     try {
       updateUser(await profileApi.updateProfile(changes));
       if (!isSignedIn()) return;
-      toast.success('Profile saved');
+      toast.success(t`Profile saved`);
       if (isMounted()) await navigate('/account');
     } catch (error) {
       const message = profileFailure(error);
@@ -132,14 +134,16 @@ function ProfileEditor({ user }: { user: CurrentUser }) {
       </ProfileMat>
       <div data-ground="sheet" className={accountStyles.sheet}>
         <div>
-          <h1 className={styles.title}>Edit profile</h1>
+          <h1 className={styles.title}>
+            <Trans>Edit profile</Trans>
+          </h1>
           <form className={styles.form} noValidate onSubmit={handleSubmit}>
             <TextField
               ref={nameRef}
-              label="Name"
+              label={t`Name`}
               name="display_name"
               autoComplete="nickname"
-              hint={`Shown next to your picture. Up to ${DISPLAY_NAME_MAX_LENGTH} characters.`}
+              hint={t`Shown next to your picture. Up to ${DISPLAY_NAME_MAX_LENGTH} characters.`}
               value={values.display_name}
               readOnly={isSaving}
               error={fieldErrors.display_name}
@@ -147,12 +151,12 @@ function ProfileEditor({ user }: { user: CurrentUser }) {
             />
             <TextField
               ref={usernameRef}
-              label="Username"
+              label={t`Username`}
               name="username"
               autoComplete="username"
               autoCapitalize="none"
               spellCheck={false}
-              hint="3 to 30 letters, digits or underscores. You can also sign in with it."
+              hint={t`3 to 30 letters, digits or underscores. You can also sign in with it.`}
               value={values.username}
               maxLength={30}
               readOnly={isSaving}
@@ -161,20 +165,20 @@ function ProfileEditor({ user }: { user: CurrentUser }) {
             />
             <TextArea
               ref={bioRef}
-              label="About you"
+              label={t`About you`}
               name="bio"
-              count={`${[...values.bio.trim()].length} of ${BIO_MAX_LENGTH}`}
+              count={t`${[...values.bio.trim()].length} of ${BIO_MAX_LENGTH}`}
               value={values.bio}
               readOnly={isSaving}
               error={fieldErrors.bio}
               onChange={(event) => update('bio', event.target.value)}
             />
             <div className={styles.actions}>
-              <Button type="submit" disabled={!changed} loading={isSaving} loadingLabel="Saving">
-                Save changes
+              <Button type="submit" disabled={!changed} loading={isSaving} loadingLabel={t`Saving`}>
+                <Trans>Save changes</Trans>
               </Button>
               <ButtonLink to="/account" kind="secondary">
-                Cancel
+                <Trans>Cancel</Trans>
               </ButtonLink>
             </div>
           </form>

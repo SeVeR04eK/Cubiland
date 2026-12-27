@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -26,8 +28,8 @@ export function YourData({ isOwnerShown }: YourDataProps) {
   const download = useMutation({
     mutationFn: downloadData,
     onError: () => {
-      toast.error('Your data could not be downloaded', {
-        description: 'Try again in a few minutes.',
+      toast.error(t`Your data could not be downloaded`, {
+        description: t`Try again in a few minutes.`,
       });
     },
   });
@@ -35,24 +37,26 @@ export function YourData({ isOwnerShown }: YourDataProps) {
   return (
     <section aria-labelledby="your-data">
       <h2 id="your-data" className={styles.signOutHeading}>
-        Your data
+        <Trans>Your data</Trans>
       </h2>
       <p className={styles.explanation}>
-        The file holds everything that we keep about you, such as your solves and lessons. What we
-        do with it is explained under <TextLink to="/privacy">Privacy</TextLink>.
+        <Trans>
+          The file holds everything that we keep about you, such as your solves and lessons. What we
+          do with it is explained under <TextLink to="/privacy">Privacy</TextLink>.
+        </Trans>
       </p>
       <div className={styles.actions}>
         <Button
           kind="secondary"
           size="small"
           loading={download.isPending}
-          loadingLabel="Downloading"
+          loadingLabel={t`Downloading`}
           onClick={() => download.mutate()}
         >
-          Download your data
+          <Trans>Download your data</Trans>
         </Button>
         <Button kind="secondary" size="small" onClick={() => setDeleting(true)}>
-          Delete account
+          <Trans>Delete account</Trans>
         </Button>
       </div>
       <DeleteAccountQuestion

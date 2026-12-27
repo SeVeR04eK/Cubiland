@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
@@ -15,7 +17,7 @@ export function Plan() {
 
   if (isPending) {
     return (
-      <AccountRow name="Plan">
+      <AccountRow name={t`Plan`}>
         <Skeleton width={160} />
       </AccountRow>
     );
@@ -23,23 +25,34 @@ export function Plan() {
   if (isError && !subscription) {
     return (
       <AccountRow
-        name="Plan"
-        action={<LinkButton onClick={() => void refetch()}>Load again</LinkButton>}
+        name={t`Plan`}
+        action={
+          <LinkButton onClick={() => void refetch()}>
+            <Trans>Load again</Trans>
+          </LinkButton>
+        }
       >
-        It could not be loaded.
+        <Trans>It could not be loaded.</Trans>
       </AccountRow>
     );
   }
   if (!subscription) {
     return (
-      <AccountRow name="Plan" action={<TextLink to="/premium">See Premium</TextLink>}>
-        Free
+      <AccountRow
+        name={t`Plan`}
+        action={
+          <TextLink to="/premium">
+            <Trans>See Premium</Trans>
+          </TextLink>
+        }
+      >
+        <Trans>Free</Trans>
       </AccountRow>
     );
   }
   return (
-    <AccountRow name="Plan" action={<Manage />}>
-      Premium
+    <AccountRow name={t`Plan`} action={<Manage />}>
+      <Trans>Premium</Trans>
       <span className={styles.detail}>{describe(subscription)}</span>
     </AccountRow>
   );
@@ -47,23 +60,25 @@ export function Plan() {
 
 function describe({ plan, period_ends_at, is_cancelled, is_past_due }: Subscription): string {
   const day = formatLongDay(period_ends_at);
-  if (is_cancelled) return `Cancelled. You have it until ${day}.`;
-  if (is_past_due) return 'The last payment failed. Check how you pay, or Premium ends.';
-  return `Paid every ${plan === 'YEARLY' ? 'year' : 'month'}, next on ${day}.`;
+  if (is_cancelled) return t`Cancelled. You have it until ${day}.`;
+  if (is_past_due) return t`The last payment failed. Check how you pay, or Premium ends.`;
+  return plan === 'YEARLY'
+    ? t`Paid every year, next on ${day}.`
+    : t`Paid every month, next on ${day}.`;
 }
 
 function Manage() {
   const { open, isOpening, error } = useExternalPage(openPortal);
   useEffect(() => {
-    if (error) toast.error('Your plan could not be opened. Try it again later.');
+    if (error) toast.error(t`Your plan could not be opened. Try it again later.`);
   }, [error]);
   return (
     <LinkButton
       disabled={isOpening}
-      aria-label={isOpening ? undefined : 'Manage your plan'}
+      aria-label={isOpening ? undefined : t`Manage your plan`}
       onClick={() => open()}
     >
-      {isOpening ? 'Opening' : 'Manage'}
+      {isOpening ? t`Opening` : t`Manage`}
     </LinkButton>
   );
 }

@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useMutation } from '@tanstack/react-query';
 import { Navigate, useSearchParams } from 'react-router';
 
@@ -9,7 +11,7 @@ import { stopReminders } from '../api/remindersApi';
 
 /** Where the link in a reminder leads, /stop-reminders?code=… */
 export function StopRemindersPage() {
-  usePageTitle('Stop the reminders');
+  usePageTitle(t`Stop the reminders`);
   const [searchParams] = useSearchParams();
   const code = searchParams.get('code');
   const stop = useMutation({ mutationFn: stopReminders });
@@ -17,7 +19,7 @@ export function StopRemindersPage() {
   const isUnknown =
     stop.error instanceof ApiError && (stop.error.status === 404 || stop.error.status === 422);
   useFailureMessage(
-    { title: 'The reminders were not stopped' },
+    { title: t`The reminders were not stopped` },
     stop.isError && !isUnknown,
     () => code && stop.mutate(code),
   );
@@ -28,9 +30,13 @@ export function StopRemindersPage() {
     return (
       <MatPage
         cube="stuck"
-        title="The reminders are off"
-        text="You get no more emails about lessons. You can turn them on again on your account page."
-        actions={<ButtonLink to="/courses">Go to the courses</ButtonLink>}
+        title={t`The reminders are off`}
+        text={t`You get no more emails about lessons. You can turn them on again on your account page.`}
+        actions={
+          <ButtonLink to="/courses">
+            <Trans>Go to the courses</Trans>
+          </ButtonLink>
+        }
       />
     );
   }
@@ -39,9 +45,13 @@ export function StopRemindersPage() {
     return (
       <MatPage
         cube="lostCorner"
-        title="This link stops nothing"
-        text="These reminders are off already. If you still get them, turn them off on your account page."
-        actions={<ButtonLink to="/account">Go to your account</ButtonLink>}
+        title={t`This link stops nothing`}
+        text={t`These reminders are off already. If you still get them, turn them off on your account page.`}
+        actions={
+          <ButtonLink to="/account">
+            <Trans>Go to your account</Trans>
+          </ButtonLink>
+        }
       />
     );
   }
@@ -50,19 +60,19 @@ export function StopRemindersPage() {
   return (
     <MatPage
       cube="stuck"
-      title="Stop the lesson reminders?"
-      text="Your lessons and everything else stay as they are."
+      title={t`Stop the lesson reminders?`}
+      text={t`Your lessons and everything else stay as they are.`}
       actions={
         <>
           <Button
             loading={stop.isPending}
-            loadingLabel="Stopping"
+            loadingLabel={t`Stopping`}
             onClick={() => stop.mutate(code)}
           >
-            Stop the reminders
+            <Trans>Stop the reminders</Trans>
           </Button>
           <ButtonLink to="/account" kind="secondary">
-            Change the days
+            <Trans>Change the days</Trans>
           </ButtonLink>
         </>
       }

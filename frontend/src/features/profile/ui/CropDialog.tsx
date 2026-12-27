@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useMutation } from '@tanstack/react-query';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from 'lucide-react';
 import {
@@ -31,10 +33,10 @@ const ARROWS: Record<string, readonly [right: number, down: number]> = {
 };
 /** For those who can neither drag nor type. */
 const BUTTONS = [
-  { label: 'Move left', arrow: 'ArrowLeft', icon: ArrowLeft },
-  { label: 'Move up', arrow: 'ArrowUp', icon: ArrowUp },
-  { label: 'Move down', arrow: 'ArrowDown', icon: ArrowDown },
-  { label: 'Move right', arrow: 'ArrowRight', icon: ArrowRight },
+  { label: t`Move left`, arrow: 'ArrowLeft', icon: ArrowLeft },
+  { label: t`Move up`, arrow: 'ArrowUp', icon: ArrowUp },
+  { label: t`Move down`, arrow: 'ArrowDown', icon: ArrowDown },
+  { label: t`Move right`, arrow: 'ArrowRight', icon: ArrowRight },
 ];
 
 interface CropDialogProps {
@@ -62,8 +64,8 @@ export function CropDialog({ picture, onClose, onSaved }: CropDialogProps) {
     <Dialog
       open={picture !== null}
       onClose={close}
-      title="Choose what to show"
-      description="Drag the picture or use the arrows to move it."
+      title={t`Choose what to show`}
+      description={t`Drag the picture or use the arrows to move it.`}
       status={
         saving.isError
           ? { tone: 'error', message: pictureFailure(saving.error, 'saved') }
@@ -71,11 +73,15 @@ export function CropDialog({ picture, onClose, onSaved }: CropDialogProps) {
       }
       actions={
         <>
-          <Button loading={saving.isPending} loadingLabel="Saving" onClick={() => saving.mutate()}>
-            Save picture
+          <Button
+            loading={saving.isPending}
+            loadingLabel={t`Saving`}
+            onClick={() => saving.mutate()}
+          >
+            <Trans>Save picture</Trans>
           </Button>
           <Button kind="secondary" disabled={saving.isPending} onClick={close}>
-            Cancel
+            <Trans>Cancel</Trans>
           </Button>
         </>
       }
@@ -131,14 +137,16 @@ function CropArea({ picture, canvasRef, disabled }: CropAreaProps) {
         height={SIDE}
         tabIndex={0}
         role="application"
-        aria-label="The picture. The arrow keys move it."
+        aria-label={t`The picture. The arrow keys move it.`}
         className={styles.picture}
         onPointerDown={(event) => event.currentTarget.setPointerCapture(event.pointerId)}
         onPointerMove={handlePointerMove}
         onKeyDown={handleKeyDown}
       />
       <div className={styles.controls}>
-        <label htmlFor={size}>Size</label>
+        <label htmlFor={size}>
+          <Trans>Size</Trans>
+        </label>
         <input
           id={size}
           type="range"
@@ -153,7 +161,7 @@ function CropArea({ picture, canvasRef, disabled }: CropAreaProps) {
             setCrop((current) => zoomed(picture, current, next));
           }}
         />
-        <div role="group" aria-label="Place" className={styles.arrows}>
+        <div role="group" aria-label={t`Place`} className={styles.arrows}>
           {BUTTONS.map(({ label, arrow, icon: Icon }) => (
             <IconButton
               key={arrow}

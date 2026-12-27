@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useMutation } from '@tanstack/react-query';
 import { type ChangeEvent, useRef, useState } from 'react';
 
@@ -22,7 +24,7 @@ export function ProfilePicture({ user }: { user: CurrentUser }) {
     mutationFn: profileApi.removePicture,
     onSuccess: (profile) => {
       updateUser(profile);
-      toast.success('Picture removed');
+      toast.success(t`Picture removed`);
       // The button that had the focus is gone.
       actionsRef.current?.querySelector('button')?.focus();
     },
@@ -44,7 +46,7 @@ export function ProfilePicture({ user }: { user: CurrentUser }) {
 
   const hasPicture = user.avatar_media_id !== null;
   const failure = isUnreadable
-    ? 'This file cannot be opened. Choose a JPEG, PNG or WebP picture.'
+    ? t`This file cannot be opened. Choose a JPEG, PNG or WebP picture.`
     : removing.isError
       ? pictureFailure(removing.error, 'removed')
       : undefined;
@@ -52,14 +54,14 @@ export function ProfilePicture({ user }: { user: CurrentUser }) {
     <>
       <p className={formStyles.note}>
         {hasPicture
-          ? 'Everyone who sees your profile sees this picture. Without it, you get a cube face made from your name.'
-          : 'Your picture is a cube face made from your name. A new name turns it into a new face.'}
+          ? t`Everyone who sees your profile sees this picture. Without it, you get a cube face made from your name.`
+          : t`Your picture is a cube face made from your name. A new name turns it into a new face.`}
       </p>
       {(user.is_avatar_editable || hasPicture) && (
         <div ref={actionsRef} className={styles.actions}>
           {user.is_avatar_editable && (
             <Button kind="secondary" size="small" onClick={() => fileRef.current?.click()}>
-              {hasPicture ? 'Change picture' : 'Use your own picture'}
+              {hasPicture ? t`Change picture` : t`Use your own picture`}
             </Button>
           )}
           {hasPicture && (
@@ -67,10 +69,10 @@ export function ProfilePicture({ user }: { user: CurrentUser }) {
               kind="outline"
               size="small"
               loading={removing.isPending}
-              loadingLabel="Removing"
+              loadingLabel={t`Removing`}
               onClick={() => removing.mutate()}
             >
-              Remove picture
+              <Trans>Remove picture</Trans>
             </Button>
           )}
         </div>
@@ -79,7 +81,7 @@ export function ProfilePicture({ user }: { user: CurrentUser }) {
         ref={fileRef}
         type="file"
         accept={PICTURE_TYPES}
-        aria-label="Picture"
+        aria-label={t`Picture`}
         tabIndex={-1}
         className="visually-hidden"
         onChange={(event) => void open(event)}
@@ -94,7 +96,7 @@ export function ProfilePicture({ user }: { user: CurrentUser }) {
         onClose={() => setPicture(null)}
         onSaved={(profile) => {
           updateUser(profile);
-          toast.success('Picture saved');
+          toast.success(t`Picture saved`);
           setPicture(null);
         }}
       />

@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -32,15 +34,15 @@ interface EmailErrors {
 /** What an answer says about one of the fields; anything else is about neither. */
 function serverErrors(error: unknown): EmailErrors | null {
   if (!(error instanceof ApiError)) return null;
-  if (error.status === 400) return { password: 'This is not your password.' };
-  if (error.status === 409) return { email: 'An account already uses this address.' };
-  if (error.status === 422) return { email: 'Enter a valid email address.' };
+  if (error.status === 400) return { password: t`This is not your password.` };
+  if (error.status === 409) return { email: t`An account already uses this address.` };
+  if (error.status === 422) return { email: t`Enter a valid email address.` };
   return null;
 }
 
 /** Asks for another address, which is used once the link sent there is opened. */
 export function ChangeEmailPage() {
-  usePageTitle('Change email');
+  usePageTitle(t`Change email`);
   return <WithAccount>{(account) => <EmailPage account={account} />}</WithAccount>;
 }
 
@@ -49,7 +51,7 @@ function EmailPage({ account }: { account: Account }) {
   const fromGoogle = useGoogleReturn();
   const [isShown, setIsShown] = useState(fromGoogle === 'confirmed');
   const [googleFailure, setGoogleFailure] = useState(
-    fromGoogle === 'failed' ? 'That did not work with Google. Try it again in a moment.' : null,
+    fromGoogle === 'failed' ? t`That did not work with Google. Try it again in a moment.` : null,
   );
   if (!user) return null;
 
@@ -64,19 +66,21 @@ function EmailPage({ account }: { account: Account }) {
         username={user.username}
       >
         <p className={styles.note}>
-          We send a link to the new address. Your old one stays until you open it.
+          <Trans>We send a link to the new address. Your old one stays until you open it.</Trans>
         </p>
       </ProfileMat>
       <div data-ground="sheet" className={accountStyles.sheet}>
         <div>
-          <h1 className={styles.title}>Change email</h1>
+          <h1 className={styles.title}>
+            <Trans>Change email</Trans>
+          </h1>
           {hasPassword || isShown ? (
             <EmailEditor
               hasPassword={hasPassword}
               onNotShown={() => {
                 setIsShown(false);
                 setGoogleFailure(
-                  'That was another Google account, or it is too long ago. Show it once more.',
+                  t`That was another Google account, or it is too long ago. Show it once more.`,
                 );
               }}
             />
@@ -88,13 +92,15 @@ function EmailPage({ account }: { account: Account }) {
                 </StatusMessage>
               )}
               <p>
-                First show that it is you. Go on as <strong>{account.google_email}</strong>, the
-                Google account with which you sign in.
+                <Trans>
+                  First show that it is you. Go on as <strong>{account.google_email}</strong>, the
+                  Google account with which you sign in.
+                </Trans>
               </p>
               <div className={styles.actions}>
                 <GoogleButton purpose="CONFIRM" returnTo="/account/email" />
                 <ButtonLink to="/account" kind="secondary">
-                  Cancel
+                  <Trans>Cancel</Trans>
                 </ButtonLink>
               </div>
             </div>
@@ -131,8 +137,8 @@ function EmailEditor({ hasPassword, onNotShown }: EmailEditorProps) {
       authApi.requestEmailChange(address, secret),
     onSuccess: async (_, { address }) => {
       void queryClient.invalidateQueries({ queryKey: accountQuery().queryKey });
-      toast.success('We have sent you a link', {
-        description: `Open the email to ${address} to use this address.`,
+      toast.success(t`We have sent you a link`, {
+        description: t`Open the email to ${address} to use this address.`,
       });
       if (isMounted()) await navigate('/account');
     },
@@ -148,7 +154,7 @@ function EmailEditor({ hasPassword, onNotShown }: EmailEditorProps) {
     if (request.isPending) return;
     const found: EmailErrors = {
       email: validateEmail(email),
-      password: password || !hasPassword ? undefined : 'Enter your password.',
+      password: password || !hasPassword ? undefined : t`Enter your password.`,
     };
     if (found.email || found.password) {
       request.reset();
@@ -169,7 +175,7 @@ function EmailEditor({ hasPassword, onNotShown }: EmailEditorProps) {
       )}
       <TextField
         ref={emailRef}
-        label="New email"
+        label={t`New email`}
         name="email"
         type="email"
         autoComplete="email"
@@ -187,10 +193,10 @@ function EmailEditor({ hasPassword, onNotShown }: EmailEditorProps) {
       {hasPassword && (
         <PasswordField
           ref={passwordRef}
-          label="Password"
+          label={t`Password`}
           name="password"
           autoComplete="current-password"
-          hint="The one you sign in with."
+          hint={t`The one you sign in with.`}
           value={password}
           maxLength={PASSWORD_MAX_LENGTH}
           required
@@ -203,11 +209,11 @@ function EmailEditor({ hasPassword, onNotShown }: EmailEditorProps) {
         />
       )}
       <div className={styles.actions}>
-        <Button type="submit" loading={request.isPending} loadingLabel="Sending">
-          Send the link
+        <Button type="submit" loading={request.isPending} loadingLabel={t`Sending`}>
+          <Trans>Send the link</Trans>
         </Button>
         <ButtonLink to="/account" kind="secondary">
-          Cancel
+          <Trans>Cancel</Trans>
         </ButtonLink>
       </div>
     </form>

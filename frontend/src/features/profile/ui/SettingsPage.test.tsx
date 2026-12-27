@@ -12,7 +12,7 @@ import { useToastStore } from '@/shared/ui/Toast/toastStore';
 import { SettingsPage } from './SettingsPage';
 
 describe('SettingsPage', () => {
-  let stored: TimerSettings & { theme: Theme };
+  let stored: TimerSettings & { theme: Theme; language: null };
   let failing: boolean;
   let updates: unknown[];
   let answered: Promise<void>;
@@ -21,7 +21,7 @@ describe('SettingsPage', () => {
     answered = Promise.resolve();
     useToastStore.setState({ toasts: [] });
     setAuthState('authenticated');
-    stored = { ...DEFAULT_TIMER_SETTINGS, theme: 'DEVICE', inspection: '15S' };
+    stored = { ...DEFAULT_TIMER_SETTINGS, theme: 'DEVICE', language: null, inspection: '15S' };
     failing = false;
     updates = [];
     vi.stubGlobal(
