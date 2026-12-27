@@ -671,7 +671,7 @@ A `session_id` the user does not have, for example because the session was delet
 
 `POST /solves/import` takes a `session_id` and 1 to 1,000 `solves`, each with `duration_ms`, `solved_at` and optionally `step_ends_ms`, `penalty`, `scramble` and `note`. All of them are saved, or none if one is invalid. A longer history comes in several requests.
 
-The answer is `{"added": 998}`. Solves that the user already has are left out: those with the same time, the same scramble and the same second, in any session. So a file can be imported again after a failure, or when it has more solves than before. The penalty, the steps and the note do not count: some may have been changed on one side, and others were not always in the file.
+The answer is `{"added": 998}`. Solves that the user already has are left out: those with the same time, the same scramble and the same second, in any session for the same cube. So a file can be imported again after a failure, or when it has more solves than before. The penalty, the steps and the note do not count: some may have been changed on one side, and others were not always in the file.
 
 ### 7.3 Solve History
 
@@ -680,6 +680,7 @@ The answer is `{"added": 998}`. Solves that the user already has are left out: t
 - `limit`
 - `offset`
 - `session_id`
+- `puzzle`
 - `from`
 - `to`
 - `sort_by`
@@ -692,12 +693,13 @@ For MVP:
 - `sort_order` supports `asc` and `desc`.
 - `from` and `to` are inclusive ISO 8601 date-time boundaries.
 - To count the solves of today, a client sends its local day as `from` and `to` with `limit=1` and reads `pagination.total`. The API does not know the time zone of the user. `to` is one millisecond before the next local midnight, which is not always 24 hours after the last one, because the clocks change. Without `to`, solves from a device whose clock is ahead could count too early.
+- `puzzle` is `CUBE_2`, `CUBE_3` or `CUBE_4` and limits the list to the sessions with this cube. Without it the list has the solves of every cube, for example to count those of today.
 - The API validates limits and filter values.
 - `limit` is at most 1,000 here. The export of the solves reads all of them, and the browser writes the file.
 
 ### 7.4 Solve Sessions
 
-A solve session is a named group of solves, such as "One-handed". Every solve belongs to exactly one session of its user.
+A solve session is a named group of solves with one cube, such as "One-handed". Every solve belongs to exactly one session of its user.
 
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
@@ -707,13 +709,14 @@ A solve session is a named group of solves, such as "One-handed". Every solve be
 | DELETE | `/solve-sessions/{session_id}` | Delete a session and all its solves | Owner |
 | PATCH | `/solve-session-folders` | Rename or remove a folder | Authenticated |
 
-- A session contains `id`, `name`, `folder`, `solve_count`, `best_ms`, `last_solved_at`, `created_at` and `updated_at`.
+- A session contains `id`, `name`, `puzzle`, `folder`, `solve_count`, `best_ms`, `last_solved_at`, `created_at` and `updated_at`.
 - `solve_count` includes the DNFs. `best_ms` is the fastest time with its penalty, or `null` without a solve that is not a DNF. `last_solved_at` is `null` without solves.
 - POST and PATCH take `name`, with 1 to 50 characters. Names do not have to be unique. PATCH also takes `folder`, and changes only what is sent.
+- POST also takes `puzzle`, which is `CUBE_2`, `CUBE_3` or `CUBE_4`, and `CUBE_3` if it is left out. PATCH refuses it, because the solves were made with that cube.
 - `folder` is a name with 1 to 50 characters, or `null` without a folder. A folder is nothing but this name: it begins with its first session and is gone with its last one.
 - `PATCH /solve-session-folders` takes `folder` and `to_folder`, and moves every session of the one into the other. So it renames a folder, or joins it with one that has the new name. With `null` as `to_folder` the sessions are in no folder. It answers 204, or 404 if no session of the user is in the folder.
 - The list is paginated like the solve history.
-- A user always has a session. If there is none, "Session 1" is created by listing the sessions or by saving a solve without a `session_id`. That also applies after the last session was deleted.
+- A user always has a session. If there is none, "Session 1" for the 3×3×3 is created by listing the sessions or by saving a solve without a `session_id`. Such a solve goes into the oldest session for the 3×3×3. That also applies after the last session was deleted.
 - The API does not store which session is selected. The client sends the `session_id` with each solve.
 - Deleting a session cannot be undone, so clients ask for confirmation first.
 
@@ -732,7 +735,7 @@ Statistics are calculated from the authenticated user's solve records on every r
 | GET | `/statistics/steps` | Retrieve how long each step of a solve takes | Authenticated |
 | GET | `/statistics/months` | Compare the solves of each month | Authenticated, part of Premium |
 
-They cover every solve of the authenticated user, or one session with the query parameter `session_id`. A session the user does not have contains no solves, as in the solve history. Three have a limit: `/statistics/times` and `/statistics/times/{metric}/best` cover the newest 50,000 of these solves (see Section 8.3), and `/statistics/steps` the newest 100 with steps (see Section 8.6).
+They cover every solve of the authenticated user with one cube, or one session. The query parameter `puzzle` names the cube and defaults to `CUBE_3`; `session_id` names the session, and then `puzzle` does not count. Times of different cubes are never put together. A session the user does not have contains no solves, as in the solve history. Three have a limit: `/statistics/times` and `/statistics/times/{metric}/best` cover the newest 50,000 of these solves (see Section 8.3), and `/statistics/steps` the newest 100 with steps (see Section 8.6).
 
 All times are whole milliseconds and include the penalty, except those of the steps. Clients cut off the digits they do not show, as for solves.
 

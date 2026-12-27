@@ -373,9 +373,12 @@ Candidate attributes:
 - `id`
 - `user_id`
 - `name`
+- `puzzle` (`CUBE_2`, `CUBE_3` or `CUBE_4`)
 - `folder`
 - `created_at`
 - `updated_at`
+
+`puzzle` is the cube that all solves of the session are made with, so a solve does not store it. It never changes. Statistics read one session, or all sessions with one cube, and never put different cubes together.
 
 `folder` is the name of the folder that the user has put the session into, or empty. There is no table for folders, because a folder has nothing but its name and is never empty.
 

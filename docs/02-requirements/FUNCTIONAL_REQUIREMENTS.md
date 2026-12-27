@@ -65,7 +65,7 @@ What a public profile shows is defined in [BUSINESS_RULES.md](BUSINESS_RULES.md)
 | FR-LRN-007 | The system MUST prevent access to unpublished content through normal user-facing routes. | MUST |
 | FR-LRN-008 | The system MUST check entitlement before serving Premium-restricted content. | MUST |
 | FR-LRN-009 | The system SHOULD let entitled users watch a lesson with moves as a video, which they can pause, slow down and use with the keyboard. | SHOULD (Post-MVP) |
-| FR-LRN-010 | The system MAY support additional solving methods and puzzles in later releases. | TBD |
+| FR-LRN-010 | The system MAY support additional solving methods and puzzles in later releases. The timer does so already (FR-TMR-019). | TBD |
 
 Lessons are completed one by one (BR-LRN-004). The content schema is in [`backend/content/README.md`](../../backend/content/README.md), and what the courses about CFOP teach in BR-LRN-008 and BR-LRN-009.
 
@@ -104,6 +104,7 @@ Supported notation, algorithm metadata, practice modes, and mastery calculation 
 | FR-TMR-016 | The system SHOULD let a user put solve sessions into folders. | SHOULD |
 | FR-TMR-017 | The system SHOULD let a user write a note and the moves of the solution to a solve, and SHOULD show the cube after each step of the solution. | SHOULD |
 | FR-TMR-018 | The system SHOULD let a user time each step of a solve, and SHOULD show how long the steps take on average. | SHOULD |
+| FR-TMR-019 | The system SHOULD let a user time the 2×2×2 and the 4×4×4, each with scrambles of its own. | SHOULD |
 
 Timing precision (integer milliseconds), penalties (`NONE`, `PLUS_TWO`, `DNF`), inspection settings, and optional scrambles are decided in `../04-architecture/DOMAIN_AND_DATABASE.md` and `../04-architecture/API_DESIGN.md`. Scrambles are generated in the browser with cubing.js (see `../04-architecture/SYSTEM_ARCHITECTURE.md`). Timer input methods are described in [USER_FLOWS.md](USER_FLOWS.md), section 9. Offline mode remains TBD.
 
@@ -121,6 +122,7 @@ Timing precision (integer milliseconds), penalties (`NONE`, `PLUS_TWO`, `DNF`), 
 | FR-STA-008 | The system SHOULD let a user set goals for their times and for the number of solves each day, and SHOULD show how far each one is. | SHOULD |
 | FR-STA-009 | The system SHOULD compare the solves of each month, to show changes that take longer than the last solves. | SHOULD |
 | FR-STA-010 | The system SHOULD let a user share a solve, a best average or a competition result as a picture. | SHOULD |
+| FR-STA-011 | The system MUST NOT mix the times of different cubes in a statistic, a record or a ranking. | MUST |
 
 The statistics are the personal best, the mean, the current and best Single, Mo3, Ao5, Ao12, Ao25, Ao50 and Ao100, and the solve times over time. They cover all solves or one session; the current and best results cover at most the newest 50,000 of them. The formulas, this limit and the treatment of penalties are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), section 6.1. Filtering by a time range and the Free/Premium split are TBD.
 

@@ -109,6 +109,7 @@ The overview (03-01) also suggests practice from the finished lessons.
 
 **Alternative paths**
 - **Sessions:** the user switches, creates, renames and deletes sessions (06-03). Deleting a session also deletes its solves, after a confirmation (13-01).
+- **Other cubes:** below the name of a new session the user chooses between 2×2×2, 3×3×3 and 4×4×4 (no frame). Sessions for the 2×2×2 and the 4×4×4 have the name of their cube beside their own. The scramble and the net follow the cube of the session in use.
 - **Folders:** "Move" at a session puts it into a folder. Folders stand below the other sessions, here and in the menus, and open and close. The one with the session in use is open. They have no frame.
 - **Typing times:** a field takes the place of the clock, for users with a timer on the table. It has no frame; it uses the figures and the place of the clock.
 - **Today's scramble:** the start page (00-01), the sign-in page (01-01) and the overview show the scramble of a famous solve, another one each day. After a solve with it, the result also says how long its solver needed.
@@ -121,7 +122,7 @@ The overview (03-01) also suggests practice from the finished lessons.
 **Goal:** Allow users to review and manage their solve records.
 
 1. The user opens Statistics and chooses History (07-01), or follows "All solves" from the timer.
-2. Solves are grouped by day and can be filtered by session.
+2. Solves are grouped by day and can be filtered by session. With sessions for several cubes there is one "All" for each cube.
 3. A solve opens in the list on a desktop (07-01) and on its own page on a phone (07-02).
 4. Below the penalty the user can write a note and the solution (no frame). The solution is shown step by step, with the cube after the chosen one.
 5. Deleting a solve asks first (13-01) and works out the averages again.
@@ -132,7 +133,7 @@ The overview (03-01) also suggests practice from the finished lessons.
 
 **Goal:** Help users understand their performance and improvement over time.
 
-1. The user opens Statistics (07-03) and chooses all sessions or one session.
+1. The user opens Statistics (07-03) and chooses one session, or all sessions with the same cube.
 2. The page shows the change over time, the personal best, the mean, the best of every average and where the times land.
 3. "See solves" opens the solves of a best average (07-03) and shows which ones count.
 4. From the second month on, a table compares the mean, the best time and the number of solves of every month (no frame).
