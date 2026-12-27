@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useState } from 'react';
 
 import type { Solve } from '@/features/solving';
@@ -28,14 +30,16 @@ export function SolveNotes({ solve, puzzle }: SolveNotesProps) {
     <section aria-labelledby="notes" className={styles.notes}>
       <div className={styles.head}>
         <h3 id="notes" className={styles.heading}>
-          Notes
+          <Trans>Notes</Trans>
         </h3>
         <LinkButton onClick={() => setIsWriting(true)}>
           {isEmpty ? (
-            'Add notes or the solution'
+            t`Add notes or the solution`
           ) : (
             <>
-              Edit <span className="visually-hidden">the notes</span>
+              <Trans>
+                Edit <span className="visually-hidden">the notes</span>
+              </Trans>
             </>
           )}
         </LinkButton>
@@ -80,14 +84,14 @@ function SolutionSteps({ solution, scramble, puzzle, durationMs }: SolutionSteps
   return (
     <>
       <p className={styles.count}>
-        {turnsOf(turnCount, durationMs)}
+        {turnsOf(turnCount, durationMs)}{' '}
         {scramble &&
           puzzle &&
           isUnsolved(solution, scramble, puzzle) &&
-          ' They do not solve this scramble.'}
+          t`They do not solve this scramble.`}
       </p>
       <div className={styles.solution}>
-        <ol aria-label="Solution" className={styles.steps}>
+        <ol aria-label={t`Solution`} className={styles.steps}>
           {steps.map(({ moves, name }, index) => {
             const text = (
               <>

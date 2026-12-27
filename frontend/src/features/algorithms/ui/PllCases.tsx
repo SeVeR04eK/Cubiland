@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
@@ -39,7 +40,9 @@ export function PllCases({ algorithms, shown, marks, filter }: CasesProps) {
       {groupsOf(algorithms).map((group) => (
         <section key={group.name}>
           <div className={styles.head}>
-            <h2 className={styles.heading}>{group.name}</h2>
+            <h2 lang="en" className={styles.heading}>
+              {group.name}
+            </h2>
             <p className={styles.count}>{countOf(group.algorithms.length, 'case')}</p>
           </div>
           <ul className={styles.cases}>
@@ -87,8 +90,8 @@ function BestTime({ ms }: { ms: number | undefined }) {
   return (
     <p className={styles.best}>
       {isPhone
-        ? `best ${formatTime(ms, decimals)}`
-        : `Your best: ${formatMeasured({ duration_ms: ms }, decimals)}`}
+        ? t`best ${formatTime(ms, decimals)}`
+        : t`Your best: ${formatMeasured({ duration_ms: ms }, decimals)}`}
     </p>
   );
 }

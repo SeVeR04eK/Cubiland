@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useState } from 'react';
 
 import { useScrambles } from '@/features/solving';
@@ -31,18 +33,20 @@ export function WhiteCrossDrill({ drill }: { drill: Drill }) {
     <DrillFrame
       drill={drill}
       progress={{
-        unit: 'Scramble',
+        placeOf: (number, total) => t`Scramble ${number} of ${total}`,
         total: SCRAMBLES,
         done: attempts.map(({ succeeded }) => succeeded),
       }}
     >
-      <ScrambleStage scrambles={scrambles} title="Plan the whole cross first">
+      <ScrambleStage scrambles={scrambles} title={t`Plan the whole cross first`}>
         <p>
-          Scramble your cube with green in front and white on top. Look until you know every turn of
-          the cross, then build it without stopping.
+          <Trans>
+            Scramble your cube with green in front and white on top. Look until you know every turn
+            of the cross, then build it without stopping.
+          </Trans>
         </p>
         <Answers
-          answers={['Built in one go', 'I had to stop']}
+          answers={[t`Built in one go`, t`I had to stop`]}
           disabled={scramble.status !== 'ready'}
           onAnswer={answer}
           className={styles.actions}

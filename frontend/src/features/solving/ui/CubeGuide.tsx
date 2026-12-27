@@ -1,3 +1,6 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
+
 import type { ScrambleProgress } from '../lib/scrambleProgress';
 import styles from './CubeGuide.module.css';
 
@@ -7,15 +10,15 @@ export function CubeGuide({ progress }: { progress: ScrambleProgress }) {
   return (
     <p role="status" className={styles.guide}>
       {isScrambled ? (
-        'Your cube is scrambled.'
+        t`Your cube is scrambled.`
       ) : wayBack === null ? (
-        'Solve your cube first.'
+        t`Solve your cube first.`
       ) : wayBack.length > 0 ? (
         <>
-          Turn back: <strong className={styles.moves}>{wayBack.join(' ')}</strong>
+          <Trans>Turn back:</Trans> <strong className={styles.moves}>{wayBack.join(' ')}</strong>
         </>
       ) : (
-        'White on top, green in front.'
+        t`White on top, green in front.`
       )}
     </p>
   );

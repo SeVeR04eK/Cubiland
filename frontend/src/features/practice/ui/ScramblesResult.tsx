@@ -1,3 +1,6 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
+
 import type { TimerLocationState } from '@/features/solving';
 import { cubeStateFromMoves } from '@/shared/lib/cubeState';
 import { cx } from '@/shared/lib/cx';
@@ -20,24 +23,24 @@ interface ResultTexts {
 const WHITE_CROSS: ResultTexts = {
   advice: (attempts) => {
     const stops = attempts.filter(({ succeeded }) => !succeeded).length;
-    if (stops === 0) return 'Next time, look for the first corner while you plan the cross.';
+    if (stops === 0) return t`Next time, look for the first corner while you plan the cross.`;
     return stops === 1
-      ? 'Set up the red one again and find the turn where your plan ended.'
-      : 'Set up the red ones again and find the turn where your plan ended.';
+      ? t`Set up the red one again and find the turn where your plan ended.`
+      : t`Set up the red ones again and find the turn where your plan ended.`;
   },
-  succeeded: 'Built in one go',
-  failed: 'Stopped on the way',
-  again: 'Three new scrambles',
+  succeeded: t`Built in one go`,
+  failed: t`Stopped on the way`,
+  again: t`Three new scrambles`,
 };
 
 const SLOW_SOLVE: ResultTexts = {
   advice: ([attempt]) =>
     attempt?.succeeded
-      ? 'Keep this speed until it feels easy, then turn a little faster.'
-      : 'Turn slower the next time. The pauses matter here, the time does not.',
-  succeeded: 'Solved without a stop',
-  failed: 'Solved with stops',
-  again: 'Another slow solve',
+      ? t`Keep this speed until it feels easy, then turn a little faster.`
+      : t`Turn slower the next time. The pauses matter here, the time does not.`,
+  succeeded: t`Solved without a stop`,
+  failed: t`Solved with stops`,
+  again: t`Another slow solve`,
 };
 
 const TEXTS: Partial<Record<DrillName, ResultTexts>> = { WHITE_CROSS, SLOW_SOLVE };
@@ -63,7 +66,7 @@ export function ScramblesResult({ drill, finished }: ScramblesResultProps) {
             {texts.again}
           </ButtonLink>
           <ButtonLink to={drillPath(drill.slug)} replace kind="secondary">
-            All drills
+            <Trans>All drills</Trans>
           </ButtonLink>
         </>
       }
@@ -79,7 +82,7 @@ export function ScramblesResult({ drill, finished }: ScramblesResultProps) {
               <p className={styles.moves}>{moves}</p>
               {attempts.length === 1 && (
                 <TextLink to="/timer" state={{ scramble: moves } satisfies TimerLocationState}>
-                  Solve it against the clock
+                  <Trans>Solve it against the clock</Trans>
                 </TextLink>
               )}
             </div>

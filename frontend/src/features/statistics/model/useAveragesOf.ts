@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query';
 
 import {
@@ -10,7 +11,7 @@ import {
 } from '@/features/solving';
 
 import { bestSolvesQuery } from '../api/bestSolves';
-import { leftOutOf } from '../lib/leftOut';
+import { type LeftOut, leftOutOf } from '../lib/leftOut';
 
 export interface AverageOfSolve {
   metric: Metric;
@@ -50,7 +51,14 @@ export function useAveragesOf(
       metric,
       label,
       value,
-      role: leftOut && `left out as ${trim === 1 ? '' : 'one of '}the ${leftOut}`,
+      role: leftOut && roleOf(leftOut, trim === 1),
     };
   });
+}
+
+function roleOf(leftOut: LeftOut, isAlone: boolean): string {
+  if (leftOut === 'fastest') {
+    return isAlone ? t`left out as the fastest` : t`left out as one of the fastest`;
+  }
+  return isAlone ? t`left out as the slowest` : t`left out as one of the slowest`;
 }

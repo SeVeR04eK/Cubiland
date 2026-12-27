@@ -85,6 +85,10 @@
     padding-left: 12px;
   }
 
+  .table thead th {
+    white-space: normal;
+  }
+
   .table .month {
     font: var(--type-reading);
   }

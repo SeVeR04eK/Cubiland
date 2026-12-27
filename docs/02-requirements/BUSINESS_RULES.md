@@ -316,7 +316,7 @@ The design names 4.99 € a month and 49.90 € a year. The real prices are thos
 | DEC-012 | Competition and leaderboard rules | **Decided 2026-12-26** — see BR-CMP-002 to BR-CMP-009. |
 | DEC-013 | Challenge formats and rewards | **Decided 2026-12-26** — see BR-CHL-002 to BR-CHL-004. |
 | DEC-014 | Community moderation policy | **Partly decided 2026-12-26** — see BR-COM-002 and BR-COM-008. Who moderates the chat, and blocking other users, are TBD. |
-| DEC-015 | Initial languages | TBD |
+| DEC-015 | Initial languages | **Partly decided 2026-12-27** — English, see FR-I18N-001 to FR-I18N-004. Which languages follow is TBD. |
 | DEC-016 | Subscription provider and lifecycle policy | **Decided 2026-12-26** — Stripe, see BR-PRE-005 to BR-PRE-010. Refunds and taxes are TBD. |
 | DEC-017 | Admin panel scope | **Decided 2026-12-22** | Excluded from MVP. |
 | DEC-018 | Timer scramble source | **Decided 2026-12-22** | Generated in the browser with cubing.js. |

@@ -119,7 +119,7 @@ Priorities below are provisional and must be reconciled with the approved Phase 
 |---|---|---|
 | US-DIS-01 | As a user, I want to see a Scramble of the Day so that I have a simple daily practice prompt. | Could |
 | US-DIS-02 | As a user, I want to read speedcubing news so that I can follow relevant developments. | Could |
-| US-I18N-01 | As a user, I want to use Cubiland in a supported language so that I can understand the platform. | TBD |
+| US-I18N-01 | As a user, I want to use Cubiland in a supported language so that I can understand the platform. | Could |
 
 ## 12. Premium and Subscription
 

@@ -1,8 +1,9 @@
+import { plural, t } from '@lingui/core/macro';
+import { Plural, Trans } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 
 import { useTimeDecimals } from '@/features/settings';
 import { formatTime, overviewQuery, sourceSearch } from '@/features/solving';
-import { countOf } from '@/shared/lib/countOf';
 import { cx } from '@/shared/lib/cx';
 import { isToday } from '@/shared/lib/formatDate';
 import { isPuzzle } from '@/shared/lib/puzzles';
@@ -24,14 +25,14 @@ import { StepTimes } from './StepTimes';
 
 /** The user's saved solves in numbers and over time, of a session or a cube. */
 export function PerformancePage() {
-  usePageTitle('Performance');
+  usePageTitle(t`Performance`);
   const { sessions, source: chosen, puzzle } = useSessionFilter();
   const decimals = useTimeDecimals();
   const { statistics, isOutdated, failure, isError } = useStatistics(chosen);
   const personalBest = useQuery(overviewQuery(puzzle)).data?.personal_best;
 
   useFailureMessage(
-    { title: 'Your statistics could not be updated' },
+    { title: t`Your statistics could not be updated` },
     !failure.hasFailed && isError,
     failure.retry,
   );
@@ -40,15 +41,15 @@ export function PerformancePage() {
     return (
       <MatPage
         cube="stuck"
-        title="Your statistics did not load"
-        text="Your solves are safe. Check your connection, then load them again."
+        title={t`Your statistics did not load`}
+        text={t`Your solves are safe. Check your connection, then load them again.`}
         actions={
           <>
-            <Button loading={failure.isRetrying} loadingLabel="Loading" onClick={failure.retry}>
-              Load again
+            <Button loading={failure.isRetrying} loadingLabel={t`Loading`} onClick={failure.retry}>
+              <Trans>Load again</Trans>
             </Button>
             <ButtonLink to="/timer" kind="secondary">
-              Open timer
+              <Trans>Open timer</Trans>
             </ButtonLink>
           </>
         }
@@ -73,7 +74,7 @@ export function PerformancePage() {
     : undefined;
   const solveCount = longest ? longest.solve_count : solve_count;
   const list = {
-    title: session ? 'Best times in this session' : 'Best times',
+    title: session ? t`Best times in this session` : t`Best times`,
     metrics,
     solveCount,
     bestSolveId: best?.solve_id,
@@ -89,24 +90,24 @@ export function PerformancePage() {
             <h1 className={styles.firstTitle}>
               {solve_count === 0
                 ? session
-                  ? 'No solves in this session yet'
-                  : 'No solves yet'
+                  ? t`No solves in this session yet`
+                  : t`No solves yet`
                 : nextAverageTitle(metrics, solveCount)}
             </h1>
             <p className={styles.lead}>
               {solve_count === 0
-                ? 'Your best times and how much faster you get show up here.'
+                ? t`Your best times and how much faster you get show up here.`
                 : best
                   ? isLast(best.solved_at, points)
-                    ? `Your last solve was your fastest so far: ${formatTime(best.time_ms, decimals)}.`
-                    : `Your fastest solve so far is ${formatTime(best.time_ms, decimals)}.`
-                  : 'So far every solve is a DNF, so there is no time to show.'}
+                    ? t`Your last solve was your fastest so far: ${formatTime(best.time_ms, decimals)}.`
+                    : t`Your fastest solve so far is ${formatTime(best.time_ms, decimals)}.`
+                  : t`So far every solve is a DNF, so there is no time to show.`}{' '}
               {isSpread &&
-                ` An average takes its solves from one session, and ${longest.name} has the most.`}
+                t`An average takes its solves from one session, and ${longest.name} has the most.`}
             </p>
           </div>
           <ButtonLink to="/timer" className={styles.action}>
-            Open timer
+            <Trans>Open timer</Trans>
           </ButtonLink>
         </section>
         <div data-ground="sheet" className={styles.firstSheet}>
@@ -124,37 +125,54 @@ export function PerformancePage() {
       <section data-ground="mat" className={styles.mat}>
         <div className={styles.about}>
           <h1 className={styles.title}>
-            {progress ? progressTitle(progress) : 'No average of 12 with a time yet'}
+            {progress ? progressTitle(progress) : t`No average of 12 with a time yet`}
           </h1>
           <p className={styles.lead}>
             {!progress
-              ? 'Two DNFs among 12 solves in a row leave the average without one.'
+              ? t`Two DNFs among 12 solves in a row leave the average without one.`
               : progress.isFirst
-                ? `It is ${formatTime(progress.to, decimals)}. The next solves show whether you get faster.`
-                : `Your average of 12 went from ${formatTime(progress.from, decimals)} to ${formatTime(progress.to, decimals)}.`}
-            {largest > 1 && ` A sticker is the mean of up to ${largest} solves.`}
+                ? t`It is ${formatTime(progress.to, decimals)}. The next solves show whether you get faster.`
+                : t`Your average of 12 went from ${formatTime(progress.from, decimals)} to ${formatTime(progress.to, decimals)}.`}{' '}
+            {largest > 1 &&
+              plural(largest, {
+                one: 'A sticker is the mean of up to # solve.',
+                other: 'A sticker is the mean of up to # solves.',
+              })}
           </p>
         </div>
         <dl className={styles.numbers}>
           <div>
             <dt>
               {!personalBest || personalBest.solve_id === best.solve_id
-                ? 'Personal best'
-                : 'Best in this session'}
+                ? t`Personal best`
+                : t`Best in this session`}
             </dt>
             <dd>
               {formatTime(best.time_ms, decimals)}
               {isToday(best.solved_at) && (
                 <RecordTag className={styles.tag}>
-                  New<span className={styles.largeOnly}> today</span>
+                  <Trans>
+                    New<span className={styles.largeOnly}> today</span>
+                  </Trans>
                 </RecordTag>
               )}
             </dd>
           </div>
           <div>
             <dt>
-              Mean of {timed.toLocaleString('en-GB')}
-              <span className={styles.largeOnly}> {timed === 1 ? 'solve' : 'solves'}</span>
+              <Plural
+                value={timed}
+                one={
+                  <Trans>
+                    Mean of #<span className={styles.largeOnly}> solve</span>
+                  </Trans>
+                }
+                other={
+                  <Trans>
+                    Mean of #<span className={styles.largeOnly}> solves</span>
+                  </Trans>
+                }
+              />
             </dt>
             <dd>{formatTime(mean_ms, decimals)}</dd>
           </div>
@@ -172,7 +190,10 @@ export function PerformancePage() {
           <BestTimes {...list} />
           {covered < solve_count && (
             <p className={styles.note}>
-              The averages are those of your newest {countOf(covered, 'solve')}.
+              {plural(covered, {
+                one: 'The averages are those of your newest solve.',
+                other: 'The averages are those of your newest # solves.',
+              })}
             </p>
           )}
         </div>

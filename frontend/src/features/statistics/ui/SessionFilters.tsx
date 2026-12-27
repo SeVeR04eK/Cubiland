@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { ChevronDown } from 'lucide-react';
 
 import { SessionChoices, type SolveSession, type SolveSource } from '@/features/solving';
@@ -35,14 +37,15 @@ export function SessionFilters({ sessions, puzzles, chosen, onSelect }: SessionF
   const others = sessions.filter((session) => !beside.includes(session));
 
   return (
-    <div role="group" aria-label="Session" className={styles.filters}>
+    <div role="group" aria-label={t`Session`} className={styles.filters}>
       {puzzles.map((puzzle) => (
         <Filter key={puzzle} selected={puzzle === chosen} onSelect={() => onSelect(puzzle)}>
-          All
           {puzzles.length > 1 ? (
-            ` ${puzzleName(puzzle)}`
+            t`All ${puzzleName(puzzle)}`
           ) : (
-            <span className={styles.largeOnly}> sessions</span>
+            <Trans>
+              All <span className={styles.largeOnly}>sessions</span>
+            </Trans>
           )}
         </Filter>
       ))}
@@ -75,7 +78,7 @@ function OtherSessions({ sessions, onSelect }: Pick<SessionFiltersProps, 'sessio
         className={cx(styles.toggle, open && styles.open)}
         onClick={() => setOpen(!open)}
       >
-        {sessions.length} more
+        <Trans>{sessions.length} more</Trans>
         <ChevronDown aria-hidden="true" size={18} className={styles.chevron} />
       </button>
       {present && (

@@ -110,7 +110,7 @@ describe('PerformancePage', () => {
       expect(best).toHaveTextContent('Personal best19.00');
       expect(mean).toHaveTextContent('Mean of 14 solves25.50');
       expect(screen.getByRole('img', { name: /^Your times from 11 Nov/ })).toHaveAccessibleName(
-        /the fastest 19\.00, the average of 12 now /,
+        /the fastest 19\.00\. The average of 12 is now /,
       );
     });
 

@@ -1,3 +1,5 @@
+import { plural, t } from '@lingui/core/macro';
+
 import { METRICS, type StatisticsTimes } from '@/features/solving';
 import { formatLongDay, isToday } from '@/shared/lib/formatDate';
 import { numberWordCapital } from '@/shared/lib/numberWords';
@@ -28,23 +30,25 @@ export function progressOf(points: readonly TrendPoint[]): Progress | null {
 export function amountOf(ms: number): string | null {
   const tenths = Math.round(ms / 100);
   if (tenths === 0) return null;
-  if (ms >= 120_000) return `${Math.round(ms / 60_000)} minutes`;
+  if (ms >= 120_000) {
+    return plural(Math.round(ms / 60_000), { one: '# minute', other: '# minutes' });
+  }
   const seconds = tenths < 100 ? tenths / 10 : Math.round(ms / 1_000);
-  return seconds === 1 ? '1 second' : `${seconds} seconds`;
+  return plural(seconds, { one: '# second', other: '# seconds' });
 }
 
 /** What the solves show, such as "17 seconds faster since 7 December". */
 export function progressTitle({ from, to, since, isFirst }: Progress, now = new Date()): string {
-  if (isFirst) return 'Your first average of 12';
+  if (isFirst) return t`Your first average of 12`;
   const amount = amountOf(Math.abs(from - to));
   // The date stays on one line.
   const day = formatLongDay(since, now).replaceAll(' ', '\u00a0');
   const startedToday = isToday(since, now);
   if (amount === null) {
-    return `As fast as ${startedToday ? 'earlier today' : `on ${day}`}`;
+    return startedToday ? t`As fast as earlier today` : t`As fast as on ${day}`;
   }
-  const when = startedToday ? 'today' : `since ${day}`;
-  return `${amount} ${to < from ? 'faster' : 'slower'} ${when}`;
+  if (to < from) return startedToday ? t`${amount} faster today` : t`${amount} faster since ${day}`;
+  return startedToday ? t`${amount} slower today` : t`${amount} slower since ${day}`;
 }
 
 /**
@@ -56,6 +60,9 @@ export function nextAverageTitle(metrics: StatisticsTimes['metrics'], solveCount
     METRICS.find(({ metric }) => !metrics.find((item) => item.metric === metric)?.best) ??
     METRICS.at(-1)!;
   const missing = Math.max(1, next.solves - solveCount);
-  const name = next.metric === 'MO3' ? 'mean of 3' : `average of ${next.solves}`;
-  return `${numberWordCapital(missing)} more ${missing === 1 ? 'solve' : 'solves'} for your first ${name}`;
+  const name = next.metric === 'MO3' ? t`mean of 3` : t`average of ${next.solves}`;
+  return plural(missing, {
+    one: `${numberWordCapital(missing)} more solve for your first ${name}`,
+    other: `${numberWordCapital(missing)} more solves for your first ${name}`,
+  });
 }

@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { type ReactNode, useEffect, useRef } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 
@@ -20,7 +22,7 @@ import { SlowestChoice } from './SlowestChoice';
 
 /** The drills, with one of them open to be started. Open to everyone, as the timer is. */
 export function PracticePage() {
-  usePageTitle('Practice');
+  usePageTitle(t`Practice`);
   const { drill: slug } = useParams();
   const isPhone = usePhoneLayout();
   const lastResult = useLastResults();
@@ -33,13 +35,15 @@ export function PracticePage() {
   /** Null for a drill that was not done yet, and undefined while that is not known. */
   function lastTime(drill: Drill) {
     const last = lastResult(drill.name);
-    return last && `Last time: ${drill.outcome(last, decimals)}`;
+    return last && t`Last time: ${drill.outcome(last, decimals)}`;
   }
 
   return (
     <main className={styles.page}>
       <div data-ground="mat" className={styles.mat}>
-        <h1 className={styles.title}>Practice</h1>
+        <h1 className={styles.title}>
+          <Trans>Practice</Trans>
+        </h1>
         <DrillList chosen={chosen} lastTime={lastTime}>
           {isPhone && (
             <ChosenCard

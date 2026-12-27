@@ -1,3 +1,6 @@
+import { formatNumber } from '@/shared/i18n';
+import { plural, t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useState } from 'react';
 
 import { useTimeDecimals } from '@/features/settings';
@@ -31,25 +34,27 @@ export function Months({ months, className }: MonthsProps) {
   return (
     <section aria-labelledby="months" className={cx(styles.months, className)}>
       <h2 id="months" className={styles.heading}>
-        Month by month
+        <Trans>Month by month</Trans>
       </h2>
       <p className={styles.about}>{summary}</p>
       <table aria-labelledby="months" className={styles.table}>
         <thead>
           <tr>
-            <th scope="col">Month</th>
+            <th scope="col">
+              <Trans>Month</Trans>
+            </th>
             <th scope="col" className={styles.number}>
-              Mean
+              <Trans>Mean</Trans>
             </th>
             <td className={styles.place} />
             <th scope="col" className={styles.number}>
-              Change
+              <Trans>Change</Trans>
             </th>
             <th scope="col" className={cx(styles.number, styles.largeOnly)}>
-              Best
+              <Trans>Best</Trans>
             </th>
             <th scope="col" className={styles.number}>
-              Solves
+              <Trans>Solves</Trans>
             </th>
           </tr>
         </thead>
@@ -73,14 +78,14 @@ export function Months({ months, className }: MonthsProps) {
               <td className={cx(styles.number, styles.largeOnly)}>
                 {best_ms === null ? '' : formatTime(best_ms, decimals)}
               </td>
-              <td className={styles.number}>{solve_count.toLocaleString('en-GB')}</td>
+              <td className={styles.number}>{formatNumber(solve_count)}</td>
             </tr>
           ))}
         </tbody>
       </table>
       {!showsAll && months.length > SHOWN && (
         <LinkButton className={styles.more} onClick={() => setShowsAll(true)}>
-          Show all {months.length} months
+          {plural(months.length, { one: 'Show # month', other: 'Show all # months' })}
         </LinkButton>
       )}
     </section>
@@ -93,9 +98,7 @@ function Change({ ms }: { ms: number }) {
   const isSlower = ms > 0;
   return (
     <>
-      <span className={styles.largeOnly}>
-        {time} {isSlower ? 'slower' : 'faster'}
-      </span>
+      <span className={styles.largeOnly}>{isSlower ? t`${time} slower` : t`${time} faster`}</span>
       <span className={styles.phoneOnly}>
         {isSlower ? '+' : '−'}
         {time}

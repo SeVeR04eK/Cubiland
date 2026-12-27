@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useEffect, useEffectEvent, useMemo, useState } from 'react';
 
 import { useTimerSettings } from '@/features/settings';
@@ -24,7 +26,7 @@ import styles from './TimerNote.module.css';
 import { TimerScreen } from './TimerScreen';
 
 /** Whether it is a record is not known here. */
-const WAITS = { kind: 'plain', text: 'It waits here until you are connected.' } as const;
+const WAITS = { kind: 'plain', text: t`It waits here until you are connected.` } as const;
 
 interface OfflineTimerProps {
   userId: string;
@@ -68,7 +70,7 @@ export function OfflineTimer({ userId, onConnect }: OfflineTimerProps) {
     setConnecting(true);
     const isStillOffline = await onConnect();
     setConnecting(false);
-    if (isStillOffline) toast.error('The server still cannot be reached');
+    if (isStillOffline) toast.error(t`The server still cannot be reached`);
   }
 
   const handleReturn = useEffectEvent(() => void connect());
@@ -76,9 +78,9 @@ export function OfflineTimer({ userId, onConnect }: OfflineTimerProps) {
   useEffect(() => {
     let note: number | null = null;
     const handleOnline = () => {
-      note ??= toast.info('You are online again', {
+      note ??= toast.info(t`You are online again`, {
         duration: null,
-        action: { label: 'Save your solves', onSelect: handleReturn },
+        action: { label: t`Save your solves`, onSelect: handleReturn },
       });
     };
     window.addEventListener('online', handleOnline);
@@ -122,7 +124,6 @@ export function OfflineTimer({ userId, onConnect }: OfflineTimerProps) {
     );
   }
 
-  const place = session ? `in ${session.name}` : 'in your newest session';
   return (
     <TimerScreen
       puzzle={puzzle}
@@ -136,7 +137,7 @@ export function OfflineTimer({ userId, onConnect }: OfflineTimerProps) {
       result={result}
       sheet={
         <SessionSheet
-          name={<h2 className={sheetStyles.title}>{session?.name ?? 'Your session'}</h2>}
+          name={<h2 className={sheetStyles.title}>{session?.name ?? t`Your session`}</h2>}
           solves={solves.toReversed()}
           total={solves.length}
           metrics={metrics}
@@ -144,26 +145,32 @@ export function OfflineTimer({ userId, onConnect }: OfflineTimerProps) {
           note={
             isPhone ? (
               <p className={styles.shortNote}>
-                <span>Without a connection, solves wait here.</span>
+                <span>
+                  <Trans>Without a connection, solves wait here.</Trans>
+                </span>
                 <LinkButton disabled={isConnecting} onClick={() => void connect()}>
-                  Connect
+                  <Trans>Connect</Trans>
                 </LinkButton>
               </p>
             ) : (
               <section className={styles.note}>
-                <h3 className={styles.title}>There is no connection</h3>
+                <h3 className={styles.title}>
+                  <Trans>There is no connection</Trans>
+                </h3>
                 <p className={styles.text}>
-                  Your solves wait in this browser, also when you close it. Once you are connected,
-                  they are saved {place}.
+                  <Trans>Your solves wait in this browser, also when you close it.</Trans>{' '}
+                  {session
+                    ? t`Once you are connected, they are saved in ${session.name}.`
+                    : t`Once you are connected, they are saved in your newest session.`}
                 </p>
                 <div className={styles.actions}>
                   <Button
                     size="small"
                     loading={isConnecting}
-                    loadingLabel="Connecting"
+                    loadingLabel={t`Connecting`}
                     onClick={() => void connect()}
                   >
-                    Connect
+                    <Trans>Connect</Trans>
                   </Button>
                 </div>
               </section>

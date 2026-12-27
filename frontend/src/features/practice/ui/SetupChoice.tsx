@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { type ReactNode, useId, useState } from 'react';
 
 import { Button, Dialog, LinkButton } from '@/shared/ui';
@@ -69,10 +71,14 @@ export function SetupChoice({
         open={isChoosing}
         onClose={() => setIsChoosing(false)}
         sheet
-        closeLabel="Close"
+        closeLabel={t`Close`}
         title={<span id={titleId}>{title}</span>}
         description={summary}
-        actions={<Button onClick={() => setIsChoosing(false)}>Done</Button>}
+        actions={
+          <Button onClick={() => setIsChoosing(false)}>
+            <Trans>Done</Trans>
+          </Button>
+        }
       >
         {kind && <div className={styles.kind}>{kind}</div>}
         {choices}

@@ -1,3 +1,5 @@
+import { ph, plural, t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
 import { Link, useParams } from 'react-router';
@@ -51,15 +53,19 @@ export function BestAveragePage() {
   const average = METRICS.find(
     ({ metric, solves }) => solves > 1 && metric.toLowerCase() === wanted?.toLowerCase(),
   );
-  usePageTitle(average ? `Best ${average.label}` : 'Performance');
-  const back = <ButtonLink to={`/statistics${search}`}>Go to Performance</ButtonLink>;
+  usePageTitle(average ? t`Best ${average.label}` : t`Performance`);
+  const back = (
+    <ButtonLink to={`/statistics${search}`}>
+      <Trans>Go to Performance</Trans>
+    </ButtonLink>
+  );
 
   if (!average) {
     return (
       <MatPage
         cube="lostCorner"
-        title="There is no such average"
-        text="Performance lists all of them, from Mo3 to Ao100."
+        title={t`There is no such average`}
+        text={t`Performance lists all of them, from Mo3 to Ao100.`}
         actions={back}
       />
     );
@@ -80,15 +86,15 @@ function SolvesOfAverage({ average }: { average: Average }) {
     return (
       <MatPage
         cube="stuck"
-        title="These solves did not load"
-        text="They are safe. Check your connection, then load them again."
+        title={t`These solves did not load`}
+        text={t`They are safe. Check your connection, then load them again.`}
         actions={
           <>
-            <Button loading={failure.isRetrying} loadingLabel="Loading" onClick={failure.retry}>
-              Load again
+            <Button loading={failure.isRetrying} loadingLabel={t`Loading`} onClick={failure.retry}>
+              <Trans>Load again</Trans>
             </Button>
             <ButtonLink to={`/statistics${search}`} kind="secondary">
-              Go to Performance
+              <Trans>Go to Performance</Trans>
             </ButtonLink>
           </>
         }
@@ -102,13 +108,15 @@ function SolvesOfAverage({ average }: { average: Average }) {
     return (
       <MatPage
         cube="lostCorner"
-        title={`No ${nameOf(average)} yet`}
-        text={`It takes ${numberWord(average.solves)} solves in a row in one session.`}
+        title={t`No ${ph({ average: nameOf(average) })} yet`}
+        text={t`It takes ${ph({ number: numberWord(average.solves) })} solves in a row in one session.`}
         actions={
           <>
-            <ButtonLink to="/timer">Open timer</ButtonLink>
+            <ButtonLink to="/timer">
+              <Trans>Open timer</Trans>
+            </ButtonLink>
             <ButtonLink to={`/statistics${search}`} kind="secondary">
-              Go to Performance
+              <Trans>Go to Performance</Trans>
             </ButtonLink>
           </>
         }
@@ -123,7 +131,9 @@ function SolvesOfAverage({ average }: { average: Average }) {
     <main className={styles.page}>
       <section data-ground="mat" className={styles.mat}>
         <BackLink search={search} />
-        <h1 className={styles.title}>{titleFor(puzzle, `Best ${nameOf(average)}`)}</h1>
+        <h1 className={styles.title}>
+          {titleFor(puzzle, t`Best ${ph({ average: nameOf(average) })}`)}
+        </h1>
         <div className={styles.result}>
           <BigTime text={formatAverage(toAverage(result), decimals)} className={styles.time} />
           <p className={styles.rule}>{ruleOf(average)}</p>
@@ -152,7 +162,7 @@ function SolvesOfAverage({ average }: { average: Average }) {
       </section>
       <section data-ground="sheet" aria-labelledby="solves" className={styles.sheet}>
         <h2 id="solves" className={styles.heading}>
-          The {numberWord(solves.length)} solves
+          {theSolves(solves.length)}
         </h2>
         <ol className={styles.rows}>
           {solves.map((solve, index) => (
@@ -172,8 +182,14 @@ function SolvesOfAverage({ average }: { average: Average }) {
   );
 }
 
+const theSolves = (count: number) =>
+  plural(count, {
+    one: `The ${numberWord(count)} solve`,
+    other: `The ${numberWord(count)} solves`,
+  });
+
 const nameOf = ({ metric, solves }: Average) =>
-  metric === 'MO3' ? 'mean of 3' : `average of ${solves}`;
+  metric === 'MO3' ? t`mean of 3` : t`average of ${solves}`;
 
 /** What a picture of the average shows. */
 function toShare(
@@ -186,12 +202,12 @@ function toShare(
 ): SharedResult {
   const fastest = solves.reduce((best, solve) => (resultOf(solve) < resultOf(best) ? solve : best));
   return {
-    title: titleFor(puzzle, `Best ${nameOf(average)}`),
+    title: titleFor(puzzle, t`Best ${ph({ average: nameOf(average) })}`),
     puzzle,
     isRecord,
     time: formatAverage(toAverage(result), decimals),
     // So many times would be too small to read.
-    ...(solves.length > 12 && { note: `The fastest in ${formatResult(fastest, decimals)}` }),
+    ...(solves.length > 12 && { note: t`The fastest in ${formatResult(fastest, decimals)}` }),
     solves: solves.map((solve) => {
       const time = formatResult(solve, decimals);
       return { time: solve.is_left_out ? `(${time})` : time, scramble: solve.scramble };
@@ -201,11 +217,14 @@ function toShare(
 }
 
 function ruleOf({ solves, trim }: Average): string {
-  if (trim === 0) return 'Every solve counts. The three together make the mean.';
-  const others = `The other ${numberWord(solves - 2 * trim)} make the average.`;
-  return trim === 1
-    ? `The fastest and the slowest solve are left out. ${others}`
-    : `The ${numberWord(trim)} fastest and the ${numberWord(trim)} slowest solves are left out. ${others}`;
+  if (trim === 0) return t`Every solve counts. The three together make the mean.`;
+  const others = numberWord(solves - 2 * trim);
+  const number = numberWord(trim);
+  const leftOut =
+    trim === 1
+      ? t`The fastest and the slowest solve are left out.`
+      : t`The ${number} fastest and the ${number} slowest solves are left out.`;
+  return `${leftOut} ${t`The other ${others} make the average.`}`;
 }
 
 /** Beside the title on a phone, where the top bar has it. */
@@ -213,7 +232,7 @@ function BackLink({ search }: { search: string }) {
   return (
     <Link to={`/statistics${search}`} className={styles.back}>
       <ArrowLeft aria-hidden="true" size={20} />
-      Performance
+      <Trans>Performance</Trans>
     </Link>
   );
 }
@@ -235,7 +254,8 @@ function NetOf({ solve, source, puzzle, leftOut, isPersonalBest }: NetProps) {
   const decimals = useTimeDecimals();
   const result = formatResult(solve, decimals);
   const cube = solve.scramble && puzzle ? scrambledCube(solve.scramble, puzzle) : null;
-  const role = leftOut ? `${leftOut === 'fastest' ? 'Fastest' : 'Slowest'}, left out` : 'Counts';
+  let role = t`Counts`;
+  if (leftOut) role = leftOut === 'fastest' ? t`Fastest, left out` : t`Slowest, left out`;
   return (
     <li className={cx(leftOut && styles.leftOut)}>
       {cube ? <CubeNet state={cube} className={styles.net} /> : <span className={styles.net} />}
@@ -246,7 +266,7 @@ function NetOf({ solve, source, puzzle, leftOut, isPersonalBest }: NetProps) {
       </p>
       <p className={styles.role}>
         {role}
-        {isPersonalBest && ', personal best'}
+        {isPersonalBest && <Trans>, personal best</Trans>}
       </p>
     </li>
   );
@@ -277,7 +297,7 @@ function SolveRow({ solve, source, number, sessionName, isPersonalBest }: SolveR
       </span>
       <time dateTime={solve.solved_at} className={styles.date}>
         {isToday(solve.solved_at) ? (
-          'Today'
+          t`Today`
         ) : (
           <>
             <span className={styles.largeOnly}>{formatLongDay(solve.solved_at)}</span>
@@ -300,11 +320,13 @@ function AverageLoading({ average, puzzle, search }: AverageLoadingProps) {
   return (
     <main className={styles.page}>
       <p role="status" className="visually-hidden">
-        Loading the solves
+        <Trans>Loading the solves</Trans>
       </p>
       <div data-ground="mat" className={styles.mat}>
         <BackLink search={search} />
-        <h1 className={styles.title}>{titleFor(puzzle, `Best ${nameOf(average)}`)}</h1>
+        <h1 className={styles.title}>
+          {titleFor(puzzle, t`Best ${ph({ average: nameOf(average) })}`)}
+        </h1>
         <div className={styles.result}>
           <Skeleton className={styles.timeShape} />
           <p className={styles.rule}>{ruleOf(average)}</p>
@@ -318,7 +340,7 @@ function AverageLoading({ average, puzzle, search }: AverageLoadingProps) {
         )}
       </div>
       <div data-ground="sheet" className={styles.sheet}>
-        <h2 className={styles.heading}>The {numberWord(average.solves)} solves</h2>
+        <h2 className={styles.heading}>{theSolves(average.solves)}</h2>
         <div className={styles.rows}>
           {Array.from({ length: average.solves }, (_, index) => (
             <div key={index} className={styles.row}>

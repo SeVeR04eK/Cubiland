@@ -1,3 +1,6 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
+
 import { ALGORITHMS, CasePicture } from '@/features/algorithms';
 import { useTimeDecimals } from '@/features/settings';
 import { formatTime } from '@/features/solving';
@@ -38,19 +41,23 @@ export function TimesResult({ drill, finished }: TimesResultProps) {
             }
             replace
           >
-            Ten more times
+            <Trans>Ten more times</Trans>
           </ButtonLink>
           <ButtonLink to={drillPath(drill.slug)} replace kind="secondary">
-            Another case
+            <Trans>Another case</Trans>
           </ButtonLink>
         </>
       }
     >
-      <ol aria-label="The times" className={styles.times}>
+      <ol aria-label={t`The times`} className={styles.times}>
         {times.map((time, index) => (
           <li key={index} className={cx(index === best && styles.best)}>
             <span className={styles.time}>{formatTime(time, decimals)}</span>
-            {index === best && <span className={styles.label}>Best</span>}
+            {index === best && (
+              <span className={styles.label}>
+                <Trans>Best</Trans>
+              </span>
+            )}
           </li>
         ))}
       </ol>

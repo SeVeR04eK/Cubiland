@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { ArrowLeft, Pause, Play } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
@@ -49,9 +51,13 @@ export function AlgorithmPage() {
     return (
       <MatPage
         cube="lostCorner"
-        title="There is no such case"
-        text="The address may have a typing error. The lists have all cases there are."
-        actions={<ButtonLink to="/algorithms">See all algorithms</ButtonLink>}
+        title={t`There is no such case`}
+        text={t`The address may have a typing error. The lists have all cases there are.`}
+        actions={
+          <ButtonLink to="/algorithms">
+            <Trans>See all algorithms</Trans>
+          </ButtonLink>
+        }
       />
     );
   }
@@ -88,7 +94,7 @@ function Case({ algorithm: usual }: { algorithm: Algorithm }) {
           ref={cube}
           initial={{ state: drawnCubeOf(algorithm) }}
           shadow
-          label={watched ? `${name} while its moves are done` : `${name} before its moves`}
+          label={watched ? t`${name} while its moves are done` : t`${name} before its moves`}
           className={styles.cube}
         >
           {!watched && <Arrows algorithm={algorithm} />}
@@ -96,7 +102,7 @@ function Case({ algorithm: usual }: { algorithm: Algorithm }) {
         <div className={styles.actions}>
           <ButtonLink to={drillPath(algorithm)}>
             {/* "OLL 27" leaves no room for the button beside it. */}
-            {isPhone && set !== 'PLL' ? 'Practise it' : `Practise ${name}`}
+            {isPhone && set !== 'PLL' ? t`Practise it` : t`Practise ${name}`}
           </ButtonLink>
           <Button
             kind="secondary"
@@ -104,7 +110,7 @@ function Case({ algorithm: usual }: { algorithm: Algorithm }) {
             className={styles.watch}
             onClick={watch}
           >
-            {isPlaying ? 'Pause' : isPhone ? 'Watch' : 'Watch the moves'}
+            {isPlaying ? t`Pause` : isPhone ? t`Watch` : t`Watch the moves`}
           </Button>
           {isPhone && watched && (
             <p aria-hidden="true" className={styles.now}>
@@ -114,7 +120,9 @@ function Case({ algorithm: usual }: { algorithm: Algorithm }) {
         </div>
         {!isPhone && (
           <section className={styles.others}>
-            <h2 className={styles.othersTitle}>{othersTitleOf(algorithm)}</h2>
+            <h2 lang="en" className={styles.othersTitle}>
+              {othersTitleOf(algorithm)}
+            </h2>
             <ul className={styles.otherCases}>
               {others.map((other) => (
                 <li key={other.id}>
@@ -131,16 +139,22 @@ function Case({ algorithm: usual }: { algorithm: Algorithm }) {
       <div data-ground="sheet" className={styles.sheet}>
         <section>
           <div className={styles.movesHead}>
-            <h2 className={styles.title}>The moves</h2>
+            <h2 className={styles.title}>
+              <Trans>The moves</Trans>
+            </h2>
             {marks && <MarkChoice algorithm={algorithm} marks={marks} />}
           </div>
           <Moves algorithm={algorithm} current={watched?.index} isLoading={own.isLoading} />
           {algorithm.ways.length > 1 && <WayChoice algorithm={algorithm} own={own} />}
         </section>
         <section>
-          <h2 className={styles.title}>How to spot it</h2>
+          <h2 className={styles.title}>
+            <Trans>How to spot it</Trans>
+          </h2>
           <Sides algorithm={usual} isPhone={isPhone} />
-          <p className={styles.note}>{recognitionOf(usual)}</p>
+          <p lang="en" className={styles.note}>
+            {recognitionOf(usual)}
+          </p>
         </section>
         <SetUp algorithm={algorithm} />
         {!isPhone && <Attempts caseId={id} />}
@@ -224,7 +238,9 @@ function Moves({ algorithm, current, isLoading }: MovesProps) {
             className={cx(styles.way, !isShown && styles.unseen)}
           >
             <Parts parts={way.parts.map(splitMoves)} current={isShown ? current : undefined} />
-            <p className={styles.note}>{learningTextOf(way)}</p>
+            <p lang="en" className={styles.note}>
+              {learningTextOf(way)}
+            </p>
           </div>
         );
       })}
@@ -255,10 +271,10 @@ function Parts({ parts, current }: { parts: string[][]; current?: number }) {
 }
 
 const VIEWS = [
-  { side: 'front', turn: '' },
-  { side: 'right', turn: 'y' },
-  { side: 'back', turn: 'y2' },
-  { side: 'left', turn: "y'" },
+  { side: 'front', label: t`From the front`, turn: '' },
+  { side: 'right', label: t`From the right`, turn: 'y' },
+  { side: 'back', label: t`From the back`, turn: 'y2' },
+  { side: 'left', label: t`From the left`, turn: "y'" },
 ];
 
 /** The case from all sides. A phone has room for three, and the back is the hardest to see. */
@@ -267,14 +283,14 @@ function Sides({ algorithm, isPhone }: { algorithm: Algorithm; isPhone: boolean 
 
   return (
     <ul className={styles.sides}>
-      {VIEWS.filter(({ side }) => !(isPhone && side === 'back')).map(({ side, turn }) => (
+      {VIEWS.filter(({ side }) => !(isPhone && side === 'back')).map(({ side, label, turn }) => (
         <li key={side}>
           <Cube
             state={cubeStateFromMoves(turn, state)}
             ground={algorithm.set === 'F2L' ? 'mat' : 'sheet'}
             className={styles.side}
           />
-          From the {side}
+          {label}
         </li>
       ))}
     </ul>
@@ -286,8 +302,12 @@ function SetUp({ algorithm }: { algorithm: Algorithm }) {
 
   return (
     <section>
-      <h2 className={styles.title}>Set it up</h2>
-      <p className={styles.setUp}>{text}</p>
+      <h2 className={styles.title}>
+        <Trans>Set it up</Trans>
+      </h2>
+      <p lang="en" className={styles.setUp}>
+        {text}
+      </p>
       {moves && <p className={styles.setUpMoves}>{spacedMoves(moves)}</p>}
     </section>
   );
@@ -300,11 +320,15 @@ function Neighbours({ algorithm, params }: { algorithm: Algorithm; params: URLSe
   const [previous, next] = [list[place - 1], list[place + 1]];
 
   return (
-    <nav aria-label="Other cases" className={styles.neighbours}>
-      {previous && <TextLink to={casePath(previous, params)}>Previous: {previous.name}</TextLink>}
+    <nav aria-label={t`Other cases`} className={styles.neighbours}>
+      {previous && (
+        <TextLink to={casePath(previous, params)}>
+          <Trans>Previous: {previous.name}</Trans>
+        </TextLink>
+      )}
       {next && (
         <TextLink to={casePath(next, params)} className={styles.next}>
-          Next: {next.name}
+          <Trans>Next: {next.name}</Trans>
         </TextLink>
       )}
     </nav>

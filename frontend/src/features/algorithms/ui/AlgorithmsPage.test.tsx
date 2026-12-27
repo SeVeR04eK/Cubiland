@@ -153,7 +153,7 @@ describe('AlgorithmsPage', () => {
   it('leads to every other list that has a case', () => {
     renderAt('/algorithms?q=27');
 
-    expect(screen.getByText('One OLL case and one F2L case match.')).toBeVisible();
+    expect(screen.getByText('One OLL case matches. One F2L case matches.')).toBeVisible();
     expect(screen.getByRole('link', { name: 'Show it in F2L' })).toHaveAttribute(
       'href',
       '/algorithms/f2l?q=27',

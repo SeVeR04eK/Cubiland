@@ -1,7 +1,8 @@
+import { plural, t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { Check } from 'lucide-react';
 import { type FormEvent, type ReactNode, useId, useState } from 'react';
 
-import { countOf } from '@/shared/lib/countOf';
 import { cx } from '@/shared/lib/cx';
 import { Button, Dialog, TextField } from '@/shared/ui';
 
@@ -65,7 +66,7 @@ function RenameSessionDialog({ session, onClose }: QuestionProps) {
   const { change } = useSessionChanges();
   return (
     <NameDialog
-      title="Rename session"
+      title={t`Rename session`}
       kind="session"
       current={session?.name ?? null}
       request={change}
@@ -86,8 +87,8 @@ function RenameFolderDialog({ folder, onClose }: FolderQuestionProps) {
   const { changeFolder } = useSessionChanges();
   return (
     <NameDialog
-      title="Rename folder"
-      description="With the name of another folder, the two become one."
+      title={t`Rename folder`}
+      description={t`With the name of another folder, the two become one.`}
       kind="folder"
       current={folder}
       request={changeFolder}
@@ -143,8 +144,11 @@ function NameDialog({
     event.preventDefault();
     if (current === null || request.isPending) return;
     const trimmed = name.trim();
-    if (!trimmed) setError(`Enter a name for the ${kind}.`);
-    else if (trimmed === current) close();
+    if (!trimmed) {
+      setError(
+        kind === 'folder' ? t`Enter a name for the folder.` : t`Enter a name for the session.`,
+      );
+    } else if (trimmed === current) close();
     else onSave(trimmed);
   }
 
@@ -156,16 +160,16 @@ function NameDialog({
       description={description}
       status={
         request.isError
-          ? { tone: 'error', message: 'The name could not be changed. Try again.' }
+          ? { tone: 'error', message: t`The name could not be changed. Try again.` }
           : undefined
       }
       actions={
         <>
-          <Button type="submit" form={formId} loading={request.isPending} loadingLabel="Saving">
-            Save name
+          <Button type="submit" form={formId} loading={request.isPending} loadingLabel={t`Saving`}>
+            <Trans>Save name</Trans>
           </Button>
           <Button kind="secondary" disabled={request.isPending} onClick={close}>
-            Cancel
+            <Trans>Cancel</Trans>
           </Button>
         </>
       }
@@ -173,7 +177,7 @@ function NameDialog({
       <form id={formId} noValidate className={styles.form} onSubmit={submit}>
         <TextField
           data-autofocus
-          label="Name"
+          label={t`Name`}
           name={`${kind}-name`}
           autoComplete="off"
           maxLength={NAME_MAX_LENGTH}
@@ -220,31 +224,31 @@ function MoveDialog({ session, folders, onClose }: QuestionProps & { folders: st
     event.preventDefault();
     const trimmed = name.trim();
     if (trimmed) moveTo(trimmed);
-    else setError('Enter a name for the folder.');
+    else setError(t`Enter a name for the folder.`);
   }
 
   return (
     <Dialog
       open={session !== null}
       onClose={close}
-      title={session && `Move ${session.name}`}
+      title={session && t`Move ${session.name}`}
       description={
         folders.length > 0
-          ? 'Choose a folder, or begin a new one.'
-          : 'A folder keeps sessions together, such as the rounds of a competition.'
+          ? t`Choose a folder, or begin a new one.`
+          : t`A folder keeps sessions together, such as the rounds of a competition.`
       }
       status={
         change.isError
-          ? { tone: 'error', message: 'The session could not be moved. Try again.' }
+          ? { tone: 'error', message: t`The session could not be moved. Try again.` }
           : undefined
       }
       actions={
         <>
-          <Button type="submit" form={formId} loading={change.isPending} loadingLabel="Moving">
-            Move to new folder
+          <Button type="submit" form={formId} loading={change.isPending} loadingLabel={t`Moving`}>
+            <Trans>Move to new folder</Trans>
           </Button>
           <Button kind="secondary" disabled={change.isPending} onClick={close}>
-            Cancel
+            <Trans>Cancel</Trans>
           </Button>
         </>
       }
@@ -262,7 +266,7 @@ function MoveDialog({ session, folders, onClose }: QuestionProps & { folders: st
                   className={cx(styles.folder, folder === null && styles.none)}
                   onClick={() => moveTo(folder)}
                 >
-                  <span className={styles.name}>{folder ?? 'No folder'}</span>
+                  <span className={styles.name}>{folder ?? t`No folder`}</span>
                   {isCurrent && <Check aria-hidden="true" size={20} strokeWidth={3} />}
                 </button>
               </li>
@@ -273,7 +277,7 @@ function MoveDialog({ session, folders, onClose }: QuestionProps & { folders: st
       <form id={formId} noValidate className={styles.form} onSubmit={submit}>
         <TextField
           data-autofocus={folders.length === 0 || undefined}
-          label="New folder"
+          label={t`New folder`}
           name="folder-name"
           autoComplete="off"
           maxLength={NAME_MAX_LENGTH}
@@ -302,30 +306,29 @@ function RemoveFolderDialog({ folder, count, onClose }: FolderQuestionProps & { 
     <Dialog
       open={folder !== null}
       onClose={close}
-      title={folder && `Remove the folder ${folder}?`}
-      description={
-        count === 1
-          ? 'Its session stays, with all its solves.'
-          : `Its ${countOf(count, 'session')} stay, with all their solves.`
-      }
+      title={folder && t`Remove the folder ${folder}?`}
+      description={plural(count, {
+        one: 'Its session stays, with all its solves.',
+        other: 'Its # sessions stay, with all their solves.',
+      })}
       status={
         changeFolder.isError
-          ? { tone: 'error', message: 'The folder could not be removed. Try again.' }
+          ? { tone: 'error', message: t`The folder could not be removed. Try again.` }
           : undefined
       }
       actions={
         <>
           <Button
             loading={changeFolder.isPending}
-            loadingLabel="Removing"
+            loadingLabel={t`Removing`}
             onClick={() => {
               if (folder) changeFolder.mutate({ folder, toFolder: null }, { onSuccess: onClose });
             }}
           >
-            Remove folder
+            <Trans>Remove folder</Trans>
           </Button>
           <Button data-autofocus kind="secondary" disabled={changeFolder.isPending} onClick={close}>
-            Cancel
+            <Trans>Cancel</Trans>
           </Button>
         </>
       }
@@ -363,11 +366,13 @@ function DeleteDialog({
     <Dialog
       open={session !== null}
       onClose={close}
-      title={session && `Delete ${session.name}?`}
-      description={session && `${lossOf(session.solve_count + waiting)} This cannot be undone.`}
+      title={session && t`Delete ${session.name}?`}
+      description={
+        session && `${lossOf(session.solve_count + waiting)} ${t`This cannot be undone.`}`
+      }
       status={
         remove.isError
-          ? { tone: 'error', message: 'The session could not be deleted. Try again.' }
+          ? { tone: 'error', message: t`The session could not be deleted. Try again.` }
           : undefined
       }
       actions={
@@ -375,13 +380,13 @@ function DeleteDialog({
           <Button
             kind="destructive"
             loading={remove.isPending}
-            loadingLabel="Deleting"
+            loadingLabel={t`Deleting`}
             onClick={() => session && confirm(session)}
           >
-            Delete session
+            <Trans>Delete session</Trans>
           </Button>
           <Button data-autofocus kind="secondary" disabled={remove.isPending} onClick={close}>
-            Cancel
+            <Trans>Cancel</Trans>
           </Button>
         </>
       }
@@ -390,7 +395,9 @@ function DeleteDialog({
 }
 
 function lossOf(count: number): string {
-  if (count === 0) return 'It has no solves.';
-  if (count === 1) return 'Its solve is deleted too.';
-  return `Its ${countOf(count, 'solve')} are deleted too.`;
+  return plural(count, {
+    0: 'It has no solves.',
+    one: 'Its solve is deleted too.',
+    other: 'Its # solves are deleted too.',
+  });
 }

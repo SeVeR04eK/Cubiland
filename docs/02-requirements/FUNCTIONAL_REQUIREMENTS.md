@@ -48,7 +48,7 @@ Registration fields (email, password, username, optional display name), mandator
 | FR-PRF-004 | The system SHOULD allow users to upload, crop and remove their own profile picture. | SHOULD |
 | FR-PRF-005 | The system SHOULD allow users to make their profile public, and MUST keep it private until they do. | SHOULD |
 | FR-SET-001 | The system MUST provide settings for preferences approved for the relevant release. | TBD |
-| FR-SET-002 | The system SHOULD support language preferences when multiple languages are available. | TBD |
+| FR-SET-002 | The system SHOULD let users choose the language once there are several, and keep that choice for every device on which the user signs in. | SHOULD |
 | FR-SET-003 | The system MUST enforce privacy and visibility preferences where such preferences are offered. | MUST |
 | FR-SET-004 | The system SHOULD have a light and a dark theme, follow the device until the user chooses one, and keep that choice for every device on which the user signs in. | SHOULD |
 
@@ -187,10 +187,12 @@ The rules of the challenges, the competitions and the leaderboards are defined i
 |---|---|---|
 | FR-DIS-001 | The system COULD display a Scramble of the Day: the official scramble of a famous solve, the same for everyone. | COULD |
 | FR-DIS-002 | The system COULD publish speedcubing news for everyone to read. Each names its source, unless it is about Cubiland itself. | COULD |
-| FR-I18N-001 | The system MAY support multiple interface languages. | TBD |
-| FR-I18N-002 | The system MUST avoid mixing untranslated interface strings within a supported locale, subject to localisation architecture. | TBD |
+| FR-I18N-001 | The system COULD show its interface and send its emails in other languages than English. | COULD |
+| FR-I18N-002 | The system MUST offer a language only when all texts of the interface and the emails are translated. | MUST |
+| FR-I18N-003 | The system SHOULD choose the language of the browser until the user chooses one, and English if there is no translation into it. | SHOULD |
+| FR-I18N-004 | Lessons, algorithms, news and the admin panel stay in English. The system SHOULD say so where the language is chosen. | SHOULD |
 
-Initial languages, content sources, editorial process, and localisation scope are TBD.
+How the interface is translated is described in [ADR-0020](../04-architecture/decisions/ADR-0020-translated-interface.md). Which languages follow English, content sources and the editorial process are TBD.
 
 ## 13. Premium and Entitlements
 

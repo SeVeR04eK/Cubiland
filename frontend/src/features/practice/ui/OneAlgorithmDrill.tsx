@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+
 import type { Drill } from '../lib/drills';
 import { REPETITIONS } from '../lib/questions';
 import { useFinishDrill } from '../model/finishedDrill';
@@ -12,8 +14,8 @@ export function OneAlgorithmDrill({ drill }: { drill: Drill }) {
     <TimedMoves
       drill={drill}
       cases={Array.from({ length: REPETITIONS }, () => algorithm)}
-      reminder="Start with a solved cube and go on from there. You never have to set it up again."
-      next="Once more"
+      reminder={t`Start with a solved cube and go on from there. You never have to set it up again.`}
+      next={t`Once more`}
       onFinish={(attempts, averageMs) => finish(attempts, averageMs, algorithm.id)}
     />
   );

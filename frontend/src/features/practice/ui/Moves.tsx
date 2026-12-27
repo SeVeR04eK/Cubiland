@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+
 import type { Algorithm } from '@/features/algorithms';
 import { splitMoves } from '@/shared/lib/cubeState';
 import { cx } from '@/shared/lib/cx';
@@ -14,7 +16,7 @@ interface MovesProps {
 export function Moves({ algorithm, large = false }: MovesProps) {
   return (
     <p
-      aria-label={`The moves of ${algorithm.name}`}
+      aria-label={t`The moves of ${algorithm.name}`}
       className={cx(styles.moves, large && styles.large)}
     >
       {splitMoves(algorithm.moves).map((move, position) => (

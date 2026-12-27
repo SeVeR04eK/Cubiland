@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { type ReactNode, useMemo } from 'react';
 
 import { useTimeDecimals } from '@/features/settings';
@@ -94,11 +96,15 @@ function Details({
           {total === undefined ? (
             <LoadingSolves />
           ) : (
-            <table role="table" aria-label="Last solves" className={styles.table}>
+            <table role="table" aria-label={t`Last solves`} className={styles.table}>
               <thead role="rowgroup">
                 <tr role="row" className={cx(styles.solve, styles.titles)}>
-                  <th role="columnheader">Solve</th>
-                  <th role="columnheader">Time</th>
+                  <th role="columnheader">
+                    <Trans>Solve</Trans>
+                  </th>
+                  <th role="columnheader">
+                    <Trans>Time</Trans>
+                  </th>
                   <th role="columnheader">Ao5</th>
                 </tr>
               </thead>
@@ -130,7 +136,11 @@ function Details({
               </tbody>
             </table>
           )}
-          {total === 0 && <p className={styles.empty}>Your solves are listed here.</p>}
+          {total === 0 && (
+            <p className={styles.empty}>
+              <Trans>Your solves are listed here.</Trans>
+            </p>
+          )}
           {link && <p className={styles.all}>{link}</p>}
         </>
       )}
@@ -154,7 +164,9 @@ function MarkedTime({ solve, isUnsaved, isBest, hasDetails }: MarkedTimeProps) {
   return (
     <>
       {isUnsaved ? (
-        <span className={styles.unsaved}>Not saved </span>
+        <span className={styles.unsaved}>
+          <Trans>Not saved</Trans>{' '}
+        </span>
       ) : (
         isBest && <PersonalBestBadge />
       )}
@@ -184,12 +196,16 @@ function Averages({ metrics }: Pick<SessionSheetProps, 'metrics'>) {
     );
   }
   return (
-    <table role="table" aria-label="Averages" className={styles.table}>
+    <table role="table" aria-label={t`Averages`} className={styles.table}>
       <thead role="rowgroup">
         <tr role="row" className={cx(styles.average, styles.titles)}>
           <td role="cell" />
-          <th role="columnheader">Now</th>
-          <th role="columnheader">Best</th>
+          <th role="columnheader">
+            <Trans>Now</Trans>
+          </th>
+          <th role="columnheader">
+            <Trans>Best</Trans>
+          </th>
         </tr>
       </thead>
       <tbody role="rowgroup">
@@ -215,7 +231,7 @@ function LoadingSolves() {
   return (
     <div className={styles.loadingSolves}>
       <p role="status" className="visually-hidden">
-        Loading your solves
+        <Trans>Loading your solves</Trans>
       </p>
       {Array.from({ length: SHOWN_SOLVES }, (_, index) => (
         <div key={index}>
@@ -249,13 +265,15 @@ function Value({
       <span aria-hidden="true" className={styles.none}>
         {formatAverage(value)}
       </span>
-      <span className="visually-hidden">Too few solves</span>
+      <span className="visually-hidden">
+        <Trans>Too few solves</Trans>
+      </span>
     </>
   );
 }
 
 const SUMMARY: { metric: Metric; label: string; key: 'current' | 'best' }[] = [
-  { metric: 'SINGLE', label: 'Best', key: 'best' },
+  { metric: 'SINGLE', label: t`Best`, key: 'best' },
   { metric: 'AO5', label: 'Ao5', key: 'current' },
   { metric: 'AO12', label: 'Ao12', key: 'current' },
   { metric: 'AO50', label: 'Ao50', key: 'current' },
@@ -291,7 +309,7 @@ function Summary({
         <>
           {total === undefined && (
             <p role="status" className="visually-hidden">
-              Loading your solves
+              <Trans>Loading your solves</Trans>
             </p>
           )}
           <dl className={styles.summary}>
@@ -312,7 +330,7 @@ function Summary({
             ))}
           </dl>
           {(lastId || isExpanded) && total !== undefined && shown.length > 0 && (
-            <ol aria-label="Last solves" className={styles.lastSolves}>
+            <ol aria-label={t`Last solves`} className={styles.lastSolves}>
               {shown.map((solve, index) => (
                 <li key={solve.id}>
                   <span className={styles.number}>{total - index} </span>

@@ -250,7 +250,9 @@ For a picture, the user chooses a file, moves and enlarges it until the square s
 
 To be seen by others, the user turns on "Public profile" on the account page. From there they open the page that others see, which they can also do before, and copy its link. The page shows what is defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), BR-ACC-003. Whoever opens the link of a private profile learns only that there is no such profile.
 
-Language settings and notification settings are TBD.
+Once there are several languages, the user chooses one on the settings page, and the page is loaded again in it. A visitor chooses it at the foot of the start page. Lessons, algorithms and news stay in English.
+
+Notification settings are TBD.
 
 ## 17. Flow: Administrator Content Management
 

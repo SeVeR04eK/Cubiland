@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { Trash2, WifiOff } from 'lucide-react';
 import { useState } from 'react';
 
@@ -59,15 +61,15 @@ export function SolveResult({
           size="small"
           icon={<Trash2 size={18} />}
           loading={deleting}
-          loadingLabel="Deleting"
+          loadingLabel={t`Deleting`}
           onClick={() => void remove()}
         >
-          Delete
+          <Trans>Delete</Trans>
         </Button>
         {remark?.kind === 'record' && (
           <ShareButton
             result={{
-              title: titleFor(puzzle, 'Personal best'),
+              title: titleFor(puzzle, t`Personal best`),
               puzzle,
               isRecord: true,
               time: formatResult(solve, decimals),
@@ -79,7 +81,7 @@ export function SolveResult({
       </div>
       <p className={styles.hint}>
         {isTyping ? (
-          'Type the time of the next solve.'
+          t`Type the time of the next solve.`
         ) : (
           <NextHint inspects={inspects} puzzle={puzzle} />
         )}
@@ -101,15 +103,17 @@ export function UnsavedResult({ saving, onSave, onThrowAway }: UnsavedResultProp
       <div role="alert">
         <p className={styles.failure}>
           <WifiOff aria-hidden="true" size={24} />
-          This solve is not saved yet.
+          <Trans>This solve is not saved yet.</Trans>
         </p>
         <p className={styles.explanation}>
-          The server could not be reached. Keep this page open and your time stays here.
+          <Trans>
+            The server could not be reached. Keep this page open and your time stays here.
+          </Trans>
         </p>
       </div>
       <div className={styles.actions}>
-        <Button size="small" loading={saving} loadingLabel="Saving" onClick={onSave}>
-          Save again
+        <Button size="small" loading={saving} loadingLabel={t`Saving`} onClick={onSave}>
+          <Trans>Save again</Trans>
         </Button>
         <Button
           kind="secondary"
@@ -118,7 +122,7 @@ export function UnsavedResult({ saving, onSave, onThrowAway }: UnsavedResultProp
           disabled={saving}
           onClick={onThrowAway}
         >
-          Throw away
+          <Trans>Throw away</Trans>
         </Button>
       </div>
     </div>
@@ -136,12 +140,14 @@ export function OptionalResult({ solve, onPenalty, onSave }: OptionalResultProps
   return (
     <>
       <p role="status" className={styles.remark}>
-        This solve is not saved.
-        <span className={styles.detail}> The next one takes its place.</span>
+        <Trans>
+          This solve is not saved.
+          <span className={styles.detail}> The next one takes its place.</span>
+        </Trans>
       </p>
       <div className={styles.actions}>
         <Button size="small" onClick={onSave}>
-          Save solve
+          <Trans>Save solve</Trans>
         </Button>
         <PenaltyButtons penalty={solve.penalty} onChange={onPenalty} />
       </div>

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Search, X } from 'lucide-react';
 import { useRef } from 'react';
 
@@ -28,8 +29,8 @@ export function SearchField({ value, onChange, autoFocus }: SearchFieldProps) {
       <input
         ref={input}
         type="search"
-        aria-label="Name or moves"
-        placeholder="Name or moves"
+        aria-label={t`Name or moves`}
+        placeholder={t`Name or moves`}
         value={value}
         maxLength={80}
         autoFocus={autoFocus}
@@ -44,7 +45,7 @@ export function SearchField({ value, onChange, autoFocus }: SearchFieldProps) {
       {value && (
         <button
           type="button"
-          aria-label="Clear the search"
+          aria-label={t`Clear the search`}
           className={styles.clear}
           onClick={() => {
             onChange('');

@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useId } from 'react';
 import { Link } from 'react-router';
 
@@ -57,7 +59,7 @@ export function PictureCases({ algorithms, shown, marks, filter }: CasesProps) {
       <div
         data-ground="sheet"
         className={styles.sheet}
-        {...(!isPhone && { role: 'radiogroup', 'aria-label': 'Case' })}
+        {...(!isPhone && { role: 'radiogroup', 'aria-label': t`Case` })}
       >
         {filter}
         {inBlocks(groupsOf(algorithms)).map((block) => (
@@ -131,24 +133,28 @@ function ChosenCase({ algorithm, path, marks }: ChosenCaseProps) {
   const { moves } = useOwnAlgorithms().of(algorithm);
 
   return (
-    <aside data-ground="mat" aria-label="Chosen case" className={styles.panel}>
+    <aside data-ground="mat" aria-label={t`Chosen case`} className={styles.panel}>
       <div className={styles.panelContent}>
         <div aria-live="polite">
           <h2 className={styles.name}>{name}</h2>
-          {nickname && <p className={styles.nickname}>Also called {nickname}</p>}
+          {nickname && (
+            <p className={styles.nickname}>
+              <Trans>Also called {nickname}</Trans>
+            </p>
+          )}
           <Cube state={drawnCubeOf(algorithm)} className={styles.cube} />
           <p className={styles.moves}>
             {splitMoves(moves).map((move, index) => (
               <span key={index}>{move} </span>
             ))}
           </p>
-          <p className={styles.holding}>
+          <p lang="en" className={styles.holding}>
             {set === 'OLL' ? holdingOf(algorithm) : recognitionOf(algorithm)}
           </p>
         </div>
         {marks && <MarkChoice algorithm={algorithm} marks={marks} className={styles.mark} />}
         <ButtonLink to={path} kind="secondary" className={styles.open}>
-          Open the case
+          <Trans>Open the case</Trans>
         </ButtonLink>
       </div>
     </aside>

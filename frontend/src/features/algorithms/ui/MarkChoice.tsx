@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+
 import { Choice } from '@/shared/ui';
 
 import type { Algorithm } from '../lib/algorithms';
@@ -17,7 +19,7 @@ interface MarkChoiceProps {
 export function MarkChoice({ algorithm, marks, className }: MarkChoiceProps) {
   return (
     <Choice
-      label={`How well you know ${titleOf(algorithm)}`}
+      label={t`How well you know ${titleOf(algorithm)}`}
       options={OPTIONS}
       value={stateOf(marks.of(algorithm.id))}
       onChange={(chosen) =>

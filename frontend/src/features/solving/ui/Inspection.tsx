@@ -1,3 +1,4 @@
+import { Trans } from '@lingui/react/macro';
 import { X } from 'lucide-react';
 import { type CSSProperties, useEffect, useState } from 'react';
 
@@ -72,8 +73,12 @@ export function InspectionNotes({ call, hidden, onCancel }: InspectionNotesProps
         {call}
       </p>
       <p className={styles.hint}>
-        <ForKeyboard>Hold the spacebar when your cross is planned.</ForKeyboard>
-        <ForTouch>Hold anywhere when your cross is planned.</ForTouch>
+        <ForKeyboard>
+          <Trans>Hold the spacebar when your cross is planned.</Trans>
+        </ForKeyboard>
+        <ForTouch>
+          <Trans>Hold anywhere when your cross is planned.</Trans>
+        </ForTouch>
       </p>
       <Button
         kind="secondary"
@@ -82,7 +87,7 @@ export function InspectionNotes({ call, hidden, onCancel }: InspectionNotesProps
         className={styles.cancel}
         onClick={onCancel}
       >
-        Cancel
+        <Trans>Cancel</Trans>
       </Button>
     </div>
   );

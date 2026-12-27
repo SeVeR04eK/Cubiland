@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+
 import type { TimedSolve } from '../api/types';
 import { type Decimals, formatTime, resultMs } from './formatTime';
 
@@ -22,7 +24,7 @@ interface MetricRule {
  * leaves out 5 % at each end, rounded up; Mo3 is a plain mean.
  */
 export const METRICS: readonly MetricRule[] = [
-  { metric: 'SINGLE', label: 'Single', solves: 1, trim: 0 },
+  { metric: 'SINGLE', label: t`Single`, solves: 1, trim: 0 },
   { metric: 'MO3', label: 'Mo3', solves: 3, trim: 0 },
   { metric: 'AO5', label: 'Ao5', solves: 5, trim: 1 },
   { metric: 'AO12', label: 'Ao12', solves: 12, trim: 1 },

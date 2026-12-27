@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useEffectEvent } from 'react';
 import { create } from 'zustand';
 
@@ -65,9 +66,13 @@ function begin(device: Partial<ConnectedDevice>) {
 function lose(kind: DeviceKind, lost: TimerConnection | CubeConnection | null) {
   if (!lost || lost !== (timer ?? cube)) return;
   forget();
-  toast.error(`Your ${kind} is no longer connected`, {
-    description: 'It may be switched off or too far away.',
-  });
+  const isTimer = kind === 'timer';
+  toast.error(
+    isTimer ? t`Your timer is no longer connected` : t`Your cube is no longer connected`,
+    {
+      description: t`It may be switched off or too far away.`,
+    },
+  );
 }
 
 function forget() {

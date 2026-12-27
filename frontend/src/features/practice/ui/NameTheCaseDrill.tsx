@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 
@@ -13,7 +15,7 @@ import { useChosenGroups } from '../model/chosenGroups';
 import { type CaseAttempt, useFinishDrill } from '../model/finishedDrill';
 import { useKeys } from '../model/useKeys';
 import { Answers } from './Answers';
-import { DrillFrame } from './DrillFrame';
+import { DrillFrame, type DrillProgress } from './DrillFrame';
 import { Moves } from './Moves';
 import styles from './NameTheCaseDrill.module.css';
 
@@ -46,8 +48,8 @@ export function NameTheCaseDrill({ drill }: { drill: Drill }) {
   const index = isAnswered ? attempts.length - 1 : attempts.length;
   const question = questions[index]!;
   const last = attempts.at(-1);
-  const progress = {
-    unit: 'Question',
+  const progress: DrillProgress = {
+    placeOf: (number, total) => t`Question ${number} of ${total}`,
     total: QUESTION_COUNT,
     done: attempts.map(({ succeeded }) => succeeded),
     isLastShown: isAnswered,
@@ -82,9 +84,9 @@ export function NameTheCaseDrill({ drill }: { drill: Drill }) {
       <DrillFrame drill={drill} progress={progress}>
         <div className={styles.question}>
           <h1 ref={title} tabIndex={-1} className={styles.title}>
-            Which case is this?
+            <Trans>Which case is this?</Trans>
           </h1>
-          <Cube state={question.cube} shadow label="The case to name" className={styles.cube} />
+          <Cube state={question.cube} shadow label={t`The case to name`} className={styles.cube} />
           <Answers
             answers={question.answers.map(({ name }) => name)}
             notes={question.answers.map(({ nickname }) => nickname)}
@@ -101,7 +103,7 @@ export function NameTheCaseDrill({ drill }: { drill: Drill }) {
       <AnsweredQuestion
         question={question}
         attempt={last}
-        next={attempts.length < QUESTION_COUNT ? 'Next question' : 'See the result'}
+        next={attempts.length < QUESTION_COUNT ? t`Next question` : t`See the result`}
         onNext={goOn}
       />
     </DrillFrame>
@@ -120,13 +122,15 @@ interface AnsweredQuestionProps {
 function AnsweredQuestion({ question, attempt, next, onNext }: AnsweredQuestionProps) {
   const { right, cube } = question;
   useKeys([' '], onNext);
+  const given = caseOf(attempt.answerId)?.name ?? '';
+  const seconds = inSeconds(attempt.timeMs);
 
   return (
     <div className={styles.answered}>
       <h1 id="answer" className={cx(styles.title, attempt.succeeded ? styles.right : styles.wrong)}>
         {attempt.succeeded
-          ? `Right, that is ${right.name}. ${inSeconds(attempt.timeMs)} seconds.`
-          : `No, that is ${right.name}, not ${caseOf(attempt.answerId)?.name}.`}
+          ? t`Right, that is ${right.name}. ${seconds} seconds.`
+          : t`No, that is ${right.name}, not ${given}.`}
       </h1>
       <div className={styles.explanation}>
         <Cube state={cube} shadow className={styles.answeredCube} />
@@ -134,7 +138,9 @@ function AnsweredQuestion({ question, attempt, next, onNext }: AnsweredQuestionP
           <div className={styles.picture}>
             <CasePicture algorithm={right} />
           </div>
-          <p className={styles.recognition}>{recognitionOf(right)}</p>
+          <p lang="en" className={styles.recognition}>
+            {recognitionOf(right)}
+          </p>
           <div className={styles.moves}>
             <Moves algorithm={right} />
           </div>
@@ -145,7 +151,9 @@ function AnsweredQuestion({ question, attempt, next, onNext }: AnsweredQuestionP
           {next}
         </Button>
         <p className={styles.hint}>
-          <ForKeyboard>or press Space</ForKeyboard>
+          <ForKeyboard>
+            <Trans>or press Space</Trans>
+          </ForKeyboard>
         </p>
       </div>
     </div>

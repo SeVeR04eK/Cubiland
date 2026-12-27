@@ -1,3 +1,6 @@
+import { withinSentence } from '@/shared/i18n';
+import { ph, plural, t } from '@lingui/core/macro';
+
 import { FAMOUS_SOLVES } from '@/shared/lib/famousSolves';
 import { numberWord, numberWordCapital } from '@/shared/lib/numberWords';
 
@@ -36,21 +39,21 @@ const FIRST_AVERAGE = 5;
 
 /** The averages from the one that matters most in a competition. */
 const NAMES: [Metric, string][] = [
-  ['AO5', 'average of 5'],
-  ['AO12', 'average of 12'],
-  ['AO25', 'average of 25'],
-  ['AO50', 'average of 50'],
-  ['AO100', 'average of 100'],
-  ['MO3', 'mean of 3'],
+  ['AO5', t`average of 5`],
+  ['AO12', t`average of 12`],
+  ['AO25', t`average of 25`],
+  ['AO50', t`average of 50`],
+  ['AO100', t`average of 100`],
+  ['MO3', t`mean of 3`],
 ];
-
-const plural = (count: number, unit: string) => `${count} ${unit}${count === 1 ? '' : 's'}`;
 
 function milestoneBetween(time: number, best: number): string | undefined {
   const seconds = MILESTONES.findLast((limit) => time < limit * 1000 && best >= limit * 1000);
   if (!seconds) return undefined;
-  if (seconds === 60) return 'a minute';
-  return seconds > 60 ? plural(seconds / 60, 'minute') : plural(seconds, 'second');
+  if (seconds === 60) return t`a minute`;
+  return seconds > 60
+    ? plural(seconds / 60, { one: '# minute', other: '# minutes' })
+    : plural(seconds, { one: '# second', other: '# seconds' });
 }
 
 /** The goals that the user has reached with a solve. */
@@ -77,11 +80,11 @@ export function remarkOn(
   scramble: string | null,
 ): Remark | undefined {
   const news = newsOf(time, before, now, decimals);
-  const goals = reachedGoals(time, before, now).map((goal) => goalTitle(goal).toLowerCase());
+  const goals = reachedGoals(time, before, now).map((goal) => withinSentence(goalTitle(goal)));
   if (goals.length === 0) {
     const famous = FAMOUS_SOLVES.find((solve) => solve.scramble === scramble);
     if (!famous) return news;
-    const text = `${famous.solver} needed ${famous.time} seconds for this scramble.`;
+    const text = t`${famous.solver} needed ${famous.time} seconds for this scramble.`;
     if (!news || news.kind === 'plain') return { kind: 'news', text };
     return { ...news, detail: news.detail ?? text };
   }
@@ -89,13 +92,13 @@ export function remarkOn(
   if (goals.length > 1) {
     return {
       kind,
-      text: `You reached ${numberWord(goals.length)} of your goals.`,
+      text: t`You reached ${ph({ number: numberWord(goals.length) })} of your goals.`,
       detail: capitalized(`${goals.join(', ')}.`),
     };
   }
   return {
     kind,
-    text: `You reached your goal: ${goals[0]}.`,
+    text: t`You reached your goal: ${ph({ goal: goals[0]! })}.`,
     detail: news?.kind === 'plain' ? undefined : news?.text,
   };
 }
@@ -114,9 +117,9 @@ function newsOf(
     const oldBest = formatTime(before.personalBest, decimals);
     return {
       kind: 'record',
-      text: milestone ? `Your first solve under ${milestone}.` : 'Your new personal best.',
+      text: milestone ? t`Your first solve under ${milestone}.` : t`Your new personal best.`,
       // The two can differ by less than the digits that are shown.
-      detail: oldBest === formatTime(time, decimals) ? undefined : `The old best was ${oldBest}.`,
+      detail: oldBest === formatTime(time, decimals) ? undefined : t`The old best was ${oldBest}.`,
     };
   }
 
@@ -134,19 +137,22 @@ function newsOf(
   const beaten = averages.find(({ value, best }) => best != null && value < best);
   const news = first ?? beaten;
   if (news) {
-    const label = first ? 'First' : 'New best';
-    return { kind: 'news', text: `${label} ${news.name}: ${formatAverage(news.value, decimals)}.` };
+    const time = formatAverage(news.value, decimals);
+    const text = first ? t`First ${news.name}: ${time}.` : t`New best ${news.name}: ${time}.`;
+    return { kind: 'news', text };
   }
 
   const average = valueOf(now, 'AO5', 'current');
   if (average != null) {
-    const text = `Your average of 5 is now ${formatAverage(average, decimals)}.`;
+    const text = t`Your average of 5 is now ${ph({ time: formatAverage(average, decimals) })}.`;
     return { kind: 'plain', text };
   }
   if (now.total !== undefined && now.total > 0 && now.total < FIRST_AVERAGE) {
     const missing = FIRST_AVERAGE - now.total;
-    const solves = missing === 1 ? 'solve' : 'solves';
-    const text = `${numberWordCapital(missing)} more ${solves} for your first average of 5.`;
+    const text = plural(missing, {
+      one: `${numberWordCapital(missing)} more solve for your first average of 5.`,
+      other: `${numberWordCapital(missing)} more solves for your first average of 5.`,
+    });
     return { kind: 'plain', text };
   }
   return undefined;

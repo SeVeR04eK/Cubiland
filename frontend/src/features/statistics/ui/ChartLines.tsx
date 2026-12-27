@@ -1,3 +1,6 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
+
 import { type Decimals, formatTime } from '@/features/solving';
 import { cx } from '@/shared/lib/cx';
 import { Checkbox } from '@/shared/ui';
@@ -24,9 +27,11 @@ interface ChartLinesProps {
 /** What each line of the chart is, with a tick to show or hide it. */
 export function ChartLines({ lines, hidden, when, decimals }: ChartLinesProps) {
   return (
-    <div role="group" aria-label="Lines in the chart" className={styles.lines}>
+    <div role="group" aria-label={t`Lines in the chart`} className={styles.lines}>
       <p aria-hidden="true" className={styles.linesHead}>
-        <span>Lines</span>
+        <span>
+          <Trans>Lines</Trans>
+        </span>
         <span>{when}</span>
       </p>
       {lines.map(({ name, label, color, time }) => {

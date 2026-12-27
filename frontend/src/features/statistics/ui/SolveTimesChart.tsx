@@ -1,3 +1,4 @@
+import { ph, plural, t } from '@lingui/core/macro';
 import { type PointerEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { type Decimals, formatTime } from '@/features/solving';
@@ -176,7 +177,7 @@ export function SolveTimesChart({
       color,
       time: (shown ?? points.at(-1))?.[name]?.time_ms,
     })),
-    { name: 'mean', label: 'Mean', color: 'var(--ink)', time: mean },
+    { name: 'mean', label: t`Mean`, color: 'var(--ink)', time: mean },
   ];
 
   return (
@@ -186,9 +187,13 @@ export function SolveTimesChart({
           role="img"
           aria-label={
             label ??
-            `Your times from ${dates[0]} to ${dates.at(-1)}, the fastest ${formatTime(best, decimals)}` +
-              `${lastAverage ? `, the average of 12 now ${formatTime(lastAverage, decimals)}` : ''}. ` +
-              'The history lists every solve.'
+            [
+              t`Your times from ${ph({ first: dates[0]! })} to ${ph({ last: dates.at(-1)! })}, the fastest ${ph({ time: formatTime(best, decimals) })}.`,
+              lastAverage && t`The average of 12 is now ${formatTime(lastAverage, decimals)}.`,
+              t`The history lists every solve.`,
+            ]
+              .filter(Boolean)
+              .join(' ')
           }
           width={width}
           height={box.height}
@@ -305,7 +310,7 @@ export function SolveTimesChart({
             <strong>{shown.mean_ms === null ? 'DNF' : formatTime(shown.mean_ms, decimals)}</strong>
             {shown.solve_count > 1 && (
               <span>
-                Mean of {shown.solve_count} solves
+                {plural(shown.solve_count, { one: 'Mean of # solve', other: 'Mean of # solves' })}
                 {shown.dnf_count > 0 && `, ${shown.dnf_count} DNF`}
               </span>
             )}
@@ -316,7 +321,7 @@ export function SolveTimesChart({
       <ChartLines
         lines={lines}
         hidden={hidden}
-        when={shown ? formatRecentDay(shown.last_solved_at) : 'Latest'}
+        when={shown ? formatRecentDay(shown.last_solved_at) : t`Latest`}
         decimals={decimals}
       />
     </div>

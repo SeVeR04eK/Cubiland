@@ -1,3 +1,4 @@
+import { Trans } from '@lingui/react/macro';
 import { Bluetooth, BluetoothConnected } from 'lucide-react';
 import { useState } from 'react';
 
@@ -37,8 +38,21 @@ function Tool({ puzzle }: { puzzle: Puzzle }) {
           <Bluetooth aria-hidden="true" size={18} />
         )}
         <span>
-          {kind ? 'Connected' : 'Connect'}{' '}
-          <span className="visually-hidden">{kind ?? 'a timer or a cube'}</span>
+          {kind === 'timer' && (
+            <Trans>
+              Connected <span className="visually-hidden">timer</span>
+            </Trans>
+          )}
+          {kind === 'cube' && (
+            <Trans>
+              Connected <span className="visually-hidden">cube</span>
+            </Trans>
+          )}
+          {!kind && (
+            <Trans>
+              Connect <span className="visually-hidden">a timer or a cube</span>
+            </Trans>
+          )}
         </span>
       </button>
       <DeviceDialog puzzle={puzzle} open={isOpen} onClose={() => setOpen(false)} />

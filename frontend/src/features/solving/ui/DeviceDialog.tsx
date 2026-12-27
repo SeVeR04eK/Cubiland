@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { type FormEvent, useId, useState } from 'react';
 
 import { cx } from '@/shared/lib/cx';
@@ -33,15 +35,15 @@ export function DeviceDialog({ puzzle, open, onClose }: DeviceDialogProps) {
       <Dialog
         open={open}
         onClose={close}
-        title="What is the address of your cube?"
-        description="Its messages are encrypted with its Bluetooth address, which your browser keeps from websites. It is saved only in this browser."
+        title={t`What is the address of your cube?`}
+        description={t`Its messages are encrypted with its Bluetooth address, which your browser keeps from websites. It is saved only in this browser.`}
         actions={
           <>
             <Button type="submit" form={formId}>
-              Connect cube
+              <Trans>Connect cube</Trans>
             </Button>
             <Button kind="secondary" onClick={() => giveAddress(null)}>
-              Back
+              <Trans>Back</Trans>
             </Button>
           </>
         }
@@ -57,11 +59,13 @@ export function DeviceDialog({ puzzle, open, onClose }: DeviceDialogProps) {
       <Dialog
         open={open}
         onClose={close}
-        title={`Your ${kind} is connected`}
-        description={battery === null ? name : `${name}, battery at ${battery}%`}
+        title={kind === 'timer' ? t`Your timer is connected` : t`Your cube is connected`}
+        description={battery === null ? name : t`${name}, battery at ${battery}%`}
         actions={
           <>
-            <Button onClick={close}>Close</Button>
+            <Button onClick={close}>
+              <Trans>Close</Trans>
+            </Button>
             <Button
               kind="secondary"
               onClick={() => {
@@ -69,7 +73,7 @@ export function DeviceDialog({ puzzle, open, onClose }: DeviceDialogProps) {
                 disconnectDevice();
               }}
             >
-              Disconnect
+              <Trans>Disconnect</Trans>
             </Button>
           </>
         }
@@ -84,12 +88,12 @@ export function DeviceDialog({ puzzle, open, onClose }: DeviceDialogProps) {
     <Dialog
       open={open}
       onClose={close}
-      title="Connect a timer or a cube"
-      description="Switch it on and keep it near. Your browser then asks which one to connect."
+      title={t`Connect a timer or a cube`}
+      description={t`Switch it on and keep it near. Your browser then asks which one to connect.`}
       status={failure ? { tone: 'error', message: failure } : undefined}
       actions={
         <Button kind="secondary" onClick={close}>
-          Close
+          <Trans>Close</Trans>
         </Button>
       }
       className={styles.dialog}
@@ -97,43 +101,49 @@ export function DeviceDialog({ puzzle, open, onClose }: DeviceDialogProps) {
       <ul className={styles.devices}>
         <li className={styles.device}>
           <div>
-            <h3 className={styles.name}>Timer</h3>
+            <h3 className={styles.name}>
+              <Trans>Timer</Trans>
+            </h3>
             <p className={styles.text}>
-              The GAN Smart Timer and the GAN Halo start and stop the clock.
+              <Trans>The GAN Smart Timer and the GAN Halo start and stop the clock.</Trans>
             </p>
           </div>
           <Button
             kind="secondary"
             size="small"
             loading={pending === 'timer'}
-            loadingLabel="Connecting"
+            loadingLabel={t`Connecting`}
             aria-disabled={pending === 'cube'}
             onClick={() => void connect('timer')}
           >
-            Connect timer
+            <Trans>Connect timer</Trans>
           </Button>
         </li>
         <li className={styles.device}>
           <div>
-            <h3 className={styles.name}>Cube</h3>
+            <h3 className={styles.name}>
+              <Trans>Cube</Trans>
+            </h3>
             <p className={styles.text}>
-              Smart cubes of GAN, Monster Go and MoYu AI start the clock with your first turn and
-              stop it when they are solved.
+              <Trans>
+                Smart cubes of GAN, Monster Go and MoYu AI start the clock with your first turn and
+                stop it when they are solved.
+              </Trans>{' '}
               {isOther &&
-                ` They are 3×3×3 cubes, so in this session for the ${puzzleName(puzzle)} they do nothing.`}
+                t`They are 3×3×3 cubes, so in this session for the ${puzzleName(puzzle)} they do nothing.`}
             </p>
           </div>
           <Button
             kind="secondary"
             size="small"
             loading={pending === 'cube'}
-            loadingLabel="Connecting"
+            loadingLabel={t`Connecting`}
             aria-disabled={pending === 'timer'}
             // After the question for its address.
             autoFocus={lastTried === 'cube'}
             onClick={() => void connect('cube')}
           >
-            Connect cube
+            <Trans>Connect cube</Trans>
           </Button>
         </li>
       </ul>
@@ -158,21 +168,23 @@ function CubeState({ puzzle, isOther }: { puzzle: Puzzle; isOther: boolean }) {
   if (isOther) {
     return (
       <p className={cx(styles.text, styles.about)}>
-        This session is for the {puzzleName(puzzle)}, so your cube does not start the clock here.
+        <Trans>
+          This session is for the {puzzleName(puzzle)}, so your cube does not start the clock here.
+        </Trans>
       </p>
     );
   }
   return (
     <>
       <p className={cx(styles.text, styles.about)}>
-        Does the scramble not follow your turns? Solve your cube, then say so here.
+        <Trans>Does the scramble not follow your turns? Solve your cube, then say so here.</Trans>
       </p>
       <Button kind="secondary" size="small" className={styles.reset} onClick={() => void reset()}>
-        My cube is solved
+        <Trans>My cube is solved</Trans>
       </Button>
       <p role="status" className={styles.answer}>
-        {isReset && !hasFailed && 'The scramble begins with a solved cube again.'}
-        {hasFailed && 'Your cube did not answer. Try again.'}
+        {isReset && !hasFailed && t`The scramble begins with a solved cube again.`}
+        {hasFailed && t`Your cube did not answer. Try again.`}
       </p>
     </>
   );
@@ -191,14 +203,14 @@ function AddressForm({ id, onAddress }: AddressFormProps) {
     event.preventDefault();
     const address = parseAddress(text);
     if (address) onAddress(address);
-    else setError('An address has 12 digits from 0 to 9 and A to F.');
+    else setError(t`An address has 12 digits from 0 to 9 and A to F.`);
   }
 
   return (
     <form id={id} noValidate className={styles.form} onSubmit={submit}>
       <TextField
         autoFocus
-        label="Bluetooth address"
+        label={t`Bluetooth address`}
         placeholder="AB:12:34:5D:34:12"
         autoCapitalize="characters"
         autoComplete="off"
@@ -212,13 +224,17 @@ function AddressForm({ id, onAddress }: AddressFormProps) {
       />
       <div className={styles.text}>
         <p>
-          In Chrome on Windows and Android, open{' '}
-          <span className={styles.address}>chrome://bluetooth-internals/#devices</span> in a new tab
-          and start a scan. The address stands beside the name of your cube.
+          <Trans>
+            In Chrome on Windows and Android, open{' '}
+            <span className={styles.address}>chrome://bluetooth-internals/#devices</span> in a new
+            tab and start a scan. The address stands beside the name of your cube.
+          </Trans>
         </p>
         <p>
-          On a Mac, press “Inspect” beside your cube on that page. Then hold Option and click the
-          Bluetooth symbol in the menu bar.
+          <Trans>
+            On a Mac, press “Inspect” beside your cube on that page. Then hold Option and click the
+            Bluetooth symbol in the menu bar.
+          </Trans>
         </p>
       </div>
     </form>

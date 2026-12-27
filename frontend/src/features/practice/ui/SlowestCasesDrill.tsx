@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import { Navigate } from 'react-router';
 
@@ -42,12 +43,12 @@ function Repetitions({ drill, cases }: { drill: Drill; cases: readonly SlowCase[
     <TimedMoves
       drill={drill}
       cases={drawn.map(own.of)}
-      reminder="Only the moves count, so begin with any cube. The next case comes after each time."
+      reminder={t`Only the moves count, so begin with any cube. The next case comes after each time.`}
       comparison={({ caseId }) => {
         const { algorithm, usualMs } = slowCase(caseId);
-        return `${algorithm.name}, usually ${inWords(usualMs, decimals)}`;
+        return t`${algorithm.name}, usually ${inWords(usualMs, decimals)}`;
       }}
-      next="Next case"
+      next={t`Next case`}
       onFinish={(attempts, averageMs) =>
         finish<SlowCaseAttempt>(
           attempts.map((attempt) => ({ ...attempt, usualMs: slowCase(attempt.caseId).usualMs })),

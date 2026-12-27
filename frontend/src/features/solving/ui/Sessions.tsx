@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { Check, Folder as FolderIcon, Pencil, Trash2, X } from 'lucide-react';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
@@ -74,7 +76,7 @@ export function Sessions({
           sheet
           open={intent !== null}
           onClose={onClose}
-          title="Sessions"
+          title={t`Sessions`}
           className={styles.sheet}
         >
           {list}
@@ -84,11 +86,11 @@ export function Sessions({
           <section aria-labelledby="sessions" className={styles.panel}>
             <div className={styles.head}>
               <h2 id="sessions" className={styles.title}>
-                Sessions
+                <Trans>Sessions</Trans>
               </h2>
               <IconButton
                 autoFocus={intent === 'change'}
-                label="Close"
+                label={t`Close`}
                 variant="ghost"
                 icon={<X size={22} />}
                 className={styles.close}
@@ -138,7 +140,7 @@ function SessionList({
     if (create.isPending) return;
     const trimmed = name.trim();
     if (!trimmed) {
-      setNameError('Enter a name for the session.');
+      setNameError(t`Enter a name for the session.`);
       fieldRef.current?.focus();
       return;
     }
@@ -157,13 +159,17 @@ function SessionList({
         />
       ) : sessions.isError ? (
         <div className={styles.failure}>
-          <StatusMessage tone="error">Your sessions could not be loaded.</StatusMessage>
-          <LinkButton onClick={() => void sessions.refetch()}>Try again</LinkButton>
+          <StatusMessage tone="error">
+            <Trans>Your sessions could not be loaded.</Trans>
+          </StatusMessage>
+          <LinkButton onClick={() => void sessions.refetch()}>
+            <Trans>Try again</Trans>
+          </LinkButton>
         </div>
       ) : (
         <div className={styles.loading}>
           <p role="status" className="visually-hidden">
-            Loading your sessions
+            <Trans>Loading your sessions</Trans>
           </p>
           <Skeleton width={140} height={24} />
           <Skeleton width={190} />
@@ -173,7 +179,7 @@ function SessionList({
       <form noValidate className={styles.create} onSubmit={submit}>
         <TextField
           ref={fieldRef}
-          label="New session"
+          label={t`New session`}
           name="session-name"
           autoComplete="off"
           maxLength={NAME_MAX_LENGTH}
@@ -185,7 +191,7 @@ function SessionList({
           }}
         />
         <Choice
-          label="Cube of the new session"
+          label={t`Cube of the new session`}
           options={CUBES}
           value={puzzle}
           onChange={setPuzzle}
@@ -193,7 +199,7 @@ function SessionList({
         />
         {create.isError && (
           <StatusMessage tone="error" className={styles.notCreated}>
-            The session could not be created. Try again.
+            <Trans>The session could not be created. Try again.</Trans>
           </StatusMessage>
         )}
         <Button
@@ -201,15 +207,15 @@ function SessionList({
           size={isPhone ? 'large' : 'small'}
           fullWidth={isPhone}
           loading={create.isPending}
-          loadingLabel="Creating"
+          loadingLabel={t`Creating`}
           className={styles.submit}
         >
-          Create session
+          <Trans>Create session</Trans>
         </Button>
         <p className={styles.note}>
           {isPhone
-            ? 'Deleting a session also deletes its solves.'
-            : 'Each session keeps its own averages. Deleting one also deletes its solves.'}
+            ? t`Deleting a session also deletes its solves.`
+            : t`Each session keeps its own averages. Deleting one also deletes its solves.`}
         </p>
       </form>
     </>
@@ -255,7 +261,7 @@ function SessionItems({ sessions, currentId, isPhone, onSelect, onAsk }: Session
                 onClick={() => onAsk({ kind: 'renameFolder', folder: folder.name })}
               >
                 <Pencil aria-hidden="true" size={16} />
-                Rename folder <span className="visually-hidden">{folder.name}</span>
+                <Trans>Rename folder</Trans> <span className="visually-hidden">{folder.name}</span>
               </button>
               <button
                 type="button"
@@ -263,7 +269,9 @@ function SessionItems({ sessions, currentId, isPhone, onSelect, onAsk }: Session
                 onClick={() => onAsk({ kind: 'removeFolder', folder: folder.name })}
               >
                 <X aria-hidden="true" size={16} />
-                Remove <span className="visually-hidden">folder {folder.name}</span>
+                <Trans>
+                  Remove <span className="visually-hidden">folder {folder.name}</span>
+                </Trans>
               </button>
             </div>
             <ul className={styles.inside}>{folder.sessions.map(itemOf)}</ul>
@@ -287,10 +295,10 @@ function SessionItem({ session, isCurrent, isPhone, onSelect, onAsk }: SessionIt
   const Name = session.folder === null ? 'h3' : 'h4';
   const { name, solve_count: count, best_ms: best, last_solved_at: last } = session;
 
-  const parts = [count === 0 ? 'No solves yet' : countOf(count, 'solve')];
+  const parts = [count === 0 ? t`No solves yet` : countOf(count, 'solve')];
   if (session.puzzle !== USUAL_PUZZLE) parts.unshift(puzzleName(session.puzzle));
-  if (best !== null) parts.push(`best ${formatTime(best, decimals)}`);
-  if (last && isPhone) parts.push(`last ${formatDay(last)}`);
+  if (best !== null) parts.push(t`best ${formatTime(best, decimals)}`);
+  if (last && isPhone) parts.push(t`last ${formatDay(last)}`);
 
   return (
     <li className={cx(styles.session, isCurrent && styles.current)}>
@@ -299,16 +307,22 @@ function SessionItem({ session, isCurrent, isPhone, onSelect, onAsk }: SessionIt
         {isCurrent ? (
           <p className={styles.inUse}>
             <Check aria-hidden="true" size={18} strokeWidth={3} />
-            In use
+            <Trans>In use</Trans>
           </p>
         ) : (
           <LinkButton className={styles.use} onClick={onSelect}>
-            Use this <span className="visually-hidden">session, {name}</span>
+            <Trans>
+              Use this <span className="visually-hidden">session, {name}</span>
+            </Trans>
           </LinkButton>
         )}
       </div>
       <p className={styles.detail}>{parts.join(', ')}</p>
-      {last && !isPhone && <p className={styles.detail}>Last solve {formatDayAndTime(last)}</p>}
+      {last && !isPhone && (
+        <p className={styles.detail}>
+          <Trans>Last solve {formatDayAndTime(last)}</Trans>
+        </p>
+      )}
       <div className={styles.actions}>
         <button
           type="button"
@@ -316,7 +330,7 @@ function SessionItem({ session, isCurrent, isPhone, onSelect, onAsk }: SessionIt
           onClick={() => onAsk({ kind: 'rename', session })}
         >
           <Pencil aria-hidden="true" size={16} />
-          Rename <span className="visually-hidden">{name}</span>
+          <Trans>Rename</Trans> <span className="visually-hidden">{name}</span>
         </button>
         <button
           type="button"
@@ -324,7 +338,7 @@ function SessionItem({ session, isCurrent, isPhone, onSelect, onAsk }: SessionIt
           onClick={() => onAsk({ kind: 'move', session })}
         >
           <FolderIcon aria-hidden="true" size={16} />
-          Move <span className="visually-hidden">{name}</span>
+          <Trans>Move</Trans> <span className="visually-hidden">{name}</span>
         </button>
         <button
           type="button"
@@ -332,7 +346,7 @@ function SessionItem({ session, isCurrent, isPhone, onSelect, onAsk }: SessionIt
           onClick={() => onAsk({ kind: 'delete', session })}
         >
           <Trash2 aria-hidden="true" size={16} />
-          Delete <span className="visually-hidden">{name}</span>
+          <Trans>Delete</Trans> <span className="visually-hidden">{name}</span>
         </button>
       </div>
     </li>

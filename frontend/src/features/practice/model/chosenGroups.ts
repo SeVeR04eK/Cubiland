@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
@@ -15,7 +16,7 @@ interface ChosenGroups {
 /** The ones that a beginner meets first. */
 const FIRST_GROUPS = {
   PLL: CASE_GROUPS.PLL.slice(0, 3).map(({ name }) => name),
-  OLL: ['Cross'],
+  OLL: [t`Cross`],
 };
 
 /** The groups of cases for "Name the case", remembered by this browser. */

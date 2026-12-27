@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+
 import type { TimerSettings } from '@/features/settings';
 
 import type { Penalty } from '../api/types';
@@ -21,7 +23,7 @@ export function formatInspection(settings: TimerSettings, inspectedMs: number): 
   const penalty = inspectionPenalty(settings, inspectedMs);
   if (penalty === 'DNF') return 'DNF';
   if (penalty === 'PLUS_TWO') return '+2';
-  if (!settings.inspection_countdown) return 'Inspect';
+  if (!settings.inspection_countdown) return t`Inspect`;
   return String(
     Math.max(0, Math.ceil(INSPECTION_SECONDS[settings.inspection] - inspectedMs / 1000)),
   );

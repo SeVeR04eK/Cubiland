@@ -1,3 +1,6 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
+
 import { CasePicture } from '@/features/algorithms';
 import { useTimeDecimals } from '@/features/settings';
 import { formatTime } from '@/features/solving';
@@ -40,19 +43,19 @@ export function SlowestResult({ drill, finished }: SlowestResultProps) {
       actions={
         <>
           <ButtonLink to={drillPath(drill.slug, 'run')} replace>
-            Ten more times
+            <Trans>Ten more times</Trans>
           </ButtonLink>
           <ButtonLink
             to={algorithmPath('one-algorithm', slowest.algorithm, 'run')}
             replace
             kind="secondary"
           >
-            Repeat only {slowest.name}
+            <Trans>Repeat only {slowest.name}</Trans>
           </ButtonLink>
         </>
       }
     >
-      <ol aria-label="The cases" className={styles.cases}>
+      <ol aria-label={t`The cases`} className={styles.cases}>
         {cases.map(({ algorithm, name, nowMs, usualMs }) => (
           <li key={algorithm.id} className={styles.case}>
             <div className={styles.picture}>
@@ -62,7 +65,9 @@ export function SlowestResult({ drill, finished }: SlowestResultProps) {
             <p className={cx(styles.now, nowMs < usualMs && styles.faster)}>
               {formatTime(nowMs, decimals)}
             </p>
-            <p className={styles.usual}>before {inWords(usualMs, decimals)}</p>
+            <p className={styles.usual}>
+              <Trans>before {inWords(usualMs, decimals)}</Trans>
+            </p>
           </li>
         ))}
       </ol>

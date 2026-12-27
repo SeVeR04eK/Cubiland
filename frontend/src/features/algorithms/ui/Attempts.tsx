@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro';
 import { useQuery } from '@tanstack/react-query';
 import type { CSSProperties } from 'react';
 
@@ -20,8 +21,8 @@ export function Attempts({ caseId }: { caseId: string }) {
   const decimals = useTimeDecimals();
   useFailureMessage(
     {
-      title: 'Your attempts did not load',
-      description: 'Everything else about this case is here.',
+      title: t`Your attempts did not load`,
+      description: t`Everything else about this case is here.`,
     },
     signedIn && isError,
     () => void refetch(),
@@ -39,7 +40,7 @@ export function Attempts({ caseId }: { caseId: string }) {
       <div className={styles.head}>
         <h2 className={styles.title}>{titleOf(attempts.length, data.attempt_count)}</h2>
         <p className={styles.summary}>
-          {times.length > 1 ? `Best ${inWords(best)}, average ${inWords(average)}` : inWords(best)}
+          {times.length > 1 ? t`Best ${inWords(best)}, average ${inWords(average)}` : inWords(best)}
         </p>
       </div>
       {/* A single one has nothing to be compared with. */}
@@ -49,8 +50,9 @@ export function Attempts({ caseId }: { caseId: string }) {
 }
 
 function titleOf(shown: number, all: number): string {
-  if (all > shown) return `Your last ${shown} attempts`;
-  return shown === 1 ? 'Your first attempt' : `Your first ${shown} attempts`;
+  return all > shown
+    ? plural(shown, { one: 'Your last attempt', other: 'Your last # attempts' })
+    : plural(shown, { one: 'Your first attempt', other: 'Your first # attempts' });
 }
 
 /** Where the highest and the lowest line are, in pixels from the top. */
@@ -89,7 +91,7 @@ function AttemptsChart({ attempts, best, inWords }: AttemptsChartProps) {
   return (
     <div
       role="img"
-      aria-label={`Your times from the oldest to the newest: ${times.map(inWords).join(', ')}`}
+      aria-label={t`Your times from the oldest to the newest: ${times.map(inWords).join(', ')}`}
       className={styles.chart}
     >
       {ticks.map((tick) => (

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Navigate, useParams } from 'react-router';
 
 import { usePageTitle } from '@/shared/lib/usePageTitle';
@@ -19,7 +20,7 @@ import { TimesResult } from './TimesResult';
 /** How a drill went. It opens at the end of the drill. */
 export function DrillResultPage() {
   const drill = drillOf(useParams().drill);
-  usePageTitle(drill ? `${drill.title}: result` : 'Practice');
+  usePageTitle(drill ? t`${drill.title}: result` : t`Practice`);
   const finished = useFinishedDrill(drill);
 
   if (!drill || !finished) {

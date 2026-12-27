@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+
 import { saveChoice } from '../api/choicesApi';
 import { choicesQuery } from '../api/queries';
 import type { ChosenMoves } from '../api/types';
@@ -20,10 +22,10 @@ export function useOwnAlgorithms(): OwnAlgorithms {
     query: choicesQuery(),
     save: (caseId, entry) => saveChoice(caseId, entry?.moves),
     loadFailure: {
-      title: 'Your choice of algorithms did not load',
-      description: 'Every case shows its usual moves.',
+      title: t`Your choice of algorithms did not load`,
+      description: t`Every case shows its usual moves.`,
     },
-    saveFailure: 'could not be changed',
+    saveFailure: (title) => t`${title} could not be changed`,
   });
   const choices = signedIn ? entries : ofVisitor;
 

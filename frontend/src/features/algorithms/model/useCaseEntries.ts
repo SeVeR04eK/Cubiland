@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { type QueryKey, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useAuthStore } from '@/features/identity';
@@ -11,8 +12,8 @@ interface CaseEntriesOptions<Entry> {
   query: { queryKey: QueryKey; queryFn?: unknown };
   save: (caseId: string, entry: Entry | undefined) => Promise<void>;
   loadFailure: { title: string; description: string };
-  /** What did not work, after the name of the case. */
-  saveFailure: string;
+  /** Says that a change of this case did not work. */
+  saveFailure: (title: string) => string;
 }
 
 /**
@@ -60,8 +61,8 @@ export function useCaseEntries<Entry extends { case_id: string }>({
     },
     onError: (_error, { algorithm }, before) => {
       if (isLast()) show(algorithm.id, before);
-      toast.error(`${titleOf(algorithm)} ${saveFailure}`, {
-        description: 'Check your connection, then try again.',
+      toast.error(saveFailure(titleOf(algorithm)), {
+        description: t`Check your connection, then try again.`,
       });
     },
     onSettled: () => {

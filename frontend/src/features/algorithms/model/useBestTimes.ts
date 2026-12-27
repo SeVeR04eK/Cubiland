@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useQuery } from '@tanstack/react-query';
 
 import { useAuthStore } from '@/features/identity';
@@ -11,8 +12,8 @@ export function useBestTimes(): (caseId: string) => number | undefined {
   const { data, isError, refetch } = useQuery({ ...bestTimesQuery(), enabled: signedIn });
   useFailureMessage(
     {
-      title: 'Your best times did not load',
-      description: 'The algorithms are all here.',
+      title: t`Your best times did not load`,
+      description: t`The algorithms are all here.`,
     },
     signedIn && isError,
     () => void refetch(),
