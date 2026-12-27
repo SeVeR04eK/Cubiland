@@ -310,6 +310,7 @@ variables:
 -   `DATA_EXPORT_RATE_LIMIT`: SlowAPI limit for downloading all data of a user, default `10/hour`
 -   `DEFAULT_API_RATE_LIMIT`: default API limit, default `100/minute`
 -   `CHAT_ENABLED`: whether users can write to each other at `/community/chat`, default `false`
+-   `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`: the client for signing in with Google, off while both are empty
 -   `SENTRY_DSN`, `HEARTBEAT_URL`: optional monitoring in production; leave both empty for development
 -   `LOGIN_ABUSE_LIMIT`: failed login count that triggers account throttling
 -   `LOGIN_ABUSE_WINDOW_SECONDS`: account-throttle TTL

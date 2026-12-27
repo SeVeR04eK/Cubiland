@@ -35,9 +35,12 @@ A rule marked **TBD** is intentionally unresolved. It must not be implemented ba
 | BR-ACC-002 | A user may access private account data only after successful authentication and authorisation. |
 | BR-ACC-003 | **Decided 2026-12-26:** A profile is private until its owner makes it public. Until then, only friends see it (BR-COM-004). Then everyone, also without an account, sees the picture, the names, the bio, the day of the registration, the number of solves, the best times, the stars, the level and the earned achievements. The email address, the sessions, the lessons and the single solves are never shown, except for the solves of a competition. Search engines are asked not to list profiles. |
 | BR-ACC-004 | Account suspension policies must be defined before public launch. **TBD** |
-| BR-ACC-005 | **Decided 2026-12-26:** Users can delete their account themselves, with their password. It takes effect at once and cannot be undone. Everything that belongs to the account is deleted with it, and the username and the email address are free again. |
+| BR-ACC-005 | **Decided 2026-12-26:** Users can delete their account themselves, with their password or, without one, with their Google account. It takes effect at once and cannot be undone. Everything that belongs to the account is deleted with it, and the username and the email address are free again. |
 | BR-ACC-006 | **Decided 2026-12-26:** Users can download everything that is kept about them as one JSON file. |
 | BR-ACC-007 | **Decided 2026-12-26:** A profile shows a cube face that is made from the name, or a picture that the user has uploaded. Uploaded pictures are drawn anew, so that they contain nothing but the picture. A picture that was replaced or removed, or whose account was deleted, is deleted within about a day. |
+| BR-ACC-008 | **Decided 2026-12-27:** Users can sign in with a Google account, once it is switched on. Google tells Cubiland their email address and a number that stands for the Google account, and nothing else about them. A new user chooses a username and has no password. |
+| BR-ACC-009 | **Decided 2026-12-27:** A Google account opens an account of Cubiland only after both were connected. If the address belongs to an account already, its password is asked for once. An account whose address was never confirmed goes to the owner of the Google account, and its password is deleted. An account has one Google account at most, and the other way round. |
+| BR-ACC-010 | **Decided 2026-12-27:** Google can be disconnected only from an account that has a password. A user without one can choose it with a link that is sent by email. |
 
 ## 5. Learning and Course Rules
 

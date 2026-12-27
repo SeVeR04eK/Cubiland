@@ -202,6 +202,7 @@ Main responsibilities:
 - Access Token generation.
 - Refresh Token handling.
 - Password registration, authentication, reset and change.
+- Signing in with Google, whose answers `GoogleOpenIdConnect` checks ([ADR-0018](decisions/ADR-0018-google-sign-in-on-the-server.md)).
 - Role-based authorization.
 - Account-related operations.
 - Email verification token generation, validation, and resend.

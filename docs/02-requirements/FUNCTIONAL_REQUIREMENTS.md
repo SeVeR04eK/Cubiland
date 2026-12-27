@@ -34,8 +34,9 @@ Requirement priority:
 | FR-ACC-009 | The system MUST support account/profile updates for approved editable fields. | MUST |
 | FR-ACC-010 | The system MUST let users delete their account with everything that belongs to it. | MUST |
 | FR-ACC-011 | The system MUST let users download the data that is kept about them. | MUST |
+| FR-ACC-012 | The system SHOULD let users sign in and register with a Google account, and connect and disconnect one. | SHOULD |
 
-Registration fields (email, password, username, optional display name), mandatory email verification, email-or-username sign-in, session duration, and password-reset recovery are decided for the MVP in `../04-architecture/AUTHENTICATION_AND_SECURITY.md` and `../04-architecture/API_DESIGN.md`. External identity providers remain TBD.
+Registration fields (email, password, username, optional display name), mandatory email verification, email-or-username sign-in, session duration, and password-reset recovery are decided for the MVP in `../04-architecture/AUTHENTICATION_AND_SECURITY.md` and `../04-architecture/API_DESIGN.md`. Google is the only external identity provider.
 
 ## 4. Profile and Settings
 

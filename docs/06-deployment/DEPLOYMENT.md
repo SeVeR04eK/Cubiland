@@ -281,6 +281,54 @@ to your computer. It prints the value for `STRIPE_WEBHOOK_SECRET`:
 stripe listen --forward-to localhost:8000/api/v1/webhooks/stripe
 ```
 
+## Signing In with Google
+
+The button "Continue with Google" appears once Cubiland has a client at Google. Google
+takes no money for it.
+
+### Set Up Google
+
+1. Create a project in the [Google Cloud console](https://console.cloud.google.com), or
+   take one that you have.
+2. Fill in the page [Branding](https://console.cloud.google.com/auth/branding): the name
+   "Cubiland", an email address for questions, the address of the website and that of its
+   page about privacy, `https://<your domain>/privacy`. Add your domain to the authorized
+   domains. A logo has to be checked by Google first, which can take days, so you can
+   leave it out at the beginning.
+3. Choose "External" on the page [Audience](https://console.cloud.google.com/auth/audience)
+   and publish the app. Until then, only the test users that you name there can sign in.
+   Cubiland asks only for the email address, for which Google needs no check.
+4. Create a client of the type "Web application" on the page
+   [Clients](https://console.cloud.google.com/auth/clients). Add exactly this address to
+   the authorized redirect URIs:
+   `https://<your domain>/api/v1/auth/google/callback`
+5. Copy the client ID and the client secret. Google shows the secret only once.
+
+### Switch It On
+
+Put these into `.env`, and start the API again with `docker compose up -d api`:
+
+| Setting | Value |
+|---|---|
+| `GOOGLE_CLIENT_ID` | The client ID, `….apps.googleusercontent.com` |
+| `GOOGLE_CLIENT_SECRET` | The client secret, `GOCSPX-…` |
+
+Then try it yourself: create an account with Google and delete it again. After that,
+connect the same Google account with an account that has a password. If Google says
+`redirect_uri_mismatch`, the address in step 4 is not the one of `FRONTEND_URL`.
+
+### Switch It Off
+
+Empty both settings and start the API again in the same way. Users who have never
+chosen a password then need "Forgot password?", which sends them a link to choose one.
+Tell them before.
+
+### Try It on Your Computer
+
+Create a second client with `http://localhost:3000/api/v1/auth/google/callback` as its
+address. A client can have several addresses, but the secret of the website should not be
+on your computer.
+
 ## Visitors
 
 ``` bash

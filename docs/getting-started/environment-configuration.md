@@ -88,6 +88,7 @@ most other development settings have defaults in `Settings`. The storage for upl
 pictures needs all of `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID` and
 `S3_SECRET_ACCESS_KEY`, or none: then nobody can upload a picture. Docker Compose
 sets them itself, for the storage that it starts. The four `STRIPE_*` settings belong
-together in the same way, and `PREMIUM_ENABLED=true` needs them. Production
+together in the same way, and `PREMIUM_ENABLED=true` needs them. Users can sign in with
+Google once both `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set. Production
 requirements are enforced by its model validator rather than by the template's
 placeholder values.

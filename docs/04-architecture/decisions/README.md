@@ -26,6 +26,7 @@ This directory records the main architectural decisions made for Cubiland. Each 
 | [ADR-0015](ADR-0015-chat-by-polling.md) | The chat asks for new messages | Accepted |
 | [ADR-0016](ADR-0016-payments-with-stripe-checkout.md) | Payments on the pages of Stripe | Accepted |
 | [ADR-0017](ADR-0017-own-service-worker.md) | A small service worker of its own | Accepted |
+| [ADR-0018](ADR-0018-google-sign-in-on-the-server.md) | Signing in with Google on the server | Accepted |
 
 ## Statuses
 

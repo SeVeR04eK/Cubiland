@@ -316,6 +316,19 @@ The API must not reveal whether an email address is registered. Reset requests a
 
 Until step 4 the user signs in with the old address.
 
+### 7.5 Signing In with Google
+
+Users can sign in with a Google account once `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set. The server does the whole exchange with OpenID Connect (authorization code with PKCE); why is recorded in [ADR-0018](decisions/ADR-0018-google-sign-in-on-the-server.md).
+
+- `state`, `nonce` and the PKCE verifier of an attempt stand in an encrypted `HttpOnly` cookie for ten minutes. Only the browser that left can come back, and only once.
+- Cubiland asks for `openid email` and keeps two things of the answer: `sub`, the number that Google never gives to anyone else, and the address. The tokens of Google are not stored.
+- The ID token comes directly from Google over TLS, so its signature is not checked. Issuer, audience, expiry, nonce and `email_verified` are.
+- A user is found by `sub`, never by the address, because an address can get another owner.
+- An account that has the address already is connected only with its password. If its address was never confirmed, someone else can have registered it: then the owner of the Google account gets it, the password is deleted, and all sessions end.
+- A session that begins with Google is like any other (section 4).
+
+Changing the email and deleting the account need the password, because an open session alone does not prove who is using it. A user without a password shows the connected Google account in its place. Which Google account came back stands in a second encrypted cookie, also for ten minutes. Connecting and disconnecting need the password and tell the owner by email. The last way in cannot be removed.
+
 ## 8. Session Management
 
 ### 8.1 Multiple Sessions
@@ -507,6 +520,7 @@ Never log:
 - Access Tokens or Refresh Tokens.
 - Cookie values.
 - Password-reset or verification tokens.
+- What follows "?" in the address of a request, where Google puts the code of a sign-in.
 - API keys, signing secrets or database credentials.
 
 Logs should include useful event metadata without recording sensitive credential material.

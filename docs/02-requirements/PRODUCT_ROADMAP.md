@@ -166,6 +166,7 @@ Release order and scope depend on user demand, validation, and product capacity.
 | Capability | Proposed phase | Status |
 |---|---|---|
 | Authentication and profile | A–B | MVP confirmed |
+| Sign-in with Google | D | Post-MVP; ready but switched off until there is a client at Google, rules in BR-ACC-008 to BR-ACC-010 |
 | Beginner 3×3×3 course | B | MVP confirmed |
 | Timer | B | MVP confirmed; scrambles from cubing.js |
 | Solve history | B | MVP confirmed |

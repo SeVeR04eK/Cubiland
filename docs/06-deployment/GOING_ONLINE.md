@@ -18,6 +18,8 @@ yours. [DEPLOYMENT.md](DEPLOYMENT.md) has the commands.
       Nobody is told when a new one arrives. Read the community rules at `/rules`, too.
 - [ ] Whether to begin with [Premium](DEPLOYMENT.md#premium). It can wait: while it is
       switched off, everything is free.
+- [ ] Whether users can [sign in with Google](DEPLOYMENT.md#signing-in-with-google), too.
+      It can wait as well.
 - [ ] Read `/privacy` and have it checked. It describes what the software does. It
       cannot know your contracts, for example where your server is.
 
@@ -31,6 +33,7 @@ yours. [DEPLOYMENT.md](DEPLOYMENT.md) has the commands.
 | Backups | S3-compatible storage of another company than the server | Yes |
 | Pictures | A second bucket in S3-compatible storage; any provider | Only for profile pictures and for pictures that you upload for lessons |
 | Payments | [Stripe](https://stripe.com) | Only for Premium |
+| Sign-in with Google | [Google Cloud](https://console.cloud.google.com) | Only for the button "Continue with Google" |
 | Uptime and heartbeats | [UptimeRobot](https://uptimerobot.com), [Healthchecks](https://healthchecks.io) | Recommended |
 | Errors | [Sentry](https://sentry.io) | Recommended |
 

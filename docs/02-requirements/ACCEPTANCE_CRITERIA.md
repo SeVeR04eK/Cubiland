@@ -49,6 +49,12 @@ Criteria use a Given/When/Then style where practical. These criteria are initial
 - **When** either user requests private profile, progress, or solve data,
 - **Then** the system returns only data that the requesting user is authorised to access.
 
+### AC-ACC-07 — Google account with a known address
+- **Given** the confirmed address of an account is also that of a Google account that it is not connected with,
+- **When** its owner chooses it to sign in,
+- **Then** the system asks for the password of the account, and opens and connects it only with the right one.
+- **But** if the address of the account was never confirmed, the account opens at once and its password is deleted.
+
 ## 4. Courses and Lessons
 
 ### AC-LRN-01 — Course catalogue visibility
