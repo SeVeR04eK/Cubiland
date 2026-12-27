@@ -31,10 +31,12 @@ from src.shared.domain import UserId
 security_logger = structlog.get_logger("security")
 
 type UserIdDependency = Callable[..., Awaitable[UserId]]
+type ViewerIdDependency = Callable[..., Awaitable[UserId | None]]
 
 
 def build_router(
     current_user_id: UserIdDependency,
+    viewer_id: ViewerIdDependency,
     admin_id: UserIdDependency,
     people_service: Callable[..., Awaitable[PeopleService]],
     leaderboard_service: Callable[..., Awaitable[LeaderboardService]],
@@ -45,6 +47,7 @@ def build_router(
     type Leaderboards = Annotated[LeaderboardService, Depends(leaderboard_service)]
     type Moderation = Annotated[ModerationService, Depends(moderation_service)]
     type User = Annotated[UserId, Depends(current_user_id)]
+    type Viewer = Annotated[UserId | None, Depends(viewer_id)]
     type Admin = Annotated[UserId, Depends(admin_id)]
 
     # Before the next route. No username is that short.
@@ -58,11 +61,11 @@ def build_router(
 
     @router.get("/people/{username}", tags=["community"])
     async def get_public_profile(
-        username: str, people: People
+        username: str, viewer: Viewer, people: People
     ) -> PublicProfileResponse:
-        """A profile that its owner shows to everyone."""
+        """A profile that its owner shows to everyone, or to this user."""
         with _http_errors():
-            return PublicProfileResponse.from_public(await people.get(username))
+            return PublicProfileResponse.from_public(await people.get(username, viewer))
 
     @router.post(
         "/people/{username}/report",

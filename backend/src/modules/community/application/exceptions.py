@@ -19,3 +19,7 @@ class CompetitionOverError(Exception):
 
 class SolveOutOfOrderError(Exception):
     """Raised when another solve has to be done now than the one that was sent."""
+
+
+class TooManyFriendsError(Exception):
+    """Raised when one of both users cannot have another friend."""

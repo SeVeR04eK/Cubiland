@@ -5,7 +5,10 @@ from collections.abc import AsyncIterator
 import pytest
 
 from src.main import api_app
-from src.modules.identity.presentation.dependencies import get_current_user
+from src.modules.identity.presentation.dependencies import (
+    get_current_user,
+    get_optional_user,
+)
 from src.modules.progression.infrastructure.models import AchievementAwardModel
 from src.shared.domain import UserId
 from tests.integration.community.community_api import (
@@ -38,6 +41,7 @@ async def test_visitors_see_a_public_profile(api: CommunityApi) -> None:
     )
     # Without this, the request would need a token.
     api_app.dependency_overrides.pop(get_current_user)
+    api_app.dependency_overrides.pop(get_optional_user)
 
     # As on a business card: the case does not matter.
     profile = await api.json("GET", "people/Yiheng")

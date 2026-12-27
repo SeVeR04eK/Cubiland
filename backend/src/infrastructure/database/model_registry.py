@@ -15,6 +15,8 @@ from src.modules.analytics.infrastructure.models import DailyCountModel
 from src.modules.community.infrastructure.models import (
     CompetitionEntryModel,
     CompetitionModel,
+    FriendLinkModel,
+    FriendModel,
     ReportModel,
     StandingModel,
 )
@@ -57,6 +59,8 @@ __all__ = [
     "CoinEntryModel",
     "CompetitionEntryModel",
     "CompetitionModel",
+    "FriendLinkModel",
+    "FriendModel",
     "CompletedChallengeModel",
     "CourseModel",
     "CourseSectionModel",

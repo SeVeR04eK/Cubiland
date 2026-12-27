@@ -25,6 +25,7 @@ from src.modules.algorithms.infrastructure.models import (
 )
 from src.modules.community.infrastructure.models import (
     CompetitionEntryModel,
+    FriendModel,
     ReportModel,
 )
 from src.modules.data_export.application.export_service import ExportService
@@ -56,6 +57,7 @@ from src.modules.user_profiles.infrastructure.models import (
 )
 
 LEFT_OUT = {
+    "community_friend_links": "A key for others, which the friends page shows.",
     "community_standings": "Calculated from the solves and achievements.",
     "identity_email_outbox": "Encrypted emails, which the user has received.",
     "identity_email_verification_tokens": "Only hashes of links.",
@@ -265,6 +267,15 @@ def _look(user_id: UUID) -> Select[*tuple[object, ...]]:
     )
 
 
+def _friends(user_id: UUID) -> Select[*tuple[object, ...]]:
+    return (
+        select(UserProfileModel.username, FriendModel.created_at)
+        .join(UserProfileModel, UserProfileModel.user_id == FriendModel.friend_id)
+        .where(FriendModel.user_id == user_id)
+        .order_by(FriendModel.created_at, FriendModel.friend_id)
+    )
+
+
 def _reports(user_id: UUID) -> Select[*tuple[object, ...]]:
     return (
         select(
@@ -297,6 +308,7 @@ SECTIONS: dict[str, SectionQuery] = {
     "competitions": _competitions,
     "coins": _coins,
     "look": _look,
+    "friends": _friends,
     "reports": _reports,
 }
 

@@ -239,6 +239,17 @@ async def get_current_user(
     return AuthenticatedUser(id=user_id, roles=roles, session_id=session_uuid)
 
 
+async def get_optional_user(
+    credentials: Annotated[
+        HTTPAuthorizationCredentials | None,
+        Depends(bearer_scheme),
+    ],
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> AuthenticatedUser | None:
+    """The same for what visitors can use too. An invalid token is still refused."""
+    return await get_current_user(credentials, session) if credentials else None
+
+
 def require_role(*allowed_roles: Role):
     async def dependency(
         user: Annotated[AuthenticatedUser, Depends(get_current_user)],

@@ -13,6 +13,7 @@ from src.modules.identity.domain.value_objects.role import Role
 from src.modules.identity.presentation.dependencies import (
     AuthenticatedUser,
     get_current_user,
+    get_optional_user,
     require_role,
 )
 from src.shared.domain import UserId
@@ -23,6 +24,13 @@ async def current_user_id(
 ) -> UserId:
     """Authenticate the request with Identity and return only the caller's id."""
     return user.id
+
+
+async def viewer_id(
+    user: Annotated[AuthenticatedUser | None, Depends(get_optional_user)],
+) -> UserId | None:
+    """The same, or None for a visitor."""
+    return user.id if user else None
 
 
 async def admin_id(

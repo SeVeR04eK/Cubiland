@@ -6,25 +6,28 @@ their domains, so the repositories that read from them are supplied here.
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from secrets import SystemRandom
+from secrets import SystemRandom, token_urlsafe
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.composition.user_profiles import admin_id, current_user_id
+from src.composition.user_profiles import admin_id, current_user_id, viewer_id
 from src.infrastructure.database.session import get_session
 from src.modules.community.application.competition_service import CompetitionService
+from src.modules.community.application.friend_service import FriendService
 from src.modules.community.application.leaderboard_service import LeaderboardService
 from src.modules.community.application.moderation_service import ModerationService
 from src.modules.community.application.people_service import PeopleService
+from src.modules.community.application.standing_calculator import StandingCalculator
 from src.modules.community.infrastructure.unit_of_work import (
     SqlAlchemyCommunityUnitOfWork,
 )
 from src.modules.community.presentation.competition_router import (
     build_competition_router,
 )
+from src.modules.community.presentation.friend_router import build_friend_router
 from src.modules.community.presentation.router import build_router
 from src.modules.progression.infrastructure.repositories import (
     SqlAlchemyAchievementAwardRepository,
@@ -62,12 +65,15 @@ async def get_people_service(
     )
 
 
-def build_leaderboard_service(session: AsyncSession) -> LeaderboardService:
-    return LeaderboardService(
-        _unit_of_work(session),
+def _standing_calculator(session: AsyncSession) -> StandingCalculator:
+    return StandingCalculator(
         SqlAlchemySolveResultRepository(session),
         SqlAlchemyAchievementAwardRepository(session),
     )
+
+
+def build_leaderboard_service(session: AsyncSession) -> LeaderboardService:
+    return LeaderboardService(_unit_of_work(session), _standing_calculator(session))
 
 
 async def get_leaderboard_service(
@@ -102,9 +108,21 @@ async def get_competition_service(
     return CompetitionService(_unit_of_work(session), SystemClock(), SystemRandom())
 
 
+async def get_friend_service(
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> FriendService:
+    return FriendService(
+        _unit_of_work(session),
+        _standing_calculator(session),
+        SystemClock(),
+        lambda: token_urlsafe(16),
+    )
+
+
 def build_community_router() -> APIRouter:
     router = build_router(
         current_user_id,
+        viewer_id,
         admin_id,
         get_people_service,
         get_leaderboard_service,
@@ -113,4 +131,5 @@ def build_community_router() -> APIRouter:
     router.include_router(
         build_competition_router(current_user_id, get_competition_service)
     )
+    router.include_router(build_friend_router(current_user_id, get_friend_service))
     return router
