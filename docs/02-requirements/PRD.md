@@ -233,7 +233,7 @@ The following questions are tracked as TBD decisions. Where a decision has alrea
 | 10 | Which cosmetic items are available in the shop at launch? | **Decided 2026-12-26** | Four kinds of timer digits, five mats and four sticker sets. |
 | 11 | What is the exact Free/Premium feature and content split? | **Decided 2026-12-26** | See `BUSINESS_RULES.md`, section 11. |
 | 12 | What are the account, profile, and settings requirements? | Open | Only essential settings included in MVP. |
-| 13 | Which languages are supported initially? | Open | |
+| 13 | Which languages are supported initially? | Partly decided | English. The interface and the emails are ready for others (ADR-0020); which ones follow is open. |
 | 14 | What administrative tools are required to manage courses, algorithms, and other content? | Partly decided | The admin panel is excluded from MVP. MVP course content is loaded from repository files with an import command (decided 2026-12-22). The panel that followed manages courses, sections and lessons and shows the visits; algorithms and exercises are open. |
 | 15 | Which timer capabilities and scramble sources are required for the first release? | Open | Scramble source decided 2026-12-22: cubing.js in the browser. The first timer screen has hold-to-start with keyboard and touch, +2 and DNF, and solve sessions. The timer settings, including inspection, are defined in `../04-architecture/API_DESIGN.md`, section 5.2, and applied by the timer. |
 | 16 | What are the initial success targets and analytics requirements? | Open | Target values and measurement windows to be set before the MVP validation period. |

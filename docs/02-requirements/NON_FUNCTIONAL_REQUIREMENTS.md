@@ -140,7 +140,7 @@ Coverage thresholds, code-quality gates, branching strategy, and release automat
 | NFR-I18N-002 | Date, time, and number formatting SHOULD follow the user's selected locale where applicable. | SHOULD |
 | NFR-I18N-003 | The system MUST define a canonical storage format for timestamps and convert them for display. | MUST |
 
-Initial languages, locale fallback, translation workflow, and timezone policy are TBD.
+A language whose interface or emails miss a text does not get into a release, because the build or the type check fails (ADR-0020). Which languages follow English and the timezone policy are TBD.
 
 ## 13. Operational Requirements
 

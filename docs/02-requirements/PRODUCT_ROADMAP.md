@@ -190,7 +190,7 @@ Release order and scope depend on user demand, validation, and product capacity.
 | Competitions | E | Post-MVP; rules in BR-CMP-006 to BR-CMP-009 |
 | Leaderboards | C or E | Post-MVP; depends on ranking rules |
 | Scramble of the Day | F | Post-MVP; scope in FR-DIS-001 |
-| Languages | F | Post-MVP; initial languages TBD |
+| Languages | F | Post-MVP; the interface and the emails are ready, scope in FR-I18N-001 to FR-I18N-004. Which languages follow is TBD |
 | Speedcubing news | F | Post-MVP; written by administrators, rules in BR-CNT-002 |
 | Other puzzles | F | Post-MVP; the timer has the 2×2×2 and the 4×4×4, rules in BR-SLV-016 and BR-SLV-017. Courses for them are TBD |
 | Lesson Reminders | F | Post-MVP; emails that users turn on, rules in BR-CNT-003 to BR-CNT-005 |
