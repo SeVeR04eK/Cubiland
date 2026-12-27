@@ -26,6 +26,7 @@ from src.modules.algorithms.infrastructure.models import (
 from src.modules.community.infrastructure.models import (
     CompetitionEntryModel,
     FriendModel,
+    MessageModel,
     ReportModel,
 )
 from src.modules.data_export.application.export_service import ExportService
@@ -276,10 +277,19 @@ def _friends(user_id: UUID) -> Select[*tuple[object, ...]]:
     )
 
 
+def _messages(user_id: UUID) -> Select[*tuple[object, ...]]:
+    return (
+        select(MessageModel.room, MessageModel.text, MessageModel.created_at)
+        .where(MessageModel.author_id == user_id)
+        .order_by(MessageModel.created_at, MessageModel.id)
+    )
+
+
 def _reports(user_id: UUID) -> Select[*tuple[object, ...]]:
     return (
         select(
             UserProfileModel.username.label("about"),
+            ReportModel.message_text.label("message"),
             ReportModel.text,
             ReportModel.created_at,
         )
@@ -309,6 +319,7 @@ SECTIONS: dict[str, SectionQuery] = {
     "coins": _coins,
     "look": _look,
     "friends": _friends,
+    "messages": _messages,
     "reports": _reports,
 }
 

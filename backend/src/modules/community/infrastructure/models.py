@@ -4,6 +4,7 @@ from uuid import UUID
 
 from sqlalchemy import (
     BigInteger,
+    CheckConstraint,
     Date,
     DateTime,
     ForeignKey,
@@ -39,11 +40,46 @@ class ReportModel(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False
     )
+    # Not a foreign key, because the report outlives the message.
+    message_id: Mapped[UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), nullable=True, index=True
+    )
+    message_text: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     __table_args__ = (
+        # Also one report without a message, which is about the profile.
         UniqueConstraint(
-            "reporter_id", "reported_id", name="uq_community_reports_reporter_reported"
+            "reporter_id",
+            "reported_id",
+            "message_id",
+            name="uq_community_reports_reporter_reported_message",
+            postgresql_nulls_not_distinct=True,
         ),
+        CheckConstraint(
+            "(message_id IS NULL) = (message_text IS NULL)", name="message_complete"
+        ),
+    )
+
+
+class MessageModel(Base):
+    __tablename__ = "community_messages"
+    __table_args__ = (
+        Index("ix_community_messages_room_created_at_id", "room", "created_at", "id"),
+        Index("ix_community_messages_created_at", "created_at"),
+    )
+
+    id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True)
+    # Which rooms there are is checked by the domain alone.
+    room: Mapped[str] = mapped_column(String(20), nullable=False)
+    author_id: Mapped[UUID] = mapped_column(
+        PGUUID(as_uuid=True),
+        ForeignKey("identity_users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
     )
 
 

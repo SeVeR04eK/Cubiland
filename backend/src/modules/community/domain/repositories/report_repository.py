@@ -7,7 +7,10 @@ from src.shared.domain import UserId
 
 class ReportRepository(Protocol):
     async def put(self, report: Report) -> None:
-        """Store the report in place of an earlier one by and about the same users."""
+        """Store the report in place of an earlier one by the same user.
+
+        That is one about the same profile, or about the same message.
+        """
         ...
 
     async def list_all(self) -> list[Report]:
@@ -19,3 +22,5 @@ class ReportRepository(Protocol):
         ...
 
     async def delete_about(self, user_id: UserId) -> None: ...
+
+    async def delete_about_message(self, message_id: UUID) -> None: ...

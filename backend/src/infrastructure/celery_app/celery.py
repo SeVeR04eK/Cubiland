@@ -66,6 +66,10 @@ app.conf.update(
             "task": "community.renew_leaderboards",
             "schedule": crontab(minute=35),
         },
+        "delete-old-messages": {
+            "task": "community.delete_old_messages",
+            "schedule": crontab(hour=2, minute=45),
+        },
         "send-heartbeat": {
             "task": "monitoring.heartbeat",
             "schedule": 300.0,

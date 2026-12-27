@@ -80,7 +80,7 @@ class ReportRequest(BaseModel):
         StringConstraints(
             strip_whitespace=True, min_length=1, max_length=MAX_REPORT_LENGTH
         ),
-    ] = Field(description="What is wrong with the profile.")
+    ] = Field(description="What is wrong with it.")
 
 
 class ModeratedPersonResponse(PersonResponse):
@@ -100,10 +100,20 @@ class ModeratedPersonResponse(PersonResponse):
         )
 
 
+class ReportedMessageResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    text: str
+
+
 class ReportResponse(BaseModel):
     id: UUID
     person: ModeratedPersonResponse
     text: str
+    message: ReportedMessageResponse | None = Field(
+        description="A copy of the message that it is about, or null for the profile."
+    )
     reported_by: str = Field(description="The username of who reported it.")
     created_at: datetime
 
@@ -113,6 +123,11 @@ class ReportResponse(BaseModel):
             id=item.report.id,
             person=ModeratedPersonResponse.from_profile(item.person),
             text=item.report.text,
+            message=(
+                ReportedMessageResponse.model_validate(item.report.message)
+                if item.report.message
+                else None
+            ),
             reported_by=item.reporter.username.value,
             created_at=item.report.created_at,
         )

@@ -9,12 +9,14 @@ from src.modules.community.application.unit_of_work import CommunityUnitOfWork
 from src.modules.community.domain import (
     CompetitionRepository,
     FriendRepository,
+    MessageRepository,
     ReportRepository,
     StandingRepository,
 )
 from src.modules.community.infrastructure.repositories import (
     SqlAlchemyCompetitionRepository,
     SqlAlchemyFriendRepository,
+    SqlAlchemyMessageRepository,
     SqlAlchemyReportRepository,
     SqlAlchemyStandingRepository,
 )
@@ -29,6 +31,7 @@ class SqlAlchemyCommunityUnitOfWork:
     standings: StandingRepository
     competitions: CompetitionRepository
     friends: FriendRepository
+    messages: MessageRepository
 
     def __init__(
         self,
@@ -41,6 +44,7 @@ class SqlAlchemyCommunityUnitOfWork:
         self.standings = SqlAlchemyStandingRepository(session, visible_users)
         self.competitions = SqlAlchemyCompetitionRepository(session, visible_users)
         self.friends = SqlAlchemyFriendRepository(session)
+        self.messages = SqlAlchemyMessageRepository(session, visible_users)
         self._session = session
 
     @asynccontextmanager

@@ -24,7 +24,7 @@ class ReportedPerson:
 
 
 class ModerationService:
-    """What administrators do about profiles that others should not see.
+    """What administrators do about profiles and messages that break the rules.
 
     Callers have checked that an administrator asks.
     """
@@ -58,6 +58,12 @@ class ModerationService:
         async with self._unit_of_work.transaction() as work:
             if not await work.reports.delete(report_id):
                 raise ReportNotFoundError()
+
+    async def delete_message(self, message_id: UUID) -> None:
+        """Delete it if it is still there, and settle the reports about it."""
+        async with self._unit_of_work.transaction() as work:
+            await work.messages.delete(message_id)
+            await work.reports.delete_about_message(message_id)
 
     async def list_hidden(self) -> list[UserProfile]:
         async with self._unit_of_work.transaction() as work:

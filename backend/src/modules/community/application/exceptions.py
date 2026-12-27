@@ -9,6 +9,14 @@ class ReportNotFoundError(Exception):
     """Raised when a report does not exist, or no longer."""
 
 
+class MessageNotFoundError(Exception):
+    """Raised for a message that the user does not see, or cannot delete."""
+
+
+class CannotWriteError(Exception):
+    """Raised when a user writes whom others do not see."""
+
+
 class CompetitionNotFoundError(Exception):
     """Raised for a week without a competition, such as one to come."""
 

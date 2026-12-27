@@ -4,6 +4,7 @@ from typing import Protocol
 from src.modules.community.domain import (
     CompetitionRepository,
     FriendRepository,
+    MessageRepository,
     ReportRepository,
     StandingRepository,
 )
@@ -18,5 +19,6 @@ class CommunityUnitOfWork(Protocol):
     standings: StandingRepository
     competitions: CompetitionRepository
     friends: FriendRepository
+    messages: MessageRepository
 
     def transaction(self) -> AbstractAsyncContextManager[CommunityUnitOfWork]: ...
