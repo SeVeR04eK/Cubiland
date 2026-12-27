@@ -108,6 +108,7 @@ Supported notation, algorithm metadata, practice modes, and mastery calculation 
 | FR-TMR-018 | The system SHOULD let a user time each step of a solve, and SHOULD show how long the steps take on average. | SHOULD |
 | FR-TMR-019 | The system SHOULD let a user time the 2×2×2 and the 4×4×4, each with scrambles of its own. | SHOULD |
 | FR-TMR-020 | The system SHOULD let a user who was signed in before use the timer without a connection, and MUST save these solves once they are connected and signed in. | SHOULD |
+| FR-TMR-021 | The system COULD let a user connect a timer or a cube with Bluetooth, which then starts and stops the clock. | COULD |
 
 Timing precision (integer milliseconds), penalties (`NONE`, `PLUS_TWO`, `DNF`), inspection settings, and optional scrambles are decided in `../04-architecture/DOMAIN_AND_DATABASE.md` and `../04-architecture/API_DESIGN.md`. Scrambles are generated in the browser with cubing.js (see `../04-architecture/SYSTEM_ARCHITECTURE.md`). Timer input methods are described in [USER_FLOWS.md](USER_FLOWS.md), section 9. Without a connection, only the timer works; whether lessons and statistics follow remains TBD.
 

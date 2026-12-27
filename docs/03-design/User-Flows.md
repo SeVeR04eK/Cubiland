@@ -117,6 +117,7 @@ The overview (03-01) also suggests practice from the finished lessons.
 - **Other cubes:** below the name of a new session the user chooses between 2×2×2, 3×3×3 and 4×4×4 (no frame). Sessions for the 2×2×2 and the 4×4×4 have the name of their cube beside their own. The scramble and the net follow the cube of the session in use.
 - **Folders:** "Move" at a session puts it into a folder. Folders stand below the other sessions, here and in the menus, and open and close. The one with the session in use is open. They have no frame.
 - **Typing times:** a field takes the place of the clock, for users with a timer on the table. It has no frame; it uses the figures and the place of the clock.
+- **Timers and cubes with Bluetooth:** "Connect" beside the scramble opens a dialog with both, in browsers that can do it (no frame). With a cube, the moves that are done step back and the next one is underlined; a line below the scramble says how to go on, or how to turn back.
 - **Today's scramble:** the start page (00-01), the sign-in page (01-01) and the overview show the scramble of a famous solve, another one each day. After a solve with it, the result also says how long its solver needed.
 - **Without a connection:** the page that says that Cubiland cannot be reached offers the timer to users who were signed in (no frame). Beside the clock stand the solves that wait, and "Connect". A message offers to save them once the connection is back.
 - **Without an account:** the timer works, but the times are gone when the page is reloaded or closed (06-03).

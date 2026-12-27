@@ -480,6 +480,16 @@ changed stays empty there until the solve is saved. So do the mean and every bes
 unsaved solve is older than the loaded ones, because it may already be stored. The PB badge marks the fastest of all the
 user's solves with the same cube, not only of the session.
 
+**Timers and cubes with Bluetooth.** While `GET /features` says that `bluetooth` is on,
+"Connect" beside the scramble connects a GAN timer or a smart cube, in browsers that can
+do it ([ADR-0019](../docs/04-architecture/decisions/ADR-0019-bluetooth-in-the-browser.md)).
+`lib/bluetooth.ts` is the only file that knows the library. `model/connectedDevice.ts`
+holds the connection, which lasts until the page is loaded again, and passes its signals
+on to `useDevice`, which starts and stops the clock of `useHoldTimer`. For a cube,
+`lib/scrambleProgress.ts` compares it with every position of the scramble, and
+`lib/cubeSolution.ts` reads the steps and the solution from its turns. Tests replace the
+library with a stand-in (`ui/DeviceTool.test.tsx`).
+
 **Changes.** `useSolveChanges` corrects the penalty of a saved solve, which is
 shown before the API answers, and deletes solves, which a message can undo until
 the next solve starts (`lib/offerUndo.ts`).

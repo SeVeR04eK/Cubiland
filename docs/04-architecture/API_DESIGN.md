@@ -1603,7 +1603,7 @@ Every route answers with `404 Not Found` while the chat is switched off.
 
 ### 15.7 Features
 
-`GET /features` is public and tells the frontend which parts of the product are switched on: `{"chat": false, "premium": false, "google_sign_in": false}`. They follow from the settings of the server, such as `CHAT_ENABLED`.
+`GET /features` is public and tells the frontend which parts of the product are switched on: `{"chat": false, "premium": false, "google_sign_in": false, "bluetooth": false}`. They follow from the settings of the server, such as `CHAT_ENABLED`.
 
 ## 16. Premium API
 

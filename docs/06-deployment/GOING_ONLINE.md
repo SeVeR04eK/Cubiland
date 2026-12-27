@@ -20,6 +20,8 @@ yours. [DEPLOYMENT.md](DEPLOYMENT.md) has the commands.
       switched off, everything is free.
 - [ ] Whether users can [sign in with Google](DEPLOYMENT.md#signing-in-with-google), too.
       It can wait as well.
+- [ ] Whether users can [connect timers and cubes](DEPLOYMENT.md#timers-and-cubes-with-bluetooth)
+      with Bluetooth. Try it with your own first.
 - [ ] Read `/privacy` and have it checked. It describes what the software does. It
       cannot know your contracts, for example where your server is.
 
