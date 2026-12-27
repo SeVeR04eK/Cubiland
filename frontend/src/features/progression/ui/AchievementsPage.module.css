@@ -91,6 +91,7 @@
 .rowCube {
   width: 104px;
   height: auto;
+  opacity: var(--pale-opacity);
 }
 
 .progress {
@@ -108,7 +109,7 @@
 .done {
   height: 100%;
   border-radius: inherit;
-  background-color: var(--action-ground);
+  background-color: var(--accent);
 }
 
 .rowStars {

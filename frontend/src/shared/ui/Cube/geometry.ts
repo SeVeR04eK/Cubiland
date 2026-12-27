@@ -47,10 +47,10 @@ const TONES: Record<string, Tones> = {
   O: tonesOf('orange'),
 };
 
-/** Pieces that do not matter are dark on the mat and light on the sheet. */
+/** Pieces that do not matter are dark on the mat. On the sheet the theme decides. */
 const PLAIN_TONES: Record<CubeGround, Tones> = {
   mat: ['#4b515d', '#3a3f49', '#2b2f37'],
-  sheet: ['#e3e7ed', '#cdd3dc', '#b3bac6'],
+  sheet: ['var(--plain-top)', 'var(--plain-front)', 'var(--plain-right)'],
 };
 
 /** The colours of a pattern that is still to be earned. */

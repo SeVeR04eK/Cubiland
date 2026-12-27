@@ -55,7 +55,7 @@ label.case {
 }
 
 .case:has(:focus-visible) {
-  outline: 3px solid var(--action-ground);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -70,7 +70,7 @@ label.case {
 }
 
 .chosen .number {
-  color: var(--action-ground);
+  color: var(--accent-text);
   font-weight: 600;
 }
 

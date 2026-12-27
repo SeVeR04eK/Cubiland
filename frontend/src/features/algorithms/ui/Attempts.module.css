@@ -43,7 +43,7 @@
   width: 10px;
   height: 10px;
   border-radius: 2px;
-  background: var(--action-ground);
+  background: var(--accent);
   box-shadow: 0 0 0 2px var(--ground);
   transform: translate(-50%, -50%);
 }

@@ -51,7 +51,7 @@ describe('routes', () => {
     ['/account/edit', 'Edit profile'],
     ['/account/email', 'Change email'],
     ['/account/password', 'Change password'],
-    ['/settings', 'Timer settings'],
+    ['/settings', 'Settings'],
     ['/profile/coins', 'Speedy Cuber'],
   ])('shows %s to signed-in users only', (path, heading) => {
     setAuthState('authenticated');

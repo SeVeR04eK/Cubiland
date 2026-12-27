@@ -22,7 +22,7 @@ interface SolvePreviewProps {
 export function SolvePreview({ settings, children }: SolvePreviewProps) {
   return (
     <div data-ground="mat" className={styles.mat}>
-      <h1 className={styles.title}>Timer settings</h1>
+      <h1 className={styles.title}>Settings</h1>
       <p className={styles.lead}>This is how your next solve runs.</p>
       <p className={styles.short}>
         {settings ? inShort(settings) : <Skeleton width="min(100%, 300px)" />}

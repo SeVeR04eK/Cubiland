@@ -55,7 +55,9 @@ describe('cubeShapes', () => {
       new Set(cubeShapes(PLAIN, ground).flatMap((shape) => (shape.outlined ? [] : shape.fill)));
 
     expect(fills('mat')).toEqual(new Set(['#4b515d', '#3a3f49', '#2b2f37']));
-    expect(fills('sheet')).toEqual(new Set(['#e3e7ed', '#cdd3dc', '#b3bac6']));
+    expect(fills('sheet')).toEqual(
+      new Set(['var(--plain-top)', 'var(--plain-front)', 'var(--plain-right)']),
+    );
   });
 
   // The colours are those of the design's pictures of a cube in the middle of a turn.

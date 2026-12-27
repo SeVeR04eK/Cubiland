@@ -8,17 +8,17 @@ import { renderRoutes } from '@/features/identity/test/renderRoutes';
 
 import { useToastStore } from '@/shared/ui/Toast/toastStore';
 
-import { DEFAULT_TIMER_SETTINGS, type TimerSettings, timerSettingsQuery } from '../api/settingsApi';
+import { DEFAULT_TIMER_SETTINGS, type Preferences, timerSettingsQuery } from '../api/settingsApi';
 import { useTimerPreferences } from '../model/useTimerPreferences';
 import { TimerPreferences } from './TimerPreferences';
 
-function Preferences() {
+function PreferencesForm() {
   const { data } = useQuery(timerSettingsQuery());
   return <TimerPreferences form={useTimerPreferences(data)} />;
 }
 
 describe('TimerPreferences', () => {
-  let stored: TimerSettings;
+  let stored: Preferences;
   let failing: boolean;
   let updates: unknown[];
   let answered: Promise<void>;
@@ -26,7 +26,7 @@ describe('TimerPreferences', () => {
   beforeEach(() => {
     useToastStore.setState({ toasts: [] });
     setAuthState('authenticated');
-    stored = DEFAULT_TIMER_SETTINGS;
+    stored = { ...DEFAULT_TIMER_SETTINGS, theme: 'DEVICE' };
     failing = false;
     updates = [];
     answered = Promise.resolve();
@@ -34,7 +34,7 @@ describe('TimerPreferences', () => {
       'fetch',
       vi.fn<typeof fetch>(async (_input, init) => {
         if (init?.method === 'PATCH') {
-          const changes = JSON.parse(String(init.body)) as Partial<TimerSettings>;
+          const changes = JSON.parse(String(init.body)) as Partial<Preferences>;
           updates.push(changes);
           await answered;
           if (!failing) stored = { ...stored, ...changes };
@@ -61,7 +61,7 @@ describe('TimerPreferences', () => {
           path: '/',
           element: (
             <QueryClientProvider client={client}>
-              <Preferences />
+              <PreferencesForm />
             </QueryClientProvider>
           ),
         },

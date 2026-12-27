@@ -1,6 +1,6 @@
 .check {
   flex: none;
-  color: var(--action-ground);
+  color: var(--accent-text);
 }
 
 .sticker {
@@ -8,7 +8,7 @@
   width: 10px;
   height: 10px;
   border-radius: 2.5px;
-  background-color: var(--action-ground);
+  background-color: var(--accent);
 }
 
 /* The chosen filter is dark. */

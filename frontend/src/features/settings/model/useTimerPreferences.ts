@@ -5,42 +5,42 @@ import { useAuthStore } from '@/features/identity';
 import { useMounted } from '@/shared/lib/useMounted';
 import { toast, useFailureMessage } from '@/shared/ui';
 
-import { type TimerSettings, timerSettingsQuery } from '../api/settingsApi';
+import { type Preferences, timerSettingsQuery } from '../api/settingsApi';
 import { useUpdateSettings } from './useUpdateSettings';
 
 const NOT_SAVED = 'The settings could not be saved';
 
 /** The changes that differ from these settings. */
-function without(changes: Partial<TimerSettings>, settings: TimerSettings): Partial<TimerSettings> {
+function without(changes: Partial<Preferences>, settings: Preferences): Partial<Preferences> {
   return Object.fromEntries(
     Object.entries(changes).filter(
-      ([name, value]) => value !== settings[name as keyof TimerSettings],
+      ([name, value]) => value !== settings[name as keyof Preferences],
     ),
   );
 }
 
 export interface TimerPreferencesForm {
   /** As the user has set them, saved or not. Undefined until they are loaded. */
-  values: TimerSettings | undefined;
-  change: (changed: Partial<TimerSettings>) => void;
+  values: Preferences | undefined;
+  change: (changed: Partial<Preferences>) => void;
   hasChanges: boolean;
   isSaving: boolean;
   /** Resolves to whether everything the user has set is saved. */
   save: () => Promise<boolean>;
 }
 
-/** What the user changes in the settings of the timer before they save it. */
-export function useTimerPreferences(saved: TimerSettings | undefined): TimerPreferencesForm {
+/** What the user changes in the settings before they save it. */
+export function useTimerPreferences(saved: Preferences | undefined): TimerPreferencesForm {
   const queryClient = useQueryClient();
   const isMounted = useMounted();
   // Only what the user changed, so that saving leaves the rest alone.
-  const [changes, setChanges] = useState<Partial<TimerSettings>>({});
+  const [changes, setChanges] = useState<Partial<Preferences>>({});
   const [hasFailed, setHasFailed] = useState(false);
   /** The changes when an answer arrives, which can be others than those sent. */
   const latest = useRef(changes);
   const running = useRef<Promise<boolean>>(undefined);
 
-  function keep(next: Partial<TimerSettings>) {
+  function keep(next: Partial<Preferences>) {
     latest.current = next;
     setChanges(next);
   }

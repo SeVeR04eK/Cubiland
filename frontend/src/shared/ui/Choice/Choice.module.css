@@ -20,7 +20,7 @@
 
 [data-ground='mat'] .selected {
   background-color: #fff;
-  color: var(--sheet-ink);
+  color: var(--ink-on-light);
 }
 
 /* After the mat, because a sheet can lie on it. */
@@ -31,7 +31,7 @@
 
 [data-ground='sheet'] .selected {
   background-color: var(--sheet-ink);
-  color: #fff;
+  color: var(--sheet-ground);
 }
 
 .choice:has(:disabled) {
@@ -55,7 +55,7 @@
 }
 
 .option:has(:focus-visible) {
-  outline: 3px solid var(--action-ground);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 

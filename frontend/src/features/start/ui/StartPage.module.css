@@ -159,7 +159,7 @@
 .tryTimer.tryTimer {
   flex: none;
   background-color: #fff;
-  color: var(--sheet-ink);
+  color: var(--ink-on-light);
 }
 
 /* The solves of the sample account */
@@ -335,7 +335,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .tryTimer.tryTimer:hover {
-    background-color: var(--sheet-soft);
+    background-color: #f2f4f7;
   }
 
   .links > a:hover {

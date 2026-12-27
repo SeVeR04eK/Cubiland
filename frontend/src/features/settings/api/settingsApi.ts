@@ -1,6 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 
 import { apiRequest } from '@/services/api';
+import type { Theme } from '@/shared/lib/theme';
 
 /** How the timer works for a user. API_DESIGN.md, section 5.2, describes each setting. */
 export interface TimerSettings {
@@ -25,7 +26,12 @@ export type StartingPoint =
   | 'TWELVE_SECONDS'
   | 'SKIPPED';
 
-export interface UserSettings extends TimerSettings {
+/** What the settings page changes. */
+export interface Preferences extends TimerSettings {
+  theme: Theme;
+}
+
+export interface UserSettings extends Preferences {
   /** Null until the user has answered or skipped the question. */
   starting_point: StartingPoint | null;
 }

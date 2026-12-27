@@ -72,7 +72,7 @@
   max-width: 24px;
   margin-inline: auto;
   border-radius: 4px 4px 0 0;
-  background-color: var(--action-ground);
+  background-color: var(--accent);
 }
 
 .dayShown {
@@ -109,7 +109,7 @@
   grid-column: 1 / -1;
   height: 6px;
   border-radius: 3px;
-  background-color: var(--action-ground);
+  background-color: var(--accent);
 }
 
 @media (max-width: 767px) {

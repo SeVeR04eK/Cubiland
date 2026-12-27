@@ -54,7 +54,7 @@
 .day:has(:checked) {
   border-color: var(--sheet-ink);
   background-color: var(--sheet-ink);
-  color: #fff;
+  color: var(--sheet-ground);
 }
 
 .day:has(:disabled) {
@@ -62,7 +62,7 @@
 }
 
 .day:has(:focus-visible) {
-  outline: 3px solid var(--action-ground);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 

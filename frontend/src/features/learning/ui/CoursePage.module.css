@@ -189,7 +189,7 @@
 
 .done,
 .done.state {
-  color: var(--action-ground);
+  color: var(--accent-text);
   font: var(--type-label);
 }
 
@@ -375,7 +375,7 @@
   }
 
   .phoneState.done {
-    color: var(--action-ground);
+    color: var(--accent-text);
   }
 
   .locked .phoneState {

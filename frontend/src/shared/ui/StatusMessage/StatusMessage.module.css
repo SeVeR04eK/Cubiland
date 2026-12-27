@@ -31,7 +31,7 @@
 
 .boxed.error {
   background-color: var(--signal-stop-soft);
-  color: var(--signal-stop);
+  color: var(--signal-stop-on-sheet);
 }
 
 .boxed.success {

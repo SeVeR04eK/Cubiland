@@ -41,7 +41,7 @@ function readLook(canvas: HTMLCanvasElement) {
     ink: read('--ink'),
     quiet: read('--text-quiet'),
     record: read('--signal-record'),
-    onRecord: read('--sheet-ink'),
+    onRecord: read('--ink-on-light'),
     digits: { weight: read('--digits-weight') || '600', font: read('--digits-font') || FONT },
     fraction: Number(read('--fraction-size')) || 0.6,
     sticker: (color: string) =>

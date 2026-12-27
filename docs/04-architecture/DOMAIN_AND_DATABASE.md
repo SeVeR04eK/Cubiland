@@ -205,7 +205,7 @@ Rules:
 - Updates lock the record, so that concurrent partial updates keep each other's changes.
 - Deleting the account deletes its settings.
 
-A theme and a timer sound are not part of the settings: the app has one theme, and the timer makes no sound apart from the inspection alerts. Redis is not used as persistent storage for settings.
+A timer sound is not part of the settings: the timer makes no sound apart from the inspection alerts. Redis is not used as persistent storage for settings.
 
 ### 4.5 Course
 

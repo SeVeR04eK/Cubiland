@@ -31,7 +31,7 @@
 }
 
 .switch:checked {
-  background-color: var(--action-ground);
+  background-color: var(--accent);
 }
 
 .switch:checked::after {

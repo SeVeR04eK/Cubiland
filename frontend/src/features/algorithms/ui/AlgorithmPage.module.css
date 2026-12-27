@@ -172,7 +172,7 @@
 }
 
 .current {
-  color: var(--action-ground);
+  color: var(--accent-text);
 }
 
 .note {

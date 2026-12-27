@@ -58,6 +58,12 @@ a {
   color-scheme: light;
 }
 
+@media screen {
+  :root[data-theme='dark'] [data-ground='sheet'] {
+    color-scheme: dark;
+  }
+}
+
 button,
 input,
 select,
@@ -73,7 +79,7 @@ svg {
 }
 
 :focus-visible {
-  outline: 3px solid var(--action-ground);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 

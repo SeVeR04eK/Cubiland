@@ -13,8 +13,8 @@ replaces the dark "Cubing Dark" system of version 1.0.
 **Visual Direction:** the mat and the sheet
 
 Cubers solve on a dark mat. The cube, the clock and everything the user does
-lie on the mat. Everything the user reads or fills in lies on a white sheet.
-Only the share of the two changes from page to page.
+lie on the mat. Everything the user reads or fills in lies on a white sheet,
+which is dark grey in the dark theme. Only the share of the two changes from page to page.
 
 | Layout | Used for | Desktop (1440 px) |
 |---|---|---|
@@ -26,6 +26,9 @@ Only the share of the two changes from page to page.
 On a phone the mat stands above the sheet.
 
 ## 2. Color Palette
+
+These are the colors of the light theme. Section "Dark theme" has those that differ
+in the dark one.
 
 All colors are variables of the "Cubiland" collection. In Figma, white sheets
 and white text on buttons still use the variable `text/on-primary` of the old
@@ -64,7 +67,7 @@ Action/Text, and do not delete it before these places are changed.
 | Brand/Azure | `#237AF8` | Logo, progress, active navigation line |
 | Brand/Cobalt | `#0045D4` | Logo, links on the sheet |
 | Brand/Sky | `#6BA6FF` | Links and lines on the mat |
-| Action/Ground | `#1763EA` | Buttons, chart marks, focus ring |
+| Action/Ground | `#1763EA` | Buttons, chart marks, focus ring, what is chosen or done |
 | Action/Hover | `#1252C4` | Pointer over a button |
 | Action/Pressed | `#0E44A6` | Pressed button |
 | Action/Busy | `#4A6FB8` | Button that is working |
@@ -97,15 +100,44 @@ and all have a contrast of at least 3:1 with their ground.
 | Average/Ao100 | `#B484E3` | `#7700AB` |
 | Mean, dashed | `#F6F7F9` | `#17191E` |
 
+### Dark Theme
+
+The export has no frames for it. Only the sheet changes. The mat is dark in both
+themes and stays in the color that the user has chosen in the shop.
+
+| Variable | Light | Dark |
+|---|---|---|
+| Sheet/Ground | `#FFFFFF` | `#22252C` |
+| Sheet/Soft | `#F2F4F7` | `#2C3038` |
+| Sheet/Line | `#DADFE6` | `#3B404B` |
+| Sheet/Border | `#868E9C` | `#7D8594` |
+| Sheet/Text | `#555C69` | `#A9B0BD` |
+| Sheet/Ink | `#17191E` | `#F1F3F6` |
+| Links on the sheet | Brand/Cobalt | Brand/Sky |
+| What is chosen or done, as a mark | Action/Ground | Brand/Azure |
+| What is chosen or done, in words | Action/Ground | Brand/Sky |
+| Success on the sheet | Signal/Ready | Signal/Ready light |
+| Errors on the sheet | Signal/Stop | Signal/Stop light |
+| Signal/Stop soft | `#FCEDEB` | `#42262A` |
+| Chart lines on the sheet | as on the sheet | as on the mat |
+| Pieces that do not matter, on the sheet | `#E3E7ED`, `#CDD3DC`, `#B3BAC6` | `#565D6B`, `#454B57`, `#363B45` |
+| Pieces that do not matter, flat | `#C9CDD5` | `#6B7280` |
+
+- Text has a contrast of at least 4.5:1 with its ground, marks and borders of
+  fields at least 3:1.
+- What was chosen is white on black in the light theme and black on white in the
+  dark one.
+- Paper stays white: the algorithm sheet prints the same in both themes.
+
 ### Color Rules
 
 - Blue is for what the user can do and what they have done.
 - Yellow is only for records and stars. It is too light for text or thin lines
-  on the sheet, so text on it is always Sheet/Ink.
+  on the sheet, so text on it is always black (`#17191E`), in both themes.
 - Red and green are the traffic light of the timer, errors and success.
 - All other bright colors are cube stickers.
-- Azure is for marks and lines. Links on the sheet use Cobalt, which has more
-  contrast.
+- Azure is for marks and lines. Links on the sheet use Cobalt, and Sky in the dark
+  theme, which have more contrast there.
 
 ### Cube Colors
 

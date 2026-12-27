@@ -16,9 +16,9 @@ It describes the platform's main sections, pages, and navigation relationships, 
 |---|---|---|
 | Navigation at the top (desktop) | Learn, Algorithms, Practice, Timer, Statistics, Community, Shop | Learn, Algorithms, Practice, Timer, Statistics, Community |
 | Right end of the navigation (desktop) | Picture and name, which open the account menu | Sign in, Create account |
-| Account menu (desktop) | Profile, Account, Timer settings, Premium, Sign out | – |
+| Account menu (desktop) | Profile, Account, Settings, Premium, Sign out | – |
 | Tab bar at the bottom (phone) | Learn, Algorithms, Timer, Practice, Statistics | Not on the pages drawn so far |
-| Account menu (phone) | Overview, Profile and achievements, Community, Shop, Account, Timer settings, Premium, Sign out | – |
+| Account menu (phone) | Overview, Profile and achievements, Community, Shop, Account, Settings, Premium, Sign out | – |
 
 From holding the timer until stopping it, no navigation is visible. On a phone, the start page, account access, lessons, drills and the session list have no tab bar.
 
@@ -103,7 +103,7 @@ From holding the timer until stopping it, no navigation is visible. On a phone, 
 | 08-05 | Account: email, username, password, plan, activity, lesson reminders, signing out, signed-in devices, downloading data, deleting the account | Account menu only |
 | 08-06 | Edit profile | No |
 | – | Change password and change email, built from 08-06 | No |
-| 08-07 | Timer settings | Yes |
+| 08-07 | Settings ("Timer settings" in the design) | Yes |
 
 ### 3.10 Shop and Premium
 

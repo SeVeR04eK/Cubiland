@@ -7,6 +7,7 @@ from src.modules.user_profiles.domain import (
     SettingsData,
     StartingPoint,
     StopTrigger,
+    Theme,
     TimedSteps,
     TimePenalties,
     TimePrecision,
@@ -32,6 +33,7 @@ class SettingsChanges:
     timed_steps: TimedSteps | None = None
     time_precision: TimePrecision | None = None
     auto_save_solves: bool | None = None
+    theme: Theme | None = None
     starting_point: StartingPoint | None = None
 
     def apply_to(self, data: SettingsData) -> SettingsData:
