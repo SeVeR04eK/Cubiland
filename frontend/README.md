@@ -589,6 +589,15 @@ friends.
 - **`/friends?code=…`** is where that link leads. The code stands after the question
   mark, because Nginx leaves that out of its log.
 
+## News
+
+`src/features/news` shows what administrators write about speedcubing, to everyone.
+
+- **`/community/news`** lists the articles, ten on a page. The community pages have
+  the tab only once there is an article.
+- **`/community/news/:slug`** shows one. Its text is plain, and `paragraphsOf` splits
+  it at empty lines. The admin panel shows the same `ArticleView` as a preview.
+
 ## Admin panel
 
 `src/features/admin` is for administrators. `RequireAdmin` shows everyone else the
@@ -600,6 +609,9 @@ the feature on their own, so nobody else downloads it.
 - **A lesson** is written as a draft of `lib/lessonDraft.ts`, which checks the same
   rules as the backend. The preview is `LessonReading` of the learning feature, the
   same component that readers see.
+- **`/admin/news`** lists the articles, and a page of its own writes, previews and
+  publishes one. `useUnsavedChanges` and `LeaveQuestion` keep unsaved text from being
+  lost, here and in lessons.
 - **`/admin/visits`** shows the visitors of each day, the pages and the sites that
   led here. The panel itself is not counted.
 - **`/admin/reports`** shows what users have reported about profiles, and hides a

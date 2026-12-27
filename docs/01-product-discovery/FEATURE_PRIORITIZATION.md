@@ -131,7 +131,7 @@ The table preserves the current product decisions and original prioritization. U
 
 ### 2.14 News of the Speedcubing World
 
-- **Description:** News and updates about speedcubing competitions, records, and community events.
+- **Description:** News and updates about speedcubing competitions, records, and community events. Administrators can write them since 2026-12-26.
 - **User value:** Keep users informed about the wider speedcubing community.
 - **Priority:** Nice-to-have
 - **MVP:** No

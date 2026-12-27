@@ -179,7 +179,7 @@ The rules of the challenges, the competitions and the leaderboards are defined i
 | ID | Requirement | Priority |
 |---|---|---|
 | FR-DIS-001 | The system COULD display a Scramble of the Day: the official scramble of a famous solve, the same for everyone. | COULD |
-| FR-DIS-002 | The system COULD publish speedcubing news content. | COULD |
+| FR-DIS-002 | The system COULD publish speedcubing news for everyone to read. Each names its source, unless it is about Cubiland itself. | COULD |
 | FR-I18N-001 | The system MAY support multiple interface languages. | TBD |
 | FR-I18N-002 | The system MUST avoid mixing untranslated interface strings within a supported locale, subject to localisation architecture. | TBD |
 
@@ -214,10 +214,11 @@ Payment provider, subscription plans, pricing, trials, grace periods, refunds, c
 | FR-ADM-006 | The system SHOULD support management of algorithms and exercises. | TBD (Post-MVP) |
 | FR-ADM-007 | The system MUST enforce role-based permissions for administrative actions. | MUST |
 | FR-ADM-008 | The system MUST show a lesson to the administrator as readers will see it, before it is saved. | MUST |
-| FR-ADM-009 | The system MUST NOT delete content that was ever published, and MUST NOT let one administrator overwrite the text of another unnoticed. | MUST |
+| FR-ADM-009 | The system MUST NOT delete a course, a section or a lesson that was ever published, and MUST NOT let one administrator overwrite the text of another unnoticed. | MUST |
 | FR-ADM-010 | The system SHOULD show administrators how many people visit the site, what they open, and where they come from. | SHOULD |
 | FR-ADM-011 | The system SHOULD allow administrators to upload pictures for lessons. | SHOULD |
 | FR-ADM-012 | The system MUST allow administrators to read reports about profiles and to hide a profile and show it again. | MUST |
+| FR-ADM-013 | The system SHOULD allow administrators to write, preview, publish, withdraw and delete news. | SHOULD |
 
 There is one role, `ADMIN`, which is given with a command on the server. Changes are recorded in the log of the application. An approval by a second person, and the management of algorithms and exercises, are TBD.
 

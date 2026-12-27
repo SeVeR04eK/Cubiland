@@ -273,7 +273,7 @@ The digits change every large time, the mat the dark ground of every page, and t
 | ID | Rule |
 |---|---|
 | BR-CNT-001 | Learning content must be approved and published before being made available to users. |
-| BR-CNT-002 | The source, update frequency, and editorial ownership of speedcubing news are **TBD**. |
+| BR-CNT-002 | **Decided 2026-12-26:** Administrators write the speedcubing news in the admin panel, in their own words and without pictures of others. An article names the page that the news is from, unless it is about Cubiland itself. Everyone can read a published article, also without an account. It keeps its address and its date when it is changed, or withdrawn and published again. How often there are news is **TBD**. |
 | BR-CNT-003 | The schedule, cadence, and notification channels for Lesson Reminders are **TBD** and must be clarified before requirements are defined. |
 
 ## 15. Open Decisions Register

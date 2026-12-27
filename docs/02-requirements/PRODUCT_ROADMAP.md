@@ -189,7 +189,7 @@ Release order and scope depend on user demand, validation, and product capacity.
 | Leaderboards | C or E | Post-MVP; depends on ranking rules |
 | Scramble of the Day | F | Post-MVP; scope in FR-DIS-001 |
 | Languages | F | Post-MVP; initial languages TBD |
-| Speedcubing news | F | Post-MVP; source and editorial model TBD |
+| Speedcubing news | F | Post-MVP; written by administrators, rules in BR-CNT-002 |
 | Other puzzles | F | Post-MVP; product scope TBD |
 | Lesson Reminders | TBD | Schedule, cadence, and notification channels require clarification |
 

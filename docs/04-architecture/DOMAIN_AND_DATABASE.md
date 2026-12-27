@@ -68,6 +68,7 @@ The core domain is divided into the following areas:
 | Progression | AchievementAward, CompletedChallenge, Goal |
 | Shop | CoinEntry, Look |
 | Community | Report, Standing, Competition, CompetitionEntry, Friend, FriendLink |
+| News | Article |
 | Analytics | DailyCount |
 
 ## 4. Core Entities
@@ -613,6 +614,23 @@ Attributes:
 - `code`
 
 The user is the primary key, and `code` is unique. It is stored as it is and not as a hash, because its owner sees it again. It opens nothing but the way to become a friend.
+
+### 4.29 Article
+
+Represents news that administrators have written.
+
+Attributes:
+
+- `id`
+- `title`
+- `text`
+- `source_name` and `source_url` (both or neither)
+- `is_published`
+- `slug` and `published_at` (empty until it is published for the first time)
+- `created_at`
+- `updated_at`
+
+`slug` is unique and names the article in addresses. Who wrote an article is not stored, but in the log.
 
 ## 5. Entity Relationships
 

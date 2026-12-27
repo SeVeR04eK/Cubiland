@@ -1235,6 +1235,24 @@ A report has `id`, `text`, `reported_by` (a username), `created_at` and the `per
 
 What administrators do is written to the log as `admin_profile_changed` and `admin_report_dismissed`, with their id.
 
+### 13.7 News
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/admin/news` | List all articles, drafts first, then the newest |
+| POST | `/admin/news` | Create a draft |
+| GET | `/admin/news/{article_id}` | Retrieve an article with its text |
+| PUT | `/admin/news/{article_id}` | Replace the title, the text and the source |
+| POST | `/admin/news/{article_id}/publish` | Show the article to readers |
+| POST | `/admin/news/{article_id}/unpublish` | Make it a draft again |
+| DELETE | `/admin/news/{article_id}` | Delete a draft, also one that was published before |
+
+`POST` and `PUT` take the `title` (120 characters), the `text` (10,000 characters) and the `source`, which has a `name` and a `url` or is `null`. `PUT` also takes `based_on`, the `updated_at` of the article that the author has changed. If the article has changed since then, the answer is `409 Conflict`, as for lessons.
+
+The `slug` of an article is made of its title when it is published for the first time. It and `published_at` then stay, so links keep working. Deleting a published article answers with `409 Conflict`.
+
+Every change is written to the log as `admin_content_changed`, with the id of the administrator.
+
 ## 14. Media API
 
 Pictures are stored in S3-compatible Object Storage. PostgreSQL stores their metadata and the references to them. Why they go through the API is described in [ADR-0014](decisions/ADR-0014-uploads-through-the-api.md).
@@ -1429,6 +1447,32 @@ One's own place takes the latest solves into account, and brings them to the lea
 
 A user who would have more than 200 friends or requests gets `409 Conflict`. Asking, accepting and replacing the link are limited to 30 each in an hour.
 
+### 15.5 News
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| GET | `/news` | List the published articles, the newest first | Public |
+| GET | `/news/{slug}` | Retrieve a published article | Public |
+
+`GET /news?limit=10&offset=0`
+
+```json
+{
+  "items": [
+    {
+      "slug": "a-new-world-record",
+      "title": "A new world record",
+      "text": "It took 2.76 seconds.\n\nThe one before took longer.",
+      "source": { "name": "Example", "url": "https://example.com/records" },
+      "published_at": "2026-12-26T12:00:00Z"
+    }
+  ],
+  "pagination": { "limit": 10, "offset": 0, "total": 1 }
+}
+```
+
+`limit` is `10` by default and `50` at most. The text is plain, and an empty line begins a new paragraph. `source` is `null` for news of Cubiland itself. A draft answers with `404 Not Found`.
+
 ## 16. Authorization Rules
 
 The API uses role-based access control with the roles `USER` and `ADMIN`.
@@ -1441,6 +1485,7 @@ The API uses role-based access control with the roles `USER` and `ADMIN`.
 | Own friends, requests and invitation link | Read / Create / Delete | Read / Create / Delete |
 | Own settings | Read / Update | Read / Update |
 | Published courses and lessons | Read | Read |
+| Published news | Read | Read |
 | Own learning progress | Read / Update | Read / Update |
 | Own solve records | Read / Create / Update / Delete | Read / Create / Update / Delete |
 | Own statistics | Read | Read |
@@ -1449,6 +1494,7 @@ The API uses role-based access control with the roles `USER` and `ADMIN`.
 | Course management | No access | Authorized management |
 | Section management | No access | Authorized management |
 | Lesson management | No access | Authorized management |
+| News management | No access | Authorized management |
 | Media management | No access | Authorized management |
 | Visits | No access | Read |
 
@@ -1460,7 +1506,7 @@ Collection endpoints use offset pagination where the result set can grow.
 
 | Parameter | Description |
 |---|---|
-| `limit` | Maximum number of returned records; default `20`, maximum `100` (solves: `1000`) |
+| `limit` | Maximum number of returned records; default `20`, maximum `100` (solves: `1000`, news: `50`) |
 | `offset` | Number of records to skip; default `0` |
 | `sort_by` | Supported field to sort by, where applicable |
 | `sort_order` | `asc` or `desc` |
