@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
@@ -23,8 +25,8 @@ const PLAIN = Object.fromEntries(
 ) as unknown as CubeState;
 
 function playLabel(count: number): string {
-  if (count === 1) return 'Play the move';
-  return count === 2 ? 'Play both' : 'Play all';
+  if (count === 1) return t`Play the move`;
+  return count === 2 ? t`Play both` : t`Play all`;
 }
 
 interface LessonPlayerProps {
@@ -59,13 +61,13 @@ export function LessonPlayer({ moves, playsAtOnce = false }: LessonPlayerProps) 
   const { state, move } = moves[0]!;
 
   return (
-    <section ref={section} aria-label="The moves on the cube" className={styles.player}>
+    <section ref={section} aria-label={t`The moves on the cube`} className={styles.player}>
       <TurningCube
         ref={cube}
         initial={{ state, move, progress: restProgress(move) }}
         arrow
         shadow
-        label={`Move ${selected + 1}: ${moves[selected]!.move}`}
+        label={t`Move ${selected + 1}: ${moves[selected]!.move}`}
         className={styles.cube}
       />
       {/* All of them are there, so that the longest one decides how much room they get. */}
@@ -86,7 +88,7 @@ export function LessonPlayer({ moves, playsAtOnce = false }: LessonPlayerProps) 
           <Button
             kind="secondary"
             size="small"
-            aria-label="Previous move"
+            aria-label={t`Previous move`}
             icon={<SkipBack size={20} />}
             onClick={() => player.current?.previous()}
           />
@@ -102,7 +104,7 @@ export function LessonPlayer({ moves, playsAtOnce = false }: LessonPlayerProps) 
               {playLabel(moves.length)}
             </span>
             <span aria-hidden={!playing} className={cx(!playing && styles.other)}>
-              Pause
+              <Trans>Pause</Trans>
             </span>
           </span>
         </Button>
@@ -110,7 +112,7 @@ export function LessonPlayer({ moves, playsAtOnce = false }: LessonPlayerProps) 
           <Button
             kind="secondary"
             size="small"
-            aria-label="Next move"
+            aria-label={t`Next move`}
             icon={<SkipForward size={20} />}
             onClick={() => player.current?.next()}
           />
@@ -122,7 +124,7 @@ export function LessonPlayer({ moves, playsAtOnce = false }: LessonPlayerProps) 
             <li key={index}>
               <button
                 type="button"
-                aria-label={`Move ${index + 1}: ${item.move}`}
+                aria-label={t`Move ${index + 1}: ${item.move}`}
                 aria-current={index === selected ? 'step' : undefined}
                 className={styles.tile}
                 onClick={() => player.current?.select(index)}

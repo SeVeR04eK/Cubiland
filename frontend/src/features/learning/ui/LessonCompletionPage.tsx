@@ -1,3 +1,5 @@
+import { plural, t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation, useParams } from 'react-router';
 
@@ -23,7 +25,7 @@ import styles from './LessonCompletionPage.module.css';
 
 /** Confirms a completed lesson and leads on. Opening its address completes nothing. */
 export function LessonCompletionPage() {
-  usePageTitle('Lesson complete');
+  usePageTitle(t`Lesson complete`);
   const { courseId = '', lessonId = '' } = useParams();
   const sections = useQuery(sectionsQuery(courseId));
   const progress = useQuery(courseProgressQuery(courseId));
@@ -33,7 +35,7 @@ export function LessonCompletionPage() {
   const index = lessons.findIndex((item) => item.id === lessonId);
   const toCourse = (kind: 'primary' | 'secondary') => (
     <ButtonLink to={coursePath(courseId)} kind={kind}>
-      Go to the course
+      <Trans>Go to the course</Trans>
     </ButtonLink>
   );
 
@@ -57,12 +59,12 @@ export function LessonCompletionPage() {
     return (
       <MatPage
         cube="stuck"
-        title="Your lessons did not load"
-        text="Check your connection, then load them again. What you have finished is not affected."
+        title={t`Your lessons did not load`}
+        text={t`Check your connection, then load them again. What you have finished is not affected.`}
         actions={
           <>
-            <Button loading={failure.isRetrying} loadingLabel="Loading" onClick={failure.retry}>
-              Load them again
+            <Button loading={failure.isRetrying} loadingLabel={t`Loading`} onClick={failure.retry}>
+              <Trans>Load them again</Trans>
             </Button>
             {toCourse('secondary')}
           </>
@@ -75,9 +77,11 @@ export function LessonCompletionPage() {
   if (queries.some((query) => query.isPending || query.isFetching)) {
     return (
       <main data-ground="mat" className={styles.page}>
-        <h1 className="visually-hidden">Lesson complete</h1>
+        <h1 className="visually-hidden">
+          <Trans>Lesson complete</Trans>
+        </h1>
         <p role="status" className="visually-hidden">
-          Loading your lessons
+          <Trans>Loading your lessons</Trans>
         </p>
       </main>
     );
@@ -86,8 +90,8 @@ export function LessonCompletionPage() {
   return (
     <MatPage
       cube="lostCorner"
-      title="This lesson is not finished"
-      text="Complete it at the end of its text. The next one opens then."
+      title={t`This lesson is not finished`}
+      text={t`Complete it at the end of its text. The next one opens then.`}
       actions={toCourse('primary')}
     />
   );
@@ -110,7 +114,7 @@ function CompletedLesson({ courseId, lessons, index, progress }: CompletedLesson
   return (
     <main data-ground="mat" className={styles.page}>
       <ol
-        aria-label="Lessons of the course"
+        aria-label={t`Lessons of the course`}
         className={cx(styles.map, lessons.length > 9 && styles.large, justDone && styles.justDone)}
       >
         {lessons.map((lesson, place) => {
@@ -128,9 +132,9 @@ function CompletedLesson({ courseId, lessons, index, progress }: CompletedLesson
             >
               <span className={styles.number}>{place + 1}</span>
               <span title={lesson.title} className={styles.name}>
-                {lesson.title}
+                <span lang="en">{lesson.title}</span>
                 <span className="visually-hidden">
-                  {isDone ? ', done' : isNext ? ', next' : ', locked'}
+                  {isDone ? t`, done` : isNext ? t`, next` : t`, locked`}
                 </span>
               </span>
             </li>
@@ -138,20 +142,24 @@ function CompletedLesson({ courseId, lessons, index, progress }: CompletedLesson
         })}
       </ol>
       <div className={styles.text}>
-        <h1 className={styles.title}>Lesson {index + 1} is done</h1>
+        <h1 className={styles.title}>
+          <Trans>Lesson {index + 1} is done</Trans>
+        </h1>
         <p className={styles.lead}>{whatNow(lessons, index, next)}</p>
         <div className={styles.actions}>
           {next && (
             <ButtonLink to={lessonPath(courseId, next.id)}>
-              {startLabel(progress, next)} lesson {lessons.indexOf(next) + 1}
+              {startLabel(progress, next, lessons.indexOf(next) + 1)}
             </ButtonLink>
           )}
           <ButtonLink to="/timer" kind={next ? 'secondary' : 'primary'}>
-            Time a solve
+            <Trans>Time a solve</Trans>
           </ButtonLink>
         </div>
         <p className={styles.back}>
-          <TextLink to={coursePath(courseId)}>Back to the course</TextLink>
+          <TextLink to={coursePath(courseId)}>
+            <Trans>Back to the course</Trans>
+          </TextLink>
         </p>
       </div>
     </main>
@@ -164,12 +172,15 @@ function whatNow(lessons: LessonSummary[], index: number, next: LessonSummary | 
   let following: string;
   if (next) {
     const { purpose } = lessonGuide(next.id);
-    following = `Lesson ${lessons.indexOf(next) + 1} is open now: ${purpose ? `it ${purpose}` : next.title}.`;
+    const number = lessons.indexOf(next) + 1;
+    following = purpose
+      ? t`Lesson ${number} is open now: it ${purpose}.`
+      : t`Lesson ${number} is open now: ${next.title}.`;
   } else {
-    following =
-      lessons.length === 1
-        ? 'That was the whole course.'
-        : `You have finished all ${numberWord(lessons.length)} lessons of the course.`;
+    following = plural(lessons.length, {
+      one: 'That was the whole course.',
+      other: `You have finished all ${numberWord(lessons.length)} lessons of the course.`,
+    });
   }
   return outcome ? `${outcome} ${following}` : following;
 }

@@ -1,3 +1,6 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
+
 import { type LoginLocationState, useAuthStore } from '@/features/identity';
 import { Button, ButtonLink, Dialog } from '@/shared/ui';
 
@@ -36,13 +39,15 @@ export function LessonDialog({
       <Dialog
         open={open}
         onClose={onClose}
-        title="This lesson is in Premium"
-        description="The beginner course stays free. Premium adds more courses after it."
+        title={t`This lesson is in Premium`}
+        description={t`The beginner course stays free. Premium adds more courses after it.`}
         actions={
           <>
-            <ButtonLink to="/premium">See Premium</ButtonLink>
+            <ButtonLink to="/premium">
+              <Trans>See Premium</Trans>
+            </ButtonLink>
             <Button kind="secondary" onClick={onClose}>
-              Close
+              <Trans>Close</Trans>
             </Button>
           </>
         }
@@ -58,16 +63,16 @@ export function LessonDialog({
       <Dialog
         open={open}
         onClose={onClose}
-        closeLabel="Stay here"
-        title="Lessons need an account"
-        description="It is free. Cubiland uses it to remember which lessons you have finished."
+        closeLabel={t`Stay here`}
+        title={t`Lessons need an account`}
+        description={t`It is free. Cubiland uses it to remember which lessons you have finished.`}
         actions={
           <>
             <ButtonLink to="/register" state={loginState}>
-              Create account
+              <Trans>Create account</Trans>
             </ButtonLink>
             <ButtonLink to="/login" state={loginState} kind="secondary">
-              Sign in
+              <Trans>Sign in</Trans>
             </ButtonLink>
           </>
         }
@@ -79,17 +84,17 @@ export function LessonDialog({
     <Dialog
       open={open}
       onClose={onClose}
-      title={`Lesson ${number} is still locked`}
+      title={t`Lesson ${number} is still locked`}
       description={whatOpens(lessons, number, next)}
       actions={
         <>
           {next && (
             <ButtonLink to={lessonPath(courseId, next.id)}>
-              Go to lesson {lessons.indexOf(next) + 1}
+              <Trans>Go to lesson {lessons.indexOf(next) + 1}</Trans>
             </ButtonLink>
           )}
           <Button kind="secondary" onClick={onClose}>
-            Close
+            <Trans>Close</Trans>
           </Button>
         </>
       }

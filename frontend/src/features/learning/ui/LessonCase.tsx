@@ -1,3 +1,4 @@
+import { Trans } from '@lingui/react/macro';
 import { Play } from 'lucide-react';
 
 import { CubePicture } from '@/features/algorithms';
@@ -49,7 +50,10 @@ export function LessonCase({
       >
         <Play size={16} aria-hidden="true" className={styles.icon} />
         <span>
-          <span className="visually-hidden">Play</span> {spacedMoves(notation)}
+          <span className="visually-hidden">
+            <Trans>Play</Trans>
+          </span>{' '}
+          {spacedMoves(notation)}
         </span>
       </button>
       <p className={styles.text}>{text}</p>

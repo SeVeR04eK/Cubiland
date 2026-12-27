@@ -47,8 +47,12 @@ export function LessonReading({ lesson, videoPath, place, children }: LessonRead
         </div>
       </div>
       <article data-ground="sheet" className={styles.sheet}>
-        <h1 className={styles.title}>{title}</h1>
-        <p className={styles.lead}>{content.objective}</p>
+        <h1 lang="en" className={styles.title}>
+          {title}
+        </h1>
+        <p lang="en" className={styles.lead}>
+          {content.objective}
+        </p>
         {videoPath && allMoves.length > 0 && <WatchLink to={videoPath} />}
         <LessonBlocks
           blocks={content.blocks}

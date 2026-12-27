@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect } from 'react';
 
 import { useFailureMessage } from '@/shared/ui';
@@ -11,7 +12,7 @@ export function useRecordOpened(lessonId: string, isNew: boolean) {
   useEffect(() => {
     if (isNew) mutate(lessonId);
   }, [isNew, lessonId, mutate]);
-  useFailureMessage({ title: 'Your start was not saved' }, isError && isNew, () =>
+  useFailureMessage({ title: t`Your start was not saved` }, isError && isNew, () =>
     mutate(lessonId),
   );
 }

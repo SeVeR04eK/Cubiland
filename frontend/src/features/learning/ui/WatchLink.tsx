@@ -1,3 +1,4 @@
+import { Trans } from '@lingui/react/macro';
 import { CirclePlay } from 'lucide-react';
 
 import { useIsLocked } from '@/features/premium';
@@ -11,8 +12,14 @@ export function WatchLink({ to }: { to: string }) {
   return (
     <p className={styles.watch}>
       <CirclePlay size={22} aria-hidden="true" />
-      <TextLink to={to}>Watch this lesson</TextLink>
-      {isLocked && <span className={styles.note}>in Premium</span>}
+      <TextLink to={to}>
+        <Trans>Watch this lesson</Trans>
+      </TextLink>
+      {isLocked && (
+        <span className={styles.note}>
+          <Trans>in Premium</Trans>
+        </span>
+      )}
     </p>
   );
 }

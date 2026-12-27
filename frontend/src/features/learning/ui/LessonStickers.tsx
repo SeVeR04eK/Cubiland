@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { CSSProperties } from 'react';
 
 import type { CourseProgress } from '../api/types';
@@ -36,7 +37,7 @@ export function LessonStickers({ lessonCount, progress, className }: LessonStick
   return (
     <svg
       role="img"
-      aria-label={`${done} of ${lessonCount} lessons done`}
+      aria-label={t`${done} of ${lessonCount} lessons done`}
       viewBox={`0 0 ${width} ${lengthOf(rows)}`}
       style={{ '--stickers-share': width / lengthOf(columns) } as CSSProperties}
       className={className}

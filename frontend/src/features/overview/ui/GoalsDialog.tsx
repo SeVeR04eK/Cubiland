@@ -1,3 +1,6 @@
+import { formatNumber } from '@/shared/i18n';
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { type FormEvent, useId, useRef, useState } from 'react';
 
 import {
@@ -59,11 +62,11 @@ export function GoalsDialog({ goals, times, open, onClose }: GoalsDialogProps) {
       if (target === null) {
         wrong[kind] =
           kind === 'SOLVES_A_DAY'
-            ? `Type a number up to ${MAX_SOLVES.toLocaleString('en-GB')}.`
-            : 'Type a time, such as 19.99.';
+            ? t`Type a number up to ${formatNumber(MAX_SOLVES)}.`
+            : t`Type a time, such as 19.99.`;
       } else if (target !== targetOf(kind)) {
         if (target !== undefined && best !== undefined && best < target) {
-          wrong[kind] = `You have been faster already: ${formatTarget(best)}.`;
+          wrong[kind] = t`You have been faster already: ${formatTarget(best)}.`;
         } else {
           changes.push({ kind, target });
         }
@@ -89,20 +92,20 @@ export function GoalsDialog({ goals, times, open, onClose }: GoalsDialogProps) {
     <Dialog
       open={open}
       onClose={close}
-      title="Your goals"
-      description="Leave a field empty for no goal."
+      title={t`Your goals`}
+      description={t`Leave a field empty for no goal.`}
       status={
         save.isError
-          ? { tone: 'error', message: 'Your goals could not be saved. Try again.' }
+          ? { tone: 'error', message: t`Your goals could not be saved. Try again.` }
           : undefined
       }
       actions={
         <>
-          <Button type="submit" form={formId} loading={save.isPending} loadingLabel="Saving">
-            Save goals
+          <Button type="submit" form={formId} loading={save.isPending} loadingLabel={t`Saving`}>
+            <Trans>Save goals</Trans>
           </Button>
           <Button kind="secondary" disabled={save.isPending} onClick={close}>
-            Cancel
+            <Trans>Cancel</Trans>
           </Button>
         </>
       }
@@ -117,7 +120,7 @@ export function GoalsDialog({ goals, times, open, onClose }: GoalsDialogProps) {
             <TextField
               key={kind}
               data-autofocus={index === 0 || undefined}
-              label={isDaily ? label : `${label} under`}
+              label={isDaily ? label : t`${label} under`}
               name={kind}
               inputMode={isDaily ? 'numeric' : 'decimal'}
               autoComplete="off"
@@ -151,6 +154,6 @@ function read(kind: GoalKind, text: string): number | null {
 /** How a time without a point is read, otherwise what there is to beat. */
 function hintFor(typed: string | undefined, best: number | undefined): string | undefined {
   const target = /^\s*\d{3,}\s*$/.test(typed ?? '') ? parseTime(typed!) : null;
-  if (target !== null) return `That is ${formatTarget(target)}.`;
-  return best === undefined ? undefined : `Your best is ${formatTarget(best)}.`;
+  if (target !== null) return t`That is ${formatTarget(target)}.`;
+  return best === undefined ? undefined : t`Your best is ${formatTarget(best)}.`;
 }

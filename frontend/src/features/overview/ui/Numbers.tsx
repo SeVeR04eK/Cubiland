@@ -1,3 +1,6 @@
+import { formatNumber } from '@/shared/i18n';
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
 
 import { useTimeDecimals } from '@/features/settings';
@@ -25,37 +28,41 @@ export function Numbers({ isFirstDay, puzzle, times, solvesToday, streak }: Numb
   const average = (metric: string, solves: number) => {
     const best = toAverage(bestOf(metric));
     if (best !== null) return <Value>{formatAverage(best, decimals)}</Value>;
-    return <Value isQuiet>{times ? `after ${solves} solves` : '–'}</Value>;
+    return <Value isQuiet>{times ? t`after ${solves} solves` : '–'}</Value>;
   };
 
   return (
     <section aria-labelledby="your-numbers" className={cx(isFirstDay && styles.isFirstDay)}>
       <h2 id="your-numbers" className={styles.heading}>
-        {puzzle === USUAL_PUZZLE ? 'Your numbers' : `Your ${puzzleName(puzzle)} numbers`}
+        {puzzle === USUAL_PUZZLE ? t`Your numbers` : t`Your ${puzzleName(puzzle)} numbers`}
       </h2>
       <dl className={styles.rows}>
-        <Row name="Best single">
+        <Row name={t`Best single`}>
           {single && single.time_ms !== null && toAverage(single) !== DNF ? (
             <>
-              {isToday(single.last_solved_at) && <RecordTag>New today</RecordTag>}
+              {isToday(single.last_solved_at) && (
+                <RecordTag>
+                  <Trans>New today</Trans>
+                </RecordTag>
+              )}
               <Value>{formatAverage(single.time_ms, decimals)}</Value>
             </>
           ) : (
             <Value isQuiet>–</Value>
           )}
         </Row>
-        <Row name="Best average of 5">{average('AO5', 5)}</Row>
-        <Row name="Best average of 12">{average('AO12', 12)}</Row>
+        <Row name={t`Best average of 5`}>{average('AO5', 5)}</Row>
+        <Row name={t`Best average of 12`}>{average('AO12', 12)}</Row>
         {!isFirstDay && (
-          <Row name="Solves today">
+          <Row name={t`Solves today`}>
             <Value isQuiet={solvesToday === undefined}>
-              {solvesToday?.toLocaleString('en-GB') ?? '–'}
+              {solvesToday === undefined ? '–' : formatNumber(solvesToday)}
             </Value>
           </Row>
         )}
         {!(isFirstDay && !streak?.day_count) && (
-          <Row name="Days in a row" className={styles.largeOnly}>
-            <Value isQuiet={!streak}>{streak?.day_count.toLocaleString('en-GB') ?? '–'}</Value>
+          <Row name={t`Days in a row`} className={styles.largeOnly}>
+            <Value isQuiet={!streak}>{streak ? formatNumber(streak.day_count) : '–'}</Value>
           </Row>
         )}
       </dl>

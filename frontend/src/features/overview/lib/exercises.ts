@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+
 import {
   ADVANCED_F2L_LESSON_IDS,
   CFOP_LESSON_IDS,
@@ -23,86 +25,86 @@ export interface Exercise {
 const EXERCISES = [
   {
     lessonId: ADVANCED_F2L_LESSON_IDS.allFourSlots,
-    title: 'Five solves with one turn of the cube',
-    text: 'Turn the whole cube only once, after the cross.',
-    link: { to: '/timer', label: 'Get a scramble' },
+    title: t`Five solves with one turn of the cube`,
+    text: t`Turn the whole cube only once, after the cross.`,
+    link: { to: '/timer', label: t`Get a scramble` },
   },
   {
     lessonId: FULL_CFOP_LESSON_IDS.pllInOneLook,
-    title: 'Ten PLL cases by name',
-    text: 'Say the name before you look at the answers.',
-    link: { to: drillPath('name-the-case'), label: 'Open the drill' },
+    title: t`Ten PLL cases by name`,
+    text: t`Say the name before you look at the answers.`,
+    link: { to: drillPath('name-the-case'), label: t`Open the drill` },
   },
   {
     lessonId: FULL_CFOP_LESSON_IDS.edgesOnly,
-    title: 'Your slowest cases',
-    text: 'Ten times against the clock. It needs the times of a few cases first.',
-    link: { to: drillPath('slowest-cases'), label: 'Open the drill' },
+    title: t`Your slowest cases`,
+    text: t`Ten times against the clock. It needs the times of a few cases first.`,
+    link: { to: drillPath('slowest-cases'), label: t`Open the drill` },
   },
   {
     lessonId: CFOP_LESSON_IDS.cfopSolve,
-    title: 'Five solves with CFOP',
-    text: 'Their average shows more than a single good one.',
-    link: { to: '/timer', label: 'Open the timer' },
+    title: t`Five solves with CFOP`,
+    text: t`Their average shows more than a single good one.`,
+    link: { to: '/timer', label: t`Open the timer` },
   },
   {
     lessonId: CFOP_LESSON_IDS.yellowFace,
-    title: 'The seven yellow crosses',
-    text: 'Ten times each case that you are learning, until you no longer have to think.',
-    link: { to: drillPath('one-algorithm'), label: 'Open the drill' },
+    title: t`The seven yellow crosses`,
+    text: t`Ten times each case that you are learning, until you no longer have to think.`,
+    link: { to: drillPath('one-algorithm'), label: t`Open the drill` },
   },
   {
     lessonId: CFOP_LESSON_IDS.lookAhead,
-    title: 'One solve without a stop',
-    text: 'Turn so slowly that you always see the next pair in time.',
-    link: { to: drillPath('slow-solve'), label: 'Open the drill' },
+    title: t`One solve without a stop`,
+    text: t`Turn so slowly that you always see the next pair in time.`,
+    link: { to: drillPath('slow-solve'), label: t`Open the drill` },
   },
   {
     lessonId: CFOP_LESSON_IDS.makeAPair,
-    title: 'Two layers in pairs, three times',
-    text: 'Find both pieces of a pair before you turn anything.',
-    link: { to: '/timer', label: 'Get a scramble' },
+    title: t`Two layers in pairs, three times`,
+    text: t`Find both pieces of a pair before you turn anything.`,
+    link: { to: '/timer', label: t`Get a scramble` },
   },
   {
     lessonId: CFOP_LESSON_IDS.planTheCross,
-    title: 'Three planned crosses',
-    text: 'Look first, then build the cross without looking for the next edge.',
-    link: { to: drillPath('white-cross'), label: 'Open the drill' },
+    title: t`Three planned crosses`,
+    text: t`Look first, then build the cross without looking for the next edge.`,
+    link: { to: drillPath('white-cross'), label: t`Open the drill` },
   },
   {
     lessonId: LESSON_IDS.fullSolve,
-    title: 'One whole solve',
-    text: 'From a fresh scramble to a solved cube, without looking at the steps.',
-    link: { to: '/timer', label: 'Open the timer' },
+    title: t`One whole solve`,
+    text: t`From a fresh scramble to a solved cube, without looking at the steps.`,
+    link: { to: '/timer', label: t`Open the timer` },
   },
   {
     lessonId: LESSON_IDS.yellowFace,
-    title: 'The yellow face, three times',
-    text: 'First the cross, then the corners. Count the yellow corners before each round.',
-    link: { to: '/timer', label: 'Get a scramble' },
+    title: t`The yellow face, three times`,
+    text: t`First the cross, then the corners. Count the yellow corners before each round.`,
+    link: { to: '/timer', label: t`Get a scramble` },
   },
   {
     lessonId: LESSON_IDS.secondLayer,
-    title: 'Two layers, three times',
-    text: 'At the end, only the top layer should still be mixed.',
-    link: { to: '/timer', label: 'Get a scramble' },
+    title: t`Two layers, three times`,
+    text: t`At the end, only the top layer should still be mixed.`,
+    link: { to: '/timer', label: t`Get a scramble` },
   },
   {
     lessonId: LESSON_IDS.firstLayerCorners,
-    title: 'The first layer, three times',
-    text: 'Every side should end with a full row that matches its centre.',
-    link: { to: '/timer', label: 'Get a scramble' },
+    title: t`The first layer, three times`,
+    text: t`Every side should end with a full row that matches its centre.`,
+    link: { to: '/timer', label: t`Get a scramble` },
   },
   {
     lessonId: LESSON_IDS.whiteCross,
-    title: 'White cross, three times',
-    text: 'Three fresh scrambles, without looking at the steps.',
-    link: { to: drillPath('white-cross'), label: 'Open the drill' },
+    title: t`White cross, three times`,
+    text: t`Three fresh scrambles, without looking at the steps.`,
+    link: { to: drillPath('white-cross'), label: t`Open the drill` },
   },
   {
     lessonId: LESSON_IDS.notation,
-    title: "R U R' U', six times",
-    text: 'Start with a solved cube. If every turn was right, it is solved again.',
+    title: t`R U R' U', six times`,
+    text: t`Start with a solved cube. If every turn was right, it is solved again.`,
   },
 ];
 
@@ -120,7 +122,10 @@ export function exercisesFrom(entries: readonly CourseEntry[]): Exercise[] {
         ),
     );
     if (!entry) return [];
-    const lesson = { to: lessonPath(entry.course.id, exercise.lessonId), label: 'Open the lesson' };
+    const lesson = {
+      to: lessonPath(entry.course.id, exercise.lessonId),
+      label: t`Open the lesson`,
+    };
     return [{ ...exercise, link: link ?? lesson }];
   }).slice(0, SHOWN);
 }

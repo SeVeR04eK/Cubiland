@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+
 import { Skeleton } from '@/shared/ui';
 
 import lastSolves from './LastSolves.module.css';
@@ -9,7 +11,7 @@ import styles from './OverviewPage.module.css';
 export function OverviewLoading() {
   return (
     <main className={styles.page}>
-      <NextStepLoading label="Loading your overview" />
+      <NextStepLoading label={t`Loading your overview`} />
       <div data-ground="sheet" className={styles.sheet}>
         <div className={styles.columns}>
           <div>

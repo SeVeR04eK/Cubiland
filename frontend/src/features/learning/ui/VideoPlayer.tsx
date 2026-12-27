@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { Maximize, Minimize, Pause, Play, RotateCcw } from 'lucide-react';
 import { type CSSProperties, type KeyboardEvent, useRef, useState } from 'react';
 
@@ -78,10 +80,10 @@ export function VideoPlayer({ video, label, playsAtOnce = false, className }: Vi
   const mark = marks[shown.mark]!;
   const length = clock(duration);
   const [playLabel, PlayIcon] = playing
-    ? (['Pause', Pause] as const)
+    ? ([t`Pause`, Pause] as const)
     : shown.isOver
-      ? (['Play again', RotateCcw] as const)
-      : (['Play', Play] as const);
+      ? ([t`Play again`, RotateCcw] as const)
+      : ([t`Play`, Play] as const);
 
   return (
     <section
@@ -112,7 +114,7 @@ export function VideoPlayer({ video, label, playsAtOnce = false, className }: Vi
               </span>
             ))}
           </p>
-          <p>{caption}</p>
+          <p lang="en">{caption}</p>
         </div>
       </div>
       <div className={styles.controls}>
@@ -152,8 +154,8 @@ export function VideoPlayer({ video, label, playsAtOnce = false, className }: Vi
           <input
             ref={slider}
             type="range"
-            aria-label="Position"
-            aria-valuetext={`${shown.clock} of ${length}, ${mark.title}`}
+            aria-label={t`Position`}
+            aria-valuetext={t`${shown.clock} of ${length}, ${mark.title}`}
             min={0}
             max={duration}
             step="any"
@@ -164,11 +166,13 @@ export function VideoPlayer({ video, label, playsAtOnce = false, className }: Vi
           />
         </div>
         <span className={styles.time}>
-          {shown.clock} of {length}
+          <Trans>
+            {shown.clock} of {length}
+          </Trans>
         </span>
         <button
           type="button"
-          aria-label={`Speed: ${speed}×`}
+          aria-label={t`Speed: ${speed}×`}
           className={styles.speed}
           onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]!)}
         >
@@ -177,7 +181,7 @@ export function VideoPlayer({ video, label, playsAtOnce = false, className }: Vi
         {fullscreen.isPossible && (
           <IconButton
             variant="ghost"
-            label={fullscreen.isFull ? 'Leave full screen' : 'Full screen'}
+            label={fullscreen.isFull ? t`Leave full screen` : t`Full screen`}
             icon={fullscreen.isFull ? <Minimize size={20} /> : <Maximize size={20} />}
             onClick={fullscreen.toggle}
           />

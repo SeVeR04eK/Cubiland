@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 
 import { formatFullDay } from '@/shared/lib/formatDate';
@@ -13,7 +15,7 @@ import styles from './NewsPage.module.css';
 
 /** What happens in speedcubing, the newest first. */
 export function NewsPage() {
-  usePageTitle('News');
+  usePageTitle(t`News`);
   const [inAddress, setPage] = useAddressState('page');
   const page = /^[1-9]\d{0,3}$/.test(inAddress) ? Number(inAddress) : 1;
   const news = useQuery(newsQuery(page));
@@ -28,11 +30,11 @@ export function NewsPage() {
     return (
       <MatPage
         cube="stuck"
-        title="The news did not load"
-        text="Check your connection, then load it again."
+        title={t`The news did not load`}
+        text={t`Check your connection, then load it again.`}
         actions={
-          <Button loading={isRetrying} loadingLabel="Loading" onClick={retry}>
-            Load it again
+          <Button loading={isRetrying} loadingLabel={t`Loading`} onClick={retry}>
+            <Trans>Load it again</Trans>
           </Button>
         }
       />
@@ -42,11 +44,13 @@ export function NewsPage() {
   const isLast = !news.data || page * ARTICLES_ON_A_PAGE >= news.data.pagination.total;
   return (
     <div data-ground="sheet" className={styles.sheet}>
-      <h1 className={styles.title}>News</h1>
+      <h1 className={styles.title}>
+        <Trans>News</Trans>
+      </h1>
       {!news.data ? (
         <Loading />
       ) : news.data.items.length === 0 ? (
-        <p className={styles.empty}>{page === 1 ? 'There is no news yet.' : 'That was all.'}</p>
+        <p className={styles.empty}>{page === 1 ? t`There is no news yet.` : t`That was all.`}</p>
       ) : (
         <ul className={styles.articles}>
           {news.data.items.map((article) => (
@@ -56,8 +60,16 @@ export function NewsPage() {
       )}
       {(page > 1 || !isLast) && (
         <p className={styles.pages}>
-          {page > 1 && <LinkButton onClick={() => open(page - 1)}>Newer news</LinkButton>}
-          {!isLast && <LinkButton onClick={() => open(page + 1)}>Older news</LinkButton>}
+          {page > 1 && (
+            <LinkButton onClick={() => open(page - 1)}>
+              <Trans>Newer news</Trans>
+            </LinkButton>
+          )}
+          {!isLast && (
+            <LinkButton onClick={() => open(page + 1)}>
+              <Trans>Older news</Trans>
+            </LinkButton>
+          )}
         </p>
       )}
     </div>
@@ -71,10 +83,12 @@ function Row({ article }: { article: Article }) {
         {formatFullDay(article.published_at)}
       </time>
       <div className={styles.about}>
-        <h2 className={styles.heading}>
+        <h2 lang="en" className={styles.heading}>
           <TextLink to={articlePath(article.slug)}>{article.title}</TextLink>
         </h2>
-        <p className={styles.start}>{paragraphsOf(article.text)[0]}</p>
+        <p lang="en" className={styles.start}>
+          {paragraphsOf(article.text)[0]}
+        </p>
       </div>
     </li>
   );
@@ -84,7 +98,7 @@ function Loading() {
   return (
     <>
       <p role="status" className="visually-hidden">
-        Loading the news
+        <Trans>Loading the news</Trans>
       </p>
       <div aria-hidden="true" className={styles.articles}>
         {Array.from({ length: 4 }, (_, index) => (

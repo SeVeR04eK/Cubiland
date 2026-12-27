@@ -1,3 +1,5 @@
+import { Trans } from '@lingui/react/macro';
+
 import { lessonGuide } from '@/features/learning';
 import { Cube, TextLink } from '@/shared/ui';
 
@@ -13,7 +15,7 @@ export function Exercises({ entries }: { entries: NonNullable<Overview['learning
   return (
     <section aria-labelledby="practice">
       <h2 id="practice" className={styles.heading}>
-        Practice from your lessons
+        <Trans>Practice from your lessons</Trans>
       </h2>
       <ul className={styles.exercises}>
         {exercises.map(({ lessonId, title, text, link }) => {

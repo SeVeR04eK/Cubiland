@@ -1,3 +1,6 @@
+import { formatNumber } from '@/shared/i18n';
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { Check } from 'lucide-react';
 import { useState } from 'react';
 
@@ -22,11 +25,11 @@ export function Goals({ goals, times, solvesToday }: GoalsProps) {
     <section aria-labelledby="your-goals">
       <div className={styles.head}>
         <h2 id="your-goals" className={styles.heading}>
-          Your goals
+          <Trans>Your goals</Trans>
         </h2>
         {goals.length > 0 && (
-          <LinkButton aria-label="Change your goals" onClick={() => setIsOpen(true)}>
-            Change
+          <LinkButton aria-label={t`Change your goals`} onClick={() => setIsOpen(true)}>
+            <Trans>Change</Trans>
           </LinkButton>
         )}
       </div>
@@ -41,9 +44,11 @@ export function Goals({ goals, times, solvesToday }: GoalsProps) {
         </ul>
       ) : (
         <>
-          <p className={styles.text}>A time to beat, or a number of solves for each day.</p>
+          <p className={styles.text}>
+            <Trans>A time to beat, or a number of solves for each day.</Trans>
+          </p>
           <Button kind="secondary" size="small" onClick={() => setIsOpen(true)}>
-            Set a goal
+            <Trans>Set a goal</Trans>
           </Button>
         </>
       )}
@@ -65,17 +70,21 @@ function Distance({ goal: { kind }, distance }: DistanceProps) {
     return (
       <span className={cx(styles.distance, styles.reached)}>
         <Check aria-hidden="true" size={20} />
-        {isDaily ? 'Done today' : 'Reached'}
+        {isDaily ? t`Done today` : t`Reached`}
       </span>
     );
   }
   if (distance == null) {
-    return <span className={styles.distance}>{distance === null ? 'No time yet' : '–'}</span>;
+    return <span className={styles.distance}>{distance === null ? t`No time yet` : '–'}</span>;
   }
   // Rounded up, because "0.00 to go" would mean that the goal is reached.
   const unit = 10 ** (3 - decimals);
   const left = isDaily
-    ? distance.toLocaleString('en-GB')
+    ? formatNumber(distance)
     : formatTime(Math.ceil(distance / unit) * unit, decimals);
-  return <span className={styles.distance}>{left} to go</span>;
+  return (
+    <span className={styles.distance}>
+      <Trans>{left} to go</Trans>
+    </span>
+  );
 }

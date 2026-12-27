@@ -1,3 +1,5 @@
+import { plural, t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useQueryClient } from '@tanstack/react-query';
 import { Navigate } from 'react-router';
 
@@ -23,7 +25,7 @@ import { TodaysScramble } from './TodaysScramble';
  * page everything else is reached from.
  */
 export function OverviewPage() {
-  usePageTitle('Overview');
+  usePageTitle(t`Overview`);
   const queryClient = useQueryClient();
   const userId = useAuthStore((state) => state.user?.id);
   const isSaving = useUnsavedSolves((state) => state.saving);
@@ -35,14 +37,17 @@ export function OverviewPage() {
 
   useFailureMessage(
     {
-      title: unsaved === 1 ? '1 solve is not saved yet' : `${unsaved} solves are not saved yet`,
-      retryLabel: 'Save again',
+      title: plural(unsaved, {
+        one: '# solve is not saved yet',
+        other: '# solves are not saved yet',
+      }),
+      retryLabel: t`Save again`,
     },
     unsaved > 0 && !isSaving,
     () => userId && void saveUnsavedSolves(queryClient, userId),
   );
   useFailureMessage(
-    { title: 'Some of your activity could not be loaded' },
+    { title: t`Some of your activity could not be loaded` },
     failure.hasFailed && !failure.isRetrying && !isEmpty && !isLoading,
     failure.retry,
   );
@@ -56,15 +61,15 @@ export function OverviewPage() {
     return (
       <MatPage
         cube="stuck"
-        title="Your overview did not load"
-        text="Your solves and your lessons are safe. Check your connection, then load them again."
+        title={t`Your overview did not load`}
+        text={t`Your solves and your lessons are safe. Check your connection, then load them again.`}
         actions={
           <>
-            <Button loading={failure.isRetrying} loadingLabel="Loading" onClick={failure.retry}>
-              Load again
+            <Button loading={failure.isRetrying} loadingLabel={t`Loading`} onClick={failure.retry}>
+              <Trans>Load again</Trans>
             </Button>
             <ButtonLink to="/timer" kind="secondary">
-              Open the timer
+              <Trans>Open the timer</Trans>
             </ButtonLink>
           </>
         }

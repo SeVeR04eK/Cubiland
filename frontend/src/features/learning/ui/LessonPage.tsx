@@ -1,3 +1,4 @@
+import { Trans } from '@lingui/react/macro';
 import { useParams } from 'react-router';
 
 import { Skeleton, TopBarEnd } from '@/shared/ui';
@@ -27,6 +28,7 @@ export function LessonPage() {
 }
 
 function LessonView({ course, lessons, index, lesson, progress }: LessonViewProps) {
+  const [number, count] = [index + 1, lessons.length];
   const stickers = <LessonStickers lessonCount={lessons.length} progress={progress} />;
   const state = lessonState(progress, lesson.id);
   useRecordOpened(lesson.id, state === 'NOT_STARTED');
@@ -36,7 +38,9 @@ function LessonView({ course, lessons, index, lesson, progress }: LessonViewProp
       <TopBarEnd>
         <span className={styles.phonePlace}>
           {stickers}
-          {index + 1} of {lessons.length}
+          <Trans>
+            {number} of {count}
+          </Trans>
         </span>
       </TopBarEnd>
       <LessonReading
@@ -45,9 +49,11 @@ function LessonView({ course, lessons, index, lesson, progress }: LessonViewProp
         place={
           <>
             {stickers}
-            <strong>{course.title}</strong>
+            <strong lang="en">{course.title}</strong>
             <span>
-              Lesson {index + 1} of {lessons.length}
+              <Trans>
+                Lesson {number} of {count}
+              </Trans>
             </span>
           </>
         }
@@ -74,9 +80,11 @@ function LessonLoading() {
         </div>
       </div>
       <div data-ground="sheet" className={styles.sheet}>
-        <h1 className="visually-hidden">Lesson</h1>
+        <h1 className="visually-hidden">
+          <Trans>Lesson</Trans>
+        </h1>
         <p role="status" className="visually-hidden">
-          Loading the lesson
+          <Trans>Loading the lesson</Trans>
         </p>
         <Skeleton className={styles.titleShape} />
         <Skeleton height={28} className={styles.leadShape} />
