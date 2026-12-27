@@ -20,7 +20,7 @@ const STICKER = { first: 9, step: 22, size: 20, radius: 3.4 };
 const SIDE = { first: 10, length: 18, thickness: 5, radius: 2, far: 77 };
 
 const COLORS: Record<string, string> = STICKER_COLORS;
-const PLAIN = '#c9cdd5';
+const PLAIN = 'var(--plain-sticker)';
 
 function roundedRect(x: number, y: number, width: number, height: number, radius: number): string {
   const corner = `a${radius} ${radius} 0 0 1`;

@@ -8,4 +8,5 @@ export {
 export { useTimerPreferences } from './model/useTimerPreferences';
 export { TIME_DECIMALS, useTimeDecimals, useTimerSettings } from './model/useTimerSettings';
 export { useUpdateSettings } from './model/useUpdateSettings';
+export { useUserTheme } from './model/useUserTheme';
 export { TimerPreferences } from './ui/TimerPreferences';

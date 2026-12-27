@@ -4,11 +4,11 @@ import { cx } from '@/shared/lib/cx';
 import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
 import { Button, Choice, Skeleton, Switch } from '@/shared/ui';
 
-import type { TimerSettings } from '../api/settingsApi';
+import type { Preferences } from '../api/settingsApi';
 import type { TimerPreferencesForm } from '../model/useTimerPreferences';
 import styles from './TimerPreferences.module.css';
 
-type Options<Key extends keyof TimerSettings> = { value: TimerSettings[Key]; label: string }[];
+type Options<Key extends keyof Preferences> = { value: Preferences[Key]; label: string }[];
 
 const INSPECTIONS: Options<'inspection'> = [
   { value: 'OFF', label: 'Off' },
@@ -42,8 +42,13 @@ const PRECISIONS: Options<'time_precision'> = [
   { value: 'CENTISECONDS', label: '0.01 s' },
   { value: 'MILLISECONDS', label: '0.001 s' },
 ];
+const THEMES: Options<'theme'> = [
+  { value: 'DEVICE', label: 'Device' },
+  { value: 'LIGHT', label: 'Light' },
+  { value: 'DARK', label: 'Dark' },
+];
 
-/** The form for the settings of the timer. */
+/** The form for the settings of the timer, and for how the pages look. */
 export function TimerPreferences({ form }: { form: TimerPreferencesForm }) {
   const isPhone = usePhoneLayout();
   const { values, change, isSaving, save } = form;
@@ -206,6 +211,28 @@ export function TimerPreferences({ form }: { form: TimerPreferencesForm }) {
                 describedBy={describedBy}
                 checked={values.auto_save_solves}
                 onChange={(auto_save_solves) => change({ auto_save_solves })}
+              />
+            )
+          }
+        </Setting>
+      </Section>
+
+      <Section title="Appearance">
+        <Setting
+          title="Theme"
+          text="“Device” is light or dark as your device is."
+          textOnPhone="“Device” is light or dark as your device is."
+          isWide
+        >
+          {(describedBy) =>
+            values && (
+              <Choice
+                label="Theme"
+                describedBy={describedBy}
+                options={THEMES}
+                value={values.theme}
+                className={styles.choice}
+                onChange={(theme) => change({ theme })}
               />
             )
           }

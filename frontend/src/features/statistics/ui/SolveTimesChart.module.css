@@ -1,6 +1,5 @@
 /* It stands on the mat, and on the start page on the sheet. */
 .chart {
-  --solve: var(--mat-line);
   --best-label: var(--signal-record);
 
   display: grid;
@@ -15,7 +14,6 @@
 }
 
 [data-ground='sheet'] .chart {
-  --solve: #a9b2bf;
   --best-label: var(--ink);
 }
 

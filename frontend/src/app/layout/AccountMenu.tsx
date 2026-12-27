@@ -43,7 +43,7 @@ const LINKS: MenuLink[] = [
   { to: '/community', label: 'Community', icon: Users, phoneOnly: true },
   { to: '/shop', label: 'Shop', icon: ShoppingBag, phoneOnly: true },
   { to: '/account', label: 'Account', icon: User },
-  { to: '/settings', label: 'Timer settings', icon: Settings },
+  { to: '/settings', label: 'Settings', icon: Settings },
 ];
 const PREMIUM_LINK = { to: '/premium', label: 'Premium', icon: Crown };
 const ADMIN_LINK = { to: '/admin', label: 'Admin panel', icon: SquarePen };

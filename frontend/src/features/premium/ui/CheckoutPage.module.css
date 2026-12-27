@@ -59,13 +59,13 @@
 }
 
 .chosen {
-  border-color: var(--action-ground);
-  outline: 1px solid var(--action-ground);
+  border-color: var(--accent);
+  outline: 1px solid var(--accent);
   outline-offset: -2px;
 }
 
 .plan:has(:focus-visible) {
-  outline: 3px solid var(--action-ground);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -73,7 +73,7 @@
   width: 24px;
   height: 24px;
   margin: 0;
-  accent-color: var(--action-ground);
+  accent-color: var(--accent);
   cursor: inherit;
 }
 

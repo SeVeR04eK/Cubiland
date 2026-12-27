@@ -2,6 +2,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { type ReactNode, useEffect } from 'react';
 
 import { type SessionProblem, startSessionSync, useAuthStore } from '@/features/identity';
+import { useUserTheme } from '@/features/settings';
 import { useUserLook } from '@/features/shop';
 import { Button, MatPage } from '@/shared/ui';
 
@@ -32,6 +33,7 @@ export function SessionGate({ queryClient, children }: SessionGateProps) {
   const initialize = useAuthStore((state) => state.initialize);
 
   useUserLook();
+  useUserTheme();
 
   useEffect(() => {
     const stopSync = startSessionSync();

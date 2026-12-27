@@ -78,7 +78,7 @@
   display: flex;
   gap: 6px;
   align-items: center;
-  color: var(--action-ground);
+  color: var(--accent-text);
 }
 
 .detail {

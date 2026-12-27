@@ -222,7 +222,7 @@ entered.
 see their own page while it is private. `ReportDialog` tells the administrators
 about a profile. The rules for all this stand at `/rules`.
 
-**Timer settings.** `SettingsPage` shows the form of `src/features/settings`
+**Settings.** `SettingsPage` shows the form of `src/features/settings`
 beside `SolvePreview`, which says what the settings mean for the next solve
 before they are saved. `useTimerPreferences` keeps what the user has changed;
 saving sends only that, and "Try it" saves it before it opens the timer. The
@@ -232,6 +232,11 @@ hooks. `useTimerSettings` returns the saved settings, or the defaults for
 visitors and for as long as the saved ones are loading or cannot be loaded.
 `useTimeDecimals` returns how many decimals to show; pass it to `formatTime`
 wherever a time is shown.
+
+**Theme.** The form also has the theme. `SettingsPage` shows one as soon as it is
+chosen, with `tryTheme`, and goes back to the saved one when the user leaves without
+saving. `useUserTheme` takes over the saved one after signing in; visitors have that
+of their device.
 
 **Email verification.** New accounts must verify their email before they can
 sign in. After registering, `/check-email` shows the address and lets the
@@ -755,6 +760,15 @@ ground sets the role tokens, such as `--ink`, `--text-quiet`, `--line` and
 and these tokens, not with raw colours. Set text with a text style and its
 tracking, for example `font: var(--type-page-title)` and
 `letter-spacing: var(--tracking-page-title)`.
+
+**Dark theme.** Only the sheet has one, because the mat is always dark. The end of
+`tokens.css` holds its colours. `src/shared/lib/theme.ts` decides between the two and
+writes `data-theme` to the root element before anything is drawn. A component that
+takes its colours from the role tokens needs nothing else. Use `--accent` for a mark
+that is blue, such as a bar or a sticker, and `--accent-text` for blue words and
+icons; `--action-ground` is only for fills with white text on them. What is white or
+yellow in both themes, such as a tag, has `--ink-on-light` for its text. Paper stays
+light, because the colours stand in `@media screen`.
 
 **Widths.** The design is drawn at 1440 and at 390 px. The layout for phones
 applies up to 959 px, where the mat stands above the sheet. The content is at

@@ -17,6 +17,10 @@
   --sheet-text: #555c69;
   --sheet-ink: #17191e;
 
+  /* On white and on yellow, which are the same in both themes. */
+  --ink-on-light: #17191e;
+  --ink-on-light-quiet: #555c69;
+
   /* Brand and actions */
   --brand-azure: #237af8;
   --brand-cobalt: #0045d4;
@@ -34,6 +38,15 @@
   --signal-stop: #c8261b;
   --signal-stop-light: #ff7468;
   --signal-stop-soft: #fcedeb;
+  --signal-stop-on-sheet: var(--signal-stop);
+
+  /* Pieces that do not matter, on the sheet: on a cube in space and on a flat one. */
+  --plain-top: #e3e7ed;
+  --plain-front: #cdd3dc;
+  --plain-right: #b3bac6;
+  --plain-sticker: #c9cdd5;
+  /* A pattern that is still to be earned is drawn in light greys. */
+  --pale-opacity: 1;
 
   /* Covers the page behind a dialog. */
   --backdrop: rgb(9 10 13 / 72%);
@@ -147,6 +160,10 @@
   --placeholder: var(--mat-control);
   --cube-shadow: var(--mat-shadow);
   --link: var(--brand-sky);
+  /* What is chosen, done or counted: in a mark or a bar, and in words. */
+  --accent: var(--action-ground);
+  --accent-text: var(--action-ground);
+  --solve: var(--mat-line);
   --success: var(--signal-ready-light);
   --error: var(--signal-stop-light);
   /* Each average has its colour in every chart, and Ao12 the one of the brand. All
@@ -170,12 +187,52 @@
   --placeholder: var(--sheet-line);
   --cube-shadow: #e3e7ed;
   --link: var(--brand-cobalt);
+  --accent: var(--action-ground);
+  --accent-text: var(--action-ground);
+  --solve: #a9b2bf;
   --success: var(--signal-ready);
-  --error: var(--signal-stop);
+  --error: var(--signal-stop-on-sheet);
   --average-mo3: #f96008;
   --average-ao5: #1f9ea9;
   --average-ao12: var(--action-ground);
   --average-ao25: #fc4895;
   --average-ao50: #196400;
   --average-ao100: #7700ab;
+}
+
+/*
+ * The dark theme. Only the sheet changes: the mat is dark in both, in the colour
+ * that the user has chosen in the shop. Paper stays white.
+ */
+@media screen {
+  :root[data-theme='dark'] {
+    --sheet-ground: #22252c;
+    --sheet-soft: #2c3038;
+    --sheet-line: #3b404b;
+    --sheet-border: #7d8594;
+    --sheet-text: #a9b0bd;
+    --sheet-ink: #f1f3f6;
+    --signal-stop-soft: #42262a;
+    --signal-stop-on-sheet: var(--signal-stop-light);
+    --plain-top: #565d6b;
+    --plain-front: #454b57;
+    --plain-right: #363b45;
+    --plain-sticker: #6b7280;
+    --pale-opacity: 0.35;
+  }
+
+  :root[data-theme='dark'] [data-ground='sheet'] {
+    --cube-shadow: #17191e;
+    --link: var(--brand-sky);
+    --accent: var(--brand-azure);
+    --accent-text: var(--brand-sky);
+    --solve: var(--sheet-border);
+    --success: var(--signal-ready-light);
+    --average-mo3: #cb5910;
+    --average-ao5: #08b6a6;
+    --average-ao12: var(--brand-azure);
+    --average-ao25: #df277d;
+    --average-ao50: #3bbc09;
+    --average-ao100: #b484e3;
+  }
 }

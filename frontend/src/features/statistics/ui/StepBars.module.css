@@ -34,7 +34,7 @@
   display: block;
   height: 20px;
   border-radius: 5px;
-  background-color: var(--action-ground);
+  background-color: var(--accent);
 }
 
 .quiet {

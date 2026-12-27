@@ -37,7 +37,7 @@
   width: 25px;
   height: 25px;
   border-radius: 6px;
-  background-color: var(--action-ground);
+  background-color: var(--accent);
 }
 
 .best {

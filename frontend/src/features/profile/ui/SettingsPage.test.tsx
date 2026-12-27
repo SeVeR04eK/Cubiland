@@ -6,12 +6,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { jsonResponse, setAuthState } from '@/features/identity/test/fixtures';
 import { renderRoutes } from '@/features/identity/test/renderRoutes';
 import { DEFAULT_TIMER_SETTINGS, type TimerSettings } from '@/features/settings';
+import { type Theme, useTheme } from '@/shared/lib/theme';
 import { useToastStore } from '@/shared/ui/Toast/toastStore';
 
 import { SettingsPage } from './SettingsPage';
 
 describe('SettingsPage', () => {
-  let stored: TimerSettings;
+  let stored: TimerSettings & { theme: Theme };
   let failing: boolean;
   let updates: unknown[];
   let answered: Promise<void>;
@@ -20,7 +21,7 @@ describe('SettingsPage', () => {
     answered = Promise.resolve();
     useToastStore.setState({ toasts: [] });
     setAuthState('authenticated');
-    stored = { ...DEFAULT_TIMER_SETTINGS, inspection: '15S' };
+    stored = { ...DEFAULT_TIMER_SETTINGS, theme: 'DEVICE', inspection: '15S' };
     failing = false;
     updates = [];
     vi.stubGlobal(
@@ -100,6 +101,30 @@ describe('SettingsPage', () => {
       '58The spacebar stops the clock, you save the time.',
     ]);
     expect(updates).toEqual([]);
+  });
+
+  it('shows another theme at once, but only until the page is left without saving it', async () => {
+    const router = renderPage();
+    await loaded();
+    expect(useTheme.getState().trying).toBe('DEVICE');
+
+    await choose('Theme', 'Dark');
+    expect(useTheme.getState().trying).toBe('DARK');
+    expect(updates).toEqual([]);
+
+    await act(() => router.navigate('/timer'));
+    expect(useTheme.getState().trying).toBeUndefined();
+  });
+
+  it('saves the theme together with the other settings', async () => {
+    renderPage();
+    await loaded();
+    await choose('Theme', 'Light');
+    await choose('Inspection', '17 s');
+    await userEvent.click(screen.getByRole('button', { name: 'Save settings' }));
+
+    expect(await screen.findByText('Settings saved')).toBeInTheDocument();
+    expect(updates).toEqual([{ theme: 'LIGHT', inspection: '17S' }]);
   });
 
   it.each<[Partial<TimerSettings>, string]>([

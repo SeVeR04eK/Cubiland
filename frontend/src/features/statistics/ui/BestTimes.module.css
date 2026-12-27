@@ -95,7 +95,7 @@
   width: 20px;
   height: 20px;
   border-radius: 5px;
-  background-color: var(--action-ground);
+  background-color: var(--accent);
 }
 
 .open {

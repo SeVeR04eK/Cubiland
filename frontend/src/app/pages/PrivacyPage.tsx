@@ -68,7 +68,7 @@ const SECTIONS: TextSection[] = [
       <p>
         Two, and only after you sign in. One keeps you signed in, and the other protects your
         account from requests of other sites. If a solve cannot be saved, your browser keeps it
-        until it is.
+        until it is. It also remembers your theme and what you use from the shop.
       </p>
     ),
   },

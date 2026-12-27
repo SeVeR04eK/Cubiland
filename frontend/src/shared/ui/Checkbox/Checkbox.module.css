@@ -18,7 +18,7 @@
   width: 20px;
   height: 20px;
   margin: 0;
-  border: 2px solid var(--box, var(--action-ground));
+  border: 2px solid var(--box, var(--accent));
   border-radius: 5px;
   background-color: transparent;
   appearance: none;
@@ -40,7 +40,7 @@
 }
 
 .box:checked {
-  background-color: var(--box, var(--action-ground));
+  background-color: var(--box, var(--accent));
 }
 
 .box:checked::after {

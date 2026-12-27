@@ -4,7 +4,7 @@
   padding: 2px 7px;
   border-radius: var(--radius-tag);
   background-color: var(--signal-record);
-  color: var(--sheet-ink);
+  color: var(--ink-on-light);
   font: var(--type-tag);
   letter-spacing: 0;
   white-space: nowrap;

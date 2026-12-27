@@ -65,7 +65,7 @@
 .done {
   height: 100%;
   border-radius: inherit;
-  background-color: var(--action-ground);
+  background-color: var(--accent);
 }
 
 .completed {

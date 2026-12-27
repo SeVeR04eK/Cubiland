@@ -23,7 +23,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* A field is always white, also where it stands on the mat. */
+/* A field looks as on the sheet, also where it stands on the mat. */
 .control {
   display: flex;
   gap: 12px;
@@ -46,11 +46,11 @@
 
 /* The border grows inwards, so the text does not move. */
 .control:focus-within:has(.input:focus) {
-  box-shadow: inset 0 0 0 2px var(--action-ground);
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
 
 .control:has([aria-invalid='true']) {
-  box-shadow: inset 0 0 0 2px var(--signal-stop);
+  box-shadow: inset 0 0 0 2px var(--signal-stop-on-sheet);
 }
 
 .disabled {

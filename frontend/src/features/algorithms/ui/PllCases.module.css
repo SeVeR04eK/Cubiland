@@ -84,7 +84,7 @@
 }
 
 .link:focus-visible::after {
-  outline: 3px solid var(--action-ground);
+  outline: 3px solid var(--accent);
 }
 
 @media (hover: hover) and (pointer: fine) {

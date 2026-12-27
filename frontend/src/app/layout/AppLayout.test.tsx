@@ -81,7 +81,7 @@ describe('AppLayout', () => {
   it('leads to Premium only where it can be bought', async () => {
     renderLayout();
     await openMenu();
-    expect(await screen.findByRole('link', { name: 'Timer settings' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Settings' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Premium' })).not.toBeInTheDocument();
     cleanup();
 

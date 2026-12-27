@@ -94,11 +94,11 @@
 
 .turning {
   background-color: #fff;
-  color: var(--sheet-text);
+  color: var(--ink-on-light-quiet);
 }
 
 .turning > .sign {
-  color: var(--sheet-ink);
+  color: var(--ink-on-light);
 }
 
 .actions {

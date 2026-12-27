@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router';
 
 import { TimerPreferences, timerSettingsQuery, useTimerPreferences } from '@/features/settings';
 import { loadFailure } from '@/shared/lib/loadFailure';
+import { tryTheme } from '@/shared/lib/theme';
 import { useMounted } from '@/shared/lib/useMounted';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { Button, ButtonLink, MatPage } from '@/shared/ui';
@@ -10,14 +12,21 @@ import { Button, ButtonLink, MatPage } from '@/shared/ui';
 import styles from './SettingsPage.module.css';
 import { SolvePreview } from './SolvePreview';
 
-/** How the timer works, beside what that means for the next solve. */
+/** How the timer works, beside what that means for the next solve, and how the pages look. */
 export function SettingsPage() {
-  usePageTitle('Timer settings');
+  usePageTitle('Settings');
   const navigate = useNavigate();
   const isMounted = useMounted();
   const query = useQuery(timerSettingsQuery());
   const failure = loadFailure([query]);
   const form = useTimerPreferences(query.data);
+
+  // The page shows a theme as soon as it is chosen, and the others once it is saved.
+  const theme = form.values?.theme;
+  useEffect(() => {
+    tryTheme(theme);
+    return () => tryTheme();
+  }, [theme]);
 
   if (failure.hasFailed) {
     return (

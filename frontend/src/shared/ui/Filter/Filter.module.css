@@ -22,7 +22,7 @@
   padding-inline: 17px;
   border-color: #fff;
   background-color: #fff;
-  color: var(--sheet-ink);
+  color: var(--ink-on-light);
 }
 
 [data-ground='sheet'] .filter {
@@ -35,7 +35,7 @@
 [data-ground='sheet'] .filter[aria-pressed='true'] {
   border-color: var(--sheet-ink);
   background-color: var(--sheet-ink);
-  color: #fff;
+  color: var(--sheet-ground);
 }
 
 @media (hover: hover) and (pointer: fine) {
