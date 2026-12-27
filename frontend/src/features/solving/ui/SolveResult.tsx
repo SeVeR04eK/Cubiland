@@ -1,10 +1,14 @@
 import { Trash2, WifiOff } from 'lucide-react';
 import { useState } from 'react';
 
+import { useTimeDecimals } from '@/features/settings';
+import { ShareButton } from '@/features/sharing';
 import { cx } from '@/shared/lib/cx';
+import { formatFullDay } from '@/shared/lib/formatDate';
 import { Button } from '@/shared/ui';
 
 import type { Penalty, TimedSolve } from '../api/types';
+import { formatResult } from '../lib/formatTime';
 import type { Remark } from '../lib/remark';
 import { useTimeEntry } from '../model/timeEntry';
 import { NextHint } from './Hints';
@@ -23,6 +27,7 @@ interface SolveResultProps {
 /** What there is to say about the solve that just ended, and to correct in it. */
 export function SolveResult({ solve, remark, inspects, onPenalty, onDelete }: SolveResultProps) {
   const isTyping = useTimeEntry((state) => state.isTyped);
+  const decimals = useTimeDecimals();
   const [deleting, setDeleting] = useState(false);
 
   async function remove() {
@@ -50,6 +55,17 @@ export function SolveResult({ solve, remark, inspects, onPenalty, onDelete }: So
         >
           Delete
         </Button>
+        {remark?.kind === 'record' && (
+          <ShareButton
+            result={{
+              title: 'Personal best',
+              isRecord: true,
+              time: formatResult(solve, decimals),
+              scramble: solve.scramble,
+              date: formatFullDay(solve.solved_at),
+            }}
+          />
+        )}
       </div>
       <p className={styles.hint}>
         {isTyping ? 'Type the time of the next solve.' : <NextHint inspects={inspects} />}

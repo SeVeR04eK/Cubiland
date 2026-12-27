@@ -4,8 +4,9 @@ import type { ReactNode } from 'react';
 import { useAuthStore } from '@/features/identity';
 import { useTimeDecimals } from '@/features/settings';
 import { type Decimals, formatResult, formatTime } from '@/features/solving';
+import { ShareButton } from '@/features/sharing';
 import { cx } from '@/shared/lib/cx';
-import { formatClock, formatLongDay } from '@/shared/lib/formatDate';
+import { formatClock, formatFullDay, formatLongDay } from '@/shared/lib/formatDate';
 import { loadFailure } from '@/shared/lib/loadFailure';
 import { useAddressState } from '@/shared/lib/useAddressState';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
@@ -113,7 +114,11 @@ function Rules({ children }: { children: ReactNode }) {
   );
 }
 
-function OwnPart({ own: { solves, average_ms, place, is_visible } }: { own: OwnCompetition }) {
+function OwnPart({
+  own: { week, solves, average_ms, place, is_visible },
+}: {
+  own: OwnCompetition;
+}) {
   const decimals = useTimeDecimals();
   if (solves.length === 0) {
     return (
@@ -144,10 +149,28 @@ function OwnPart({ own: { solves, average_ms, place, is_visible } }: { own: OwnC
       </p>
     );
   }
+  const outside = leftOut(solves);
   return (
-    <p>
-      You are <strong>{ordinal(place ?? 1)}</strong> with an average of {average}.
-    </p>
+    <>
+      <p>
+        You are <strong>{ordinal(place ?? 1)}</strong> with an average of {average}.
+      </p>
+      {average_ms !== null && (
+        <div className={styles.action}>
+          <ShareButton
+            result={{
+              title: `Weekly competition, ${ordinal(place ?? 1)} place`,
+              time: average,
+              solves: solves.map((solve, index) => {
+                const time = formatResult(solve, decimals);
+                return { time: outside.includes(index) ? `(${time})` : time, scramble: null };
+              }),
+              date: `Week of ${formatFullDay(week)}`,
+            }}
+          />
+        </div>
+      )}
+    </>
   );
 }
 

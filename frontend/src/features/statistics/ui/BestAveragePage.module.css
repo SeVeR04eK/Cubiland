@@ -50,6 +50,10 @@
   font: var(--type-lead);
 }
 
+.share {
+  margin-top: 24px;
+}
+
 .nets {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));

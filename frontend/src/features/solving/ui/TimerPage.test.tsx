@@ -387,6 +387,7 @@ describe('TimerPage', () => {
 
       await timeSolve(23_000);
       expect(screen.getByText('Your new personal best.')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Share' })).toBeInTheDocument();
     });
 
     it('celebrates a personal best of any session', async () => {

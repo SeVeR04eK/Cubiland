@@ -3,9 +3,17 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { setAuthState } from '@/features/identity/test/fixtures';
+import type { SharedResult } from '@/features/sharing';
 import { resetSolvingStores, session, stubSolvingApi } from '@/features/solving/test/fixtures';
 
 import { renderStatistics, solvesOf } from '../test/fixtures';
+
+const { drawResult } = vi.hoisted(() => ({
+  drawResult: vi.fn<(canvas: HTMLCanvasElement, result: SharedResult) => Promise<void>>(
+    async () => {},
+  ),
+}));
+vi.mock('@/features/sharing/lib/resultPicture', () => ({ drawResult, SIDE: 1080 }));
 
 function stubTwoSessions() {
   const api = stubSolvingApi([session('evenings', 'Evenings'), session('main', 'Session 1')]);
@@ -54,6 +62,24 @@ describe('BestAveragePage', () => {
     expect(screen.getByText('Fastest, left out, personal best')).toBeInTheDocument();
     expect(screen.getByText('Slowest, left out')).toBeInTheDocument();
     expect(screen.getAllByText('Counts')).toHaveLength(3);
+  });
+
+  it('makes a picture of the average', async () => {
+    stubTwoSessions();
+    renderStatistics('/statistics/ao5');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Share' }));
+
+    const shared = drawResult.mock.lastCall![1];
+    expect(shared).toMatchObject({ title: 'Best average of 5', isRecord: true, time: '12.00' });
+    expect(shared.solves!.map(({ time }) => time)).toEqual([
+      '12.00',
+      '(DNF)',
+      '(8.00)',
+      '11.00',
+      '13.00',
+    ]);
+    expect(shared.note).toBeUndefined();
   });
 
   it('leads from each solve to its details', async () => {

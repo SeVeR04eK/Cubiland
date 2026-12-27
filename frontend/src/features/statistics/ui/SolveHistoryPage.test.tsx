@@ -379,11 +379,13 @@ describe('SolveHistoryPage', () => {
       renderStatistics(`${HISTORY}/solve-3`);
       await openTime('48.61');
       await waitFor(() => expect(times('12 November')[1]).toBe('48.61PB'));
+      expect(details().getByRole('button', { name: 'Share' })).toBeInTheDocument();
 
       await userEvent.click(details().getByRole('button', { name: 'DNF' }));
 
       await waitFor(() => expect(times('12 November')).toEqual(['50.00PB', 'DNF']));
       expect(details().queryByText('Personal best')).not.toBeInTheDocument();
+      expect(details().queryByRole('button', { name: 'Share' })).not.toBeInTheDocument();
     });
 
     it('cannot be changed when the solve was deleted meanwhile', async () => {

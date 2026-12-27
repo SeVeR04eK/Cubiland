@@ -1,0 +1,9 @@
+/* As large as it can be without scrolling the dialog. */
+.picture {
+  display: block;
+  width: min(100%, 100dvh - 300px);
+  min-width: 200px;
+  height: auto;
+  margin: 20px auto 0;
+  border-radius: var(--radius-control);
+}
