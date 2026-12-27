@@ -1,3 +1,6 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
+
 import { Filter } from '@/shared/ui';
 
 import type { Algorithm } from '../lib/algorithms';
@@ -18,10 +21,10 @@ export function MarkFilter({ algorithms, marks, chosen, onChoose }: MarkFilterPr
   const states = algorithms.map(({ id }) => stateOf(marks.of(id)));
 
   return (
-    <div role="group" aria-label="Show" className={styles.filter}>
+    <div role="group" aria-label={t`Show`} className={styles.filter}>
       <Filter selected={!chosen} onSelect={() => onChoose(undefined)}>
         <span className={styles.label}>
-          All <span className={styles.count}>{algorithms.length}</span>
+          <Trans>All</Trans> <span className={styles.count}>{algorithms.length}</span>
         </span>
       </Filter>
       {MARK_STATES.toReversed().map(({ name, label, mark }) => (

@@ -1,3 +1,6 @@
+import { withinSentence } from '@/shared/i18n';
+import { ph, t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { Printer, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useLocation } from 'react-router';
@@ -22,9 +25,9 @@ import { PrintSheet } from './PrintSheet';
 import { SearchField } from './SearchField';
 
 const LEADS: Record<AlgorithmSet, string> = {
-  PLL: 'The last step of CFOP: 21 ways the top pieces can be out of place, and the moves for each.',
-  OLL: 'Turn the whole top yellow in one go: 57 patterns, grouped by the shape you see.',
-  F2L: 'Bring a corner and its edge into their slot together: 41 ways they can lie, and the moves for each.',
+  PLL: t`The last step of CFOP: 21 ways the top pieces can be out of place, and the moves for each.`,
+  OLL: t`Turn the whole top yellow in one go: 57 patterns, grouped by the shape you see.`,
+  F2L: t`Bring a corner and its edge into their slot together: 41 ways they can lie, and the moves for each.`,
 };
 
 /** In the order of the tabs. */
@@ -32,7 +35,9 @@ const SETS = Object.keys(LEADS) as AlgorithmSet[];
 
 /** What stands over the cases on paper: "OLL algorithms, learning". */
 const sheetTitle = (set: AlgorithmSet, state: string | undefined, query: string) =>
-  [`${set} algorithms`, state?.toLowerCase(), query && `“${query}”`].filter(Boolean).join(', ');
+  [t`${set} algorithms`, state && withinSentence(state), query && `“${query}”`]
+    .filter(Boolean)
+    .join(', ');
 
 /** Every case, in three lists that are searched together. */
 export function AlgorithmsPage() {
@@ -45,7 +50,7 @@ export function AlgorithmsPage() {
   const [isOpened, setIsOpened] = useState(query !== '');
   // A search never goes on out of sight, also when the window gets narrow.
   const isSearchOpen = isOpened || query !== '';
-  usePageTitle(`${set} algorithms`);
+  usePageTitle(t`${set} algorithms`);
   const isPrinting = usePrinting();
 
   const found = useMemo(() => {
@@ -79,7 +84,7 @@ export function AlgorithmsPage() {
   const print = (
     <LinkButton className={styles.print} onClick={() => window.print()}>
       <Printer aria-hidden="true" size={18} />
-      Print
+      <Trans>Print</Trans>
     </LinkButton>
   );
 
@@ -87,14 +92,16 @@ export function AlgorithmsPage() {
     <main className={styles.page}>
       <div data-ground="mat" className={styles.head}>
         <div className={styles.about}>
-          <h1 className={styles.title}>Algorithms</h1>
+          <h1 className={styles.title}>
+            <Trans>Algorithms</Trans>
+          </h1>
           {!isPhone && <p className={styles.lead}>{LEADS[set]}</p>}
         </div>
         {isPhone && (
           <Button
             kind="secondary"
             size="small"
-            aria-label="Search"
+            aria-label={t`Search`}
             aria-expanded={isSearchOpen}
             icon={<Search size={20} />}
             className={styles.searchButton}
@@ -110,7 +117,7 @@ export function AlgorithmsPage() {
           </div>
         )}
         <Tabs
-          label="Algorithms"
+          label={t`Algorithms`}
           tabs={SETS.map((name) => ({
             to: pathTo(name),
             label: name,
@@ -123,7 +130,7 @@ export function AlgorithmsPage() {
       </div>
       <p role="status" className="visually-hidden">
         {(query || state) &&
-          `Found: ${SETS.map((name) => `${shownOf(name).length} ${name}`).join(', ')}`}
+          t`Found: ${ph({ cases: SETS.map((name) => `${shownOf(name).length} ${name}`).join(', ') })}`}
       </p>
       {cases.algorithms.length === 0 ? (
         <NothingFound

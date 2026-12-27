@@ -1,4 +1,7 @@
-import { numberWord, numberWordCapital } from '@/shared/lib/numberWords';
+import { plural, t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
+
+import { numberWordCapital } from '@/shared/lib/numberWords';
 import { TextLink } from '@/shared/ui';
 
 import type { AlgorithmSet } from '../lib/algorithms';
@@ -16,19 +19,27 @@ export interface NothingFoundProps {
   elsewhere: { set: AlgorithmSet; count: number; path: string }[];
 }
 
-/** "Two OLL cases and one F2L case match." */
+/** "Two OLL cases match. One F2L case matches." */
 function matchesIn(elsewhere: NothingFoundProps['elsewhere']): string {
-  const parts = elsewhere.map(
-    ({ set, count }, index) =>
-      `${index === 0 ? numberWordCapital(count) : numberWord(count)} ${set} ${count === 1 ? 'case' : 'cases'}`,
-  );
-  const isOne = elsewhere.length === 1 && elsewhere[0]!.count === 1;
-  return `${parts.join(' and ')} ${isOne ? 'matches' : 'match'}.`;
+  return elsewhere
+    .map(({ set, count }) => {
+      const number = numberWordCapital(count);
+      return plural(count, {
+        one: `${number} ${set} case matches.`,
+        other: `${number} ${set} cases match.`,
+      });
+    })
+    .join(' ');
 }
 
 /** A search or a filter without a case in this list. Another list can still have some. */
 export function NothingFound({ query, state, set, elsewhere }: NothingFoundProps) {
   const isElsewhere = elsewhere.length > 0;
+  let title;
+  if (state && query) title = t`No ${set} case called “${query}” is marked “${state}”`;
+  else if (state) title = t`No ${set} case is marked “${state}”`;
+  else if (isElsewhere) title = t`No ${set} case is called “${query}”`;
+  else title = t`No case is called “${query}”`;
 
   return (
     <section data-ground="sheet" className={styles.sheet}>
@@ -36,25 +47,23 @@ export function NothingFound({ query, state, set, elsewhere }: NothingFoundProps
         <EmptyCasePicture />
       </div>
       <div className={styles.about}>
-        <h2 className={styles.title}>
-          {state
-            ? `No ${set} case${query && ` called “${query}”`} is marked “${state}”`
-            : `No ${isElsewhere ? `${set} case` : 'case'} is called “${query}”`}
-        </h2>
+        <h2 className={styles.title}>{title}</h2>
         <p className={styles.text}>
           {isElsewhere
             ? matchesIn(elsewhere)
             : state
-              ? 'You can mark a case on its page.'
-              : "Search for a name, such as T, Ga or Sune, or for moves, such as R U R'."}
+              ? t`You can mark a case on its page.`
+              : t`Search for a name, such as T, Ga or Sune, or for moves, such as R U R'.`}
         </p>
         <div className={styles.actions}>
           {elsewhere.map(({ set, count, path }) => (
             <TextLink key={set} to={path}>
-              Show {count === 1 ? 'it' : 'them'} in {set}
+              {plural(count, { one: `Show it in ${set}`, other: `Show them in ${set}` })}
             </TextLink>
           ))}
-          <TextLink to={LIST_PATHS[set]}>Show all cases</TextLink>
+          <TextLink to={LIST_PATHS[set]}>
+            <Trans>Show all cases</Trans>
+          </TextLink>
         </div>
       </div>
     </section>

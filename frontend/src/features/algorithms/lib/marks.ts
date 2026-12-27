@@ -1,10 +1,12 @@
+import { t } from '@lingui/core/macro';
+
 import type { Mark } from '../api/types';
 
 /** Every state of a case, in the order in which a user goes through them. */
 export const MARK_STATES = [
-  { name: 'not-yet', label: 'Not yet', mark: undefined },
-  { name: 'learning', label: 'Learning', mark: 'LEARNING' },
-  { name: 'learned', label: 'Learned', mark: 'LEARNED' },
+  { name: 'not-yet', label: t`Not yet`, mark: undefined },
+  { name: 'learning', label: t`Learning`, mark: 'LEARNING' },
+  { name: 'learned', label: t`Learned`, mark: 'LEARNED' },
 ] as const satisfies { name: string; label: string; mark: Mark | undefined }[];
 
 export type MarkState = (typeof MARK_STATES)[number]['name'];

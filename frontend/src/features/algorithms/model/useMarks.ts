@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+
 import { saveMark } from '../api/marksApi';
 import { marksQuery } from '../api/queries';
 import type { CaseMark, Mark } from '../api/types';
@@ -15,10 +17,10 @@ export function useMarks(): CaseMarks | undefined {
     query: marksQuery(),
     save: (caseId, entry) => saveMark(caseId, entry?.mark),
     loadFailure: {
-      title: 'What you have learned did not load',
-      description: 'The algorithms are all here.',
+      title: t`What you have learned did not load`,
+      description: t`The algorithms are all here.`,
     },
-    saveFailure: 'could not be marked',
+    saveFailure: (title) => t`${title} could not be marked`,
   });
 
   if (!entries) return undefined;

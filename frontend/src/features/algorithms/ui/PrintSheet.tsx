@@ -1,8 +1,8 @@
+import { plural } from '@lingui/core/macro';
 import { createPortal } from 'react-dom';
 
 import { splitMoves } from '@/shared/lib/cubeState';
 import { cx } from '@/shared/lib/cx';
-import { countOf } from '@/shared/lib/countOf';
 
 import { type Algorithm, groupsOf } from '../lib/algorithms';
 import { useOwnAlgorithms } from '../model/useOwnAlgorithms';
@@ -22,7 +22,12 @@ export function PrintSheet({ title, algorithms }: PrintSheetProps) {
     <div data-ground="sheet" className={styles.sheet}>
       <header className={styles.head}>
         <h1 className={styles.title}>{title}</h1>
-        <p>{countOf(algorithms.length, 'case')} from Cubiland</p>
+        <p>
+          {plural(algorithms.length, {
+            one: '# case from Cubiland',
+            other: '# cases from Cubiland',
+          })}
+        </p>
       </header>
       {groupsOf(algorithms).map((group) => (
         <section key={group.name}>

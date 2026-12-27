@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useId } from 'react';
 
 import { useAuthStore } from '@/features/identity';
@@ -16,7 +18,9 @@ export function WayChoice({ algorithm, own }: { algorithm: Algorithm; own: OwnAl
 
   return (
     <fieldset aria-describedby={`${id}-note`} className={styles.choice}>
-      <legend className={styles.title}>Your algorithm for {name}</legend>
+      <legend className={styles.title}>
+        <Trans>Your algorithm for {name}</Trans>
+      </legend>
       {ways.map((way) => {
         const isChosen = way.moves === moves && !own.isLoading;
         return (
@@ -35,8 +39,8 @@ export function WayChoice({ algorithm, own }: { algorithm: Algorithm; own: OwnAl
       })}
       <p id={`${id}-note`} className={styles.note}>
         {signedIn
-          ? 'The lists and the practice use the one you choose.'
-          : 'The lists and the practice use the one you choose, until you load the page again. With an account, it stays.'}
+          ? t`The lists and the practice use the one you choose.`
+          : t`The lists and the practice use the one you choose, until you load the page again. With an account, it stays.`}
       </p>
     </fieldset>
   );
