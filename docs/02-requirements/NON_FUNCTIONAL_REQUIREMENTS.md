@@ -80,12 +80,12 @@ The export format and the deletion of an account are decided in `BUSINESS_RULES.
 |---|---|---|
 | NFR-UX-001 | Core learning and timer flows MUST provide clear and understandable interaction feedback. | MUST |
 | NFR-UX-002 | Navigation and terminology SHOULD remain consistent across learning, practice, timer, and statistics areas. | SHOULD |
-| NFR-UX-003 | The interface SHOULD support keyboard operation for core web interactions. | TBD |
-| NFR-UX-004 | Text, controls, and feedback SHOULD meet an agreed accessibility standard. | TBD |
+| NFR-UX-003 | Everything in the interface MUST be usable with a keyboard alone. | MUST |
+| NFR-UX-004 | **Decided 2026-12-27:** Every page MUST meet WCAG 2.2 at level AA, in the light and in the dark theme. | MUST |
 | NFR-UX-005 | Important information MUST not be communicated by colour alone. | MUST |
 | NFR-UX-006 | Error messages MUST explain the problem and, where possible, the corrective action. | MUST |
 
-Target accessibility standard, supported assistive technologies, and usability benchmarks are TBD.
+The browser tests check the rules of accessibility that a program can check on the main pages. The supported assistive technologies and usability benchmarks are TBD.
 
 ## 8. Compatibility and Responsiveness
 
@@ -161,7 +161,7 @@ The following quality attributes and operational constraints are tracked as TBD.
 | 2 | What response-time targets and load assumptions should be used? | Decided | NFR-PERF-001 |
 | 3 | What timer accuracy and display precision are required? | Open | Critical for speedcubing timing integrity. Milliseconds are stored and hundredths shown; the required accuracy remains open. |
 | 4 | Which browsers, devices, and viewport sizes are supported? | Open | |
-| 5 | Which accessibility standard will be targeted? | Open | |
+| 5 | Which accessibility standard will be targeted? | Decided | WCAG 2.2, level AA (NFR-UX-004) |
 | 6 | What are the backup, retention, RPO, and RTO targets? | Partly decided | Daily backups, kept for 7 days, and weekly ones for 4 weeks; RPO 24 hours. RTO open |
 | 7 | What privacy, consent, age-related, and data-retention obligations apply in launch jurisdictions? | **Deferred 2026-11-11** | Age positioning revised from "0+" in discovery to reflect COPPA/GDPR-K compliance realities. |
 | 8 | What scale and load-test targets should be used? | Decided | 150 people at the same time, see `load-test/README.md` |

@@ -186,7 +186,7 @@ The following decisions will be made as product discovery and validation progres
 | 1 | Selection of the primary launch audience segment | Open | |
 | 2 | Onboarding information, including skill level, target time, puzzle type, and preferred solving method | Open | |
 | 3 | Languages supported at launch | Open | |
-| 4 | Accessibility requirements | Open | |
+| 4 | Accessibility requirements | **Decided 2026-12-27** | WCAG 2.2, level AA (NFR-UX-003 and NFR-UX-004) |
 | 5 | Final age, privacy, parental-consent, community, and payment policies for each target market | **Deferred 2026-11-11** | Age positioning wording revised from "0+" to "broad accessibility, subject to COPPA / GDPR-K / parental-consent compliance" to reflect the legal obligations that a blanket 0+ claim would trigger. |
 | 6 | The most commonly used alternatives within each audience segment | Open | |
 
