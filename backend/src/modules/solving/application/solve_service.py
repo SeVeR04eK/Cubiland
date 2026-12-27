@@ -11,6 +11,7 @@ from src.modules.solving.application.session_service import first_session
 from src.modules.solving.application.unit_of_work import SolvingUnitOfWork
 from src.modules.solving.domain import (
     Penalty,
+    Puzzle,
     Solve,
     SolveChanges,
     SolveFilter,
@@ -96,7 +97,8 @@ class SolveService:
                     return SavedSolve(stored, created=False)
 
             if new.session_id is None:
-                session = await first_session(work, user_id)
+                # Without a session, the timer scrambles the usual cube.
+                session = await first_session(work, user_id, Puzzle.CUBE_3)
             else:
                 chosen = await work.sessions.get_for_solve(user_id, new.session_id)
                 if chosen is None:

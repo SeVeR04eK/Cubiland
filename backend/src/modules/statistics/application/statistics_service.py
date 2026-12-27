@@ -11,6 +11,7 @@ from src.modules.solving.domain import (
     SolveRepository,
     SolveResultRepository,
     SolveSort,
+    SolveSource,
     SortOrder,
 )
 from src.modules.statistics.domain import (
@@ -131,8 +132,7 @@ class StepStatistics:
 class StatisticsService:
     """Statistics of the authenticated user's own solves.
 
-    Each covers all of the user's solves, or one session if ``session_id`` is
-    given. Nothing is stored: they are calculated from the solves every time, so
+    Each covers one session, or all sessions with a cube. Nothing is stored: they are calculated from the solves every time, so
     a changed or deleted solve counts at once.
     """
 
@@ -141,9 +141,9 @@ class StatisticsService:
         self._solves = solves
 
     async def get_overview(
-        self, user_id: UserId, session_id: UUID | None
+        self, user_id: UserId, source: SolveSource
     ) -> StatisticsOverview:
-        summary = await self._results.summarize(user_id, session_id)
+        summary = await self._results.summarize(user_id, source)
         return StatisticsOverview(
             solve_count=summary.solve_count,
             dnf_count=summary.dnf_count,
@@ -152,15 +152,13 @@ class StatisticsService:
             mean_ms=mean_ms(summary.total_ms, summary.solve_count - summary.dnf_count),
         )
 
-    async def get_times(
-        self, user_id: UserId, session_id: UUID | None
-    ) -> TimeStatistics:
+    async def get_times(self, user_id: UserId, source: SolveSource) -> TimeStatistics:
         calculator = MetricCalculator()
         times_ms: list[int] = []
         # Newest first, as the calculator counts them.
         solved_at: defaultdict[UUID, list[datetime]] = defaultdict(list)
         async for part in self._results.newest_times(
-            user_id, session_id, limit=MAX_SOLVES_FOR_TIMES
+            user_id, source, limit=MAX_SOLVES_FOR_TIMES
         ):
             calculator.add(part.session_id, part.times_ms)
             times_ms += [time_ms for time_ms in part.times_ms if time_ms is not None]
@@ -192,7 +190,7 @@ class StatisticsService:
         )
 
     async def get_best_solves(
-        self, user_id: UserId, session_id: UUID | None, metric: Metric
+        self, user_id: UserId, source: SolveSource, metric: Metric
     ) -> BestSolves:
         """Return the solves that the best result of a metric consists of."""
         for _ in range(MAX_BEST_READS):
@@ -200,7 +198,7 @@ class StatisticsService:
             # In parts, so that other requests are served between them: the
             # calculation itself blocks the event loop.
             async for part in self._results.newest_times(
-                user_id, session_id, limit=MAX_SOLVES_FOR_TIMES
+                user_id, source, limit=MAX_SOLVES_FOR_TIMES
             ):
                 calculator.add(part.session_id, part.times_ms)
             best = calculator.best_range(metric)
@@ -237,13 +235,11 @@ class StatisticsService:
             ][::-1],
         )
 
-    async def get_trend(
-        self, user_id: UserId, session_id: UUID | None
-    ) -> list[TrendPoint]:
+    async def get_trend(self, user_id: UserId, source: SolveSource) -> list[TrendPoint]:
         """Return the solves, oldest first, in at most ``MAX_TREND_POINTS`` points."""
         groups = await self._results.summarize_groups(
             user_id,
-            session_id,
+            source,
             max_groups=MAX_TREND_POINTS,
             last_times=max(METRIC_RULES[metric].solves for metric in TREND_METRICS),
         )
@@ -266,7 +262,7 @@ class StatisticsService:
         ]
 
     async def get_months(
-        self, user_id: UserId, session_id: UUID | None, time_zone: tzinfo
+        self, user_id: UserId, source: SolveSource, time_zone: tzinfo
     ) -> list[MonthStatistics]:
         """Compare the months that have solves, the newest first.
 
@@ -274,7 +270,7 @@ class StatisticsService:
         """
         periods = await self._results.summarize_periods(
             user_id,
-            session_id,
+            source,
             starts=month_starts(datetime.now(UTC), time_zone, MAX_MONTHS),
         )
         return [
@@ -288,12 +284,10 @@ class StatisticsService:
             for period in periods
         ]
 
-    async def get_steps(
-        self, user_id: UserId, session_id: UUID | None
-    ) -> StepStatistics:
+    async def get_steps(self, user_id: UserId, source: SolveSource) -> StepStatistics:
         """Compare the steps of the newest solves that were timed step by step."""
         solves = await self._results.newest_step_times(
-            user_id, session_id, limit=MAX_SOLVES_WITH_STEPS
+            user_id, source, limit=MAX_SOLVES_WITH_STEPS
         )
         return StepStatistics(
             solve_count=len(solves),

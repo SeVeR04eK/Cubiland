@@ -50,8 +50,8 @@ class Api(httpx2.AsyncClient):
         assert response.status_code == 200, response.text
         return response.json()["items"]
 
-    async def create_session(self, name: str) -> dict[str, Any]:
-        response = await self.post(SESSIONS, json={"name": name})
+    async def create_session(self, name: str, **values: str) -> dict[str, Any]:
+        response = await self.post(SESSIONS, json={"name": name} | values)
         assert response.status_code == 201, response.text
         return response.json()
 
@@ -219,6 +219,42 @@ async def test_solve_can_be_saved_in_a_chosen_session(api: Api) -> None:
         "One-handed",
         "Session 1",
     ]
+
+
+async def test_a_session_belongs_to_one_cube(api: Api) -> None:
+    [first] = await api.sessions()
+    big = await api.create_session("Big", puzzle="CUBE_4")
+    small = await api.create_session("Small", puzzle="CUBE_2")
+    solve = await api.save(session_id=big["id"])
+    usual = await api.save(solved_at="2026-12-22T13:00:00Z")
+
+    assert (first["puzzle"], big["puzzle"]) == ("CUBE_3", "CUBE_4")
+    assert await api.history(puzzle="CUBE_4") == [solve["id"]]
+    assert await api.history(puzzle="CUBE_3") == [usual["id"]]
+    assert await api.history(puzzle="CUBE_2") == []
+    assert await api.history(puzzle="CUBE_2", session_id=big["id"]) == []
+    assert await api.history() == [usual["id"], solve["id"]]
+
+    # Its solves would be compared with those of another cube.
+    path = f"{SESSIONS}/{small['id']}"
+    changed = await api.patch(path, json={"name": "Tiny", "puzzle": "CUBE_4"})
+    assert changed.status_code == 422
+    assert [(item["name"], item["puzzle"]) for item in await api.sessions()] == [
+        ("Small", "CUBE_2"),
+        ("Big", "CUBE_4"),
+        ("Session 1", "CUBE_3"),
+    ]
+
+
+async def test_a_solve_without_a_session_never_goes_to_another_cube(api: Api) -> None:
+    [first] = await api.sessions()
+    big = await api.create_session("Big", puzzle="CUBE_4")
+    assert (await api.delete(f"{SESSIONS}/{first['id']}")).status_code == 204
+
+    solve = await api.save()
+
+    sessions = {item["id"]: item["puzzle"] for item in await api.sessions()}
+    assert sessions == {big["id"]: "CUBE_4", solve["session_id"]: "CUBE_3"}
 
 
 async def test_saving_in_a_missing_session_names_the_field(api: Api) -> None:
@@ -506,6 +542,17 @@ async def test_import_leaves_out_what_the_user_already_has(api: Api) -> None:
 
     assert await _import(api, session["id"], known, *others) == 3
     assert await _import(api, session["id"], known, *others) == 0
+
+
+async def test_import_compares_only_solves_of_the_same_cube(api: Api) -> None:
+    small = await api.create_session("Small", puzzle="CUBE_2")
+    big = await api.create_session("Big", puzzle="CUBE_4")
+    # Solves without a date get the same ones in every session of a file.
+    undated = _body(solved_at="2016-01-01T00:00:00Z", scramble=None)
+
+    assert await _import(api, small["id"], undated) == 1
+    assert await _import(api, big["id"], undated) == 1
+    assert await _import(api, big["id"], undated) == 0
 
 
 async def test_import_knows_a_solve_from_before_1970(api: Api) -> None:

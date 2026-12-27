@@ -50,7 +50,9 @@ class Api(httpx2.AsyncClient):
     other_user: UserId
     sessions: Sessions
 
-    async def add_session(self, user: UserId | None = None) -> UUID:
+    async def add_session(
+        self, user: UserId | None = None, puzzle: str = "CUBE_3"
+    ) -> UUID:
         session_id = uuid4()
         async with self.sessions.begin() as database:
             database.add(
@@ -58,6 +60,7 @@ class Api(httpx2.AsyncClient):
                     id=session_id,
                     user_id=(user or self.user).value,
                     name="Session",
+                    puzzle=puzzle,
                     created_at=NOW,
                     updated_at=NOW,
                 )
@@ -98,11 +101,12 @@ class Api(httpx2.AsyncClient):
                 )
         return list(ids)
 
-    async def statistics(self, name: str, session_id: UUID | None = None) -> Any:
-        response = await self.get(
-            f"/api/v1/statistics/{name}",
-            params={} if session_id is None else {"session_id": str(session_id)},
-        )
+    async def statistics(
+        self, name: str, session_id: UUID | None = None, **query: str
+    ) -> Any:
+        if session_id is not None:
+            query["session_id"] = str(session_id)
+        response = await self.get(f"/api/v1/statistics/{name}", params=query)
         assert response.status_code == 200, response.text
         return response.json()
 
@@ -343,6 +347,22 @@ async def test_statistics_of_one_session_leave_out_the_others(
 
     assert await api.statistics(name, first) == alone
     assert await api.statistics(name) != alone
+
+
+@pytest.mark.parametrize("name", ["overview", "times", "trends"])
+async def test_cubes_are_never_compared(api: Api, name: str) -> None:
+    usual, small = await api.add_session(), await api.add_session(puzzle="CUBE_2")
+    await api.add_solves(usual, [10_000, 11_000])
+    alone = await api.statistics(name)
+
+    await api.add_solves(small, [2_000, 3_000], start=NOW + timedelta(hours=1))
+
+    assert await api.statistics(name) == alone
+    assert await api.statistics(name, puzzle="CUBE_3") == alone
+    of_small = await api.statistics(name, small)
+    assert of_small != alone
+    assert await api.statistics(name, puzzle="CUBE_2") == of_small
+    assert await api.statistics(name, puzzle="CUBE_4") not in (alone, of_small)
 
 
 async def test_averages_of_all_solves_never_mix_sessions(

@@ -10,7 +10,7 @@ from src.modules.progression.domain import (
     AchievementAwardRepository,
     level_at,
 )
-from src.modules.solving.domain import SolveResultRepository
+from src.modules.solving.domain import Puzzle, SolveResultRepository
 from src.modules.statistics.domain import (
     MAX_SOLVES_FOR_TIMES,
     Metric,
@@ -94,7 +94,7 @@ class PeopleService:
     async def _describe(self, profile: UserProfile) -> PublicProfile:
         calculator = MetricCalculator()
         async for part in self._results.newest_times(
-            profile.user_id, None, limit=MAX_SOLVES_FOR_TIMES
+            profile.user_id, Puzzle.CUBE_3, limit=MAX_SOLVES_FOR_TIMES
         ):
             calculator.add(part.session_id, part.times_ms)
         awards = await self._awards.list_for_user(profile.user_id)

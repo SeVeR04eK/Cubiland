@@ -138,6 +138,7 @@ def _solve_sessions(user_id: UUID) -> Select[*tuple[object, ...]]:
             SolveSessionModel.id,
             SolveSessionModel.name,
             SolveSessionModel.folder,
+            SolveSessionModel.puzzle,
             SolveSessionModel.created_at,
         )
         .where(SolveSessionModel.user_id == user_id)

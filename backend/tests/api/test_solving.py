@@ -194,6 +194,7 @@ def test_session_and_folder_need_valid_names(client: TestClient, name: str) -> N
     path = f"{SESSIONS}/{uuid4()}"
     for response, field in (
         (client.post(SESSIONS, json={"name": name}), "name"),
+        (client.post(SESSIONS, json={"name": "Big", "puzzle": "CUBE_9"}), "puzzle"),
         (client.patch(path, json={"name": name}), "name"),
         (client.patch(path, json={"folder": name}), "folder"),
     ):

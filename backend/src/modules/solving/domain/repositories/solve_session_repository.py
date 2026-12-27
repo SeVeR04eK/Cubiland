@@ -5,6 +5,7 @@ from typing import Protocol
 from uuid import UUID
 
 from src.modules.solving.domain.entities import SolveSession
+from src.modules.solving.domain.puzzle import Puzzle
 from src.shared.domain import UserId
 
 
@@ -42,8 +43,10 @@ class SolveSessionRepository(Protocol):
         """Load a session and keep it from being deleted until the solve is saved."""
         ...
 
-    async def get_oldest_for_solve(self, user_id: UserId) -> SolveSession | None:
-        """Like ``get_for_solve``, for the user's oldest session."""
+    async def get_oldest_for_solve(
+        self, user_id: UserId, puzzle: Puzzle | None
+    ) -> SolveSession | None:
+        """Like ``get_for_solve``, for the oldest session, with a cube if given."""
         ...
 
     async def get_for_update(

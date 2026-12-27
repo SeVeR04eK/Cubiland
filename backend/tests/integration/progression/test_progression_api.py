@@ -89,7 +89,9 @@ class Api(httpx2.AsyncClient):
         async with self.sessions.begin() as session:
             session.add_all(models)
 
-    async def solve(self, *durations_ms: int, penalty: str = "NONE") -> None:
+    async def solve(
+        self, *durations_ms: int, penalty: str = "NONE", puzzle: str = "CUBE_3"
+    ) -> None:
         """Save solves a minute apart, the last one now."""
         session_id = uuid4()
         await self.store(
@@ -97,6 +99,7 @@ class Api(httpx2.AsyncClient):
                 id=session_id,
                 user_id=self.user.value,
                 name=str(session_id),
+                puzzle=puzzle,
                 created_at=NOW,
                 updated_at=NOW,
             )
@@ -222,6 +225,16 @@ async def test_the_time_that_counts_has_to_be_below_the_limit(
     await api.solve(duration_ms, penalty=penalty)
 
     assert list(await api.earned()) == ["FIRST_SOLVE"]
+
+
+async def test_only_times_of_the_usual_cube_earn_achievements(api: Api) -> None:
+    await api.solve(3_000, puzzle="CUBE_2")
+    await api.solve(70_000)
+
+    # Every solve counts, whichever cube it was.
+    assert list(await api.earned()) == ["FIRST_SOLVE"]
+    assert (await api.achievement("CENTURY"))["current"] == 2
+    assert (await api.achievement("SUB_60"))["current"] == 70_000
 
 
 async def test_an_achievement_stays_when_its_solve_is_deleted(

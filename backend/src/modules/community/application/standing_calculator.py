@@ -4,7 +4,7 @@ from src.modules.progression.domain import (
     ACHIEVEMENTS,
     AchievementAwardRepository,
 )
-from src.modules.solving.domain import SolveResultRepository
+from src.modules.solving.domain import Puzzle, SolveResultRepository
 from src.modules.statistics.domain import (
     MAX_SOLVES_FOR_TIMES,
     Metric,
@@ -34,7 +34,7 @@ class StandingCalculator:
         """Store them in place of the ones from before."""
         calculator = MetricCalculator(_BOARDS)
         async for part in self._results.newest_times(
-            user_id, None, limit=MAX_SOLVES_FOR_TIMES
+            user_id, Puzzle.CUBE_3, limit=MAX_SOLVES_FOR_TIMES
         ):
             calculator.add(
                 part.session_id,

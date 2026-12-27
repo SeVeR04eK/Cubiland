@@ -26,6 +26,7 @@ from src.modules.solving.domain import (
     PLUS_TWO_MS,
     FastestSolve,
     Penalty,
+    Puzzle,
     SessionSummary,
     SessionTimes,
     Solve,
@@ -35,6 +36,7 @@ from src.modules.solving.domain import (
     SolvePeriod,
     SolveSession,
     SolveSort,
+    SolveSource,
     SolveSummary,
     SortOrder,
 )
@@ -128,13 +130,15 @@ class SqlAlchemySolveRepository:
                 insert(SolveModel), [_values_of(solve) for solve in solves]
             )
 
-    async def list_like(self, user_id: UserId, solves: Sequence[Solve]) -> list[Solve]:
+    async def list_like(
+        self, user_id: UserId, puzzle: Puzzle, solves: Sequence[Solve]
+    ) -> list[Solve]:
         if not solves:
             return []
         times = [solve.solved_at for solve in solves]
         models = await self._session.scalars(
             select(SolveModel).where(
-                SolveModel.user_id == user_id.value,
+                *_conditions(user_id, SolveFilter(puzzle=puzzle)),
                 SolveModel.solved_at.between(
                     min(times).replace(microsecond=0),
                     max(times).replace(microsecond=999_999),
@@ -168,8 +172,8 @@ class SqlAlchemySolveResultRepository:
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
-    async def summarize(self, user_id: UserId, session_id: UUID | None) -> SolveSummary:
-        conditions = _conditions(user_id, SolveFilter(session_id=session_id))
+    async def summarize(self, user_id: UserId, source: SolveSource) -> SolveSummary:
+        conditions = _conditions(user_id, _filter_of(source))
         totals = (
             select(
                 func.count().label("solve_count"),
@@ -209,7 +213,7 @@ class SqlAlchemySolveResultRepository:
     async def summarize_groups(
         self,
         user_id: UserId,
-        session_id: UUID | None,
+        source: SolveSource,
         *,
         max_groups: int,
         last_times: int,
@@ -224,7 +228,7 @@ class SqlAlchemySolveResultRepository:
                 (func.row_number().over(order_by=order) - 1).label("position"),
                 func.count().over().label("solve_count"),
             )
-            .where(*_conditions(user_id, SolveFilter(session_id=session_id)))
+            .where(*_conditions(user_id, _filter_of(source)))
             .subquery()
         )
         # Rounded up. Both divisions are integer divisions.
@@ -290,11 +294,14 @@ class SqlAlchemySolveResultRepository:
         solves = (
             select(
                 SolveModel.solved_at,
-                _RESULT_MS.label("result_ms"),
+                case(
+                    (SolveSessionModel.puzzle == Puzzle.CUBE_3.value, _RESULT_MS)
+                ).label("result_ms"),
                 func.row_number()
                 .over(order_by=(SolveModel.solved_at, SolveModel.id))
                 .label("number"),
             )
+            .join(SolveSessionModel, SolveSessionModel.id == SolveModel.session_id)
             .where(*_conditions(user_id, SolveFilter()))
             .subquery()
         )
@@ -354,7 +361,7 @@ class SqlAlchemySolveResultRepository:
         return await count_by_week(self._session, days, numbers)
 
     async def newest_times(
-        self, user_id: UserId, session_id: UUID | None, *, limit: int
+        self, user_id: UserId, source: SolveSource, *, limit: int
     ) -> AsyncIterator[SessionTimes]:
         newest = (
             select(
@@ -363,7 +370,7 @@ class SqlAlchemySolveResultRepository:
                 SolveModel.id,
                 _RESULT_MS.label("result_ms"),
             )
-            .where(*_conditions(user_id, SolveFilter(session_id=session_id)))
+            .where(*_conditions(user_id, _filter_of(source)))
             .order_by(SolveModel.solved_at.desc(), SolveModel.id.desc())
             .limit(limit)
             .subquery()
@@ -398,7 +405,7 @@ class SqlAlchemySolveResultRepository:
                 )
 
     async def summarize_periods(
-        self, user_id: UserId, session_id: UUID | None, *, starts: Sequence[datetime]
+        self, user_id: UserId, source: SolveSource, *, starts: Sequence[datetime]
     ) -> list[SolvePeriod]:
         # The number of the last period that has begun by then, counted from 1.
         number = func.width_bucket(
@@ -413,7 +420,7 @@ class SqlAlchemySolveResultRepository:
                 func.min(_RESULT_MS).label("fastest_ms"),
             )
             .where(
-                *_conditions(user_id, SolveFilter(session_id=session_id)),
+                *_conditions(user_id, _filter_of(source)),
                 SolveModel.solved_at >= starts[0],
             )
             # By its name, because PostgreSQL cannot see that the parameter in the
@@ -433,12 +440,12 @@ class SqlAlchemySolveResultRepository:
         ]
 
     async def newest_step_times(
-        self, user_id: UserId, session_id: UUID | None, *, limit: int
+        self, user_id: UserId, source: SolveSource, *, limit: int
     ) -> list[tuple[int, ...]]:
         with_steps = (
             select(SolveModel)
             .where(
-                *_conditions(user_id, SolveFilter(session_id=session_id)),
+                *_conditions(user_id, _filter_of(source)),
                 SolveModel.step_ends_ms.is_not(None),
                 SolveModel.penalty != Penalty.DNF.value,
             )
@@ -511,14 +518,19 @@ class SqlAlchemySolveSessionRepository:
         )
         return _session_from_model(model) if model is not None else None
 
-    async def get_oldest_for_solve(self, user_id: UserId) -> SolveSession | None:
-        model = await self._session.scalar(
+    async def get_oldest_for_solve(
+        self, user_id: UserId, puzzle: Puzzle | None
+    ) -> SolveSession | None:
+        statement = (
             select(SolveSessionModel)
             .where(SolveSessionModel.user_id == user_id.value)
             .order_by(SolveSessionModel.created_at, SolveSessionModel.id)
             .limit(1)
             .with_for_update(read=True, key_share=True)
         )
+        if puzzle is not None:
+            statement = statement.where(SolveSessionModel.puzzle == puzzle.value)
+        model = await self._session.scalar(statement)
         return _session_from_model(model) if model is not None else None
 
     async def get_for_update(
@@ -551,6 +563,7 @@ class SqlAlchemySolveSessionRepository:
                 user_id=session.user_id.value,
                 name=session.name,
                 folder=session.folder,
+                puzzle=session.puzzle.value,
                 created_at=session.created_at,
                 updated_at=session.updated_at,
             )
@@ -603,12 +616,27 @@ def _without_none(
     }
 
 
+def _filter_of(source: SolveSource) -> SolveFilter:
+    if isinstance(source, Puzzle):
+        return SolveFilter(puzzle=source)
+    return SolveFilter(session_id=source)
+
+
 def _conditions(
     user_id: UserId, solve_filter: SolveFilter
 ) -> list[ColumnElement[bool]]:
     conditions = [SolveModel.user_id == user_id.value]
     if solve_filter.session_id is not None:
         conditions.append(SolveModel.session_id == solve_filter.session_id)
+    if solve_filter.puzzle is not None:
+        conditions.append(
+            SolveModel.session_id.in_(
+                select(SolveSessionModel.id).where(
+                    SolveSessionModel.user_id == user_id.value,
+                    SolveSessionModel.puzzle == solve_filter.puzzle.value,
+                )
+            )
+        )
     if solve_filter.solved_from is not None:
         conditions.append(SolveModel.solved_at >= solve_filter.solved_from)
     if solve_filter.solved_to is not None:
@@ -669,6 +697,7 @@ def _session_from_model(model: SolveSessionModel) -> SolveSession:
         user_id=UserId(model.user_id),
         name=model.name,
         folder=model.folder,
+        puzzle=Puzzle(model.puzzle),
         created_at=model.created_at,
         updated_at=model.updated_at,
     )

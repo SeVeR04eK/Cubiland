@@ -22,6 +22,7 @@ from src.modules.solving.domain import (
     MAX_SESSION_NAME_LENGTH,
     MAX_STEPS,
     Penalty,
+    Puzzle,
     SessionChanges,
     Solve,
     SolveChanges,
@@ -204,6 +205,9 @@ class CreateSolveSessionRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: SessionName
+    puzzle: Puzzle = Field(
+        default=Puzzle.CUBE_3, description="The session keeps it for good."
+    )
 
 
 class UpdateSolveSessionRequest(BaseModel):
@@ -247,6 +251,7 @@ class SolveSessionResponse(BaseModel):
     id: UUID
     name: str
     folder: str | None
+    puzzle: Puzzle
     solve_count: int
     best_ms: int | None = Field(
         description="With the penalty; null without a solve that is not a DNF."
@@ -262,6 +267,7 @@ class SolveSessionResponse(BaseModel):
             id=session.id,
             name=session.name,
             folder=session.folder,
+            puzzle=session.puzzle,
             solve_count=summary.solve_count,
             best_ms=summary.best_ms,
             last_solved_at=summary.last_solved_at,

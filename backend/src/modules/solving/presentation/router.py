@@ -22,6 +22,7 @@ from src.modules.solving.application.solve_service import (
     SolveService,
 )
 from src.modules.solving.domain import (
+    Puzzle,
     SolveFilter,
     SolveSort,
     SolvingDomainError,
@@ -119,6 +120,9 @@ def build_router(current_user_id: CurrentUserIdDependency) -> APIRouter:
         user_id: Annotated[UserId, Depends(current_user_id)],
         service: Solves,
         session_id: UUID | None = None,
+        puzzle: Annotated[
+            Puzzle | None, Query(description="Only of the sessions with this cube.")
+        ] = None,
         solved_from: Annotated[UtcDatetime | None, Query(alias="from")] = None,
         solved_to: Annotated[UtcDatetime | None, Query(alias="to")] = None,
         sort_by: SolveSort = SolveSort.SOLVED_AT,
@@ -131,7 +135,10 @@ def build_router(current_user_id: CurrentUserIdDependency) -> APIRouter:
         page = await service.list_solves(
             user_id,
             SolveFilter(
-                session_id=session_id, solved_from=solved_from, solved_to=solved_to
+                session_id=session_id,
+                puzzle=puzzle,
+                solved_from=solved_from,
+                solved_to=solved_to,
             ),
             sort_by=sort_by,
             sort_order=sort_order,
@@ -205,7 +212,7 @@ def build_router(current_user_id: CurrentUserIdDependency) -> APIRouter:
         service: Sessions,
     ) -> SolveSessionResponse:
         try:
-            session = await service.create_session(user_id, body.name)
+            session = await service.create_session(user_id, body.name, body.puzzle)
         except SolvingDomainError:
             raise _invalid_data() from None
         return SolveSessionResponse.from_overview(session)
