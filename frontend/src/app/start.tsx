@@ -2,7 +2,6 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { startErrorReports } from '@/services/errorReports';
-import { followInstallOffer } from '@/shared/lib/installApp';
 import { followLook } from '@/shared/lib/look';
 import { followTheme } from '@/shared/lib/theme';
 
@@ -18,7 +17,6 @@ export function start(): void {
 
   startErrorReports();
   startServiceWorker();
-  followInstallOffer();
   followLook();
   followTheme();
   createRoot(rootElement).render(
