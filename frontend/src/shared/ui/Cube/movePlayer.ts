@@ -8,7 +8,7 @@ const REST_ANGLE = 34;
 /** Milliseconds for a quarter turn that the reader wants to follow. */
 const TURN = 620;
 /** How long the cube stands still before the next move. */
-const HOLD = 320;
+export const HOLD = 320;
 /** How long a move stands still where nothing turns. */
 const STILL = 1200;
 /** From one selected move to another. */
@@ -64,8 +64,13 @@ const quarters = (move: string) => Math.abs(parseMove(move).quarters);
 /** How far a selected move has come. */
 export const restProgress = (move: string) => REST_ANGLE / (90 * quarters(move));
 
+/** Milliseconds for a move that the reader wants to follow. */
+export const turnTime = (move: string) => TURN * (quarters(move) === 2 ? 1.5 : 1);
+
 const easeOut = (time: number) => 1 - (1 - time) ** 3;
-const easeInOut = (time: number) => (time < 0.5 ? 4 * time ** 3 : 1 - (2 - 2 * time) ** 3 / 2);
+/** How far a move has come after this share of its time. */
+export const easeInOut = (time: number) =>
+  time < 0.5 ? 4 * time ** 3 : 1 - (2 - 2 * time) ** 3 / 2;
 
 const isSame = (state: CubeState, other: CubeState) =>
   JSON.stringify(state) === JSON.stringify(other);
@@ -223,7 +228,7 @@ export function createMovePlayer(moves: PlayerMove[], options: MovePlayerOptions
         glides.push({ spans: still, wait: STILL, duration: 1, ease: easeOut });
         continue;
       }
-      const duration = Math.max(TURN * (quarters(move) === 2 ? 1.5 : 1) * (1 - from), 1);
+      const duration = Math.max(turnTime(move) * (1 - from), 1);
       glides.push({ spans: [{ index, from, to: 1 }], wait, duration, ease: easeInOut });
       if (index < last && isSame(state, at(index + 1).state)) {
         glides.push({

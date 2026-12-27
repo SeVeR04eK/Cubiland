@@ -16,6 +16,9 @@ export const lessonPath = (courseId: string, lessonId: string) =>
 export const lessonCompletionPath = (courseId: string, lessonId: string) =>
   `${lessonPath(courseId, lessonId)}/complete`;
 
+export const lessonVideoPath = (courseId: string, lessonId: string) =>
+  `${lessonPath(courseId, lessonId)}/video`;
+
 /** What the reader can do with a lesson. */
 export type LessonState = LessonStatus | 'LOCKED';
 

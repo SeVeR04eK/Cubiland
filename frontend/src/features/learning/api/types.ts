@@ -61,6 +61,19 @@ export interface Lesson {
   content: LessonContent;
 }
 
+/** A part of a video. A paragraph is one caption; the moves have a caption of their own. */
+export interface VideoPart {
+  title: string;
+  scenes: Extract<LessonBlock, { type: 'heading' | 'paragraph' | 'moves' | 'image' }>[];
+}
+
+/** The script of a video. There is no file: the page plays it on a cube. */
+export interface LessonVideo {
+  lesson_id: string;
+  title: string;
+  parts: VideoPart[];
+}
+
 export type LessonStatus = 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETED';
 
 export interface LessonProgress {

@@ -328,6 +328,7 @@ Query:
 | `/courses`                             | The courses, Learn in the navigation | Yes, with Sign in to start       |
 | `/courses/:courseId`                   | A course and its lessons             | Yes, with the lessons locked     |
 | `/courses/:courseId/lessons/:lessonId` | A lesson                             | Sent to sign in, then back to it |
+| `…/lessons/:lessonId/video`            | A lesson to watch                    | Sent to sign in, then back to it |
 | `…/lessons/:lessonId/complete`         | Confirms a completed lesson          | Sent to sign in, then back to it |
 
 Only the interface asks for an account; the API serves published lessons to
@@ -351,6 +352,13 @@ each move. If a lesson has several sequences, each is a case of its own: the tex
 shows its picture (`LessonCase`), and the cube shows the one that the reader
 chooses there. `lib/lessonGuides.ts` says which cube the moves begin with or lead
 to, so a picture always fits its moves.
+
+**Video.** A lesson with moves can be watched. There is no video file: the API cuts
+the text of the lesson into captions and moves, `videoFrom` in `lib/video.ts` gives
+each of them its time and its cube, and `VideoPlayer` shows the moment that
+`usePlayback` has reached. The cube and the bar change with every frame, so they are
+set directly and not through React. `LessonLoader` and `LessonEnd` are shared with
+the page for reading. The [Premium page](#premium) plays a sample.
 
 **Content.** `LessonBlocks` renders each block type of the lesson content
 described in [API_DESIGN.md](../docs/04-architecture/API_DESIGN.md) and leaves

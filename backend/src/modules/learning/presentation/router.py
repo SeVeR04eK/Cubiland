@@ -28,6 +28,7 @@ from src.modules.learning.presentation.schemas import (
     LessonProgressResponse,
     LessonResponse,
     LessonSummaryResponse,
+    LessonVideoResponse,
     PaginationResponse,
     SectionListResponse,
     SectionResponse,
@@ -124,6 +125,18 @@ def build_router(
         except PremiumNeededError:
             raise _premium_needed() from None
         return LessonResponse.from_lesson(lesson)
+
+    @router.get("/lessons/{lesson_id}/video")
+    async def get_lesson_video(
+        lesson_id: UUID, has_premium: HasPremium, service: Service
+    ) -> LessonVideoResponse:
+        try:
+            video = await service.get_lesson_video(lesson_id, has_premium=has_premium)
+        except ContentNotAvailableError:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND) from None
+        except PremiumNeededError:
+            raise _premium_needed() from None
+        return LessonVideoResponse.from_video(video)
 
     @router.get("/learning/streak")
     async def get_learning_streak(

@@ -7,13 +7,21 @@ import { jsonResponse } from '@/features/identity/test/fixtures';
 import { Toaster } from '@/shared/ui';
 import { useToastStore } from '@/shared/ui/Toast/toastStore';
 
-import type { Course, CourseOutline, CourseProgress, CourseSection, Lesson } from '../api/types';
+import type {
+  Course,
+  CourseOutline,
+  CourseProgress,
+  CourseSection,
+  Lesson,
+  LessonVideo,
+} from '../api/types';
 import { lessonsInOrder } from '../lib/course';
 import { CourseCatalogPage } from '../ui/CourseCatalogPage';
 import { CoursePage } from '../ui/CoursePage';
 import { LessonActivity } from '../ui/LessonActivity';
 import { LessonCompletionPage } from '../ui/LessonCompletionPage';
 import { LessonPage } from '../ui/LessonPage';
+import { LessonVideoPage } from '../ui/LessonVideoPage';
 
 export const course: Course = {
   id: 'course-1',
@@ -85,6 +93,18 @@ export const lesson: Lesson = {
   },
 };
 
+export const video: LessonVideo = {
+  lesson_id: 'cross',
+  title: 'White cross',
+  parts: [
+    { title: 'Start', scenes: [{ type: 'paragraph', text: 'Build a white cross.' }] },
+    {
+      title: 'Make a daisy',
+      scenes: [{ type: 'moves', notation: 'F2', description: 'Front face, half turn.' }],
+    },
+  ],
+};
+
 type Answer = { status: number; body?: unknown } | 'network-error' | 'pending';
 
 const DEFAULT_ANSWERS: Record<string, Answer> = {
@@ -103,6 +123,7 @@ const DEFAULT_ANSWERS: Record<string, Answer> = {
     },
   },
   '/lessons/cross': { status: 200, body: lesson },
+  '/lessons/cross/video': { status: 200, body: video },
   '/lessons/corners': {
     status: 200,
     body: {
@@ -201,6 +222,7 @@ export function renderLearning(path: string) {
       { path: '/courses', element: <CourseCatalogPage /> },
       { path: '/courses/:courseId', element: <CoursePage /> },
       { path: '/courses/:courseId/lessons/:lessonId', element: <LessonPage /> },
+      { path: '/courses/:courseId/lessons/:lessonId/video', element: <LessonVideoPage /> },
       { path: '/courses/:courseId/lessons/:lessonId/complete', element: <LessonCompletionPage /> },
       { path: '/login', element: <p>Sign-in page</p> },
       { path: '/register', element: <p>Registration page</p> },

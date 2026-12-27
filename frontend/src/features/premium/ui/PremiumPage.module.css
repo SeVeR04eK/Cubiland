@@ -5,7 +5,17 @@
 }
 
 .mat {
-  padding: 72px var(--page-gutter) 88px;
+  display: grid;
+  grid-template-columns: minmax(0, 528fr) minmax(0, 680fr);
+  gap: 72px;
+  align-items: center;
+  padding: 56px var(--page-gutter) 72px;
+}
+
+.video {
+  --captions: 92px;
+
+  height: 440px;
 }
 
 .title {
@@ -80,7 +90,15 @@
 
 @media (max-width: 959px) {
   .mat {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
     padding: 24px var(--page-gutter) 40px;
+  }
+
+  /* As in the design, the video comes first. */
+  .video {
+    height: 400px;
+    order: -1;
   }
 
   .lead {

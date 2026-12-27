@@ -49,6 +49,35 @@ describe('LessonPage', () => {
     expect(within(player).getByRole('button', { name: 'Play the move' })).toBeInTheDocument();
   });
 
+  it.each([
+    ['without a note while everything is free', false, null],
+    ['with a note while it is in Premium', true, 'in Premium'],
+  ])('leads to the video %s', async (_, premium, note) => {
+    stubApi(
+      {
+        '/features': { status: 200, body: { chat: false, premium } },
+        '/premium/me': { status: 200, body: { subscription: null } },
+      },
+      UNLOCKED,
+    );
+    renderLearning(PATH);
+
+    const link = await screen.findByRole('link', { name: 'Watch this lesson' });
+    expect(link).toHaveAttribute('href', `${PATH}/video`);
+    if (note) expect(await screen.findByText(note)).toBeInTheDocument();
+    else expect(screen.queryByText('in Premium')).not.toBeInTheDocument();
+  });
+
+  it('has no video without moves', async () => {
+    const blocks = [{ type: 'paragraph' as const, text: 'Look ahead.' }];
+    const content = { ...lesson.content, blocks };
+    stubApi({ '/lessons/cross': { status: 200, body: { ...lesson, content } } }, UNLOCKED);
+    renderLearning(PATH);
+
+    expect(await screen.findByText('Look ahead.')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Watch this lesson' })).not.toBeInTheDocument();
+  });
+
   it('leaves the letters of a single sequence to the cube', async () => {
     const blocks = [{ type: 'moves' as const, notation: "R U R'", description: 'Do them.' }];
     const content = { ...lesson.content, blocks };

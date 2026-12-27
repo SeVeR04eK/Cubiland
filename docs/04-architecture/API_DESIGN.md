@@ -452,6 +452,7 @@ A lesson is available only when both the lesson and its parent course are publis
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
 | GET | `/lessons/{lesson_id}` | Retrieve published lesson content | Public, or with Premium |
+| GET | `/lessons/{lesson_id}/video` | Retrieve the script of a lesson's video | Public, or with Premium |
 | GET | `/lessons/{lesson_id}/progress` | Retrieve the user's progress in a lesson | Authenticated |
 | PUT | `/lessons/{lesson_id}/progress` | Record that the user opened a lesson | Authenticated |
 | POST | `/lessons/{lesson_id}/complete` | Explicitly mark a lesson as completed | Authenticated |
@@ -511,6 +512,30 @@ The progress endpoints return the user's progress in the lesson:
 - A lesson that is missing or not available returns 404.
 
 Progress belongs to the authenticated user, who is known from the access token alone. A client cannot read or modify another user's progress.
+
+`GET /lessons/{lesson_id}/video` returns what the website plays on its cube. There is no video file:
+
+```json
+{
+  "lesson_id": "41ba4854-44e2-440a-b5db-9630f0dd4a8f",
+  "title": "First-layer corners",
+  "parts": [
+    {
+      "title": "Insert the corner",
+      "scenes": [
+        { "type": "paragraph", "text": "Look at the corner above its place." },
+        { "type": "moves", "notation": "R U R' U'", "description": "Repeat these four moves." }
+      ]
+    }
+  ]
+}
+```
+
+- Each heading of the lesson begins a part. What stands before the first one is the part `Start`, and an exercise is the part `Practice`.
+- A scene is a `paragraph`, `moves` or an `image`, with the same fields as in the content. A paragraph is one caption: longer texts are cut between their sentences at about 160 characters. The items of a list and the text of an exercise are paragraphs, too.
+- The client decides how long a scene takes.
+- A lesson without moves has no video and returns 404.
+- While Premium is on, the videos of all lessons return 403 without it, also for visitors.
 
 ### 6.3 Course Progress
 

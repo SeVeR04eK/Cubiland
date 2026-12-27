@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { setAuthState } from '@/features/identity/test/fixtures';
@@ -32,7 +33,18 @@ describe('PremiumPage', () => {
     );
     expect(cells('Timer, sessions')).toEqual(['Included', 'Included']);
     expect(cells('Weekly challenges')).toEqual(['One every week', 'All of them']);
+    expect(cells('Video for every lesson')).toEqual(['–Not included', 'Included']);
     expect(requests).not.toContain('GET /premium/me');
+  });
+
+  it('lets everyone try a video', async () => {
+    setAuthState('anonymous');
+    open(premiumAnswers(null));
+    const player = within(screen.getByRole('region', { name: 'A sample of a video lesson' }));
+
+    // It waits for the visitor.
+    await userEvent.click(player.getByRole('button', { name: 'Play' }));
+    expect(player.getByRole('button', { name: 'Pause' })).toBeInTheDocument();
   });
 
   it('names the courses of each plan', async () => {

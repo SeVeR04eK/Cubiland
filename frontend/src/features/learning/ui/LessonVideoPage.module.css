@@ -1,0 +1,57 @@
+.page {
+  flex: 1;
+  padding: 28px var(--page-gutter) 40px;
+}
+
+.head {
+  display: flex;
+  gap: 12px 32px;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.names {
+  min-width: 0;
+}
+
+.title {
+  margin-top: 8px;
+  font: var(--type-section-title);
+  letter-spacing: var(--tracking-section-title);
+  overflow-wrap: anywhere;
+}
+
+.titleShape {
+  width: min(420px, 100%);
+  height: 78px;
+}
+
+/* As high as the window has room for, together with its title and what follows. */
+.player {
+  height: clamp(440px, 100dvh - 336px, 760px);
+  margin-top: 24px;
+}
+
+@media (max-width: 959px) {
+  .page {
+    padding: 16px var(--page-gutter) 32px;
+  }
+
+  .head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .title {
+    margin-top: 0;
+  }
+
+  .titleShape {
+    height: 68px;
+  }
+
+  .player {
+    height: clamp(480px, 100dvh - 320px, 620px);
+    margin-top: 20px;
+  }
+}

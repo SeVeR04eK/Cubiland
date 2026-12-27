@@ -59,7 +59,7 @@ export function CheckoutPage() {
       <section data-ground="mat" className={styles.mat}>
         <h1 className={styles.title}>Premium</h1>
         <p className={styles.lead}>
-          Advanced courses, all weekly challenges and trends over months.
+          Video lessons, advanced courses, all weekly challenges and trends over months.
         </p>
       </section>
       <div data-ground="sheet" className={styles.sheet}>

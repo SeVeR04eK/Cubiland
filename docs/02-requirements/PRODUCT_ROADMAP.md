@@ -181,9 +181,9 @@ Release order and scope depend on user demand, validation, and product capacity.
 | CFOP course | D | Post-MVP; scope in BR-LRN-008 |
 | Full CFOP | D or later | Post-MVP; scope in BR-LRN-008 |
 | Algorithm practice | D | Post-MVP; scope TBD |
-| Video lessons | D | Post-MVP; content and access TBD |
+| Video lessons | D | Post-MVP; ready, part of Premium once it is switched on, rules in BR-LRN-010 and BR-PRE-012 |
 | Premium lessons | D | Post-MVP; ready but switched off with Premium, rules in BR-PRE-011 |
-| Premium subscription | D | Post-MVP; ready but switched off, rules in BR-PRE-001 to BR-PRE-011 |
+| Premium subscription | D | Post-MVP; ready but switched off, rules in BR-PRE-001 to BR-PRE-012 |
 | Community chat | E | Post-MVP; ready but switched off, rules in BR-COM-007 to BR-COM-009 |
 | Competitions | E | Post-MVP; rules in BR-CMP-006 to BR-CMP-009 |
 | Leaderboards | C or E | Post-MVP; depends on ranking rules |

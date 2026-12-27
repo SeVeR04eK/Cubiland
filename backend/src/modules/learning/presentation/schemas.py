@@ -8,6 +8,7 @@ from src.modules.learning.application.course_service import (
     CourseOutline,
     CourseOverview,
     LessonInCourse,
+    LessonVideo,
     SectionOutline,
 )
 from src.modules.learning.domain import (
@@ -183,10 +184,39 @@ type ContentBlockResponse = Annotated[
 ]
 
 
+type VideoSceneResponse = Annotated[
+    ParagraphBlockResponse | MovesBlockResponse | ImageBlockResponse,
+    Field(discriminator="type"),
+]
+
+
 class LessonContentResponse(_ContentResponse):
     version: Literal[1]
     objective: str = Field(description="What the learner can do after the lesson.")
     blocks: list[ContentBlockResponse]
+
+
+class VideoPartResponse(_ContentResponse):
+    title: str
+    scenes: list[VideoSceneResponse] = Field(
+        description="What is shown one after the other. A paragraph is one caption."
+    )
+
+
+class LessonVideoResponse(_ContentResponse):
+    """The script of a video, which the client plays on a cube."""
+
+    lesson_id: UUID
+    title: str
+    parts: list[VideoPartResponse]
+
+    @classmethod
+    def from_video(cls, video: LessonVideo) -> Self:
+        return cls(
+            lesson_id=video.lesson.id,
+            title=video.lesson.title,
+            parts=[VideoPartResponse.model_validate(part) for part in video.parts],
+        )
 
 
 class LessonResponse(BaseModel):

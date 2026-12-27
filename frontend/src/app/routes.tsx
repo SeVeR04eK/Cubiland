@@ -19,6 +19,7 @@ import {
   CoursePage,
   LessonCompletionPage,
   LessonPage,
+  LessonVideoPage,
 } from '@/features/learning';
 import { DrillPage, DrillResultPage, PracticePage } from '@/features/practice';
 import { CheckoutPage, PremiumPage } from '@/features/premium';
@@ -229,6 +230,19 @@ export const routes: RouteObject[] = [
                         element: <LessonPage />,
                         handle: {
                           back: { label: 'Course', to: ({ courseId }) => `/courses/${courseId}` },
+                          tabBar: false,
+                          account: false,
+                        } satisfies PageFrame,
+                      },
+                      {
+                        path: ':courseId/lessons/:lessonId/video',
+                        element: <LessonVideoPage />,
+                        handle: {
+                          back: {
+                            label: 'Lesson',
+                            to: ({ courseId, lessonId }) =>
+                              `/courses/${courseId}/lessons/${lessonId}`,
+                          },
                           tabBar: false,
                           account: false,
                         } satisfies PageFrame,

@@ -9,6 +9,7 @@ import type {
   LearningStreak,
   Lesson,
   LessonProgress,
+  LessonVideo,
 } from './types';
 
 /** The API's largest page. */
@@ -49,6 +50,11 @@ export async function fetchSections(
 /** A lesson with its text. Some open only with Premium. */
 export function fetchLesson(lessonId: string, signal?: AbortSignal): Promise<Lesson> {
   return apiRequest<Lesson>(`/lessons/${encodeURIComponent(lessonId)}`, { signal });
+}
+
+/** The video of a lesson with moves. It needs Premium, if there is Premium. */
+export function fetchLessonVideo(lessonId: string, signal?: AbortSignal): Promise<LessonVideo> {
+  return apiRequest<LessonVideo>(`/lessons/${encodeURIComponent(lessonId)}/video`, { signal });
 }
 
 export function fetchCourseProgress(

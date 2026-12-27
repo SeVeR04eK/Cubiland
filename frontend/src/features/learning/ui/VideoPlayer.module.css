@@ -1,0 +1,252 @@
+.player {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 10px;
+  background-color: var(--mat-deep);
+  color: var(--ink);
+}
+
+.player:fullscreen {
+  border-radius: 0;
+}
+
+.stage {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  min-height: 0;
+  padding: 32px 24px 8px;
+  cursor: pointer;
+}
+
+/* The turned layer, the arrow and the shadow reach out of the cube, which has this room. */
+.picture {
+  position: relative;
+  display: grid;
+  flex: 1;
+  place-items: center;
+  width: 100%;
+  min-height: 0;
+}
+
+.cube {
+  position: absolute;
+  width: 100%;
+  height: 88%;
+}
+
+.image {
+  position: absolute;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: var(--radius-selected);
+}
+
+.hidden {
+  visibility: hidden;
+}
+
+/*
+ * Always as high as the longest caption, so that the cube keeps its size. A page whose
+ * captions are shorter can say so.
+ */
+.text {
+  flex: none;
+  width: 100%;
+  max-width: 720px;
+  height: var(--captions, 128px);
+  margin-top: 20px;
+  color: var(--text-light);
+  font: var(--type-reading);
+  text-align: center;
+}
+
+.moves {
+  min-height: 32px;
+  color: var(--text-quiet);
+  font: var(--type-row-title);
+  word-spacing: 6px;
+}
+
+.moves .current {
+  color: var(--ink);
+}
+
+.controls {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  min-height: 64px;
+  padding: 0 16px 0 12px;
+}
+
+.bar {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+/* Without a gap, so that a place on the bar is the same moment as on the slider. */
+.marks {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.marks > li {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-right: 4px;
+}
+
+.track {
+  position: relative;
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background-color: var(--mat-control);
+}
+
+/* It grows without a new layout, because it does so with every frame. */
+.track::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: var(--brand-azure);
+  transform: translateX(
+    calc((clamp(0, (var(--time) - var(--start)) / var(--length), 1) - 1) * 100%)
+  );
+  content: '';
+}
+
+/* A name that does not fit beside this empty box goes to a second line, which is hidden. */
+.name {
+  display: block;
+  height: 20px;
+  margin-top: 4px;
+  overflow: hidden;
+  color: var(--text-quiet);
+  font: var(--type-small-strong);
+}
+
+.name::before {
+  display: inline-block;
+  content: '';
+}
+
+.name > span {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.current .name {
+  color: var(--ink);
+}
+
+/* The bar shows its value; this only takes the pointer and the keys. */
+.slider {
+  position: absolute;
+  inset: -14px 0 0;
+  width: 100%;
+  height: 34px;
+  margin: 0;
+  appearance: none;
+  background: none;
+  cursor: pointer;
+}
+
+.slider::-webkit-slider-thumb {
+  width: 2px;
+  height: 34px;
+  appearance: none;
+  background: none;
+}
+
+.slider::-moz-range-thumb {
+  width: 2px;
+  height: 34px;
+  border: 0;
+  background: none;
+}
+
+.time {
+  flex: none;
+  min-width: 82px;
+  color: var(--text-quiet);
+  font: var(--type-small);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.speed {
+  flex: none;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--ink);
+  font: var(--type-small-strong);
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .speed:hover {
+    background-color: var(--soft);
+  }
+}
+
+@media (max-width: 959px) {
+  .stage {
+    padding: 24px 16px 0;
+  }
+
+  .text {
+    height: var(--captions, 172px);
+    font: var(--type-label-quiet);
+  }
+
+  .moves {
+    min-height: 28px;
+    word-spacing: 2px;
+  }
+
+  .controls {
+    flex-wrap: wrap;
+    gap: 0 8px;
+    padding: 12px 12px 8px;
+  }
+
+  .bar {
+    flex-basis: 100%;
+    order: -1;
+  }
+
+  .time {
+    margin-right: auto;
+  }
+}
+
+/* The parts are too narrow for their names, so only the current one is named. */
+@media (max-width: 719px) {
+  .bar:not([data-short]) .marks {
+    position: relative;
+    padding-bottom: 24px;
+  }
+
+  .bar:not([data-short]) .name {
+    display: none;
+  }
+
+  .bar:not([data-short]) .current .name {
+    position: absolute;
+    right: 0;
+    left: 0;
+    display: block;
+  }
+}

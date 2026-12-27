@@ -288,7 +288,7 @@ Candidate attributes:
 
 Lesson content is stored as structured JSONB. The payload supports ordered content blocks, such as headings, paragraphs, lists, images, and embedded media references. The backend validates the payload against a versioned content schema before saving or publishing it.
 
-An image block refers to a file of the frontend, such as `/lessons/cfop/cross.svg`, or to a `MediaAsset` that was uploaded in the admin panel, such as `/media/<id>`. Video delivery/provider details are not part of the database model and may be decided separately.
+An image block refers to a file of the frontend, such as `/lessons/cfop/cross.svg`, or to a `MediaAsset` that was uploaded in the admin panel, such as `/media/<id>`. The video of a lesson is written from its blocks for each request, so nothing about it is stored.
 
 ### 4.8 UserLessonProgress
 

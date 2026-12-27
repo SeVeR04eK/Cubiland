@@ -82,7 +82,7 @@ Sign-in uses email or username with a password; verification, session policy, an
 1. User opens a lesson within a course.
 2. System presents lesson content and learning objectives.
 3. User studies the content.
-4. User completes any embedded demonstration or exercise, if present.
+4. User completes any embedded demonstration or exercise, if present. A lesson with moves can also be watched as a video (BR-LRN-010).
 5. User submits the lesson completion action or meets the defined completion condition.
 6. System records progress.
 7. System displays the next recommended step or returns the user to the course.

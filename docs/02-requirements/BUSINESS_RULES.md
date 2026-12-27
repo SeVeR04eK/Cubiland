@@ -52,6 +52,7 @@ A rule marked **TBD** is intentionally unresolved. It must not be implemented ba
 | BR-LRN-007 | A learning streak is the number of days in a row on which a user started or completed a lesson. It ends when a whole day passes without either. Opening a lesson again does not count, because it is not recorded. Days begin at midnight in the user's current time zone. |
 | BR-LRN-008 | The CFOP course is for users who can already solve the cube. It teaches the cross at the bottom, the first two layers in pairs, and the last layer in two looks for OLL and two for PLL, with 16 sequences. Full CFOP follows it and teaches all 57 cases of OLL and all 21 of PLL in groups that look alike, with the moves of the list of algorithms. |
 | BR-LRN-009 | Two short courses add to CFOP: Advanced F2L, about fewer moves and stops in the first two layers, and Finger tricks, about how to turn. Nobody has to take the courses in order. |
+| BR-LRN-010 | **Decided 2026-12-26:** Every lesson with moves can also be watched. The video is made from the lesson: the cube does its moves, and its text runs along as captions, without sound. So it always says the same as the text, also after a change in the admin panel. Watching a video does not complete the lesson. |
 
 ## 6. Solve and Statistics Rules
 
@@ -234,7 +235,7 @@ Premium is not part of the MVP. It is ready since 2026-12-26 and switched off. A
 |---|---|
 | BR-PRE-001 | Cubiland has a free plan and Premium. Premium is a subscription that is paid every month or every year. |
 | BR-PRE-002 | Access to restricted content and features depends on the user's current entitlement. |
-| BR-PRE-003 | **Decided 2026-12-26:** Three things belong to Premium: the courses that need it (BR-PRE-011), the comparison of the months in the statistics (FR-STA-009), and two of the three weekly challenges. Everything else is free, also the beginner course, the timer, the solve history, the best times, the community and the shop. |
+| BR-PRE-003 | **Decided 2026-12-26:** Four things belong to Premium: the courses that need it (BR-PRE-011), the videos of the lessons (BR-PRE-012), the comparison of the months in the statistics (FR-STA-009), and two of the three weekly challenges. Everything else is free, also the beginner course, the timer, the solve history, the best times, the community and the shop. |
 | BR-PRE-004 | Premium status must be based on trusted subscription or entitlement data, not a client-provided flag. |
 | BR-PRE-005 | **Decided 2026-12-26:** A cancelled subscription lasts until the end of the time that is paid for. If a payment fails, Premium stays while Stripe tries it again, and ends when Stripe gives up. Refunds are made by hand at Stripe and are **TBD**. |
 | BR-PRE-006 | Premium must not be assumed to grant gameplay advantages through cosmetic purchases. |
@@ -243,6 +244,7 @@ Premium is not part of the MVP. It is ready since 2026-12-26 and switched off. A
 | BR-PRE-009 | **Decided 2026-12-26:** Deleting an account ends its subscription at once. If Stripe cannot be reached, the account is not deleted either, so that nobody pays for an account that is gone. |
 | BR-PRE-010 | **Decided 2026-12-26:** Nobody can have two subscriptions at the same time. There is no trial period. |
 | BR-PRE-011 | **Decided 2026-12-26:** A course belongs to Premium as a whole, because its lessons are completed one by one. These are Full CFOP and Advanced F2L; the beginner course stays free. Everyone can see what is in a course that needs Premium, but its lessons open only with it. Administrators can change which courses need it. |
+| BR-PRE-012 | **Decided 2026-12-26:** The videos of all lessons belong to Premium, also those of the free courses. The text of a free lesson and the cube beside it stay free. |
 
 The design names 4.99 € a month and 49.90 € a year. The real prices are those at Stripe, and the pages show them from there.
 

@@ -295,6 +295,11 @@ Premium is not part of the MVP. It is ready since 2026-12-26 and switched off. A
 - **When** they open the course and choose a lesson,
 - **Then** they see what the course teaches, and a question leads them to Premium in place of the lesson.
 
+### AC-PRE-07 — The video of a lesson
+- **Given** a lesson with moves is open to a user,
+- **When** they choose to watch it,
+- **Then** the cube does the moves of the lesson with its text as captions, or, if Premium is on and they do not have it, the page leads them to Premium and back to the text.
+
 ## 11. Administration
 
 **Decision confirmed 2026-12-22:** The admin panel is explicitly excluded from the MVP. It was added after it.

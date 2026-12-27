@@ -2,7 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import { Check } from 'lucide-react';
 
 import { useAuthStore } from '@/features/identity';
-import { type Course, coursesQuery } from '@/features/learning';
+import { type Course, coursesQuery, videoFrom, VideoPlayer } from '@/features/learning';
+import { SOLVED_CUBE } from '@/shared/lib/cubeState';
 import { formatLongDay } from '@/shared/lib/formatDate';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
@@ -11,6 +12,23 @@ import { ButtonLink } from '@/shared/ui';
 import { plansQuery, subscriptionQuery } from '../api/premiumApi';
 import { formatPrice } from '../lib/prices';
 import styles from './PremiumPage.module.css';
+
+/** A short video for everyone to try. */
+const SAMPLE = videoFrom(
+  [
+    {
+      title: 'Four moves',
+      scenes: [
+        {
+          type: 'moves',
+          notation: "R U R' U'",
+          description: 'After six rounds of these four moves, the cube is solved again.',
+        },
+      ],
+    },
+  ],
+  { cube: { state: SOLVED_CUBE }, isResult: false },
+);
 
 const LIST = new Intl.ListFormat('en-GB');
 
@@ -23,6 +41,7 @@ interface PlanRow {
 
 const ROWS: PlanRow[] = [
   { name: 'All algorithms and drills', free: true, premium: true },
+  { name: 'Video for every lesson with moves', free: false, premium: true },
   { name: 'Timer, sessions and solve history', free: true, premium: true },
   { name: 'Community, news and competitions', free: true, premium: true },
   { name: 'Stars, achievements and leaderboards', free: true, premium: true },
@@ -37,6 +56,7 @@ const PHONE_ROWS: PlanRow[] = [
   { name: 'Community and competitions', free: true, premium: true },
   { name: 'Stars and achievements', free: true, premium: true },
   { name: 'Best times', free: true, premium: true },
+  { name: 'Video lessons', free: false, premium: true },
   { name: 'Long-term trends', free: false, premium: true },
   { name: 'All weekly challenges', free: false, premium: true },
 ];
@@ -70,27 +90,32 @@ export function PremiumPage() {
   return (
     <main className={styles.page}>
       <section data-ground="mat" className={styles.mat}>
-        <h1 className={styles.title}>Premium</h1>
-        <p className={styles.lead}>
-          Learning to solve the cube stays free. Premium adds advanced courses, all weekly
-          challenges and trends over months.
-        </p>
-        {subscription ? (
-          <div className={styles.actions}>
-            <ButtonLink to="/account" kind="secondary">
-              Your plan
-            </ButtonLink>
-            <p className={styles.price}>
-              You have Premium
-              {subscription.is_cancelled && ` until ${formatLongDay(subscription.period_ends_at)}`}.
-            </p>
-          </div>
-        ) : (
-          <div className={styles.actions}>
-            <ButtonLink to="/premium/checkout">Get Premium</ButtonLink>
-            {monthly && <p className={styles.price}>{formatPrice(monthly)} a month</p>}
-          </div>
-        )}
+        <div>
+          <h1 className={styles.title}>Every step on video</h1>
+          <p className={styles.lead}>
+            Learning to solve the cube stays free. Premium adds video lessons, advanced courses, all
+            weekly challenges and trends over months.
+          </p>
+          {subscription ? (
+            <div className={styles.actions}>
+              <ButtonLink to="/account" kind="secondary">
+                Your plan
+              </ButtonLink>
+              <p className={styles.price}>
+                You have Premium
+                {subscription.is_cancelled &&
+                  ` until ${formatLongDay(subscription.period_ends_at)}`}
+                .
+              </p>
+            </div>
+          ) : (
+            <div className={styles.actions}>
+              <ButtonLink to="/premium/checkout">Get Premium</ButtonLink>
+              {monthly && <p className={styles.price}>{formatPrice(monthly)} a month</p>}
+            </div>
+          )}
+        </div>
+        <VideoPlayer video={SAMPLE} label="A sample of a video lesson" className={styles.video} />
       </section>
       <div data-ground="sheet" className={styles.sheet}>
         <table className={styles.table}>

@@ -64,7 +64,7 @@ What a public profile shows is defined in [BUSINESS_RULES.md](BUSINESS_RULES.md)
 | FR-LRN-006 | The system SHOULD allow a user to resume a course using persisted progress. | SHOULD |
 | FR-LRN-007 | The system MUST prevent access to unpublished content through normal user-facing routes. | MUST |
 | FR-LRN-008 | The system MUST check entitlement before serving Premium-restricted content. | MUST |
-| FR-LRN-009 | The system SHOULD support video lesson content if included in the approved release. | TBD |
+| FR-LRN-009 | The system SHOULD let entitled users watch a lesson with moves as a video, which they can pause, slow down and use with the keyboard. | SHOULD (Post-MVP) |
 | FR-LRN-010 | The system MAY support additional solving methods and puzzles in later releases. | TBD |
 
 Lessons are completed one by one (BR-LRN-004). The content schema is in [`backend/content/README.md`](../../backend/content/README.md), and what the courses about CFOP teach in BR-LRN-008 and BR-LRN-009.
