@@ -1,6 +1,8 @@
 .choice,
 .selected {
   display: inline-flex;
+  /* In some languages, the words are too long for one row. */
+  flex-wrap: wrap;
   gap: 2px;
   align-items: center;
   padding: 3px;

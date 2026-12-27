@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { ArrowLeft, BookOpen, ChartLine, Grid3x3, Repeat2, Timer, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
@@ -12,12 +14,12 @@ import { AccountMenu } from './AccountMenu';
 import styles from './AppLayout.module.css';
 import { usePageFrame } from './pageFrame';
 
-const LEARN = { to: '/courses', label: 'Learn', icon: BookOpen };
-const ALGORITHMS = { to: '/algorithms', label: 'Algorithms', icon: Grid3x3 };
-const PRACTICE = { to: '/practice', label: 'Practice', icon: Repeat2 };
-const TIMER = { to: '/timer', label: 'Timer', icon: Timer };
-const STATISTICS = { to: '/statistics', label: 'Statistics', icon: ChartLine };
-const COMMUNITY = { to: '/community', label: 'Community', icon: Users };
+const LEARN = { to: '/courses', label: t`Learn`, icon: BookOpen };
+const ALGORITHMS = { to: '/algorithms', label: t`Algorithms`, icon: Grid3x3 };
+const PRACTICE = { to: '/practice', label: t`Practice`, icon: Repeat2 };
+const TIMER = { to: '/timer', label: t`Timer`, icon: Timer };
+const STATISTICS = { to: '/statistics', label: t`Statistics`, icon: ChartLine };
+const COMMUNITY = { to: '/community', label: t`Community`, icon: Users };
 
 /**
  * The destinations that exist; the design's others join as their screens do. In
@@ -48,7 +50,7 @@ export function AppLayout() {
   return (
     <div className={cx(styles.layout, hasTabBar && styles.hasTabBar)}>
       <a href="#page" className={styles.skip}>
-        Skip to the page
+        <Trans>Skip to the page</Trans>
       </a>
       <header data-ground="mat" className={styles.bar}>
         <Link to="/" className={cx(styles.home, back && styles.largeOnly)}>
@@ -60,7 +62,7 @@ export function AppLayout() {
             {back.label}
           </Link>
         )}
-        <nav aria-label="Main" className={cx(styles.navigation, !hasTabBar && styles.largeOnly)}>
+        <nav aria-label={t`Main`} className={cx(styles.navigation, !hasTabBar && styles.largeOnly)}>
           {destinations.map(({ to, label, icon: Icon }) => (
             <NavLink key={to} to={to} className={styles.destination}>
               <Icon aria-hidden="true" size={24} className={styles.icon} />
@@ -72,7 +74,7 @@ export function AppLayout() {
         <div className={cx(styles.account, !account && styles.largeOnly)}>
           {signedIn && (
             <NavLink to="/shop" className={cx(styles.shop, styles.largeOnly)}>
-              Shop
+              <Trans>Shop</Trans>
             </NavLink>
           )}
           {signedIn ? <AccountMenu /> : <VisitorActions from={pathname + search} />}
@@ -95,7 +97,7 @@ function VisitorActions({ from }: { from: string }) {
   return (
     <>
       <Link to="/login" state={state} className={styles.signIn}>
-        Sign in
+        <Trans>Sign in</Trans>
       </Link>
       <ButtonLink
         to="/register"
@@ -104,7 +106,7 @@ function VisitorActions({ from }: { from: string }) {
         size="small"
         className={cx(styles.register, styles.largeOnly)}
       >
-        Create account
+        <Trans>Create account</Trans>
       </ButtonLink>
     </>
   );

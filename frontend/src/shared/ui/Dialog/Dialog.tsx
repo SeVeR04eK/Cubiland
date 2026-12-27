@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { X } from 'lucide-react';
 import {
   type MouseEvent,
@@ -134,7 +135,7 @@ export function Dialog(props: DialogProps) {
             </h2>
             {sheet && (
               <IconButton
-                label={closeLabel ?? 'Close'}
+                label={closeLabel ?? t`Close`}
                 variant="ghost"
                 icon={<X size={24} />}
                 className={styles.close}

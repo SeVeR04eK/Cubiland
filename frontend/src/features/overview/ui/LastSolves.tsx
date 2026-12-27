@@ -1,3 +1,5 @@
+import { plural, t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import type { CSSProperties } from 'react';
 
 import { useTimeDecimals } from '@/features/settings';
@@ -10,7 +12,6 @@ import {
   SolveLink,
   sourceSearch,
 } from '@/features/solving';
-import { countOf } from '@/shared/lib/countOf';
 import { cx } from '@/shared/lib/cx';
 import { type Puzzle, puzzleName, USUAL_PUZZLE } from '@/shared/lib/puzzles';
 import { TextLink } from '@/shared/ui';
@@ -37,8 +38,10 @@ export function LastSolves({ solves: latest, puzzle }: LastSolvesProps) {
   if (!latest) {
     return (
       <section aria-labelledby="last-solves">
-        <Head title="Last solves" puzzle={puzzle} />
-        <p className={styles.failure}>Your last solves could not be loaded.</p>
+        <Head title={titleOf(null, puzzle)} puzzle={puzzle} />
+        <p className={styles.failure}>
+          <Trans>Your last solves could not be loaded.</Trans>
+        </p>
       </section>
     );
   }
@@ -47,7 +50,7 @@ export function LastSolves({ solves: latest, puzzle }: LastSolvesProps) {
   const count = latest.length;
   return (
     <section aria-labelledby="last-solves">
-      <Head title={count === 1 ? 'Your last solve' : `Last ${count} solves`} puzzle={puzzle} />
+      <Head title={titleOf(count, puzzle)} puzzle={puzzle} />
       <div className={styles.chart}>
         <Lines chart={chart} />
         <ol aria-labelledby="last-solves" className={styles.solves}>
@@ -67,7 +70,11 @@ export function LastSolves({ solves: latest, puzzle }: LastSolvesProps) {
               <span className={styles.time}>
                 <SolveLink solveId={id} source={puzzle}>
                   {shortTime(result, decimals)}
-                  {isBest && <span className="visually-hidden">, the best</span>}
+                  {isBest && (
+                    <span className="visually-hidden">
+                      <Trans>, the best</Trans>
+                    </span>
+                  )}
                 </SolveLink>
               </span>
             </li>
@@ -79,16 +86,33 @@ export function LastSolves({ solves: latest, puzzle }: LastSolvesProps) {
   );
 }
 
+/** Without a number while the solves load. */
+function titleOf(count: number | null, puzzle: Puzzle): string {
+  const cube = puzzleName(puzzle);
+  if (puzzle === USUAL_PUZZLE) {
+    if (count === null) return t`Last solves`;
+    return plural(count, { one: 'Your last solve', other: 'Last # solves' });
+  }
+  if (count === null) return t`Last solves with the ${cube}`;
+  return plural(count, {
+    one: `Your last solve with the ${cube}`,
+    other: `Last # solves with the ${cube}`,
+  });
+}
+
 function Head({ title, puzzle }: { title: string; puzzle: Puzzle }) {
   return (
     <div className={styles.head}>
       <h2 id="last-solves" className={styles.heading}>
         {title}
-        {puzzle !== USUAL_PUZZLE && ` with the ${puzzleName(puzzle)}`}
       </h2>
       <TextLink to={`/statistics/history${sourceSearch(puzzle)}`} className={styles.history}>
-        <span className={styles.largeOnly}>Solve history</span>
-        <span className={styles.phoneOnly}>History</span>
+        <span className={styles.largeOnly}>
+          <Trans>Solve history</Trans>
+        </span>
+        <span className={styles.phoneOnly}>
+          <Trans>History</Trans>
+        </span>
       </TextLink>
     </div>
   );
@@ -130,20 +154,30 @@ function Note({
   if (average === null) {
     return (
       <p className={styles.note}>
-        Your first average of 12 comes after {countOf(LATEST_SOLVES - count, 'more solve')}.
+        {plural(LATEST_SOLVES - count, {
+          one: 'Your first average of 12 comes after # more solve.',
+          other: 'Your first average of 12 comes after # more solves.',
+        })}
       </p>
     );
   }
   if (average === DNF) {
     return (
-      <p className={styles.note}>No average of the last 12: more than one of them has no time.</p>
+      <p className={styles.note}>
+        <Trans>No average of the last 12: more than one of them has no time.</Trans>
+      </p>
     );
   }
   return (
     <p className={styles.note}>
-      Blue line: your average of <span className={styles.largeOnly}>the last </span>12,{' '}
-      {formatAverage(average, decimals)}.
-      <span className={styles.largeOnly}> The best and the slowest solve are left out of it.</span>
+      <Trans>
+        Blue line: your average of <span className={styles.largeOnly}>the last </span>12,{' '}
+        {formatAverage(average, decimals)}.
+        <span className={styles.largeOnly}>
+          {' '}
+          The best and the slowest solve are left out of it.
+        </span>
+      </Trans>
     </p>
   );
 }
@@ -153,18 +187,22 @@ export function NoSolves() {
   return (
     <section aria-labelledby="last-solves">
       <h2 id="last-solves" className={styles.heading}>
-        No solves yet
+        <Trans>No solves yet</Trans>
       </h2>
       <p className={styles.firstDay}>
-        Your last twelve solves appear here. A first time of several minutes is normal, and it is
-        the one you will enjoy looking back at.
+        <Trans>
+          Your last twelve solves appear here. A first time of several minutes is normal, and it is
+          the one you will enjoy looking back at.
+        </Trans>
       </p>
       <div aria-hidden="true" className={styles.places}>
         {Array.from({ length: LATEST_SOLVES }, (_, index) => (
           <span key={index} />
         ))}
       </div>
-      <TextLink to="/timer">Open the timer</TextLink>
+      <TextLink to="/timer">
+        <Trans>Open the timer</Trans>
+      </TextLink>
     </section>
   );
 }

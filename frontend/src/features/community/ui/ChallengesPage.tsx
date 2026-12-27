@@ -1,10 +1,11 @@
+import { plural, t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import { Check } from 'lucide-react';
 
 import { useAuthStore } from '@/features/identity';
 import { CoinIcon } from '@/features/shop';
 import { useFeature } from '@/services/features';
-import { countOf } from '@/shared/lib/countOf';
 import { formatClock, formatLongDay } from '@/shared/lib/formatDate';
 import { loadFailure } from '@/shared/lib/loadFailure';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
@@ -21,12 +22,13 @@ import styles from './ChallengesPage.module.css';
 
 /** The tasks of this week, and how far the user has come with them. */
 export function ChallengesPage() {
-  usePageTitle('Weekly challenges');
+  usePageTitle(t`Weekly challenges`);
   const signedIn = useAuthStore((state) => state.status === 'authenticated');
   const own = useQuery({ ...ownChallengesQuery(), enabled: signedIn });
   const everyones = useQuery({ ...challengesQuery(), enabled: !signedIn });
   const week = signedIn ? own.data : everyones.data;
   const hasPremium = useFeature('premium');
+  const completed = own.data?.completed_count ?? 0;
   const hasLocked = own.data?.items.some(({ is_locked }) => is_locked);
   const { hasFailed, isRetrying, retry } = loadFailure([signedIn ? own : everyones]);
 
@@ -34,11 +36,11 @@ export function ChallengesPage() {
     return (
       <MatPage
         cube="stuck"
-        title="The challenges did not load"
-        text="What you have done is safe. Check your connection, then load them again."
+        title={t`The challenges did not load`}
+        text={t`What you have done is safe. Check your connection, then load them again.`}
         actions={
-          <Button loading={isRetrying} loadingLabel="Loading" onClick={retry}>
-            Load them again
+          <Button loading={isRetrying} loadingLabel={t`Loading`} onClick={retry}>
+            <Trans>Load them again</Trans>
           </Button>
         }
       />
@@ -47,7 +49,9 @@ export function ChallengesPage() {
 
   return (
     <div data-ground="sheet" className={styles.sheet}>
-      <h1 className={styles.title}>Challenges of the week</h1>
+      <h1 className={styles.title}>
+        <Trans>Challenges of the week</Trans>
+      </h1>
       {week ? (
         <ul className={styles.challenges}>
           {week.items.map((challenge) => (
@@ -59,32 +63,42 @@ export function ChallengesPage() {
       )}
       <div className={styles.about}>
         <p>
-          The same three for everyone.
+          <Trans>The same three for everyone.</Trans>{' '}
           {week &&
-            ` New ones come on ${formatLongDay(week.ends_at)} at ${formatClock(week.ends_at)}.`}
+            t`New ones come on ${formatLongDay(week.ends_at)} at ${formatClock(week.ends_at)}.`}
         </p>
         {signedIn ? (
           <p>
-            {hasLocked && 'The first one is free. '}
-            Each one brings 20 coins for the <TextLink to="/shop">shop</TextLink>.
-            {own.data &&
-              own.data.completed_count > 0 &&
-              ` You have completed ${countOf(own.data.completed_count, 'challenge')} so far.`}
+            {hasLocked && t`The first one is free.`}{' '}
+            <Trans>
+              Each one brings 20 coins for the <TextLink to="/shop">shop</TextLink>.
+            </Trans>{' '}
+            {completed > 0 &&
+              plural(completed, {
+                one: 'You have completed # challenge so far.',
+                other: 'You have completed # challenges so far.',
+              })}
           </p>
         ) : (
           <p>
-            <TextLink to="/register">Create an account</TextLink> to take part. Each one brings 20
-            coins for the shop.
+            <Trans>
+              <TextLink to="/register">Create an account</TextLink> to take part. Each one brings 20
+              coins for the shop.
+            </Trans>
             {hasPremium && (
               <>
                 {' '}
-                The first one is free, and the others are part of{' '}
-                <TextLink to="/premium">Premium</TextLink>.
+                <Trans>
+                  The first one is free, and the others are part of{' '}
+                  <TextLink to="/premium">Premium</TextLink>.
+                </Trans>
               </>
             )}
           </p>
         )}
-        <p className={styles.note}>Days and weeks begin at midnight in UTC.</p>
+        <p className={styles.note}>
+          <Trans>Days and weeks begin at midnight in UTC.</Trans>
+        </p>
       </div>
     </div>
   );
@@ -103,8 +117,13 @@ function Row({ challenge }: { challenge: Challenge | OwnChallenge }) {
       {'current' in challenge && <Progress challenge={challenge} />}
       <p className={styles.coins}>
         <CoinIcon />
-        <span className="visually-hidden">Brings</span> 20{' '}
-        <span className="visually-hidden">coins</span>
+        <span className="visually-hidden">
+          <Trans>Brings</Trans>
+        </span>{' '}
+        20{' '}
+        <span className="visually-hidden">
+          <Trans>coins</Trans>
+        </span>
       </p>
     </li>
   );
@@ -115,7 +134,9 @@ function Progress({ challenge }: { challenge: OwnChallenge }) {
   if (is_locked) {
     return (
       <p className={styles.locked}>
-        Part of <TextLink to="/premium">Premium</TextLink>
+        <Trans>
+          Part of <TextLink to="/premium">Premium</TextLink>
+        </Trans>
       </p>
     );
   }
@@ -123,14 +144,16 @@ function Progress({ challenge }: { challenge: OwnChallenge }) {
     return (
       <p className={styles.completed}>
         <Check aria-hidden="true" size={20} />
-        Done on {formatLongDay(completed_at)}
+        <Trans>Done on {formatLongDay(completed_at)}</Trans>
       </p>
     );
   }
   return (
     <div className={styles.progress}>
       <p>
-        {current} of {target}
+        <Trans>
+          {current} of {target}
+        </Trans>
       </p>
       <div aria-hidden="true" className={styles.bar}>
         <div
@@ -146,7 +169,7 @@ function Loading() {
   return (
     <div className={styles.challenges}>
       <p role="status" className="visually-hidden">
-        Loading the challenges
+        <Trans>Loading the challenges</Trans>
       </p>
       {Array.from({ length: 3 }, (_, index) => (
         <div key={index} aria-hidden="true" className={styles.challenge}>

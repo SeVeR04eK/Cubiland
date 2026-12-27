@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useEffect } from 'react';
 import { useRouteError } from 'react-router';
 
@@ -14,13 +16,15 @@ export function RouteErrorPage() {
   return (
     <MatPage
       cube="stuck"
-      title="The page got stuck"
-      text="Something went wrong while loading it. Your saved solves and lessons are not affected."
+      title={t`The page got stuck`}
+      text={t`Something went wrong while loading it. Your saved solves and lessons are not affected.`}
       actions={
         <>
-          <Button onClick={() => window.location.reload()}>Load it again</Button>
+          <Button onClick={() => window.location.reload()}>
+            <Trans>Load it again</Trans>
+          </Button>
           <ButtonLink to="/" kind="secondary">
-            Go to the overview
+            <Trans>Go to the overview</Trans>
           </ButtonLink>
         </>
       }

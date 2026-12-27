@@ -1,3 +1,5 @@
+import { plural, t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { Link } from 'react-router';
 
 import { useTimeDecimals } from '@/features/settings';
@@ -8,7 +10,6 @@ import {
   type StatisticsTimes,
   toAverage,
 } from '@/features/solving';
-import { countOf } from '@/shared/lib/countOf';
 import { formatLongDay, formatRecentDay, isToday } from '@/shared/lib/formatDate';
 import { numberWordCapital } from '@/shared/lib/numberWords';
 import { TextLink } from '@/shared/ui';
@@ -73,7 +74,7 @@ export function BestTimes(props: BestTimesProps) {
                 <span className={styles.time}>{formatAverage(toAverage(best), decimals)}</span>
                 <time dateTime={best.last_solved_at} className={styles.quiet}>
                   {isToday(best.last_solved_at) ? (
-                    'Today'
+                    t`Today`
                   ) : (
                     <>
                       <span className={styles.largeOnly}>{formatLongDay(best.last_solved_at)}</span>
@@ -84,20 +85,29 @@ export function BestTimes(props: BestTimesProps) {
                   )}
                 </time>
                 <span className={styles.now}>
-                  {current && <>now {formatAverage(toAverage(current), decimals)}</>}
+                  {current && (
+                    <>
+                      <Trans>now {formatAverage(toAverage(current), decimals)}</Trans>
+                    </>
+                  )}
                 </span>
                 <TextLink to={to} className={styles.link}>
                   <span className={styles.largeOnly}>
-                    {metric === 'SINGLE' ? 'See solve' : 'See solves'}
+                    {metric === 'SINGLE' ? t`See solve` : t`See solves`}
                   </span>
                   <span className={styles.phoneOnly}>
-                    {metric === 'SINGLE' ? 'Solve' : 'Solves'}
+                    {metric === 'SINGLE' ? t`Solve` : t`Solves`}
                   </span>
-                  <span className="visually-hidden"> of the best {label}</span>
+                  <span className="visually-hidden">
+                    {' '}
+                    <Trans>of the best {label}</Trans>
+                  </span>
                 </TextLink>
               </>
             ) : (
-              <span className={styles.missing}>{countOf(missing, 'more solve')} to go</span>
+              <span className={styles.missing}>
+                {plural(missing, { one: '# more solve to go', other: '# more solves to go' })}
+              </span>
             )}
           </li>
         ))}
@@ -119,7 +129,7 @@ export function FirstTimes(props: BestTimesProps) {
       </h2>
       <ul className={styles.rows}>
         {rowsOf(props).map(({ metric, label, solves, best, to, missing }) => {
-          const more = `${missing === 1 ? 'one' : missing} more ${missing === 1 ? 'solve' : 'solves'}`;
+          const more = plural(missing, { one: 'one more solve', other: '# more solves' });
           return (
             <li key={metric} className={styles.firstRow}>
               <span className={styles.label}>{label}</span>
@@ -130,9 +140,12 @@ export function FirstTimes(props: BestTimesProps) {
                   <Link to={to} className={styles.rowLink}>
                     {solves === 1
                       ? best.is_dnf
-                        ? 'No solve with a time yet'
-                        : 'Your fastest solve'
-                      : `${numberWordCapital(solves)} solves in a row`}
+                        ? t`No solve with a time yet`
+                        : t`Your fastest solve`
+                      : plural(solves, {
+                          one: `${numberWordCapital(solves)} solve in a row`,
+                          other: `${numberWordCapital(solves)} solves in a row`,
+                        })}
                   </Link>
                 </>
               ) : solves <= MOST_STICKERS ? (

@@ -1,3 +1,4 @@
+import { language, withinSentence } from '@/shared/i18n';
 import { type CubeState, cubeStateFromMoves, solvedCube } from './cubeState';
 
 /** The cubes that a session can be for, as the API names them. */
@@ -26,7 +27,8 @@ export const puzzleInAddress = (puzzle: Puzzle) => puzzleName(puzzle).replaceAll
 /** Names the cube in a title, such as "4×4×4 personal best", unless it is the usual one. */
 export function titleFor(puzzle: Puzzle, title: string): string {
   if (puzzle === USUAL_PUZZLE) return title;
-  return `${puzzleName(puzzle)} ${title.charAt(0).toLowerCase()}${title.slice(1)}`;
+  const cube = puzzleName(puzzle);
+  return language === 'en' ? `${cube} ${withinSentence(title)}` : `${cube}: ${title}`;
 }
 
 export const solvedPuzzle = (puzzle: Puzzle): CubeState => solvedCube(LAYERS[puzzle]);

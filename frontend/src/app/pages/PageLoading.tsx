@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+
 import { BareLayout } from '../layout/BareLayout';
 import styles from './PageLoading.module.css';
 
@@ -6,7 +8,7 @@ interface PageLoadingProps {
 }
 
 /** Shown while a lazy route's code or the session loads. */
-export function PageLoading({ description = 'Loading the page' }: PageLoadingProps) {
+export function PageLoading({ description = t`Loading the page` }: PageLoadingProps) {
   return (
     <BareLayout>
       <main data-ground="mat" className={styles.page}>
