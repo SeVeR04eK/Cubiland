@@ -17,6 +17,7 @@ app = Celery(
         "src.infrastructure.celery_app.email_tasks",
         "src.infrastructure.celery_app.media_tasks",
         "src.infrastructure.celery_app.monitoring_tasks",
+        "src.infrastructure.celery_app.reminder_tasks",
         "src.infrastructure.celery_app.analytics_tasks",
     ],
 )
@@ -69,6 +70,10 @@ app.conf.update(
         "delete-old-messages": {
             "task": "community.delete_old_messages",
             "schedule": crontab(hour=2, minute=45),
+        },
+        "send-lesson-reminders": {
+            "task": "reminders.send_due",
+            "schedule": crontab(minute="*/5"),
         },
         "send-heartbeat": {
             "task": "monitoring.heartbeat",

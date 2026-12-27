@@ -65,6 +65,17 @@ class CourseProgress:
         return cls(course_id, lessons, next_lesson_id)
 
     @property
+    def last_activity_at(self) -> datetime | None:
+        """When the user last opened a lesson for the first time or completed one."""
+        moments = [
+            moment
+            for lesson in self.lessons
+            for moment in (lesson.started_at, lesson.completed_at)
+            if moment is not None
+        ]
+        return max(moments, default=None)
+
+    @property
     def completed_lesson_count(self) -> int:
         return sum(
             lesson.status is LessonProgressStatus.COMPLETED for lesson in self.lessons
