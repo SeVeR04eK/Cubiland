@@ -1,7 +1,11 @@
 from contextlib import AbstractAsyncContextManager
 from typing import Protocol
 
-from src.modules.community.domain import ReportRepository, StandingRepository
+from src.modules.community.domain import (
+    CompetitionRepository,
+    ReportRepository,
+    StandingRepository,
+)
 from src.modules.user_profiles.domain import UserProfileRepository
 
 
@@ -11,5 +15,6 @@ class CommunityUnitOfWork(Protocol):
     profiles: UserProfileRepository
     reports: ReportRepository
     standings: StandingRepository
+    competitions: CompetitionRepository
 
     def transaction(self) -> AbstractAsyncContextManager[CommunityUnitOfWork]: ...

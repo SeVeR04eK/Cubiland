@@ -107,6 +107,12 @@ const PAGES: PublicPage[] = [
       'The fastest single solves and averages on the 3×3×3 cube, and the most stars, of everyone on Cubiland with a public profile.',
   },
   {
+    path: '/community/competition',
+    title: 'Weekly competition',
+    description:
+      'Five solves of the 3×3×3 cube every week, with the same five scrambles for everyone. The average counts, and the results are open to all.',
+  },
+  {
     path: '/community/challenges',
     title: 'Weekly challenges',
     description:

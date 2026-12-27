@@ -400,7 +400,7 @@ The backend validates allowed values. The frontend must not be treated as the so
 |---|---|---|---|
 | GET | `/users/me/data` | Download everything that is kept about the user | Authenticated |
 
-The answer is one JSON object, sent as the attachment `cubiland-data.json`. `exported_at` is the time of the download. Every other member is a list of records, also where there is only one: `account`, `email_changes`, `sign_ins`, `profile`, `settings`, `lessons`, `solve_sessions`, `solves`, `algorithm_attempts`, `algorithm_marks`, `chosen_algorithms`, `drill_results`, `achievements`, `goals`, `challenges`, `coins`, `look`, and `reports`.
+The answer is one JSON object, sent as the attachment `cubiland-data.json`. `exported_at` is the time of the download. Every other member is a list of records, also where there is only one: `account`, `email_changes`, `sign_ins`, `profile`, `settings`, `lessons`, `solve_sessions`, `solves`, `algorithm_attempts`, `algorithm_marks`, `chosen_algorithms`, `drill_results`, `achievements`, `goals`, `challenges`, `competitions`, `coins`, `look`, and `reports`.
 
 All lists describe the same moment. Hashes of passwords and tokens are left out, and so are the emails that were sent to the user. The answer is sent while it is read from the database, so a failure in the middle ends it early and the JSON is then not complete.
 
@@ -1326,6 +1326,68 @@ A report is `{"text": "…"}` with 1 to 500 characters, and answers with `204 No
 
 One's own place takes the latest solves into account, and brings them to the leaderboard as well: `{"is_visible": true, "place": 14, "value": 9120}`. `place` and `value` are `null` without anything to rank, and also when `is_visible` is `false`, because others do not see the profile.
 
+### 15.3 Weekly Competition
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| GET | `/competition/results?week={monday}` | List the first hundred places of a week | Public |
+| GET | `/competition/me` | Retrieve one's own solves of this week and the next cube | Authenticated |
+| POST | `/competition/me/solves` | Save the solve of that cube | Authenticated |
+
+`GET /competition/results`
+
+```json
+{
+  "week": "2026-12-21",
+  "starts_at": "2026-12-21T00:00:00Z",
+  "ends_at": "2026-12-28T00:00:00Z",
+  "is_running": true,
+  "is_first": true,
+  "items": [
+    {
+      "place": 1,
+      "average_ms": 9120,
+      "best_ms": 8200,
+      "solves": [
+        { "duration_ms": 9340, "penalty": "NONE" },
+        { "duration_ms": 8200, "penalty": "NONE" },
+        { "duration_ms": 9010, "penalty": "NONE" },
+        { "duration_ms": 10480, "penalty": "NONE" },
+        { "duration_ms": 7010, "penalty": "PLUS_TWO" }
+      ],
+      "person": { "username": "marta_cubes", "display_name": "Marta", "avatar_media_id": null }
+    }
+  ]
+}
+```
+
+- `week` is a Monday and defaults to that of this week. A week without a competition is answered with `404`.
+- `solves` holds all five in their order.
+- `average_ms` is `null` for a DNF, and `best_ms` when every solve is a DNF.
+
+`GET /competition/me`
+
+```json
+{
+  "week": "2026-12-21",
+  "ends_at": "2026-12-28T00:00:00Z",
+  "solves": [{ "duration_ms": 9340, "penalty": "PLUS_TWO" }],
+  "next_cube": {
+    "corners": { "pieces": [7, 3, 4, 2, 5, 0, 6, 1], "orientation": [2, 0, 2, 2, 2, 2, 0, 2] },
+    "edges": { "pieces": [5, 3, 0, 8, 9, 10, 6, 7, 4, 2, 1, 11], "orientation": [1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0] }
+  },
+  "average_ms": null,
+  "best_ms": 11340,
+  "is_visible": true,
+  "place": null
+}
+```
+
+- `next_cube` is the state to scramble the cube to and not a list of moves, because only the client can search for them. It is `null` after the fifth solve. The numbers are those of cubing.js: `pieces` names the piece in each place, and `orientation` how often it is turned.
+- `average_ms` and `place` stay `null` until the fifth solve. `place` is also `null` when `is_visible` is `false`.
+
+`POST /competition/me/solves` takes `{"week": "2026-12-21", "number": 2, "duration_ms": 9340, "penalty": "NONE"}` and answers like `GET /competition/me`. `number` begins with 1. `409` is returned when the week is over, when the solve was already saved with another time, and when it is not the next one. Sending the same solve again changes nothing.
+
 ## 16. Authorization Rules
 
 The API uses role-based access control with the roles `USER` and `ADMIN`.
@@ -1334,6 +1396,7 @@ The API uses role-based access control with the roles `USER` and `ADMIN`.
 |---|---|---|
 | Own profile | Read / Update | Read / Update |
 | Visible profiles of others | Read / Report | Read / Report / Hide |
+| Own competition solves | Read / Create | Read / Create |
 | Own settings | Read / Update | Read / Update |
 | Published courses and lessons | Read | Read |
 | Own learning progress | Read / Update | Read / Update |

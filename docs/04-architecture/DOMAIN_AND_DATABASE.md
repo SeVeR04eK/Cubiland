@@ -67,6 +67,7 @@ The core domain is divided into the following areas:
 | Algorithms | AlgorithmAttempt |
 | Progression | AchievementAward, CompletedChallenge, Goal |
 | Shop | CoinEntry, Look |
+| Community | Report, Standing, Competition, CompetitionEntry |
 | Analytics | DailyCount |
 
 ## 4. Core Entities
@@ -563,6 +564,33 @@ Attributes:
 
 The three together are the primary key. `week` is the Monday it begins with, and `kind` is `SOLVES`, `SOLVE_DAYS`, `ALGORITHMS`, `CASES` or `DRILLS`. Which challenges a week has follows from its date, so there is no table of them. The progress of a challenge is not stored, because it follows from the solves, attempts and drills. Rows never change and are deleted with the account.
 
+### 4.25 Competition
+
+Represents the competition of a week.
+
+Attributes:
+
+- `week`
+- `cubes`
+
+`week` is the Monday it begins with and the primary key. `cubes` holds the states of the five cubes as JSON. A competition never changes.
+
+### 4.26 CompetitionEntry
+
+Represents what a user has solved in a competition.
+
+Attributes:
+
+- `user_id`
+- `week`
+- `durations_ms`
+- `penalties`
+- `finished_at`
+- `average_ms`
+- `best_ms`
+
+The user and the week together are the primary key. `durations_ms` and `penalties` hold the measured time and the penalty of each solve in the order of the cubes. `finished_at` is set with the fifth solve. `average_ms` and `best_ms` follow from the solves and are stored to rank the entries; `NULL` stands for a DNF. Entries are deleted with the account.
+
 ## 5. Entity Relationships
 
 The main relationships are:
@@ -591,6 +619,8 @@ The main relationships are:
 | Lesson → MediaAsset | Many-to-Many, by the image blocks of the content |
 | User → Report | One-to-Many (as reporter and as reported) |
 | User → CompletedChallenge | One-to-Many |
+| User → CompetitionEntry | One-to-Many (one for each week) |
+| Competition → CompetitionEntry | One-to-Many, by the week |
 | User → Standing | One-to-Many (at most one for each leaderboard) |
 | UserProfile → MediaAsset | Zero-or-One (the profile picture) |
 
@@ -645,6 +675,7 @@ The following uniqueness requirements apply:
 - A user must have at most one settings record.
 - A user must have at most one progress record per lesson.
 - A user must have at most one award per achievement.
+- A user must have at most one competition entry per week.
 - A user must have at most one coin entry per achievement, challenge of a week, lesson and item.
 - A user must have at most one look.
 - Role identifiers must be unique.
@@ -788,7 +819,6 @@ Potential future entities include:
 - Exercise.
 - TrainingSession.
 - Subscription.
-- Competition.
 
 These entities are not part of the initial MVP database scope unless explicitly approved later.
 

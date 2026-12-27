@@ -165,12 +165,12 @@ The items, their prices and the rules for using them are defined in [BUSINESS_RU
 |---|---|---|
 | FR-CHL-001 | The system SHOULD display the challenges of the week and their rules to everyone. | SHOULD |
 | FR-CHL-002 | The system SHOULD show users their progress in the challenges and reward completed ones with coins. | SHOULD |
-| FR-CMP-001 | The system MAY support competitions with defined eligibility, time windows, and result rules. | TBD |
+| FR-CMP-001 | The system SHOULD hold a competition every week with the same scrambles for everyone, and publish its results. | SHOULD |
 | FR-CMP-002 | The system SHOULD provide leaderboards for the best times and the stars. | SHOULD |
 | FR-COM-001 | The system MAY provide community discussion or chat capabilities. | TBD |
 | FR-COM-002 | If community features are released, the system MUST provide an approved moderation and reporting mechanism. | MUST |
 
-Competition formats are TBD. The rules of the challenges and the leaderboards are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), section 12, and reports and moderation are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), section 13.
+The rules of the challenges, the competitions and the leaderboards are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), section 12, and reports and moderation are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), section 13.
 
 ## 12. Content Discovery and Localisation
 

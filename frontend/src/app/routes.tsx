@@ -21,7 +21,13 @@ import {
   LessonPage,
 } from '@/features/learning';
 import { DrillPage, DrillResultPage, PracticePage } from '@/features/practice';
-import { ChallengesPage, CommunityLayout, LeaderboardPage } from '@/features/community';
+import {
+  ChallengesPage,
+  CompetitionPage,
+  CompetitionTimer,
+  CommunityLayout,
+  LeaderboardPage,
+} from '@/features/community';
 import {
   AccountPage,
   ChangeEmailPage,
@@ -255,7 +261,22 @@ export const routes: RouteObject[] = [
                 element: <CommunityLayout />,
                 children: [
                   { index: true, element: <LeaderboardPage /> },
+                  { path: 'competition', element: <CompetitionPage /> },
                   { path: 'challenges', element: <ChallengesPage /> },
+                ],
+              },
+              {
+                element: <RequireAuth />,
+                children: [
+                  {
+                    path: 'community/competition/solve',
+                    element: <CompetitionTimer />,
+                    handle: {
+                      back: { label: 'Results', to: () => '/community/competition' },
+                      tabBar: false,
+                      account: false,
+                    } satisfies PageFrame,
+                  },
                 ],
               },
               { path: 'people/:username', element: <PersonPage /> },

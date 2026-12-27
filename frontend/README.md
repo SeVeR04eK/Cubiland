@@ -575,6 +575,9 @@ To add an item, add it to the API, to `ItemId` and `lib/items.ts`, and to
 - **`/community`** ranks everyone with a public profile. `LeaderboardPage` asks for
   the user's own place first, because that brings their latest solves to the
   leaderboard. `PersonName` is a user in a list, with the way to their profile.
+- **`/community/competition`** shows the results of the weekly competition.
+  `CompetitionTimer` is `TimerScreen` of the solving feature with the cubes of the
+  week: the API sends the state of a cube, and `useScrambleTo` finds the moves.
 - **`/community/challenges`** shows the three challenges of the week and how far the
   user has come. Their texts are in `lib/challenges.ts`; the API chooses and counts
   them.

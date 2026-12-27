@@ -199,7 +199,15 @@ The leaderboards are open to everyone at `/community`: the user chooses what is 
 
 The challenges of the week are at `/community/challenges`. Nobody has to join: the page counts what the user has saved since Monday, and leads to where each challenge is done. The coins of a completed one are credited when the user next opens the page or the shop.
 
-Competition formats, scheduling, and eligibility are TBD.
+The competition of the week is at `/community/competition`:
+
+1. System shows the results so far, the rules and the end of the competition. Everyone can read them.
+2. User starts, and the timer shows the first of the five scrambles.
+3. User solves the cube, chooses a penalty where there is one, and saves the solve. It stays as it is.
+4. System shows the next scramble. The user can leave after any saved solve and go on later in the week.
+5. After the fifth solve the system leads back to the results and shows the average and the place.
+
+Users with a private profile can take part and read why they have no place. The results of earlier weeks can be opened from the same page.
 
 ## 15. Flow: Community Features
 

@@ -43,3 +43,21 @@
     color: var(--ink);
   }
 }
+
+/* One row that a finger moves. A second one would take room from the page. */
+@media (max-width: 959px) {
+  .tabs {
+    flex-wrap: nowrap;
+    gap: 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tab {
+    flex: none;
+  }
+
+  .tab:focus-visible {
+    outline-offset: -3px;
+  }
+}

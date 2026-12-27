@@ -50,8 +50,9 @@ export function PublicProfile({ user }: { user: CurrentUser }) {
       </div>
       <p id="public-profile-text" className={styles.explanation}>
         If on, everyone can see your picture, names, bio, best times, stars and patterns, and you
-        have a place on the <TextLink to="/community">leaderboards</TextLink>. Your email, sessions
-        and single solves stay private. The <TextLink to="/rules">community rules</TextLink> apply.
+        have a place on the <TextLink to="/community">leaderboards</TextLink> and in competitions.
+        Your email, sessions and other solves stay private. The{' '}
+        <TextLink to="/rules">community rules</TextLink> apply.
       </p>
       {user.is_hidden && (
         <p className={styles.explanation}>

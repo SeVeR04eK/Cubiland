@@ -25,9 +25,11 @@ import {
   saveUnsavedSolves,
   useUnsavedSolves,
 } from '../model/unsavedSolves';
+import { useGivenScramble } from '../model/useGivenScramble';
 import { useMemberSolves } from '../model/useMemberSolves';
 import { useOfflineNote } from '../model/useOfflineNote';
 import { useOpenGoals } from '../model/useOpenGoals';
+import { useScrambles } from '../model/useScrambles';
 import { LeaveQuestion } from './LeaveQuestion';
 import { SessionPicker } from './SessionPicker';
 import { Sessions } from './Sessions';
@@ -53,6 +55,7 @@ interface LastSolve {
  */
 export function MemberTimer({ userId }: { userId: string }) {
   const queryClient = useQueryClient();
+  const scrambles = useScrambles(useGivenScramble());
   const isPhone = usePhoneLayout();
   const decimals = useTimeDecimals();
   const inspects = useTimerSettings().inspection !== 'OFF';
@@ -223,6 +226,7 @@ export function MemberTimer({ userId }: { userId: string }) {
     <>
       <TimerScreen
         hasSettings
+        scrambles={scrambles}
         lastSolve={lastSolve}
         isRecord={remark?.kind === 'record'}
         paused={sessionsIntent !== null && isPhone}
@@ -296,9 +300,10 @@ export function MemberTimer({ userId }: { userId: string }) {
       {last?.isOptional && (
         <LeaveQuestion
           solve={last.solve}
-          onSave={() => {
+          onSave={(leave) => {
             setLast({ ...last, isOptional: false });
             save(last.solve);
+            leave();
           }}
         />
       )}

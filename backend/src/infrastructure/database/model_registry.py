@@ -12,7 +12,12 @@ from src.modules.algorithms.infrastructure.models import (
     ChosenAlgorithmModel,
 )
 from src.modules.analytics.infrastructure.models import DailyCountModel
-from src.modules.community.infrastructure.models import ReportModel, StandingModel
+from src.modules.community.infrastructure.models import (
+    CompetitionEntryModel,
+    CompetitionModel,
+    ReportModel,
+    StandingModel,
+)
 from src.modules.identity.infrastructure.models import (
     EmailChangeModel,
     EmailOutboxModel,
@@ -50,6 +55,8 @@ __all__ = [
     "CaseMarkModel",
     "ChosenAlgorithmModel",
     "CoinEntryModel",
+    "CompetitionEntryModel",
+    "CompetitionModel",
     "CompletedChallengeModel",
     "CourseModel",
     "CourseSectionModel",

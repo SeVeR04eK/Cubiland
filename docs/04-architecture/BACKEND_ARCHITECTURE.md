@@ -348,12 +348,15 @@ Main responsibilities:
 
 - Showing public profiles with the best times and achievements.
 - Ranking users on the leaderboards.
+- Holding the weekly competition.
 - Taking reports about profiles.
 - Letting administrators hide a profile and show it again.
 
 Community reads what other modules have stored and uses only their domains; `src/composition/community.py` supplies the repositories. Whether a profile is visible is decided by `UserProfile.is_visible` alone. Everything that shows a user to others has to respect it.
 
 The best average of a user can be anywhere in their history, so the standings are stored. The Celery task `community.renew_leaderboards` renews them every hour, and `LeaderboardService.get_own_place` those of the user who looks at a leaderboard.
+
+The scrambles of the competition have to be the same for everyone, but only the browser can make them. The server therefore draws a random state of the cube, and cubing.js in the browser finds the moves that lead there. It always finds the same ones for the same state. The states of a week are drawn at the first request in it, and `CompetitionService` gives a user each one only after the solve before it.
 
 ## 6. Module Boundaries and Dependencies
 

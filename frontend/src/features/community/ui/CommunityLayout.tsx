@@ -6,6 +6,7 @@ import styles from './CommunityLayout.module.css';
 
 const TABS = [
   { to: '/community', label: 'Leaderboards', end: true },
+  { to: '/community/competition', label: 'Competition' },
   { to: '/community/challenges', label: 'Challenges' },
 ];
 

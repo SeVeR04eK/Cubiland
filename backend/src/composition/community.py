@@ -6,6 +6,7 @@ their domains, so the repositories that read from them are supplied here.
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from secrets import SystemRandom
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
@@ -14,11 +15,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.composition.user_profiles import admin_id, current_user_id
 from src.infrastructure.database.session import get_session
+from src.modules.community.application.competition_service import CompetitionService
 from src.modules.community.application.leaderboard_service import LeaderboardService
 from src.modules.community.application.moderation_service import ModerationService
 from src.modules.community.application.people_service import PeopleService
 from src.modules.community.infrastructure.unit_of_work import (
     SqlAlchemyCommunityUnitOfWork,
+)
+from src.modules.community.presentation.competition_router import (
+    build_competition_router,
 )
 from src.modules.community.presentation.router import build_router
 from src.modules.progression.infrastructure.repositories import (
@@ -91,11 +96,21 @@ async def get_moderation_service(
     return ModerationService(_unit_of_work(session), SystemClock())
 
 
+async def get_competition_service(
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> CompetitionService:
+    return CompetitionService(_unit_of_work(session), SystemClock(), SystemRandom())
+
+
 def build_community_router() -> APIRouter:
-    return build_router(
+    router = build_router(
         current_user_id,
         admin_id,
         get_people_service,
         get_leaderboard_service,
         get_moderation_service,
     )
+    router.include_router(
+        build_competition_router(current_user_id, get_competition_service)
+    )
+    return router

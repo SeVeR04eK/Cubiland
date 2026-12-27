@@ -33,7 +33,7 @@ A rule marked **TBD** is intentionally unresolved. It must not be implemented ba
 |---|---|
 | BR-ACC-001 | Account identity and uniqueness are determined by the approved registration policy. **TBD** |
 | BR-ACC-002 | A user may access private account data only after successful authentication and authorisation. |
-| BR-ACC-003 | **Decided 2026-12-26:** A profile is private until its owner makes it public. Then everyone, also without an account, sees the picture, the names, the bio, the day of the registration, the number of solves, the best times, the stars, the level and the earned achievements. The email address, the sessions, the single solves and the lessons are never shown. Search engines are asked not to list profiles. |
+| BR-ACC-003 | **Decided 2026-12-26:** A profile is private until its owner makes it public. Then everyone, also without an account, sees the picture, the names, the bio, the day of the registration, the number of solves, the best times, the stars, the level and the earned achievements. The email address, the sessions, the lessons and the single solves are never shown, except for the solves of a competition. Search engines are asked not to list profiles. |
 | BR-ACC-004 | Account suspension policies must be defined before public launch. **TBD** |
 | BR-ACC-005 | **Decided 2026-12-26:** Users can delete their account themselves, with their password. It takes effect at once and cannot be undone. Everything that belongs to the account is deleted with it, and the username and the email address are free again. |
 | BR-ACC-006 | **Decided 2026-12-26:** Users can download everything that is kept about them as one JSON file. |
@@ -252,6 +252,10 @@ The digits change every large time, the mat the dark ground of every page, and t
 | BR-CMP-003 | **Decided 2026-12-26:** There are leaderboards for the best single, Ao5, Ao12 and Ao100, and for the stars. They hold all users with a visible profile and cover all time. |
 | BR-CMP-004 | **Decided 2026-12-26:** Users with the same value share a place, and the places after it are left out: 1, 1, 3. A leaderboard shows the first hundred places, and to signed-in users their own. |
 | BR-CMP-005 | **Decided 2026-12-26:** The places are renewed every hour, and those of a user when they look at a leaderboard. A profile that is no longer visible leaves the leaderboards at once. |
+| BR-CMP-006 | **Decided 2026-12-26:** Every week has a competition with five scrambles of the 3×3×3, which are the same for everyone. It has the same weeks as the challenges, and every user can take part once. The scrambles are drawn at random when the first user begins, so nobody knows them before. |
+| BR-CMP-007 | **Decided 2026-12-26:** The five solves are done in order, and a scramble is shown only after the solve before it is saved. A saved solve cannot be changed or repeated. The user gives the penalty before saving. Solves under 2.50 seconds are not accepted and are repeated. |
+| BR-CMP-008 | **Decided 2026-12-26:** The average of five decides, without the best and the worst solve. One DNF is the worst solve, and with two the average is a DNF, which comes after every time. Of equal averages the one with the better best solve comes first. |
+| BR-CMP-009 | **Decided 2026-12-26:** Only those who have done all five solves and have a visible profile get a place. The results of earlier weeks stay. Solves of a competition are not part of the user's sessions and statistics. |
 
 ## 13. Community Rules
 
@@ -283,7 +287,7 @@ The digits change every large time, the mat the dark ground of every page, and t
 | DEC-009 | Statistics included in Free and Premium | TBD |
 | DEC-010 | Shop catalogue and prices | **Decided 2026-12-26** — see section 10 |
 | DEC-011 | Solve penalties and DNF treatment | **Decided 2026-12-23** | Stored per BR-SLV-003: `NONE`, `PLUS_TWO`, `DNF` enum with the raw measured duration preserved. Counted in statistics per section 6.1. |
-| DEC-012 | Competition and leaderboard rules | **Decided 2026-11-22** | Excluded from MVP. |
+| DEC-012 | Competition and leaderboard rules | **Decided 2026-12-26** — see BR-CMP-002 to BR-CMP-009. |
 | DEC-013 | Challenge formats and rewards | **Decided 2026-12-26** — see BR-CHL-002 to BR-CHL-004. |
 | DEC-014 | Community moderation policy | TBD |
 | DEC-015 | Initial languages | TBD |
