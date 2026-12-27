@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { type ReactNode, useState } from 'react';
 
 import { type Algorithm, CasePicture } from '@/features/algorithms';
@@ -79,7 +81,7 @@ export function TimedMoves({
       drill={drill}
       bare={isRunning}
       progress={{
-        unit: 'Time',
+        placeOf: (number, total) => t`Time ${number} of ${total}`,
         total: cases.length,
         done: attempts.map(({ succeeded }) => succeeded),
         isLastShown: isDone,
@@ -99,8 +101,12 @@ export function TimedMoves({
         <p role="status" className={styles.time}>
           {isRunning ? (
             <span className={styles.reminder}>
-              <ForKeyboard>Press any key after the last move.</ForKeyboard>
-              <ForTouch>Tap anywhere after the last move.</ForTouch>
+              <ForKeyboard>
+                <Trans>Press any key after the last move.</Trans>
+              </ForKeyboard>
+              <ForTouch>
+                <Trans>Tap anywhere after the last move.</Trans>
+              </ForTouch>
             </span>
           ) : last ? (
             <>
@@ -116,30 +122,32 @@ export function TimedMoves({
           {isDone ? (
             // Its own key makes it a new button, which then takes the focus.
             <Button key="result" autoFocus onClick={showResult}>
-              See the result
+              <Trans>See the result</Trans>
             </Button>
           ) : (
             <Button kind={isRunning ? 'secondary' : 'primary'} onClick={onToggleClick}>
-              {isRunning ? 'Done' : last ? next : 'Start'}
+              {isRunning ? t`Done` : last ? next : t`Start`}
             </Button>
           )}
           {!isRunning && !isDone && (
             <p className={cx(styles.hint, attempt.phase === 'armed' && styles.armed)}>
               <ForKeyboard>
                 {attempt.phase === 'armed'
-                  ? 'Release to start'
+                  ? t`Release to start`
                   : attempt.phase === 'holding'
-                    ? 'Keep holding'
-                    : 'or hold the spacebar'}
+                    ? t`Keep holding`
+                    : t`or hold the spacebar`}
               </ForKeyboard>
             </p>
           )}
         </div>
         <p className={cx(styles.slip, (isRunning || !last) && styles.hidden)}>
-          Did a move go wrong?{' '}
-          <LinkButton onClick={() => setAttempts(attempts.slice(0, -1))}>
-            Leave this time out
-          </LinkButton>
+          <Trans>
+            Did a move go wrong?{' '}
+            <LinkButton onClick={() => setAttempts(attempts.slice(0, -1))}>
+              Leave this time out
+            </LinkButton>
+          </Trans>
         </p>
       </div>
     </DrillFrame>

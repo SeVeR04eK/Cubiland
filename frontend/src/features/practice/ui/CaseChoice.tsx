@@ -1,4 +1,5 @@
-import { countOf } from '@/shared/lib/countOf';
+import { plural, t } from '@lingui/core/macro';
+
 import { Button, ButtonLink, Choice, Filter } from '@/shared/ui';
 
 import { type Drill, drillPath } from '../lib/drills';
@@ -23,14 +24,17 @@ export function CaseChoice({ drill, isPhone }: CaseChoiceProps) {
 
   return (
     <SetupChoice
-      title="Cases"
-      kind={<Choice label="Kind of case" options={SETS} value={set} onChange={chooseSet} />}
+      title={t`Cases`}
+      kind={<Choice label={t`Kind of case`} options={SETS} value={set} onChange={chooseSet} />}
       summary={
         isEmpty
-          ? 'Choose at least one group'
-          : `${cases.length} of ${countOf(CASES[set].length, 'case')}`
+          ? t`Choose at least one group`
+          : plural(CASES[set].length, {
+              one: `${cases.length} of # case`,
+              other: `${cases.length} of # cases`,
+            })
       }
-      choose="Choose cases"
+      choose={t`Choose cases`}
       start={
         // A link cannot be switched off.
         isEmpty ? (

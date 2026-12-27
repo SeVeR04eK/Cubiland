@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useSearchParams } from 'react-router';
 
 import type { Algorithm } from '@/features/algorithms';
@@ -23,9 +24,9 @@ export function AlgorithmChoice({ drill, algorithm, isPhone }: AlgorithmChoicePr
 
   return (
     <SetupChoice
-      title="Case"
+      title={t`Case`}
       summary={`${algorithm.name}, ${count}`}
-      choose="Choose another"
+      choose={t`Choose another`}
       start={
         <ButtonLink to={algorithmPath(drill.slug, algorithm, 'run')} fullWidth={isPhone}>
           {drill.start}

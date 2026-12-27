@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useQuery } from '@tanstack/react-query';
 
 import { useAuthStore } from '@/features/identity';
@@ -18,8 +19,8 @@ export function useLastResults(): (drill: DrillName) => Outcome | null | undefin
   const { data, isError, refetch } = useQuery({ ...latestResultsQuery(), enabled: signedIn });
   useFailureMessage(
     {
-      title: 'Your last results did not load',
-      description: 'You can practise without them.',
+      title: t`Your last results did not load`,
+      description: t`You can practise without them.`,
     },
     signedIn && isError,
     () => void refetch(),

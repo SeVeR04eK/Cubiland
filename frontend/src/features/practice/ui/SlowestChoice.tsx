@@ -1,9 +1,11 @@
+import { plural, t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
+
 import { CasePicture } from '@/features/algorithms';
 import type { LoginLocationState } from '@/features/identity';
 import { useTimeDecimals } from '@/features/settings';
 import { Button, ButtonLink, Skeleton, StatusMessage, TextLink } from '@/shared/ui';
 
-import { countOf } from '@/shared/lib/countOf';
 import { type Drill, drillPath } from '../lib/drills';
 import { inWords } from '../lib/timesTexts';
 import { MIN_SLOW_CASES, useSlowestCases } from '../model/useSlowestCases';
@@ -24,10 +26,12 @@ export function SlowestChoice({ drill, isPhone }: SlowestChoiceProps) {
   if (hasFailed) {
     return (
       <>
-        <StatusMessage tone="error">Your times did not load.</StatusMessage>
+        <StatusMessage tone="error">
+          <Trans>Your times did not load.</Trans>
+        </StatusMessage>
         <div className={styles.actions}>
           <Button kind="secondary" onClick={retry}>
-            Try again
+            <Trans>Try again</Trans>
           </Button>
         </div>
       </>
@@ -38,14 +42,16 @@ export function SlowestChoice({ drill, isPhone }: SlowestChoiceProps) {
     return (
       <>
         <p className={styles.text}>
-          {cases.length === 0
-            ? 'There are no times to compare yet.'
-            : `You have times for ${countOf(cases.length, 'case')} so far.`}{' '}
-          This drill needs three cases that you have repeated against the clock.
+          {plural(cases.length, {
+            0: 'There are no times to compare yet.',
+            one: 'You have times for # case so far.',
+            other: 'You have times for # cases so far.',
+          })}{' '}
+          <Trans>This drill needs three cases that you have repeated against the clock.</Trans>
         </p>
         <div className={styles.actions}>
           <ButtonLink to={drillPath('one-algorithm')} fullWidth={isPhone}>
-            Repeat a case
+            <Trans>Repeat a case</Trans>
           </ButtonLink>
         </div>
       </>
@@ -54,9 +60,13 @@ export function SlowestChoice({ drill, isPhone }: SlowestChoiceProps) {
 
   return (
     <>
-      {!isPhone && <h3 className={styles.title}>Cases</h3>}
+      {!isPhone && (
+        <h3 className={styles.title}>
+          <Trans>Cases</Trans>
+        </h3>
+      )}
       {cases ? (
-        <ol aria-label="Your slowest cases" className={styles.cases}>
+        <ol aria-label={t`Your slowest cases`} className={styles.cases}>
           {cases.map(({ algorithm, usualMs }) => (
             <li key={algorithm.id}>
               <CasePicture algorithm={algorithm} />
@@ -82,14 +92,16 @@ function NoTimes({ slug }: { slug: string }) {
   return (
     <>
       <p className={styles.text}>
-        It compares your times of many days, and those are only kept with a free account.
+        <Trans>
+          It compares your times of many days, and those are only kept with a free account.
+        </Trans>
       </p>
       <div className={styles.actions}>
         <ButtonLink to="/register" state={state}>
-          Create account
+          <Trans>Create account</Trans>
         </ButtonLink>
         <TextLink to="/login" state={state}>
-          Sign in
+          <Trans>Sign in</Trans>
         </TextLink>
       </div>
     </>

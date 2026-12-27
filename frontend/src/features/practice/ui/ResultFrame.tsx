@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
 
 import type { LoginLocationState } from '@/features/identity';
@@ -37,15 +39,17 @@ export function ResultFrame({ drill, finished, advice, actions, children }: Resu
       <div data-ground="sheet" className={styles.sheet}>
         {hasFailed && (
           <div className={styles.unsaved}>
-            <StatusMessage tone="error">This result is not saved yet.</StatusMessage>
+            <StatusMessage tone="error">
+              <Trans>This result is not saved yet.</Trans>
+            </StatusMessage>
             <Button
               kind="secondary"
               size="small"
               loading={isSaving}
-              loadingLabel="Saving"
+              loadingLabel={t`Saving`}
               onClick={save}
             >
-              Save it again
+              <Trans>Save it again</Trans>
             </Button>
           </div>
         )}
@@ -60,17 +64,21 @@ function AccountNote({ slug }: { slug: string }) {
   const state: LoginLocationState = { from: drillPath(slug) };
   return (
     <section className={styles.note}>
-      <h2 className={styles.noteTitle}>This result is not saved</h2>
+      <h2 className={styles.noteTitle}>
+        <Trans>This result is not saved</Trans>
+      </h2>
       <p className={styles.noteText}>
-        You lose it when you leave Cubiland. With a free account, each drill shows how it went the
-        last time.
+        <Trans>
+          You lose it when you leave Cubiland. With a free account, each drill shows how it went the
+          last time.
+        </Trans>
       </p>
       <div className={styles.noteActions}>
         <ButtonLink to="/register" state={state} kind="secondary" size="small">
-          Create account
+          <Trans>Create account</Trans>
         </ButtonLink>
         <TextLink to="/login" state={state}>
-          Sign in
+          <Trans>Sign in</Trans>
         </TextLink>
       </div>
     </section>

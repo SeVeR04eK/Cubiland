@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Navigate, useParams } from 'react-router';
 
 import { usePageTitle } from '@/shared/lib/usePageTitle';
@@ -12,7 +13,7 @@ import { WhiteCrossDrill } from './WhiteCrossDrill';
 /** A drill that is being done. */
 export function DrillPage() {
   const drill = drillOf(useParams().drill);
-  usePageTitle(drill?.title ?? 'Practice');
+  usePageTitle(drill?.title ?? t`Practice`);
 
   switch (drill?.name) {
     case 'NAME_THE_CASE':

@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useEffect, useRef, useState } from 'react';
 
 import { ForKeyboard, ForTouch, useHoldTimer, useScrambles } from '@/features/solving';
@@ -40,13 +42,19 @@ export function SlowSolveDrill({ drill }: { drill: Drill }) {
     return (
       <DrillFrame drill={drill} bare>
         <div className={styles.solving}>
-          <h1 className={styles.reminder}>Look ahead, not down</h1>
+          <h1 className={styles.reminder}>
+            <Trans>Look ahead, not down</Trans>
+          </h1>
           <p role="status" className={styles.hint}>
-            <ForKeyboard>Press any key when the cube is solved.</ForKeyboard>
-            <ForTouch>Tap anywhere when the cube is solved.</ForTouch>
+            <ForKeyboard>
+              <Trans>Press any key when the cube is solved.</Trans>
+            </ForKeyboard>
+            <ForTouch>
+              <Trans>Tap anywhere when the cube is solved.</Trans>
+            </ForTouch>
           </p>
           <Button kind="secondary" onClick={onToggleClick}>
-            The cube is solved
+            <Trans>The cube is solved</Trans>
           </Button>
         </div>
       </DrillFrame>
@@ -56,10 +64,16 @@ export function SlowSolveDrill({ drill }: { drill: Drill }) {
   if (solvedIn !== null && moves !== null) {
     return (
       <DrillFrame drill={drill}>
-        <ScrambleStage scrambles={scrambles} title="Did your hands ever wait?" titleRef={question}>
-          <p>A stop is any moment in which you looked for a piece and turned nothing.</p>
+        <ScrambleStage
+          scrambles={scrambles}
+          title={t`Did your hands ever wait?`}
+          titleRef={question}
+        >
+          <p>
+            <Trans>A stop is any moment in which you looked for a piece and turned nothing.</Trans>
+          </p>
           <Answers
-            answers={['No, never', 'Yes, I stopped']}
+            answers={[t`No, never`, t`Yes, I stopped`]}
             onAnswer={(index) => finish([{ moves, succeeded: index === 0 }], solvedIn)}
             className={styles.actions}
           />
@@ -70,22 +84,24 @@ export function SlowSolveDrill({ drill }: { drill: Drill }) {
 
   return (
     <DrillFrame drill={drill}>
-      <ScrambleStage scrambles={scrambles} title="Turn slowly and never stop">
+      <ScrambleStage scrambles={scrambles} title={t`Turn slowly and never stop`}>
         <p>
-          Scramble your cube with green in front and white on top. While your hands do one step,
-          look for the pieces of the next.
+          <Trans>
+            Scramble your cube with green in front and white on top. While your hands do one step,
+            look for the pieces of the next.
+          </Trans>
         </p>
         <div className={cx(styles.actions, styles.begin)}>
           <Button aria-disabled={moves === null} onClick={onToggleClick}>
-            Start the solve
+            <Trans>Start the solve</Trans>
           </Button>
           <p className={cx(styles.hint, attempt.phase === 'armed' && styles.armed)}>
             <ForKeyboard>
               {attempt.phase === 'armed'
-                ? 'Release to start'
+                ? t`Release to start`
                 : attempt.phase === 'holding'
-                  ? 'Keep holding'
-                  : 'or hold the spacebar'}
+                  ? t`Keep holding`
+                  : t`or hold the spacebar`}
             </ForKeyboard>
           </p>
         </div>

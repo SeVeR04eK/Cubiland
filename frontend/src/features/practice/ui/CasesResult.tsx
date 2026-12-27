@@ -1,3 +1,6 @@
+import { ph, t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
+
 import { type Algorithm, CasePicture, recognitionOf } from '@/features/algorithms';
 import { cx } from '@/shared/lib/cx';
 import { ButtonLink } from '@/shared/ui';
@@ -31,7 +34,7 @@ export function CasesResult({ drill, finished }: CasesResultProps) {
     <ResultFrame
       drill={drill}
       finished={finished}
-      advice={`${inSeconds(finished.result.average_ms ?? 0)} seconds per case. ${whatToLookAt(missed)}`}
+      advice={`${t`${ph({ seconds: inSeconds(finished.result.average_ms ?? 0) })} seconds per case.`} ${whatToLookAt(missed)}`}
       actions={
         <>
           {missed.length > 0 && (
@@ -40,24 +43,26 @@ export function CasesResult({ drill, finished }: CasesResultProps) {
             </ButtonLink>
           )}
           <ButtonLink to={run} replace kind={missed.length > 0 ? 'secondary' : 'primary'}>
-            Ten new questions
+            <Trans>Ten new questions</Trans>
           </ButtonLink>
           {missed.length === 0 && (
             <ButtonLink to={drillPath(drill.slug)} replace kind="secondary">
-              All drills
+              <Trans>All drills</Trans>
             </ButtonLink>
           )}
         </>
       }
     >
-      <ol aria-label="The questions" className={styles.answers}>
+      <ol aria-label={t`The questions`} className={styles.answers}>
         {answers.map(({ right, given, timeMs }, index) => (
           <li key={index}>
             <CasePicture algorithm={right} />
             <p className={cx(styles.name, right !== given && styles.missed)}>
-              {right === given ? right.name : `${right.name}, not ${given.name}`}
+              {right === given ? right.name : t`${right.name}, not ${given.name}`}
             </p>
-            <p className={styles.time}>{inSeconds(timeMs)} s</p>
+            <p className={styles.time}>
+              <Trans>{inSeconds(timeMs)} s</Trans>
+            </p>
           </li>
         ))}
       </ol>
@@ -86,7 +91,9 @@ function Comparisons({ pairs }: { pairs: readonly Pair[] }) {
         return (
           <section key={right.id + given.id}>
             <h2 className={styles.question}>
-              {right.name} or {given.name}?
+              <Trans>
+                {right.name} or {given.name}?
+              </Trans>
             </h2>
             <ul className={styles.pair}>
               {pair.map((item) => (
@@ -96,7 +103,7 @@ function Comparisons({ pairs }: { pairs: readonly Pair[] }) {
                   </div>
                   <div>
                     <h3 className={styles.caseName}>{item.name}</h3>
-                    <p>{recognitionOf(item)}</p>
+                    <p lang="en">{recognitionOf(item)}</p>
                   </div>
                 </li>
               ))}

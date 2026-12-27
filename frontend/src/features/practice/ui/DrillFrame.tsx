@@ -1,3 +1,4 @@
+import { Trans } from '@lingui/react/macro';
 import { X } from 'lucide-react';
 import { type ReactNode, useEffect, useRef } from 'react';
 import { ScrollRestoration } from 'react-router';
@@ -10,7 +11,8 @@ import styles from './DrillFrame.module.css';
 
 export interface DrillProgress {
   /** What is counted, such as "Scramble". */
-  unit: string;
+  /** Such as "Question 3 of 10". */
+  placeOf: (number: number, total: number) => string;
   total: number;
   /** Whether each one so far succeeded. The next one is the current one. */
   done: readonly boolean[];
@@ -46,7 +48,7 @@ export function DrillFrame({ drill, progress, bare = false, children }: DrillFra
           size="small"
           icon={<X size={18} />}
         >
-          Stop
+          <Trans>Stop</Trans>
         </ButtonLink>
       </header>
       {children}
@@ -55,7 +57,7 @@ export function DrillFrame({ drill, progress, bare = false, children }: DrillFra
   );
 }
 
-function Progress({ unit, total, done, isLastShown = false }: DrillProgress) {
+function Progress({ placeOf, total, done, isLastShown = false }: DrillProgress) {
   const current = isLastShown ? done.length - 1 : done.length;
   return (
     <div className={styles.progress}>
@@ -73,7 +75,7 @@ function Progress({ unit, total, done, isLastShown = false }: DrillProgress) {
         ))}
       </span>
       <p role="status" className={cx(styles.count, styles.besideStickers)}>
-        {unit} {Math.min(current + 1, total)} of {total}
+        {placeOf(Math.min(current + 1, total), total)}
       </p>
     </div>
   );
