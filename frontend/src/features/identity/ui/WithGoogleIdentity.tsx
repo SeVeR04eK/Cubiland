@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { useLocation } from 'react-router';
@@ -20,9 +22,9 @@ export function WithGoogleIdentity({ children }: { children: (email: string) => 
   if (identity.data) return children(identity.data.email);
   if (identity.isPending) {
     return (
-      <AuthPage title="Continue with Google" cube={authCubes.notation}>
+      <AuthPage title={t`Continue with Google`} cube={authCubes.notation}>
         <p role="status" className="visually-hidden">
-          Loading
+          <Trans>Loading</Trans>
         </p>
       </AuthPage>
     );
@@ -30,13 +32,15 @@ export function WithGoogleIdentity({ children }: { children: (email: string) => 
   return (
     <AuthPage
       isNextStep
-      title="Start again with Google"
-      lead="Cubiland knows for ten minutes who came from Google. Choose your account once more."
+      title={t`Start again with Google`}
+      lead={t`Cubiland knows for ten minutes who came from Google. Choose your account once more.`}
       cube={authCubes.twisted}
     >
       <div className={styles.again}>
         <GoogleButton purpose="SIGN_IN" returnTo={pathAfterSignIn(location)} />
-        <TextLink to="/login">Sign in with a password</TextLink>
+        <TextLink to="/login">
+          <Trans>Sign in with a password</Trans>
+        </TextLink>
       </div>
     </AuthPage>
   );

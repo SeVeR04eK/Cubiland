@@ -1,3 +1,6 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
+
 import { useExternalPage } from '@/shared/lib/useExternalPage';
 import { cx } from '@/shared/lib/cx';
 import { Button, StatusMessage } from '@/shared/ui';
@@ -29,14 +32,14 @@ export function GoogleButton({ purpose, returnTo, fullWidth, className }: Google
         className={cx(styles.google, className)}
         icon={<GoogleLogo />}
         loading={isOpening}
-        loadingLabel="Opening Google"
+        loadingLabel={t`Opening Google`}
         onClick={() => open(undefined)}
       >
-        Continue with Google
+        <Trans>Continue with Google</Trans>
       </Button>
       {error && (
         <StatusMessage tone="error" className={styles.failure}>
-          Google could not be opened. Check your connection and try again.
+          <Trans>Google could not be opened. Check your connection and try again.</Trans>
         </StatusMessage>
       )}
     </>

@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import { type FormEvent, useEffect, useId, useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -18,7 +20,7 @@ const SCRAMBLED = cubeStateFromMoves("R2 U' F2 L D2 B' R U2 F' L2 D R'");
 
 /** Asks a new user how fast they are, which decides what they see first. */
 export function StartingPointPage() {
-  usePageTitle('How fast do you solve a cube?');
+  usePageTitle(t`How fast do you solve a cube?`);
   const navigate = useNavigate();
   const isMounted = useMounted();
   const group = useId();
@@ -55,17 +57,23 @@ export function StartingPointPage() {
       <header className={styles.head}>
         <Logo />
         <LinkButton onClick={skip} className={styles.skip}>
-          Skip
+          <Trans>Skip</Trans>
         </LinkButton>
       </header>
-      <h1 className={styles.title}>How fast do you solve a cube?</h1>
+      <h1 className={styles.title}>
+        <Trans>How fast do you solve a cube?</Trans>
+      </h1>
       <p className={styles.lead}>
-        <span className={styles.largeOnly}>Welcome, {user?.display_name}. </span>
-        Your answer picks what we show you first.
+        <Trans>
+          <span className={styles.largeOnly}>Welcome, {user?.display_name}. </span>
+          Your answer picks what we show you first.
+        </Trans>
       </p>
       <form onSubmit={(event) => void goOn(event)}>
         <fieldset disabled={update.isPending} className={styles.answers}>
-          <legend className="visually-hidden">How fast do you solve a cube?</legend>
+          <legend className="visually-hidden">
+            <Trans>How fast do you solve a cube?</Trans>
+          </legend>
           {ANSWERS.map((item) => (
             <label
               key={item.value}
@@ -90,11 +98,11 @@ export function StartingPointPage() {
         <div className={styles.foot}>
           <p className={cx(styles.note, hasFailed && styles.failed)} role="status">
             {hasFailed
-              ? 'Your answer could not be saved. Try again, or skip this.'
-              : 'The course, all algorithms and the timer stay open to you.'}
+              ? t`Your answer could not be saved. Try again, or skip this.`
+              : t`The course, all algorithms and the timer stay open to you.`}
           </p>
-          <Button type="submit" loading={update.isPending} loadingLabel="Saving">
-            Continue
+          <Button type="submit" loading={update.isPending} loadingLabel={t`Saving`}>
+            <Trans>Continue</Trans>
           </Button>
         </div>
       </form>

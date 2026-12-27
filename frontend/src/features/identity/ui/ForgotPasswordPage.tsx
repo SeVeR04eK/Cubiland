@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useLocation, useNavigate } from 'react-router';
 
 import { TextLink } from '@/shared/ui';
@@ -26,12 +28,14 @@ export function ForgotPasswordPage() {
     const another: ForgotPasswordLocationState = {};
     return (
       <AuthPage
-        title="Check your email"
+        title={t`Check your email`}
         lead={
           // The API answers alike for every address: claim no delivery.
           <>
-            If <strong>{email}</strong> belongs to an account, a link to set a new password is on
-            its way.
+            <Trans>
+              If <strong>{email}</strong> belongs to an account, a link to set a new password is on
+              its way.
+            </Trans>
           </>
         }
         cube={authCubes.forgotten}
@@ -42,7 +46,7 @@ export function ForgotPasswordPage() {
           explain={recoveryErrorMessage}
         >
           <TextLink to="/forgot-password" state={another}>
-            Use another address
+            <Trans>Use another address</Trans>
           </TextLink>
         </SendAgain>
       </AuthPage>
@@ -51,13 +55,13 @@ export function ForgotPasswordPage() {
 
   return (
     <AuthPage
-      title="Forgot your password?"
-      lead="Enter your email address. If it belongs to an account, a link to set a new password is on its way."
+      title={t`Forgot your password?`}
+      lead={t`Enter your email address. If it belongs to an account, a link to set a new password is on its way.`}
       cube={authCubes.forgotten}
     >
       <EmailForm
         initialEmail={email}
-        submitLabel="Send the link"
+        submitLabel={t`Send the link`}
         send={authApi.requestPasswordReset}
         onSent={(address) => {
           const next: ForgotPasswordLocationState = { email: address, sent: true };
@@ -65,7 +69,9 @@ export function ForgotPasswordPage() {
         }}
         explain={recoveryErrorMessage}
       >
-        <TextLink to="/login">Back to sign in</TextLink>
+        <TextLink to="/login">
+          <Trans>Back to sign in</Trans>
+        </TextLink>
       </EmailForm>
     </AuthPage>
   );

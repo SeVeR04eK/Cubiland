@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { Navigate, useParams } from 'react-router';
 
 import { BigTime } from '@/features/solving';
@@ -11,7 +13,7 @@ import styles from './FirstStepPage.module.css';
 export function FirstStepPage() {
   const { answer } = useParams();
   const step = ANSWERS.find(({ slug }) => slug === answer)?.step;
-  usePageTitle(step?.title ?? 'Welcome');
+  usePageTitle(step?.title ?? t`Welcome`);
   if (!step) return <Navigate to="/welcome" replace />;
 
   const { title, text, link, cube, timer } = step;
@@ -37,11 +39,11 @@ export function FirstStepPage() {
           <BigTime text="0.00" />
         </div>
         <ButtonLink to="/timer" kind="outline" className={styles.action}>
-          Open the timer
+          <Trans>Open the timer</Trans>
         </ButtonLink>
       </section>
       <TextLink to="/" replace className={styles.overview}>
-        Go to the overview
+        <Trans>Go to the overview</Trans>
       </TextLink>
     </main>
   );

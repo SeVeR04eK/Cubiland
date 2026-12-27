@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { type FormEvent, useRef, useState } from 'react';
 
 import { ApiError } from '@/services/api';
@@ -50,9 +52,9 @@ function UsernameForm({ email }: { email: string }) {
       if (!isMounted()) return;
       setSubmitting(false);
       const status = reason instanceof ApiError ? reason.status : null;
-      if (status === 409) refuse('This username is taken. Choose another.');
-      else if (status === 422) refuse('Use 3 to 30 letters, digits or underscores.');
-      else if (status === 410) setFailure('This took too long. Go back and choose Google again.');
+      if (status === 409) refuse(t`This username is taken. Choose another.`);
+      else if (status === 422) refuse(t`Use 3 to 30 letters, digits or underscores.`);
+      else if (status === 410) setFailure(t`This took too long. Go back and choose Google again.`);
       else setFailure(accountErrorMessage(reason));
     }
   }
@@ -60,15 +62,21 @@ function UsernameForm({ email }: { email: string }) {
   return (
     <AuthPage
       isNextStep
-      title="Choose a username"
+      title={t`Choose a username`}
       lead={
         <>
-          Your account will belong to <strong>{email}</strong>. You sign in with Google, so there is
-          no password.
+          <Trans>
+            Your account will belong to <strong>{email}</strong>. You sign in with Google, so there
+            is no password.
+          </Trans>
         </>
       }
       cube={authCubes.notation}
-      foot={<AuthMotto>From the first turn to a full solve</AuthMotto>}
+      foot={
+        <AuthMotto>
+          <Trans>From the first turn to a full solve</Trans>
+        </AuthMotto>
+      }
     >
       <form className={styles.form} noValidate onSubmit={handleSubmit}>
         {failure && (
@@ -79,12 +87,12 @@ function UsernameForm({ email }: { email: string }) {
         <div className={styles.fields}>
           <TextField
             ref={fieldRef}
-            label="Username"
+            label={t`Username`}
             name="username"
             autoComplete="username"
             autoCapitalize="none"
             spellCheck={false}
-            hint="3 to 30 letters, digits or underscores."
+            hint={t`3 to 30 letters, digits or underscores.`}
             value={username}
             maxLength={30}
             required
@@ -101,16 +109,20 @@ function UsernameForm({ email }: { email: string }) {
           fullWidth
           className={styles.submit}
           loading={submitting}
-          loadingLabel="Creating your account"
+          loadingLabel={t`Creating your account`}
         >
-          Create account
+          <Trans>Create account</Trans>
         </Button>
       </form>
       <p className={styles.below}>
-        Not this address? <TextLink to="/register">Start again</TextLink>
+        <Trans>
+          Not this address? <TextLink to="/register">Start again</TextLink>
+        </Trans>
       </p>
       <p className={styles.privacy}>
-        What Cubiland stores is explained under <TextLink to="/privacy">Privacy</TextLink>.
+        <Trans>
+          What Cubiland stores is explained under <TextLink to="/privacy">Privacy</TextLink>.
+        </Trans>
       </p>
     </AuthPage>
   );

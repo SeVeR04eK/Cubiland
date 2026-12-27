@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { Outlet } from 'react-router';
@@ -19,18 +21,18 @@ export function RequireAdmin({ fallback }: { fallback: ReactNode }) {
   if (!hasFailed) {
     return (
       <p role="status" className="visually-hidden">
-        Loading the page
+        <Trans>Loading the page</Trans>
       </p>
     );
   }
   return (
     <MatPage
       cube="stuck"
-      title="The page did not load"
-      text="Your account could not be checked. Check your connection, then try again."
+      title={t`The page did not load`}
+      text={t`Your account could not be checked. Check your connection, then try again.`}
       actions={
-        <Button loading={isRetrying} loadingLabel="Loading" onClick={retry}>
-          Load it again
+        <Button loading={isRetrying} loadingLabel={t`Loading`} onClick={retry}>
+          <Trans>Load it again</Trans>
         </Button>
       }
     />

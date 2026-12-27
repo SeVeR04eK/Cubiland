@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useLocation, useNavigate } from 'react-router';
 
 import { TextLink } from '@/shared/ui';
@@ -21,14 +23,18 @@ export function ResendVerificationPage() {
 
   return (
     <AuthPage
-      title="Confirm your email"
-      lead="Enter the address of your account. If it still has to be confirmed, we send you a new link."
+      title={t`Confirm your email`}
+      lead={t`Enter the address of your account. If it still has to be confirmed, we send you a new link.`}
       cube={authCubes.oneTurn}
-      foot={<AuthMotto>One turn to go</AuthMotto>}
+      foot={
+        <AuthMotto>
+          <Trans>One turn to go</Trans>
+        </AuthMotto>
+      }
     >
       <EmailForm
         initialEmail={state?.email}
-        submitLabel="Send a new link"
+        submitLabel={t`Send a new link`}
         send={authApi.resendVerification}
         onSent={(email) => {
           const next: CheckEmailLocationState = { email, resent: true };
@@ -36,7 +42,9 @@ export function ResendVerificationPage() {
         }}
         explain={resendErrorMessage}
       >
-        Already confirmed? <TextLink to="/login">Sign in</TextLink>
+        <Trans>
+          Already confirmed? <TextLink to="/login">Sign in</TextLink>
+        </Trans>
       </EmailForm>
     </AuthPage>
   );

@@ -1,14 +1,16 @@
+import { t } from '@lingui/core/macro';
+
 import { ApiError } from '@/services/api';
 
-const NETWORK = 'The server could not be reached. Check your connection and try again.';
-const RATE_LIMITED = 'Too many attempts. Wait a moment and try again.';
-const UNAVAILABLE = 'The service is temporarily unavailable. Try again in a moment.';
+const NETWORK = t`The server could not be reached. Check your connection and try again.`;
+const RATE_LIMITED = t`Too many attempts. Wait a moment and try again.`;
+const UNAVAILABLE = t`The service is temporarily unavailable. Try again in a moment.`;
 
 /**
  * The backend refuses passwords that are common or were found in a data breach,
  * without saying which of the two it was.
  */
-export const PASSWORD_REFUSED = 'This password is too common. Choose another.';
+export const PASSWORD_REFUSED = t`This password is too common. Choose another.`;
 
 function commonMessage(error: unknown): string | null {
   if (!(error instanceof ApiError)) return null;
@@ -24,11 +26,10 @@ function commonMessage(error: unknown): string | null {
  * message covers each without saying which applied.
  */
 export function loginErrorMessage(error: unknown): string {
-  return commonMessage(error) ?? 'Unable to sign in. Check your details and try again.';
+  return commonMessage(error) ?? t`Unable to sign in. Check your details and try again.`;
 }
 
-const REGISTRATION_UNCONFIRMED =
-  'If a verification email from Cubiland arrives, your account was created: follow its link to finish.';
+const REGISTRATION_UNCONFIRMED = t`If a verification email from Cubiland arrives, your account was created: follow its link to finish.`;
 
 /** Message for a failed registration. */
 export function registrationErrorMessage(error: unknown): string {
@@ -40,25 +41,25 @@ export function registrationErrorMessage(error: unknown): string {
     return `${common} ${REGISTRATION_UNCONFIRMED}`;
   }
   if (common) return common;
-  return 'Review your details and try again. Already registered? Sign in instead.';
+  return t`Review your details and try again. Already registered? Sign in instead.`;
 }
 
 /** Message for a verification that could not be completed; the link may still work. */
 export function verificationErrorMessage(error: unknown): string {
-  return commonMessage(error) ?? 'We couldn’t confirm your verification status.';
+  return commonMessage(error) ?? t`We couldn’t confirm your verification status.`;
 }
 
 /** Message for a verification email that could not be requested. */
 export function resendErrorMessage(error: unknown): string {
-  return commonMessage(error) ?? 'Email could not be sent. Wait a moment and try again.';
+  return commonMessage(error) ?? t`Email could not be sent. Wait a moment and try again.`;
 }
 
 /** Message for a change of the account that was not saved. */
 export function accountErrorMessage(error: unknown): string {
-  return commonMessage(error) ?? 'Your change could not be saved. Try again in a moment.';
+  return commonMessage(error) ?? t`Your change could not be saved. Try again in a moment.`;
 }
 
 /** Message for a failed step of the password recovery. */
 export function recoveryErrorMessage(error: unknown): string {
-  return commonMessage(error) ?? 'Recovery could not be completed. Try again.';
+  return commonMessage(error) ?? t`Recovery could not be completed. Try again.`;
 }

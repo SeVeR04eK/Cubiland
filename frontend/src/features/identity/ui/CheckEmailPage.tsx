@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useState } from 'react';
 import { Navigate, useLocation } from 'react-router';
 
@@ -30,25 +32,33 @@ export function CheckEmailPage() {
 
   return (
     <AuthPage
-      title="Check your email"
+      title={t`Check your email`}
       lead={
         <span role="status">
           {/* The API answers alike for every address: claim no delivery. */}
           {resent ? (
             <>
-              If <strong>{email}</strong> still has to be confirmed, a new link is on its way. Only
-              the newest one works.
+              <Trans>
+                If <strong>{email}</strong> still has to be confirmed, a new link is on its way.
+                Only the newest one works.
+              </Trans>
             </>
           ) : (
             <>
-              We sent a link to <strong>{email}</strong>. Open it to confirm your address, then sign
-              in.
+              <Trans>
+                We sent a link to <strong>{email}</strong>. Open it to confirm your address, then
+                sign in.
+              </Trans>
             </>
           )}
         </span>
       }
       cube={authCubes.oneTurn}
-      foot={<AuthMotto>One turn to go</AuthMotto>}
+      foot={
+        <AuthMotto>
+          <Trans>One turn to go</Trans>
+        </AuthMotto>
+      }
     >
       <SendAgain
         send={() => authApi.resendVerification(email)}
@@ -56,7 +66,7 @@ export function CheckEmailPage() {
         explain={resendErrorMessage}
       >
         <TextLink to={state.resent ? '/resend-verification' : '/register'}>
-          Use another address
+          <Trans>Use another address</Trans>
         </TextLink>
       </SendAgain>
     </AuthPage>

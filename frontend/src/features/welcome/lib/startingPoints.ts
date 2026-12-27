@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+
 import { algorithmWithId, cubeOf } from '@/features/algorithms';
 import { BEGINNER_COURSE_ID, LESSON_IDS, lessonGuide, lessonPath } from '@/features/learning';
 import { CASE_EXAMPLES, CASES, type CasesLocationState, drillPath } from '@/features/practice';
@@ -35,8 +37,8 @@ export interface Answer {
 }
 
 const FIVE_SOLVES = {
-  title: 'Time five solves',
-  text: 'They give you a first average. It shows how far you get later.',
+  title: t`Time five solves`,
+  text: t`They give you a first average. It shows how far you get later.`,
 };
 
 /** The answers to "How fast do you solve a cube?", from no solve to the fastest. */
@@ -44,16 +46,16 @@ export const ANSWERS: readonly [Answer, ...Answer[]] = [
   {
     value: 'CANNOT_SOLVE',
     slug: 'first-solve',
-    title: 'I can’t solve it yet',
-    text: 'Start with lesson 1. You only need a cube.',
+    title: t`I can’t solve it yet`,
+    text: t`Start with lesson 1. You only need a cube.`,
     step: {
-      title: 'Grab your cube',
-      text: 'Lesson 1 teaches the letters that every sequence of moves is written in.',
-      link: { to: lessonPath(BEGINNER_COURSE_ID, LESSON_IDS.notation), label: 'Start lesson 1' },
+      title: t`Grab your cube`,
+      text: t`Lesson 1 teaches the letters that every sequence of moves is written in.`,
+      link: { to: lessonPath(BEGINNER_COURSE_ID, LESSON_IDS.notation), label: t`Start lesson 1` },
       cube: lessonGuide(LESSON_IDS.notation).cube,
       timer: {
-        title: 'Already have one mixed up?',
-        text: 'Time a solve, even a slow one. It shows how far you get later.',
+        title: t`Already have one mixed up?`,
+        text: t`Time a solve, even a slow one. It shows how far you get later.`,
       },
     },
   },
@@ -61,12 +63,12 @@ export const ANSWERS: readonly [Answer, ...Answer[]] = [
     value: 'ONE_MINUTE',
     slug: 'one-minute',
     time: '1:00',
-    title: 'In about a minute',
-    text: 'Time your solves and learn your first PLL cases.',
+    title: t`In about a minute`,
+    text: t`Time your solves and learn your first PLL cases.`,
     step: {
-      title: 'Your first PLL cases',
-      text: 'Begin with the four that only move edges. Their sequences are among the shortest.',
-      link: { to: '/algorithms', label: 'See the PLL cases' },
+      title: t`Your first PLL cases`,
+      text: t`Begin with the four that only move edges. Their sequences are among the shortest.`,
+      link: { to: '/algorithms', label: t`See the PLL cases` },
       cube: { state: cubeOf(algorithmWithId('pll-ua')!) },
       timer: FIVE_SOLVES,
     },
@@ -75,14 +77,14 @@ export const ANSWERS: readonly [Answer, ...Answer[]] = [
     value: 'THIRTY_SECONDS',
     slug: '30-seconds',
     time: '0:30',
-    title: 'In 30 seconds',
-    text: 'Drill all 21 PLL cases, then OLL.',
+    title: t`In 30 seconds`,
+    text: t`Drill all 21 PLL cases, then OLL.`,
     step: {
-      title: 'Name all 21 PLL cases',
-      text: 'Ten questions at a time, until you know each case at a glance. OLL comes next.',
+      title: t`Name all 21 PLL cases`,
+      text: t`Ten questions at a time, until you know each case at a glance. OLL comes next.`,
       link: {
         to: drillPath('name-the-case', 'run'),
-        label: 'Start ten questions',
+        label: t`Start ten questions`,
         state: { cases: CASES.PLL.map(({ id }) => id) },
       },
       cube: { state: CASE_EXAMPLES.PLL },
@@ -93,16 +95,16 @@ export const ANSWERS: readonly [Answer, ...Answer[]] = [
     value: 'TWENTY_SECONDS',
     slug: '20-seconds',
     time: '0:20',
-    title: 'In 20 seconds',
-    text: 'Complete OLL and watch your long averages.',
+    title: t`In 20 seconds`,
+    text: t`Complete OLL and watch your long averages.`,
     step: {
-      title: 'Complete your OLL',
-      text: 'All 57 cases are sorted by the shape that is already yellow.',
-      link: { to: '/algorithms/oll', label: 'See the OLL cases' },
+      title: t`Complete your OLL`,
+      text: t`All 57 cases are sorted by the shape that is already yellow.`,
+      link: { to: '/algorithms/oll', label: t`See the OLL cases` },
       cube: { state: CASE_EXAMPLES.OLL },
       timer: {
-        title: 'Watch your long averages',
-        text: 'An average of 50 or 100 says more than one good solve.',
+        title: t`Watch your long averages`,
+        text: t`An average of 50 or 100 says more than one good solve.`,
       },
     },
   },
@@ -110,8 +112,8 @@ export const ANSWERS: readonly [Answer, ...Answer[]] = [
     value: 'TWELVE_SECONDS',
     slug: '12-seconds',
     time: '0:12',
-    title: 'In 12 seconds or less',
-    text: 'Go straight to the timer and your statistics.',
+    title: t`In 12 seconds or less`,
+    text: t`Go straight to the timer and your statistics.`,
   },
 ];
 
@@ -125,9 +127,9 @@ export function stepInsteadOfLesson(
   if (point === 'CANNOT_SOLVE') return undefined;
   if (point === 'TWELVE_SECONDS') {
     return {
-      title: 'Ready for a solve?',
-      text: 'A scramble is waiting. Every solve goes into your statistics.',
-      link: { to: '/timer', label: 'Time a solve' },
+      title: t`Ready for a solve?`,
+      text: t`A scramble is waiting. Every solve goes into your statistics.`,
+      link: { to: '/timer', label: t`Time a solve` },
       cube: { state: SOLVED_CUBE },
     };
   }

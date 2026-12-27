@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
 
@@ -93,24 +95,26 @@ function VerifyEmail({ token }: { token: string | null }) {
         }}
         explain={resendErrorMessage}
       >
-        Already confirmed? <TextLink to="/login">Sign in</TextLink>
+        <Trans>
+          Already confirmed? <TextLink to="/login">Sign in</TextLink>
+        </Trans>
       </LinkExpired>
     );
   }
 
   const page = {
     verifying: {
-      title: 'Confirming your email',
-      lead: 'This takes a moment. After that you can sign in and start with your first lesson or solve.',
+      title: t`Confirming your email`,
+      lead: t`This takes a moment. After that you can sign in and start with your first lesson or solve.`,
     },
     verified: {
-      title: 'Your email is confirmed',
+      title: t`Your email is confirmed`,
       lead: isSignedIn
-        ? 'Your account is ready.'
-        : 'Your account is ready. Sign in and start with your first lesson or solve.',
+        ? t`Your account is ready.`
+        : t`Your account is ready. Sign in and start with your first lesson or solve.`,
     },
     failed: {
-      title: 'Your email is not confirmed yet',
+      title: t`Your email is not confirmed yet`,
       lead: state.kind === 'failed' ? state.message : '',
     },
   }[state.kind];
@@ -125,17 +129,21 @@ function VerifyEmail({ token }: { token: string | null }) {
       {/* Holds the place of the next step, so that nothing moves when it is there. */}
       {state.kind === 'verifying' && (
         <div className={styles.actions}>
-          <Button loading loadingLabel="Confirming">
-            Sign in
+          <Button loading loadingLabel={t`Confirming`}>
+            <Trans>Sign in</Trans>
           </Button>
         </div>
       )}
       {state.kind === 'verified' && (
         <div className={styles.actions}>
           {isSignedIn ? (
-            <ButtonLink to="/">Go to the overview</ButtonLink>
+            <ButtonLink to="/">
+              <Trans>Go to the overview</Trans>
+            </ButtonLink>
           ) : (
-            <ButtonLink to="/login">Sign in</ButtonLink>
+            <ButtonLink to="/login">
+              <Trans>Sign in</Trans>
+            </ButtonLink>
           )}
         </div>
       )}
@@ -147,10 +155,10 @@ function VerifyEmail({ token }: { token: string | null }) {
               void verify(token);
             }}
           >
-            Try again
+            <Trans>Try again</Trans>
           </Button>
           <ButtonLink to="/resend-verification" kind="secondary">
-            Send a new link
+            <Trans>Send a new link</Trans>
           </ButtonLink>
         </div>
       )}

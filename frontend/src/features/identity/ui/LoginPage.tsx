@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { type FormEvent, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 
@@ -31,20 +33,19 @@ interface Failure {
 }
 
 const SIGN_OUT_NOTICES: Record<SignOutReason, string> = {
-  logout: 'You are signed out.',
-  'logout-all': 'You are signed out on every device. Sign in again on each one you use.',
-  'logout-pending':
-    'You are signed out here. The server could not be reached, so Cubiland finishes this the next time it connects.',
-  expired: 'You have been signed out. Sign in again to go on where you were.',
-  'other-tab': 'You signed out in another tab.',
+  logout: t`You are signed out.`,
+  'logout-all': t`You are signed out on every device. Sign in again on each one you use.`,
+  'logout-pending': t`You are signed out here. The server could not be reached, so Cubiland finishes this the next time it connects.`,
+  expired: t`You have been signed out. Sign in again to go on where you were.`,
+  'other-tab': t`You signed out in another tab.`,
 };
 
-const GOOGLE_FAILED = 'Google could not sign you in. Try it again, or use your password.';
+const GOOGLE_FAILED = t`Google could not sign you in. Try it again, or use your password.`;
 
 function validate(identifier: string, password: string): FieldErrors {
   const errors: FieldErrors = {};
-  if (!identifier.trim()) errors.identifier = 'Enter your email or username.';
-  if (!password) errors.password = 'Enter your password.';
+  if (!identifier.trim()) errors.identifier = t`Enter your email or username.`;
+  if (!password) errors.password = t`Enter your password.`;
   return errors;
 }
 
@@ -105,7 +106,7 @@ export function LoginPage() {
 
   return (
     <AuthPage
-      title="Sign in"
+      title={t`Sign in`}
       lead={signOutReason && <span role="status">{SIGN_OUT_NOTICES[signOutReason]}</span>}
       cube={<Cube shadow state={scramble.state} />}
       foot={<TodaysScramble {...scramble} />}
@@ -119,7 +120,7 @@ export function LoginPage() {
         <div className={styles.fields}>
           <TextField
             ref={identifierRef}
-            label="Email or username"
+            label={t`Email or username`}
             name="identifier"
             autoComplete="username"
             autoCapitalize="none"
@@ -136,12 +137,12 @@ export function LoginPage() {
           />
           <PasswordField
             ref={passwordRef}
-            label="Password"
+            label={t`Password`}
             name="password"
             autoComplete="current-password"
             link={
               <TextLink to="/forgot-password" state={recoveryState}>
-                Forgot password?
+                <Trans>Forgot password?</Trans>
               </TextLink>
             }
             value={password}
@@ -163,32 +164,38 @@ export function LoginPage() {
           fullWidth
           className={styles.submit}
           loading={submitting}
-          loadingLabel="Signing in"
+          loadingLabel={t`Signing in`}
         >
-          Sign in
+          <Trans>Sign in</Trans>
         </Button>
       </form>
       {hasGoogle && (
         <GoogleButton fullWidth purpose="SIGN_IN" returnTo={nextPage} className={styles.google} />
       )}
       <p className={styles.below}>
-        New here?{' '}
-        <TextLink to="/register" state={registerState}>
-          Create an account
-        </TextLink>
+        <Trans>
+          New here?{' '}
+          <TextLink to="/register" state={registerState}>
+            Create an account
+          </TextLink>
+        </Trans>
       </p>
       {/* For every rejected sign-in, as the API never says which accounts are
           not confirmed. */}
       {failure?.rejected && (
         <p className={styles.unconfirmed}>
-          Email not confirmed yet?{' '}
-          <TextLink to="/resend-verification" state={resendState}>
-            Get a new link
-          </TextLink>
+          <Trans>
+            Email not confirmed yet?{' '}
+            <TextLink to="/resend-verification" state={resendState}>
+              Get a new link
+            </TextLink>
+          </Trans>
         </p>
       )}
       <p className={styles.timer}>
-        Just want to time a solve? <TextLink to="/timer">Open the timer</TextLink>
+        <Trans>
+          Just want to time a solve? <TextLink to="/timer">Open the timer</TextLink>
+        </Trans>
       </p>
     </AuthPage>
   );
