@@ -74,8 +74,8 @@ type-check, tests, the build and the Docker image build.
 ### Browser tests
 
 The tests in `e2e/` cover what only the whole application can show: signing up,
-confirming the email, signing in and out, replacing a forgotten password, and
-what link previews and search engines read.
+confirming the email, signing in and out, replacing a forgotten password, timing
+without a connection, and what link previews and search engines read.
 Install the browser once with `npx playwright install chromium`, and keep Docker
 running.
 
@@ -479,6 +479,14 @@ statistics.
 **Visitors.** Their solves are kept in memory (`model/visitorSolves.ts`), so
 they are gone after a reload. They are not moved into an account.
 
+**Without a connection.** When the session cannot be restored because the server
+does not answer, `SessionGate` offers `OfflineTimer` to whoever was signed in last.
+`model/offlineTimer.ts` remembers who that is and the session in use, and
+`features/settings/model/lastSettings.ts` their settings, until they sign out. The
+solves wait among the unsaved ones, and `useSaveWaitingSolves` sends them from any
+page once their user is signed in. The router does not exist at that time, so
+nothing in `OfflineTimer` may use a link.
+
 ## Scrambles
 
 `generateScramble` in `src/features/solving/lib` returns a random-state scramble
@@ -724,6 +732,26 @@ Nothing is sent to the server. The user hands the file to another app where the
 browser can do that, and saves or copies it elsewhere. Do not put the scrambles of a
 competition into a picture, because others may not have solved them yet.
 
+## Installed app
+
+`public/manifest.json` describes the app that a browser installs. Browsers offer that
+at a moment of their own; `followInstallOffer` keeps the offer back until the user
+chooses "Install the app" in the account menu (`InstallItem`). iPhones make no offer,
+so the entry explains there what to do.
+
+`service-worker/index.ts` keeps the files of the app in the browser. Pages always come
+from the server first, and answers of the API are never stored
+([ADR-0017](../docs/04-architecture/decisions/ADR-0017-own-service-worker.md)). The
+plugin `vite/serviceWorker.ts` puts it at `/sw.js` and tells it the names of all files.
+Some parts of cubing.js are stored from the beginning, so that there is a scramble
+without a connection. When an update names them differently, the build fails: look into
+`dist/assets` for the new names and change `SCRAMBLER`.
+
+There is no service worker in `npm run dev`. Try it with `npm run build` and
+`npm run preview`, and remove it afterwards in the developer tools of the browser,
+under Application. Safe areas of phones without a border are kept free by
+`--page-margin` and `--below-page`.
+
 ## Project structure
 
 ```text
@@ -738,6 +766,7 @@ src/
 │   └── ui/      # Shared UI components
 └── test/        # Test setup
 e2e/             # Browser tests
+service-worker/  # Keeps the app in the browser
 vite/            # Plugins of the build
 ```
 

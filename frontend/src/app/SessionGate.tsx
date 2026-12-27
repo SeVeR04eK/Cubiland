@@ -1,9 +1,10 @@
 import type { QueryClient } from '@tanstack/react-query';
-import { type ReactNode, useEffect } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 
 import { type SessionProblem, startSessionSync, useAuthStore } from '@/features/identity';
-import { useUserTheme } from '@/features/settings';
+import { useRememberSettings, useUserTheme } from '@/features/settings';
 import { useUserLook } from '@/features/shop';
+import { OfflineTimer, useOfflineTimer, useSaveWaitingSolves } from '@/features/solving';
 import { Button, MatPage } from '@/shared/ui';
 
 import { BareLayout } from './layout/BareLayout';
@@ -18,6 +19,8 @@ const PROBLEMS: Record<SessionProblem, string> = {
 
 interface SessionGateProps {
   queryClient: QueryClient;
+  /** Makes the timer the page that is shown once there is a session. */
+  openTimer: () => void;
   children: ReactNode;
 }
 
@@ -27,13 +30,14 @@ interface SessionGateProps {
  * the session is known. Also keeps the session in sync across tabs and drops
  * cached server data when the user is signed out or replaced by another.
  */
-export function SessionGate({ queryClient, children }: SessionGateProps) {
+export function SessionGate({ queryClient, openTimer, children }: SessionGateProps) {
   const status = useAuthStore((state) => state.status);
-  const problem = useAuthStore((state) => state.problem) ?? 'unreachable';
   const initialize = useAuthStore((state) => state.initialize);
 
   useUserLook();
   useUserTheme();
+  useRememberSettings();
+  useSaveWaitingSolves();
 
   useEffect(() => {
     const stopSync = startSessionSync();
@@ -57,15 +61,55 @@ export function SessionGate({ queryClient, children }: SessionGateProps) {
   if (status === 'error') {
     return (
       <BareLayout>
-        <MatPage
-          cube="stuck"
-          title="The page got stuck"
-          text={PROBLEMS[problem]}
-          actions={<Button onClick={() => void initialize()}>Load it again</Button>}
-        />
+        <NoSession openTimer={openTimer} />
       </BareLayout>
     );
   }
 
   return children;
+}
+
+/** Whoever was signed in here before can use the timer until the server answers. */
+function NoSession({ openTimer }: Pick<SessionGateProps, 'openTimer'>) {
+  const problem = useAuthStore((state) => state.problem) ?? 'unreachable';
+  const initialize = useAuthStore((state) => state.initialize);
+  const userId = useOfflineTimer((state) => state.userId);
+  const [isTiming, setTiming] = useState(false);
+
+  useEffect(() => {
+    if (isTiming) return;
+    const load = () => void initialize();
+    window.addEventListener('online', load);
+    return () => window.removeEventListener('online', load);
+  }, [isTiming, initialize]);
+
+  async function connect() {
+    await initialize();
+    return useAuthStore.getState().status === 'error';
+  }
+
+  if (isTiming && userId) return <OfflineTimer userId={userId} onConnect={connect} />;
+  return (
+    <MatPage
+      cube="stuck"
+      title="The page got stuck"
+      text={PROBLEMS[problem]}
+      actions={
+        <>
+          <Button onClick={() => void initialize()}>Load it again</Button>
+          {userId && (
+            <Button
+              kind="secondary"
+              onClick={() => {
+                setTiming(true);
+                openTimer();
+              }}
+            >
+              Use the timer
+            </Button>
+          )}
+        </>
+      }
+    />
+  );
 }

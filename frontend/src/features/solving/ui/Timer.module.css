@@ -205,6 +205,6 @@ ol + .result {
     position: static;
     max-width: 760px;
     margin-inline: auto;
-    padding: 16px var(--page-margin) 18px;
+    padding: 16px var(--page-margin) calc(18px + var(--below-page, 0px));
   }
 }

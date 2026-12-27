@@ -1,16 +1,23 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useAuthStore } from '@/features/identity';
-import { setAuthState, testUser } from '@/features/identity/test/fixtures';
+import { jsonResponse, setAuthState, testUser } from '@/features/identity/test/fixtures';
+import { useOfflineTimer, useUnsavedSolves } from '@/features/solving';
+import { addUnsavedSolve } from '@/features/solving/model/unsavedSolves';
 
 import { SessionGate } from './SessionGate';
+
+vi.mock('@/features/solving/lib/generateScramble', () => ({
+  generateScramble: () => Promise.resolve("R U R'"),
+}));
 
 describe('SessionGate', () => {
   let initialize: ReturnType<typeof vi.fn<() => Promise<void>>>;
   const queryClient = new QueryClient();
+  const openTimer = vi.fn();
 
   beforeEach(() => {
     setAuthState('unknown');
@@ -19,13 +26,16 @@ describe('SessionGate', () => {
   });
 
   afterEach(() => {
+    vi.unstubAllGlobals();
+    openTimer.mockClear();
+    useOfflineTimer.setState({ userId: null, session: null });
     queryClient.clear();
   });
 
   function renderGate() {
     render(
       <QueryClientProvider client={queryClient}>
-        <SessionGate queryClient={queryClient}>
+        <SessionGate queryClient={queryClient} openTimer={openTimer}>
           <p>App content</p>
         </SessionGate>
       </QueryClientProvider>,
@@ -57,6 +67,60 @@ describe('SessionGate', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Load it again' }));
 
     expect(initialize).toHaveBeenCalledTimes(2);
+  });
+
+  it('tries again by itself once the connection is back', () => {
+    renderGate();
+    act(() => setAuthState('error'));
+
+    act(() => void window.dispatchEvent(new Event('online')));
+
+    expect(initialize).toHaveBeenCalledTimes(2);
+  });
+
+  it('offers the timer to whoever was signed in here before', async () => {
+    renderGate();
+    act(() => setAuthState('error'));
+    expect(screen.queryByRole('button', { name: 'Use the timer' })).not.toBeInTheDocument();
+
+    act(() => useOfflineTimer.setState({ userId: testUser.id }));
+    await userEvent.click(screen.getByRole('button', { name: 'Use the timer' }));
+
+    expect(screen.getByRole('region', { name: 'Solve timer' })).toBeInTheDocument();
+    expect(openTimer).toHaveBeenCalledOnce();
+    // A connection must not take the page away in the middle of a solve.
+    act(() => void window.dispatchEvent(new Event('online')));
+    expect(initialize).toHaveBeenCalledOnce();
+
+    initialize.mockImplementation(async () => setAuthState('authenticated'));
+    await userEvent.click(screen.getByRole('button', { name: 'Connect' }));
+
+    expect(screen.getByText('App content')).toBeInTheDocument();
+  });
+
+  it('sends the solves that waited in the browser as soon as their user is there', async () => {
+    const request = vi.fn<typeof fetch>(async (_url, init) =>
+      jsonResponse(201, JSON.parse(String(init?.body ?? '{}'))),
+    );
+    vi.stubGlobal('fetch', request);
+    addUnsavedSolve({
+      id: 'a',
+      user_id: testUser.id,
+      session_id: 'session-1',
+      duration_ms: 12_000,
+      penalty: 'NONE',
+      scramble: null,
+      solved_at: '2026-12-27T12:00:00Z',
+    });
+    renderGate();
+
+    act(() => setAuthState('authenticated'));
+
+    await waitFor(() => expect(useUnsavedSolves.getState().solves).toEqual([]));
+    expect(request).toHaveBeenCalledWith(
+      expect.stringContaining('/solves'),
+      expect.objectContaining({ method: 'POST' }),
+    );
   });
 
   it('does not blame the connection when the server refused to answer', () => {

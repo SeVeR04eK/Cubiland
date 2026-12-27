@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { cx } from '@/shared/lib/cx';
 import { Logo } from '@/shared/ui';
 
 import styles from './AppLayout.module.css';
@@ -10,7 +11,7 @@ import styles from './AppLayout.module.css';
  */
 export function BareLayout({ children }: { children: ReactNode }) {
   return (
-    <div className={styles.layout}>
+    <div className={cx(styles.layout, styles.bare)}>
       <div data-ground="mat" className={styles.bar}>
         <Logo />
       </div>

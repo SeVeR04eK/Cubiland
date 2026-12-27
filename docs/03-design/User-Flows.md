@@ -113,6 +113,7 @@ The overview (03-01) also suggests practice from the finished lessons.
 - **Folders:** "Move" at a session puts it into a folder. Folders stand below the other sessions, here and in the menus, and open and close. The one with the session in use is open. They have no frame.
 - **Typing times:** a field takes the place of the clock, for users with a timer on the table. It has no frame; it uses the figures and the place of the clock.
 - **Today's scramble:** the start page (00-01), the sign-in page (01-01) and the overview show the scramble of a famous solve, another one each day. After a solve with it, the result also says how long its solver needed.
+- **Without a connection:** the page that says that Cubiland cannot be reached offers the timer to users who were signed in (no frame). Beside the clock stand the solves that wait, and "Connect". A message offers to save them once the connection is back.
 - **Without an account:** the timer works, but the times are gone when the page is reloaded or closed (06-03).
 - **Solve not saved:** the time stays on the page, and the user can save it again or throw it away (06-04). Leaving the page asks first (13-01).
 - **Settings:** inspection, alerts, hold time, what stops the clock, whether each step is timed, the smallest unit and saving every solve are set on the settings page (08-07). The theme of the whole app stands below them (no frame); the page shows it as soon as it is chosen.

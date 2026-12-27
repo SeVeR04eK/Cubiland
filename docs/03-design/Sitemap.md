@@ -16,9 +16,9 @@ It describes the platform's main sections, pages, and navigation relationships, 
 |---|---|---|
 | Navigation at the top (desktop) | Learn, Algorithms, Practice, Timer, Statistics, Community, Shop | Learn, Algorithms, Practice, Timer, Statistics, Community |
 | Right end of the navigation (desktop) | Picture and name, which open the account menu | Sign in, Create account |
-| Account menu (desktop) | Profile, Account, Settings, Premium, Sign out | – |
+| Account menu (desktop) | Profile, Account, Settings, Premium, Install the app, Sign out | – |
 | Tab bar at the bottom (phone) | Learn, Algorithms, Timer, Practice, Statistics | Not on the pages drawn so far |
-| Account menu (phone) | Overview, Profile and achievements, Community, Shop, Account, Settings, Premium, Sign out | – |
+| Account menu (phone) | Overview, Profile and achievements, Community, Shop, Account, Settings, Premium, Install the app, Sign out | – |
 
 From holding the timer until stopping it, no navigation is visible. On a phone, the start page, account access, lessons, drills and the session list have no tab bar.
 
@@ -133,6 +133,7 @@ A screen in the design does not mean that the page is part of the first release.
 - **Achievements, stars and levels** (08-01 and 08-03) are built. The design draws six achievements; the other eight follow them, each with a pattern of its own. "Next ones" lists only the next achievement of each kind.
 
 - **The starting point** (02-02 and 02-03) is asked once, before the overview of an account without a solve and without a started lesson. 02-03 is only drawn for someone who cannot solve a cube yet; the other answers use the same page with another first step, and "12 seconds or less" goes straight to the timer.
+- **Installing the app** has no frame. "Install the app" stands in the account menu only where the browser can do it and has not done it yet. On an iPhone it opens a dialog that explains the way through the Share menu.
 - **The admin panel** has no frames and was confirmed as post-MVP on 2026-12-22. It is built from the parts of the other pages: `/admin` lists the courses, `/admin/news` lists the news, `/admin/visits` shows the visits, `/admin/reports` shows the reports about profiles and messages, and the hidden profiles, and a course, a lesson and an article have a page each. Only administrators find it in the account menu; for everyone else its address does not exist.
 - **Lesson reminders** have no frame. They are turned on and changed on the account page (08-05), below the activity. The link in an email leads to `/stop-reminders`, which asks before it turns them off, because some mail programs open every link.
 - **Public profiles** have no frames. `/people/:username` uses the layout of the account page (08-05): who it is on the mat, the best times and the patterns on the sheet. `/rules` looks like `/privacy`.

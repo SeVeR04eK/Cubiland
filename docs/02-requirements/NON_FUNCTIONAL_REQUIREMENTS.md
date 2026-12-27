@@ -95,6 +95,7 @@ Target accessibility standard, supported assistive technologies, and usability b
 | NFR-COMP-002 | Core user journeys SHOULD work on supported desktop and mobile viewport sizes. | SHOULD |
 | NFR-COMP-003 | The timer interaction model MUST be tested on each supported input/device category. | MUST |
 | NFR-COMP-004 | The system SHOULD degrade gracefully when optional browser capabilities are unavailable. | SHOULD |
+| NFR-COMP-005 | The system SHOULD be installable as an app from the browser, and SHOULD open without a connection. | SHOULD |
 
 Browser matrix, minimum device specifications, and native mobile application scope are TBD.
 

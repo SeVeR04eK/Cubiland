@@ -61,8 +61,8 @@ and the Nginx configuration.
 ### Browser Tests Workflow
 
 The browser tests run on the same Pull Requests and pushes. They build the
-production images, start them with `docker-compose.e2e.yml`, and test signing up
-and signing in with Playwright in Chromium. When a test fails, its trace is kept
+production images, start them with `docker-compose.e2e.yml`, and test signing up,
+signing in and the timer without a connection with Playwright in Chromium. When a test fails, its trace is kept
 for a week as an artifact of the run.
 
 **Workflow Location:** `.github/workflows/browser-tests.yml`

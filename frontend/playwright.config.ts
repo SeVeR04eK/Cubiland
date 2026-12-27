@@ -16,5 +16,14 @@ export default defineConfig({
     ignoreHTTPSErrors: true,
     trace: 'retain-on-failure',
   },
-  projects: [{ name: 'chromium', use: devices['Desktop Chrome'] }],
+  projects: [
+    {
+      name: 'chromium',
+      use: {
+        ...devices['Desktop Chrome'],
+        // A service worker is not covered by ignoreHTTPSErrors.
+        launchOptions: { args: ['--ignore-certificate-errors'] },
+      },
+    },
+  ],
 });
