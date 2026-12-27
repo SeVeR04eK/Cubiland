@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import { type FormEvent, useId, useState } from 'react';
 import { useSearchParams } from 'react-router';
@@ -22,7 +24,7 @@ import styles from './CheckoutPage.module.css';
 
 /** Asks how often the user wants to pay, and leads to the payment service. */
 export function CheckoutPage() {
-  usePageTitle('Get Premium');
+  usePageTitle(t`Get Premium`);
   // The payment service leads back here, with this after a payment.
   const hasPaid = useSearchParams()[0].has('paid');
   const plans = useQuery(plansQuery());
@@ -33,9 +35,13 @@ export function CheckoutPage() {
   if (subscription.data) {
     return (
       <MatPage
-        title="You already have Premium"
-        text="On your account page you can see until when, and change or cancel it."
-        actions={<ButtonLink to="/account">Open your account</ButtonLink>}
+        title={t`You already have Premium`}
+        text={t`On your account page you can see until when, and change or cancel it.`}
+        actions={
+          <ButtonLink to="/account">
+            <Trans>Open your account</Trans>
+          </ButtonLink>
+        }
       />
     );
   }
@@ -43,11 +49,11 @@ export function CheckoutPage() {
     return (
       <MatPage
         cube="stuck"
-        title="The prices did not load"
-        text="Nothing was charged. Check your connection, then load them again."
+        title={t`The prices did not load`}
+        text={t`Nothing was charged. Check your connection, then load them again.`}
         actions={
-          <Button loading={isRetrying} loadingLabel="Loading" onClick={retry}>
-            Load them again
+          <Button loading={isRetrying} loadingLabel={t`Loading`} onClick={retry}>
+            <Trans>Load them again</Trans>
           </Button>
         }
       />
@@ -57,9 +63,13 @@ export function CheckoutPage() {
   return (
     <main className={styles.page}>
       <section data-ground="mat" className={styles.mat}>
-        <h1 className={styles.title}>Premium</h1>
+        <h1 className={styles.title}>
+          <Trans>Premium</Trans>
+        </h1>
         <p className={styles.lead}>
-          Video lessons, advanced courses, all weekly challenges and trends over months.
+          <Trans>
+            Video lessons, advanced courses, all weekly challenges and trends over months.
+          </Trans>
         </p>
       </section>
       <div data-ground="sheet" className={styles.sheet}>
@@ -79,8 +89,8 @@ function PlanForm({ prices }: { prices: PlanPrice[] }) {
   if (!monthly || !yearly) return null;
 
   const options = [
-    { price: monthly, name: 'Monthly', about: 'Every month' },
-    { price: yearly, name: 'Yearly', about: savingOf(monthly, yearly) ?? 'Once a year' },
+    { price: monthly, name: t`Monthly`, about: t`Every month` },
+    { price: yearly, name: t`Yearly`, about: savingOf(monthly, yearly) ?? t`Once a year` },
   ];
 
   function pay(event: FormEvent) {
@@ -91,7 +101,9 @@ function PlanForm({ prices }: { prices: PlanPrice[] }) {
   return (
     <form onSubmit={pay}>
       <fieldset disabled={isOpening} className={styles.plans}>
-        <legend className={styles.question}>How do you want to pay?</legend>
+        <legend className={styles.question}>
+          <Trans>How do you want to pay?</Trans>
+        </legend>
         {options.map(({ price, name, about }) => (
           <label key={price.plan} className={cx(styles.plan, price.plan === plan && styles.chosen)}>
             <input
@@ -110,28 +122,29 @@ function PlanForm({ prices }: { prices: PlanPrice[] }) {
         ))}
       </fieldset>
       <p className={styles.total}>
-        Today you pay
+        <Trans>Today you pay</Trans>
         <strong>{formatPrice(plan === 'MONTHLY' ? monthly : yearly)}</strong>
       </p>
       {error && (
         <StatusMessage tone="error" className={styles.error}>
           {error instanceof ApiError && error.status === 409
-            ? 'You already have Premium. Nothing was charged.'
-            : 'The payment page could not be opened. Nothing was charged. Try it again.'}
+            ? t`You already have Premium. Nothing was charged.`
+            : t`The payment page could not be opened. Nothing was charged. Try it again.`}
         </StatusMessage>
       )}
       <div className={styles.actions}>
-        <Button type="submit" loading={isOpening} loadingLabel="Opening the payment">
-          Go to payment
+        <Button type="submit" loading={isOpening} loadingLabel={t`Opening the payment`}>
+          <Trans>Go to payment</Trans>
         </Button>
         <ButtonLink to="/premium" kind="secondary">
-          Back
+          <Trans>Back</Trans>
         </ButtonLink>
       </div>
       <p className={styles.note}>
-        You pay on Stripe’s own page. Cubiland never sees your card number. It is paid again every{' '}
-        {plan === 'MONTHLY' ? 'month' : 'year'} until you cancel, which you can do at any time on
-        your account page.
+        <Trans>You pay on Stripe’s own page. Cubiland never sees your card number.</Trans>{' '}
+        {plan === 'MONTHLY'
+          ? t`It is paid again every month until you cancel, which you can do at any time on your account page.`
+          : t`It is paid again every year until you cancel, which you can do at any time on your account page.`}
       </p>
     </form>
   );
@@ -141,7 +154,7 @@ function Loading() {
   return (
     <>
       <p role="status" className="visually-hidden">
-        Loading the prices
+        <Trans>Loading the prices</Trans>
       </p>
       <div aria-hidden="true" className={styles.plans}>
         <Skeleton width={280} height={34} />

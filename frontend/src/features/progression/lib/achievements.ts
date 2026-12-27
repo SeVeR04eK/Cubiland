@@ -1,3 +1,6 @@
+import { formatNumber } from '@/shared/i18n';
+import { ph, plural, t } from '@lingui/core/macro';
+
 import { formatTime } from '@/features/solving';
 import { numberWord } from '@/shared/lib/numberWords';
 
@@ -13,80 +16,83 @@ interface AchievementContent {
 
 export const ACHIEVEMENTS: Record<AchievementId, AchievementContent> = {
   FIRST_SOLVE: {
-    name: 'First solve',
-    task: 'Time and save one solve',
-    pattern: { name: 'Checkerboard', moves: 'M2 E2 S2' },
+    name: t`First solve`,
+    task: t`Time and save one solve`,
+    pattern: { name: t`Checkerboard`, moves: 'M2 E2 S2' },
   },
   OFF_THE_GROUND: {
-    name: 'Off the ground',
-    task: 'Finish lesson 1, Notation',
-    pattern: { name: 'Six spots', moves: "U D' R L' F B' U D'" },
+    name: t`Off the ground`,
+    task: t`Finish lesson 1, Notation`,
+    pattern: { name: t`Six spots`, moves: "U D' R L' F B' U D'" },
   },
   SUB_60: {
-    name: 'Sub 60',
-    task: 'Solve the cube in under a minute',
-    pattern: { name: 'Cube in a cube', moves: "F L F U' R U F2 L2 U' L' B D' B' L2 U" },
+    name: t`Sub 60`,
+    task: t`Solve the cube in under a minute`,
+    pattern: { name: t`Cube in a cube`, moves: "F L F U' R U F2 L2 U' L' B D' B' L2 U" },
   },
   CENTURY: {
-    name: 'Century',
-    task: 'Save 100 solves',
-    pattern: { name: 'Vertical stripes', moves: "F U F R L2 B D' R D2 L D' B R2 L F U F" },
+    name: t`Century`,
+    task: t`Save 100 solves`,
+    pattern: { name: t`Vertical stripes`, moves: "F U F R L2 B D' R D2 L D' B R2 L F U F" },
   },
   SHARP_EYE: {
-    name: 'Sharp eye',
-    task: 'Name ten cases right in one drill',
-    pattern: { name: 'Four spots', moves: "F2 B2 U D' R2 L2 U D'" },
+    name: t`Sharp eye`,
+    task: t`Name ten cases right in one drill`,
+    pattern: { name: t`Four spots`, moves: "F2 B2 U D' R2 L2 U D'" },
   },
   SUB_30: {
-    name: 'Sub 30',
-    task: 'Solve the cube in under 30 seconds',
+    name: t`Sub 30`,
+    task: t`Solve the cube in under 30 seconds`,
     pattern: {
-      name: 'Superflip',
+      name: t`Superflip`,
       moves: "U R2 F B R B2 R U2 L B2 R U' D' R2 F R' L B2 U2 F2",
     },
   },
   PLL_COMPLETE: {
-    name: 'Full PLL',
-    task: 'Time the moves of all 21 PLL cases',
-    pattern: { name: 'Six Ts', moves: "F2 R2 U2 F' B D2 L2 F B" },
+    name: t`Full PLL`,
+    task: t`Time the moves of all 21 PLL cases`,
+    pattern: { name: t`Six Ts`, moves: "F2 R2 U2 F' B D2 L2 F B" },
   },
   FIVE_HUNDRED: {
-    name: 'Half a thousand',
-    task: 'Save 500 solves',
-    pattern: { name: 'Plus and minus', moves: 'U2 R2 L2 U2 R2 L2' },
+    name: t`Half a thousand`,
+    task: t`Save 500 solves`,
+    pattern: { name: t`Plus and minus`, moves: 'U2 R2 L2 U2 R2 L2' },
   },
   BEGINNER_GRADUATE: {
-    name: 'Beginner graduate',
-    task: (target) => `Finish all ${numberWord(target)} lessons of Beginner 3×3×3`,
+    name: t`Beginner graduate`,
+    task: (target) => t`Finish all ${numberWord(target)} lessons of Beginner 3×3×3`,
     pattern: {
-      name: 'Cube in a cube in a cube',
+      name: t`Cube in a cube in a cube`,
       moves: "U' L' U' F' R2 B' R F U B2 U B' L U' F U R F'",
     },
   },
   SUB_20: {
-    name: 'Sub 20',
-    task: 'Solve the cube in under 20 seconds',
-    pattern: { name: 'Anaconda', moves: "L U B' U' R L' B R' F B' D R D' F'" },
+    name: t`Sub 20`,
+    task: t`Solve the cube in under 20 seconds`,
+    pattern: { name: t`Anaconda`, moves: "L U B' U' R L' B R' F B' D R D' F'" },
   },
   OLL_COMPLETE: {
-    name: 'Full OLL',
-    task: 'Time the moves of all 57 OLL cases',
-    pattern: { name: 'Gift box', moves: "U B2 R2 B2 L2 F2 R2 D' F2 L2 B F' L F2 D U' R2 F' L' R'" },
+    name: t`Full OLL`,
+    task: t`Time the moves of all 57 OLL cases`,
+    pattern: {
+      name: t`Gift box`,
+      moves: "U B2 R2 B2 L2 F2 R2 D' F2 L2 B F' L F2 D U' R2 F' L' R'",
+    },
   },
   THOUSAND: {
-    name: 'Thousand',
-    task: 'Save 1,000 solves',
-    pattern: { name: 'Tetris', moves: "L R F B U' D' L' R'" },
+    name: t`Thousand`,
+    task: t`Save 1,000 solves`,
+    pattern: { name: t`Tetris`, moves: "L R F B U' D' L' R'" },
   },
   SUB_15: {
-    name: 'Sub 15',
-    task: 'Solve the cube in under 15 seconds',
-    pattern: { name: 'Python', moves: "F2 R' B' U R' L F' L F' B D' R B L2" },
+    name: t`Sub 15`,
+    task: t`Solve the cube in under 15 seconds`,
+    pattern: { name: t`Python`, moves: "F2 R' B' U R' L F' L F' B D' R B L2" },
   },
   SUB_10: {
-    name: 'Sub 10',
-    task: 'Solve the cube in under 10 seconds',
-    pattern: { name: 'Six crosses', moves: "R2 L' D F2 R' D' R' L U' D R D B2 R' U D2" },
+    name: t`Sub 10`,
+    task: t`Solve the cube in under 10 seconds`,
+    pattern: { name: t`Six crosses`, moves: "R2 L' D F2 R' D' R' L U' D R D B2 R' U D2" },
   },
 };
 
@@ -116,18 +122,19 @@ export function nextOf(items: Achievement[]): Achievement[] {
 
 /** How far the user is: "87 of 100 solves", "Best so far 58.41". */
 export function progressText({ unit, current, target }: Achievement): string {
-  const reached = (current ?? 0).toLocaleString('en-GB');
-  const of = `${reached} of ${target.toLocaleString('en-GB')}`;
+  const reached = formatNumber(current ?? 0);
   switch (unit) {
     case 'SOLVES':
-      return `${of} solves`;
+      return plural(target, { one: `${reached} of # solve`, other: `${reached} of # solves` });
     case 'LESSONS':
-      return `${of} ${target === 1 ? 'lesson' : 'lessons'}`;
+      return plural(target, { one: `${reached} of # lesson`, other: `${reached} of # lessons` });
     case 'ANSWERS':
-      return `${of} right`;
+      return t`${reached} of ${ph({ target: formatNumber(target) })} right`;
     case 'CASES':
-      return `${of} cases`;
+      return plural(target, { one: `${reached} of # case`, other: `${reached} of # cases` });
     case 'MILLISECONDS':
-      return current === null ? 'No time yet' : `Best so far ${formatTime(current)}`;
+      return current === null
+        ? t`No time yet`
+        : t`Best so far ${ph({ time: formatTime(current) })}`;
   }
 }

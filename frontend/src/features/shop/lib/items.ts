@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+
 import type { LookPart } from '@/shared/lib/look';
 
 import type { ItemId, ItemKind, ShopItem } from '../api/shopApi';
@@ -12,77 +14,77 @@ interface ItemContent {
 
 export const ITEMS: Record<ItemId, ItemContent> = {
   DIGITS_ROUND: {
-    name: 'Round',
-    title: 'Round digits',
-    text: 'The digits that every timer begins with.',
+    name: t`Round`,
+    title: t`Round digits`,
+    text: t`The digits that every timer begins with.`,
   },
   DIGITS_STICKERS: {
-    name: 'Stickers',
-    title: 'Sticker digits',
-    text: 'Your times, built from cube stickers.',
+    name: t`Stickers`,
+    title: t`Sticker digits`,
+    text: t`Your times, built from cube stickers.`,
   },
   DIGITS_SEGMENTS: {
-    name: 'Segments',
-    title: 'Segment digits',
-    text: 'Your times as on a competition timer.',
+    name: t`Segments`,
+    title: t`Segment digits`,
+    text: t`Your times as on a competition timer.`,
   },
   DIGITS_HEAVY: {
-    name: 'Heavy',
-    title: 'Heavy digits',
-    text: 'Your times, easy to read from across the room.',
+    name: t`Heavy`,
+    title: t`Heavy digits`,
+    text: t`Your times, easy to read from across the room.`,
   },
   MAT_SLATE: {
-    name: 'Slate',
-    title: 'Slate mat',
-    text: 'The dark side of every page in plain slate.',
+    name: t`Slate`,
+    title: t`Slate mat`,
+    text: t`The dark side of every page in plain slate.`,
   },
   MAT_MOSS: {
-    name: 'Moss',
-    title: 'Moss mat',
-    text: 'The dark side of every page in deep moss.',
+    name: t`Moss`,
+    title: t`Moss mat`,
+    text: t`The dark side of every page in deep moss.`,
   },
   MAT_NIGHT: {
-    name: 'Night',
-    title: 'Night mat',
-    text: 'The dark side of every page in night blue.',
+    name: t`Night`,
+    title: t`Night mat`,
+    text: t`The dark side of every page in night blue.`,
   },
   MAT_BRICK: {
-    name: 'Brick',
-    title: 'Brick mat',
-    text: 'The dark side of every page in warm brick.',
+    name: t`Brick`,
+    title: t`Brick mat`,
+    text: t`The dark side of every page in warm brick.`,
   },
   MAT_PLUM: {
-    name: 'Plum',
-    title: 'Plum mat',
-    text: 'The dark side of every page in dark plum.',
+    name: t`Plum`,
+    title: t`Plum mat`,
+    text: t`The dark side of every page in dark plum.`,
   },
   STICKERS_CLASSIC: {
-    name: 'Classic',
-    title: 'Classic sticker set',
-    text: 'The colours that every cube begins with.',
+    name: t`Classic`,
+    title: t`Classic sticker set`,
+    text: t`The colours that every cube begins with.`,
   },
   STICKERS_PASTEL: {
-    name: 'Pastel',
-    title: 'Pastel sticker set',
-    text: 'Every cube in soft colours.',
+    name: t`Pastel`,
+    title: t`Pastel sticker set`,
+    text: t`Every cube in soft colours.`,
   },
   STICKERS_EARTH: {
-    name: 'Earth',
-    title: 'Earth sticker set',
-    text: 'Every cube in the colours of clay, sand and leaves.',
+    name: t`Earth`,
+    title: t`Earth sticker set`,
+    text: t`Every cube in the colours of clay, sand and leaves.`,
   },
   STICKERS_BRIGHT: {
-    name: 'Bright',
-    title: 'Bright sticker set',
-    text: 'Every cube in the loudest colours.',
+    name: t`Bright`,
+    title: t`Bright sticker set`,
+    text: t`Every cube in the loudest colours.`,
   },
 };
 
 /** In the order of the shop. */
 export const KINDS: { kind: ItemKind; title: string; part: LookPart }[] = [
-  { kind: 'DIGITS', title: 'Timer digits', part: 'digits' },
-  { kind: 'MAT', title: 'Mats', part: 'mat' },
-  { kind: 'STICKERS', title: 'Sticker sets', part: 'stickers' },
+  { kind: 'DIGITS', title: t`Timer digits`, part: 'digits' },
+  { kind: 'MAT', title: t`Mats`, part: 'mat' },
+  { kind: 'STICKERS', title: t`Sticker sets`, part: 'stickers' },
 ];
 
 export const isItem = (value: string | null): value is ItemId =>
@@ -96,12 +98,10 @@ export const lookOf = (item: ItemId) => ({ [kindOf(item).part]: item });
 const areMany = (item: ItemId) => kindOf(item).kind === 'DIGITS';
 
 /** In a sentence: "Sticker digits" or "the Moss mat". */
-export const named = (item: ItemId) =>
-  areMany(item) ? ITEMS[item].title : `the ${ITEMS[item].title}`;
-
-/** At the beginning of one: "Sticker digits cost", "The Moss mat costs". */
-export const cost = (item: ItemId) =>
-  areMany(item) ? `${ITEMS[item].title} cost` : `The ${ITEMS[item].title} costs`;
+export function named(item: ItemId): string {
+  const { title } = ITEMS[item];
+  return areMany(item) ? title : t`the ${title}`;
+}
 
 /** On a button: "Sticker digits" or "Moss". */
 export const shortName = (item: ItemId) => ITEMS[item][areMany(item) ? 'title' : 'name'];

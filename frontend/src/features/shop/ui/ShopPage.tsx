@@ -1,3 +1,5 @@
+import { ph, t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useEffect, useState } from 'react';
 import { Link, useOutletContext, useSearchParams } from 'react-router';
 
@@ -20,7 +22,7 @@ import styles from './ShopPage.module.css';
 
 /** Everything the shop has. The chosen item is shown large, on the page itself. */
 export function ShopPage() {
-  usePageTitle('Shop');
+  usePageTitle(t`Shop`);
   const shop = useOutletContext<Shop>();
   const [search] = useSearchParams();
   // The first choice stays when that item has been bought.
@@ -107,33 +109,41 @@ function Actions({ item, coins }: { item: ShopItem; coins: number }) {
   const handleUse = (id: ItemId) =>
     use.mutate(id, {
       onError: () =>
-        toast.error(`${shortName(id)} could not be put to use`, {
-          description: 'Check your connection, then try again.',
+        toast.error(t`${ph({ item: shortName(id) })} could not be put to use`, {
+          description: t`Check your connection, then try again.`,
         }),
     });
 
   return (
     <div className={styles.actions}>
       {item.is_in_use ? (
-        <p className={styles.note}>You use it now.</p>
+        <p className={styles.note}>
+          <Trans>You use it now.</Trans>
+        </p>
       ) : item.is_owned ? (
         <Button
           loading={use.isPending}
-          loadingLabel="Changing"
+          loadingLabel={t`Changing`}
           onClick={() => handleUse(item.item)}
         >
-          Use {shortName(item.item)}
+          <Trans>Use {shortName(item.item)}</Trans>
         </Button>
       ) : (
         <>
           {item.is_on_sale ? (
-            <Button onClick={() => setIsAsking(true)}>Buy for {countOf(item.price, 'coin')}</Button>
+            <Button onClick={() => setIsAsking(true)}>
+              <Trans>Buy for {countOf(item.price, 'coin')}</Trans>
+            </Button>
           ) : (
-            <p className={styles.note}>Not on sale at the moment.</p>
+            <p className={styles.note}>
+              <Trans>Not on sale at the moment.</Trans>
+            </p>
           )}
           <ButtonLink to={`/timer?try=${item.item}`} kind="outline">
             <span>
-              Try it<span className={styles.largeOnly}> on the timer</span>
+              <Trans>
+                Try it<span className={styles.largeOnly}> on the timer</span>
+              </Trans>
             </span>
           </ButtonLink>
         </>

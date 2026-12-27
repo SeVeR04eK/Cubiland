@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { Outlet } from 'react-router';
 
 import { pictureOf, useAuthStore } from '@/features/identity';
@@ -8,9 +10,9 @@ import { Avatar, ButtonLink, Tabs } from '@/shared/ui';
 import styles from './ProfileLayout.module.css';
 
 const TABS = [
-  { to: '/profile', label: 'Achievements', end: true },
-  { to: '/profile/stars', label: 'Stars and level' },
-  { to: '/profile/coins', label: 'Coins' },
+  { to: '/profile', label: t`Achievements`, end: true },
+  { to: '/profile/stars', label: t`Stars and level` },
+  { to: '/profile/coins', label: t`Coins` },
 ];
 
 /** Who the user is, above the pages about what they have earned. */
@@ -22,6 +24,7 @@ export function ProfileLayout() {
 
   const current = courseToContinue(entries ?? []);
   const isLearning = current?.progress?.lessons.some(({ status }) => status !== 'NOT_STARTED');
+  const learning = isLearning && current?.course.title;
   return (
     <main className={styles.page}>
       <div data-ground="mat" className={styles.head}>
@@ -35,17 +38,19 @@ export function ProfileLayout() {
           <div className={styles.about}>
             <h1 className={styles.name}>{user.display_name}</h1>
             <p className={styles.since}>
-              Cubing since {formatFullDay(user.created_at)}
-              {isLearning && (
-                <span className={styles.largeOnly}>. Learning {current?.course.title}.</span>
+              <Trans>Cubing since {formatFullDay(user.created_at)}</Trans>
+              {learning && (
+                <span className={styles.largeOnly}>
+                  <Trans>. Learning {learning}.</Trans>
+                </span>
               )}
             </p>
           </div>
           <ButtonLink to="/account/edit" kind="secondary" size="small" className={styles.largeOnly}>
-            Edit profile
+            <Trans>Edit profile</Trans>
           </ButtonLink>
         </div>
-        <Tabs label="Profile" tabs={TABS} className={styles.tabs} />
+        <Tabs label={t`Profile`} tabs={TABS} className={styles.tabs} />
       </div>
       <Outlet />
     </main>

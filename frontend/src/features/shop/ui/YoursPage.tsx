@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useOutletContext } from 'react-router';
 
 import { BigTime } from '@/features/solving';
@@ -15,7 +17,7 @@ import styles from './YoursPage.module.css';
 
 /** What the user has, beside how the timer looks with what is in use. */
 export function YoursPage() {
-  usePageTitle('Yours');
+  usePageTitle(t`Yours`);
   const { items } = useOutletContext<Shop>();
   const time = useShownTime();
   const { use } = useItemActions();
@@ -23,8 +25,8 @@ export function YoursPage() {
   const handleUse = (item: ItemId) =>
     use.mutate(item, {
       onError: () =>
-        toast.error(`${shortName(item)} could not be put to use`, {
-          description: 'Check your connection, then try again.',
+        toast.error(t`${shortName(item)} could not be put to use`, {
+          description: t`Check your connection, then try again.`,
         }),
     });
 
@@ -32,7 +34,7 @@ export function YoursPage() {
     <div className={styles.page}>
       <section aria-labelledby="now" data-ground="mat" className={styles.now}>
         <h1 id="now" className={styles.heading}>
-          Your timer now
+          <Trans>Your timer now</Trans>
         </h1>
         <BigTime text={time} className={styles.time} />
         <div className={styles.cube}>
@@ -62,12 +64,14 @@ export function YoursPage() {
                         kind="secondary"
                         size="small"
                         loading={use.isPending && use.variables === item.item}
-                        loadingLabel="Changing"
-                        aria-label={`Use ${shortName(item.item)}`}
+                        loadingLabel={t`Changing`}
+                        aria-label={t`Use ${shortName(item.item)}`}
                         onClick={() => handleUse(item.item)}
                       >
                         <span>
-                          Use<span className={styles.largeOnly}> {shortName(item.item)}</span>
+                          <Trans>
+                            Use<span className={styles.largeOnly}> {shortName(item.item)}</span>
+                          </Trans>
                         </span>
                       </Button>
                     )}
@@ -77,7 +81,9 @@ export function YoursPage() {
           </section>
         ))}
         <p>
-          <TextLink to="/shop">Look for more in the shop</TextLink>
+          <TextLink to="/shop">
+            <Trans>Look for more in the shop</Trans>
+          </TextLink>
         </p>
       </div>
     </div>

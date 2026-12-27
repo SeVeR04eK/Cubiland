@@ -1,3 +1,6 @@
+import { LOCALE } from '@/shared/i18n';
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import { Check } from 'lucide-react';
 
@@ -17,12 +20,12 @@ import styles from './PremiumPage.module.css';
 const SAMPLE = videoFrom(
   [
     {
-      title: 'Four moves',
+      title: t`Four moves`,
       scenes: [
         {
           type: 'moves',
           notation: "R U R' U'",
-          description: 'After six rounds of these four moves, the cube is solved again.',
+          description: t`After six rounds of these four moves, the cube is solved again.`,
         },
       ],
     },
@@ -30,7 +33,7 @@ const SAMPLE = videoFrom(
   { cube: { state: SOLVED_CUBE }, isResult: false },
 );
 
-const LIST = new Intl.ListFormat('en-GB');
+const LIST = new Intl.ListFormat(LOCALE);
 
 interface PlanRow {
   name: string;
@@ -40,25 +43,25 @@ interface PlanRow {
 }
 
 const ROWS: PlanRow[] = [
-  { name: 'All algorithms and drills', free: true, premium: true },
-  { name: 'Video for every lesson with moves', free: false, premium: true },
-  { name: 'Timer, sessions and solve history', free: true, premium: true },
-  { name: 'Community, news and competitions', free: true, premium: true },
-  { name: 'Stars, achievements and leaderboards', free: true, premium: true },
-  { name: 'Statistics', free: 'Best times', premium: 'Best times and long-term trends' },
-  { name: 'Weekly challenges', free: 'One every week', premium: 'All of them' },
+  { name: t`All algorithms and drills`, free: true, premium: true },
+  { name: t`Video for every lesson with moves`, free: false, premium: true },
+  { name: t`Timer, sessions and solve history`, free: true, premium: true },
+  { name: t`Community, news and competitions`, free: true, premium: true },
+  { name: t`Stars, achievements and leaderboards`, free: true, premium: true },
+  { name: t`Statistics`, free: t`Best times`, premium: t`Best times and long-term trends` },
+  { name: t`Weekly challenges`, free: t`One every week`, premium: t`All of them` },
 ];
 
 /** The columns are too narrow for text here. */
 const PHONE_ROWS: PlanRow[] = [
-  { name: 'Algorithms and drills', free: true, premium: true },
-  { name: 'Timer, sessions and history', free: true, premium: true },
-  { name: 'Community and competitions', free: true, premium: true },
-  { name: 'Stars and achievements', free: true, premium: true },
-  { name: 'Best times', free: true, premium: true },
-  { name: 'Video lessons', free: false, premium: true },
-  { name: 'Long-term trends', free: false, premium: true },
-  { name: 'All weekly challenges', free: false, premium: true },
+  { name: t`Algorithms and drills`, free: true, premium: true },
+  { name: t`Timer, sessions and history`, free: true, premium: true },
+  { name: t`Community and competitions`, free: true, premium: true },
+  { name: t`Stars and achievements`, free: true, premium: true },
+  { name: t`Best times`, free: true, premium: true },
+  { name: t`Video lessons`, free: false, premium: true },
+  { name: t`Long-term trends`, free: false, premium: true },
+  { name: t`All weekly challenges`, free: false, premium: true },
 ];
 
 /** Which courses are in each plan; administrators decide that. */
@@ -73,8 +76,8 @@ function courseRows(courses: Course[] | undefined): PlanRow[] {
     };
   };
   return [
-    { ...named('Courses', false), free: true, premium: true },
-    { ...named('Advanced courses', true), free: false, premium: true },
+    { ...named(t`Courses`, false), free: true, premium: true },
+    { ...named(t`Advanced courses`, true), free: false, premium: true },
   ].filter(({ isEmpty }) => !isEmpty);
 }
 
@@ -91,42 +94,61 @@ export function PremiumPage() {
     <main className={styles.page}>
       <section data-ground="mat" className={styles.mat}>
         <div>
-          <h1 className={styles.title}>Every step on video</h1>
+          <h1 className={styles.title}>
+            <Trans>Every step on video</Trans>
+          </h1>
           <p className={styles.lead}>
-            Learning to solve the cube stays free. Premium adds video lessons, advanced courses, all
-            weekly challenges and trends over months.
+            <Trans>
+              Learning to solve the cube stays free. Premium adds video lessons, advanced courses,
+              all weekly challenges and trends over months.
+            </Trans>
           </p>
           {subscription ? (
             <div className={styles.actions}>
               <ButtonLink to="/account" kind="secondary">
-                Your plan
+                <Trans>Your plan</Trans>
               </ButtonLink>
               <p className={styles.price}>
-                You have Premium
-                {subscription.is_cancelled &&
-                  ` until ${formatLongDay(subscription.period_ends_at)}`}
-                .
+                {subscription.is_cancelled
+                  ? t`You have Premium until ${formatLongDay(subscription.period_ends_at)}.`
+                  : t`You have Premium.`}
               </p>
             </div>
           ) : (
             <div className={styles.actions}>
-              <ButtonLink to="/premium/checkout">Get Premium</ButtonLink>
-              {monthly && <p className={styles.price}>{formatPrice(monthly)} a month</p>}
+              <ButtonLink to="/premium/checkout">
+                <Trans>Get Premium</Trans>
+              </ButtonLink>
+              {monthly && (
+                <p className={styles.price}>
+                  <Trans>{formatPrice(monthly)} a month</Trans>
+                </p>
+              )}
             </div>
           )}
         </div>
-        <VideoPlayer video={SAMPLE} label="A sample of a video lesson" className={styles.video} />
+        <VideoPlayer
+          video={SAMPLE}
+          label={t`A sample of a video lesson`}
+          className={styles.video}
+        />
       </section>
       <div data-ground="sheet" className={styles.sheet}>
         <table className={styles.table}>
-          <caption className="visually-hidden">What is in each plan</caption>
+          <caption className="visually-hidden">
+            <Trans>What is in each plan</Trans>
+          </caption>
           <thead>
             <tr>
               <th scope="col" className={styles.heading}>
-                {isPhone ? 'In each plan' : 'What is in each plan'}
+                {isPhone ? t`In each plan` : t`What is in each plan`}
               </th>
-              <th scope="col">Free</th>
-              <th scope="col">Premium</th>
+              <th scope="col">
+                <Trans>Free</Trans>
+              </th>
+              <th scope="col">
+                <Trans>Premium</Trans>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -151,11 +173,13 @@ function Included({ value }: { value: boolean | string }) {
   return (
     <td>
       {value ? (
-        <Check role="img" aria-label="Included" size={22} className={styles.check} />
+        <Check role="img" aria-label={t`Included`} size={22} className={styles.check} />
       ) : (
         <span className={styles.none}>
           <span aria-hidden="true">–</span>
-          <span className="visually-hidden">Not included</span>
+          <span className="visually-hidden">
+            <Trans>Not included</Trans>
+          </span>
         </span>
       )}
     </td>

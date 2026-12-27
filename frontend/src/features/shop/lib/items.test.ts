@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { shop } from '../test/fixtures';
-import { cost, firstChoice, isItem, ITEMS, kindOf, lookOf, named, shortName } from './items';
+import { firstChoice, isItem, ITEMS, kindOf, lookOf, named, shortName } from './items';
 
 describe('items', () => {
   it('knows every item of the shop', () => {
@@ -17,11 +17,11 @@ describe('items', () => {
   });
 
   it.each([
-    ['DIGITS_HEAVY', 'Heavy digits', 'Heavy digits cost', 'Heavy digits'],
-    ['MAT_MOSS', 'the Moss mat', 'The Moss mat costs', 'Moss'],
-    ['STICKERS_EARTH', 'the Earth sticker set', 'The Earth sticker set costs', 'Earth'],
-  ] as const)('names %s in a sentence and on a button', (item, inside, beginning, short) => {
-    expect([named(item), cost(item), shortName(item)]).toEqual([inside, beginning, short]);
+    ['DIGITS_HEAVY', 'Heavy digits', 'Heavy digits'],
+    ['MAT_MOSS', 'the Moss mat', 'Moss'],
+    ['STICKERS_EARTH', 'the Earth sticker set', 'Earth'],
+  ] as const)('names %s in a sentence and on a button', (item, inside, short) => {
+    expect([named(item), shortName(item)]).toEqual([inside, short]);
   });
 
   it('changes only the part of the look that an item is for', () => {

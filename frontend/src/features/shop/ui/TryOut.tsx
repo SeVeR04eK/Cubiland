@@ -1,3 +1,4 @@
+import { Trans } from '@lingui/react/macro';
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router';
 
@@ -22,7 +23,9 @@ export function TryOut() {
   if (!item) return null;
   return (
     <p data-ground="mat" className={styles.bar}>
-      Trying {named(item)}. <TextLink to={`/shop?item=${item}`}>Back to the shop</TextLink>
+      <Trans>
+        Trying {named(item)}. <TextLink to={`/shop?item=${item}`}>Back to the shop</TextLink>
+      </Trans>
     </p>
   );
 }

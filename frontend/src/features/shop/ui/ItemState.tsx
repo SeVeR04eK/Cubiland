@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { Check } from 'lucide-react';
 
 import { countOf } from '@/shared/lib/countOf';
@@ -13,12 +15,16 @@ export function ItemState({ item, className }: { item: ShopItem; className?: str
     return (
       <span className={cx(styles.state, styles.owned, className)}>
         <Check aria-hidden="true" size={18} strokeWidth={2.25} className={styles.check} />
-        {item.is_in_use ? 'In use' : 'Yours'}
+        {item.is_in_use ? t`In use` : t`Yours`}
       </span>
     );
   }
   if (!item.is_on_sale) {
-    return <span className={cx(styles.state, styles.quiet, className)}>Not on sale</span>;
+    return (
+      <span className={cx(styles.state, styles.quiet, className)}>
+        <Trans>Not on sale</Trans>
+      </span>
+    );
   }
   return (
     <span className={cx(styles.state, className)}>

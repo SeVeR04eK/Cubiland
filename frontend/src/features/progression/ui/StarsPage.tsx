@@ -1,6 +1,7 @@
+import { plural, t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 
-import { countOf } from '@/shared/lib/countOf';
 import { cx } from '@/shared/lib/cx';
 import { formatLongDay, isToday } from '@/shared/lib/formatDate';
 import { loadFailure } from '@/shared/lib/loadFailure';
@@ -17,7 +18,7 @@ import styles from './StarsPage.module.css';
 
 /** The level of the user as a cube that fills up, and where their stars are from. */
 export function StarsPage() {
-  usePageTitle('Stars and level');
+  usePageTitle(t`Stars and level`);
   const query = useQuery(achievementsQuery());
   const failure = loadFailure([query]);
   if (failure.hasFailed) {
@@ -34,20 +35,22 @@ export function StarsPage() {
         <LevelNet {...query.data} className={styles.net} />
         <div>
           <h2 className={styles.level}>
-            Level {number}, the {faceOf(level).name} face
+            <Trans>
+              Level {number}, the {faceOf(level).name} face
+            </Trans>
           </h2>
           <p className={styles.lead}>
             {starsText(stars)} {nextSticker(query.data)}
           </p>
           <p className={styles.note}>
-            Six levels, six faces. Fill them all and your cube is complete.
+            <Trans>Six levels, six faces. Fill them all and your cube is complete.</Trans>
           </p>
         </div>
       </div>
       <div data-ground="sheet" className={styles.sheet}>
         <section aria-labelledby="stars">
           <h2 id="stars" className={styles.title}>
-            {stars === 0 ? 'Your stars' : `Your ${countOf(stars, 'star')}`}
+            {plural(stars, { 0: 'Your stars', one: 'Your # star', other: 'Your # stars' })}
           </h2>
           {earned.length > 0 && (
             <ul className={styles.rows}>
@@ -55,7 +58,7 @@ export function StarsPage() {
                 <li key={item.achievement} className={cx(styles.row, styles.star)}>
                   <span className={styles.name}>{ACHIEVEMENTS[item.achievement].name}</span>
                   <time dateTime={item.earned_at} className={styles.quiet}>
-                    {isToday(item.earned_at) ? 'Today' : formatLongDay(item.earned_at)}
+                    {isToday(item.earned_at) ? t`Today` : formatLongDay(item.earned_at)}
                   </time>
                   <StarCount stars={item.stars} className={styles.count} />
                 </li>
@@ -64,13 +67,13 @@ export function StarsPage() {
           )}
           <p className={styles.about}>
             {earned.length === 0
-              ? 'Each achievement brings stars. They cannot be spent; the shop uses coins.'
-              : 'Stars show what you have done. They cannot be spent; the shop uses coins.'}
+              ? t`Each achievement brings stars. They cannot be spent; the shop uses coins.`
+              : t`Stars show what you have done. They cannot be spent; the shop uses coins.`}
           </p>
         </section>
         <section aria-labelledby="levels">
           <h2 id="levels" className={styles.title}>
-            The six levels
+            <Trans>The six levels</Trans>
           </h2>
           <ol className={styles.rows}>
             {levels.map((item) => {
@@ -84,14 +87,16 @@ export function StarsPage() {
                 >
                   <StickerFace body size={32} colors={Array<string>(9).fill(color)} />
                   <span className={styles.name}>
-                    Level {item.level}, {name}
+                    <Trans>
+                      Level {item.level}, {name}
+                    </Trans>
                   </span>
                   <span className={styles.quiet}>
                     {isHere
-                      ? 'you are here'
+                      ? t`you are here`
                       : item.level < number
-                        ? 'complete'
-                        : `from ${item.starts_at} stars`}
+                        ? t`complete`
+                        : t`from ${item.starts_at} stars`}
                   </span>
                 </li>
               );
@@ -107,7 +112,7 @@ function StarsLoading() {
   return (
     <div data-ground="mat" className={cx(styles.mat, styles.loading)}>
       <p role="status" className="visually-hidden">
-        Loading your stars
+        <Trans>Loading your stars</Trans>
       </p>
       <Skeleton className={styles.netShape} />
       <div aria-hidden="true">

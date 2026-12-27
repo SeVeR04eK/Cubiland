@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import { Outlet } from 'react-router';
 
@@ -10,8 +12,8 @@ import { CoinIcon } from './CoinIcon';
 import styles from './ShopLayout.module.css';
 
 const TABS = [
-  { to: '/shop', label: 'Shop', end: true },
-  { to: '/shop/yours', label: 'Yours' },
+  { to: '/shop', label: t`Shop`, end: true },
+  { to: '/shop/yours', label: t`Yours` },
 ];
 
 /** The shop and what the user has from it, below their coins. */
@@ -21,7 +23,7 @@ export function ShopLayout() {
   return (
     <main className={styles.page}>
       <div data-ground="mat" className={styles.head}>
-        <Tabs label="Shop" tabs={TABS} />
+        <Tabs label={t`Shop`} tabs={TABS} />
         <p className={styles.coins}>
           <CoinIcon size={20} />
           {query.data ? countOf(query.data.coins, 'coin') : <Skeleton width={78} height={20} />}
@@ -32,18 +34,18 @@ export function ShopLayout() {
       ) : failure.hasFailed ? (
         <MatPage
           cube="stuck"
-          title="The shop did not open"
-          text="Your coins and everything you bought are safe. Check your connection, then try again."
+          title={t`The shop did not open`}
+          text={t`Your coins and everything you bought are safe. Check your connection, then try again.`}
           actions={
-            <Button loading={failure.isRetrying} loadingLabel="Loading" onClick={failure.retry}>
-              Load it again
+            <Button loading={failure.isRetrying} loadingLabel={t`Loading`} onClick={failure.retry}>
+              <Trans>Load it again</Trans>
             </Button>
           }
         />
       ) : (
         <div data-ground="mat" className={styles.loading}>
           <p role="status" className="visually-hidden">
-            Loading the shop
+            <Trans>Loading the shop</Trans>
           </p>
         </div>
       )}

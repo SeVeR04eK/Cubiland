@@ -1,3 +1,6 @@
+import { ph, plural, select, t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
+
 import { courseToContinue, lessonPath, nextLesson, useCourseList } from '@/features/learning';
 import { ApiError } from '@/services/api';
 import { countOf } from '@/shared/lib/countOf';
@@ -6,7 +9,7 @@ import { numberWordCapital } from '@/shared/lib/numberWords';
 import { Button, ButtonLink, Dialog, type DialogProps, toast } from '@/shared/ui';
 
 import type { ShopItem } from '../api/shopApi';
-import { cost, ITEMS, kindOf, named, shortName } from '../lib/items';
+import { ITEMS, kindOf, named, shortName } from '../lib/items';
 import { useItemActions } from '../model/useItemActions';
 
 /** What a completed lesson brings. */
@@ -34,7 +37,10 @@ export function BuyDialog({ open, item, coins, onUse, onClose }: BuyDialogProps)
   const handleBuy = () =>
     buy.mutate(item.item, {
       onSuccess: () => {
-        toast.success(`${ITEMS[item.item].title} ${isMany(item) ? 'are' : 'is'} yours`);
+        const { title } = ITEMS[item.item];
+        toast.success(
+          select(item.kind, { DIGITS: `${title} are yours`, other: `${title} is yours` }),
+        );
         onClose();
       },
     });
@@ -50,24 +56,24 @@ export function BuyDialog({ open, item, coins, onUse, onClose }: BuyDialogProps)
           : coins < item.price
             ? tooFewCoins(item, coins, close)
             : {
-                title: `Buy ${named(item.item)}?`,
-                description: `${isMany(item) ? 'They cost' : 'It costs'} ${countOf(item.price, 'coin')}. You have ${coins}, so ${coins - item.price} are left.`,
+                title: t`Buy ${ph({ item: named(item.item) })}?`,
+                description: whatIsLeft(item, coins),
                 status:
                   buy.error && !isConflict(buy.error)
-                    ? { tone: 'error', message: 'Nothing was bought. Try again in a moment.' }
+                    ? { tone: 'error', message: t`Nothing was bought. Try again in a moment.` }
                     : undefined,
                 actions: (
                   <>
                     <Button
                       size="small"
                       loading={buy.isPending}
-                      loadingLabel="Buying"
+                      loadingLabel={t`Buying`}
                       onClick={handleBuy}
                     >
-                      Buy for {countOf(item.price, 'coin')}
+                      <Trans>Buy for {countOf(item.price, 'coin')}</Trans>
                     </Button>
                     <Button kind="secondary" size="small" disabled={buy.isPending} onClick={close}>
-                      Not now
+                      <Trans>Not now</Trans>
                     </Button>
                   </>
                 ),
@@ -76,22 +82,34 @@ export function BuyDialog({ open, item, coins, onUse, onClose }: BuyDialogProps)
   );
 }
 
-const isMany = (item: ShopItem) => item.kind === 'DIGITS';
 const isConflict = (error: Error) => error instanceof ApiError && error.status === 409;
+
+function whatIsLeft({ kind, price }: ShopItem, coins: number): string {
+  const cost = countOf(price, 'coin');
+  const costs = select(kind, { DIGITS: `They cost ${cost}.`, other: `It costs ${cost}.` });
+  const left = coins - price;
+  return `${costs} ${t`You have ${coins}, so ${left} are left.`}`;
+}
 
 type Content = Pick<DialogProps, 'title' | 'description' | 'actions'>;
 
 const closeButton = (onClose: () => void) => (
   <Button kind="secondary" size="small" onClick={onClose}>
-    Close
+    <Trans>Close</Trans>
   </Button>
 );
 
 const alreadyYours = (item: ShopItem, onClose: () => void, onUse: () => void): Content => ({
-  title: `${shortName(item.item)} ${isMany(item) ? 'are' : 'is'} already yours`,
+  title: select(item.kind, {
+    DIGITS: `${shortName(item.item)} are already yours`,
+    other: `${shortName(item.item)} is already yours`,
+  }),
   description:
     item.bought_at &&
-    `You bought ${isMany(item) ? 'them' : 'it'} on ${formatLongDay(item.bought_at)}.`,
+    select(item.kind, {
+      DIGITS: `You bought them on ${formatLongDay(item.bought_at)}.`,
+      other: `You bought it on ${formatLongDay(item.bought_at)}.`,
+    }),
   actions: (
     <>
       <Button
@@ -101,7 +119,7 @@ const alreadyYours = (item: ShopItem, onClose: () => void, onUse: () => void): C
           onClose();
         }}
       >
-        Use {shortName(item.item)}
+        <Trans>Use {shortName(item.item)}</Trans>
       </Button>
       {closeButton(onClose)}
     </>
@@ -109,22 +127,33 @@ const alreadyYours = (item: ShopItem, onClose: () => void, onUse: () => void): C
 });
 
 const notOnSale = (item: ShopItem, onClose: () => void): Content => ({
-  title: `${shortName(item.item)} ${isMany(item) ? 'are' : 'is'} not on sale`,
-  description: `If ${isMany(item) ? 'they come' : 'it comes'} back, you find ${isMany(item) ? 'them' : 'it'} in the shop under ${kindOf(item.item).title}.`,
+  title: select(item.kind, {
+    DIGITS: `${shortName(item.item)} are not on sale`,
+    other: `${shortName(item.item)} is not on sale`,
+  }),
+  description: select(item.kind, {
+    DIGITS: `If they come back, you find them in the shop under ${kindOf(item.item).title}.`,
+    other: `If it comes back, you find it in the shop under ${kindOf(item.item).title}.`,
+  }),
   actions: (
     <Button size="small" onClick={onClose}>
-      Back to the shop
+      <Trans>Back to the shop</Trans>
     </Button>
   ),
 });
 
 const tooFewCoins = (item: ShopItem, coins: number, onClose: () => void): Content => {
   const short = item.price - coins;
+  const { title } = ITEMS[item.item];
+  const cost = countOf(item.price, 'coin');
   return {
-    title: `${countOf(short, 'coin')} short`,
+    title: plural(short, { one: '# coin short', other: '# coins short' }),
     description: (
       <>
-        {cost(item.item)} {countOf(item.price, 'coin')} and you have {coins}.{' '}
+        {select(item.kind, {
+          DIGITS: `${title} cost ${cost} and you have ${coins}.`,
+          other: `The ${title} costs ${cost} and you have ${coins}.`,
+        })}{' '}
         <WhatIsEnough short={short} />
       </>
     ),
@@ -157,17 +186,18 @@ function useLessonsFor(short: number) {
 
 function WhatIsEnough({ short }: { short: number }) {
   const lessons = useLessonsFor(short);
-  if (!lessons) return 'Achievements bring coins.';
-  return lessons.count === 1
-    ? 'One finished lesson is enough.'
-    : `${numberWordCapital(lessons.count)} finished lessons are enough.`;
+  if (!lessons) return t`Achievements bring coins.`;
+  return plural(lessons.count, {
+    one: `${numberWordCapital(lessons.count)} finished lesson is enough.`,
+    other: `${numberWordCapital(lessons.count)} finished lessons are enough.`,
+  });
 }
 
 function WayToCoins({ short }: { short: number }) {
   const lessons = useLessonsFor(short);
   return (
     <ButtonLink size="small" to={lessons?.path ?? '/profile'}>
-      {lessons ? `Go to lesson ${lessons.number}` : 'See your next achievements'}
+      {lessons ? t`Go to lesson ${lessons.number}` : t`See your next achievements`}
     </ButtonLink>
   );
 }
