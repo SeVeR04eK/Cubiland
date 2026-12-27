@@ -32,7 +32,7 @@ const TAB_BAR = [LEARN, ALGORITHMS, TIMER, PRACTICE, STATISTICS];
  * the top bar has the logo or a way back.
  */
 export function AppLayout() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const signedIn = useAuthStore((state) => state.status === 'authenticated');
   const { back, tabBar, account } = usePageFrame();
   const destinations = usePhoneLayout() ? TAB_BAR : DESTINATIONS;
@@ -70,7 +70,7 @@ export function AppLayout() {
               Shop
             </NavLink>
           )}
-          {signedIn ? <AccountMenu /> : <VisitorActions from={pathname} />}
+          {signedIn ? <AccountMenu /> : <VisitorActions from={pathname + search} />}
         </div>
       </header>
       <TopBarEndContext value={topBarEnd}>

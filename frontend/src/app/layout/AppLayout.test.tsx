@@ -62,6 +62,7 @@ describe('AppLayout', () => {
         <RouterProvider router={router} />
       </QueryClientProvider>,
     );
+    return router;
   }
 
   const destinations = () =>
@@ -106,7 +107,7 @@ describe('AppLayout', () => {
 
   it('offers visitors to sign in and to create an account, and to come back', async () => {
     setAuthState('anonymous');
-    renderLayout();
+    const router = renderLayout('/?board=ao5');
 
     expect(screen.queryByRole('button', { name: 'Account menu' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Create account' })).toHaveAttribute(
@@ -115,6 +116,7 @@ describe('AppLayout', () => {
     );
     await userEvent.click(screen.getByRole('link', { name: 'Sign in' }));
     expect(screen.getByText('Sign-in page')).toBeInTheDocument();
+    expect(router.state.location.state).toEqual({ from: '/?board=ao5' });
   });
 
   it('gives a page a way back and a place at the end of the top bar', () => {
