@@ -1,0 +1,30 @@
+/* It has its place before it is known what stands there. */
+.status {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  min-height: 44px;
+  margin-top: 28px;
+  font: var(--type-label);
+}
+
+.answers {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+
+.remove,
+.hint {
+  font: var(--type-label-quiet);
+}
+
+.hint {
+  color: var(--text-quiet);
+}
+
+@media (max-width: 959px) {
+  .status {
+    margin-top: 20px;
+  }
+}

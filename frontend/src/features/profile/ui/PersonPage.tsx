@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { type ReactNode, useState } from 'react';
 import { useParams } from 'react-router';
 
+import { FriendshipStatus } from '@/features/community';
 import { type CurrentUser, pictureOf, useAuthStore } from '@/features/identity';
 import { EarnedPatterns } from '@/features/progression';
 import { useTimeDecimals } from '@/features/settings';
@@ -19,14 +20,6 @@ import styles from './PersonPage.module.css';
 import { ProfileMat } from './ProfileMat';
 import { ReportDialog } from './ReportDialog';
 
-/** Who sees a profile. One that is hidden cannot be shown again by its owner. */
-type Audience = 'everyone' | 'owner' | 'nobody';
-
-function audienceOf(user: CurrentUser): Audience {
-  if (user.is_hidden) return 'nobody';
-  return user.is_public ? 'everyone' : 'owner';
-}
-
 /** What a user shows to others. They see it themself, also while nobody else does. */
 export function PersonPage() {
   const { username = '' } = useParams();
@@ -39,9 +32,14 @@ export function PersonPage() {
     <>
       {/* Being seen here is not being found by search engines. */}
       <meta name="robots" content="noindex" />
-      {person.data ? (
+      {person.data && !isMissing(person.error) ? (
         <Person person={person.data} seenBy={isOwn ? audienceOf(user) : 'everyone'}>
-          {user && !isOwn && <Report person={person.data} />}
+          {user && !isOwn && (
+            <>
+              <FriendshipStatus person={person.data} />
+              <Report person={person.data} />
+            </>
+          )}
         </Person>
       ) : (
         <NoPerson query={person} />
@@ -50,8 +48,17 @@ export function PersonPage() {
   );
 }
 
+/** Who else sees the user's own profile. */
+function audienceOf(user: CurrentUser) {
+  if (user.is_hidden) return 'nobody';
+  return user.is_public ? 'everyone' : 'friends';
+}
+
+/** A friend's private profile is gone when the friendship ends, although it was loaded. */
+const isMissing = (error: Error | null) => error instanceof ApiError && error.status === 404;
+
 function NoPerson({ query }: { query: Parameters<typeof loadFailure>[0][number] }) {
-  if (query.error instanceof ApiError && query.error.status === 404) {
+  if (isMissing(query.error)) {
     return (
       <MatPage
         cube="lostCorner"
@@ -87,7 +94,8 @@ function NoPerson({ query }: { query: Parameters<typeof loadFailure>[0][number] 
 
 interface PersonProps {
   person: PublicProfile;
-  seenBy: Audience;
+  /** Said to the user themself. */
+  seenBy: ReturnType<typeof audienceOf>;
   children: ReactNode;
 }
 
@@ -120,16 +128,16 @@ function Person({ person, seenBy, children }: PersonProps) {
         {children}
       </ProfileMat>
       <div data-ground="sheet" className={accountStyles.sheet}>
+        {seenBy === 'friends' && (
+          <p className={styles.notice}>
+            Only you and your friends see this page. You can change that on your{' '}
+            <TextLink to="/account">account page</TextLink>.
+          </p>
+        )}
         {seenBy === 'nobody' && (
           <p className={styles.notice}>
             Only you see this page, because an administrator has hidden it. Your{' '}
             <TextLink to="/account">account page</TextLink> says what you can do.
-          </p>
-        )}
-        {seenBy === 'owner' && (
-          <p className={styles.notice}>
-            Only you see this page. You can change that on your{' '}
-            <TextLink to="/account">account page</TextLink>.
           </p>
         )}
         <section aria-labelledby="best-times">

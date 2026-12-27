@@ -48,10 +48,12 @@ const SECTIONS: TextSection[] = [
     question: 'What do others see of me?',
     answer: (
       <p>
-        Nothing, unless you make your profile public on your account page. Then everyone sees your
-        picture, names, bio, best times, stars and patterns, your place on the leaderboards and your
-        results in competitions, but neither your email address nor your other solves. If you report
-        someone, only administrators learn who it was.
+        Nothing, unless you make your profile public on your account page or have friends here. If
+        it is public, everyone sees your picture, names, bio, best times, stars and patterns, your
+        place on the leaderboards and your results in competitions, but neither your email address
+        nor your other solves. If it is private, those whom you add as friends see the same without
+        your places and results. Whoever has the link with which you invite friends sees your
+        picture and names. If you report someone, only administrators learn who it was.
       </p>
     ),
   },

@@ -1,40 +1,25 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { useAuthStore } from '@/features/identity';
-import { StarCount } from '@/features/progression';
 import { useTimeDecimals } from '@/features/settings';
 import { formatTime } from '@/features/solving';
 import { countOf } from '@/shared/lib/countOf';
-import { cx } from '@/shared/lib/cx';
 import { loadFailure } from '@/shared/lib/loadFailure';
-import { useAddressState } from '@/shared/lib/useAddressState';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
-import { Button, Filter, MatPage, Skeleton, TextLink } from '@/shared/ui';
+import { Button, MatPage, TextLink } from '@/shared/ui';
 
-import {
-  type Board,
-  leaderboardQuery,
-  ownPlaceQuery,
-  type RankedPerson,
-} from '../api/leaderboardApi';
+import { type Board, leaderboardQuery, ownPlaceQuery } from '../api/leaderboardApi';
 import { ordinal } from '../lib/ordinal';
+import { useBoard } from '../model/useBoard';
+import { BoardChoice } from './BoardChoice';
 import styles from './LeaderboardPage.module.css';
-import { PersonName } from './PersonName';
-
-const BOARDS: { board: Board; label: string; missing: string }[] = [
-  { board: 'SINGLE', label: 'Single', missing: 'Save a solve to get a place.' },
-  { board: 'AO5', label: 'Ao5', missing: 'Save 5 solves in one session to get a place.' },
-  { board: 'AO12', label: 'Ao12', missing: 'Save 12 solves in one session to get a place.' },
-  { board: 'AO100', label: 'Ao100', missing: 'Save 100 solves in one session to get a place.' },
-  { board: 'STARS', label: 'Stars', missing: 'Your first achievement brings you a place.' },
-];
+import { Places } from './Places';
 
 /** Who is the fastest, and who has the most stars, of all with a public profile. */
 export function LeaderboardPage() {
   usePageTitle('Leaderboards');
   const signedIn = useAuthStore((state) => state.status === 'authenticated');
-  const [name, setName] = useAddressState('board');
-  const current = BOARDS.find(({ board }) => board.toLowerCase() === name) ?? BOARDS[0]!;
+  const [current, setBoard] = useBoard();
   const own = useQuery({ ...ownPlaceQuery(current.board), enabled: signedIn });
   // After the user's own place, which their latest solves can have changed.
   const ranked = useQuery({
@@ -62,17 +47,7 @@ export function LeaderboardPage() {
     <div data-ground="sheet" className={styles.sheet}>
       <div className={styles.head}>
         <h1 className={styles.title}>Leaderboards</h1>
-        <div role="group" aria-label="Ranked by" className={styles.boards}>
-          {BOARDS.map(({ board, label }) => (
-            <Filter
-              key={board}
-              selected={board === current.board}
-              onSelect={() => setName(board === 'SINGLE' ? '' : board.toLowerCase())}
-            >
-              {label}
-            </Filter>
-          ))}
-        </div>
+        <BoardChoice current={current.board} onChoose={setBoard} />
       </div>
       <p className={styles.own}>
         {signedIn ? (
@@ -84,7 +59,16 @@ export function LeaderboardPage() {
           </>
         )}
       </p>
-      <Places board={current.board} ranked={ranked.data} />
+      {ranked.data?.length === 0 ? (
+        <p className={styles.empty}>Nobody has a place here yet.</p>
+      ) : (
+        <Places
+          board={current.board}
+          people={ranked.data}
+          loadingLabel="Loading the leaderboard"
+          className={styles.places}
+        />
+      )}
       <p className={styles.note}>
         Everyone with a public profile is ranked, by what they have saved themselves. Nobody checks
         the times, but those under 2.50 seconds do not count. The places are renewed every hour.
@@ -115,50 +99,5 @@ function OwnPlace({ own, board, missing }: OwnPlaceProps) {
     <>
       You are <strong>{ordinal(own.place)}</strong> with {value}.
     </>
-  );
-}
-
-function Places({ board, ranked }: { board: Board; ranked: RankedPerson[] | undefined }) {
-  const decimals = useTimeDecimals();
-  const username = useAuthStore((state) => state.user?.username);
-  if (!ranked) {
-    return (
-      <>
-        <p role="status" className="visually-hidden">
-          Loading the leaderboard
-        </p>
-        <div aria-hidden="true" className={styles.places}>
-          {Array.from({ length: 8 }, (_, index) => (
-            <div key={index} className={styles.place}>
-              <Skeleton width={20} />
-              <Skeleton width={180} height={20} />
-              <Skeleton width={60} />
-            </div>
-          ))}
-        </div>
-      </>
-    );
-  }
-  if (ranked.length === 0) {
-    return <p className={styles.empty}>Nobody has a place here yet.</p>;
-  }
-  return (
-    // The places are read out as they are, also when two share one.
-    <ul className={styles.places}>
-      {ranked.map(({ place, value, person }) => {
-        const isYou = person.username === username;
-        return (
-          <li key={person.username} className={cx(styles.place, isYou && styles.you)}>
-            <span className={styles.number}>{place}</span>
-            <PersonName person={person} isYou={isYou} />
-            {board === 'STARS' ? (
-              <StarCount stars={value} className={styles.value} />
-            ) : (
-              <span className={styles.value}>{formatTime(value, decimals)}</span>
-            )}
-          </li>
-        );
-      })}
-    </ul>
   );
 }

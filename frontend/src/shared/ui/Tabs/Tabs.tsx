@@ -17,7 +17,10 @@ export function Tabs({ label, tabs, className }: TabsProps) {
   const navRef = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
 
-  // On a phone the current one can be outside the row, for example after a link.
+  const labels = tabs.map((tab) => tab.label).join();
+
+  // On a phone the current one can be outside the row, for example after a link
+  // or when it gets a longer label.
   useLayoutEffect(() => {
     const nav = navRef.current!;
     function showCurrent() {
@@ -32,7 +35,7 @@ export function Tabs({ label, tabs, className }: TabsProps) {
     const observer = window.ResizeObserver ? new ResizeObserver(showCurrent) : undefined;
     observer?.observe(nav);
     return () => observer?.disconnect();
-  }, [pathname]);
+  }, [pathname, labels]);
 
   return (
     <nav ref={navRef} aria-label={label} className={cx(styles.tabs, className)}>
