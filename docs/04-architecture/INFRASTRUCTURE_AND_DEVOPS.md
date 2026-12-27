@@ -130,6 +130,7 @@ Nginx is responsible for:
 - Sending the security headers of `AUTHENTICATION_AND_SECURITY.md`, section 13.3.1.
 - Enforcing reasonable request body and timeout limits.
 - Serving static assets efficiently.
+- Sending pages and the service worker `/sw.js` with `Cache-Control: no-cache`, so that browsers notice a new version.
 
 HTTPS is mandatory in production.
 

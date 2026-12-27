@@ -118,6 +118,7 @@ Algorithm notation conventions, practice modes, attempt scoring, and mastery rul
 - User cancels or abandons a solve: exact handling TBD.
 - User records a penalty: stored as `NONE`, `PLUS_TWO`, or `DNF` alongside the raw duration. Invalid-solve handling is TBD.
 - Save fails: system informs the user, keeps the result in the browser and saves it on request, with the next solve or on the next visit.
+- There is no connection: whoever was signed in before opens the timer all the same. The solves wait in the browser and are saved once the user is connected and signed in. All other pages need a connection.
 - User measures with another timer: the user types the time in the place of the clock. The device remembers this choice.
 - User groups solves: every solve goes into the chosen session. The user can create, rename and delete sessions; deleting one deletes its solves. A new session is for the 2×2×2, the 3×3×3 or the 4×4×4, and the timer shows scrambles for the cube of the chosen one. Sessions can be put into folders.
 - User edits or deletes a solve: statistics must be recalculated or updated consistently.
@@ -276,7 +277,7 @@ The following journey-related policies are tracked as TBD.
 | 2 | Onboarding | Onboarding questions and learning-path selection logic | **Decided 2026-12-26** — one question, how fast the user solves a cube, asked once and stored with the settings (`../04-architecture/API_DESIGN.md`, section 5.2). The answer only picks what is shown first; everything stays open |
 | 3 | Learning | Lesson completion and course progression rules | **Decided** — see BR-LRN-004 in `BUSINESS_RULES.md` |
 | 4 | Practice | Algorithm practice modes and mastery criteria | Open |
-| 5 | Timer | Full offline support (controls decided in section 9, inspection and timer settings in `../04-architecture/API_DESIGN.md`, section 5.2, penalties decided in `../04-architecture/DOMAIN_AND_DATABASE.md`, scramble source in `../04-architecture/SYSTEM_ARCHITECTURE.md`) | Open |
+| 5 | Timer | Lessons and statistics without a connection (the timer without one decided in section 9, controls decided in section 9, inspection and timer settings in `../04-architecture/API_DESIGN.md`, section 5.2, penalties decided in `../04-architecture/DOMAIN_AND_DATABASE.md`, scramble source in `../04-architecture/SYSTEM_ARCHITECTURE.md`) | Open |
 | 6 | History | Statistical recalculation after a change (editing and deleting solves decided in section 10) | **Decided** — statistics are calculated from the stored solves on every request |
 | 7 | Progression | Stars, levels, achievement, and currency calculation | **Decided 2026-12-26** — see `BUSINESS_RULES.md`, sections 7 to 9 |
 | 8 | Shop | Shop catalogue, purchase confirmation, and refund policy | **Decided 2026-12-26** — see `BUSINESS_RULES.md`, section 10. A purchase is confirmed in a dialog, and there are no refunds |

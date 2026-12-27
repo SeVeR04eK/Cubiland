@@ -116,6 +116,8 @@ The frontend uses:
 - **React Hooks** — local component state and reusable component logic.
 - **React Context** — shared state where appropriate.
 
+A service worker keeps the files of the app in the browser, so that it can be installed and opens without a connection ([ADR-0017](decisions/ADR-0017-own-service-worker.md)). It never stores answers of the API.
+
 ### 5.3 Application Areas
 
 The frontend is planned to contain two main areas:

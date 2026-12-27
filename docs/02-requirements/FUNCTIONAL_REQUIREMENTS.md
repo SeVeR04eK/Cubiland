@@ -106,8 +106,9 @@ Supported notation, algorithm metadata, practice modes, and mastery calculation 
 | FR-TMR-017 | The system SHOULD let a user write a note and the moves of the solution to a solve, and SHOULD show the cube after each step of the solution. | SHOULD |
 | FR-TMR-018 | The system SHOULD let a user time each step of a solve, and SHOULD show how long the steps take on average. | SHOULD |
 | FR-TMR-019 | The system SHOULD let a user time the 2×2×2 and the 4×4×4, each with scrambles of its own. | SHOULD |
+| FR-TMR-020 | The system SHOULD let a user who was signed in before use the timer without a connection, and MUST save these solves once they are connected and signed in. | SHOULD |
 
-Timing precision (integer milliseconds), penalties (`NONE`, `PLUS_TWO`, `DNF`), inspection settings, and optional scrambles are decided in `../04-architecture/DOMAIN_AND_DATABASE.md` and `../04-architecture/API_DESIGN.md`. Scrambles are generated in the browser with cubing.js (see `../04-architecture/SYSTEM_ARCHITECTURE.md`). Timer input methods are described in [USER_FLOWS.md](USER_FLOWS.md), section 9. Offline mode remains TBD.
+Timing precision (integer milliseconds), penalties (`NONE`, `PLUS_TWO`, `DNF`), inspection settings, and optional scrambles are decided in `../04-architecture/DOMAIN_AND_DATABASE.md` and `../04-architecture/API_DESIGN.md`. Scrambles are generated in the browser with cubing.js (see `../04-architecture/SYSTEM_ARCHITECTURE.md`). Timer input methods are described in [USER_FLOWS.md](USER_FLOWS.md), section 9. Without a connection, only the timer works; whether lessons and statistics follow remains TBD.
 
 ## 8. Statistics and Analysis
 
