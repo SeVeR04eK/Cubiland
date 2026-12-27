@@ -160,8 +160,10 @@ export function stubApi(overrides: Record<string, Answer> = {}, saved: SavedProg
     const path = String(input)
       .replace(/^.*\/api\/v1/, '')
       .replace(/\?.*$/, '');
-    requests.push(`${init?.method ?? 'GET'} ${path}`);
-    const answer = answers[path] ?? answerProgress(path) ?? { status: 404 };
+    const request = `${init?.method ?? 'GET'} ${path}`;
+    requests.push(request);
+    // Some paths answer differently to each method.
+    const answer = answers[request] ?? answers[path] ?? answerProgress(path) ?? { status: 404 };
     if (answer === 'pending') return new Promise(() => {});
     if (answer === 'network-error') return Promise.reject(new TypeError('Failed to fetch'));
     return Promise.resolve(jsonResponse(answer.status, answer.body));

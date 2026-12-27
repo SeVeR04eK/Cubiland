@@ -1,3 +1,4 @@
+import { useFeature } from '@/services/features';
 import { env } from '@/shared/config/env';
 import { TextLink } from '@/shared/ui';
 
@@ -118,13 +119,30 @@ const SECTIONS: TextSection[] = [
   },
 ];
 
+const CHAT: TextSection = {
+  question: 'What happens with my messages in the chat?',
+  answer: (
+    <p>
+      Every user can read them. You can delete them, and all of them are deleted after 90 days. If
+      someone reports a message, the report keeps a copy until an administrator has dealt with it.
+    </p>
+  ),
+};
+
 /** What happens with the data of the people who use Cubiland. */
 export function PrivacyPage() {
+  const hasChat = useFeature('chat');
+  const sections = hasChat ? withSection(CHAT, 'What do others see of me?') : SECTIONS;
   return (
     <TextPage
       title="Privacy"
       lead="What Cubiland knows about you, and how to get rid of it."
-      sections={SECTIONS}
+      sections={sections}
     />
   );
+}
+
+/** The sections with another one after the one that asks this question. */
+function withSection(section: TextSection, after: string): TextSection[] {
+  return SECTIONS.flatMap((item) => (item.question === after ? [item, section] : [item]));
 }

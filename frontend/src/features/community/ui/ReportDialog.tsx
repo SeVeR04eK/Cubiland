@@ -1,30 +1,43 @@
 import { useMutation } from '@tanstack/react-query';
-import { type FormEvent, useId, useRef, useState } from 'react';
+import { type FormEvent, type ReactNode, useId, useRef, useState } from 'react';
 
-import { Button, Dialog, TextArea, TextLink, toast } from '@/shared/ui';
+import { Button, Dialog, TextArea, toast } from '@/shared/ui';
 
-import { type PublicProfile, reportPerson } from '../api/peopleApi';
-import styles from './PersonPage.module.css';
+import styles from './ReportDialog.module.css';
 
 // As in the backend: community/domain/entities/report.py.
 const MAX_LENGTH = 500;
 
 interface ReportDialogProps {
-  person: PublicProfile;
+  title: string;
+  /** Who reads the report, and what can happen then. */
+  description: ReactNode;
+  question: string;
+  /** What an administrator will do, once it is sent. */
+  thanks: string;
+  send: (text: string) => Promise<void>;
   open: boolean;
   onClose: () => void;
 }
 
-/** Tells the administrators what is wrong with a profile. */
-export function ReportDialog({ person, open, onClose }: ReportDialogProps) {
+/** Tells the administrators what is wrong with something that others have written. */
+export function ReportDialog({
+  title,
+  description,
+  question,
+  thanks,
+  send,
+  open,
+  onClose,
+}: ReportDialogProps) {
   const formId = useId();
   const textRef = useRef<HTMLTextAreaElement>(null);
   const [text, setText] = useState('');
   const [error, setError] = useState<string>();
   const report = useMutation({
-    mutationFn: () => reportPerson(person.username, text.trim()),
+    mutationFn: () => send(text.trim()),
     onSuccess: () => {
-      toast.success('Report sent', { description: 'An administrator will look at the profile.' });
+      toast.success('Report sent', { description: thanks });
       close();
     },
   });
@@ -36,7 +49,7 @@ export function ReportDialog({ person, open, onClose }: ReportDialogProps) {
     onClose();
   }
 
-  function send(event: FormEvent) {
+  function submit(event: FormEvent) {
     event.preventDefault();
     if (report.isPending) return;
     if (!text.trim()) {
@@ -51,13 +64,8 @@ export function ReportDialog({ person, open, onClose }: ReportDialogProps) {
     <Dialog
       open={open}
       onClose={close}
-      title={`Report ${person.display_name}`}
-      description={
-        <>
-          Only administrators read this. They can hide a profile that breaks the{' '}
-          <TextLink to="/rules">community rules</TextLink>.
-        </>
-      }
+      title={title}
+      description={description}
       status={
         report.isError
           ? {
@@ -77,10 +85,10 @@ export function ReportDialog({ person, open, onClose }: ReportDialogProps) {
         </>
       }
     >
-      <form id={formId} noValidate className={styles.reportForm} onSubmit={send}>
+      <form id={formId} noValidate className={styles.form} onSubmit={submit}>
         <TextArea
           ref={textRef}
-          label="What is wrong with the profile?"
+          label={question}
           rows={4}
           maxLength={MAX_LENGTH}
           value={text}

@@ -23,6 +23,7 @@ import {
 import { DrillPage, DrillResultPage, PracticePage } from '@/features/practice';
 import {
   ChallengesPage,
+  ChatPage,
   CompetitionPage,
   CompetitionTimer,
   CommunityLayout,
@@ -285,7 +286,10 @@ export const routes: RouteObject[] = [
                   { path: 'news', element: <NewsPage /> },
                   {
                     element: <RequireAuth />,
-                    children: [{ path: 'friends', element: <FriendsPage /> }],
+                    children: [
+                      { path: 'friends', element: <FriendsPage /> },
+                      { path: 'chat', element: <ChatPage /> },
+                    ],
                   },
                 ],
               },

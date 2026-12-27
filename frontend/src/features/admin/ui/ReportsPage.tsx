@@ -9,6 +9,7 @@ import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { Avatar, Button, TextLink, toast } from '@/shared/ui';
 
 import {
+  deleteMessage,
   dismissReport,
   hiddenPeopleQuery,
   hidePerson,
@@ -20,7 +21,7 @@ import {
 import { AdminFailure, AdminLoading, AdminPage } from './AdminPage';
 import styles from './ReportsPage.module.css';
 
-/** What users find wrong with the profiles of others, and the hidden profiles. */
+/** What users find wrong with the profiles and messages of others, and the hidden profiles. */
 export function ReportsPage() {
   usePageTitle('Reports');
   const queryClient = useQueryClient();
@@ -44,20 +45,37 @@ export function ReportsPage() {
     <AdminPage>
       <h1 className={styles.title}>Reports</h1>
       {reports.data.length === 0 ? (
-        <p className={styles.empty}>Nobody has reported a profile.</p>
+        <p className={styles.empty}>Nobody has reported anything.</p>
       ) : (
         <ul className={styles.list}>
-          {reports.data.map(({ id, person, text, reported_by, created_at }) => (
+          {reports.data.map(({ id, person, text, message, reported_by, created_at }) => (
             <li key={id} className={styles.item}>
               <Person person={person}>
+                {message && <blockquote className={styles.quote}>{message.text}</blockquote>}
                 <p className={styles.report}>{text}</p>
                 <p className={styles.quiet}>
                   Reported by @{reported_by}, {formatRecentDay(created_at)}
                 </p>
               </Person>
               <div className={styles.actions}>
+                {message && (
+                  <Button
+                    size="small"
+                    disabled={change.isPending}
+                    aria-label={`Delete the message of ${person.display_name}`}
+                    onClick={() =>
+                      change.mutate({
+                        send: () => deleteMessage(message.id),
+                        done: 'Message deleted',
+                      })
+                    }
+                  >
+                    Delete message
+                  </Button>
+                )}
                 <Button
                   size="small"
+                  kind={message ? 'secondary' : 'primary'}
                   disabled={change.isPending}
                   aria-label={`Hide the profile of ${person.display_name}`}
                   onClick={() =>

@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { type ReactNode, useState } from 'react';
 import { useParams } from 'react-router';
 
-import { FriendshipStatus } from '@/features/community';
+import { FriendshipStatus, ReportDialog } from '@/features/community';
 import { type CurrentUser, pictureOf, useAuthStore } from '@/features/identity';
 import { EarnedPatterns } from '@/features/progression';
 import { useTimeDecimals } from '@/features/settings';
@@ -14,11 +14,15 @@ import { loadFailure } from '@/shared/lib/loadFailure';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { Button, ButtonLink, LinkButton, MatPage, TextLink } from '@/shared/ui';
 
-import { ownPublicProfileQuery, personQuery, type PublicProfile } from '../api/peopleApi';
+import {
+  ownPublicProfileQuery,
+  personQuery,
+  type PublicProfile,
+  reportPerson,
+} from '../api/peopleApi';
 import accountStyles from './AccountPage.module.css';
 import styles from './PersonPage.module.css';
 import { ProfileMat } from './ProfileMat';
-import { ReportDialog } from './ReportDialog';
 
 /** What a user shows to others. They see it themself, also while nobody else does. */
 export function PersonPage() {
@@ -179,7 +183,20 @@ function Report({ person }: { person: PublicProfile }) {
       <LinkButton className={styles.report} onClick={() => setIsOpen(true)}>
         Report this profile
       </LinkButton>
-      <ReportDialog person={person} open={isOpen} onClose={() => setIsOpen(false)} />
+      <ReportDialog
+        title={`Report ${person.display_name}`}
+        description={
+          <>
+            Only administrators read this. They can hide a profile that breaks the{' '}
+            <TextLink to="/rules">community rules</TextLink>.
+          </>
+        }
+        question="What is wrong with the profile?"
+        thanks="An administrator will look at the profile."
+        send={(text) => reportPerson(person.username, text)}
+        open={isOpen}
+        onClose={() => setIsOpen(false)}
+      />
     </>
   );
 }
