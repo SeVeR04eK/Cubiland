@@ -10,6 +10,19 @@ from src.core.config import settings
 Environment = Literal["development", "production"]
 
 
+class WithoutQuery(logging.Filter):
+    """Drops what stands after "?" from the lines that Uvicorn writes per request.
+
+    There it can be what someone searched for, or a code of a sign-in.
+    """
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        if isinstance(record.args, tuple) and len(record.args) == 5:
+            client, method, path, *rest = record.args
+            record.args = (client, method, str(path).partition("?")[0], *rest)
+        return True
+
+
 def configure_logging(
     environment: Environment | None = None,
     stream: TextIO | None = None,
@@ -60,6 +73,10 @@ def configure_logging(
                 existing_logger.removeHandler(existing_handler)
                 existing_handler.close()
             existing_logger.propagate = True
+
+    access_logger = logging.getLogger("uvicorn.access")
+    if not any(isinstance(known, WithoutQuery) for known in access_logger.filters):
+        access_logger.addFilter(WithoutQuery())
 
     structlog.configure(
         processors=[
