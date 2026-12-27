@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
@@ -84,14 +86,14 @@ function ConfirmEmail({ token }: { token: string | null }) {
     case 'confirming':
       return (
         <AuthPage
-          title="Confirming your new email"
-          lead="This takes a moment."
+          title={t`Confirming your new email`}
+          lead={t`This takes a moment.`}
           cube={authCubes.oneTurn}
         >
           {/* Holds the place of the next step, so that nothing moves when it is there. */}
           <div className={styles.actions}>
-            <Button loading loadingLabel="Confirming">
-              {isSignedIn ? 'Go to your account' : 'Sign in'}
+            <Button loading loadingLabel={t`Confirming`}>
+              {isSignedIn ? t`Go to your account` : t`Sign in`}
             </Button>
           </div>
         </AuthPage>
@@ -99,15 +101,19 @@ function ConfirmEmail({ token }: { token: string | null }) {
     case 'confirmed':
       return (
         <AuthPage
-          title="Your new email is in use"
-          lead="Sign in with it from now on. The old address no longer belongs to your account."
+          title={t`Your new email is in use`}
+          lead={t`Sign in with it from now on. The old address no longer belongs to your account.`}
           cube={authCubes.solved}
         >
           <div className={styles.actions}>
             {isSignedIn ? (
-              <ButtonLink to="/account">Go to your account</ButtonLink>
+              <ButtonLink to="/account">
+                <Trans>Go to your account</Trans>
+              </ButtonLink>
             ) : (
-              <ButtonLink to="/login">Sign in</ButtonLink>
+              <ButtonLink to="/login">
+                <Trans>Sign in</Trans>
+              </ButtonLink>
             )}
           </div>
         </AuthPage>
@@ -115,31 +121,35 @@ function ConfirmEmail({ token }: { token: string | null }) {
     case 'rejected':
       return (
         <AuthPage
-          title="This link no longer works"
-          lead="It is older than a day, was used already, or you asked for a newer one. Your account shows which address it uses."
+          title={t`This link no longer works`}
+          lead={t`It is older than a day, was used already, or you asked for a newer one. Your account shows which address it uses.`}
           cube={authCubes.twisted}
         >
           <div className={styles.actions}>
-            <ButtonLink to="/account">Go to your account</ButtonLink>
+            <ButtonLink to="/account">
+              <Trans>Go to your account</Trans>
+            </ButtonLink>
           </div>
         </AuthPage>
       );
     case 'taken':
       return (
         <AuthPage
-          title="Another account uses this email"
-          lead="It was free when you asked for the link. Your account keeps its old address."
+          title={t`Another account uses this email`}
+          lead={t`It was free when you asked for the link. Your account keeps its old address.`}
           cube={authCubes.twisted}
         >
           <div className={styles.actions}>
-            <ButtonLink to="/account/email">Choose another email</ButtonLink>
+            <ButtonLink to="/account/email">
+              <Trans>Choose another email</Trans>
+            </ButtonLink>
           </div>
         </AuthPage>
       );
     case 'failed':
       return (
         <AuthPage
-          title="Your new email is not confirmed yet"
+          title={t`Your new email is not confirmed yet`}
           lead={state.message}
           cube={authCubes.oneTurn}
         >
@@ -151,7 +161,7 @@ function ConfirmEmail({ token }: { token: string | null }) {
                   void confirm(token);
                 }}
               >
-                Try again
+                <Trans>Try again</Trans>
               </Button>
             </div>
           )}

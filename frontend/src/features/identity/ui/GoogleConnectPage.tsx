@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { type FormEvent, useRef, useState } from 'react';
 
 import { ApiError } from '@/services/api';
@@ -41,7 +43,7 @@ function PasswordForm({ email }: { email: string }) {
     if (submitting) return;
     setFailure(undefined);
     if (!password) {
-      refuse('Enter your password.');
+      refuse(t`Enter your password.`);
       return;
     }
 
@@ -53,18 +55,18 @@ function PasswordForm({ email }: { email: string }) {
       if (!isMounted()) return;
       setSubmitting(false);
       if (reason instanceof ApiError && reason.status === 401) {
-        refuse('This is not the password of that account.');
+        refuse(t`This is not the password of that account.`);
       } else setFailure(loginErrorMessage(reason));
       return;
     }
     try {
       await connectGoogle(password);
-      toast.success('Google is connected', {
-        description: 'From now on you can sign in with it, too.',
+      toast.success(t`Google is connected`, {
+        description: t`From now on you can sign in with it, too.`,
       });
     } catch {
-      toast.error('Google could not be connected', {
-        description: 'You are signed in all the same. Try it again on your account page.',
+      toast.error(t`Google could not be connected`, {
+        description: t`You are signed in all the same. Try it again on your account page.`,
       });
     }
   }
@@ -73,11 +75,13 @@ function PasswordForm({ email }: { email: string }) {
   return (
     <AuthPage
       isNextStep
-      title="You have an account"
+      title={t`You have an account`}
       lead={
         <>
-          It belongs to <strong>{email}</strong>. Enter its password once, and Google opens it from
-          then on.
+          <Trans>
+            It belongs to <strong>{email}</strong>. Enter its password once, and Google opens it
+            from then on.
+          </Trans>
         </>
       }
       cube={authCubes.oneTurn}
@@ -100,12 +104,12 @@ function PasswordForm({ email }: { email: string }) {
           />
           <PasswordField
             ref={fieldRef}
-            label="Password"
+            label={t`Password`}
             name="password"
             autoComplete="current-password"
             link={
               <TextLink to="/forgot-password" state={recoveryState}>
-                Forgot password?
+                <Trans>Forgot password?</Trans>
               </TextLink>
             }
             value={password}
@@ -124,13 +128,15 @@ function PasswordForm({ email }: { email: string }) {
           fullWidth
           className={styles.submit}
           loading={submitting}
-          loadingLabel="Signing in"
+          loadingLabel={t`Signing in`}
         >
-          Sign in and connect
+          <Trans>Sign in and connect</Trans>
         </Button>
       </form>
       <p className={styles.below}>
-        Another account? <TextLink to="/login">Sign in to it</TextLink>
+        <Trans>
+          Another account? <TextLink to="/login">Sign in to it</TextLink>
+        </Trans>
       </p>
     </AuthPage>
   );

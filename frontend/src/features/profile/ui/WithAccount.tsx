@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 
@@ -18,15 +20,15 @@ export function WithAccount({ children }: WithAccountProps) {
     return (
       <MatPage
         cube="stuck"
-        title="Your account did not load"
-        text="Check your connection, then load it again."
+        title={t`Your account did not load`}
+        text={t`Check your connection, then load it again.`}
         actions={
           <>
-            <Button loading={isRetrying} loadingLabel="Loading" onClick={retry}>
-              Load it again
+            <Button loading={isRetrying} loadingLabel={t`Loading`} onClick={retry}>
+              <Trans>Load it again</Trans>
             </Button>
             <ButtonLink to="/account" kind="secondary">
-              Go to your account
+              <Trans>Go to your account</Trans>
             </ButtonLink>
           </>
         }
@@ -36,7 +38,7 @@ export function WithAccount({ children }: WithAccountProps) {
   return (
     <main data-ground="mat" style={{ flex: 1 }}>
       <p role="status" className="visually-hidden">
-        Loading your account
+        <Trans>Loading your account</Trans>
       </p>
     </main>
   );

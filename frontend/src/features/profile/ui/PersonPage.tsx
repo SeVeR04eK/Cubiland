@@ -1,3 +1,6 @@
+import { formatNumber } from '@/shared/i18n';
+import { plural, t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import { type ReactNode, useState } from 'react';
 import { useParams } from 'react-router';
@@ -8,7 +11,6 @@ import { EarnedPatterns } from '@/features/progression';
 import { useTimeDecimals } from '@/features/settings';
 import { formatTime, METRICS } from '@/features/solving';
 import { ApiError } from '@/services/api';
-import { countOf } from '@/shared/lib/countOf';
 import { formatFullDay } from '@/shared/lib/formatDate';
 import { loadFailure } from '@/shared/lib/loadFailure';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
@@ -30,7 +32,7 @@ export function PersonPage() {
   const user = useAuthStore((state) => state.user);
   const isOwn = user?.username.toLowerCase() === username.toLowerCase();
   const person = useQuery(isOwn ? ownPublicProfileQuery() : personQuery(username));
-  usePageTitle(person.data?.display_name ?? 'Profile');
+  usePageTitle(person.data?.display_name ?? t`Profile`);
 
   return (
     <>
@@ -66,9 +68,13 @@ function NoPerson({ query }: { query: Parameters<typeof loadFailure>[0][number] 
     return (
       <MatPage
         cube="lostCorner"
-        title="There is no such profile"
-        text="Nobody has this name, or they keep their profile to themself."
-        actions={<ButtonLink to="/">Go to the overview</ButtonLink>}
+        title={t`There is no such profile`}
+        text={t`Nobody has this name, or they keep their profile to themself.`}
+        actions={
+          <ButtonLink to="/">
+            <Trans>Go to the overview</Trans>
+          </ButtonLink>
+        }
       />
     );
   }
@@ -77,11 +83,11 @@ function NoPerson({ query }: { query: Parameters<typeof loadFailure>[0][number] 
     return (
       <MatPage
         cube="stuck"
-        title="The profile did not load"
-        text="Check your connection, then load it again."
+        title={t`The profile did not load`}
+        text={t`Check your connection, then load it again.`}
         actions={
-          <Button loading={isRetrying} loadingLabel="Loading" onClick={retry}>
-            Load it again
+          <Button loading={isRetrying} loadingLabel={t`Loading`} onClick={retry}>
+            <Trans>Load it again</Trans>
           </Button>
         }
       />
@@ -90,7 +96,7 @@ function NoPerson({ query }: { query: Parameters<typeof loadFailure>[0][number] 
   return (
     <main data-ground="mat" className={styles.loading}>
       <p role="status" className="visually-hidden">
-        Loading the profile
+        <Trans>Loading the profile</Trans>
       </p>
     </main>
   );
@@ -115,17 +121,26 @@ function Person({ person, seenBy, children }: PersonProps) {
         {person.bio && <p className={accountStyles.bio}>{person.bio}</p>}
         <dl className={styles.facts}>
           <div>
-            <dt>Cubing since</dt>
+            <dt>
+              <Trans>Cubing since</Trans>
+            </dt>
             <dd>{formatFullDay(person.created_at)}</dd>
           </div>
           <div>
-            <dt>Solves</dt>
-            <dd>{person.solve_count.toLocaleString('en-GB')}</dd>
+            <dt>
+              <Trans>Solves</Trans>
+            </dt>
+            <dd>{formatNumber(person.solve_count)}</dd>
           </div>
           <div>
-            <dt>Level</dt>
+            <dt>
+              <Trans>Level</Trans>
+            </dt>
             <dd>
-              {person.level}, with {countOf(person.stars, 'star')}
+              {plural(person.stars, {
+                one: `${person.level}, with # star`,
+                other: `${person.level}, with # stars`,
+              })}
             </dd>
           </div>
         </dl>
@@ -134,22 +149,28 @@ function Person({ person, seenBy, children }: PersonProps) {
       <div data-ground="sheet" className={accountStyles.sheet}>
         {seenBy === 'friends' && (
           <p className={styles.notice}>
-            Only you and your friends see this page. You can change that on your{' '}
-            <TextLink to="/account">account page</TextLink>.
+            <Trans>
+              Only you and your friends see this page. You can change that on your{' '}
+              <TextLink to="/account">account page</TextLink>.
+            </Trans>
           </p>
         )}
         {seenBy === 'nobody' && (
           <p className={styles.notice}>
-            Only you see this page, because an administrator has hidden it. Your{' '}
-            <TextLink to="/account">account page</TextLink> says what you can do.
+            <Trans>
+              Only you see this page, because an administrator has hidden it. Your{' '}
+              <TextLink to="/account">account page</TextLink> says what you can do.
+            </Trans>
           </p>
         )}
         <section aria-labelledby="best-times">
           <h2 id="best-times" className={accountStyles.heading}>
-            Best times
+            <Trans>Best times</Trans>
           </h2>
           {times.length === 0 ? (
-            <p className={styles.empty}>No time yet.</p>
+            <p className={styles.empty}>
+              <Trans>No time yet.</Trans>
+            </p>
           ) : (
             <dl className={styles.times}>
               {times.map(({ metric, label, time }) => (
@@ -163,10 +184,12 @@ function Person({ person, seenBy, children }: PersonProps) {
         </section>
         <section aria-labelledby="patterns">
           <h2 id="patterns" className={accountStyles.heading}>
-            Patterns
+            <Trans>Patterns</Trans>
           </h2>
           {person.achievements.length === 0 ? (
-            <p className={styles.empty}>No pattern yet. Every achievement brings one.</p>
+            <p className={styles.empty}>
+              <Trans>No pattern yet. Every achievement brings one.</Trans>
+            </p>
           ) : (
             <EarnedPatterns items={person.achievements} />
           )}
@@ -181,18 +204,20 @@ function Report({ person }: { person: PublicProfile }) {
   return (
     <>
       <LinkButton className={styles.report} onClick={() => setIsOpen(true)}>
-        Report this profile
+        <Trans>Report this profile</Trans>
       </LinkButton>
       <ReportDialog
-        title={`Report ${person.display_name}`}
+        title={t`Report ${person.display_name}`}
         description={
           <>
-            Only administrators read this. They can hide a profile that breaks the{' '}
-            <TextLink to="/rules">community rules</TextLink>.
+            <Trans>
+              Only administrators read this. They can hide a profile that breaks the{' '}
+              <TextLink to="/rules">community rules</TextLink>.
+            </Trans>
           </>
         }
-        question="What is wrong with the profile?"
-        thanks="An administrator will look at the profile."
+        question={t`What is wrong with the profile?`}
+        thanks={t`An administrator will look at the profile.`}
         send={(text) => reportPerson(person.username, text)}
         open={isOpen}
         onClose={() => setIsOpen(false)}

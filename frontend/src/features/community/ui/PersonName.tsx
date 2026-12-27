@@ -1,3 +1,4 @@
+import { Trans } from '@lingui/react/macro';
 import { Link } from 'react-router';
 
 import { pictureOf } from '@/features/identity';
@@ -18,7 +19,7 @@ export function PersonName({ person, isYou = false }: { person: Person; isYou?: 
         </Link>
         <span className={styles.username}>
           @{person.username}
-          {isYou && ', you'}
+          {isYou && <Trans>, you</Trans>}
         </span>
       </span>
     </span>

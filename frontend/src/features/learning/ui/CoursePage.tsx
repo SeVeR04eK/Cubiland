@@ -1,3 +1,5 @@
+import { plural, t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import { Check, Lock } from 'lucide-react';
 import { useState } from 'react';
@@ -18,6 +20,7 @@ import {
   lessonsInOrder,
   lessonState,
   nextLesson,
+  isBegun,
   startLabel,
 } from '../lib/course';
 import { lessonGuide } from '../lib/lessonGuides';
@@ -31,7 +34,7 @@ import { LessonStickers } from './LessonStickers';
 export function CoursePage() {
   const { courseId = '' } = useParams();
   const course = useQuery(courseQuery(courseId));
-  usePageTitle(course.data?.title ?? 'Course');
+  usePageTitle(course.data?.title ?? t`Course`);
   const sections = useQuery(sectionsQuery(courseId));
   const signedIn = useAuthStore((state) => state.status === 'authenticated');
   const progress = useQuery({ ...courseProgressQuery(courseId), enabled: signedIn });
@@ -43,9 +46,13 @@ export function CoursePage() {
     return (
       <MatPage
         cube="lostCorner"
-        title="This course is not here"
-        text="It does not exist, or it is not open at the moment."
-        actions={<ButtonLink to="/courses">Go to Learn</ButtonLink>}
+        title={t`This course is not here`}
+        text={t`It does not exist, or it is not open at the moment.`}
+        actions={
+          <ButtonLink to="/courses">
+            <Trans>Go to Learn</Trans>
+          </ButtonLink>
+        }
       />
     );
   }
@@ -55,15 +62,15 @@ export function CoursePage() {
     return (
       <MatPage
         cube="stuck"
-        title="The course did not load"
-        text="Your finished lessons are not affected. Check your connection, then load it again."
+        title={t`The course did not load`}
+        text={t`Your finished lessons are not affected. Check your connection, then load it again.`}
         actions={
           <>
-            <Button loading={failure.isRetrying} loadingLabel="Loading" onClick={failure.retry}>
-              Load it again
+            <Button loading={failure.isRetrying} loadingLabel={t`Loading`} onClick={failure.retry}>
+              <Trans>Load it again</Trans>
             </Button>
             <ButtonLink to="/courses" kind="secondary">
-              Go to Learn
+              <Trans>Go to Learn</Trans>
             </ButtonLink>
           </>
         }
@@ -85,8 +92,12 @@ export function CoursePage() {
       <MatPage
         cube="lostCorner"
         title={course.data.title}
-        text="This course has no lessons at the moment."
-        actions={<ButtonLink to="/courses">Go to Learn</ButtonLink>}
+        text={t`This course has no lessons at the moment.`}
+        actions={
+          <ButtonLink to="/courses">
+            <Trans>Go to Learn</Trans>
+          </ButtonLink>
+        }
       />
     );
   }
@@ -136,14 +147,22 @@ function CourseView({ course, sections, progress, isClosed }: CourseViewProps) {
             progress={isClosed && progress ? { ...progress, next_lesson_id: null } : progress}
             className={styles.stickers}
           />
-          <h1 className={styles.title}>{course.title}</h1>
+          <h1 lang="en" className={styles.title}>
+            {course.title}
+          </h1>
         </div>
-        <p className={styles.lead}>{course.description}</p>
+        <p lang="en" className={styles.lead}>
+          {course.description}
+        </p>
         {isClosed ? (
           <>
-            <p className={styles.free}>This course is part of Premium.</p>
+            <p className={styles.free}>
+              <Trans>This course is part of Premium.</Trans>
+            </p>
             <div className={styles.action}>
-              <ButtonLink to="/premium">See Premium</ButtonLink>
+              <ButtonLink to="/premium">
+                <Trans>See Premium</Trans>
+              </ButtonLink>
             </div>
             <NextResult lessons={lessons} next={lessons[0]} />
           </>
@@ -153,10 +172,12 @@ function CourseView({ course, sections, progress, isClosed }: CourseViewProps) {
             <div className={styles.action}>
               {next ? (
                 <ButtonLink to={lessonPath(course.id, next.id)}>
-                  {startLabel(progress, next)} lesson {lessons.indexOf(next) + 1}
+                  {startLabel(progress, next, lessons.indexOf(next) + 1)}
                 </ButtonLink>
               ) : (
-                <ButtonLink to="/timer">Time a solve</ButtonLink>
+                <ButtonLink to="/timer">
+                  <Trans>Time a solve</Trans>
+                </ButtonLink>
               )}
             </div>
             <NextResult lessons={lessons} next={next} />
@@ -173,15 +194,15 @@ function CourseView({ course, sections, progress, isClosed }: CourseViewProps) {
         {progress ? (
           sections.map((section) => (
             <section key={section.id}>
-              <h2 className={styles.heading}>{section.title}</h2>
+              <h2 lang="en" className={styles.heading}>
+                {section.title}
+              </h2>
               <ol>{section.lessons.map(row)}</ol>
             </section>
           ))
         ) : (
           <section>
-            <h2 className={styles.heading}>
-              {numberWordCapital(lessons.length)} {lessons.length === 1 ? 'lesson' : 'lessons'}
-            </h2>
+            <h2 className={styles.heading}>{lessonsInWords(lessons.length)}</h2>
             <ol>{lessons.map(row)}</ol>
           </section>
         )}
@@ -199,14 +220,33 @@ function CourseView({ course, sections, progress, isClosed }: CourseViewProps) {
   );
 }
 
+/** "Nine lessons" */
+const lessonsInWords = (count: number) =>
+  plural(count, {
+    one: `${numberWordCapital(count)} lesson`,
+    other: `${numberWordCapital(count)} lessons`,
+  });
+
 /** Reads the stickers aloud: how many are done, and which one is next. */
 function summary(count: number, progress: CourseProgress): string {
   const done = progress.completed_lesson_count;
-  if (count === 1) return `One lesson, one sticker. ${done ? 'It is done.' : 'It is next.'}`;
-  const stickers = `${numberWordCapital(count)} lessons, ${numberWord(count)} stickers.`;
-  if (done >= count) return `${stickers} All of them are done.`;
-  if (done === 0) return `${stickers} The white one is next.`;
-  return `${stickers} ${numberWordCapital(done)} ${done === 1 ? 'is' : 'are'} done, and the white one is next.`;
+  if (count === 1) {
+    return done ? t`One lesson, one sticker. It is done.` : t`One lesson, one sticker. It is next.`;
+  }
+  const lessons = lessonsInWords(count);
+  const stickers = plural(count, {
+    one: `${numberWord(count)} sticker`,
+    other: `${numberWord(count)} stickers`,
+  });
+  let state = t`The white one is next.`;
+  if (done >= count) state = t`All of them are done.`;
+  else if (done > 0) {
+    state = plural(done, {
+      one: `${numberWordCapital(done)} is done, and the white one is next.`,
+      other: `${numberWordCapital(done)} are done, and the white one is next.`,
+    });
+  }
+  return `${lessons}, ${stickers}. ${state}`;
 }
 
 function VisitorActions({ from }: { from: string }) {
@@ -214,15 +254,17 @@ function VisitorActions({ from }: { from: string }) {
   return (
     <>
       <p className={styles.free}>
-        Lessons are free, but they need an account, so that Cubiland knows which ones you have
-        finished.
+        <Trans>
+          Lessons are free, but they need an account, so that Cubiland knows which ones you have
+          finished.
+        </Trans>
       </p>
       <div className={styles.visitorActions}>
         <ButtonLink to="/register" state={state}>
-          Create free account
+          <Trans>Create free account</Trans>
         </ButtonLink>
         <TextLink to="/login" state={state}>
-          I already have one
+          <Trans>I already have one</Trans>
         </TextLink>
       </div>
     </>
@@ -238,7 +280,9 @@ function NextResult({ lessons, next }: { lessons: LessonSummary[]; next?: Lesson
   if (!lesson) return null;
   return (
     <>
-      <p className={styles.caption}>After lesson {lessons.indexOf(lesson) + 1}</p>
+      <p className={styles.caption}>
+        <Trans>After lesson {lessons.indexOf(lesson) + 1}</Trans>
+      </p>
       <div className={styles.result}>
         <LessonCube lessonId={lesson.id} ground="mat" className={styles.resultCube} />
       </div>
@@ -269,7 +313,7 @@ function LessonRow({ courseId, lesson, number, progress, isClosed, onLocked }: L
     <li className={cx(styles.row, isLocked && !isDone && styles.locked)}>
       <LessonCube lessonId={lesson.id} ground="sheet" className={styles.cube} />
       <div className={styles.text}>
-        <h3 className={styles.rowTitle}>
+        <h3 lang="en" className={styles.rowTitle}>
           {isNext && title}
           {isDone && !isLocked && (
             <Link to={path} className={styles.open}>
@@ -282,22 +326,32 @@ function LessonRow({ courseId, lesson, number, progress, isClosed, onLocked }: L
             </button>
           )}
         </h3>
-        <p className={styles.objective}>{lesson.objective}</p>
+        <p lang="en" className={styles.objective}>
+          {lesson.objective}
+        </p>
         {progress && (
           <p className={cx(styles.phoneState, isDone && styles.done)}>
-            {isDone ? 'Done' : isNext ? 'Up next' : 'Locked'}
+            {isDone ? t`Done` : isNext ? t`Up next` : t`Locked`}
           </p>
         )}
       </div>
       {isNext && progress ? (
         <ButtonLink to={path} size="small" className={styles.continue}>
-          {startLabel(progress, lesson)} <span className="visually-hidden">lesson {number}</span>
+          {isBegun(progress, lesson) ? (
+            <Trans>
+              Continue <span className="visually-hidden">lesson {number}</span>
+            </Trans>
+          ) : (
+            <Trans>
+              Start <span className="visually-hidden">lesson {number}</span>
+            </Trans>
+          )}
         </ButtonLink>
       ) : (
         <span className={cx(styles.state, isDone && styles.done)}>
           {isDone ? <Check aria-hidden="true" /> : <Lock aria-hidden="true" />}
           <span className={progress ? styles.stateLabel : 'visually-hidden'}>
-            {isDone ? 'Done' : 'Locked'}
+            {isDone ? t`Done` : t`Locked`}
           </span>
         </span>
       )}
@@ -309,9 +363,11 @@ function CourseLoading() {
   return (
     <main className={styles.page}>
       <div data-ground="mat" className={styles.mat}>
-        <h1 className="visually-hidden">Course</h1>
+        <h1 className="visually-hidden">
+          <Trans>Course</Trans>
+        </h1>
         <p role="status" className="visually-hidden">
-          Loading the course
+          <Trans>Loading the course</Trans>
         </p>
         <Skeleton className={styles.headShape} />
         <Skeleton className={styles.leadShape} />

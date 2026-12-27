@@ -1,3 +1,5 @@
+import { plural, t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 
 import { cubeStateFromMoves } from '@/shared/lib/cubeState';
@@ -15,7 +17,7 @@ import { StarCount } from './StarCount';
 
 /** The patterns that the user has earned, and what brings the next ones. */
 export function AchievementsPage() {
-  usePageTitle('Achievements');
+  usePageTitle(t`Achievements`);
   const query = useQuery(achievementsQuery());
   const failure = loadFailure([query]);
   if (failure.hasFailed) {
@@ -31,12 +33,15 @@ export function AchievementsPage() {
         <div className={styles.heading}>
           <h2 id="earned" className={styles.title}>
             {earned.length === 0
-              ? 'No patterns yet'
-              : `${numberWordCapital(earned.length)} ${
-                  earned.length === 1 ? 'pattern' : 'patterns'
-                } earned`}
+              ? t`No patterns yet`
+              : plural(earned.length, {
+                  one: `${numberWordCapital(earned.length)} pattern earned`,
+                  other: `${numberWordCapital(earned.length)} patterns earned`,
+                })}
           </h2>
-          <p className={styles.lead}>Every achievement teaches your cube a new pattern.</p>
+          <p className={styles.lead}>
+            <Trans>Every achievement teaches your cube a new pattern.</Trans>
+          </p>
         </div>
         {earned.length > 0 && (
           <ul className={styles.earned}>
@@ -49,7 +54,7 @@ export function AchievementsPage() {
       {next.length > 0 && (
         <section aria-labelledby="next">
           <h2 id="next" className={styles.title}>
-            {earned.length === 0 ? 'Your first ones' : 'Next ones'}
+            {earned.length === 0 ? t`Your first ones` : t`Next ones`}
           </h2>
           <ul className={styles.next}>
             {next.map((item) => (
@@ -121,7 +126,7 @@ function AchievementsLoading() {
   return (
     <div data-ground="sheet" className={styles.sheet}>
       <p role="status" className="visually-hidden">
-        Loading your achievements
+        <Trans>Loading your achievements</Trans>
       </p>
       <div aria-hidden="true">
         <Skeleton width={300} height={28} />

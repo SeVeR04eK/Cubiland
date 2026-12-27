@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 
@@ -16,17 +18,17 @@ import { MessageDay } from './MessageDay';
 import { MessageForm } from './MessageForm';
 
 const ROOMS: { room: Room; label: string; about: string }[] = [
-  { room: 'GENERAL', label: 'General', about: 'Everything about cubing.' },
+  { room: 'GENERAL', label: t`General`, about: t`Everything about cubing.` },
   {
     room: 'QUESTIONS',
-    label: 'Questions',
-    about: 'Ask what you are stuck on. No question is silly.',
+    label: t`Questions`,
+    about: t`Ask what you are stuck on. No question is silly.`,
   },
 ];
 
 /** Rooms in which users write to everyone. */
 export function ChatPage() {
-  usePageTitle('Chat');
+  usePageTitle(t`Chat`);
   const [inAddress, setRoom] = useAddressState('room');
   const current = ROOMS.find(({ room }) => room === inAddress) ?? ROOMS[0]!;
   const chat = useInfiniteQuery(messagesQuery(current.room));
@@ -38,9 +40,13 @@ export function ChatPage() {
     return (
       <MatPage
         cube="lostCorner"
-        title="The chat is closed"
-        text="Nobody can write to others here at the moment."
-        actions={<ButtonLink to="/community">Go to the leaderboards</ButtonLink>}
+        title={t`The chat is closed`}
+        text={t`Nobody can write to others here at the moment.`}
+        actions={
+          <ButtonLink to="/community">
+            <Trans>Go to the leaderboards</Trans>
+          </ButtonLink>
+        }
       />
     );
   }
@@ -48,11 +54,11 @@ export function ChatPage() {
     return (
       <MatPage
         cube="stuck"
-        title="The chat did not load"
-        text="Check your connection, then load it again."
+        title={t`The chat did not load`}
+        text={t`Check your connection, then load it again.`}
         actions={
-          <Button loading={isRetrying} loadingLabel="Loading" onClick={retry}>
-            Load it again
+          <Button loading={isRetrying} loadingLabel={t`Loading`} onClick={retry}>
+            <Trans>Load it again</Trans>
           </Button>
         }
       />
@@ -62,8 +68,10 @@ export function ChatPage() {
   return (
     <div data-ground="sheet" className={styles.sheet}>
       <div className={styles.head}>
-        <h1 className={styles.title}>Chat</h1>
-        <div role="group" aria-label="Room" className={styles.rooms}>
+        <h1 className={styles.title}>
+          <Trans>Chat</Trans>
+        </h1>
+        <div role="group" aria-label={t`Room`} className={styles.rooms}>
           {ROOMS.map(({ room, label }) => (
             <Filter
               key={room}
@@ -80,7 +88,7 @@ export function ChatPage() {
       <div
         ref={logRef}
         role="log"
-        aria-label={`Messages in ${current.label}`}
+        aria-label={t`Messages in ${current.label}`}
         aria-busy={chat.isPending || chat.isFetchingNextPage}
         tabIndex={0}
         className={styles.log}
@@ -89,17 +97,19 @@ export function ChatPage() {
           {chat.hasNextPage && (
             <p className={styles.older}>
               <LinkButton disabled={chat.isFetchingNextPage} onClick={() => chat.fetchNextPage()}>
-                {chat.isFetchingNextPage ? 'Loading older messages' : 'Older messages'}
+                {chat.isFetchingNextPage ? t`Loading older messages` : t`Older messages`}
               </LinkButton>
             </p>
           )}
           {chat.isPending && (
             <p role="status" className="visually-hidden">
-              Loading the messages
+              <Trans>Loading the messages</Trans>
             </p>
           )}
           {chat.data && messagesOf(chat.data.pages).length === 0 && (
-            <p className={styles.empty}>Nobody has written here yet. You can be the first.</p>
+            <p className={styles.empty}>
+              <Trans>Nobody has written here yet. You can be the first.</Trans>
+            </p>
           )}
           {groupMessages(messagesOf(chat.data?.pages ?? [])).map((day) => (
             <MessageDay key={day.at} day={day} onAsk={setQuestion} />
@@ -121,16 +131,20 @@ function Writing({ room, onSent }: { room: Room; onSent: () => void }) {
   if (user?.is_hidden) {
     return (
       <p className={styles.closed}>
-        An administrator has hidden your profile, so you cannot write here.{' '}
-        <TextLink to="/account">See your account</TextLink>
+        <Trans>
+          An administrator has hidden your profile, so you cannot write here.{' '}
+          <TextLink to="/account">See your account</TextLink>
+        </Trans>
       </p>
     );
   }
   if (user && !user.is_public) {
     return (
       <p className={styles.closed}>
-        Others see who writes here, and your profile is private.{' '}
-        <TextLink to="/account">Make it public in your account</TextLink> to join in.
+        <Trans>
+          Others see who writes here, and your profile is private.{' '}
+          <TextLink to="/account">Make it public in your account</TextLink> to join in.
+        </Trans>
       </p>
     );
   }

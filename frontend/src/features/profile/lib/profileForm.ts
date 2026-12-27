@@ -1,3 +1,6 @@
+import { fieldMessage } from '@/shared/lib/fieldMessage';
+import { t } from '@lingui/core/macro';
+
 import { type CurrentUser, DISPLAY_NAME_MAX_LENGTH, validateUsername } from '@/features/identity';
 import { ApiError } from '@/services/api';
 
@@ -27,13 +30,13 @@ export function validateProfile(form: ProfileForm): ProfileErrors {
   if (usernameError) errors.username = usernameError;
 
   const displayName = form.display_name.trim();
-  if (!displayName) errors.display_name = 'Enter a name.';
+  if (!displayName) errors.display_name = t`Enter a name.`;
   else if ([...displayName].length > DISPLAY_NAME_MAX_LENGTH) {
-    errors.display_name = `Use at most ${DISPLAY_NAME_MAX_LENGTH} characters.`;
+    errors.display_name = t`Use at most ${DISPLAY_NAME_MAX_LENGTH} characters.`;
   }
 
   if ([...form.bio.trim()].length > BIO_MAX_LENGTH) {
-    errors.bio = `Use at most ${BIO_MAX_LENGTH} characters.`;
+    errors.bio = t`Use at most ${BIO_MAX_LENGTH} characters.`;
   }
   return errors;
 }
@@ -54,10 +57,10 @@ export function profileChanges(user: CurrentUser, form: ProfileForm): ProfileCha
 /** The fields a rejected update names, if it names any. */
 export function serverProfileErrors(error: unknown): ProfileErrors {
   if (!(error instanceof ApiError)) return {};
-  if (error.status === 409) return { username: 'This username is already taken.' };
+  if (error.status === 409) return { username: t`This username is already taken.` };
   const errors: ProfileErrors = {};
   for (const field of PROFILE_FIELDS) {
-    const message = error.fieldError(field);
+    const message = fieldMessage(error, field);
     if (message) errors[field] = message;
   }
   return errors;
@@ -73,13 +76,13 @@ export function profileFailure(error: unknown): ProfileFailure {
   if (error instanceof ApiError && error.isNetworkError) {
     // The answer may have been lost after the changes were saved.
     return {
-      title: 'The server did not confirm your changes',
-      description: 'Check your connection, then try again.',
+      title: t`The server did not confirm your changes`,
+      description: t`Check your connection, then try again.`,
     };
   }
   return {
-    title: 'The profile could not be saved',
+    title: t`The profile could not be saved`,
     description:
-      error instanceof ApiError && error.status === 422 ? 'Look at the fields again.' : undefined,
+      error instanceof ApiError && error.status === 422 ? t`Look at the fields again.` : undefined,
   };
 }

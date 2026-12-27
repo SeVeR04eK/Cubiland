@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { type FormEvent, type ReactNode, useId, useRef, useState } from 'react';
 
 import { accountErrorMessage, PASSWORD_MAX_LENGTH } from '@/features/identity';
@@ -43,7 +45,7 @@ export function PasswordQuestion({
     if (isPending) return;
     setFailure(undefined);
     if (!password) {
-      refuse('Enter your password.');
+      refuse(t`Enter your password.`);
       return;
     }
 
@@ -53,7 +55,8 @@ export function PasswordQuestion({
       onClose();
     } catch (reason) {
       setIsPending(false);
-      if (reason instanceof ApiError && reason.status === 400) refuse('This is not your password.');
+      if (reason instanceof ApiError && reason.status === 400)
+        refuse(t`This is not your password.`);
       else setFailure(explain?.(reason) ?? accountErrorMessage(reason));
     }
   }
@@ -71,7 +74,7 @@ export function PasswordQuestion({
             {submitLabel}
           </Button>
           <Button kind="secondary" disabled={isPending} onClick={onClose}>
-            Cancel
+            <Trans>Cancel</Trans>
           </Button>
         </>
       }
@@ -80,7 +83,7 @@ export function PasswordQuestion({
         <PasswordField
           ref={fieldRef}
           data-autofocus
-          label="Password"
+          label={t`Password`}
           name="password"
           autoComplete="current-password"
           value={password}

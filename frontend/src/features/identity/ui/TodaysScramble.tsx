@@ -1,3 +1,5 @@
+import { Trans } from '@lingui/react/macro';
+
 import { type CubeState, splitMoves } from '@/shared/lib/cubeState';
 import { aboutFamousSolve, type FamousSolve } from '@/shared/lib/famousSolves';
 import { ButtonLink, CubeNet } from '@/shared/ui';
@@ -18,7 +20,7 @@ export function TodaysScramble({ moves, state, solve }: TodaysScrambleProps) {
     <section aria-labelledby="todays-scramble" className={styles.scramble}>
       <div className={styles.text}>
         <h2 id="todays-scramble" className={styles.title}>
-          Today’s scramble
+          <Trans>Today’s scramble</Trans>
         </h2>
         <p className={styles.about}>{aboutFamousSolve(solve)}</p>
         <p className={styles.moves}>
@@ -31,7 +33,7 @@ export function TodaysScramble({ moves, state, solve }: TodaysScrambleProps) {
       <div className={styles.action}>
         <CubeNet state={state} className={styles.net} />
         <ButtonLink to="/timer" state={{ scramble: moves }} kind="secondary">
-          Time it now
+          <Trans>Time it now</Trans>
         </ButtonLink>
       </div>
     </section>

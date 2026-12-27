@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import { type FormEvent, useId, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -43,10 +45,18 @@ export function DeleteAccountQuestion({ open, isOwnerShown, onClose }: DeleteAcc
   const needsGoogle = account !== undefined && !hasPassword && !isShown;
   const hasPremium = useFeature('premium');
   const subscription = useQuery({ ...subscriptionQuery(), enabled: hasPremium }).data;
-  // Also said while it is not known whether there is one.
-  const premium = subscription ? 'your Premium subscription' : 'a Premium subscription';
-  const mayPay = hasPremium && subscription !== null;
-  const problem = hasFailed ? 'Your account did not load. Check your connection.' : failure;
+  const problem = hasFailed ? t`Your account did not load. Check your connection.` : failure;
+  let loss = t`Your solves, lessons, stars and coins are deleted with it.`;
+  if (hasPremium && subscription) {
+    loss = t`Your solves, lessons, stars and coins are deleted with it, and your Premium subscription ends at once.`;
+  } else if (hasPremium && subscription !== null) {
+    // It is not known whether there is one.
+    loss = t`Your solves, lessons, stars and coins are deleted with it, and a Premium subscription ends at once.`;
+  }
+  const texts = [loss, t`This cannot be undone.`];
+  if (needsGoogle && account?.google_email) {
+    texts.push(t`To show that it is you, go on as ${account.google_email}.`);
+  }
 
   function close() {
     // The request cannot be taken back once it is sent.
@@ -66,7 +76,7 @@ export function DeleteAccountQuestion({ open, isOwnerShown, onClose }: DeleteAcc
     // Before the session ends here, or the guard of this page leads to the sign-in.
     if (isMounted()) await navigate('/', { replace: true, flushSync: true });
     useAuthStore.getState().endSession('logout-all');
-    toast.success('Your account is deleted');
+    toast.success(t`Your account is deleted`);
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -74,7 +84,7 @@ export function DeleteAccountQuestion({ open, isOwnerShown, onClose }: DeleteAcc
     if (isDeleting) return;
     setFailure(undefined);
     if (hasPassword && !password) {
-      refuse('Enter your password.');
+      refuse(t`Enter your password.`);
       return;
     }
 
@@ -87,12 +97,12 @@ export function DeleteAccountQuestion({ open, isOwnerShown, onClose }: DeleteAcc
       if (isUnconfirmed(reason)) {
         // The server may still delete it, or have deleted it.
         void request.then(finish, () => useAuthStore.getState().checkSession('logout-all'));
-        setFailure(`${accountErrorMessage(reason)} Your account may already be deleted.`);
+        setFailure(`${accountErrorMessage(reason)} ${t`Your account may already be deleted.`}`);
       } else if (reason instanceof ApiError && reason.status === 400) {
-        if (hasPassword) refuse('This is not your password.');
+        if (hasPassword) refuse(t`This is not your password.`);
         else {
           setIsShown(false);
-          setFailure('That was another Google account, or it is too long ago. Show it once more.');
+          setFailure(t`That was another Google account, or it is too long ago. Show it once more.`);
         }
       } else {
         setFailure(accountErrorMessage(reason));
@@ -106,14 +116,14 @@ export function DeleteAccountQuestion({ open, isOwnerShown, onClose }: DeleteAcc
     <Dialog
       open={open}
       onClose={close}
-      title="Delete your account?"
-      description={`Your solves, lessons, stars and coins are deleted with it${mayPay ? `, and ${premium} ends at once` : ''}. This cannot be undone.${needsGoogle ? ` To show that it is you, go on as ${account?.google_email}.` : ''}`}
+      title={t`Delete your account?`}
+      description={texts.join(' ')}
       status={problem ? { tone: 'error', message: problem } : undefined}
       actions={
         <>
           {hasFailed ? (
-            <Button loading={isRetrying} loadingLabel="Loading" onClick={retry}>
-              Load it again
+            <Button loading={isRetrying} loadingLabel={t`Loading`} onClick={retry}>
+              <Trans>Load it again</Trans>
             </Button>
           ) : needsGoogle ? (
             <GoogleButton fullWidth purpose="CONFIRM" returnTo="/account" />
@@ -123,9 +133,9 @@ export function DeleteAccountQuestion({ open, isOwnerShown, onClose }: DeleteAcc
               type="submit"
               form={formId}
               loading={isDeleting}
-              loadingLabel="Deleting"
+              loadingLabel={t`Deleting`}
             >
-              Delete account
+              <Trans>Delete account</Trans>
             </Button>
           )}
           <Button
@@ -136,7 +146,7 @@ export function DeleteAccountQuestion({ open, isOwnerShown, onClose }: DeleteAcc
             disabled={isDeleting}
             onClick={close}
           >
-            Keep it
+            <Trans>Keep it</Trans>
           </Button>
         </>
       }
@@ -147,7 +157,7 @@ export function DeleteAccountQuestion({ open, isOwnerShown, onClose }: DeleteAcc
             <PasswordField
               ref={fieldRef}
               data-autofocus
-              label="Password"
+              label={t`Password`}
               name="password"
               autoComplete="current-password"
               value={password}

@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -18,7 +20,7 @@ export function FriendshipStatus({ person }: { person: Person }) {
   const add = useFriendChange(
     () => addFriend(person.username),
     (result) => {
-      if (result.friendship === 'FRIENDS') toast.success(`You and ${name} are friends`);
+      if (result.friendship === 'FRIENDS') toast.success(t`You and ${name} are friends`);
     },
   );
   const remove = useFriendChange(() => removeFriend(person.username));
@@ -27,7 +29,7 @@ export function FriendshipStatus({ person }: { person: Person }) {
     <Button
       size="small"
       loading={add.isPending}
-      loadingLabel="One moment"
+      loadingLabel={t`One moment`}
       disabled={remove.isPending}
       onClick={() => add.mutate()}
     >
@@ -50,40 +52,48 @@ export function FriendshipStatus({ person }: { person: Person }) {
     <div className={styles.status}>
       {friendship.data === 'NONE' && (
         <>
-          {addButton('Add as friend')}
+          {addButton(t`Add as friend`)}
           {isPrivate && (
-            <p className={styles.hint}>{name} then sees your profile, although it is private.</p>
+            <p className={styles.hint}>
+              <Trans>{name} then sees your profile, although it is private.</Trans>
+            </p>
           )}
         </>
       )}
       {friendship.data === 'ASKED' && (
         <>
-          <p>You have asked {name} to be your friend.</p>
-          {removeButton('Take it back')}
+          <p>
+            <Trans>You have asked {name} to be your friend.</Trans>
+          </p>
+          {removeButton(t`Take it back`)}
         </>
       )}
       {friendship.data === 'ASKS_YOU' && (
         <>
-          <p>{name} asks to be your friend.</p>
+          <p>
+            <Trans>{name} asks to be your friend.</Trans>
+          </p>
           <div className={styles.answers}>
-            {addButton('Accept')}
-            {removeButton('Refuse')}
+            {addButton(t`Accept`)}
+            {removeButton(t`Refuse`)}
           </div>
         </>
       )}
       {friendship.data === 'FRIENDS' && (
         <>
-          <p>You are friends.</p>
+          <p>
+            <Trans>You are friends.</Trans>
+          </p>
           <LinkButton className={styles.remove} onClick={() => setIsAsking(true)}>
-            End the friendship
+            <Trans>End the friendship</Trans>
           </LinkButton>
         </>
       )}
       <Dialog
         open={isAsking}
         onClose={() => setIsAsking(false)}
-        title={`End the friendship with ${name}?`}
-        description="You no longer see each other’s times among your friends, nor a private profile. Nobody is told."
+        title={t`End the friendship with ${name}?`}
+        description={t`You no longer see each other’s times among your friends, nor a private profile. Nobody is told.`}
         actions={
           <>
             <Button
@@ -92,10 +102,10 @@ export function FriendshipStatus({ person }: { person: Person }) {
                 remove.mutate();
               }}
             >
-              End the friendship
+              <Trans>End the friendship</Trans>
             </Button>
             <Button kind="secondary" onClick={() => setIsAsking(false)}>
-              Stay friends
+              <Trans>Stay friends</Trans>
             </Button>
           </>
         }

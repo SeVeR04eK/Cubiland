@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 
@@ -32,7 +34,7 @@ export function AccountDetails({ username, isGoogleChosen }: AccountDetailsProps
       <>
         {email}
         <span className={styles.detail}>
-          Open the link that we sent to {pending} to use that address.
+          <Trans>Open the link that we sent to {pending} to use that address.</Trans>
         </span>
       </>
     );
@@ -40,13 +42,13 @@ export function AccountDetails({ username, isGoogleChosen }: AccountDetailsProps
   let password: ReactNode = <Skeleton width={220} />;
   if (account.data) {
     const changedAt = account.data.password_changed_at;
-    if (!hasPassword) password = 'None, because you sign in with Google';
+    if (!hasPassword) password = t`None, because you sign in with Google`;
     else
       password = changedAt
-        ? `Last changed on ${formatLongDay(changedAt)}`
-        : 'Not changed since you signed up';
+        ? t`Last changed on ${formatLongDay(changedAt)}`
+        : t`Not changed since you signed up`;
   } else if (account.isError) {
-    address = 'It could not be loaded.';
+    address = t`It could not be loaded.`;
     password = '';
   } else {
     address = <Skeleton width={180} />;
@@ -55,32 +57,34 @@ export function AccountDetails({ username, isGoogleChosen }: AccountDetailsProps
   return (
     <section aria-labelledby="account">
       <h2 id="account" className={styles.heading}>
-        Your account
+        <Trans>Your account</Trans>
       </h2>
       <dl className={styles.rows}>
         <Row
-          name="Email"
+          name={t`Email`}
           action={
             account.isError && !email ? (
-              <LinkButton onClick={() => void account.refetch()}>Load again</LinkButton>
+              <LinkButton onClick={() => void account.refetch()}>
+                <Trans>Load again</Trans>
+              </LinkButton>
             ) : (
-              <TextLink to="/account/email" aria-label="Change the email">
-                Change
+              <TextLink to="/account/email" aria-label={t`Change the email`}>
+                <Trans>Change</Trans>
               </TextLink>
             )
           }
         >
           {address}
         </Row>
-        <Row name="Username">{username}</Row>
+        <Row name={t`Username`}>{username}</Row>
         <Row
-          name="Password"
+          name={t`Password`}
           action={
             <TextLink
               to="/account/password"
-              aria-label={hasPassword ? 'Change the password' : 'Choose a password'}
+              aria-label={hasPassword ? t`Change the password` : t`Choose a password`}
             >
-              {hasPassword ? 'Change' : 'Choose'}
+              {hasPassword ? t`Change` : t`Choose`}
             </TextLink>
           }
         >

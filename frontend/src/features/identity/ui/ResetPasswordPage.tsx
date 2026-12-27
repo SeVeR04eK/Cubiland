@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { type FormEvent, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
 
@@ -35,12 +37,14 @@ export function ResetPasswordPage() {
   if ((location.state as PasswordSavedState | null)?.recovered) {
     return (
       <AuthPage
-        title="Your new password is saved"
-        lead="You are signed out everywhere. Sign in again on each device you use."
+        title={t`Your new password is saved`}
+        lead={t`You are signed out everywhere. Sign in again on each device you use.`}
         cube={authCubes.solved}
       >
         <div className={styles.actions}>
-          <ButtonLink to="/login">Sign in</ButtonLink>
+          <ButtonLink to="/login">
+            <Trans>Sign in</Trans>
+          </ButtonLink>
         </div>
       </AuthPage>
     );
@@ -107,7 +111,7 @@ function ResetPassword({ token }: { token: string }) {
         setSubmit({
           kind: 'editing',
           failure: isUnconfirmed(error)
-            ? `${message} Your new password may already be saved.`
+            ? `${message} ${t`Your new password may already be saved.`}`
             : message,
         });
       }
@@ -120,14 +124,16 @@ function ResetPassword({ token }: { token: string }) {
   if (submit.kind === 'rejected' && submit.maybeSaved) {
     return (
       <AuthPage
-        title="Try your new password"
-        lead="This link no longer works, so the password from your first try may be saved already."
+        title={t`Try your new password`}
+        lead={t`This link no longer works, so the password from your first try may be saved already.`}
         cube={authCubes.twoLayers}
       >
         <div className={styles.actions}>
-          <ButtonLink to="/login">Sign in</ButtonLink>
+          <ButtonLink to="/login">
+            <Trans>Sign in</Trans>
+          </ButtonLink>
           <ButtonLink to="/forgot-password" kind="secondary">
-            Send a new link
+            <Trans>Send a new link</Trans>
           </ButtonLink>
         </div>
       </AuthPage>
@@ -144,7 +150,9 @@ function ResetPassword({ token }: { token: string }) {
         }}
         explain={recoveryErrorMessage}
       >
-        <TextLink to="/login">Back to sign in</TextLink>
+        <TextLink to="/login">
+          <Trans>Back to sign in</Trans>
+        </TextLink>
       </LinkExpired>
     );
   }
@@ -152,8 +160,8 @@ function ResetPassword({ token }: { token: string }) {
   const failure = submit.kind === 'editing' ? submit.failure : undefined;
   return (
     <AuthPage
-      title="Set a new password"
-      lead="You are then signed out everywhere. Sign in again on each device you use."
+      title={t`Set a new password`}
+      lead={t`You are then signed out everywhere. Sign in again on each device you use.`}
       cube={authCubes.twoLayers}
     >
       <form className={styles.form} noValidate onSubmit={handleSubmit}>
@@ -165,10 +173,10 @@ function ResetPassword({ token }: { token: string }) {
         <div className={styles.fields}>
           <PasswordField
             ref={passwordRef}
-            label="New password"
+            label={t`New password`}
             name="password"
             autoComplete="new-password"
-            hint={`At least ${PASSWORD_MIN_LENGTH} characters.`}
+            hint={t`At least ${PASSWORD_MIN_LENGTH} characters.`}
             value={password}
             maxLength={PASSWORD_MAX_LENGTH}
             required
@@ -185,9 +193,9 @@ function ResetPassword({ token }: { token: string }) {
           fullWidth
           className={styles.submit}
           loading={submit.kind === 'submitting'}
-          loadingLabel="Saving"
+          loadingLabel={t`Saving`}
         >
-          Save password
+          <Trans>Save password</Trans>
         </Button>
       </form>
     </AuthPage>

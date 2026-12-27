@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+
 export interface RegistrationForm {
   username: string;
   email: string;
@@ -20,25 +22,25 @@ export const DISPLAY_NAME_MAX_LENGTH = 30;
 
 export function validateUsername(value: string): string | undefined {
   const username = value.trim();
-  if (!username) return 'Choose a username.';
-  if (!USERNAME_PATTERN.test(username)) return 'Use 3 to 30 letters, digits or underscores.';
+  if (!username) return t`Choose a username.`;
+  if (!USERNAME_PATTERN.test(username)) return t`Use 3 to 30 letters, digits or underscores.`;
   return undefined;
 }
 
 export function validateEmail(value: string): string | undefined {
   const email = value.trim();
-  if (!email) return 'Enter your email address.';
-  if (!EMAIL_PATTERN.test(email)) return 'Enter a valid email address.';
+  if (!email) return t`Enter your email address.`;
+  if (!EMAIL_PATTERN.test(email)) return t`Enter a valid email address.`;
   return undefined;
 }
 
 export function validateNewPassword(password: string): string | undefined {
-  if (!password) return 'Choose a password.';
+  if (!password) return t`Choose a password.`;
   if (password.length < PASSWORD_MIN_LENGTH) {
-    return `Use at least ${PASSWORD_MIN_LENGTH} characters.`;
+    return t`Use at least ${PASSWORD_MIN_LENGTH} characters.`;
   }
   if (password.length > PASSWORD_MAX_LENGTH) {
-    return `Use at most ${PASSWORD_MAX_LENGTH} characters.`;
+    return t`Use at most ${PASSWORD_MAX_LENGTH} characters.`;
   }
   return undefined;
 }

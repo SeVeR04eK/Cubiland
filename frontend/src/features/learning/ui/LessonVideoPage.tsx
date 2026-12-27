@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useParams } from 'react-router';
@@ -26,7 +28,7 @@ export function LessonVideoPage() {
       key={lessonId}
       courseId={courseId}
       lessonId={lessonId}
-      pageTitle={(lesson) => `${lesson}, video`}
+      pageTitle={(lesson) => t`${lesson}, video`}
       loading={<VideoLoading />}
       View={LessonVideoView}
     />
@@ -47,13 +49,15 @@ function LessonVideoView({ course, lessons, index, lesson, progress }: LessonVie
     return (
       <MatPage
         cube="stuck"
-        title="Videos are in Premium"
-        text="You can read this lesson and turn its cube for free."
+        title={t`Videos are in Premium`}
+        text={t`You can read this lesson and turn its cube for free.`}
         actions={
           <>
-            <ButtonLink to="/premium">See Premium</ButtonLink>
+            <ButtonLink to="/premium">
+              <Trans>See Premium</Trans>
+            </ButtonLink>
             <ButtonLink to={readPath} kind="secondary">
-              Read this lesson
+              <Trans>Read this lesson</Trans>
             </ButtonLink>
           </>
         }
@@ -65,9 +69,13 @@ function LessonVideoView({ course, lessons, index, lesson, progress }: LessonVie
     return (
       <MatPage
         cube="lostCorner"
-        title="This lesson has no video"
-        text="It has no moves to show, so you can only read it."
-        actions={<ButtonLink to={readPath}>Read this lesson</ButtonLink>}
+        title={t`This lesson has no video`}
+        text={t`It has no moves to show, so you can only read it.`}
+        actions={
+          <ButtonLink to={readPath}>
+            <Trans>Read this lesson</Trans>
+          </ButtonLink>
+        }
       />
     );
   }
@@ -76,19 +84,19 @@ function LessonVideoView({ course, lessons, index, lesson, progress }: LessonVie
     return (
       <MatPage
         cube="stuck"
-        title="The video did not load"
-        text="Check your connection, then load it again."
+        title={t`The video did not load`}
+        text={t`Check your connection, then load it again.`}
         actions={
           <>
             <Button
               loading={script.isFetching}
-              loadingLabel="Loading"
+              loadingLabel={t`Loading`}
               onClick={() => void script.refetch()}
             >
-              Load it again
+              <Trans>Load it again</Trans>
             </Button>
             <ButtonLink to={readPath} kind="secondary">
-              Read this lesson
+              <Trans>Read this lesson</Trans>
             </ButtonLink>
           </>
         }
@@ -98,31 +106,40 @@ function LessonVideoView({ course, lessons, index, lesson, progress }: LessonVie
 
   if (!video) return <VideoLoading />;
 
+  const [number, count] = [index + 1, lessons.length];
   const stickers = <LessonStickers lessonCount={lessons.length} progress={progress} />;
   return (
     <main data-ground="mat" className={styles.page}>
       <TopBarEnd>
         <span className={lessonStyles.phonePlace}>
           {stickers}
-          {index + 1} of {lessons.length}
+          <Trans>
+            {number} of {count}
+          </Trans>
         </span>
       </TopBarEnd>
       <div className={styles.head}>
         <div className={styles.names}>
           <p className={lessonStyles.place}>
             {stickers}
-            <strong>{course.title}</strong>
+            <strong lang="en">{course.title}</strong>
             <span>
-              Lesson {index + 1} of {lessons.length}
+              <Trans>
+                Lesson {number} of {count}
+              </Trans>
             </span>
           </p>
-          <h1 className={styles.title}>{lesson.title}</h1>
+          <h1 lang="en" className={styles.title}>
+            {lesson.title}
+          </h1>
         </div>
-        <TextLink to={readPath}>Read this lesson</TextLink>
+        <TextLink to={readPath}>
+          <Trans>Read this lesson</Trans>
+        </TextLink>
       </div>
       <VideoPlayer
         video={video}
-        label={`Video: ${lesson.title}`}
+        label={t`Video: ${lesson.title}`}
         playsAtOnce={!prefersReducedMotion()}
         className={styles.player}
       />
@@ -140,9 +157,11 @@ function LessonVideoView({ course, lessons, index, lesson, progress }: LessonVie
 function VideoLoading() {
   return (
     <main data-ground="mat" className={styles.page}>
-      <h1 className="visually-hidden">Lesson</h1>
+      <h1 className="visually-hidden">
+        <Trans>Lesson</Trans>
+      </h1>
       <p role="status" className="visually-hidden">
-        Loading the video
+        <Trans>Loading the video</Trans>
       </p>
       <div className={styles.head}>
         <Skeleton className={styles.titleShape} />

@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
@@ -27,33 +29,35 @@ export function AfterPayment() {
   return (
     <>
       <p role="status" className="visually-hidden">
-        {subscription ? 'You have Premium' : 'Waiting for the payment'}
+        {subscription ? t`You have Premium` : t`Waiting for the payment`}
       </p>
       {subscription ? (
         <MatPage
-          title="You have Premium"
-          text="Thank you. All videos, courses and weekly challenges and the trends over months are open now."
+          title={t`You have Premium`}
+          text={t`Thank you. All videos, courses and weekly challenges and the trends over months are open now.`}
           actions={
             <>
-              <ButtonLink to="/community/challenges">See the challenges</ButtonLink>
+              <ButtonLink to="/community/challenges">
+                <Trans>See the challenges</Trans>
+              </ButtonLink>
               <ButtonLink to="/statistics" kind="secondary">
-                Open statistics
+                <Trans>Open statistics</Trans>
               </ButtonLink>
             </>
           }
         />
       ) : (
         <MatPage
-          title="Your payment is being confirmed"
+          title={t`Your payment is being confirmed`}
           text={
             takesLong
-              ? 'It takes longer than usual. You do not have to pay again: Premium begins as soon as the payment has arrived, and your account page shows it.'
-              : 'This takes a few seconds. You can stay on this page.'
+              ? t`It takes longer than usual. You do not have to pay again: Premium begins as soon as the payment has arrived, and your account page shows it.`
+              : t`This takes a few seconds. You can stay on this page.`
           }
           actions={
             takesLong && (
               <ButtonLink to="/account" kind="secondary">
-                Open your account
+                <Trans>Open your account</Trans>
               </ButtonLink>
             )
           }

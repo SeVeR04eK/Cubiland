@@ -1,3 +1,4 @@
+import { Trans } from '@lingui/react/macro';
 import { useMemo } from 'react';
 
 import type { TimerLocationState } from '@/features/solving';
@@ -18,7 +19,7 @@ export function TodaysScramble() {
   return (
     <section aria-labelledby="todays-scramble" className={styles.scramble}>
       <h2 id="todays-scramble" className={styles.heading}>
-        Today’s scramble
+        <Trans>Today’s scramble</Trans>
       </h2>
       <p className={styles.about}>{aboutFamousSolve(solve)}</p>
       <p className={styles.moves}>
@@ -28,7 +29,7 @@ export function TodaysScramble() {
         ))}
       </p>
       <ButtonLink to="/timer" state={timer} kind="secondary" size="small" className={styles.action}>
-        Time it now
+        <Trans>Time it now</Trans>
       </ButtonLink>
       <CubeNet state={state} className={styles.net} />
     </section>

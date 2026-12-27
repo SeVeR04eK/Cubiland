@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { type FormEvent, type ReactNode, useRef, useState } from 'react';
 
 import { ApiError } from '@/services/api';
@@ -57,7 +58,7 @@ export function EmailForm({
     } catch (error) {
       setSending(false);
       if (error instanceof ApiError && error.status === 422) {
-        reject('Enter a valid email address.');
+        reject(t`Enter a valid email address.`);
       } else {
         setFailure(explain(error));
       }
@@ -75,7 +76,7 @@ export function EmailForm({
         <div className={styles.fields}>
           <TextField
             ref={emailRef}
-            label="Email"
+            label={t`Email`}
             name="email"
             type="email"
             autoComplete="email"
@@ -97,7 +98,7 @@ export function EmailForm({
           fullWidth
           className={styles.submit}
           loading={sending}
-          loadingLabel="Sending"
+          loadingLabel={t`Sending`}
         >
           {submitLabel}
         </Button>

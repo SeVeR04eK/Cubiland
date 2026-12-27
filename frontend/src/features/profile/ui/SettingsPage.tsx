@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router';
@@ -14,7 +16,7 @@ import { SolvePreview } from './SolvePreview';
 
 /** How the timer works, beside what that means for the next solve, and how the pages look. */
 export function SettingsPage() {
-  usePageTitle('Settings');
+  usePageTitle(t`Settings`);
   const navigate = useNavigate();
   const isMounted = useMounted();
   const query = useQuery(timerSettingsQuery());
@@ -32,15 +34,15 @@ export function SettingsPage() {
     return (
       <MatPage
         cube="stuck"
-        title="Your settings did not load"
-        text="The timer works as before. Check your connection, then load them again."
+        title={t`Your settings did not load`}
+        text={t`The timer works as before. Check your connection, then load them again.`}
         actions={
           <>
-            <Button loading={failure.isRetrying} loadingLabel="Loading" onClick={failure.retry}>
-              Load again
+            <Button loading={failure.isRetrying} loadingLabel={t`Loading`} onClick={failure.retry}>
+              <Trans>Load again</Trans>
             </Button>
             <ButtonLink to="/timer" kind="secondary">
-              Open timer
+              <Trans>Open timer</Trans>
             </ButtonLink>
           </>
         }
@@ -63,7 +65,7 @@ export function SettingsPage() {
             if ((await form.save()) && isMounted()) await navigate('/timer');
           }}
         >
-          Try it
+          <Trans>Try it</Trans>
         </ButtonLink>
       </SolvePreview>
       <div data-ground="sheet" className={styles.sheet}>

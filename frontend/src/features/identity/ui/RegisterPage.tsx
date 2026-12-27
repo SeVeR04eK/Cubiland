@@ -1,3 +1,6 @@
+import { fieldMessage } from '@/shared/lib/fieldMessage';
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { type FormEvent, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 
@@ -31,7 +34,7 @@ function serverFieldErrors(error: unknown): RegistrationErrors {
   if (!(error instanceof ApiError) || error.status !== 422) return {};
   const errors: RegistrationErrors = {};
   for (const field of REGISTRATION_FIELDS) {
-    const message = error.fieldError(field);
+    const message = fieldMessage(error, field);
     if (message) errors[field] = message;
   }
   // Every other rule names its field; only the one against known passwords does not.
@@ -95,11 +98,15 @@ export function RegisterPage() {
 
   return (
     <AuthPage
-      title="Create your account"
-      lead="It is free, and so is the whole beginner course."
+      title={t`Create your account`}
+      lead={t`It is free, and so is the whole beginner course.`}
       shortOnPhone
       cube={authCubes.notation}
-      foot={<AuthMotto>From the first turn to a full solve</AuthMotto>}
+      foot={
+        <AuthMotto>
+          <Trans>From the first turn to a full solve</Trans>
+        </AuthMotto>
+      }
     >
       <form className={styles.form} noValidate onSubmit={handleSubmit}>
         {failure && (
@@ -110,12 +117,12 @@ export function RegisterPage() {
         <div className={styles.fields}>
           <TextField
             ref={usernameRef}
-            label="Username"
+            label={t`Username`}
             name="username"
             autoComplete="username"
             autoCapitalize="none"
             spellCheck={false}
-            hint="3 to 30 letters, digits or underscores."
+            hint={t`3 to 30 letters, digits or underscores.`}
             value={values.username}
             maxLength={30}
             required
@@ -125,7 +132,7 @@ export function RegisterPage() {
           />
           <TextField
             ref={emailRef}
-            label="Email"
+            label={t`Email`}
             name="email"
             type="email"
             autoComplete="email"
@@ -140,10 +147,10 @@ export function RegisterPage() {
           />
           <PasswordField
             ref={passwordRef}
-            label="Password"
+            label={t`Password`}
             name="password"
             autoComplete="new-password"
-            hint={`At least ${PASSWORD_MIN_LENGTH} characters.`}
+            hint={t`At least ${PASSWORD_MIN_LENGTH} characters.`}
             value={values.password}
             maxLength={PASSWORD_MAX_LENGTH}
             required
@@ -157,9 +164,9 @@ export function RegisterPage() {
           fullWidth
           className={styles.submit}
           loading={submitting}
-          loadingLabel="Creating your account"
+          loadingLabel={t`Creating your account`}
         >
-          Create account
+          <Trans>Create account</Trans>
         </Button>
       </form>
       {hasGoogle && (
@@ -171,13 +178,17 @@ export function RegisterPage() {
         />
       )}
       <p className={styles.below}>
-        Already have one?{' '}
-        <TextLink to="/login" state={location.state}>
-          Sign in
-        </TextLink>
+        <Trans>
+          Already have one?{' '}
+          <TextLink to="/login" state={location.state}>
+            Sign in
+          </TextLink>
+        </Trans>
       </p>
       <p className={styles.privacy}>
-        What Cubiland stores is explained under <TextLink to="/privacy">Privacy</TextLink>.
+        <Trans>
+          What Cubiland stores is explained under <TextLink to="/privacy">Privacy</TextLink>.
+        </Trans>
       </p>
     </AuthPage>
   );

@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { type ReactNode, useEffect, useState } from 'react';
 
 import { useMounted } from '@/shared/lib/useMounted';
@@ -63,15 +65,17 @@ export function SendAgain({ send, onSent, explain, children }: SendAgainProps) {
           {failure}
         </StatusMessage>
       )}
-      <p className={styles.spam}>Nothing there? Look in your spam folder.</p>
+      <p className={styles.spam}>
+        <Trans>Nothing there? Look in your spam folder.</Trans>
+      </p>
       <div className={styles.again}>
         <Button
           disabled={secondsLeft > 0}
           loading={sending}
-          loadingLabel="Sending"
+          loadingLabel={t`Sending`}
           onClick={handleSend}
         >
-          Send it again{secondsLeft > 0 && ` in ${formatCountdown(secondsLeft)}`}
+          {secondsLeft > 0 ? t`Send it again in ${formatCountdown(secondsLeft)}` : t`Send it again`}
         </Button>
         {children}
       </div>

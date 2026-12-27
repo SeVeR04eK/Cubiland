@@ -1,3 +1,5 @@
+import { ph, t } from '@lingui/core/macro';
+
 import { ApiError } from '@/services/api';
 
 import type {
@@ -35,17 +37,21 @@ export function whatOpens(
   next: LessonSummary | undefined,
 ): string {
   const before = lessons[number - 2];
-  if (!before) return 'Lessons open one after another.';
+  if (!before) return t`Lessons open one after another.`;
   if (!next || before.id === next.id) {
-    return `It opens when you finish lesson ${number - 1}, ${before.title}.`;
+    return t`It opens when you finish lesson ${ph({ number: number - 1 })}, ${before.title}.`;
   }
-  return `Lessons open one after another. Lesson ${lessons.indexOf(next) + 1}, ${next.title}, is next.`;
+  const nextNumber = lessons.indexOf(next) + 1;
+  return t`Lessons open one after another. Lesson ${nextNumber}, ${next.title}, is next.`;
 }
 
-/** What a button does with the next lesson: "Start" or "Continue". */
-export function startLabel(progress: CourseProgress, next: LessonSummary): 'Start' | 'Continue' {
-  const lesson = progress.lessons.find((item) => item.lesson_id === next.id);
-  return lesson?.status === 'IN_PROGRESS' ? 'Continue' : 'Start';
+/** Whether the user is in the middle of the lesson. */
+export const isBegun = (progress: CourseProgress, { id }: LessonSummary) =>
+  progress.lessons.some(({ lesson_id, status }) => lesson_id === id && status === 'IN_PROGRESS');
+
+/** What a button does with the lesson of this number: "Start lesson 2", "Continue lesson 2". */
+export function startLabel(progress: CourseProgress, lesson: LessonSummary, number: number) {
+  return isBegun(progress, lesson) ? t`Continue lesson ${number}` : t`Start lesson ${number}`;
 }
 
 /** The lesson to continue with, or undefined when every lesson is completed. */
@@ -85,10 +91,6 @@ export function courseToContinue<
 /** Every lesson of a course in the order learners take them. */
 export function lessonsInOrder(sections: CourseSection[]): LessonSummary[] {
   return sections.flatMap((section) => section.lessons);
-}
-
-export function lessonCount(count: number): string {
-  return `${count} ${count === 1 ? 'lesson' : 'lessons'}`;
 }
 
 /** Whether the user would need Premium for the content. */

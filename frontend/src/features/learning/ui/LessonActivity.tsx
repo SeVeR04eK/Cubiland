@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { Link } from 'react-router';
 
 import { formatClock, formatLongDay, isToday } from '@/shared/lib/formatDate';
@@ -16,7 +18,9 @@ export function LessonActivity() {
   if (hasFailed && !isRetrying) {
     return (
       <p role="alert" className={styles.note}>
-        Your activity did not load. <LinkButton onClick={retry}>Load it again</LinkButton>
+        <Trans>
+          Your activity did not load. <LinkButton onClick={retry}>Load it again</LinkButton>
+        </Trans>
       </p>
     );
   }
@@ -27,8 +31,10 @@ export function LessonActivity() {
     const first = entries.find(({ course }) => course.lesson_count > 0)?.course;
     return (
       <p className={styles.note}>
-        The lessons you start and finish appear here.{' '}
-        <TextLink to={first ? coursePath(first.id) : '/courses'}>Go to the lessons</TextLink>
+        <Trans>
+          The lessons you start and finish appear here.{' '}
+          <TextLink to={first ? coursePath(first.id) : '/courses'}>Go to the lessons</TextLink>
+        </Trans>
       </p>
     );
   }
@@ -40,16 +46,15 @@ export function LessonActivity() {
         <li key={`${lesson.id} ${activity}`} className={styles.event}>
           <LessonCube lessonId={lesson.id} ground="sheet" className={styles.cube} />
           <div className={styles.about}>
-            <Link to={lessonPath(course.id, lesson.id)} className={styles.title}>
+            <Link lang="en" to={lessonPath(course.id, lesson.id)} className={styles.title}>
               {lesson.title}
             </Link>
             <p className={styles.quiet}>
-              Lesson {number} {hasCourses && `of ${course.title} `}
-              {activity}
+              {sentenceOf(activity, number, hasCourses ? course.title : undefined)}
             </p>
           </div>
           <time dateTime={at} className={styles.quiet}>
-            {isToday(at) ? 'Today' : formatLongDay(at)}, {formatClock(at)}
+            {isToday(at) ? t`Today` : formatLongDay(at)}, {formatClock(at)}
           </time>
         </li>
       ))}
@@ -61,7 +66,7 @@ function ActivityLoading() {
   return (
     <>
       <p role="status" className="visually-hidden">
-        Loading your activity
+        <Trans>Loading your activity</Trans>
       </p>
       <div aria-hidden="true" className={styles.events}>
         {Array.from({ length: 3 }, (_, index) => (
@@ -81,6 +86,13 @@ interface LessonEvent {
   number: number;
   activity: 'started' | 'finished';
   at: string;
+}
+
+function sentenceOf(activity: LessonEvent['activity'], number: number, course?: string): string {
+  if (activity === 'started') {
+    return course ? t`Lesson ${number} of ${course} started` : t`Lesson ${number} started`;
+  }
+  return course ? t`Lesson ${number} of ${course} finished` : t`Lesson ${number} finished`;
 }
 
 function lessonEvents(entries: CourseEntry[]): LessonEvent[] {

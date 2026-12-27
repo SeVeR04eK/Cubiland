@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import type { ComponentType, ReactNode } from 'react';
 
@@ -47,7 +49,7 @@ export function LessonLoader({
   const course = useQuery(courseQuery(courseId));
   const sections = useQuery(sectionsQuery(courseId));
   const lesson = useQuery(lessonQuery(lessonId));
-  usePageTitle(lesson.data ? pageTitle(lesson.data.title) : 'Lesson');
+  usePageTitle(lesson.data ? pageTitle(lesson.data.title) : t`Lesson`);
   const progress = useQuery(courseProgressQuery(courseId));
   const queries = [course, sections, lesson, progress];
 
@@ -60,9 +62,13 @@ export function LessonLoader({
     return (
       <MatPage
         cube="lostCorner"
-        title="This lesson is not here"
-        text="It does not exist, or it is not open at the moment."
-        actions={<ButtonLink to={coursePath(courseId)}>Go to the course</ButtonLink>}
+        title={t`This lesson is not here`}
+        text={t`It does not exist, or it is not open at the moment.`}
+        actions={
+          <ButtonLink to={coursePath(courseId)}>
+            <Trans>Go to the course</Trans>
+          </ButtonLink>
+        }
       />
     );
   }
@@ -71,13 +77,15 @@ export function LessonLoader({
     return (
       <MatPage
         cube="stuck"
-        title="This lesson is in Premium"
-        text="The beginner course stays free. Premium adds more courses after it."
+        title={t`This lesson is in Premium`}
+        text={t`The beginner course stays free. Premium adds more courses after it.`}
         actions={
           <>
-            <ButtonLink to="/premium">See Premium</ButtonLink>
+            <ButtonLink to="/premium">
+              <Trans>See Premium</Trans>
+            </ButtonLink>
             <ButtonLink to={coursePath(courseId)} kind="secondary">
-              Go to the course
+              <Trans>Go to the course</Trans>
             </ButtonLink>
           </>
         }
@@ -90,15 +98,15 @@ export function LessonLoader({
     return (
       <MatPage
         cube="stuck"
-        title="The lesson did not load"
-        text="Your finished lessons are not affected. Check your connection, then load it again."
+        title={t`The lesson did not load`}
+        text={t`Your finished lessons are not affected. Check your connection, then load it again.`}
         actions={
           <>
-            <Button loading={failure.isRetrying} loadingLabel="Loading" onClick={failure.retry}>
-              Load it again
+            <Button loading={failure.isRetrying} loadingLabel={t`Loading`} onClick={failure.retry}>
+              <Trans>Load it again</Trans>
             </Button>
             <ButtonLink to={coursePath(courseId)} kind="secondary">
-              Go to the course
+              <Trans>Go to the course</Trans>
             </ButtonLink>
           </>
         }
@@ -113,17 +121,17 @@ export function LessonLoader({
     return (
       <MatPage
         cube="stuck"
-        title={`Lesson ${index + 1} is still locked`}
+        title={t`Lesson ${index + 1} is still locked`}
         text={whatOpens(lessons, index + 1, next)}
         actions={
           <>
             {next && (
               <ButtonLink to={lessonPath(courseId, next.id)}>
-                Go to lesson {lessons.indexOf(next) + 1}
+                <Trans>Go to lesson {lessons.indexOf(next) + 1}</Trans>
               </ButtonLink>
             )}
             <ButtonLink to={coursePath(courseId)} kind="secondary">
-              Go to the course
+              <Trans>Go to the course</Trans>
             </ButtonLink>
           </>
         }

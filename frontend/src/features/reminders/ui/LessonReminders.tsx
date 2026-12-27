@@ -1,3 +1,6 @@
+import { LOCALE } from '@/shared/i18n';
+import { ph, t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -11,7 +14,7 @@ import styles from './LessonReminders.module.css';
 /** Weekdays by their number, from Monday. The first of January 2024 was one. */
 const DAYS = [1, 2, 3, 4, 5, 6, 7].map((day) => {
   const date = new Date(2024, 0, day);
-  const name = (weekday: 'long' | 'short') => date.toLocaleDateString('en-GB', { weekday });
+  const name = (weekday: 'long' | 'short') => date.toLocaleDateString(LOCALE, { weekday });
   return { day, name: name('long'), short: name('short') };
 });
 
@@ -40,8 +43,8 @@ export function LessonReminders({ headingClassName }: { headingClassName?: strin
       queryClient.setQueryData(queryKey, updated);
     },
     onError: () => {
-      toast.error('Your reminders were not changed', {
-        description: 'Check your connection, then try again.',
+      toast.error(t`Your reminders were not changed`, {
+        description: t`Check your connection, then try again.`,
       });
     },
   });
@@ -51,10 +54,10 @@ export function LessonReminders({ headingClassName }: { headingClassName?: strin
     <section aria-labelledby="lesson-reminders">
       <div className={styles.head}>
         <h2 id="lesson-reminders" className={headingClassName}>
-          Lesson reminders
+          <Trans>Lesson reminders</Trans>
         </h2>
         <Switch
-          label="Lesson reminders"
+          label={t`Lesson reminders`}
           describedBy="lesson-reminders-text"
           checked={schedule !== null}
           // What is stored is not known until it has loaded.
@@ -63,13 +66,17 @@ export function LessonReminders({ headingClassName }: { headingClassName?: strin
         />
       </div>
       <p id="lesson-reminders-text" className={styles.explanation}>
-        If on, an email names your next lesson on the days that you choose. You get none on a day on
-        which you have already done a lesson. After five emails without a lesson, they stop.
+        <Trans>
+          If on, an email names your next lesson on the days that you choose. You get none on a day
+          on which you have already done a lesson. After five emails without a lesson, they stop.
+        </Trans>
       </p>
       {(stored.isError || stored.isPaused) && stored.data === undefined && (
         <p className={styles.explanation}>
-          Your reminders could not be loaded.{' '}
-          <LinkButton onClick={() => void stored.refetch()}>Load again</LinkButton>
+          <Trans>
+            Your reminders could not be loaded.{' '}
+            <LinkButton onClick={() => void stored.refetch()}>Load again</LinkButton>
+          </Trans>
         </p>
       )}
       {schedule && (
@@ -109,7 +116,9 @@ function Schedule({ schedule, onChange }: ScheduleProps) {
   return (
     <div className={styles.schedule}>
       <fieldset className={styles.days}>
-        <legend className={styles.legend}>Days</legend>
+        <legend className={styles.legend}>
+          <Trans>Days</Trans>
+        </legend>
         {DAYS.map(({ day, name, short }) => {
           const isChosen = weekdays.includes(day);
           return (
@@ -130,8 +139,8 @@ function Schedule({ schedule, onChange }: ScheduleProps) {
       </fieldset>
       <TextField
         type="time"
-        label="Time"
-        hint={`${placeOf(time_zone)} time`}
+        label={t`Time`}
+        hint={t`${ph({ place: placeOf(time_zone) })} time`}
         className={styles.time}
         value={typed ?? schedule.time}
         onChange={(event) => setTyped(event.target.value)}
@@ -142,8 +151,10 @@ function Schedule({ schedule, onChange }: ScheduleProps) {
       />
       {!isSameClock(here, time_zone) && (
         <p className={styles.elsewhere}>
-          This device is on {placeOf(here)} time.{' '}
-          <LinkButton onClick={() => onChange({ time_zone: here })}>Use that</LinkButton>
+          <Trans>
+            This device is on {placeOf(here)} time.{' '}
+            <LinkButton onClick={() => onChange({ time_zone: here })}>Use that</LinkButton>
+          </Trans>
         </p>
       )}
     </div>

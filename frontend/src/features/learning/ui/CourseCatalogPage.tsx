@@ -1,3 +1,6 @@
+import { countOf } from '@/shared/lib/countOf';
+import { plural, t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { Check, Lock } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
@@ -13,7 +16,6 @@ import type { LessonSummary } from '../api/types';
 import {
   coursePath,
   courseToContinue,
-  lessonCount,
   lessonPath,
   lessonState,
   nextLesson,
@@ -26,7 +28,7 @@ import { LessonDialog } from './LessonDialog';
 
 /** The course the user is in, and what else there is. Open to everyone. */
 export function CourseCatalogPage() {
-  usePageTitle('Learn');
+  usePageTitle(t`Learn`);
   const signedIn = useAuthStore((state) => state.status === 'authenticated');
   const { entries, isPending, hasFailed, isRetrying, retry } = useCourseList();
   const shown = entries && (courseToContinue(entries) ?? entries[0]);
@@ -36,11 +38,11 @@ export function CourseCatalogPage() {
     return (
       <MatPage
         cube="stuck"
-        title="The courses did not load"
-        text="Your finished lessons are not affected. Check your connection, then load them again."
+        title={t`The courses did not load`}
+        text={t`Your finished lessons are not affected. Check your connection, then load them again.`}
         actions={
-          <Button loading={isRetrying} loadingLabel="Loading" onClick={retry}>
-            Load them again
+          <Button loading={isRetrying} loadingLabel={t`Loading`} onClick={retry}>
+            <Trans>Load them again</Trans>
           </Button>
         }
       />
@@ -53,9 +55,13 @@ export function CourseCatalogPage() {
     return (
       <MatPage
         cube="lostCorner"
-        title="There is no course yet"
-        text="The first lessons are being written. Until then, you can time your solves."
-        actions={<ButtonLink to="/timer">Open the timer</ButtonLink>}
+        title={t`There is no course yet`}
+        text={t`The first lessons are being written. Until then, you can time your solves.`}
+        actions={
+          <ButtonLink to="/timer">
+            <Trans>Open the timer</Trans>
+          </ButtonLink>
+        }
       />
     );
   }
@@ -76,8 +82,12 @@ function Courses({ shown, others }: { shown: CourseEntry; others: CourseEntry[] 
       <div data-ground="mat" className={styles.mat}>
         <div className={styles.head}>
           <div className={styles.about}>
-            <h1 className={styles.title}>{course.title}</h1>
-            <p className={styles.lead}>{course.description}</p>
+            <h1 lang="en" className={styles.title}>
+              {course.title}
+            </h1>
+            <p lang="en" className={styles.lead}>
+              {course.description}
+            </p>
           </div>
           <CourseAction entry={shown} />
         </div>
@@ -90,14 +100,16 @@ function Courses({ shown, others }: { shown: CourseEntry; others: CourseEntry[] 
                 <LessonCube lessonId={lesson.id} ground="mat" className={styles.cube} />
                 <span className={cx(styles.state, state === 'COMPLETED' && styles.done)}>
                   {state === 'COMPLETED' && <Check aria-hidden="true" className={styles.icon} />}
-                  {state === 'COMPLETED' && 'Done'}
+                  {state === 'COMPLETED' && t`Done`}
                   {isLocked && state !== 'COMPLETED' && (
-                    <Lock aria-label="Locked" className={styles.icon} />
+                    <Lock aria-label={t`Locked`} className={styles.icon} />
                   )}
-                  {lesson.id === next?.id && !isClosed && 'Up next'}
+                  {lesson.id === next?.id && !isClosed && t`Up next`}
                 </span>
                 {/* The space keeps the two words apart when they are read aloud. */}{' '}
-                <span className={styles.name}>{lesson.title}</span>
+                <span lang="en" className={styles.name}>
+                  {lesson.title}
+                </span>
               </>
             );
             return (
@@ -123,24 +135,33 @@ function Courses({ shown, others }: { shown: CourseEntry; others: CourseEntry[] 
 
       <div data-ground="sheet" className={styles.sheet}>
         <section className={styles.how}>
-          <h2 className={styles.heading}>How the course works</h2>
+          <h2 className={styles.heading}>
+            <Trans>How the course works</Trans>
+          </h2>
           <p>
-            Lessons open one after another. Finish one and the next is unlocked; finished lessons
-            stay open, so you can go back to a step at any time.
+            <Trans>
+              Lessons open one after another. Finish one and the next is unlocked; finished lessons
+              stay open, so you can go back to a step at any time.
+            </Trans>
           </p>
           <p>
-            You need any {course.puzzle} cube. The course is{' '}
-            {hasPremium && course.needs_premium ? 'part of Premium' : 'free'}.
+            <Trans>You need any {course.puzzle} cube.</Trans>{' '}
+            {hasPremium && course.needs_premium
+              ? t`The course is part of Premium.`
+              : t`The course is free.`}
           </p>
           <TextLink to={coursePath(course.id)} className={styles.all}>
-            {lessons.length === 1
-              ? 'See the lesson'
-              : `See all ${numberWord(lessons.length)} lessons`}
+            {plural(lessons.length, {
+              one: 'See the lesson',
+              other: `See all ${numberWord(lessons.length)} lessons`,
+            })}
           </TextLink>
         </section>
         {others.length > 0 && (
           <section className={styles.others}>
-            <h2 className={styles.heading}>More courses</h2>
+            <h2 className={styles.heading}>
+              <Trans>More courses</Trans>
+            </h2>
             <ul>
               {others.map(({ course: other }) => (
                 <li key={other.id} className={styles.row}>
@@ -152,7 +173,7 @@ function Courses({ shown, others }: { shown: CourseEntry; others: CourseEntry[] 
                   <p className={styles.rowText}>{other.description}</p>
                   <span className={styles.rowState}>
                     {hasPremium && other.needs_premium && 'Premium, '}
-                    {lessonCount(other.lesson_count)}
+                    {countOf(other.lesson_count, 'lesson')}
                   </span>
                 </li>
               ))}
@@ -181,7 +202,7 @@ function CourseAction({ entry }: { entry: CourseEntry }) {
   if (isClosed) {
     return (
       <ButtonLink to="/premium" className={styles.action}>
-        See Premium
+        <Trans>See Premium</Trans>
       </ButtonLink>
     );
   }
@@ -189,7 +210,7 @@ function CourseAction({ entry }: { entry: CourseEntry }) {
     const state: LoginLocationState = { from: lessonPath(course.id, first.id) };
     return (
       <ButtonLink to="/register" state={state} className={styles.action}>
-        Create free account
+        <Trans>Create free account</Trans>
       </ButtonLink>
     );
   }
@@ -197,13 +218,13 @@ function CourseAction({ entry }: { entry: CourseEntry }) {
   if (!next) {
     return (
       <ButtonLink to="/timer" className={styles.action}>
-        Time a solve
+        <Trans>Time a solve</Trans>
       </ButtonLink>
     );
   }
   return (
     <ButtonLink to={lessonPath(course.id, next.id)} className={styles.action}>
-      {startLabel(progress, next)} lesson {lessons.indexOf(next) + 1}
+      {startLabel(progress, next, lessons.indexOf(next) + 1)}
     </ButtonLink>
   );
 }
@@ -213,9 +234,11 @@ function CoursesLoading() {
   return (
     <main className={styles.page}>
       <div data-ground="mat" className={styles.mat}>
-        <h1 className="visually-hidden">Learn</h1>
+        <h1 className="visually-hidden">
+          <Trans>Learn</Trans>
+        </h1>
         <p role="status" className="visually-hidden">
-          Loading the courses
+          <Trans>Loading the courses</Trans>
         </p>
         <div className={styles.head}>
           <div className={styles.about}>

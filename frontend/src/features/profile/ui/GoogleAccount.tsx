@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -39,36 +41,39 @@ export function GoogleAccount({ isChosen }: GoogleAccountProps) {
         name="Google"
         action={
           address === null ? (
-            <LinkButton aria-label="Connect Google" onClick={() => setQuestion('connect')}>
-              Connect
+            <LinkButton aria-label={t`Connect Google`} onClick={() => setQuestion('connect')}>
+              <Trans>Connect</Trans>
             </LinkButton>
           ) : (
             account.has_password && (
-              <LinkButton aria-label="Disconnect Google" onClick={() => setQuestion('disconnect')}>
-                Disconnect
+              <LinkButton
+                aria-label={t`Disconnect Google`}
+                onClick={() => setQuestion('disconnect')}
+              >
+                <Trans>Disconnect</Trans>
               </LinkButton>
             )
           )
         }
       >
-        {address ?? 'Not connected'}
+        {address ?? t`Not connected`}
         {address !== null && !account.has_password && (
           <span className={styles.detail}>
-            It is your only way in. With a password you could disconnect it.
+            <Trans>It is your only way in. With a password you could disconnect it.</Trans>
           </span>
         )}
       </AccountRow>
       {question === 'connect' && <ConnectQuestion onConnect={update} onClose={close} />}
       {question === 'disconnect' && (
         <PasswordQuestion
-          title="Disconnect Google?"
-          description={`${address} can no longer open your account. You sign in with your password.`}
-          submitLabel="Disconnect"
-          loadingLabel="Disconnecting"
+          title={t`Disconnect Google?`}
+          description={t`${address ?? ''} can no longer open your account. You sign in with your password.`}
+          submitLabel={t`Disconnect`}
+          loadingLabel={t`Disconnecting`}
           submit={async (password) => {
             await disconnectGoogle(password);
             await update();
-            toast.success('Google is disconnected');
+            toast.success(t`Google is disconnected`);
           }}
           onClose={close}
         />
@@ -93,13 +98,13 @@ function ConnectQuestion({ onConnect, onClose }: ConnectQuestionProps) {
       <Dialog
         open
         onClose={onClose}
-        title="Connect Google"
-        description="Choose the Google account with which you want to sign in. Your password goes on working."
+        title={t`Connect Google`}
+        description={t`Choose the Google account with which you want to sign in. Your password goes on working.`}
         actions={
           <>
             <GoogleButton fullWidth purpose="CONNECT" returnTo="/account" />
             <Button kind="secondary" fullWidth onClick={onClose}>
-              Cancel
+              <Trans>Cancel</Trans>
             </Button>
           </>
         }
@@ -108,19 +113,19 @@ function ConnectQuestion({ onConnect, onClose }: ConnectQuestionProps) {
   }
   return (
     <PasswordQuestion
-      title="Connect Google"
-      description={`${chosen.data.email} will open your account from now on. Your password goes on working.`}
-      submitLabel="Connect"
-      loadingLabel="Connecting"
+      title={t`Connect Google`}
+      description={t`${chosen.data.email} will open your account from now on. Your password goes on working.`}
+      submitLabel={t`Connect`}
+      loadingLabel={t`Connecting`}
       submit={async (password) => {
         await connectGoogle(password);
         await onConnect();
-        toast.success('Google is connected');
+        toast.success(t`Google is connected`);
       }}
       explain={(error) => {
         if (!(error instanceof ApiError)) return undefined;
-        if (error.status === 409) return 'This Google account already opens another account.';
-        if (error.status === 410) return 'This took too long. Choose the Google account again.';
+        if (error.status === 409) return t`This Google account already opens another account.`;
+        if (error.status === 410) return t`This took too long. Choose the Google account again.`;
         return undefined;
       }}
       onClose={onClose}
