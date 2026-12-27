@@ -2,6 +2,7 @@ import { type FormEvent, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 
 import { ApiError } from '@/services/api';
+import { useFeature } from '@/services/features';
 import { useMounted } from '@/shared/lib/useMounted';
 import { Button, PasswordField, StatusMessage, TextField, TextLink } from '@/shared/ui';
 
@@ -16,10 +17,12 @@ import {
   type RegistrationForm,
   validateRegistration,
 } from '../lib/registrationValidation';
+import { pathAfterSignIn } from '../lib/redirect';
 import { authCubes } from './authCubes';
 import styles from './AuthForm.module.css';
 import { AuthMotto, AuthPage } from './AuthPage';
 import type { CheckEmailLocationState } from './CheckEmailPage';
+import { GoogleButton } from './GoogleButton';
 
 const EMPTY_FORM: RegistrationForm = { username: '', email: '', password: '' };
 
@@ -39,6 +42,7 @@ export function RegisterPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const isMounted = useMounted();
+  const hasGoogle = useFeature('google_sign_in');
   const [values, setValues] = useState(EMPTY_FORM);
   const [fieldErrors, setFieldErrors] = useState<RegistrationErrors>({});
   const [failure, setFailure] = useState<string>();
@@ -158,6 +162,14 @@ export function RegisterPage() {
           Create account
         </Button>
       </form>
+      {hasGoogle && (
+        <GoogleButton
+          fullWidth
+          purpose="SIGN_IN"
+          returnTo={pathAfterSignIn(location)}
+          className={styles.google}
+        />
+      )}
       <p className={styles.below}>
         Already have one?{' '}
         <TextLink to="/login" state={location.state}>

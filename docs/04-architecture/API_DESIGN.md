@@ -177,6 +177,12 @@ Authentication uses JWT Access Tokens and Refresh Tokens.
 | POST | `/auth/email/change` | Request a link that confirms a new email address | Authenticated |
 | POST | `/auth/account/delete` | Delete the account with everything that belongs to it | Authenticated |
 | POST | `/auth/email/confirm` | Use the new address, with the token from the emailed `{FRONTEND_URL}/confirm-email?token=...` link | Public |
+| POST | `/auth/google/start` | Get the address of Google's page | Public |
+| GET | `/auth/google/callback` | Google leads the browser here | Public |
+| GET | `/auth/google/identity` | Retrieve with which Google account the browser has come back | Public |
+| POST | `/auth/google/register` | Create an account for that Google account | Public |
+| POST | `/auth/google/connect` | Connect that Google account with the user's account | Authenticated |
+| POST | `/auth/google/disconnect` | Disconnect the Google account | Authenticated |
 
 ### 4.2 Registration and Login
 
@@ -226,14 +232,18 @@ consumed tokens all return `400 Bad Request`.
   "email": "cuber@example.com",
   "password_changed_at": "2026-12-01T12:00:00Z",
   "pending_email": null,
-  "is_admin": false
+  "is_admin": false,
+  "has_password": true,
+  "google_email": null
 }
 ```
 
 `password_changed_at` is `null` until the password is changed for the first
 time. `pending_email` is a new address whose link has not been opened yet.
 `is_admin` tells the frontend whether to show the way to the admin panel; the
-administrative endpoints check the role themselves.
+administrative endpoints check the role themselves. `has_password` is `false` for
+a user who signs in with Google and has never chosen a password, and
+`google_email` is the address of the connected Google account.
 
 `GET /auth/sessions` returns the open sessions, the one used last first. Its
 `id` stays the same while the session is refreshed. `browser` and `system` are
@@ -264,6 +274,10 @@ returns `204 No Content`; the old address stays in use until
 It ends the user's Premium first. If Stripe does not answer, it returns `503` and
 keeps the account. When only the answer was lost, Premium has ended all the same.
 
+A user without a password leaves `password` out of a change of the email and of
+the deletion. They have to come from Google with the purpose `CONFIRM` in the ten
+minutes before; without that the answer is `400`, as for a wrong password.
+
 | Status | Meaning |
 |---|---|
 | `400` | The password is wrong, or the token is unknown, expired or already used |
@@ -273,6 +287,40 @@ keeps the account. When only the answer was lost, Premium has ended all the same
 | `503` | A service that is needed cannot be reached; nothing was changed here |
 
 The API must not return password hashes or stored refresh-token hashes.
+
+#### Google
+
+All of these answer `404` while `GET /features` says that `google_sign_in` is off.
+
+`POST /auth/google/start` accepts `purpose` and `return_to`, a path of the website,
+and returns the `url` of the page of Google to open. The purpose is `SIGN_IN` (also
+for new users), `CONNECT` or `CONFIRM`.
+
+Google leads the browser to `GET /auth/google/callback`, which always answers with
+`303` to a page of the website:
+
+| Purpose | What was found | Page |
+|---|---|---|
+| `SIGN_IN` | A connected account | `return_to`, with the cookies of a session |
+| `SIGN_IN` | An account with this address | `/login/google?from={return_to}` |
+| `SIGN_IN` | Nothing | `/register/google?from={return_to}` |
+| `SIGN_IN` | An error, or the user has cancelled | `/login?from={return_to}&google=failed` or `cancelled` |
+| `CONNECT` | A Google account | `return_to?google=connect` |
+| `CONFIRM` | A Google account | `return_to?google=confirmed` |
+| Both | An error, or the user has cancelled | `return_to?google=failed` or `cancelled` |
+
+Which Google account it was stays in an encrypted cookie for ten minutes.
+`GET /auth/google/identity` returns its `email`. `POST /auth/google/register`
+accepts `username` and answers like `POST /auth/login`, with `201`.
+`POST /auth/google/connect` and `POST /auth/google/disconnect` accept `password`
+and return `204`.
+
+| Status | Meaning |
+|---|---|
+| `400` | The password is wrong |
+| `409` | The username is taken, the Google account or the user is connected already, or the user has no password to go on without Google |
+| `410` | The browser has not come from Google in the last ten minutes |
+| `422` | The username is not accepted |
 
 ### 4.3 Refresh and Logout
 
@@ -403,7 +451,7 @@ The backend validates allowed values. The frontend must not be treated as the so
 |---|---|---|---|
 | GET | `/users/me/data` | Download everything that is kept about the user | Authenticated |
 
-The answer is one JSON object, sent as the attachment `cubiland-data.json`. `exported_at` is the time of the download. Every other member is a list of records, also where there is only one: `account`, `email_changes`, `sign_ins`, `profile`, `settings`, `lessons`, `solve_sessions`, `solves`, `algorithm_attempts`, `algorithm_marks`, `chosen_algorithms`, `drill_results`, `achievements`, `goals`, `challenges`, `competitions`, `coins`, `look`, `premium`, `lesson_reminder`, `friends`, `messages`, and `reports`.
+The answer is one JSON object, sent as the attachment `cubiland-data.json`. `exported_at` is the time of the download. Every other member is a list of records, also where there is only one: `account`, `google_accounts`, `email_changes`, `sign_ins`, `profile`, `settings`, `lessons`, `solve_sessions`, `solves`, `algorithm_attempts`, `algorithm_marks`, `chosen_algorithms`, `drill_results`, `achievements`, `goals`, `challenges`, `competitions`, `coins`, `look`, `premium`, `lesson_reminder`, `friends`, `messages`, and `reports`.
 
 All lists describe the same moment. Hashes of passwords and tokens are left out, and so are the emails that were sent to the user. The answer is sent while it is read from the database, so a failure in the middle ends it early and the JSON is then not complete.
 
@@ -1555,7 +1603,7 @@ Every route answers with `404 Not Found` while the chat is switched off.
 
 ### 15.7 Features
 
-`GET /features` is public and tells the frontend which parts of the product are switched on: `{"chat": false, "premium": false}`. They follow from the settings of the server, such as `CHAT_ENABLED`.
+`GET /features` is public and tells the frontend which parts of the product are switched on: `{"chat": false, "premium": false, "google_sign_in": false}`. They follow from the settings of the server, such as `CHAT_ENABLED`.
 
 ## 16. Premium API
 

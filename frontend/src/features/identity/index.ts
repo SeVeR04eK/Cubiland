@@ -1,5 +1,6 @@
-export { accountQuery } from './api/accountQuery';
+export { type Account, accountQuery } from './api/accountQuery';
 export * as authApi from './api/authApi';
+export { connectGoogle, disconnectGoogle, googleIdentityQuery } from './api/googleApi';
 export type { CurrentUser } from './api/types';
 export { accountErrorMessage, PASSWORD_REFUSED } from './lib/authErrors';
 export { PASSWORD_SAVED } from './lib/passwordSaved';
@@ -15,6 +16,10 @@ export {
 } from './lib/registrationValidation';
 export { type SessionProblem, useAuthStore } from './model/authStore';
 export { startSessionSync } from './model/sessionSync';
+export { useGoogleReturn } from './model/useGoogleReturn';
+export { GoogleButton } from './ui/GoogleButton';
+export { GoogleConnectPage } from './ui/GoogleConnectPage';
+export { GoogleRegisterPage } from './ui/GoogleRegisterPage';
 export { LoginPage } from './ui/LoginPage';
 export { CheckEmailPage } from './ui/CheckEmailPage';
 export { ConfirmEmailPage } from './ui/ConfirmEmailPage';

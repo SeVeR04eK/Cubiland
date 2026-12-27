@@ -32,13 +32,17 @@ function renderPage() {
 }
 
 const stub = (answer: NonNullable<Parameters<typeof stubApi>[0]>[string] = { status: 204 }) =>
-  stubApi({ '/auth/email/change': answer });
+  stubApi({
+    '/auth/account': { status: 200, body: { email: 'cuber@example.com', has_password: true } },
+    '/auth/email/change': answer,
+  });
 
 const requests = () =>
   vi.mocked(fetch).mock.calls.filter(([url]) => String(url).endsWith('/email/change'));
 
 async function ask(email: string, password: string) {
-  if (email) await userEvent.type(screen.getByLabelText('New email'), email);
+  const field = await screen.findByLabelText('New email');
+  if (email) await userEvent.type(field, email);
   if (password) await userEvent.type(screen.getByLabelText('Password'), password);
   await userEvent.click(screen.getByRole('button', { name: 'Send the link' }));
 }

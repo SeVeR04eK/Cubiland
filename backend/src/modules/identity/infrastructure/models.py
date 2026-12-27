@@ -22,7 +22,8 @@ class UserModel(Base):
 
     id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True)
     email: Mapped[str] = mapped_column(String(254), nullable=False)
-    password_hash: Mapped[str] = mapped_column(String(1024), nullable=False)
+    # Empty for users who only sign in with Google.
+    password_hash: Mapped[str | None] = mapped_column(String(1024), nullable=True)
     # NULL: still the password that the account was created with.
     password_changed_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
@@ -213,6 +214,24 @@ class EmailChangeModel(Base):
         DateTime(timezone=True), nullable=False
     )
     expires_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+
+
+class GoogleAccountModel(Base):
+    __tablename__ = "identity_google_accounts"
+    __table_args__ = (
+        UniqueConstraint("subject", name="uq_identity_google_accounts_subject"),
+    )
+
+    user_id: Mapped[UUID] = mapped_column(
+        PGUUID(as_uuid=True),
+        ForeignKey("identity_users.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    subject: Mapped[str] = mapped_column(String(255), nullable=False)
+    email: Mapped[str] = mapped_column(String(254), nullable=False)
+    connected_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False
     )
 

@@ -9,6 +9,9 @@ from src.modules.identity.domain.repositories.email_change_repository import (
 from src.modules.identity.domain.repositories.email_verification_token_repository import (
     EmailVerificationTokenRepository,
 )
+from src.modules.identity.domain.repositories.google_account_repository import (
+    GoogleAccountRepository,
+)
 from src.modules.identity.domain.repositories.password_reset_token_repository import (
     PasswordResetTokenRepository,
 )
@@ -25,6 +28,7 @@ class IdentityUnitOfWork(Protocol):
     email_verification_tokens: EmailVerificationTokenRepository
     password_reset_tokens: PasswordResetTokenRepository
     email_changes: EmailChangeRepository
+    google_accounts: GoogleAccountRepository
     email_outbox: EmailOutboxRepository
 
     async def flush(self) -> None: ...

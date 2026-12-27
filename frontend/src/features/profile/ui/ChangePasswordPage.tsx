@@ -23,20 +23,71 @@ import { Button, ButtonLink, LinkButton, PasswordField, StatusMessage, toast } f
 import accountStyles from './AccountPage.module.css';
 import styles from './EditProfilePage.module.css';
 import { ProfileMat } from './ProfileMat';
+import { WithAccount } from './WithAccount';
 
 interface PasswordErrors {
   current?: string;
   next?: string;
 }
 
-/** Replaces the password of a user who still knows it. */
+/** Replaces the password of a user who still knows it, or leads to a first one. */
 export function ChangePasswordPage() {
-  usePageTitle('Change password');
   const user = useAuthStore((state) => state.user);
-  return user && <PasswordEditor user={user} />;
+  if (!user) return null;
+  return (
+    <WithAccount>
+      {({ email, has_password: hasPassword }) =>
+        hasPassword ? <PasswordEditor user={user} /> : <FirstPassword user={user} email={email} />
+      }
+    </WithAccount>
+  );
+}
+
+/** For a user who has only signed in with Google until now. */
+function FirstPassword({ user, email }: { user: CurrentUser; email: string }) {
+  usePageTitle('Choose a password');
+  const link = usePasswordLink();
+  return (
+    <main className={accountStyles.page}>
+      <ProfileMat
+        isPreview
+        name={user.display_name}
+        picture={pictureOf(user)}
+        username={user.username}
+      >
+        <p className={styles.note}>
+          Google goes on working. You can disconnect it once you have a password.
+        </p>
+      </ProfileMat>
+      <div data-ground="sheet" className={accountStyles.sheet}>
+        <div>
+          <h1 className={styles.title}>Choose a password</h1>
+          <div className={styles.form}>
+            <p>
+              We send a link to <strong>{email}</strong>. It opens the page on which you choose your
+              password. After that you are signed out everywhere and sign in again.
+            </p>
+            <div className={styles.actions}>
+              <Button
+                loading={link.isPending}
+                loadingLabel="Sending"
+                onClick={() => link.mutate(email)}
+              >
+                Send the link
+              </Button>
+              <ButtonLink to="/account" kind="secondary">
+                Cancel
+              </ButtonLink>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  );
 }
 
 function PasswordEditor({ user }: { user: CurrentUser }) {
+  usePageTitle('Change password');
   const navigate = useNavigate();
   const isMounted = useMounted();
   const [current, setCurrent] = useState('');
@@ -172,10 +223,9 @@ function PasswordEditor({ user }: { user: CurrentUser }) {
   );
 }
 
-/** For someone who is still signed in but does not know the password any more. */
-function ForgottenPassword() {
-  const email = useQuery(accountQuery()).data?.email;
-  const link = useMutation({
+/** Sends an email with a link to choose a new password. */
+function usePasswordLink() {
+  return useMutation({
     mutationFn: authApi.requestPasswordReset,
     onSuccess: (_, address) =>
       toast.success('We have sent you a link', {
@@ -186,6 +236,12 @@ function ForgottenPassword() {
         description: 'Your password has not changed. Try again in a moment.',
       }),
   });
+}
+
+/** For someone who is still signed in but does not know the password any more. */
+function ForgottenPassword() {
+  const email = useQuery(accountQuery()).data?.email;
+  const link = usePasswordLink();
   if (!email) return null;
 
   return (

@@ -4,15 +4,21 @@ export interface LoginLocationState {
   from?: string;
 }
 
+/** A path of this app. Browsers read "//" and "/\\" as the start of another site. */
+const OWN_PATH = /^\/(?![/\\])[^\\\s]*$/;
+
 /**
- * The in-app path to return to after signing in. Accepts only same-app
- * paths, so a crafted state can never send the user to another site.
+ * The in-app path to return to after signing in. The router keeps it, or the address
+ * does after a visit to Google, where anyone can have written it: only paths of this
+ * app are followed, so a crafted link can never send the user to another site.
  */
-export function safeRedirectPath(state: unknown, fallback = '/'): string {
-  const from = (state as LoginLocationState | null)?.from;
-  if (typeof from !== 'string' || !from.startsWith('/') || from.startsWith('//')) {
-    return fallback;
-  }
+export function pathAfterSignIn(
+  { state, search }: { state: unknown; search: string },
+  fallback = '/',
+): string {
+  const from =
+    (state as LoginLocationState | null)?.from ?? new URLSearchParams(search).get('from');
+  if (typeof from !== 'string' || !OWN_PATH.test(from)) return fallback;
   if (from.startsWith('/login') || from.startsWith('/register')) {
     return fallback;
   }

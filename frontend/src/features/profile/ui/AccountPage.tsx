@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
+import { useEffect } from 'react';
 
-import { pictureOf, useAuthStore } from '@/features/identity';
+import { pictureOf, useAuthStore, useGoogleReturn } from '@/features/identity';
 import { LessonActivity, useCourseList } from '@/features/learning';
 import { LessonReminders, reminderQuery } from '@/features/reminders';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
-import { ButtonLink } from '@/shared/ui';
+import { ButtonLink, toast } from '@/shared/ui';
 
 import { sessionsQuery } from '../api/sessionsApi';
 import styles from './AccountPage.module.css';
@@ -22,6 +23,11 @@ export function AccountPage() {
   const lessons = useCourseList();
   const reminder = useQuery(reminderQuery());
   const devices = useQuery(sessionsQuery());
+  const fromGoogle = useGoogleReturn();
+  useEffect(() => {
+    if (fromGoogle !== 'failed') return;
+    toast.error('That did not work with Google', { description: 'Try it again in a moment.' });
+  }, [fromGoogle]);
   // Signing out empties the store just before the guard leaves this page.
   if (!user) return null;
 
@@ -34,7 +40,7 @@ export function AccountPage() {
         </ButtonLink>
       </ProfileMat>
       <div data-ground="sheet" className={styles.sheet}>
-        <AccountDetails username={user.username} />
+        <AccountDetails username={user.username} isGoogleChosen={fromGoogle === 'connect'} />
         <PublicProfile user={user} />
         <section aria-labelledby="activity">
           <h2 id="activity" className={styles.heading}>
@@ -48,7 +54,7 @@ export function AccountPage() {
           <>
             <SigningOut />
             <SignedInDevices />
-            {!devices.isPending && <YourData />}
+            {!devices.isPending && <YourData isOwnerShown={fromGoogle === 'confirmed'} />}
           </>
         )}
       </div>

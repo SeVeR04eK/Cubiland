@@ -1,7 +1,5 @@
-from dataclasses import dataclass
-from datetime import datetime
 from enum import Enum, auto
-from uuid import UUID, uuid4
+from uuid import uuid4
 
 import structlog
 
@@ -15,8 +13,11 @@ from src.modules.identity.application.contracts import (
     RefreshTokenService,
 )
 from src.modules.identity.application.passwords import hash_password, verify_password
+from src.modules.identity.application.session_issuer import (
+    AuthenticationResult,
+    SessionIssuer,
+)
 from src.modules.identity.application.unit_of_work import IdentityUnitOfWork
-from src.modules.identity.domain.entities.refresh_session import RefreshSession
 from src.modules.identity.domain.entities.user import User
 from src.modules.identity.domain.exceptions import (
     AccountThrottleUnavailableError,
@@ -31,13 +32,6 @@ from src.modules.identity.domain.value_objects.email import Email
 from src.shared.domain import UserId
 
 security_logger = structlog.get_logger("security")
-
-
-@dataclass(frozen=True, slots=True)
-class AuthenticationResult:
-    access_token: str
-    refresh_token: str
-    access_token_expires_in: int
 
 
 class _Rejection(Enum):
@@ -68,9 +62,8 @@ class AuthService:
     ) -> None:
         self._unit_of_work = unit_of_work
         self._password_hasher = password_hasher
-        self._token_service = token_service
         self._refresh_token_service = refresh_token_service
-        self._config = config
+        self._issuer = SessionIssuer(token_service, refresh_token_service, config)
         self._clock = clock.now
         self._account_login_throttle = account_login_throttle
 
@@ -100,8 +93,12 @@ class AuthService:
 
             # Failures for unknown accounts are counted too, so throttling
             # behaves the same whether or not the account exists.
-            if user is None or not await verify_password(
-                self._password_hasher, password, user.password_hash
+            if (
+                user is None
+                or user.password_hash is None
+                or not await verify_password(
+                    self._password_hasher, password, user.password_hash
+                )
             ):
                 if throttle is not None:
                     await throttle.record_failure(throttle_identity, client_ip)
@@ -123,7 +120,9 @@ class AuthService:
             if not await work.users.get_roles(user.id):
                 raise InvalidCredentialsError()
 
-            session, result = self._new_session(user.id, uuid4(), self._clock(), device)
+            session, result = self._issuer.issue(
+                user.id, uuid4(), self._clock(), device
+            )
             await work.sessions.add(session)
 
         # The failure counter is reset only after the session has committed.
@@ -183,7 +182,7 @@ class AuthService:
             await work.sessions.revoke_family(presented.token_family_id)
             return _Rejection.FAMILY_REVOKED
 
-        replacement, result = self._new_session(
+        replacement, result = self._issuer.issue(
             user.id, presented.token_family_id, now, device
         )
         await work.sessions.add(replacement)
@@ -195,24 +194,6 @@ class AuthService:
             await work.sessions.revoke_family(presented.token_family_id)
             return _Rejection.FAMILY_REVOKED
         return result
-
-    def _new_session(
-        self, user_id: UserId, family_id: UUID, now: datetime, device: Device | None
-    ) -> tuple[RefreshSession, AuthenticationResult]:
-        """A session to store, and the tokens with which the client uses it."""
-        refresh_token = self._refresh_token_service.generate()
-        session = RefreshSession.create(
-            user_id,
-            self._refresh_token_service.hash(refresh_token),
-            family_id,
-            now + self._config.refresh_token_lifetime,
-            device=device,
-        )
-        return session, AuthenticationResult(
-            self._token_service.create_access_token(user_id, str(session.id)),
-            refresh_token,
-            int(self._config.access_token_lifetime.total_seconds()),
-        )
 
     async def logout(self, refresh_token: str) -> bool:
         token_hash = self._refresh_token_service.hash(refresh_token)

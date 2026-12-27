@@ -7,6 +7,8 @@ interface Features {
   chat: boolean;
   /** Some parts need a subscription. If this is off, all are free. */
   premium: boolean;
+  /** Users can sign in with their Google account, next to an email and a password. */
+  google_sign_in: boolean;
 }
 
 export const featuresQuery = () =>

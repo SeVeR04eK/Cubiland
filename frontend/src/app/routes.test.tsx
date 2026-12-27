@@ -53,10 +53,15 @@ describe('routes', () => {
     ['/account/password', 'Change password'],
     ['/settings', 'Settings'],
     ['/profile/coins', 'Speedy Cuber'],
-  ])('shows %s to signed-in users only', (path, heading) => {
+  ])('shows %s to signed-in users only', async (path, heading) => {
+    vi.spyOn(window, 'fetch').mockImplementation((input) =>
+      String(input).endsWith('/auth/account')
+        ? Promise.resolve(jsonResponse(200, { has_password: true }))
+        : new Promise(() => {}),
+    );
     setAuthState('authenticated');
     renderAt(path);
-    expect(screen.getByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
     cleanup();
 
     setAuthState('anonymous');

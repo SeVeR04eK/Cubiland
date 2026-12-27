@@ -1,8 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
-/** Leaves for a page of the payment service, which has to be prepared first. */
-export function usePaymentPage<Input>(prepare: (input: Input) => Promise<{ url: string }>) {
+/** Leaves for a page of another company, whose address the server has to give first. */
+export function useExternalPage<Input>(prepare: (input: Input) => Promise<{ url: string }>) {
   const { mutate, isPending, isSuccess, error, reset } = useMutation({
     mutationFn: prepare,
     onSuccess: ({ url }) => window.location.assign(url),

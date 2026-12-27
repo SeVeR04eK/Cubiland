@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
 
-import { safeRedirectPath } from '../lib/redirect';
+import { pathAfterSignIn } from '../lib/redirect';
 import { useAuthStore } from '../model/authStore';
 
 /**
@@ -15,7 +15,7 @@ export function RequireGuest() {
   if (status === 'unknown') return null;
 
   if (status === 'authenticated') {
-    return <Navigate to={safeRedirectPath(location.state)} replace />;
+    return <Navigate to={pathAfterSignIn(location)} replace />;
   }
 
   return <Outlet />;

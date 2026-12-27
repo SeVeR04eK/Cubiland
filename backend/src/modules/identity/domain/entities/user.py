@@ -10,7 +10,7 @@ from src.shared.domain import UserId
 class User:
     _id: UserId
     _email: Email
-    _password_hash: PasswordHash
+    _password_hash: PasswordHash | None
     _password_changed_at: datetime | None
     _is_active: bool
     _is_verified: bool
@@ -32,7 +32,7 @@ class User:
         self,
         user_id: UserId,
         email: Email,
-        password_hash: PasswordHash,
+        password_hash: PasswordHash | None,
         *,
         is_active: bool = True,
         is_verified: bool = False,
@@ -44,7 +44,7 @@ class User:
             raise InvalidUserStateError("User id must be a UserId.")
         if not isinstance(email, Email):
             raise InvalidUserStateError("User email must be an Email.")
-        if not isinstance(password_hash, PasswordHash):
+        if password_hash is not None and not isinstance(password_hash, PasswordHash):
             raise InvalidUserStateError("User password must be a PasswordHash.")
         if type(is_active) is not bool or type(is_verified) is not bool:
             raise InvalidUserStateError("User account state must use boolean values.")
@@ -86,7 +86,7 @@ class User:
     def create(
         cls,
         email: Email,
-        password_hash: PasswordHash,
+        password_hash: PasswordHash | None,
         *,
         user_id: UserId | None = None,
         created_at: datetime | None = None,
@@ -111,7 +111,8 @@ class User:
         return self._email
 
     @property
-    def password_hash(self) -> PasswordHash:
+    def password_hash(self) -> PasswordHash | None:
+        """None for users who only sign in with Google."""
         return self._password_hash
 
     @property
@@ -177,6 +178,14 @@ class User:
     ) -> bool:
         """Set a stronger hash of the same password."""
         return self._replace_password_hash(password_hash, at=at)
+
+    def remove_password(self, *, at: datetime | None = None) -> None:
+        """Leave the account without a password, because nobody knows whose it is."""
+        if self._password_hash is None:
+            return
+        timestamp = self._transition_time(at)
+        object.__setattr__(self, "_password_hash", None)
+        object.__setattr__(self, "_updated_at", timestamp)
 
     def _replace_password_hash(
         self,

@@ -38,6 +38,8 @@ From holding the timer until stopping it, no navigation is visible. On a phone, 
 |---|---|---|
 | 01-01 | Sign in | Yes |
 | 01-02 | Create account | Yes |
+| – | You have an account (`/login/google`), where the password connects it with Google, built from 01-01 | No |
+| – | Choose a username (`/register/google`), for new users who come from Google, built from 01-02 | No |
 | 01-03 | Forgot password (request a reset email) | No |
 | 01-03 | New password (`/reset-password?token=...`, opened from the reset email) | No |
 | 01-04 | Check your email | No |

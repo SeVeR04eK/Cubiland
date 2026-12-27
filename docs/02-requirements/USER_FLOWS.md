@@ -54,6 +54,12 @@ Flows are conceptual. Screen layouts, exact navigation patterns, validation copy
 4. On success, system establishes a session and opens the page the user came from. By default this is the Overview, which shows the course to continue, the best results, the solves of today, the learning streak and the newest solves.
 5. On failure, system displays a non-sensitive error and permits retry.
 
+**Sign-in with Google**
+1. User chooses "Continue with Google" and an account at Google.
+2. System opens the account that is connected with it.
+3. A new user chooses a username first. If the address belongs to an account already, its password is asked for once. An account whose address was never confirmed opens without it, and the password is deleted.
+4. If the user cancels at Google, the page from which they came opens again.
+
 **Account recovery**
 1. User requests account recovery.
 2. System requests the minimum required account identifier.
@@ -61,7 +67,7 @@ Flows are conceptual. Screen layouts, exact navigation patterns, validation copy
 4. User completes the verification and reset process.
 5. System confirms the result.
 
-Sign-in uses email or username with a password; verification, session policy, and the emailed `/reset-password` recovery link are decided in `../04-architecture/AUTHENTICATION_AND_SECURITY.md`. External identity providers remain TBD.
+Sign-in uses email or username with a password; verification, session policy, and the emailed `/reset-password` recovery link are decided in `../04-architecture/AUTHENTICATION_AND_SECURITY.md`. Google is the only external identity provider (BR-ACC-008).
 
 ## 6. Flow: Select a Learning Path
 

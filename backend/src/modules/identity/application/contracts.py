@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 from typing import Protocol, TypeAlias
 
 from src.modules.identity.domain.value_objects.email import Email
+from src.modules.identity.domain.value_objects.google_identity import GoogleIdentity
 from src.modules.identity.domain.value_objects.password_hash import PasswordHash
 from src.shared.domain import UserId
 
@@ -68,6 +69,23 @@ class EmailProvider(Protocol):
 
         Mail programs offer to unsubscribe if there is an address for it, which a
         POST request to that address does (RFC 8058).
+        """
+        ...
+
+
+class GoogleProvider(Protocol):
+    """Google's part of the sign-in, which is OpenID Connect."""
+
+    def authorization_url(self, *, state: str, nonce: str, code_challenge: str) -> str:
+        """Where the user tells Google that this app may know who they are."""
+        ...
+
+    async def identify(
+        self, code: str, *, nonce: str, code_verifier: str
+    ) -> GoogleIdentity:
+        """Say whose code this is, which the browser has brought back from Google.
+
+        Raises ``GoogleSignInError`` if Google does not accept it.
         """
         ...
 

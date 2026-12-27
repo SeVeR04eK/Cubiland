@@ -8,6 +8,8 @@ RESET_PASSWORD_SUBJECT = "Reset your Cubiland password"
 CONFIRM_EMAIL_SUBJECT = "Confirm your new Cubiland email address"
 EMAIL_CHANGED_SUBJECT = "Your Cubiland email address was changed"
 PASSWORD_CHANGED_SUBJECT = "Your Cubiland password was changed"
+GOOGLE_CONNECTED_SUBJECT = "Google now opens your Cubiland account"
+GOOGLE_DISCONNECTED_SUBJECT = "Google no longer opens your Cubiland account"
 
 EMAIL_VERIFICATION_LIFETIME = timedelta(hours=24)
 EMAIL_CHANGE_LIFETIME = timedelta(hours=24)
@@ -48,6 +50,31 @@ def render_password_changed_email(frontend_url: str, changed_at: datetime) -> st
         f"The password of your Cubiland account was changed on "
         f"{_moment(changed_at)}. You were signed out on every device.\n\n"
         "If this was not you, set a new password now:\n\n"
+        f"{frontend_url}/forgot-password"
+    )
+
+
+def render_google_connected_email(
+    frontend_url: str, google_email: str, connected_at: datetime
+) -> str:
+    return (
+        "Google now opens your Cubiland account\n\n"
+        f"The Google account {google_email} was connected on {_moment(connected_at)}. "
+        "It opens your Cubiland account without the password.\n\n"
+        "If this was not you, someone else knows your password. Disconnect Google "
+        "and set a new password:\n\n"
+        f"{frontend_url}/account"
+    )
+
+
+def render_google_disconnected_email(
+    frontend_url: str, google_email: str, disconnected_at: datetime
+) -> str:
+    return (
+        "Google no longer opens your Cubiland account\n\n"
+        f"The Google account {google_email} was disconnected on "
+        f"{_moment(disconnected_at)}. Your password still works.\n\n"
+        "If this was not you, someone else knows your password. Set a new one:\n\n"
         f"{frontend_url}/forgot-password"
     )
 

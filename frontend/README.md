@@ -179,9 +179,18 @@ TanStack Query cache is cleared on every sign-out. When a new access token
 belongs to another account, the tab leaves the previous account before it
 sends anything with that token.
 
+**Google.** While `GET /features` says that `google_sign_in` is on, `GoogleButton`
+asks the API for the address of Google's page and leaves for it. The API leads back
+to a page of the app and says in its address what came of it, which
+`useGoogleReturn` reads once. New users choose a username at `/register/google`; if
+the address has an account, its password connects both at `/login/google`. Nothing
+of Google is loaded before the click. The button keeps to Google's rules for its
+logo, colours and distances, only its font is ours. Read the page that follows a
+sign-in with `pathAfterSignIn`, because anyone can write `from` into an address.
+
 **Routes.** Wrap signed-in pages in the `RequireAuth` layout route; it sends
 visitors to `/login` and back to the page afterwards. `RequireGuest` keeps
-signed-in users off `/login`, `/register`, `/check-email`,
+signed-in users off `/login`, `/login/google`, `/register`, `/register/google`, `/check-email`,
 `/resend-verification` and `/forgot-password`; the emailed links
 `/verify-email`, `/reset-password` and `/confirm-email` open for everyone.
 Route guards only shape the UI; the API enforces authorization on every request.

@@ -37,6 +37,7 @@ from src.modules.data_export.infrastructure.repositories import (
 from src.modules.data_export.presentation.router import build_router
 from src.modules.identity.infrastructure.models import (
     EmailChangeModel,
+    GoogleAccountModel,
     RefreshSessionModel,
     UserModel,
 )
@@ -81,6 +82,14 @@ def _email_changes(user_id: UUID) -> Select[*tuple[object, ...]]:
         EmailChangeModel.created_at,
         EmailChangeModel.expires_at,
     ).where(EmailChangeModel.user_id == user_id)
+
+
+def _google_accounts(user_id: UUID) -> Select[*tuple[object, ...]]:
+    return select(
+        GoogleAccountModel.email,
+        GoogleAccountModel.subject.label("google_id"),
+        GoogleAccountModel.connected_at,
+    ).where(GoogleAccountModel.user_id == user_id)
 
 
 def _sign_ins(user_id: UUID) -> Select[*tuple[object, ...]]:
@@ -324,6 +333,7 @@ def _lesson_reminder(user_id: UUID) -> Select[*tuple[object, ...]]:
 SECTIONS: dict[str, SectionQuery] = {
     "account": _account,
     "email_changes": _email_changes,
+    "google_accounts": _google_accounts,
     "sign_ins": _sign_ins,
     "profile": _profile,
     "settings": _settings,

@@ -12,6 +12,7 @@ from src.modules.identity.application.exceptions import InvalidAccountProfileErr
 from src.modules.identity.domain.entities.email_verification_token import (
     EmailVerificationToken,
 )
+from src.modules.identity.domain.entities.google_account import GoogleAccount
 from src.modules.identity.domain.entities.refresh_session import RefreshSession
 from src.modules.identity.domain.entities.user import User
 from src.modules.identity.domain.value_objects.email import Email
@@ -352,6 +353,23 @@ class FakeSessions:
         return count
 
 
+class FakeGoogleAccounts:
+    def __init__(self) -> None:
+        self.accounts: list[GoogleAccount] = []
+
+    async def get_by_subject(self, subject: str) -> GoogleAccount | None:
+        return next((a for a in self.accounts if a.identity.subject == subject), None)
+
+    async def get_by_user_id(self, user_id: UserId) -> GoogleAccount | None:
+        return next((a for a in self.accounts if a.user_id == user_id), None)
+
+    async def add(self, account: GoogleAccount) -> None:
+        self.accounts.append(account)
+
+    async def delete(self, user_id: UserId) -> None:
+        self.accounts = [a for a in self.accounts if a.user_id != user_id]
+
+
 class FakeUnitOfWork:
     def __init__(self, users, sessions, profiles=None) -> None:
         self.users = users
@@ -360,6 +378,7 @@ class FakeUnitOfWork:
         self.email_verification_tokens = FakeEmailVerificationTokens()
         self.password_reset_tokens = AsyncMock()
         self.email_changes = AsyncMock()
+        self.google_accounts = FakeGoogleAccounts()
         self.email_outbox = FakeEmailOutbox()
         self.lock = asyncio.Lock()
         self.commits = 0

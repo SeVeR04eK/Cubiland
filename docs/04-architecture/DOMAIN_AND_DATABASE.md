@@ -93,7 +93,7 @@ Candidate attributes:
 
 - `id`
 - `email`
-- `password_hash`
+- `password_hash` (nullable; a user who only signs in with Google has none)
 - `is_active`
 - `is_verified`
 - `created_at`
@@ -416,9 +416,10 @@ The Identity module also persists:
 - **EmailVerificationToken** (`identity_email_verification_tokens`): SHA-256 `token_hash` (primary key), `user_id`, `expires_at`, nullable `consumed_at`. A partial unique index allows at most one unconsumed token per user.
 - **PasswordResetToken** (`identity_password_reset_tokens`): SHA-256 `token_hash` (primary key), `user_id`, `created_at`, `expires_at`, nullable `consumed_at`. Check constraints enforce the hash format, expiry after creation, and consumption within the token lifetime.
 - **EmailChange** (`identity_email_changes`): `user_id` (primary key), `new_email`, unique SHA-256 `token_hash`, `created_at`, `expires_at`. A user has one row at most, and only until the link is opened, replaced, or invalidated by a new password.
+- **GoogleAccount** (`identity_google_accounts`): `user_id` (primary key), unique `subject`, the number that Google gives to an account for good, `email`, `connected_at`. A user has one row at most.
 - **Email Outbox message** (`identity_email_outbox`): `id`, `user_id`, `encrypted_payload`, delivery `status` (`pending`, `processing`, `sent`, `failed`), `attempt_count`, `available_at`, lease fields, and failure/sent timestamps. Raw tokens exist only inside the encrypted payload.
 
-All four reference `identity_users` with `ON DELETE CASCADE`. Raw verification, reset and email-change tokens are never stored in plaintext columns.
+All five reference `identity_users` with `ON DELETE CASCADE`. Raw verification, reset and email-change tokens are never stored in plaintext columns.
 
 ### 4.15 DrillResult
 
@@ -707,6 +708,7 @@ The main relationships are:
 | User → AlgorithmAttempt | One-to-Many |
 | User → AchievementAward | One-to-Many |
 | User → Goal | One-to-Many |
+| User → GoogleAccount | One-to-One (optional) |
 | User → PremiumAccount | One-to-One (optional) |
 | User → LessonReminder | One-to-One, while the reminders are on |
 | User → CoinEntry | One-to-Many |

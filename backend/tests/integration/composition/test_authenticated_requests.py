@@ -130,6 +130,8 @@ async def test_every_module_serves_signed_in_requests(
         "password_changed_at": None,
         "pending_email": None,
         "is_admin": False,
+        "has_password": True,
+        "google_email": None,
     }
 
     # User Profiles. Every change is read again by another request, which sees

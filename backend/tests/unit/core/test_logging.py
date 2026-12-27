@@ -48,6 +48,25 @@ def test_production_logging_is_json_and_integrates_standard_logging() -> None:
     assert records[1]["level"] == "warning"
 
 
+def test_the_lines_of_requests_do_not_keep_what_follows_the_question_mark() -> None:
+    output = StringIO()
+    configure_logging("production", stream=output)
+
+    logging.getLogger("uvicorn.access").info(
+        '%s - "%s %s HTTP/%s" %d',
+        "10.0.0.1:5000",
+        "GET",
+        "/api/v1/auth/google/callback?state=abc&code=secret",
+        "1.1",
+        303,
+    )
+
+    assert '"GET /api/v1/auth/google/callback HTTP/1.1' in json.loads(
+        output.getvalue()
+    )["event"].replace("\\", "")
+    assert "secret" not in output.getvalue()
+
+
 def test_reconfiguring_logging_does_not_duplicate_handlers_or_messages() -> None:
     output = StringIO()
     configure_logging("development", stream=output)

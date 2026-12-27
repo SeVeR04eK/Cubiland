@@ -37,6 +37,11 @@ The numbers in brackets are the numbers of the screens in Figma and in `frontend
 3. Cubiland sends a link and asks them to check their email (01-04). They can send it again after a short wait or use another address.
 4. The link opens the confirmation (01-05), and they sign in (01-01).
 
+**Continue with Google** (only once it is switched on)
+1. The button stands below the form of both pages (01-01, 01-02) and leads to Google.
+2. A new user chooses a username. If the address belongs to an account, its password is entered once. An account whose address was never confirmed opens without it.
+3. The account page shows the connected Google account, and connects or disconnects it.
+
 **Set a new password**
 1. "Forgot your password?" asks for the email address (01-03). The answer does not reveal whether the address belongs to an account.
 2. The link in the email opens the page for the new password (01-03).

@@ -8,12 +8,18 @@ from src.infrastructure.database.integrity import violated_constraint_name
 from src.modules.identity.application.account_profiles import AccountProfiles
 from src.modules.identity.application.email_outbox import EmailOutboxRepository
 from src.modules.identity.application.unit_of_work import IdentityUnitOfWork
-from src.modules.identity.domain.exceptions import EmailAlreadyExistsError
+from src.modules.identity.domain.exceptions import (
+    EmailAlreadyExistsError,
+    GoogleAccountTakenError,
+)
 from src.modules.identity.domain.repositories.email_change_repository import (
     EmailChangeRepository,
 )
 from src.modules.identity.domain.repositories.email_verification_token_repository import (
     EmailVerificationTokenRepository,
+)
+from src.modules.identity.domain.repositories.google_account_repository import (
+    GoogleAccountRepository,
 )
 from src.modules.identity.domain.repositories.password_reset_token_repository import (
     PasswordResetTokenRepository,
@@ -28,6 +34,7 @@ from src.modules.identity.infrastructure.email_outbox_repository import (
 from src.modules.identity.infrastructure.repositories import (
     SqlAlchemyEmailChangeRepository,
     SqlAlchemyEmailVerificationTokenRepository,
+    SqlAlchemyGoogleAccountRepository,
     SqlAlchemyPasswordResetTokenRepository,
     SqlAlchemyRefreshSessionRepository,
     SqlAlchemyUserRepository,
@@ -48,6 +55,7 @@ class SqlAlchemyIdentityUnitOfWork:
     email_verification_tokens: EmailVerificationTokenRepository
     password_reset_tokens: PasswordResetTokenRepository
     email_changes: EmailChangeRepository
+    google_accounts: GoogleAccountRepository
     email_outbox: EmailOutboxRepository
 
     def __init__(
@@ -63,6 +71,7 @@ class SqlAlchemyIdentityUnitOfWork:
         )
         self.password_reset_tokens = SqlAlchemyPasswordResetTokenRepository(session)
         self.email_changes = SqlAlchemyEmailChangeRepository(session)
+        self.google_accounts = SqlAlchemyGoogleAccountRepository(session)
         self.email_outbox = SqlAlchemyEmailOutboxRepository(session)
         self._session = session
 
@@ -78,6 +87,12 @@ class SqlAlchemyIdentityUnitOfWork:
             # Only Identity's own constraints are mapped here. Profile
             # constraints are translated by the profiles adapter at the point of
             # the write, so this module never needs to know their names.
-            if violated_constraint_name(error) == "uq_identity_users_email":
-                raise EmailAlreadyExistsError() from error
+            match violated_constraint_name(error):
+                case "uq_identity_users_email":
+                    raise EmailAlreadyExistsError() from error
+                case (
+                    "uq_identity_google_accounts_subject"
+                    | "pk_identity_google_accounts"
+                ):
+                    raise GoogleAccountTakenError() from error
             raise

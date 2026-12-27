@@ -37,5 +37,9 @@ class UsernameUnavailableError(Exception):
         super().__init__(message)
 
 
+class GoogleSignInError(Exception):
+    """Raised when Google does not confirm who someone is."""
+
+
 class SubscriptionNotEndedError(Exception):
     """Raised when the user would go on paying for an account that is deleted."""
