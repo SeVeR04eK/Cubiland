@@ -7,6 +7,7 @@ import { Toaster } from '@/shared/ui';
 import { countPageViews } from './pageViews';
 import { createQueryClient } from './queryClient';
 import { routes } from './routes';
+import { PageAnnouncer } from './PageAnnouncer';
 import { SessionGate } from './SessionGate';
 
 const router = createBrowserRouter(routes);
@@ -22,6 +23,7 @@ export function App() {
       >
         <RouterProvider router={router} />
       </SessionGate>
+      <PageAnnouncer />
       <Toaster />
     </QueryClientProvider>
   );

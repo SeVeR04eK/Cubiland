@@ -72,6 +72,22 @@ describe('the drills', () => {
       expect(await screen.findByText('Last time: 2 of 3 in one go')).toBeInTheDocument();
     });
 
+    it('takes no key while the focus is elsewhere', async () => {
+      stubPracticeApi();
+      renderPractice('/practice/white-cross/run');
+      await untilScramble(SCRAMBLES[0]!);
+      expect(screen.getByRole('main')).toHaveFocus();
+
+      screen.getByRole('main').blur();
+      await userEvent.keyboard('1');
+      expect(screen.getByText('Scramble 1 of 3')).toBeInTheDocument();
+
+      // A click beside the answers is enough.
+      await userEvent.click(screen.getByRole('heading', { name: 'Plan the whole cross first' }));
+      await userEvent.keyboard('1');
+      expect(await screen.findByText('Scramble 2 of 3')).toBeInTheDocument();
+    });
+
     it('waits for the scramble before it takes an answer', async () => {
       stubPracticeApi();
       let arrive: (moves: string) => void = () => {};

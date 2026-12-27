@@ -1,4 +1,4 @@
-import { cleanup, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -171,6 +171,21 @@ describe('PerformancePage', () => {
         expect.stringMatching(/^Mean\d/),
       ]);
       for (const box of boxes) expect(box).toBeChecked();
+    });
+
+    it('shows the values of a day until Escape', async () => {
+      const api = stubSolvingApi([session('main', 'Session 1')]);
+      api.solves = solvesOf([...twelve, 20_000, 19_000]);
+      renderStatistics();
+      await title(/since 11\sNovember/);
+      const lines = within(screen.getByRole('group', { name: 'Lines in the chart' }));
+      expect(lines.getByText('Latest')).toBeInTheDocument();
+
+      fireEvent.pointerMove(screen.getByRole('img', { name: /^Your times from/ }));
+      expect(lines.queryByText('Latest')).not.toBeInTheDocument();
+
+      await userEvent.keyboard('{Escape}');
+      expect(lines.getByText('Latest')).toBeInTheDocument();
     });
 
     it('hides a line and remembers that', async () => {

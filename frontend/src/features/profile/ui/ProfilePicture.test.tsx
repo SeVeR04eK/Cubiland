@@ -66,6 +66,13 @@ describe('ProfilePicture', () => {
     await userEvent.keyboard('{ArrowRight}{ArrowDown}');
     expect(shown()).toEqual([123, 23, 50, 50]);
 
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Move left' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Move up' }));
+    expect(shown()).toEqual([125, 25, 50, 50]);
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Move right' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Move down' }));
+    expect(shown()).toEqual([123, 23, 50, 50]);
+
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save picture' }));
     await waitFor(() => expect(user()).toEqual(WITH_PICTURE));
 

@@ -1,5 +1,5 @@
 import { X } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { ScrollRestoration } from 'react-router';
 
 import { cx } from '@/shared/lib/cx';
@@ -29,8 +29,14 @@ interface DrillFrameProps {
 
 /** A drill has the whole screen: how far it is, a way out, and nothing else around it. */
 export function DrillFrame({ drill, progress, bare = false, children }: DrillFrameProps) {
+  // The keys of a drill need the focus in it. A click beside its buttons leaves it here.
+  const page = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (document.activeElement === document.body) page.current?.focus({ preventScroll: true });
+  }, []);
+
   return (
-    <main data-ground="mat" className={styles.page}>
+    <main ref={page} tabIndex={-1} data-ground="mat" className={styles.page}>
       <header className={cx(styles.head, bare && styles.hidden)}>
         {progress ? <Progress {...progress} /> : <p className={styles.count}>{drill.title}</p>}
         <ButtonLink

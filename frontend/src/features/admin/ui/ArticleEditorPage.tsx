@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useParams } from 'react-router';
 
 import { articlePath, ArticleView } from '@/features/news';
@@ -67,6 +67,7 @@ export function ArticleEditorPage() {
 /** `article` is missing as long as it is not saved for the first time. */
 function ArticleEditor({ article }: { article?: AdminArticle }) {
   const formRef = useRef<HTMLFormElement>(null);
+  const titleId = useId();
   const [view, setView] = useState<'write' | 'preview'>('write');
   /** The text that the draft began with. Another one can be stored in the meantime. */
   const [base, setBase] = useState(article);
@@ -151,9 +152,11 @@ function ArticleEditor({ article }: { article?: AdminArticle }) {
 
   return (
     <>
-      <div data-ground="sheet" className={styles.bar}>
+      <section aria-labelledby={titleId} data-ground="sheet" className={styles.bar}>
         <div className={styles.about}>
-          <h1 className={styles.title}>{base?.title ?? 'New article'}</h1>
+          <h1 id={titleId} className={styles.title}>
+            {base?.title ?? 'New article'}
+          </h1>
           {article && (
             <p className={styles.facts}>
               {article.is_published && article.slug && article.published_at ? (
@@ -218,7 +221,7 @@ function ArticleEditor({ article }: { article?: AdminArticle }) {
               : 'The article was not saved. Check your connection, then try again.'}
           </StatusMessage>
         )}
-      </div>
+      </section>
       {view === 'preview' ? (
         <ArticleView
           {...details}

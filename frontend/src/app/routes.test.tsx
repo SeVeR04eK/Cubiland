@@ -43,7 +43,7 @@ describe('routes', () => {
     renderAt('/');
 
     expect(screen.getByText('Loading your overview')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Account menu' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Account menu/ })).toBeInTheDocument();
   });
 
   it.each([
@@ -74,7 +74,7 @@ describe('routes', () => {
       screen.getByRole('heading', { level: 1, name: 'Solve the cube. Then get fast.' }),
     ).toBeInTheDocument();
     expect(banner.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
-    expect(screen.queryByRole('button', { name: 'Account menu' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Account menu/ })).not.toBeInTheDocument();
   });
 
   it('renders the registration page for a signed-out visitor', () => {
@@ -92,7 +92,7 @@ describe('routes', () => {
 
     renderAt('/login');
 
-    expect(screen.getByRole('button', { name: 'Account menu' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Account menu/ })).toBeInTheDocument();
   });
 
   it.each(['anonymous', 'authenticated'] as const)(

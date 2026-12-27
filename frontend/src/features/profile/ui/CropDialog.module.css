@@ -21,17 +21,23 @@
   cursor: grabbing;
 }
 
-.zoom {
+.controls {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 0 16px;
   align-items: center;
   font: var(--type-label-strong);
 }
 
-.zoom input {
+.controls input {
   flex: 1;
-  min-width: 0;
+  min-width: 90px;
   height: 44px;
   margin: 0;
   accent-color: var(--accent);
+}
+
+.arrows {
+  display: flex;
+  margin-inline: -12px;
 }

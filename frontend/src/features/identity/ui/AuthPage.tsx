@@ -44,13 +44,13 @@ export function AuthPage({
 
   return (
     <div className={styles.page}>
-      <div data-ground="mat" className={styles.mat}>
+      <header data-ground="mat" className={styles.mat}>
         <Link to="/" className={styles.home}>
           <Logo />
         </Link>
         <div className={styles.cube}>{cube}</div>
         {foot && <div className={styles.foot}>{foot}</div>}
-      </div>
+      </header>
       <main data-ground="sheet" className={styles.sheet}>
         <h1 ref={titleRef} tabIndex={-1} className={styles.title}>
           {title}

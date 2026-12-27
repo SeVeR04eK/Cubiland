@@ -1,4 +1,4 @@
-import { type PointerEvent, useLayoutEffect, useRef, useState } from 'react';
+import { type PointerEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { type Decimals, formatTime } from '@/features/solving';
 import { cx } from '@/shared/lib/cx';
@@ -158,6 +158,16 @@ export function SolveTimesChart({
     setActive(Math.min(points.length - 1, Math.max(0, index)));
   }
   const shown = active === null ? undefined : points[active];
+  const isShown = shown !== undefined;
+  // It covers a part of the chart, so it can be closed without moving the pointer.
+  useEffect(() => {
+    if (!isShown) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setActive(null);
+    };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [isShown]);
   const lastAverage = points.at(-1)?.ao12?.time_ms;
   const lines: ChartLine[] = [
     ...averages.map(({ name, label, color }) => ({

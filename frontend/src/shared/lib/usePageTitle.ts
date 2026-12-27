@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-const APP_NAME = 'Cubiland';
+export const APP_NAME = 'Cubiland';
 
 /** What the browser tab shows. */
 export const fullTitle = (title?: string) => (title ? `${title} · ${APP_NAME}` : APP_NAME);

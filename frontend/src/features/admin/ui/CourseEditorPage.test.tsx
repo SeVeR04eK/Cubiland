@@ -194,7 +194,7 @@ describe('CourseEditorPage', () => {
     await userEvent.click(button('Add section'));
     await screen.findByRole('region', { name: 'Section new' });
 
-    await userEvent.click(button('Edit the section Section new'));
+    await userEvent.click(button('Edit section Section new'));
     expect(dialog().getByLabelText('Title')).toHaveValue('Section new');
     await userEvent.clear(dialog().getByLabelText('Title'));
     await userEvent.type(dialog().getByLabelText('Title'), 'End');

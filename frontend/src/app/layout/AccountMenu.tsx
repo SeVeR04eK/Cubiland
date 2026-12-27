@@ -98,7 +98,7 @@ export function AccountMenu() {
         ref={toggleRef}
         type="button"
         className={styles.toggle}
-        aria-label="Account menu"
+        aria-label={`Account menu of ${name}`}
         aria-expanded={open}
         aria-controls={id}
         onPointerEnter={loadAccount}
