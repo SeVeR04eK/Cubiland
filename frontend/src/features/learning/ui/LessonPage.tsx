@@ -2,7 +2,7 @@ import { useParams } from 'react-router';
 
 import { Skeleton, TopBarEnd } from '@/shared/ui';
 
-import { lessonState } from '../lib/course';
+import { lessonState, lessonVideoPath } from '../lib/course';
 import { useRecordOpened } from '../model/useRecordOpened';
 import { LessonEnd } from './LessonEnd';
 import { LessonLoader, type LessonViewProps } from './LessonLoader';
@@ -41,6 +41,7 @@ function LessonView({ course, lessons, index, lesson, progress }: LessonViewProp
       </TopBarEnd>
       <LessonReading
         lesson={lesson}
+        videoPath={lessonVideoPath(course.id, lesson.id)}
         place={
           <>
             {stickers}

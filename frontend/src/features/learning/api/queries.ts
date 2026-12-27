@@ -7,6 +7,7 @@ import {
   fetchCourses,
   fetchLearningStreak,
   fetchLesson,
+  fetchLessonVideo,
   fetchSections,
 } from './learningApi';
 
@@ -29,6 +30,12 @@ export const lessonQuery = (lessonId: string) =>
   queryOptions({
     queryKey: ['lessons', lessonId],
     queryFn: ({ signal }) => fetchLesson(lessonId, signal),
+  });
+
+export const lessonVideoQuery = (lessonId: string) =>
+  queryOptions({
+    queryKey: ['lessons', lessonId, 'video'],
+    queryFn: ({ signal }) => fetchLessonVideo(lessonId, signal),
   });
 
 /** The signed-in user's progress. Signing out empties the cache, so the key needs no user. */

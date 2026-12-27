@@ -3,6 +3,7 @@ export type { Course, LessonBlock, LessonContent, SkillLevel } from './api/types
 export { coursePath, courseToContinue, lessonPath, nextLesson, startLabel } from './lib/course';
 export { imageUrl } from './lib/imageUrl';
 export { lessonGuide } from './lib/lessonGuides';
+export { videoFrom } from './lib/video';
 export {
   ADVANCED_F2L_LESSON_IDS,
   BEGINNER_COURSE_ID,
@@ -19,3 +20,5 @@ export { LessonCompletionPage } from './ui/LessonCompletionPage';
 export { LessonPage } from './ui/LessonPage';
 export { LessonReading } from './ui/LessonReading';
 export { LessonStickers } from './ui/LessonStickers';
+export { LessonVideoPage } from './ui/LessonVideoPage';
+export { VideoPlayer } from './ui/VideoPlayer';

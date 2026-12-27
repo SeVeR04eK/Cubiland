@@ -28,9 +28,12 @@ export { CubeNet, type CubeNetProps } from './CubeNet/CubeNet';
 export type { CubePose } from './Cube/cubeTurner';
 export {
   createMovePlayer,
+  easeInOut,
+  HOLD,
   type MovePlayer,
   type PlayerMove,
   restProgress,
+  turnTime,
 } from './Cube/movePlayer';
 export { topPath } from './Cube/geometry';
 export { StickerFace, type StickerFaceProps, StickerFaceShapes } from './StickerFace/StickerFace';

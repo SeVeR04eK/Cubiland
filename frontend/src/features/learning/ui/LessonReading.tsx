@@ -8,9 +8,12 @@ import { LessonCase } from './LessonCase';
 import { LessonCube } from './LessonCube';
 import styles from './LessonPage.module.css';
 import { LessonPlayer } from './LessonPlayer';
+import { WatchLink } from './WatchLink';
 
 interface LessonReadingProps {
   lesson: Pick<Lesson, 'id' | 'title' | 'content'>;
+  /** Where the lesson can be watched. It is offered if there are moves to see. */
+  videoPath?: string;
   /** Where the reader is, above the cube. */
   place: ReactNode;
   /** What follows the text. */
@@ -18,7 +21,7 @@ interface LessonReadingProps {
 }
 
 /** The text of a lesson, and its moves on a cube beside it. */
-export function LessonReading({ lesson, place, children }: LessonReadingProps) {
+export function LessonReading({ lesson, videoPath, place, children }: LessonReadingProps) {
   const { id, title, content } = lesson;
   const guide = lessonGuide(id);
   const passages = useMemo(() => passagesOf(content.blocks, guide), [content.blocks, guide]);
@@ -46,6 +49,7 @@ export function LessonReading({ lesson, place, children }: LessonReadingProps) {
       <article data-ground="sheet" className={styles.sheet}>
         <h1 className={styles.title}>{title}</h1>
         <p className={styles.lead}>{content.objective}</p>
+        {videoPath && allMoves.length > 0 && <WatchLink to={videoPath} />}
         <LessonBlocks
           blocks={content.blocks}
           renderCase={
