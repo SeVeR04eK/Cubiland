@@ -1,3 +1,5 @@
+import { changeLanguage } from '@/shared/i18n';
+import { t } from '@lingui/core/macro';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 
@@ -8,7 +10,7 @@ import { toast, useFailureMessage } from '@/shared/ui';
 import { type Preferences, timerSettingsQuery } from '../api/settingsApi';
 import { useUpdateSettings } from './useUpdateSettings';
 
-const NOT_SAVED = 'The settings could not be saved';
+const NOT_SAVED = t`The settings could not be saved`;
 
 /** The changes that differ from these settings. */
 function without(changes: Partial<Preferences>, settings: Preferences): Partial<Preferences> {
@@ -65,7 +67,7 @@ export function useTimerPreferences(saved: Preferences | undefined): TimerPrefer
     const sent = without(latest.current, current);
     if (Object.keys(sent).length === 0) {
       keep({});
-      if (!isFollowUp) toast.success('Settings saved');
+      if (!isFollowUp) toast.success(t`Settings saved`);
       return true;
     }
 
@@ -82,7 +84,8 @@ export function useTimerPreferences(saved: Preferences | undefined): TimerPrefer
     }
     if (useAuthStore.getState().user?.id !== userId) return false;
     if (Object.keys(latest.current).length > 0) return false;
-    toast.success('Settings saved');
+    if (sent.language) changeLanguage(sent.language);
+    toast.success(t`Settings saved`);
     return true;
   }
 

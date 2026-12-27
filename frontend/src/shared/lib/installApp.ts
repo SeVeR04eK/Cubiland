@@ -10,7 +10,7 @@ const useInstallOffer = create<{ offer: InstallOffer | null }>()(() => ({ offer:
 
 /**
  * Keeps the offer of the browser for the menu, instead of letting it cover the
- * page. It can come before the app is drawn, so this starts first.
+ * page. It can come before the app is loaded, so this starts first.
  */
 export function followInstallOffer(): void {
   window.addEventListener('beforeinstallprompt', (event) => {

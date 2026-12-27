@@ -7,3 +7,8 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
+
+/** The texts of a language, which the build makes from its file. */
+declare module '*.po' {
+  export const messages: import('@lingui/core').Messages;
+}

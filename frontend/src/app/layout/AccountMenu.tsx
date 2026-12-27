@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ChevronDown,
@@ -39,15 +40,15 @@ interface MenuLink {
 }
 
 const LINKS: MenuLink[] = [
-  { to: '/', label: 'Overview', icon: House, phoneOnly: true },
-  { to: '/profile', label: 'Profile', phoneLabel: 'Profile and achievements', icon: Star },
-  { to: '/community', label: 'Community', icon: Users, phoneOnly: true },
-  { to: '/shop', label: 'Shop', icon: ShoppingBag, phoneOnly: true },
-  { to: '/account', label: 'Account', icon: User },
-  { to: '/settings', label: 'Settings', icon: Settings },
+  { to: '/', label: t`Overview`, icon: House, phoneOnly: true },
+  { to: '/profile', label: t`Profile`, phoneLabel: t`Profile and achievements`, icon: Star },
+  { to: '/community', label: t`Community`, icon: Users, phoneOnly: true },
+  { to: '/shop', label: t`Shop`, icon: ShoppingBag, phoneOnly: true },
+  { to: '/account', label: t`Account`, icon: User },
+  { to: '/settings', label: t`Settings`, icon: Settings },
 ];
 const PREMIUM_LINK = { to: '/premium', label: 'Premium', icon: Crown };
-const ADMIN_LINK = { to: '/admin', label: 'Admin panel', icon: SquarePen };
+const ADMIN_LINK = { to: '/admin', label: t`Admin panel`, icon: SquarePen };
 
 /**
  * Who is signed in, and the pages about them. On a large screen the menu hangs
@@ -98,7 +99,7 @@ export function AccountMenu() {
         ref={toggleRef}
         type="button"
         className={styles.toggle}
-        aria-label={`Account menu of ${name}`}
+        aria-label={t`Account menu of ${name}`}
         aria-expanded={open}
         aria-controls={id}
         onPointerEnter={loadAccount}
@@ -145,7 +146,7 @@ export function AccountMenu() {
             onClick={handleSignOut}
           >
             <LogOut aria-hidden="true" size={20} className={styles.icon} />
-            {signingOut ? 'Signing out' : 'Sign out'}
+            {signingOut ? t`Signing out` : t`Sign out`}
           </button>
         </div>
       )}

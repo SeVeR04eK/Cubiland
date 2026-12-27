@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Check, Info, TriangleAlert, X } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 
@@ -40,7 +41,7 @@ export function Toaster() {
   }
 
   return (
-    <section ref={regionRef} aria-label="Notifications" className={styles.region}>
+    <section ref={regionRef} aria-label={t`Notifications`} className={styles.region}>
       <div aria-live="assertive" className={styles.list}>
         {renderMessages(shown.filter((item) => item.tone === 'error'))}
       </div>
@@ -119,7 +120,7 @@ function ToastMessage({ item, open, onGone }: ToastMessageProps) {
       )}
       {item.persistent && (
         <IconButton
-          label="Dismiss notification"
+          label={t`Dismiss notification`}
           variant="ghost"
           icon={<X size={20} />}
           className={styles.dismiss}

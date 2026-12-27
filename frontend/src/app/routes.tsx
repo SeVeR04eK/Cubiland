@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { type LoaderFunctionArgs, redirect, type RouteObject } from 'react-router';
 
 import { AlgorithmPage, AlgorithmsPage, listOf, listPath } from '@/features/algorithms';
@@ -83,12 +84,12 @@ const adminPage = (name: keyof typeof import('@/features/admin')) => async () =>
 });
 
 const BACK_TO_NEWS: PageFrame = {
-  back: { label: 'News', to: () => '/admin/news' },
+  back: { label: t`News`, to: () => '/admin/news' },
   tabBar: false,
 };
 
 const BACK_TO_COURSE: PageFrame = {
-  back: { label: 'Course', to: ({ courseId }) => `/admin/courses/${courseId}` },
+  back: { label: t`Course`, to: ({ courseId }) => `/admin/courses/${courseId}` },
   tabBar: false,
 };
 
@@ -153,7 +154,7 @@ export const routes: RouteObject[] = [
                             element: null,
                             handle: {
                               back: {
-                                label: 'History',
+                                label: t`History`,
                                 to: (_, search) => `/statistics/history${search}`,
                               },
                               account: false,
@@ -190,7 +191,7 @@ export const routes: RouteObject[] = [
                         path: 'courses/:courseId',
                         lazy: adminPage('CourseEditorPage'),
                         handle: {
-                          back: { label: 'Courses', to: () => '/admin' },
+                          back: { label: t`Courses`, to: () => '/admin' },
                         } satisfies PageFrame,
                       },
                       {
@@ -209,7 +210,7 @@ export const routes: RouteObject[] = [
                     path: 'statistics/:average',
                     element: <BestAveragePage />,
                     handle: {
-                      back: { label: 'Performance', to: (_, search) => `/statistics${search}` },
+                      back: { label: t`Performance`, to: (_, search) => `/statistics${search}` },
                       tabBar: false,
                     } satisfies PageFrame,
                   },
@@ -223,7 +224,7 @@ export const routes: RouteObject[] = [
                   {
                     path: ':courseId',
                     element: <CoursePage />,
-                    handle: { back: { label: 'Learn', to: () => '/courses' } } satisfies PageFrame,
+                    handle: { back: { label: t`Learn`, to: () => '/courses' } } satisfies PageFrame,
                   },
                   {
                     element: <RequireAuth />,
@@ -232,7 +233,7 @@ export const routes: RouteObject[] = [
                         path: ':courseId/lessons/:lessonId',
                         element: <LessonPage />,
                         handle: {
-                          back: { label: 'Course', to: ({ courseId }) => `/courses/${courseId}` },
+                          back: { label: t`Course`, to: ({ courseId }) => `/courses/${courseId}` },
                           tabBar: false,
                           account: false,
                         } satisfies PageFrame,
@@ -242,7 +243,7 @@ export const routes: RouteObject[] = [
                         element: <LessonVideoPage />,
                         handle: {
                           back: {
-                            label: 'Lesson',
+                            label: t`Lesson`,
                             to: ({ courseId, lessonId }) =>
                               `/courses/${courseId}/lessons/${lessonId}`,
                           },
@@ -319,7 +320,7 @@ export const routes: RouteObject[] = [
                     path: 'community/competition/solve',
                     element: <CompetitionTimer />,
                     handle: {
-                      back: { label: 'Results', to: () => '/community/competition' },
+                      back: { label: t`Results`, to: () => '/community/competition' },
                       tabBar: false,
                       account: false,
                     } satisfies PageFrame,
@@ -329,7 +330,7 @@ export const routes: RouteObject[] = [
               {
                 path: 'community/news/:slug',
                 element: <ArticlePage />,
-                handle: { back: { label: 'News', to: () => NEWS_PATH } } satisfies PageFrame,
+                handle: { back: { label: t`News`, to: () => NEWS_PATH } } satisfies PageFrame,
               },
               {
                 path: 'premium',

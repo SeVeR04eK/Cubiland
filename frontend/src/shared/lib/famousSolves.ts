@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+
 /** A solve that was a world record on its day, with the official scramble. */
 export interface FamousSolve {
   solver: string;
@@ -76,4 +78,4 @@ export const FAMOUS_SOLVES: readonly [FamousSolve, ...FamousSolve[]] = [
 
 /** What there is to say about it, beside its scramble. */
 export const aboutFamousSolve = ({ solver, time, competition }: FamousSolve): string =>
-  `${solver} set a world record with it: ${time} seconds at ${competition}.`;
+  t`${solver} set a world record with it: ${time} seconds at ${competition}.`;

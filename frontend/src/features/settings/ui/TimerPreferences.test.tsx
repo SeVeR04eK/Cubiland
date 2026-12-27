@@ -26,7 +26,7 @@ describe('TimerPreferences', () => {
   beforeEach(() => {
     useToastStore.setState({ toasts: [] });
     setAuthState('authenticated');
-    stored = { ...DEFAULT_TIMER_SETTINGS, theme: 'DEVICE' };
+    stored = { ...DEFAULT_TIMER_SETTINGS, theme: 'DEVICE', language: null };
     failing = false;
     updates = [];
     answered = Promise.resolve();

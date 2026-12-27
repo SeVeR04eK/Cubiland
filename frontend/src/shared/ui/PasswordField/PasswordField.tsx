@@ -1,3 +1,5 @@
+import { withinSentence } from '@/shared/i18n';
+import { t } from '@lingui/core/macro';
 import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 
@@ -10,6 +12,7 @@ export type PasswordFieldProps = Omit<TextFieldProps, 'type' | 'trailing'>;
 export function PasswordField({ label, disabled, ...rest }: PasswordFieldProps) {
   const [visible, setVisible] = useState(false);
   const Icon = visible ? EyeOff : Eye;
+  const field = withinSentence(label);
 
   return (
     <TextField
@@ -25,7 +28,7 @@ export function PasswordField({ label, disabled, ...rest }: PasswordFieldProps) 
         <button
           type="button"
           className={styles.toggle}
-          aria-label={`${visible ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
+          aria-label={visible ? t`Hide ${field}` : t`Show ${field}`}
           disabled={disabled}
           onClick={() => setVisible((value) => !value)}
         >

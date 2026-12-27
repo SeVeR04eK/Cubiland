@@ -1,9 +1,11 @@
 import { fileURLToPath, URL } from 'node:url';
 
+import { lingui } from '@lingui/vite-plugin';
 import react from '@vitejs/plugin-react';
-import { loadEnv, type Plugin, type ProxyOptions } from 'vite';
+import { loadEnv, type ProxyOptions } from 'vite';
 import { defineConfig } from 'vitest/config';
 
+import { preloadStart } from './vite/preloadStart';
 import { publicPages } from './vite/publicPages';
 import { serviceWorker } from './vite/serviceWorker';
 
@@ -12,24 +14,6 @@ import { serviceWorker } from './vite/serviceWorker';
 const DEFAULT_API_PROXY_TARGET = 'http://127.0.0.1:8000';
 const DEFAULT_SITE_URL = 'http://localhost:3000';
 const ALIAS = { '@': fileURLToPath(new URL('./src', import.meta.url)) };
-
-/**
- * Loads the text font with the page. The browser would otherwise find it only
- * when the first text is shown, and that text would change its width later.
- */
-const preloadTextFont: Plugin = {
-  name: 'preload-text-font',
-  apply: 'build',
-  transformIndexHtml: {
-    order: 'post',
-    handler(_html, { bundle = {} }) {
-      const font = Object.keys(bundle).find((file) => /rubik-latin-wght-normal/.test(file));
-      if (!font) throw new Error('The text font is not part of the build.');
-      const attrs = { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: '' };
-      return [{ tag: 'link', attrs: { ...attrs, href: `/${font}` }, injectTo: 'head' }];
-    },
-  },
-};
 
 export default defineConfig(({ mode }) => {
   // These variables have no VITE_ prefix, so they configure the dev server and
@@ -52,7 +36,13 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       react(),
-      preloadTextFont,
+      // The texts stay in the build, so that English needs no file of its own.
+      lingui({
+        macroTransform: { macro: { descriptorFields: 'message' } },
+        failOnMissing: 'catalog',
+        failOnCompileError: true,
+      }),
+      preloadStart(),
       publicPages({ siteUrl: env.SITE_URL || DEFAULT_SITE_URL, alias: ALIAS }),
       serviceWorker(),
     ],

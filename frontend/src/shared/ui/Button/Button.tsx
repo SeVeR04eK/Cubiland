@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { ButtonHTMLAttributes, MouseEvent, ReactNode } from 'react';
 
 import { cx } from '@/shared/lib/cx';
@@ -28,7 +29,7 @@ export function Button({
   kind = 'primary',
   size = 'large',
   loading = false,
-  loadingLabel = 'Loading',
+  loadingLabel = t`Loading`,
   icon,
   fullWidth = false,
   type = 'button',

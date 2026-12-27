@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useEffectEvent } from 'react';
 
 import { toast } from './toastStore';
@@ -11,7 +12,7 @@ interface FailureMessage {
 
 /** Shows a message for as long as the page has a failure that matters. */
 export function useFailureMessage(
-  { title, description, retryLabel = 'Try again' }: FailureMessage,
+  { title, description, retryLabel = t`Try again` }: FailureMessage,
   hasFailed: boolean,
   retry: () => void,
 ): void {

@@ -1,3 +1,6 @@
+import { language, LANGUAGE_CODES, languageOf } from '@/shared/i18n';
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { type FormEvent, type ReactNode, useId } from 'react';
 
 import { cx } from '@/shared/lib/cx';
@@ -11,13 +14,13 @@ import styles from './TimerPreferences.module.css';
 type Options<Key extends keyof Preferences> = { value: Preferences[Key]; label: string }[];
 
 const INSPECTIONS: Options<'inspection'> = [
-  { value: 'OFF', label: 'Off' },
+  { value: 'OFF', label: t`Off` },
   { value: '15S', label: '15 s' },
   { value: '17S', label: '17 s' },
 ];
 const LATE_STARTS: Options<'time_penalties'> = [
-  { value: 'MANUAL', label: 'By hand' },
-  { value: 'INSPECTION_AND_MANUAL', label: 'Automatic' },
+  { value: 'MANUAL', label: t`By hand` },
+  { value: 'INSPECTION_AND_MANUAL', label: t`Automatic` },
 ];
 const HOLD_DURATIONS: Options<'hold_duration_ms'> = [
   { value: 0, label: '0 s' },
@@ -25,17 +28,17 @@ const HOLD_DURATIONS: Options<'hold_duration_ms'> = [
   { value: 550, label: '0.55 s' },
 ];
 const STOP_TRIGGERS: Options<'stop_trigger'> = [
-  { value: 'ANY_KEY', label: 'Any key' },
-  { value: 'SPACE', label: 'Spacebar' },
+  { value: 'ANY_KEY', label: t`Any key` },
+  { value: 'SPACE', label: t`Spacebar` },
 ];
 const STOP_TRIGGERS_ON_PHONE: Options<'stop_trigger'> = [
-  { value: 'ANY_KEY', label: 'Any key or touch' },
-  { value: 'SPACE', label: 'Spacebar' },
+  { value: 'ANY_KEY', label: t`Any key or touch` },
+  { value: 'SPACE', label: t`Spacebar` },
 ];
 const TIMED_STEPS: Options<'timed_steps'> = [
-  { value: 'OFF', label: 'Off' },
-  { value: 'CROSS_F2L_LL', label: '3 steps' },
-  { value: 'CROSS_F2L_OLL_PLL', label: '4 steps' },
+  { value: 'OFF', label: t`Off` },
+  { value: 'CROSS_F2L_LL', label: t`3 steps` },
+  { value: 'CROSS_F2L_OLL_PLL', label: t`4 steps` },
 ];
 const PRECISIONS: Options<'time_precision'> = [
   { value: 'SECONDS', label: '1 s' },
@@ -43,10 +46,14 @@ const PRECISIONS: Options<'time_precision'> = [
   { value: 'MILLISECONDS', label: '0.001 s' },
 ];
 const THEMES: Options<'theme'> = [
-  { value: 'DEVICE', label: 'Device' },
-  { value: 'LIGHT', label: 'Light' },
-  { value: 'DARK', label: 'Dark' },
+  { value: 'DEVICE', label: t`Device` },
+  { value: 'LIGHT', label: t`Light` },
+  { value: 'DARK', label: t`Dark` },
 ];
+const LANGUAGE_NAMES = LANGUAGE_CODES.map((code) => ({
+  value: code,
+  label: languageOf(code).name,
+}));
 
 /** The form for the settings of the timer, and for how the pages look. */
 export function TimerPreferences({ form }: { form: TimerPreferencesForm }) {
@@ -64,15 +71,15 @@ export function TimerPreferences({ form }: { form: TimerPreferencesForm }) {
     <form className={styles.form} aria-busy={!values} onSubmit={handleSubmit}>
       {!values && (
         <p role="status" className="visually-hidden">
-          Loading your settings
+          <Trans>Loading your settings</Trans>
         </p>
       )}
-      <Section title="Before the solve">
-        <Setting title="Inspection" text="Look at the cube before the clock starts." isWide>
+      <Section title={t`Before the solve`}>
+        <Setting title={t`Inspection`} text={t`Look at the cube before the clock starts.`} isWide>
           {(describedBy) =>
             values && (
               <Choice
-                label="Inspection"
+                label={t`Inspection`}
                 describedBy={describedBy}
                 options={INSPECTIONS}
                 value={values.inspection}
@@ -83,14 +90,14 @@ export function TimerPreferences({ form }: { form: TimerPreferencesForm }) {
           }
         </Setting>
         <Setting
-          title="Alerts"
-          text="A call after 8 and after 12 seconds."
-          textOnPhone="After 8 and after 12 seconds."
+          title={t`Alerts`}
+          text={t`A call after 8 and after 12 seconds.`}
+          textOnPhone={t`After 8 and after 12 seconds.`}
         >
           {(describedBy) =>
             values && (
               <Switch
-                label="Alerts"
+                label={t`Alerts`}
                 describedBy={describedBy}
                 checked={values.inspection_alerts}
                 disabled={!inspects}
@@ -99,11 +106,11 @@ export function TimerPreferences({ form }: { form: TimerPreferencesForm }) {
             )
           }
         </Setting>
-        <Setting title="Show the countdown" text="See the seconds you have left.">
+        <Setting title={t`Show the countdown`} text={t`See the seconds you have left.`}>
           {(describedBy) =>
             values && (
               <Switch
-                label="Show the countdown"
+                label={t`Show the countdown`}
                 describedBy={describedBy}
                 checked={values.inspection_countdown}
                 disabled={!inspects}
@@ -113,15 +120,15 @@ export function TimerPreferences({ form }: { form: TimerPreferencesForm }) {
           }
         </Setting>
         <Setting
-          title="Late start"
-          text="After 15 seconds +2, after 17 seconds DNF."
-          textOnPhone="After 15 seconds +2, after 17 seconds DNF."
+          title={t`Late start`}
+          text={t`After 15 seconds +2, after 17 seconds DNF.`}
+          textOnPhone={t`After 15 seconds +2, after 17 seconds DNF.`}
           isWide
         >
           {(describedBy) =>
             values && (
               <Choice
-                label="Late start"
+                label={t`Late start`}
                 describedBy={describedBy}
                 options={LATE_STARTS}
                 value={values.time_penalties}
@@ -134,12 +141,12 @@ export function TimerPreferences({ form }: { form: TimerPreferencesForm }) {
         </Setting>
       </Section>
 
-      <Section title="Start and stop">
-        <Setting title="Hold before start" text="How long you hold the spacebar." isWide>
+      <Section title={t`Start and stop`}>
+        <Setting title={t`Hold before start`} text={t`How long you hold the spacebar.`} isWide>
           {(describedBy) =>
             values && (
               <Choice
-                label="Hold before start"
+                label={t`Hold before start`}
                 describedBy={describedBy}
                 options={HOLD_DURATIONS}
                 value={values.hold_duration_ms}
@@ -149,11 +156,11 @@ export function TimerPreferences({ form }: { form: TimerPreferencesForm }) {
             )
           }
         </Setting>
-        <Setting title="Stop with" text="Any key also means touch and mouse." isWide>
+        <Setting title={t`Stop with`} text={t`Any key also means touch and mouse.`} isWide>
           {(describedBy) =>
             values && (
               <Choice
-                label="Stop with"
+                label={t`Stop with`}
                 describedBy={describedBy}
                 options={isPhone ? STOP_TRIGGERS_ON_PHONE : STOP_TRIGGERS}
                 value={values.stop_trigger}
@@ -164,15 +171,15 @@ export function TimerPreferences({ form }: { form: TimerPreferencesForm }) {
           }
         </Setting>
         <Setting
-          title="Time each step"
-          text="Press after the cross, F2L and the last layer, or after OLL and PLL."
-          textOnPhone="Press after the cross, F2L and the last layer, or after OLL and PLL."
+          title={t`Time each step`}
+          text={t`Press after the cross, F2L and the last layer, or after OLL and PLL.`}
+          textOnPhone={t`Press after the cross, F2L and the last layer, or after OLL and PLL.`}
           isWide
         >
           {(describedBy) =>
             values && (
               <Choice
-                label="Time each step"
+                label={t`Time each step`}
                 describedBy={describedBy}
                 options={TIMED_STEPS}
                 value={values.timed_steps}
@@ -184,12 +191,12 @@ export function TimerPreferences({ form }: { form: TimerPreferencesForm }) {
         </Setting>
       </Section>
 
-      <Section title="The result">
-        <Setting title="Smallest unit" text="Times are always stored in milliseconds." isWide>
+      <Section title={t`The result`}>
+        <Setting title={t`Smallest unit`} text={t`Times are always stored in milliseconds.`} isWide>
           {(describedBy) =>
             values && (
               <Choice
-                label="Smallest unit"
+                label={t`Smallest unit`}
                 describedBy={describedBy}
                 options={PRECISIONS}
                 value={values.time_precision}
@@ -200,14 +207,14 @@ export function TimerPreferences({ form }: { form: TimerPreferencesForm }) {
           }
         </Setting>
         <Setting
-          title="Save every solve"
-          text="If off, you save the solves you choose."
-          textOnPhone="If off, you save the solves you choose."
+          title={t`Save every solve`}
+          text={t`If off, you save the solves you choose.`}
+          textOnPhone={t`If off, you save the solves you choose.`}
         >
           {(describedBy) =>
             values && (
               <Switch
-                label="Save every solve"
+                label={t`Save every solve`}
                 describedBy={describedBy}
                 checked={values.auto_save_solves}
                 onChange={(auto_save_solves) => change({ auto_save_solves })}
@@ -217,17 +224,17 @@ export function TimerPreferences({ form }: { form: TimerPreferencesForm }) {
         </Setting>
       </Section>
 
-      <Section title="Appearance">
+      <Section title={t`Appearance`}>
         <Setting
-          title="Theme"
-          text="“Device” is light or dark as your device is."
-          textOnPhone="“Device” is light or dark as your device is."
+          title={t`Theme`}
+          text={t`“Device” is light or dark as your device is.`}
+          textOnPhone={t`“Device” is light or dark as your device is.`}
           isWide
         >
           {(describedBy) =>
             values && (
               <Choice
-                label="Theme"
+                label={t`Theme`}
                 describedBy={describedBy}
                 options={THEMES}
                 value={values.theme}
@@ -237,13 +244,36 @@ export function TimerPreferences({ form }: { form: TimerPreferencesForm }) {
             )
           }
         </Setting>
+        {LANGUAGE_NAMES.length > 1 && (
+          <Setting
+            title={t`Language`}
+            text={t`Lessons, algorithms and news stay in English.`}
+            textOnPhone={t`Lessons, algorithms and news stay in English.`}
+            isWide
+          >
+            {(describedBy) =>
+              values && (
+                <Choice
+                  label={t`Language`}
+                  describedBy={describedBy}
+                  options={LANGUAGE_NAMES}
+                  value={values.language ?? language}
+                  className={styles.choice}
+                  onChange={(next) => change({ language: next })}
+                />
+              )
+            }
+          </Setting>
+        )}
       </Section>
 
       <div className={styles.foot}>
-        <Button type="submit" disabled={!values} loading={isSaving} loadingLabel="Saving">
-          Save settings
+        <Button type="submit" disabled={!values} loading={isSaving} loadingLabel={t`Saving`}>
+          <Trans>Save settings</Trans>
         </Button>
-        <p className={styles.text}>Used on every device you sign in on.</p>
+        <p className={styles.text}>
+          <Trans>Used on every device you sign in on.</Trans>
+        </p>
       </div>
     </form>
   );

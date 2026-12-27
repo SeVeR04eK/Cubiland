@@ -1,3 +1,4 @@
+import type { Language } from '@/shared/i18n';
 import { queryOptions } from '@tanstack/react-query';
 
 import { apiRequest } from '@/services/api';
@@ -29,6 +30,8 @@ export type StartingPoint =
 /** What the settings page changes. */
 export interface Preferences extends TimerSettings {
   theme: Theme;
+  /** Null until the app has told it. */
+  language: Language | null;
 }
 
 export interface UserSettings extends Preferences {

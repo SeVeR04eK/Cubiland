@@ -27,7 +27,7 @@ export class ApiError extends Error {
     return this.status === NETWORK_ERROR_STATUS;
   }
 
-  /** The first message the backend gave for a field, if any. */
+  /** The first message the backend gave for a field, if any. It is in English. */
   fieldError(field: string): string | undefined {
     return this.details.find((detail) => detail.field === field)?.message;
   }

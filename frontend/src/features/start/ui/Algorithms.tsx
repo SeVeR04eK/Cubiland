@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useState } from 'react';
 
 import { CasePicture, LAST_LAYER } from '@/features/algorithms';
@@ -15,9 +17,11 @@ export function Algorithms() {
     <section data-ground="mat" className={styles.algorithms}>
       <div className={styles.head}>
         <div>
-          <h2 className={styles.title}>All {LAST_LAYER.length} algorithms for the last layer</h2>
+          <h2 className={styles.title}>
+            <Trans>All {LAST_LAYER.length} algorithms for the last layer</Trans>
+          </h2>
           <p className={styles.lead}>
-            Find a case by its picture, then drill it until you know its name.
+            <Trans>Find a case by its picture, then drill it until you know its name.</Trans>
           </p>
         </div>
         {!isPhone && (
@@ -30,7 +34,7 @@ export function Algorithms() {
       {isPhone ? (
         <div
           role="img"
-          aria-label={`Pictures of the ${LAST_LAYER.length} cases`}
+          aria-label={t`Pictures of the ${LAST_LAYER.length} cases`}
           className={styles.cases}
         >
           {LAST_LAYER.map((algorithm) => (
@@ -38,7 +42,7 @@ export function Algorithms() {
           ))}
         </div>
       ) : (
-        <div role="radiogroup" aria-label="Case" className={styles.cases}>
+        <div role="radiogroup" aria-label={t`Case`} className={styles.cases}>
           {LAST_LAYER.map((algorithm) => (
             <label
               key={algorithm.name}

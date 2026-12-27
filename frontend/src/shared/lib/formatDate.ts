@@ -1,10 +1,13 @@
-const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
-const DAY_AND_YEAR = new Intl.DateTimeFormat('en-GB', {
+import { LOCALE } from '@/shared/i18n';
+import { ph, t } from '@lingui/core/macro';
+
+const DAY = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short' });
+const DAY_AND_YEAR = new Intl.DateTimeFormat(LOCALE, {
   day: 'numeric',
   month: 'short',
   year: 'numeric',
 });
-const TIME = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
+const TIME = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit' });
 
 /** "11 Nov" in the user's time zone, with the year when it is not the current one. */
 export function formatRecentDay(iso: string, now = new Date()): string {
@@ -22,8 +25,8 @@ export function formatRecentDateTime(iso: string, now = new Date()): string {
   return `${formatRecentDay(iso, now)} · ${formatClock(iso)}`;
 }
 
-const LONG_DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' });
-const LONG_DAY_AND_YEAR = new Intl.DateTimeFormat('en-GB', {
+const LONG_DAY = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'long' });
+const LONG_DAY_AND_YEAR = new Intl.DateTimeFormat(LOCALE, {
   day: 'numeric',
   month: 'long',
   year: 'numeric',
@@ -41,8 +44,8 @@ export function formatFullDay(iso: string): string {
 }
 
 const MONTHS = {
-  long: new Intl.DateTimeFormat('en-GB', { month: 'long' }),
-  short: new Intl.DateTimeFormat('en-GB', { month: 'short' }),
+  long: new Intl.DateTimeFormat(LOCALE, { month: 'long' }),
+  short: new Intl.DateTimeFormat(LOCALE, { month: 'short' }),
 };
 
 /** "December" or "Dec" for "2026-12", with the year when it is not the current one. */
@@ -60,16 +63,19 @@ export function isToday(iso: string, now = new Date()): boolean {
   return new Date(iso).toDateString() === now.toDateString();
 }
 
+const isYesterday = (iso: string, now: Date) =>
+  isToday(iso, new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+
 /** The day within a sentence: "today", "yesterday" or "20 December". */
 export function formatDay(iso: string, now = new Date()): string {
-  if (isToday(iso, now)) return 'today';
-  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-  return isToday(iso, yesterday) ? 'yesterday' : formatLongDay(iso, now);
+  if (isToday(iso, now)) return t`today`;
+  return isYesterday(iso, now) ? t`yesterday` : formatLongDay(iso, now);
 }
 
 /** The same with the time for the last two days: "today at 19:21", "on 20 December". */
 export function formatDayAndTime(iso: string, now = new Date()): string {
-  const day = formatDay(iso, now);
-  const isRecent = day === 'today' || day === 'yesterday';
-  return isRecent ? `${day} at ${formatClock(iso)}` : `on ${day}`;
+  const time = formatClock(iso);
+  if (isToday(iso, now)) return t`today at ${time}`;
+  if (isYesterday(iso, now)) return t`yesterday at ${time}`;
+  return t`on ${ph({ day: formatLongDay(iso, now) })}`;
 }

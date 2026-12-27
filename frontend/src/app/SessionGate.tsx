@@ -1,8 +1,10 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import type { QueryClient } from '@tanstack/react-query';
 import { type ReactNode, useEffect, useState } from 'react';
 
 import { type SessionProblem, startSessionSync, useAuthStore } from '@/features/identity';
-import { useRememberSettings, useUserTheme } from '@/features/settings';
+import { useRememberSettings, useUserLanguage, useUserTheme } from '@/features/settings';
 import { useUserLook } from '@/features/shop';
 import { OfflineTimer, useOfflineTimer, useSaveWaitingSolves } from '@/features/solving';
 import { Button, MatPage } from '@/shared/ui';
@@ -12,9 +14,9 @@ import { PageLoading } from './pages/PageLoading';
 
 /** What a visitor can do about a session that could not be checked. */
 const PROBLEMS: Record<SessionProblem, string> = {
-  unreachable: 'The server could not be reached. Check your connection, then load it again.',
-  busy: 'There were too many requests in a short time. Wait a minute, then load it again.',
-  failed: 'The server has a problem at the moment. Wait a minute, then load it again.',
+  unreachable: t`The server could not be reached. Check your connection, then load it again.`,
+  busy: t`There were too many requests in a short time. Wait a minute, then load it again.`,
+  failed: t`The server has a problem at the moment. Wait a minute, then load it again.`,
 };
 
 interface SessionGateProps {
@@ -36,6 +38,7 @@ export function SessionGate({ queryClient, openTimer, children }: SessionGatePro
 
   useUserLook();
   useUserTheme();
+  useUserLanguage();
   useRememberSettings();
   useSaveWaitingSolves();
 
@@ -55,7 +58,7 @@ export function SessionGate({ queryClient, openTimer, children }: SessionGatePro
   }, [initialize, queryClient]);
 
   if (status === 'unknown') {
-    return <PageLoading description="Checking your session" />;
+    return <PageLoading description={t`Checking your session`} />;
   }
 
   if (status === 'error') {
@@ -92,11 +95,13 @@ function NoSession({ openTimer }: Pick<SessionGateProps, 'openTimer'>) {
   return (
     <MatPage
       cube="stuck"
-      title="The page got stuck"
+      title={t`The page got stuck`}
       text={PROBLEMS[problem]}
       actions={
         <>
-          <Button onClick={() => void initialize()}>Load it again</Button>
+          <Button onClick={() => void initialize()}>
+            <Trans>Load it again</Trans>
+          </Button>
           {userId && (
             <Button
               kind="secondary"
@@ -105,7 +110,7 @@ function NoSession({ openTimer }: Pick<SessionGateProps, 'openTimer'>) {
                 openTimer();
               }}
             >
-              Use the timer
+              <Trans>Use the timer</Trans>
             </Button>
           )}
         </>
