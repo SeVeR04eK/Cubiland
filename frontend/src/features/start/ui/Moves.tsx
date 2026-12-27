@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { Repeat2, Undo2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 
@@ -12,54 +14,54 @@ import styles from './Moves.module.css';
 const KINDS = [
   {
     value: 'faces',
-    label: 'Faces',
-    text: 'Each letter turns one face a quarter turn clockwise. An apostrophe turns it back, a 2 turns it twice.',
+    label: t`Faces`,
+    text: t`Each letter turns one face a quarter turn clockwise. An apostrophe turns it back, a 2 turns it twice.`,
     moves: [
-      { sign: 'R', name: 'Right' },
-      { sign: 'U', name: 'Up' },
-      { sign: 'F', name: 'Front' },
-      { sign: 'L', name: 'Left' },
-      { sign: 'D', name: 'Down' },
-      { sign: 'B', name: 'Back' },
+      { sign: 'R', name: t`Right` },
+      { sign: 'U', name: t`Up` },
+      { sign: 'F', name: t`Front` },
+      { sign: 'L', name: t`Left` },
+      { sign: 'D', name: t`Down` },
+      { sign: 'B', name: t`Back` },
     ],
   },
   {
     value: 'wide',
-    label: 'Wide',
-    text: 'With a w, the layer behind the face turns with it, so two layers move at once.',
+    label: t`Wide`,
+    text: t`With a w, the layer behind the face turns with it, so two layers move at once.`,
     moves: [
-      { sign: 'Rw', name: 'Right, two' },
-      { sign: 'Uw', name: 'Up, two' },
-      { sign: 'Fw', name: 'Front, two' },
-      { sign: 'Lw', name: 'Left, two' },
-      { sign: 'Dw', name: 'Down, two' },
-      { sign: 'Bw', name: 'Back, two' },
+      { sign: 'Rw', name: t`Right, two` },
+      { sign: 'Uw', name: t`Up, two` },
+      { sign: 'Fw', name: t`Front, two` },
+      { sign: 'Lw', name: t`Left, two` },
+      { sign: 'Dw', name: t`Down, two` },
+      { sign: 'Bw', name: t`Back, two` },
     ],
   },
   {
     value: 'slices',
-    label: 'Slices',
-    text: 'A slice is a layer in the middle. M turns like L, E like D and S like F.',
+    label: t`Slices`,
+    text: t`A slice is a layer in the middle. M turns like L, E like D and S like F.`,
     moves: [
-      { sign: 'M', name: 'Middle' },
-      { sign: 'E', name: 'Equator' },
-      { sign: 'S', name: 'Standing' },
-      { sign: "M'", name: 'And back' },
-      { sign: "E'", name: 'And back' },
-      { sign: "S'", name: 'And back' },
+      { sign: 'M', name: t`Middle` },
+      { sign: 'E', name: t`Equator` },
+      { sign: 'S', name: t`Standing` },
+      { sign: "M'", name: t`And back` },
+      { sign: "E'", name: t`And back` },
+      { sign: "S'", name: t`And back` },
     ],
   },
   {
     value: 'cube',
-    label: 'Cube',
-    text: 'Small letters turn the whole cube in your hands: x like R, y like U and z like F.',
+    label: t`Cube`,
+    text: t`Small letters turn the whole cube in your hands: x like R, y like U and z like F.`,
     moves: [
-      { sign: 'x', name: 'Like R' },
-      { sign: 'y', name: 'Like U' },
-      { sign: 'z', name: 'Like F' },
-      { sign: "x'", name: 'And back' },
-      { sign: "y'", name: 'And back' },
-      { sign: "z'", name: 'And back' },
+      { sign: 'x', name: t`Like R` },
+      { sign: 'y', name: t`Like U` },
+      { sign: 'z', name: t`Like F` },
+      { sign: "x'", name: t`And back` },
+      { sign: "y'", name: t`And back` },
+      { sign: "z'", name: t`And back` },
     ],
   },
 ] as const;
@@ -131,9 +133,11 @@ export function Moves() {
         />
       </div>
       <div className={styles.text}>
-        <h2 className={styles.title}>Every move has a letter</h2>
+        <h2 className={styles.title}>
+          <Trans>Every move has a letter</Trans>
+        </h2>
         <Choice
-          label="Kind of move"
+          label={t`Kind of move`}
           options={KINDS}
           value={value}
           onChange={setValue}
@@ -153,7 +157,7 @@ export function Moves() {
         </div>
       </div>
       <div className={styles.controls}>
-        <div role="group" aria-label="Turn the cube" className={styles.letters}>
+        <div role="group" aria-label={t`Turn the cube`} className={styles.letters}>
           {kind.moves.map(({ sign, name }) => (
             <button
               key={sign}
@@ -176,7 +180,7 @@ export function Moves() {
             aria-disabled={moves.length === 0}
             onClick={turnBack}
           >
-            Turn it back
+            <Trans>Turn it back</Trans>
           </Button>
           <Button
             kind="secondary"
@@ -187,7 +191,7 @@ export function Moves() {
               turn(splitMoves(randomMoves(10)));
             }}
           >
-            Mix it up
+            <Trans>Mix it up</Trans>
           </Button>
         </div>
       </div>

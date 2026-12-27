@@ -48,6 +48,7 @@ describe('apiRequest', () => {
     expect(init.body).toBe('{"name":"cube"}');
     expect(init.credentials).toBe('include');
     expect(headers.get('Content-Type')).toBe('application/json');
+    expect(headers.get('Accept-Language')).toBe('en');
   });
 
   it('sends the in-memory access token as a bearer token', async () => {

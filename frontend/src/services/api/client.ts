@@ -1,3 +1,4 @@
+import { language } from '@/shared/i18n';
 import { env } from '@/shared/config/env';
 
 import { getAccessToken, getSessionEpoch } from './accessToken';
@@ -58,6 +59,8 @@ function serialize(body: unknown): BodyInit | undefined {
 function buildHeaders(options: ApiRequestOptions): Headers {
   const headers = new Headers({ ...options.headers, ...(options.csrf ? csrfHeaders() : {}) });
   headers.set('Accept', 'application/json');
+  // Emails that the request leads to are written in it.
+  headers.set('Accept-Language', language);
   if (options.body !== undefined) {
     headers.set(
       'Content-Type',
