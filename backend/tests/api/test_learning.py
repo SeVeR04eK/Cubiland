@@ -99,7 +99,13 @@ class InMemoryPublishedCourses:
         return SECTION if section_id == SECTION_ID else None
 
     async def list_lessons(self, section_ids: Sequence[UUID]) -> list[LessonSummary]:
-        summary = LessonSummary(LESSON_ID, SECTION_ID, LESSON.title, LESSON.position)
+        summary = LessonSummary(
+            LESSON_ID,
+            SECTION_ID,
+            LESSON.title,
+            LESSON.position,
+            LESSON.content.objective,
+        )
         return [summary] if SECTION_ID in section_ids else []
 
     async def get_lesson(self, lesson_id: UUID) -> Lesson | None:
@@ -134,8 +140,14 @@ COURSE_JSON = {
     "position": 1,
     "lesson_count": 1,
     "published_at": "2026-01-01T00:00:00Z",
+    "needs_premium": False,
 }
-SUMMARY_JSON = {"id": str(LESSON_ID), "title": "White cross", "position": 1}
+SUMMARY_JSON = {
+    "id": str(LESSON_ID),
+    "title": "White cross",
+    "position": 1,
+    "objective": "Build a white cross.",
+}
 SECTION_JSON = {
     "id": str(SECTION_ID),
     "course_id": str(COURSE_ID),
@@ -194,7 +206,9 @@ def test_lesson_is_returned_with_its_content(client: TestClient) -> None:
 
     assert response.status_code == 200
     assert response.json() == {
-        **SUMMARY_JSON,
+        "id": str(LESSON_ID),
+        "title": "White cross",
+        "position": 1,
         "course_id": str(COURSE_ID),
         "section_id": str(SECTION_ID),
         "content": CONTENT,

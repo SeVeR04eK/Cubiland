@@ -5,6 +5,7 @@ puzzle: 3×3×3
 skill_level: ADVANCED
 status: PUBLISHED
 position: 3
+needs_premium: true
 sections:
   - id: 2bc4dfb6-d97b-44b5-bb2c-044ec360ab79
     title: The plan

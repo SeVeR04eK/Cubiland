@@ -34,6 +34,7 @@ DETAILS = {
     "description": "Solve the cube without looking.",
     "puzzle": "3×3×3",
     "skill_level": "ADVANCED",
+    "needs_premium": True,
 }
 LESSON = {
     "title": "Letters",

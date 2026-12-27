@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.composition.features import premium_is_on
 from src.composition.premium_access import build_premium_service
-from src.composition.user_profiles import current_user_id
+from src.composition.user_profiles import current_user_id, viewer_id
 from src.core.config import settings
 from src.infrastructure.database.session import get_session
 from src.modules.premium.application.premium_service import PremiumService
@@ -34,6 +34,19 @@ async def premium_user_id(
             status_code=status.HTTP_403_FORBIDDEN, detail="This belongs to Premium."
         )
     return user_id
+
+
+async def has_premium(
+    user_id: Annotated[UserId | None, Depends(viewer_id)],
+    premium: Annotated[PremiumService, Depends(get_premium_service)],
+) -> bool:
+    """Whether what belongs to Premium is open to the caller.
+
+    For routes that need Premium only sometimes, and that visitors can call.
+    """
+    if not settings.premium_enabled:
+        return True
+    return user_id is not None and await premium.find_active(user_id) is not None
 
 
 def build_premium_router() -> APIRouter:

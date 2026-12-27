@@ -12,6 +12,19 @@ from tests.integration.learning.test_course_content import import_courses
 type Sessions = async_sessionmaker[AsyncSession]
 
 
+def test_learning_to_solve_the_cube_is_free() -> None:
+    first, *others = sorted(
+        load_courses(COURSE_CONTENT_ROOT), key=lambda course: course.position
+    )
+
+    assert first.title == "Beginner 3×3×3"
+    assert not first.needs_premium
+    assert {course.title for course in others if course.needs_premium} == {
+        "Full CFOP",
+        "Advanced F2L",
+    }
+
+
 @pytest.mark.anyio
 async def test_shipped_content_can_be_imported_repeatedly(
     isolated_session_factory: Sessions,

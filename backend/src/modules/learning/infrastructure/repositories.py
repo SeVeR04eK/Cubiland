@@ -75,6 +75,7 @@ class SqlAlchemyCourseContentRepository:
                     updated_at=course.updated_at,
                     published_at=course.published_at,
                     source=course.source.value,
+                    needs_premium=course.needs_premium,
                 )
             )
         # The models declare no ORM relationships, so SQLAlchemy does not know
@@ -188,7 +189,7 @@ class SqlAlchemyPublishedCourseRepository:
         return _section_from_model(model) if model is not None else None
 
     async def list_lessons(self, section_ids: Sequence[UUID]) -> list[LessonSummary]:
-        # Only these columns: the content is most of a lesson, and no list shows it.
+        # Only this much: the text is most of a lesson, and no list shows it.
         rows = await self._session.execute(
             _visible_lessons(
                 select(
@@ -196,12 +197,22 @@ class SqlAlchemyPublishedCourseRepository:
                     LessonModel.section_id,
                     LessonModel.title,
                     LessonModel.position,
+                    LessonModel.content["objective"].astext.label("objective"),
                 )
             )
             .where(LessonModel.section_id.in_(section_ids))
             .order_by(LessonModel.position, LessonModel.id)
         )
-        return [LessonSummary(*row) for row in rows]
+        return [
+            LessonSummary(
+                id=row.id,
+                section_id=row.section_id,
+                title=row.title,
+                position=row.position,
+                objective=row.objective,
+            )
+            for row in rows
+        ]
 
     async def list_lesson_ids(self, course_id: UUID) -> list[UUID]:
         lesson_ids = await self._session.scalars(
@@ -346,6 +357,7 @@ def _course_from_model(model: CourseModel) -> Course:
         updated_at=model.updated_at,
         published_at=model.published_at,
         source=CourseSource(model.source),
+        needs_premium=model.needs_premium,
     )
 
 

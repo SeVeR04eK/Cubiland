@@ -55,6 +55,9 @@ class CourseRequest(_Request):
     description: Description
     puzzle: Puzzle = Field(examples=["3×3×3"])
     skill_level: SkillLevel
+    needs_premium: bool = Field(
+        description="Whether only users with Premium can open its lessons."
+    )
 
     def to_details(self) -> CourseDetails:
         return CourseDetails(
@@ -62,6 +65,7 @@ class CourseRequest(_Request):
             description=self.description,
             puzzle=self.puzzle,
             skill_level=self.skill_level,
+            needs_premium=self.needs_premium,
         )
 
 
@@ -126,6 +130,7 @@ class AdminCourseResponse(BaseModel):
     description: str
     puzzle: str
     skill_level: SkillLevel
+    needs_premium: bool
     status: PublicationStatus
     source: CourseSource = Field(
         description=(
@@ -149,6 +154,7 @@ class AdminCourseResponse(BaseModel):
             description=course.description,
             puzzle=course.puzzle,
             skill_level=course.skill_level,
+            needs_premium=course.needs_premium,
             status=course.status,
             source=course.source,
             lesson_count=sum(

@@ -15,11 +15,19 @@ from tests.integration.community.community_api import (
     Sessions,
     community_api,
 )
+from tests.integration.learning.test_course_content import import_courses
+from tests.unit.content_management.builders import course, lesson, section
 from tests.unit.premium.fakes import FakePayments, subscription
 
 pytestmark = pytest.mark.anyio
 
 MONTHS = "statistics/months?time_zone=UTC"
+LESSON_ROUTES = [
+    ("GET", "lessons/{}"),
+    ("PUT", "lessons/{}/progress"),
+    ("POST", "lessons/{}/complete"),
+]
+FREE_LESSON = lesson("Notation")
 
 
 @pytest.fixture
@@ -114,6 +122,49 @@ async def test_premium_belongs_to_the_one_who_paid(
     assert await _own(api) is None
     assert await api.status("GET", MONTHS) == 403
     assert await api.status("POST", "premium/portal") == 404
+
+
+async def test_lessons_of_premium_open_only_with_premium(
+    api: CommunityApi, payments: FakePayments
+) -> None:
+    first, second = lesson("Dots"), lesson("Lines")
+    advanced = course(
+        section(first, second), title="Full CFOP", position=2, needs_premium=True
+    )
+    await import_courses(api.sessions, course(section(FREE_LESSON)), advanced)
+
+    # Everyone sees what is in the course.
+    assert (await api.json("GET", f"courses/{advanced.id}"))["needs_premium"] is True
+    assert await api.status("GET", f"courses/{advanced.id}/sections") == 200
+    marta, api.user = api.user, None
+    assert await api.status("GET", f"lessons/{first.id}") == 403
+    assert await api.status("GET", f"lessons/{FREE_LESSON.id}") == 200
+    api.user = marta
+    for method, path in LESSON_ROUTES:
+        assert await api.status(method, path.format(first.id)) == 403
+        assert await api.status(method, path.format(FREE_LESSON.id)) == 200
+
+    bought = await _pay(api, payments, _running())
+    # The order of the lessons still counts.
+    assert await api.status("POST", f"lessons/{second.id}/complete") == 409
+    for method, path in LESSON_ROUTES:
+        assert await api.status(method, path.format(first.id)) == 200
+
+    payments.subscriptions["cus_1"] = replace(
+        bought, period_ends_at=datetime.now(UTC) - timedelta(days=5)
+    )
+    await _send_message(api, "cus_1")
+    assert await api.status("GET", f"lessons/{first.id}") == 403
+    progress = await api.json("GET", f"courses/{advanced.id}/progress")
+    assert progress["completed_lesson_count"] == 1
+
+
+async def test_lessons_of_premium_are_open_while_it_is_off(api: CommunityApi) -> None:
+    item = lesson("Dots")
+    await import_courses(api.sessions, course(section(item), needs_premium=True))
+
+    for method, path in LESSON_ROUTES:
+        assert await api.status(method, path.format(item.id)) == 200
 
 
 async def test_ended_and_deleted_customers_lose_premium(

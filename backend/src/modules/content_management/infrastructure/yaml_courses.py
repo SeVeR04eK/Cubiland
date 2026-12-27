@@ -88,6 +88,7 @@ class _CourseFile(_FileModel):
     status: PublicationStatus
     # Bounded by the INTEGER column.
     position: int = Field(ge=1, le=2**31 - 1)
+    needs_premium: bool = False
     sections: list[_SectionEntry]
 
 
@@ -194,6 +195,7 @@ def _load_course(folder: Path, problems: list[str]) -> AuthoredCourse | None:
         skill_level=course.skill_level,
         status=course.status,
         position=course.position,
+        needs_premium=course.needs_premium,
         sections=tuple(
             AuthoredSection(
                 id=section.id,

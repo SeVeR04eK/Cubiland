@@ -5,6 +5,7 @@ puzzle: 3×3×3
 skill_level: ADVANCED
 status: PUBLISHED
 position: 4
+needs_premium: true
 sections:
   - id: 22b4e22e-7974-4594-97bc-62211583710d
     title: Every slot from the front

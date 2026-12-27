@@ -10,6 +10,7 @@ from src.modules.learning.application.course_service import CourseService
 from src.modules.learning.application.exceptions import (
     ContentNotAvailableError,
     LessonLockedError,
+    PremiumNeededError,
 )
 from src.modules.learning.application.progress_service import LearningProgressService
 from src.modules.learning.presentation.dependencies import (
@@ -34,6 +35,7 @@ from src.modules.learning.presentation.schemas import (
 from src.shared.domain import UserId
 
 type CurrentUserIdDependency = Callable[..., Awaitable[UserId]]
+type HasPremiumDependency = Callable[..., Awaitable[bool]]
 type Service = Annotated[CourseService, Depends(get_course_service)]
 type ProgressService = Annotated[
     LearningProgressService, Depends(get_learning_progress_service)
@@ -93,24 +95,35 @@ async def list_section_lessons(
     )
 
 
-@public_router.get("/lessons/{lesson_id}")
-async def get_lesson(lesson_id: UUID, service: Service) -> LessonResponse:
-    try:
-        lesson = await service.get_lesson(lesson_id)
-    except ContentNotAvailableError:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND) from None
-    return LessonResponse.from_lesson(lesson)
-
-
-def build_router(current_user_id: CurrentUserIdDependency) -> APIRouter:
+def build_router(
+    current_user_id: CurrentUserIdDependency, has_premium: HasPremiumDependency
+) -> APIRouter:
     """Build the Learning routes around the caller's authentication.
 
     As in User Profiles, the composition root passes in ``current_user_id``, a
     dependency that authenticates the request and returns the caller's id. The
     progress routes take the user from it alone, never from the request.
+    ``has_premium`` says whether the lessons of Premium are open to the caller,
+    who can also be a visitor.
     """
     router = APIRouter(tags=["learning"])
     router.include_router(public_router)
+    type HasPremium = Annotated[bool, Depends(has_premium)]
+
+    @router.get("/lessons/{lesson_id}")
+    async def get_lesson(
+        lesson_id: UUID,
+        # Before the service, whose snapshot has to be the last use of the session.
+        has_premium: HasPremium,
+        service: Service,
+    ) -> LessonResponse:
+        try:
+            lesson = await service.get_lesson(lesson_id, has_premium=has_premium)
+        except ContentNotAvailableError:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND) from None
+        except PremiumNeededError:
+            raise _premium_needed() from None
+        return LessonResponse.from_lesson(lesson)
 
     @router.get("/learning/streak")
     async def get_learning_streak(
@@ -174,12 +187,17 @@ def build_router(current_user_id: CurrentUserIdDependency) -> APIRouter:
     async def start_lesson(
         lesson_id: UUID,
         user_id: Annotated[UserId, Depends(current_user_id)],
+        has_premium: HasPremium,
         service: ProgressService,
     ) -> LessonProgressResponse:
         try:
-            progress = await service.start_lesson(user_id, lesson_id)
+            progress = await service.start_lesson(
+                user_id, lesson_id, has_premium=has_premium
+            )
         except ContentNotAvailableError:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND) from None
+        except PremiumNeededError:
+            raise _premium_needed() from None
         except LessonLockedError:
             raise HTTPException(status_code=status.HTTP_409_CONFLICT) from None
         return LessonProgressResponse.from_progress(progress)
@@ -194,14 +212,25 @@ def build_router(current_user_id: CurrentUserIdDependency) -> APIRouter:
     async def complete_lesson(
         lesson_id: UUID,
         user_id: Annotated[UserId, Depends(current_user_id)],
+        has_premium: HasPremium,
         service: ProgressService,
     ) -> LessonProgressResponse:
         try:
-            progress = await service.complete_lesson(user_id, lesson_id)
+            progress = await service.complete_lesson(
+                user_id, lesson_id, has_premium=has_premium
+            )
         except ContentNotAvailableError:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND) from None
+        except PremiumNeededError:
+            raise _premium_needed() from None
         except LessonLockedError:
             raise HTTPException(status_code=status.HTTP_409_CONFLICT) from None
         return LessonProgressResponse.from_progress(progress)
 
     return router
+
+
+def _premium_needed() -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN, detail="This belongs to Premium."
+    )
