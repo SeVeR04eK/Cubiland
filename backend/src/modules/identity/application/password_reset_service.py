@@ -1,9 +1,6 @@
 import structlog
 
-from src.modules.identity.application.account_emails import (
-    RESET_PASSWORD_SUBJECT,
-    render_reset_password_email,
-)
+from src.modules.identity.application.account_emails import account_emails_in
 from src.modules.identity.application.contracts import (
     CompromisedPasswordChecker,
     IdentityClock,
@@ -28,6 +25,7 @@ from src.modules.identity.domain.entities.password_reset_token import (
 )
 from src.modules.identity.domain.exceptions import InvalidPasswordResetTokenError
 from src.modules.identity.domain.value_objects.email import Email
+from src.shared.language import Language
 
 security_logger = structlog.get_logger("security")
 
@@ -43,13 +41,14 @@ class PasswordResetService:
         clock: IdentityClock,
         compromised_password_checker: CompromisedPasswordChecker | None = None,
         frontend_url: str = "http://localhost:3000",
+        language: Language = Language.ENGLISH,
     ) -> None:
         self._unit_of_work = unit_of_work
         self._password_hasher = password_hasher
         self._config = config
         self._clock = clock.now
         self._compromised_password_checker = compromised_password_checker
-        self._frontend_url = frontend_url.rstrip("/")
+        self._texts = account_emails_in(language, frontend_url)
 
     async def request(self, email: str) -> None:
         account_email = Email(email)
@@ -77,11 +76,8 @@ class PasswordResetService:
             message = EmailDeliveryMessage.create(
                 user.id,
                 account_email,
-                RESET_PASSWORD_SUBJECT,
-                render_reset_password_email(
-                    self._frontend_url,
-                    raw_token,
-                    self._config.password_reset_token_lifetime,
+                self._texts.reset_password(
+                    raw_token, self._config.password_reset_token_lifetime
                 ),
             )
             # Unlike registration, the reset email is not delivered inline: a

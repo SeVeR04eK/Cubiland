@@ -10,6 +10,12 @@ MAX_EMAIL_DELIVERY_ATTEMPTS = 5
 
 
 @dataclass(frozen=True, slots=True)
+class EmailText:
+    subject: str
+    body: str
+
+
+@dataclass(frozen=True, slots=True)
 class EmailDeliveryMessage:
     id: UUID
     user_id: UUID
@@ -25,16 +31,15 @@ class EmailDeliveryMessage:
         cls,
         user_id: UserId,
         recipient: Email,
-        subject: str,
-        body: str,
+        text: EmailText,
         unsubscribe_url: str | None = None,
     ) -> Self:
         return cls(
             id=uuid4(),
             user_id=user_id.value,
             recipient=recipient.value,
-            subject=subject,
-            body=body,
+            subject=text.subject,
+            body=text.body,
             unsubscribe_url=unsubscribe_url,
         )
 

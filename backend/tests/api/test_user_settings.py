@@ -32,6 +32,7 @@ DEFAULTS = {
     "time_precision": "CENTISECONDS",
     "auto_save_solves": True,
     "theme": "DEVICE",
+    "language": None,
     "starting_point": None,
 }
 
@@ -114,6 +115,7 @@ def test_settings_start_with_the_defaults(client: TestClient) -> None:
         {"auto_save_solves": False},
         {"theme": "LIGHT"},
         {"theme": "DARK"},
+        {"language": "en"},
         {"starting_point": "CANNOT_SOLVE"},
         {"starting_point": "SKIPPED"},
         {},
@@ -149,6 +151,8 @@ def test_patch_changes_only_the_supplied_settings(
         ({"time_precision": 0.01}, "time_precision"),
         ({"starting_point": "TEN_SECONDS"}, "starting_point"),
         ({"theme": "BLACK"}, "theme"),
+        ({"language": "xx"}, "language"),
+        ({"language": None}, "language"),
         ({"timer_sound": True}, "timer_sound"),
     ],
     ids=str,

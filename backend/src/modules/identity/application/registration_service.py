@@ -2,8 +2,7 @@ from uuid import UUID
 
 from src.modules.identity.application.account_emails import (
     EMAIL_VERIFICATION_LIFETIME,
-    VERIFY_EMAIL_SUBJECT,
-    render_verify_email,
+    account_emails_in,
 )
 from src.modules.identity.application.account_profiles import AccountProfile
 from src.modules.identity.application.contracts import (
@@ -34,6 +33,7 @@ from src.modules.identity.domain.exceptions import (
 )
 from src.modules.identity.domain.value_objects.email import Email
 from src.modules.identity.domain.value_objects.role import Role
+from src.shared.language import Language
 
 
 class RegistrationService:
@@ -47,13 +47,14 @@ class RegistrationService:
         email_provider: EmailProvider,
         compromised_password_checker: CompromisedPasswordChecker | None = None,
         frontend_url: str = "http://localhost:3000",
+        language: Language = Language.ENGLISH,
     ) -> None:
         self._unit_of_work = unit_of_work
         self._password_hasher = password_hasher
         self._clock = clock.now
         self._emails = EmailOutboxDispatcher(unit_of_work, email_provider, clock)
         self._compromised_password_checker = compromised_password_checker
-        self._frontend_url = frontend_url.rstrip("/")
+        self._texts = account_emails_in(language, frontend_url)
 
     async def register(
         self,
@@ -160,8 +161,7 @@ class RegistrationService:
         message = EmailDeliveryMessage.create(
             user.id,
             user.email,
-            VERIFY_EMAIL_SUBJECT,
-            render_verify_email(self._frontend_url, raw_token),
+            self._texts.verify_email(raw_token),
         )
         await work.email_outbox.add(message)
         return message.id

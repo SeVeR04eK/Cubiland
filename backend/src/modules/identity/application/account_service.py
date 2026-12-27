@@ -3,17 +3,8 @@ from dataclasses import dataclass
 import structlog
 
 from src.modules.identity.application.account_emails import (
-    CONFIRM_EMAIL_SUBJECT,
     EMAIL_CHANGE_LIFETIME,
-    EMAIL_CHANGED_SUBJECT,
-    GOOGLE_CONNECTED_SUBJECT,
-    GOOGLE_DISCONNECTED_SUBJECT,
-    PASSWORD_CHANGED_SUBJECT,
-    render_confirm_email,
-    render_email_changed_email,
-    render_google_connected_email,
-    render_google_disconnected_email,
-    render_password_changed_email,
+    account_emails_in,
 )
 from src.modules.identity.application.contracts import (
     AccountLoginThrottle,
@@ -48,6 +39,7 @@ from src.modules.identity.domain.exceptions import (
 from src.modules.identity.domain.value_objects.email import Email
 from src.modules.identity.domain.value_objects.google_identity import GoogleIdentity
 from src.shared.domain import UserId
+from src.shared.language import Language
 
 security_logger = structlog.get_logger("security")
 
@@ -82,6 +74,7 @@ class AccountService:
         account_login_throttle: AccountLoginThrottle | None = None,
         subscriptions: Subscriptions | None = None,
         frontend_url: str = "http://localhost:3000",
+        language: Language = Language.ENGLISH,
     ) -> None:
         self._unit_of_work = unit_of_work
         self._password_hasher = password_hasher
@@ -89,7 +82,7 @@ class AccountService:
         self._compromised_password_checker = compromised_password_checker
         self._account_login_throttle = account_login_throttle
         self._subscriptions = subscriptions
-        self._frontend_url = frontend_url.rstrip("/")
+        self._texts = account_emails_in(language, frontend_url)
 
     async def get_account(self, user_id: UserId) -> Account:
         async with self._unit_of_work.transaction() as work:
@@ -130,8 +123,7 @@ class AccountService:
                 EmailDeliveryMessage.create(
                     user.id,
                     user.email,
-                    PASSWORD_CHANGED_SUBJECT,
-                    render_password_changed_email(self._frontend_url, now),
+                    self._texts.password_changed(now),
                 )
             )
         security_logger.info("security_event_password_changed")
@@ -164,8 +156,7 @@ class AccountService:
                 EmailDeliveryMessage.create(
                     user.id,
                     address,
-                    CONFIRM_EMAIL_SUBJECT,
-                    render_confirm_email(self._frontend_url, raw_token),
+                    self._texts.confirm_email(raw_token),
                 )
             )
         security_logger.info("security_event_email_change_requested")
@@ -197,10 +188,7 @@ class AccountService:
                 EmailDeliveryMessage.create(
                     user.id,
                     old_email,
-                    EMAIL_CHANGED_SUBJECT,
-                    render_email_changed_email(
-                        self._frontend_url, user.email.value, now
-                    ),
+                    self._texts.email_changed(user.email.value, now),
                 )
             )
         security_logger.info("security_event_email_changed")
@@ -222,10 +210,7 @@ class AccountService:
                 EmailDeliveryMessage.create(
                     user.id,
                     user.email,
-                    GOOGLE_CONNECTED_SUBJECT,
-                    render_google_connected_email(
-                        self._frontend_url, identity.email.value, now
-                    ),
+                    self._texts.google_connected(identity.email.value, now),
                 )
             )
         security_logger.info("security_event_google_connected")
@@ -246,9 +231,8 @@ class AccountService:
                 EmailDeliveryMessage.create(
                     user.id,
                     user.email,
-                    GOOGLE_DISCONNECTED_SUBJECT,
-                    render_google_disconnected_email(
-                        self._frontend_url, google.identity.email.value, self._clock()
+                    self._texts.google_disconnected(
+                        google.identity.email.value, self._clock()
                     ),
                 )
             )

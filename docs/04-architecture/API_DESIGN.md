@@ -198,6 +198,8 @@ The login request contains:
 - `identifier` (email address or username)
 - `password`
 
+The emails that follow a request to `/auth` are written in the language of its `Accept-Language` header, or in English if there is no translation. Every request of the website names the language of the page there.
+
 Registration returns the created account's public profile and does not establish an authentication session. Login returns `access_token`, `token_type`, and `expires_in`, and establishes a session using the token transport defined in `AUTHENTICATION_AND_SECURITY.md`.
 
 The verification email links to the frontend at `{FRONTEND_URL}/verify-email?token=<url-encoded-token>`. The frontend extracts the token and submits it to the API; the backend never consumes a token from a `GET` request. Email verification accepts the single-use token in the request body:
@@ -430,6 +432,7 @@ The API only stores the settings; the frontend applies them. A change to the tim
 | `time_precision` | `SECONDS`, `CENTISECONDS`, `MILLISECONDS` | `CENTISECONDS` | The smallest unit shown. Times are measured and stored in milliseconds regardless |
 | `auto_save_solves` | boolean | `true` | Saves every solve when it ends. If it is off, a solve is saved only on request |
 | `theme` | `DEVICE`, `LIGHT`, `DARK` | `DEVICE` | Whether the sheets of the pages are light or dark. `DEVICE` follows the device or the browser |
+| `language` | `en` | `null` | The language of the website and of the reminders. `null` means that the user has not chosen one yet |
 | `starting_point` | `CANNOT_SOLVE`, `ONE_MINUTE`, `THIRTY_SECONDS`, `TWENTY_SECONDS`, `TWELVE_SECONDS`, `SKIPPED` | `null` | How fast the user solves a cube, asked once after signing up. It decides what the app shows first. `null` means that the user has not been asked yet; it cannot be sent |
 
 The three settings after `inspection` have an effect only while inspection is on. The defaults are how the timer works for visitors, who have no settings.

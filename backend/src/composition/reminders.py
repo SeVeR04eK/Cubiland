@@ -14,7 +14,10 @@ from src.composition.task_session import task_session
 from src.composition.user_profiles import current_user_id
 from src.core.config import settings
 from src.infrastructure.database.session import get_session
-from src.modules.identity.application.email_outbox import EmailDeliveryMessage
+from src.modules.identity.application.email_outbox import (
+    EmailDeliveryMessage,
+    EmailText,
+)
 from src.modules.identity.infrastructure.email_outbox_repository import (
     SqlAlchemyEmailOutboxRepository,
 )
@@ -39,9 +42,11 @@ from src.modules.reminders.infrastructure.unit_of_work import (
 from src.modules.reminders.presentation.router import build_router
 from src.modules.user_profiles.infrastructure.repositories import (
     SqlAlchemyUserProfileRepository,
+    SqlAlchemyUserSettingsRepository,
 )
 from src.shared.clock import Clock, SystemClock
 from src.shared.domain import UserId
+from src.shared.language import Language
 
 
 class StoredLearners:
@@ -50,6 +55,7 @@ class StoredLearners:
     def __init__(self, session: AsyncSession, clock: Clock) -> None:
         self._users = SqlAlchemyUserRepository(session)
         self._profiles = SqlAlchemyUserProfileRepository(session)
+        self._settings = SqlAlchemyUserSettingsRepository(session)
         self._lessons = NextLessonService(SqlAlchemyLearningUnitOfWork(session))
         self._premium = SqlAlchemyPremiumAccountRepository(session)
         self._clock = clock
@@ -78,7 +84,12 @@ class StoredLearners:
             if following
             else None,
             has_lessons_left=state.has_lessons_left,
+            language=await self._language(user_id),
         )
+
+    async def _language(self, user_id: UserId) -> Language:
+        user_settings = await self._settings.get(user_id)
+        return (user_settings and user_settings.data.language) or Language.ENGLISH
 
     async def _has_premium(self, user_id: UserId) -> bool:
         if not settings.premium_enabled:
@@ -99,7 +110,10 @@ class OutboxReminderEmails:
             return
         await self._outbox.add(
             EmailDeliveryMessage.create(
-                user_id, user.email, email.subject, email.body, email.unsubscribe_url
+                user_id,
+                user.email,
+                EmailText(email.subject, email.body),
+                email.unsubscribe_url,
             )
         )
 

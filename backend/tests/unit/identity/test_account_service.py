@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, Mock, call
 import pytest
 
 from src.modules.identity.application.account_emails import (
-    render_password_changed_email,
+    account_emails_in,
 )
 from src.modules.identity.application.account_service import AccountService
 from src.modules.identity.application.email_outbox import EmailDeliveryMessage
@@ -26,6 +26,7 @@ from src.modules.identity.domain.exceptions import (
 from src.modules.identity.domain.value_objects.email import Email
 from src.modules.identity.domain.value_objects.password_hash import PasswordHash
 from src.shared.domain import UserId
+from src.shared.language import Language
 from tests.unit.identity.fakes import (
     NOW,
     USER_ID,
@@ -276,11 +277,10 @@ def _change_password_meanwhile(work) -> None:
 
 
 def test_password_changed_email_names_the_moment() -> None:
-    body = render_password_changed_email(
-        "https://cubiland.example", datetime(2026, 12, 5, 7, 4, tzinfo=UTC)
-    )
+    texts = account_emails_in(Language.ENGLISH, "https://cubiland.example")
+    email = texts.password_changed(datetime(2026, 12, 5, 7, 4, tzinfo=UTC))
 
-    assert "on 5 December 2026 at 07:04 UTC" in body
+    assert "on 5 December 2026 at 07:04 UTC" in email.body
 
 
 def _requested(**adapters):

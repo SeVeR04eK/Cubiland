@@ -14,6 +14,7 @@ from src.modules.user_profiles.domain import (
     UserSettings,
 )
 from src.shared.domain import UserId
+from src.shared.language import Language
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -21,7 +22,8 @@ class SettingsChanges:
     """The settings a partial update supplies.
 
     ``None`` keeps the current value. It cannot be mistaken for a choice: only
-    the starting point can have no value, and nobody can choose that.
+    the language and the starting point can have no value, and nobody can choose
+    that.
     """
 
     inspection: Inspection | None = None
@@ -34,6 +36,7 @@ class SettingsChanges:
     time_precision: TimePrecision | None = None
     auto_save_solves: bool | None = None
     theme: Theme | None = None
+    language: Language | None = None
     starting_point: StartingPoint | None = None
 
     def apply_to(self, data: SettingsData) -> SettingsData:

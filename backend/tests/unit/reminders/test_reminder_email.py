@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import UTC, datetime, time
 from uuid import UUID
 
@@ -7,6 +8,7 @@ from src.modules.reminders.application.contracts import Learner, NextLesson
 from src.modules.reminders.application.reminder_email import render_reminder
 from src.modules.reminders.domain import LessonReminder, ReminderSchedule
 from src.shared.domain import UserId
+from src.shared.language import Language
 
 SITE = "https://cubiland.test"
 REMINDER = LessonReminder(
@@ -28,6 +30,7 @@ LEARNER = Learner(
         lesson_count=9,
     ),
     has_lessons_left=True,
+    language=Language.ENGLISH,
 )
 
 
@@ -62,7 +65,11 @@ def test_the_email_names_the_next_lesson_and_how_to_stop() -> None:
 
 def test_a_new_user_still_chooses_a_course() -> None:
     learner = Learner(
-        name="Marta", last_lesson_at=None, next_lesson=None, has_lessons_left=True
+        name="Marta",
+        last_lesson_at=None,
+        next_lesson=None,
+        has_lessons_left=True,
+        language=Language.ENGLISH,
     )
     email = render_reminder(SITE, learner, REMINDER)
 
@@ -87,3 +94,12 @@ def test_the_last_email_says_that_it_is_the_last() -> None:
 
     assert "This is the last reminder, because there was no lesson after the 4" in body
     assert "stop-reminders" not in body
+
+
+@pytest.mark.parametrize("language", Language)
+def test_every_language_leads_to_the_lesson_and_out(language: Language) -> None:
+    email = render_reminder(SITE, replace(LEARNER, language=language), REMINDER)
+
+    assert "Second layer" in email.subject
+    for path in [f"courses/{UUID(int=1)}/lessons/{UUID(int=2)}", "stop-reminders?code"]:
+        assert f"{SITE}/{path}" in email.body
