@@ -16,6 +16,7 @@ import {
 
 import type { Penalty, TimedSolve } from '../api/types';
 import { resultOf } from '../lib/averages';
+import { offerUndo } from '../lib/offerUndo';
 import { remarkOn, type Standing } from '../lib/remark';
 import { changePenalty } from '../model/changePenalty';
 import { deleteSolve, restoreSolve } from '../model/deleteSolve';
@@ -155,7 +156,7 @@ export function MemberTimer({ userId }: { userId: string }) {
         });
       }
     }
-    toast.success('Solve deleted', { action: { label: 'Undo', onSelect: () => void undo() } });
+    offerUndo(() => void undo());
   }
 
   function closeSessions() {

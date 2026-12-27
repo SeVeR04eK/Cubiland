@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { ApiError } from '@/services/api';
 import { toast } from '@/shared/ui';
 
+import { offerUndo } from '../lib/offerUndo';
+
 import { forgetSolve, showChangedSolve } from '../api/queries';
 import { updateSolve } from '../api/solvingApi';
 import type { Penalty, Solve, SolveNotes } from '../api/types';
@@ -72,9 +74,7 @@ export function useSolveChanges() {
     /** Rejects when that failed. Afterwards a message offers to bring it back. */
     remove: async (solve: Solve) => {
       await deleteSolve(queryClient, solve);
-      toast.success('Solve deleted', {
-        action: { label: 'Undo', onSelect: () => void undo(solve) },
-      });
+      offerUndo(() => void undo(solve));
     },
   };
 }

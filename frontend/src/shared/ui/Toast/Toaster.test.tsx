@@ -97,6 +97,20 @@ describe('Toaster', () => {
     ]);
   });
 
+  it('drops a message that closes by itself before one with an action', () => {
+    render(<Toaster />);
+    const action = { label: 'Undo', onSelect: vi.fn() };
+    act(() => {
+      toast.success('Solve deleted', { action });
+      toast.success('First');
+      toast.success('Second');
+      toast.success('Third');
+    });
+
+    expect(screen.queryByText('First')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument();
+  });
+
   it('honours a custom duration', async () => {
     render(<Toaster />);
 
@@ -108,6 +122,18 @@ describe('Toaster', () => {
     });
 
     expect(screen.queryByText('Copied')).not.toBeInTheDocument();
+  });
+
+  it('leaves time to reach an action', async () => {
+    render(<Toaster />);
+    act(() => {
+      toast.success('Solve deleted', { action: { label: 'Undo', onSelect: vi.fn() } });
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(DEFAULT_TOAST_DURATION * 10);
+    });
+
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument();
   });
 
   it('offers an action, which also closes the message', async () => {

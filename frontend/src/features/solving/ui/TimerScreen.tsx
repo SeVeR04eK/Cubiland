@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect } from 'react';
 
 import { type TimerSettings, useTimeDecimals, useTimerSettings } from '@/features/settings';
 import { cx } from '@/shared/lib/cx';
@@ -9,6 +9,7 @@ import type { TimedSolve } from '../api/types';
 import { formatMeasured, formatResult, formatTime, MAX_DURATION_MS } from '../lib/formatTime';
 import { formatInspection, INSPECTION_SECONDS } from '../lib/inspection';
 import { newId } from '../lib/newId';
+import { endUndo } from '../lib/offerUndo';
 import { prepareSound } from '../lib/sound';
 import { lengthsOf, STEP_COUNTS, stepTimes } from '../lib/steps';
 import { useTimeEntry } from '../model/timeEntry';
@@ -97,6 +98,7 @@ export function TimerScreen({
   });
   /** It is saved even with auto-save off: whoever types a time wants to keep it. */
   function saveTyped(durationMs: number) {
+    endUndo();
     onSolve(
       {
         id: newId(),
@@ -113,6 +115,9 @@ export function TimerScreen({
 
   const { phase, inspectedFrom, startedAt, stepEnds } = attempt;
   const running = phase === 'running';
+  useEffect(() => {
+    if (running) endUndo();
+  }, [running]);
   const inspecting = inspectedFrom !== null;
   const inspects = settings.inspection !== 'OFF';
   const call = useInspectionAlerts(attempt.settings.inspection_alerts ? inspectedFrom : null);

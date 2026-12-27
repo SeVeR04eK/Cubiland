@@ -5,10 +5,11 @@ import { useTimeDecimals, useTimerSettings } from '@/features/settings';
 import { countOf } from '@/shared/lib/countOf';
 import { USUAL_PUZZLE } from '@/shared/lib/puzzles';
 import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
-import { ButtonLink, LinkButton, TextLink, toast } from '@/shared/ui';
+import { ButtonLink, LinkButton, TextLink } from '@/shared/ui';
 
 import type { TimedSolve } from '../api/types';
 import { calculateStatistics, resultOf } from '../lib/averages';
+import { offerUndo } from '../lib/offerUndo';
 import { remarkOn, type Standing } from '../lib/remark';
 import { useUnsavedSolves } from '../model/unsavedSolves';
 import { useGivenScramble } from '../model/useGivenScramble';
@@ -57,9 +58,7 @@ export function VisitorTimer() {
 
   function remove(solve: TimedSolve) {
     deleteVisitorSolve(solve.id);
-    toast.success('Solve deleted', {
-      action: { label: 'Undo', onSelect: () => addVisitorSolve(solve) },
-    });
+    offerUndo(() => addVisitorSolve(solve));
   }
 
   return (

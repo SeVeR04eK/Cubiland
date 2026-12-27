@@ -43,6 +43,7 @@ export {
 } from './lib/formatTime';
 export { distanceTo, formatTarget, GOALS, goalTitle } from './lib/goals';
 export { newId } from './lib/newId';
+export { endUndo } from './lib/offerUndo';
 export { parseTime } from './lib/parseTime';
 export type { CubeToScramble } from './lib/scrambleTo';
 export { puzzlesOf, type SolveSource, sourceQuery, sourceSearch } from './lib/solveSource';

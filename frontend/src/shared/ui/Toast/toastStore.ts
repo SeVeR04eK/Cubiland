@@ -23,7 +23,8 @@ export interface ToastOptions {
   action?: ToastAction;
   /**
    * Milliseconds before the toast closes itself; null keeps it until it is
-   * dismissed. Errors default to null so they are not missed.
+   * dismissed. That is the default for errors, so that they are not missed, and
+   * for toasts with an action, because some users need long to reach it.
    */
   duration?: number | null;
 }
@@ -36,7 +37,7 @@ interface ToastState {
 
 export const DEFAULT_TOAST_DURATION = 5000;
 // Older toasts are dropped beyond this, so a burst of events stays readable.
-// Errors are dropped last, since they stay until the user dismisses them.
+// Those that stay until the user dismisses them are dropped last.
 const MAX_TOASTS = 3;
 
 let nextId = 1;
@@ -57,7 +58,7 @@ export const useToastStore = create<ToastState>()((set, get) => ({
     const duration =
       options.duration !== undefined
         ? options.duration
-        : tone === 'error'
+        : tone === 'error' || options.action
           ? null
           : DEFAULT_TOAST_DURATION;
     const toast: Toast = {
@@ -71,8 +72,8 @@ export const useToastStore = create<ToastState>()((set, get) => ({
 
     const kept = [...get().toasts, toast];
     while (kept.length > MAX_TOASTS) {
-      const oldestNonError = kept.findIndex((existing) => existing.tone !== 'error');
-      const [dropped] = kept.splice(Math.max(oldestNonError, 0), 1);
+      const oldestPassing = kept.findIndex((existing) => !existing.persistent);
+      const [dropped] = kept.splice(Math.max(oldestPassing, 0), 1);
       if (dropped) clearTimer(dropped.id);
     }
     set({ toasts: kept });

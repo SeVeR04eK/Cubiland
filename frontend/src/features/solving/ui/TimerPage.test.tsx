@@ -523,22 +523,21 @@ describe('TimerPage', () => {
       expect(screen.getByRole('button', { name: 'DNF' })).toBeDisabled();
     });
 
-    it('leaves the clock to a solve that ended before Undo', async () => {
+    it('takes the offer to undo away with the next solve', async () => {
       setAuthState('authenticated');
-      const api = stubSolvingApi();
+      stubSolvingApi();
       renderTimer();
       await screen.findByRole('button', { name: 'Session 1' });
       await timeSolve(12_340);
       await saved();
       await userEvent.click(within(stage()).getByRole('button', { name: 'Delete' }));
       await screen.findByText('Solve deleted');
+
       await timeSolve(15_000);
 
-      await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
-
-      await waitFor(() => expect(api.solves).toHaveLength(2));
+      expect(screen.queryByText('Solve deleted')).not.toBeInTheDocument();
       expect(time()).toBe('15.00');
-      await waitFor(() => expect(solves()).toEqual(['2 15.00', '1 PB12.34']));
+      await waitFor(() => expect(solves()).toEqual(['1 PB15.00']));
     });
 
     it('keeps the solve when it cannot be deleted', async () => {
@@ -619,9 +618,9 @@ describe('TimerPage', () => {
     it('brings a deleted solve back to its place', async () => {
       renderTimer();
       await timeSolve(12_000);
-      await userEvent.click(within(stage()).getByRole('button', { name: 'Delete' }));
-      expect(solves()).toEqual([]);
       await timeSolve(10_000);
+      await userEvent.click(within(stage()).getByRole('button', { name: 'Delete' }));
+      expect(solves()).toEqual(['1 12.00']);
 
       await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
 
