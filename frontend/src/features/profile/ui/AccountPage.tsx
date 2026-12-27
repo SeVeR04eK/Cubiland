@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { pictureOf, useAuthStore } from '@/features/identity';
 import { LessonActivity, useCourseList } from '@/features/learning';
+import { LessonReminders, reminderQuery } from '@/features/reminders';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { ButtonLink } from '@/shared/ui';
 
@@ -19,6 +20,7 @@ export function AccountPage() {
   usePageTitle('Account');
   const user = useAuthStore((state) => state.user);
   const lessons = useCourseList();
+  const reminder = useQuery(reminderQuery());
   const devices = useQuery(sessionsQuery());
   // Signing out empties the store just before the guard leaves this page.
   if (!user) return null;
@@ -40,8 +42,9 @@ export function AccountPage() {
           </h2>
           <LessonActivity />
         </section>
+        <LessonReminders headingClassName={styles.signOutHeading} />
         {/* Only once the lists above have their height, so that these buttons never move. */}
-        {(!lessons.isPending || lessons.hasFailed) && (
+        {(!lessons.isPending || lessons.hasFailed) && !reminder.isLoading && (
           <>
             <SigningOut />
             <SignedInDevices />

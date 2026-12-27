@@ -55,6 +55,7 @@ function stubAccount(answers: Parameters<typeof stubApi>[0] = {}) {
     {
       '/auth/account': { status: 200, body: { email: EMAIL } },
       '/auth/sessions': { status: 200, body: SESSIONS },
+      '/learning/reminder': { status: 200, body: { reminder: null } },
       ...answers,
     },
     { opened: ['notation'] },
