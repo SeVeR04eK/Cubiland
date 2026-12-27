@@ -35,3 +35,7 @@ class UsernameUnavailableError(Exception):
 
     def __init__(self, message: str = "Username is already in use.") -> None:
         super().__init__(message)
+
+
+class SubscriptionNotEndedError(Exception):
+    """Raised when the user would go on paying for an account that is deleted."""

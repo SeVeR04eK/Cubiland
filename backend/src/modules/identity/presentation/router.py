@@ -25,6 +25,7 @@ from src.modules.identity.application.exceptions import (
     EmailDeliveryError,
     InvalidAccountProfileError,
     PasswordResetOutboxPersistenceError,
+    SubscriptionNotEndedError,
     UsernameUnavailableError,
 )
 from src.modules.identity.application.password_reset_service import (
@@ -149,7 +150,11 @@ def _confirmed_change() -> Iterator[None]:
     except LoginRateLimitExceededError:
         security_logger.warning("security_event_login_account_throttled")
         raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS) from None
-    except AccountThrottleUnavailableError, CompromisedPasswordCheckUnavailableError:
+    except (
+        AccountThrottleUnavailableError,
+        CompromisedPasswordCheckUnavailableError,
+        SubscriptionNotEndedError,
+    ):
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE) from None
 
 

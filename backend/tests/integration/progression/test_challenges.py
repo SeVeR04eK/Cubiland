@@ -75,6 +75,11 @@ class Week:
     user: UserId
     session_id: Any
     clock: SetClock
+    # The first week with all challenges. By default, there is no Premium.
+    all_since: date | None = date.min
+
+    async def since(self, _user_id: UserId) -> date | None:
+        return self.all_since
 
     async def store(self, *models: Any) -> None:
         async with self.sessions.begin() as session:
@@ -130,7 +135,7 @@ class Week:
 
     async def challenges(self) -> dict[str, tuple[int, datetime | None]]:
         async with self.sessions() as session:
-            own = await _service(session, self.clock).get_own(self.user)
+            own = await self._service(session).get_own(self.user)
         return {
             status.challenge.kind.value: (status.current, status.completed_at)
             for status in own.challenges
@@ -138,17 +143,24 @@ class Week:
 
     async def completed(self) -> list[tuple[date, str]]:
         async with self.sessions() as session:
-            items = await _service(session, self.clock).list_completed(self.user)
+            items = await self._service(session).list_completed(self.user)
         return [(item.week, item.kind.value) for item in items]
 
+    async def locked(self) -> list[str]:
+        async with self.sessions() as session:
+            own = await self._service(session).get_own(self.user)
+        return [
+            status.challenge.kind.value for status in own.challenges if status.is_locked
+        ]
 
-def _service(session: AsyncSession, clock: SetClock) -> ChallengeService:
-    reader = WeekReader(
-        solves=SqlAlchemySolveResultRepository(session),
-        attempts=SqlAlchemyAlgorithmAttemptRepository(session),
-        drills=SqlAlchemyDrillResultRepository(session),
-    )
-    return ChallengeService(reader, SqlAlchemyProgressionUnitOfWork(session), clock)
+    def _service(self, session: AsyncSession) -> ChallengeService:
+        reader = WeekReader(
+            solves=SqlAlchemySolveResultRepository(session),
+            attempts=SqlAlchemyAlgorithmAttemptRepository(session),
+            drills=SqlAlchemyDrillResultRepository(session),
+        )
+        work = SqlAlchemyProgressionUnitOfWork(session)
+        return ChallengeService(reader, work, self.clock, self)
 
 
 def _user_with_session(user: UserId, session_id: Any) -> list[Any]:
@@ -274,6 +286,35 @@ async def test_a_completed_challenge_stays(week: Week) -> None:
     assert await week.completed() == [(WEEK, "SOLVES")]
 
 
+async def test_without_premium_only_the_first_challenge_counts(week: Week) -> None:
+    week.all_since = None
+    await week.solve(*(_at(22, 10, minute) for minute in range(50)))
+    await week.finish_drills(*(_at(22, 10, minute) for minute in range(5)))
+
+    assert await week.completed() == [(WEEK, "SOLVES")]
+    assert await week.locked() == ["SOLVE_DAYS", "DRILLS"]
+
+
+async def test_premium_opens_the_challenges_from_the_week_it_began(week: Week) -> None:
+    week.all_since = NEXT_WEEK
+    week.clock.time = _at(29)
+    await week.finish_drills(*(_at(22, 10, minute) for minute in range(5)))
+    await week.finish_drills(*(_at(28, 10, minute) for minute in range(3)))
+
+    assert await week.completed() == [(NEXT_WEEK, "DRILLS")]
+    assert await week.locked() == []
+
+
+async def test_challenge_stays_completed_when_premium_ends(week: Week) -> None:
+    await week.finish_drills(*(_at(22, 10, minute) for minute in range(5)))
+    assert await week.completed() == [(WEEK, "DRILLS")]
+
+    week.all_since = None
+
+    assert await week.completed() == [(WEEK, "DRILLS")]
+    assert await week.locked() == ["SOLVE_DAYS"]
+
+
 async def test_solves_in_the_future_complete_nothing(week: Week) -> None:
     await week.solve(*(_at(29, 10, minute) for minute in range(59)))
     await week.solve(*(_at(29, 11, minute) for minute in range(59)))
@@ -323,6 +364,7 @@ async def test_the_api_shows_the_week_to_everyone_and_the_progress_to_users(
         public["starts_at"]
     ) == timedelta(weeks=1)
     assert own.pop("completed_count") == 0
+    assert [item.pop("is_locked") for item in own["items"]] == [False] * 3
     progress = [
         (item.pop("current"), item.pop("completed_at")) for item in own["items"]
     ]

@@ -17,6 +17,7 @@ from src.modules.progression.domain.challenges import (
     ChallengeKind,
     CompletedChallenge,
     challenges_of,
+    free_challenges_of,
 )
 from src.modules.progression.domain.exceptions import (
     InvalidGoalError,
@@ -58,5 +59,6 @@ __all__ = [
     "ProgressionDomainError",
     "Unit",
     "challenges_of",
+    "free_challenges_of",
     "level_at",
 ]

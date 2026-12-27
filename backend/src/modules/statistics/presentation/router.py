@@ -30,11 +30,13 @@ type SessionId = Annotated[
 
 def build_router(
     current_user_id: CurrentUserIdDependency,
+    premium_user_id: CurrentUserIdDependency,
     statistics_service: StatisticsServiceDependency,
 ) -> APIRouter:
     """Build the statistics routes.
 
-    The composition root passes in the authentication, as for Solving, and the
+    The composition root passes in the authentication, as for Solving, also for
+    what only users with Premium may see, and the
     service, because only it may connect Statistics to the solves it reads.
     Statistics of a session that the user does not have are empty, like its
     solve history.
@@ -95,10 +97,11 @@ def build_router(
                 )
             ),
         ],
-        user_id: Annotated[UserId, Depends(current_user_id)],
+        user_id: Annotated[UserId, Depends(premium_user_id)],
         service: Annotated[StatisticsService, Depends(statistics_service)],
         session_id: SessionId = None,
     ) -> MonthsResponse:
+        """The long-term trend, which belongs to Premium."""
         months = await service.get_months(user_id, session_id, ZoneInfo(time_zone))
         return MonthsResponse(
             months=[MonthResponse.from_month(month) for month in months]

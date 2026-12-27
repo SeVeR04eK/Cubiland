@@ -16,6 +16,7 @@ from src.modules.identity.application.contracts import (
     CompromisedPasswordChecker,
     IdentityClock,
     PasswordHasher,
+    Subscriptions,
 )
 from src.modules.identity.application.email_outbox import EmailDeliveryMessage
 from src.modules.identity.application.link_tokens import (
@@ -64,6 +65,7 @@ class AccountService:
         clock: IdentityClock,
         compromised_password_checker: CompromisedPasswordChecker | None = None,
         account_login_throttle: AccountLoginThrottle | None = None,
+        subscriptions: Subscriptions | None = None,
         frontend_url: str = "http://localhost:3000",
     ) -> None:
         self._unit_of_work = unit_of_work
@@ -71,6 +73,7 @@ class AccountService:
         self._clock = clock.now
         self._compromised_password_checker = compromised_password_checker
         self._account_login_throttle = account_login_throttle
+        self._subscriptions = subscriptions
         self._frontend_url = frontend_url.rstrip("/")
 
     async def get_account(self, user_id: UserId) -> Account:
@@ -197,6 +200,9 @@ class AccountService:
         The rows of the other modules go with the account in the database.
         """
         confirmed = await self._confirm_password(user_id, password, client_ip)
+        if self._subscriptions is not None:
+            # First, because nobody could end it once the account is gone.
+            await self._subscriptions.end(user_id)
         async with self._unit_of_work.transaction() as work:
             user = await work.users.get_by_id_for_update(user_id)
             if user is None or user.password_hash != confirmed.password_hash:

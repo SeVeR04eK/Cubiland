@@ -115,6 +115,32 @@ def test_object_storage_needs_all_of_its_settings_or_none() -> None:
         assert settings.s3_endpoint is None and settings.s3_secret_access_key is None
 
 
+def test_premium_needs_everything_that_a_payment_takes() -> None:
+    stripe = {
+        "STRIPE_SECRET_KEY": "sk_test_1",
+        "STRIPE_WEBHOOK_SECRET": "whsec_1",
+        "STRIPE_PRICE_MONTHLY": "price_1",
+        "STRIPE_PRICE_YEARLY": "price_2",
+    }
+    environment = {
+        "DATABASE_URL": "postgresql+asyncpg://localhost:5432/cubiland",
+        "PREMIUM_ENABLED": "true",
+        **stripe,
+    }
+    with patch.dict(os.environ, environment, clear=True):
+        assert _settings_from_env_file(None).premium_enabled
+
+    blank = {name: "" for name in stripe}
+    for incomplete in ({"STRIPE_PRICE_YEARLY": ""}, blank):
+        with patch.dict(os.environ, environment | incomplete, clear=True):
+            with pytest.raises(ValidationError, match="PREMIUM_ENABLED=true needs"):
+                _settings_from_env_file(None)
+
+    off = environment | blank | {"PREMIUM_ENABLED": "false"}
+    with patch.dict(os.environ, off, clear=True):
+        assert _settings_from_env_file(None).stripe_secret_key is None
+
+
 def test_resend_provider_requires_explicit_credentials() -> None:
     environment = {
         "DATABASE_URL": "postgresql+asyncpg://localhost:5432/cubiland",

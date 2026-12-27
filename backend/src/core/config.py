@@ -72,6 +72,13 @@ class Settings(BaseSettings):
     # Off until someone looks after what users write to each other.
     chat_enabled: bool = False
 
+    # Off until people can pay. Everything is free for everyone until then.
+    premium_enabled: bool = False
+    stripe_secret_key: SecretStr | None = None
+    stripe_webhook_secret: SecretStr | None = None
+    stripe_price_monthly: str | None = None
+    stripe_price_yearly: str | None = None
+
     # Where uploaded pictures are stored. Without it, nobody can upload any.
     s3_endpoint: str | None = None
     s3_access_key_id: SecretStr | None = None
@@ -114,10 +121,14 @@ class Settings(BaseSettings):
         "s3_access_key_id",
         "s3_secret_access_key",
         "s3_bucket",
+        "stripe_secret_key",
+        "stripe_webhook_secret",
+        "stripe_price_monthly",
+        "stripe_price_yearly",
         mode="before",
     )
     @classmethod
-    def treat_blank_storage_as_missing(cls, value: object) -> object:
+    def treat_blank_as_missing(cls, value: object) -> object:
         """A copied template leaves the lines empty instead of out."""
         return None if isinstance(value, str) and not value.strip() else value
 
@@ -134,6 +145,23 @@ class Settings(BaseSettings):
             raise ValueError(
                 "S3_ENDPOINT, S3_BUCKET, S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY "
                 "belong together: set all of them, or none."
+            )
+        return self
+
+    @model_validator(mode="after")
+    def validate_payments(self) -> "Settings":
+        """Nobody should reach a page where they cannot pay, or pay for nothing."""
+        needed = (
+            self.stripe_secret_key,
+            self.stripe_webhook_secret,
+            self.stripe_price_monthly,
+            self.stripe_price_yearly,
+        )
+        if (any(needed) or self.premium_enabled) and not all(needed):
+            raise ValueError(
+                "PREMIUM_ENABLED=true needs STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, "
+                "STRIPE_PRICE_MONTHLY and STRIPE_PRICE_YEARLY. They belong together: "
+                "set all of them, or none."
             )
         return self
 

@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from src.core.rate_limiting import limiter
 from src.main import api_app
 from src.modules.identity.application.account_service import Account
+from src.modules.identity.application.exceptions import SubscriptionNotEndedError
 from src.modules.identity.domain.entities.user import User
 from src.modules.identity.domain.exceptions import (
     AccountThrottleUnavailableError,
@@ -235,6 +236,18 @@ def test_account_is_not_deleted_with_a_wrong_password(
     response = client.post(DELETE, json={"password": "a wrong passphrase"})
 
     assert response.status_code == 400
+    assert "set-cookie" not in response.headers
+
+
+def test_account_is_not_deleted_while_its_subscription_runs(
+    client: TestClient, accounts: AccountStub
+) -> None:
+    _sign_in(OWNER)
+    accounts.failure = SubscriptionNotEndedError()
+
+    response = client.post(DELETE, json={"password": "a correct passphrase"})
+
+    assert response.status_code == 503
     assert "set-cookie" not in response.headers
 
 

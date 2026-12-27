@@ -129,6 +129,9 @@ class WeekResponse(BaseModel):
 class OwnChallengeResponse(ChallengeResponse):
     current: int = Field(description="Can be more than the target.")
     completed_at: datetime | None
+    is_locked: bool = Field(
+        description="Whether it needs Premium, which the user does not have."
+    )
 
 
 class OwnChallengesResponse(BaseModel):
@@ -148,6 +151,7 @@ class OwnChallengesResponse(BaseModel):
                     target=status.challenge.target,
                     current=status.current,
                     completed_at=status.completed_at,
+                    is_locked=status.is_locked,
                 )
                 for status in own.challenges
             ],
