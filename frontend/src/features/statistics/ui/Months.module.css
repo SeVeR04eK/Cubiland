@@ -59,6 +59,8 @@
   height: 20px;
   border-radius: 5px;
   background-color: var(--accent);
+  /* The colour is all there is to see. */
+  forced-color-adjust: none;
 }
 
 .more {

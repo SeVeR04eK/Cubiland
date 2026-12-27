@@ -96,6 +96,24 @@ svg {
   border: 0;
 }
 
+/*
+ * With the contrast themes of Windows the system takes the colours. What is chosen
+ * can then only be told by the colours that the user has chosen for this.
+ */
+@media (forced-colors: active) {
+  [aria-pressed='true'],
+  [aria-current='true'],
+  [aria-current='step'] {
+    background-color: Highlight !important;
+    color: HighlightText !important;
+    forced-color-adjust: none;
+  }
+
+  :is([aria-pressed='true'], [aria-current='true'], [aria-current='step']) * {
+    color: inherit !important;
+  }
+}
+
 /* Respect the system Reduced Motion setting: state changes apply at once. */
 @media (prefers-reduced-motion: reduce) {
   *,

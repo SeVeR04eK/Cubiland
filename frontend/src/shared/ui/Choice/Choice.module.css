@@ -96,3 +96,15 @@
     padding-inline: 10px;
   }
 }
+
+@media (forced-colors: active) {
+  .choice {
+    outline: 1px solid ButtonBorder;
+  }
+
+  [data-ground] .selected {
+    background-color: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}

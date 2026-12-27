@@ -9,6 +9,7 @@
 .filters > .session {
   flex: 0 1 auto;
   min-width: 80px;
+  max-width: 260px;
 }
 
 .others {

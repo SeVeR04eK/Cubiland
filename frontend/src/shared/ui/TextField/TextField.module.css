@@ -123,3 +123,15 @@
   flex: none;
   margin-top: 1px;
 }
+
+/* There are no shadows then, so the edge needs a line of its own. */
+@media (forced-colors: active) {
+  .control {
+    outline: 1px solid ButtonBorder;
+    outline-offset: -1px;
+  }
+
+  .control:focus-within:has(.input:focus) {
+    outline: 3px solid Highlight;
+  }
+}

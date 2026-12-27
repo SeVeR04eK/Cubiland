@@ -73,6 +73,8 @@
   margin-inline: auto;
   border-radius: 4px 4px 0 0;
   background-color: var(--accent);
+  /* The colour is all there is to see. */
+  forced-color-adjust: none;
 }
 
 .dayShown {
@@ -110,6 +112,8 @@
   height: 6px;
   border-radius: 3px;
   background-color: var(--accent);
+  /* The colour is all there is to see. */
+  forced-color-adjust: none;
 }
 
 @media (max-width: 767px) {
