@@ -400,7 +400,7 @@ The backend validates allowed values. The frontend must not be treated as the so
 |---|---|---|---|
 | GET | `/users/me/data` | Download everything that is kept about the user | Authenticated |
 
-The answer is one JSON object, sent as the attachment `cubiland-data.json`. `exported_at` is the time of the download. Every other member is a list of records, also where there is only one: `account`, `email_changes`, `sign_ins`, `profile`, `settings`, `lessons`, `solve_sessions`, `solves`, `algorithm_attempts`, `algorithm_marks`, `chosen_algorithms`, `drill_results`, `achievements`, `goals`, `challenges`, `competitions`, `coins`, `look`, `friends`, and `reports`.
+The answer is one JSON object, sent as the attachment `cubiland-data.json`. `exported_at` is the time of the download. Every other member is a list of records, also where there is only one: `account`, `email_changes`, `sign_ins`, `profile`, `settings`, `lessons`, `solve_sessions`, `solves`, `algorithm_attempts`, `algorithm_marks`, `chosen_algorithms`, `drill_results`, `achievements`, `goals`, `challenges`, `competitions`, `coins`, `look`, `friends`, `messages`, and `reports`.
 
 All lists describe the same moment. Hashes of passwords and tokens are left out, and so are the emails that were sent to the user. The answer is sent while it is read from the database, so a failure in the middle ends it early and the JSON is then not complete.
 
@@ -1225,15 +1225,16 @@ The newest day and the highest counts come first. Every day of the period is the
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/admin/reports` | List the reports about profiles, the oldest first |
+| GET | `/admin/reports` | List the reports about profiles and messages, the oldest first |
 | DELETE | `/admin/reports/{report_id}` | Dismiss a report |
+| DELETE | `/admin/messages/{message_id}` | Delete a message of the chat and the reports about it |
 | GET | `/admin/people/hidden` | List the hidden profiles, the latest first |
 | POST | `/admin/people/{username}/hide` | Hide a profile and delete the reports about it |
 | POST | `/admin/people/{username}/unhide` | Leave it to the owner again whether others see the profile |
 
-A report has `id`, `text`, `reported_by` (a username), `created_at` and the `person` it is about, with the `username`, `display_name`, `avatar_media_id`, `bio` and `hidden_at` that the list of hidden profiles has as well.
+A report has `id`, `text`, `reported_by` (a username), `created_at` and the `person` it is about, with the `username`, `display_name`, `avatar_media_id`, `bio` and `hidden_at` that the list of hidden profiles has as well. For a report about a message, `message` holds its `id` and a copy of its `text`; otherwise it is `null`. Deleting a message that is already gone answers with `204 No Content` too.
 
-What administrators do is written to the log as `admin_profile_changed` and `admin_report_dismissed`, with their id.
+What administrators do is written to the log as `admin_profile_changed`, `admin_report_dismissed` and `admin_message_deleted`, with their id.
 
 ### 13.7 News
 
@@ -1473,6 +1474,34 @@ A user who would have more than 200 friends or requests gets `409 Conflict`. Ask
 
 `limit` is `10` by default and `50` at most. The text is plain, and an empty line begins a new paragraph. `source` is `null` for news of Cubiland itself. A draft answers with `404 Not Found`.
 
+### 15.6 Chat
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| GET | `/chat/rooms/{room}/messages` | List the messages of a room, the newest first | Authenticated |
+| POST | `/chat/rooms/{room}/messages` | Write a message | Authenticated, with a visible profile |
+| DELETE | `/chat/messages/{message_id}` | Delete a message of one's own | Authenticated |
+| POST | `/chat/messages/{message_id}/report` | Report a message to the administrators | Authenticated |
+
+`room` is `GENERAL` or `QUESTIONS`. The list has the usual `limit` (`50` by default, `100` at most), `offset` and `pagination`.
+
+```json
+{
+  "id": "6f1f6c0e-6a5e-4d7e-9a43-0b9c5f0b7a11",
+  "person": { "username": "marta_cubes", "display_name": "Marta", "avatar_media_id": null },
+  "text": "Which cube do you use?",
+  "created_at": "2026-12-26T12:00:00Z"
+}
+```
+
+`POST` takes `{"text": "…"}` with 500 characters at most and answers with the message. More than one empty line in a row becomes one. A user whose profile others do not see gets `403 Forbidden`. Ten messages in a minute are allowed, and ten reports in an hour. A second report by the same user about the same message takes the place of the first.
+
+Every route answers with `404 Not Found` while the chat is switched off.
+
+### 15.7 Features
+
+`GET /features` is public and tells the frontend which parts of the product are switched on: `{"chat": false}`. They follow from the settings of the server, such as `CHAT_ENABLED`.
+
 ## 16. Authorization Rules
 
 The API uses role-based access control with the roles `USER` and `ADMIN`.
@@ -1483,6 +1512,8 @@ The API uses role-based access control with the roles `USER` and `ADMIN`.
 | Visible profiles of others | Read / Report | Read / Report / Hide |
 | Own competition solves | Read / Create | Read / Create |
 | Own friends, requests and invitation link | Read / Create / Delete | Read / Create / Delete |
+| Own chat messages | Read / Create / Delete | Read / Create / Delete |
+| Chat messages of others | Read / Report | Read / Report / Delete |
 | Own settings | Read / Update | Read / Update |
 | Published courses and lessons | Read | Read |
 | Published news | Read | Read |

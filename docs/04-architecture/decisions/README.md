@@ -23,6 +23,7 @@ This directory records the main architectural decisions made for Cubiland. Each 
 | [ADR-0012](ADR-0012-rabbitmq-message-broker.md) | RabbitMQ as message broker | Accepted |
 | [ADR-0013](ADR-0013-course-content-import.md) | Course content from repository files | Accepted |
 | [ADR-0014](ADR-0014-uploads-through-the-api.md) | Picture uploads through the API | Accepted |
+| [ADR-0015](ADR-0015-chat-by-polling.md) | The chat asks for new messages | Accepted |
 
 ## Statuses
 

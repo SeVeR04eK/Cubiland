@@ -16,10 +16,19 @@ from src.modules.community.domain.entities.friendship import (
     Friendship,
     friendship,
 )
+from src.modules.community.domain.entities.message import (
+    MAX_MESSAGE_LENGTH,
+    MESSAGES_KEPT_FOR,
+    InvalidMessageError,
+    Message,
+    Room,
+    tidy,
+)
 from src.modules.community.domain.entities.report import (
     MAX_REPORT_LENGTH,
     InvalidReportError,
     Report,
+    ReportedMessage,
 )
 from src.modules.community.domain.entities.standing import (
     FASTEST_COUNTED_MS,
@@ -33,7 +42,14 @@ __all__ = [
     "FASTEST_COUNTED_MS",
     "FIRST_COMPETITION",
     "MAX_FRIENDS",
+    "MAX_MESSAGE_LENGTH",
     "MAX_REPORT_LENGTH",
+    "MESSAGES_KEPT_FOR",
+    "InvalidMessageError",
+    "Message",
+    "ReportedMessage",
+    "Room",
+    "tidy",
     "Board",
     "Competition",
     "CompetitionEntry",

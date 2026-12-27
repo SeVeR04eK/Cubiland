@@ -69,6 +69,9 @@ class Settings(BaseSettings):
         gt=0,
     )
 
+    # Off until someone looks after what users write to each other.
+    chat_enabled: bool = False
+
     # Where uploaded pictures are stored. Without it, nobody can upload any.
     s3_endpoint: str | None = None
     s3_access_key_id: SecretStr | None = None

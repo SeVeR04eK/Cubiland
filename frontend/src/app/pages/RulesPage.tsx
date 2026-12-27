@@ -27,7 +27,12 @@ const SECTIONS: TextSection[] = [
   },
   {
     question: 'Do not advertise',
-    answer: <p>Recommend a cube if you like it, but do not sell anything here.</p>,
+    answer: (
+      <p>
+        Recommend a cube if you like it, but do not sell anything here. Do not write the same
+        message again and again.
+      </p>
+    ),
   },
   {
     question: 'Be honest about your times',
@@ -37,10 +42,10 @@ const SECTIONS: TextSection[] = [
     question: 'What if someone breaks a rule?',
     answer: (
       <p>
-        Open their profile and report it. An administrator looks at it and can hide the profile. The
-        owner keeps the account with everything in it. If yours was hidden and you think that this
-        is wrong, write to <TextLink to={`mailto:${env.contactEmail}`}>{env.contactEmail}</TextLink>
-        .
+        Report the profile, or the message in the chat. An administrator looks at it and can delete
+        the message or hide the profile. The owner keeps the account with everything in it, but
+        nobody sees the messages of a hidden profile. If yours was hidden and you think that this is
+        wrong, write to <TextLink to={`mailto:${env.contactEmail}`}>{env.contactEmail}</TextLink>.
       </p>
     ),
   },

@@ -17,6 +17,7 @@ from src.modules.community.infrastructure.models import (
     CompetitionModel,
     FriendLinkModel,
     FriendModel,
+    MessageModel,
     ReportModel,
     StandingModel,
 )
@@ -63,6 +64,7 @@ __all__ = [
     "CompetitionModel",
     "FriendLinkModel",
     "FriendModel",
+    "MessageModel",
     "CompletedChallengeModel",
     "CourseModel",
     "CourseSectionModel",

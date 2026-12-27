@@ -4,6 +4,7 @@ from typing import Any
 from uuid import UUID
 
 from sqlalchemy import (
+    ColumnElement,
     Row,
     Select,
     Subquery,
@@ -22,10 +23,13 @@ from src.modules.community.domain import (
     CompetitionEntry,
     CompetitionSolve,
     CubeState,
+    Message,
     Pieces,
     Place,
     PlacedEntry,
     Report,
+    ReportedMessage,
+    Room,
     Standing,
 )
 from src.modules.community.infrastructure.models import (
@@ -33,6 +37,7 @@ from src.modules.community.infrastructure.models import (
     CompetitionModel,
     FriendLinkModel,
     FriendModel,
+    MessageModel,
     ReportModel,
     StandingModel,
 )
@@ -52,10 +57,13 @@ class SqlAlchemyReportRepository:
                 id=report.id,
                 reporter_id=report.reporter_id.value,
                 reported_id=report.reported_id.value,
+                message_id=report.message.id if report.message else None,
+                message_text=report.message.text if report.message else None,
                 **content,
             )
             .on_conflict_do_update(
-                constraint="uq_community_reports_reporter_reported", set_=content
+                constraint="uq_community_reports_reporter_reported_message",
+                set_=content,
             )
         )
 
@@ -63,16 +71,7 @@ class SqlAlchemyReportRepository:
         models = await self._session.scalars(
             select(ReportModel).order_by(ReportModel.created_at, ReportModel.id)
         )
-        return [
-            Report(
-                id=model.id,
-                reporter_id=UserId(model.reporter_id),
-                reported_id=UserId(model.reported_id),
-                text=model.text,
-                created_at=model.created_at,
-            )
-            for model in models
-        ]
+        return [_report_from_model(model) for model in models]
 
     async def delete(self, report_id: UUID) -> bool:
         deleted = await self._session.scalar(
@@ -86,6 +85,101 @@ class SqlAlchemyReportRepository:
         await self._session.execute(
             delete(ReportModel).where(ReportModel.reported_id == user_id.value)
         )
+
+    async def delete_about_message(self, message_id: UUID) -> None:
+        await self._session.execute(
+            delete(ReportModel).where(ReportModel.message_id == message_id)
+        )
+
+
+def _report_from_model(model: ReportModel) -> Report:
+    message = None
+    if model.message_id is not None and model.message_text is not None:
+        message = ReportedMessage(id=model.message_id, text=model.message_text)
+    return Report(
+        id=model.id,
+        reporter_id=UserId(model.reporter_id),
+        reported_id=UserId(model.reported_id),
+        text=model.text,
+        created_at=model.created_at,
+        message=message,
+    )
+
+
+class SqlAlchemyMessageRepository:
+    """``visible_users`` selects the ids of those whose profile others see."""
+
+    def __init__(self, session: AsyncSession, visible_users: Select[UUID]) -> None:
+        self._session = session
+        self._visible_users = visible_users
+
+    async def list_newest(
+        self, room: Room, *, limit: int, offset: int
+    ) -> list[Message]:
+        models = await self._session.scalars(
+            select(MessageModel)
+            .where(*self._seen_in(room))
+            .order_by(MessageModel.created_at.desc(), MessageModel.id.desc())
+            .limit(limit)
+            .offset(offset)
+        )
+        return [_message_from_model(model) for model in models]
+
+    async def count(self, room: Room) -> int:
+        count = await self._session.scalar(
+            select(func.count()).select_from(MessageModel).where(*self._seen_in(room))
+        )
+        return count or 0
+
+    async def get(self, message_id: UUID) -> Message | None:
+        model = await self._session.scalar(
+            select(MessageModel).where(
+                MessageModel.id == message_id,
+                MessageModel.author_id.in_(self._visible_users),
+            )
+        )
+        return None if model is None else _message_from_model(model)
+
+    async def add(self, message: Message) -> None:
+        self._session.add(
+            MessageModel(
+                id=message.id,
+                room=message.room.value,
+                author_id=message.author_id.value,
+                text=message.text,
+                created_at=message.created_at,
+            )
+        )
+        await self._session.flush()
+
+    async def delete(self, message_id: UUID) -> None:
+        await self._session.execute(
+            delete(MessageModel).where(MessageModel.id == message_id)
+        )
+
+    async def delete_before(self, moment: datetime) -> int:
+        deleted = await self._session.scalars(
+            delete(MessageModel)
+            .where(MessageModel.created_at < moment)
+            .returning(MessageModel.id)
+        )
+        return len(deleted.all())
+
+    def _seen_in(self, room: Room) -> tuple[ColumnElement[bool], ...]:
+        return (
+            MessageModel.room == room.value,
+            MessageModel.author_id.in_(self._visible_users),
+        )
+
+
+def _message_from_model(model: MessageModel) -> Message:
+    return Message(
+        id=model.id,
+        room=Room(model.room),
+        author_id=UserId(model.author_id),
+        text=model.text,
+        created_at=model.created_at,
+    )
 
 
 class SqlAlchemyStandingRepository:

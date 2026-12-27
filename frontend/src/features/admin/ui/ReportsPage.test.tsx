@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -18,6 +18,7 @@ const REPORT = {
   id: 'report-1',
   person: MARTA,
   text: 'An advert',
+  message: null,
   reported_by: 'speedy',
   created_at: '2025-12-20T12:00:00Z',
 };
@@ -47,7 +48,7 @@ describe('ReportsPage', () => {
 
     const hidden = within(await screen.findByRole('region', { name: 'Hidden profiles' }));
     expect(hidden.getByText('Hidden 21 Dec 2025')).toBeInTheDocument();
-    expect(screen.getByText('Nobody has reported a profile.')).toBeInTheDocument();
+    expect(screen.getByText('Nobody has reported anything.')).toBeInTheDocument();
     // Nobody can open it now.
     expect(screen.queryByRole('link', { name: '@marta' })).not.toBeInTheDocument();
 
@@ -59,6 +60,29 @@ describe('ReportsPage', () => {
       'POST /admin/people/marta/hide',
       'POST /admin/people/marta/unhide',
     ]);
+  });
+
+  it('deletes a reported message', async () => {
+    const message = { id: 'message-1', text: 'Buy my cubes at example.com' };
+    const { answers, sent } = stubAdminApi({
+      '/admin/reports': answerOf({ ...REPORT, message }, { ...REPORT, id: 'report-2' }),
+      '/admin/people/hidden': answerOf(),
+      'DELETE /admin/messages/message-1': { status: 204 },
+    });
+    renderAdmin('/admin/reports');
+
+    expect(await screen.findByText('Buy my cubes at example.com')).toBeInTheDocument();
+    answers['/admin/reports'] = answerOf({ ...REPORT, id: 'report-2' });
+    // Only one of the two reports is about a message.
+    await userEvent.click(screen.getByRole('button', { name: 'Delete the message of Marta' }));
+
+    await waitFor(() =>
+      expect(screen.queryByText('Buy my cubes at example.com')).not.toBeInTheDocument(),
+    );
+    expect(
+      screen.getByRole('button', { name: 'Dismiss the report about Marta' }),
+    ).toBeInTheDocument();
+    expect(sent).toEqual([{ request: 'DELETE /admin/messages/message-1' }]);
   });
 
   it('dismisses a report', async () => {
@@ -76,7 +100,7 @@ describe('ReportsPage', () => {
     answers['/admin/reports'] = answerOf();
     await userEvent.click(dismiss);
 
-    expect(await screen.findByText('Nobody has reported a profile.')).toBeInTheDocument();
+    expect(await screen.findByText('Nobody has reported anything.')).toBeInTheDocument();
     expect(sent).toHaveLength(2);
   });
 

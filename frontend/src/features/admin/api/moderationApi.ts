@@ -15,6 +15,8 @@ export interface ProfileReport {
   id: string;
   person: ModeratedPerson;
   text: string;
+  /** A copy of the message that it is about, or null for the profile. */
+  message: { id: string; text: string } | null;
   /** A username. */
   reported_by: string;
   created_at: string;
@@ -39,6 +41,10 @@ export const hiddenPeopleQuery = () =>
 
 export const dismissReport = (id: string) =>
   apiRequest<void>(`/admin/reports/${id}`, { method: 'DELETE' });
+
+/** Also settles every report about it. */
+export const deleteMessage = (id: string) =>
+  apiRequest<void>(`/admin/messages/${id}`, { method: 'DELETE' });
 
 export const hidePerson = (username: string) =>
   apiRequest<void>(`/admin/people/${username}/hide`, { method: 'POST' });

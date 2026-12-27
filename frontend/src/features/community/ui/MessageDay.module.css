@@ -1,0 +1,77 @@
+.day {
+  padding-block: 20px 4px;
+  color: var(--text-quiet);
+  font: var(--type-label);
+}
+
+.group {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 14px;
+  padding-block: 10px;
+}
+
+.messages {
+  display: grid;
+  gap: 4px;
+}
+
+.name {
+  color: var(--ink);
+  font: var(--type-reading-strong);
+  text-decoration: none;
+}
+
+.time {
+  margin-left: 4px;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.message {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.text {
+  max-width: 640px;
+  min-width: 0;
+  font: var(--type-reading);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.action {
+  flex: none;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+@media (max-width: 959px) {
+  .group {
+    gap: 10px;
+  }
+
+  .message {
+    gap: 12px;
+  }
+}
+
+/* Beside the message that someone points at, or reaches with the keyboard. */
+@media (hover: hover) and (pointer: fine) {
+  .action {
+    opacity: 0;
+  }
+
+  .message:hover .action,
+  .action:focus-visible {
+    opacity: 1;
+  }
+
+  .name:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}

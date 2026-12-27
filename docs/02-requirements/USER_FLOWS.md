@@ -217,9 +217,9 @@ Users with a private profile can take part and read why they have no place. The 
 4. System applies moderation and reporting mechanisms.
 5. User can report content or another user where that capability is provided.
 
-So far this covers public profiles: a signed-in user reports a profile, and an administrator reads the report on the page "Reports" of the admin panel, then hides the profile or dismisses the report.
+This covers public profiles and the messages of the chat: a signed-in user reports one of them, and an administrator reads the report on the page "Reports" of the admin panel, then deletes the message, hides the profile or dismisses the report.
 
-Community chat scope, blocking, and notification policies are TBD.
+Blocking other users and notifications are TBD.
 
 ## 16. Flow: Settings and Profile
 

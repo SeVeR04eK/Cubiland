@@ -12,8 +12,16 @@ class InvalidReportError(ValueError):
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class ReportedMessage:
+    """A copy, because its author can delete the message meanwhile."""
+
+    id: UUID
+    text: str
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class Report:
-    """What a user finds wrong with the profile of another.
+    """What a user finds wrong with the profile or a message of another.
 
     It exists until an administrator has dealt with it.
     """
@@ -23,6 +31,8 @@ class Report:
     reported_id: UserId
     text: str
     created_at: datetime
+    # None if it is about the profile.
+    message: ReportedMessage | None = None
 
     def __post_init__(self) -> None:
         if not self.text.strip() or len(self.text) > MAX_REPORT_LENGTH:

@@ -262,11 +262,14 @@ The digits change every large time, the mat the dark ground of every page, and t
 | ID | Rule |
 |---|---|
 | BR-COM-001 | Community features, if released, must operate under published community rules. They stand at `/rules`. |
-| BR-COM-002 | **Decided 2026-12-26:** Signed-in users can report a public profile and say what is wrong with it. Administrators read the reports in the admin panel and dismiss them or hide the profile. A hidden profile is seen by its owner alone and not by friends. The owner is told so and cannot undo it. Blocking other users and closing accounts are **TBD**. |
+| BR-COM-002 | **Decided 2026-12-26:** Signed-in users can report a public profile and say what is wrong with it. Messages follow BR-COM-008. Administrators read the reports in the admin panel and dismiss them or hide the profile. A hidden profile is seen by its owner alone and not by friends. The owner is told so and cannot undo it. Blocking other users and closing accounts are **TBD**. |
 | BR-COM-003 | **Decided 2026-12-26:** Only users with a visible profile (public and not hidden) appear anywhere to others, except to their friends. A report is deleted when an administrator has dealt with it, or with the account of either user. |
 | BR-COM-004 | **Decided 2026-12-26:** Two users are friends once both have agreed. Friends compare their best times and their stars, and see each other's profile, also when it is private. Whoever asks someone to be their friend shows them their own profile with that. |
 | BR-COM-005 | **Decided 2026-12-26:** Every user has a link to invite friends. Whoever opens it sees the picture and the names of its owner, and becomes a friend by agreeing. The owner can replace the link at any time, and the old one then no longer works. Without the link, only users with a visible profile can be asked. |
 | BR-COM-006 | **Decided 2026-12-26:** Either of two friends can end the friendship, which ends it for both. The other one is not told, and neither is someone whose request was refused. A user can have added 200 others at most. |
+| BR-COM-007 | **Decided 2026-12-26:** The chat has two rooms, "General" and "Questions". Signed-in users read them, and only users with a visible profile can write, because everyone sees who wrote a message. A message is plain text with 500 characters at most and cannot be changed. It is deleted after 90 days. |
+| BR-COM-008 | **Decided 2026-12-26:** The author can delete a message, and administrators can delete any. Users can report the messages of others. A report keeps a copy of the message, so that deleting it does not hide what was in it. The messages of a hidden profile are not shown. |
+| BR-COM-009 | **Decided 2026-12-26:** The chat is switched off until someone reads the reports regularly. Who that is and how fast they answer are **TBD**. |
 
 ## 14. Content and Notifications
 
@@ -292,7 +295,7 @@ The digits change every large time, the mat the dark ground of every page, and t
 | DEC-011 | Solve penalties and DNF treatment | **Decided 2026-12-23** | Stored per BR-SLV-003: `NONE`, `PLUS_TWO`, `DNF` enum with the raw measured duration preserved. Counted in statistics per section 6.1. |
 | DEC-012 | Competition and leaderboard rules | **Decided 2026-12-26** — see BR-CMP-002 to BR-CMP-009. |
 | DEC-013 | Challenge formats and rewards | **Decided 2026-12-26** — see BR-CHL-002 to BR-CHL-004. |
-| DEC-014 | Community moderation policy | TBD |
+| DEC-014 | Community moderation policy | **Partly decided 2026-12-26** — see BR-COM-002 and BR-COM-008. Who moderates the chat, and blocking other users, are TBD. |
 | DEC-015 | Initial languages | TBD |
 | DEC-016 | Subscription provider and lifecycle policy | **Decided 2026-11-22** | Premium excluded from MVP; Stripe is provisional future choice. |
 | DEC-017 | Admin panel scope | **Decided 2026-12-22** | Excluded from MVP. |

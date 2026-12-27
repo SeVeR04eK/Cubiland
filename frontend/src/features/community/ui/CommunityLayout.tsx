@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router';
 
 import { useAuthStore } from '@/features/identity';
 import { NEWS_PATH, newsQuery } from '@/features/news';
+import { useFeature } from '@/services/features';
 import { countOf } from '@/shared/lib/countOf';
 import { Tabs } from '@/shared/ui';
 
@@ -19,6 +20,7 @@ const TABS = [
 export function CommunityLayout() {
   const signedIn = useAuthStore((state) => state.status === 'authenticated');
   const { data: requests } = useQuery({ ...friendRequestsQuery(), enabled: signedIn });
+  const hasChat = useFeature('chat');
   // Without an article there is nothing to open.
   const { data: news } = useQuery(newsQuery(1));
   const isNews = useLocation().pathname === NEWS_PATH;
@@ -29,6 +31,7 @@ export function CommunityLayout() {
   const tabs = [
     ...TABS,
     ...(signedIn ? [friends] : []),
+    ...(signedIn && hasChat ? [{ to: '/community/chat', label: 'Chat' }] : []),
     ...(isNews || news?.items.length ? [{ to: NEWS_PATH, label: 'News' }] : []),
   ];
   return (

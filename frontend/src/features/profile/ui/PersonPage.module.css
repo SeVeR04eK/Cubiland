@@ -28,10 +28,6 @@
   font: var(--type-label-quiet);
 }
 
-.reportForm {
-  margin-top: 20px;
-}
-
 .notice,
 .empty {
   color: var(--text-quiet);

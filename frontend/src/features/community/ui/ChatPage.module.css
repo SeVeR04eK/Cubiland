@@ -1,0 +1,89 @@
+/* As high as the window leaves below the top bar and the tabs, so only the list scrolls. */
+.sheet {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: 16px;
+  height: calc(100dvh - 136px);
+  min-height: 520px;
+  padding: 32px var(--page-gutter) 24px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: center;
+  max-width: 920px;
+}
+
+.title {
+  font: var(--type-section-title);
+  letter-spacing: var(--tracking-section-title);
+}
+
+.rooms {
+  display: flex;
+  gap: 8px;
+}
+
+.about {
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+/* Reversed, the list begins and stays at its end. */
+.log {
+  display: flex;
+  flex: 1;
+  flex-direction: column-reverse;
+  width: 100%;
+  max-width: 920px;
+  min-height: 0;
+  overflow-y: auto;
+  border-block: 1px solid var(--line);
+  overscroll-behavior: contain;
+}
+
+.log:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.log > div {
+  margin-bottom: auto;
+}
+
+.older {
+  padding-top: 16px;
+  font: var(--type-label);
+}
+
+.empty {
+  padding-top: 20px;
+  color: var(--text-quiet);
+  font: var(--type-reading);
+}
+
+.closed {
+  max-width: 680px;
+  padding-block: 8px;
+  font: var(--type-reading);
+}
+
+.closed a {
+  font: inherit;
+}
+
+@media (max-width: 959px) {
+  .sheet {
+    gap: 12px;
+    /* The tab bar lies below it. */
+    height: calc(100dvh - 184px - env(safe-area-inset-bottom));
+    padding-block: 16px 12px;
+  }
+
+  .about {
+    flex-basis: 100%;
+  }
+}

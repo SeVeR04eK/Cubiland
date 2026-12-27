@@ -1,0 +1,27 @@
+/* The button stands beside the text, and what there is to say about both below. */
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 12px;
+  align-items: end;
+  max-width: 920px;
+}
+
+/* Two lines, and more when someone pulls at the corner. */
+.form textarea {
+  min-height: 76px;
+}
+
+.note {
+  grid-column: 1 / 3;
+  color: var(--text-quiet);
+  font: var(--type-label-quiet);
+}
+
+.note a {
+  font: inherit;
+}
+
+.form > :nth-child(3) {
+  grid-column: 1 / 3;
+}

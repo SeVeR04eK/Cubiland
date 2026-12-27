@@ -168,9 +168,10 @@ The items, their prices and the rules for using them are defined in [BUSINESS_RU
 | FR-CHL-002 | The system SHOULD show users their progress in the challenges and reward completed ones with coins. | SHOULD |
 | FR-CMP-001 | The system SHOULD hold a competition every week with the same scrambles for everyone, and publish its results. | SHOULD |
 | FR-CMP-002 | The system SHOULD provide leaderboards for the best times and the stars. | SHOULD |
-| FR-COM-001 | The system MAY provide community discussion or chat capabilities. | TBD |
+| FR-COM-001 | The system COULD let users write to each other in public rooms, once this is switched on. | COULD |
 | FR-COM-002 | If community features are released, the system MUST provide an approved moderation and reporting mechanism. | MUST |
 | FR-COM-003 | The system SHOULD allow users to become friends, by a request or by an invitation link, and to compare their best times. | SHOULD |
+| FR-COM-004 | The system MUST allow users to delete their own messages and to report those of others. | MUST |
 
 The rules of the challenges, the competitions and the leaderboards are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), section 12, and reports and moderation are defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), section 13.
 
@@ -217,7 +218,7 @@ Payment provider, subscription plans, pricing, trials, grace periods, refunds, c
 | FR-ADM-009 | The system MUST NOT delete a course, a section or a lesson that was ever published, and MUST NOT let one administrator overwrite the text of another unnoticed. | MUST |
 | FR-ADM-010 | The system SHOULD show administrators how many people visit the site, what they open, and where they come from. | SHOULD |
 | FR-ADM-011 | The system SHOULD allow administrators to upload pictures for lessons. | SHOULD |
-| FR-ADM-012 | The system MUST allow administrators to read reports about profiles and to hide a profile and show it again. | MUST |
+| FR-ADM-012 | The system MUST allow administrators to read reports about profiles and messages, to delete a message, and to hide a profile and show it again. | MUST |
 | FR-ADM-013 | The system SHOULD allow administrators to write, preview, publish, withdraw and delete news. | SHOULD |
 
 There is one role, `ADMIN`, which is given with a command on the server. Changes are recorded in the log of the application. An approval by a second person, and the management of algorithms and exercises, are TBD.

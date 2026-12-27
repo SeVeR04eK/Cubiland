@@ -134,6 +134,22 @@ def build_router(
             user_id=str(user_id.value),
         )
 
+    @router.delete(
+        "/admin/messages/{message_id}",
+        tags=["admin"],
+        status_code=status.HTTP_204_NO_CONTENT,
+    )
+    async def delete_message(
+        message_id: UUID, user_id: Admin, moderation: Moderation
+    ) -> None:
+        """Delete a message of the chat, and settle the reports about it."""
+        await moderation.delete_message(message_id)
+        security_logger.info(
+            "admin_message_deleted",
+            message_id=str(message_id),
+            user_id=str(user_id.value),
+        )
+
     @router.get("/admin/people/hidden", tags=["admin"])
     async def list_hidden_profiles(
         _: Admin, moderation: Moderation

@@ -18,3 +18,16 @@ def renew_leaderboards() -> int:
             return await leaderboards.renew_all()
 
     return asyncio.run(renew())
+
+
+@app.task(name="community.delete_old_messages")
+def delete_old_messages() -> int:
+    """Beat task: delete what was written in the chat long ago."""
+
+    async def delete() -> int:
+        from src.composition.community import open_chat
+
+        async with open_chat() as chat:
+            return await chat.delete_old()
+
+    return asyncio.run(delete())
