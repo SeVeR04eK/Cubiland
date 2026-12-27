@@ -1,3 +1,5 @@
+import { Trans } from '@lingui/react/macro';
+
 import { cx } from '@/shared/lib/cx';
 import { TextLink } from '@/shared/ui';
 
@@ -8,11 +10,13 @@ export function LockedMonths({ className }: { className?: string }) {
   return (
     <section aria-labelledby="months" className={cx(styles.months, className)}>
       <h2 id="months" className={styles.heading}>
-        Month by month
+        <Trans>Month by month</Trans>
       </h2>
       <p className={styles.about}>
-        How your mean changes from one month to the next. This is part of{' '}
-        <TextLink to="/premium">Premium</TextLink>.
+        <Trans>
+          How your mean changes from one month to the next. This is part of{' '}
+          <TextLink to="/premium">Premium</TextLink>.
+        </Trans>
       </p>
     </section>
   );

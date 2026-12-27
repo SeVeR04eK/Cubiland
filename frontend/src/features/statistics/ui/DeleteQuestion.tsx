@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useState } from 'react';
 
 import { useTimeDecimals } from '@/features/settings';
@@ -41,15 +43,15 @@ export function DeleteQuestion({ solve, sessionName, onDelete, onClose }: Delete
     <Dialog
       open={solve !== null}
       onClose={close}
-      title="Delete this solve?"
+      title={t`Delete this solve?`}
       description={
         solve &&
         `${[formatResult(solve, decimals), sessionName, formatDayAndTime(solve.solved_at)].filter(Boolean).join(', ')}. ` +
-          'Your averages are worked out again without it.'
+          t`Your averages are worked out again without it.`
       }
       status={
         failed
-          ? { tone: 'error', message: 'The solve could not be deleted. Try again.' }
+          ? { tone: 'error', message: t`The solve could not be deleted. Try again.` }
           : undefined
       }
       actions={
@@ -57,13 +59,13 @@ export function DeleteQuestion({ solve, sessionName, onDelete, onClose }: Delete
           <Button
             kind="destructive"
             loading={deleting}
-            loadingLabel="Deleting"
+            loadingLabel={t`Deleting`}
             onClick={() => solve && void confirm(solve)}
           >
-            Delete solve
+            <Trans>Delete solve</Trans>
           </Button>
           <Button data-autofocus kind="secondary" disabled={deleting} onClick={close}>
-            Keep it
+            <Trans>Keep it</Trans>
           </Button>
         </>
       }

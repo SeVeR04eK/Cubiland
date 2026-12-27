@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { ChevronRight, Download, Upload, NotebookPen } from 'lucide-react';
 import {
@@ -51,7 +53,7 @@ import styles from './SolveHistoryPage.module.css';
  * page of its own.
  */
 export function SolveHistoryPage() {
-  usePageTitle('Solve history');
+  usePageTitle(t`Solve history`);
   const { solveId } = useParams();
   const isPhone = usePhoneLayout();
   const navigate = useNavigate();
@@ -152,7 +154,7 @@ export function SolveHistoryPage() {
 
   const failure = loadFailure([newerSolves, history]);
   useFailureMessage(
-    { title: 'Your solve history could not be updated' },
+    { title: t`Your solve history could not be updated` },
     history.isRefetchError,
     () => void history.refetch(),
   );
@@ -196,17 +198,20 @@ export function SolveHistoryPage() {
     );
   } else if (isMissing) {
     details = (
-      <Problem title="This solve does not exist" text="It may have been deleted.">
+      <Problem title={t`This solve does not exist`} text={t`It may have been deleted.`}>
         <ButtonLink to={`/statistics/history${search}`} size="small">
-          Go to the newest solve
+          <Trans>Go to the newest solve</Trans>
         </ButtonLink>
       </Problem>
     );
   } else if (isAsked && loadFailure([loaded]).hasFailed) {
     details = (
-      <Problem title="This solve did not load" text="Check your connection, then load it again.">
+      <Problem
+        title={t`This solve did not load`}
+        text={t`Check your connection, then load it again.`}
+      >
         <Button size="small" onClick={() => void loaded.refetch()}>
-          Load again
+          <Trans>Load again</Trans>
         </Button>
       </Problem>
     );
@@ -236,15 +241,15 @@ export function SolveHistoryPage() {
     return (
       <MatPage
         cube="stuck"
-        title="Your solve history did not load"
-        text="Your solves are safe. Check your connection, then load them again."
+        title={t`Your solve history did not load`}
+        text={t`Your solves are safe. Check your connection, then load them again.`}
         actions={
           <>
-            <Button loading={failure.isRetrying} loadingLabel="Loading" onClick={failure.retry}>
-              Load again
+            <Button loading={failure.isRetrying} loadingLabel={t`Loading`} onClick={failure.retry}>
+              <Trans>Load again</Trans>
             </Button>
             <ButtonLink to="/timer" kind="secondary">
-              Open timer
+              <Trans>Open timer</Trans>
             </ButtonLink>
           </>
         }
@@ -256,13 +261,15 @@ export function SolveHistoryPage() {
       <>
         <MatPage
           cube="lostCorner"
-          title={session ? 'No solves in this session yet' : 'No solves yet'}
-          text="Every solve that you save in the timer is listed here."
+          title={session ? t`No solves in this session yet` : t`No solves yet`}
+          text={t`Every solve that you save in the timer is listed here.`}
           actions={
             <>
-              <ButtonLink to="/timer">Open timer</ButtonLink>
+              <ButtonLink to="/timer">
+                <Trans>Open timer</Trans>
+              </ButtonLink>
               <Button kind="secondary" onClick={() => setIsImporting(true)}>
-                Import from csTimer
+                <Trans>Import from csTimer</Trans>
               </Button>
             </>
           }
@@ -282,7 +289,9 @@ export function SolveHistoryPage() {
         className={cx(styles.sheet, history.isPlaceholderData && styles.outdated)}
       >
         <div className={styles.head}>
-          <h1 className={styles.title}>Solve history</h1>
+          <h1 className={styles.title}>
+            <Trans>Solve history</Trans>
+          </h1>
           <div className={styles.files}>
             <Button
               kind="secondary"
@@ -290,7 +299,7 @@ export function SolveHistoryPage() {
               icon={<Upload size={18} />}
               onClick={() => setIsImporting(true)}
             >
-              Import
+              <Trans>Import</Trans>
             </Button>
             <Button
               kind="secondary"
@@ -299,7 +308,7 @@ export function SolveHistoryPage() {
               disabled={!sessions}
               onClick={() => setIsExporting(true)}
             >
-              Export
+              <Trans>Export</Trans>
             </Button>
           </div>
         </div>
@@ -310,10 +319,10 @@ export function SolveHistoryPage() {
             onClick={() => void history.fetchPreviousPage()}
           >
             {history.isFetchingPreviousPage
-              ? 'Loading later days'
+              ? t`Loading later days`
               : history.isFetchPreviousPageError
-                ? 'Later days did not load. Try again'
-                : 'Show later days'}
+                ? t`Later days did not load. Try again`
+                : t`Show later days`}
           </LinkButton>
         )}
         {isLoading ? (
@@ -347,15 +356,15 @@ export function SolveHistoryPage() {
             onClick={() => void history.fetchNextPage()}
           >
             {history.isFetchingNextPage
-              ? 'Loading earlier days'
+              ? t`Loading earlier days`
               : history.isFetchNextPageError
-                ? 'Earlier days did not load. Try again'
-                : 'Show earlier days'}
+                ? t`Earlier days did not load. Try again`
+                : t`Show earlier days`}
           </LinkButton>
         )}
       </section>
       {!isPhone && (
-        <section data-ground="mat" aria-label="Open solve" className={styles.mat}>
+        <section data-ground="mat" aria-label={t`Open solve`} className={styles.mat}>
           {/* It stays beside the list, however far that is scrolled. */}
           <div ref={detailsRef} className={styles.details}>
             {details}
@@ -444,7 +453,7 @@ function DayOfSolves({
   const mean = isPartial ? null : meanOf(solves);
   const sessions = sessionsOf(solves, names);
   const count = isPartial ? undefined : countOf(solves.length, 'solve');
-  const title = isToday(at) ? 'Today' : formatLongDay(at);
+  const title = isToday(at) ? t`Today` : formatLongDay(at);
 
   return (
     <section aria-label={title} className={styles.day}>
@@ -456,7 +465,11 @@ function DayOfSolves({
           </span>
           {count && (sessions ? `, ${count}` : count)}
         </p>
-        {mean !== null && <p className={styles.mean}>mean {formatTime(mean, decimals)}</p>}
+        {mean !== null && (
+          <p className={styles.mean}>
+            <Trans>mean {formatTime(mean, decimals)}</Trans>
+          </p>
+        )}
       </div>
       <ol className={styles.solves}>
         {solves.map((solve) => {
@@ -480,7 +493,9 @@ function DayOfSolves({
                   {(solve.note || solve.reconstruction) && (
                     <>
                       <NotebookPen aria-hidden="true" size={16} className={styles.noted} />
-                      <span className="visually-hidden">with notes</span>
+                      <span className="visually-hidden">
+                        <Trans>with notes</Trans>
+                      </span>
                     </>
                   )}
                 </span>
@@ -504,7 +519,7 @@ function HistoryLoading() {
   return (
     <>
       <p role="status" className="visually-hidden">
-        Loading your solves
+        <Trans>Loading your solves</Trans>
       </p>
       {[6, 5, 4].map((count) => (
         <div key={count} className={styles.day}>

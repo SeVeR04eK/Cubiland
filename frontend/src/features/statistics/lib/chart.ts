@@ -1,3 +1,5 @@
+import { plural, t } from '@lingui/core/macro';
+
 import { formatTime } from '@/features/solving';
 import { numberWord } from '@/shared/lib/numberWords';
 
@@ -77,16 +79,28 @@ export function solvesPerSticker(highest: number, mostStickers: number): number 
 }
 
 const UNITS = [
-  { ms: HOUR, name: 'hour' },
-  { ms: MINUTE, name: 'minute' },
-  { ms: SECOND, name: 'second' },
+  {
+    ms: HOUR,
+    inWords: (count: number, word = numberWord(count)) =>
+      plural(count, { one: `${word} hour`, other: `${word} hours` }),
+  },
+  {
+    ms: MINUTE,
+    inWords: (count: number, word = numberWord(count)) =>
+      plural(count, { one: `${word} minute`, other: `${word} minutes` }),
+  },
+  {
+    ms: SECOND,
+    inWords: (count: number, word = numberWord(count)) =>
+      plural(count, { one: `${word} second`, other: `${word} seconds` }),
+  },
 ];
 
 /** The size of a range in words: "five seconds", "one minute" or "0.2 seconds". */
 export function formatStep(ms: number): string {
-  if (ms === SECOND / 2) return 'half a second';
+  if (ms === SECOND / 2) return t`half a second`;
   const unit = UNITS.find((item) => ms >= item.ms);
-  if (!unit) return `${ms / SECOND} seconds`;
-  const count = ms / unit.ms;
-  return `${numberWord(count)} ${count === 1 ? unit.name : `${unit.name}s`}`;
+  if (unit) return unit.inWords(ms / unit.ms);
+  const seconds = ms / SECOND;
+  return t`${seconds} seconds`;
 }

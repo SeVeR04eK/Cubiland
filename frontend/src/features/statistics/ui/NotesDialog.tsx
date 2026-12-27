@@ -1,3 +1,6 @@
+import { formatNumber } from '@/shared/i18n';
+import { ph, t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { type FormEvent, useId, useRef, useState } from 'react';
 
 import { type Solve, useSolveNotes } from '@/features/solving';
@@ -57,7 +60,7 @@ export function NotesDialog({ solve, puzzle, open, onClose }: NotesDialogProps) 
     const read = readSolution(solution);
     // One that is already saved must not keep the note from being changed.
     if (isNewSolution && 'wrongMove' in read) {
-      setError(`“${read.wrongMove}” in line ${read.line} is not a move.`);
+      setError(t`“${read.wrongMove}” in line ${read.line} is not a move.`);
       solutionRef.current?.focus();
       return;
     }
@@ -76,19 +79,19 @@ export function NotesDialog({ solve, puzzle, open, onClose }: NotesDialogProps) 
     <Dialog
       open={open}
       onClose={close}
-      title="Notes on this solve"
+      title={t`Notes on this solve`}
       status={
         save.isError
-          ? { tone: 'error', message: 'The notes could not be saved. Try again.' }
+          ? { tone: 'error', message: t`The notes could not be saved. Try again.` }
           : undefined
       }
       actions={
         <>
-          <Button type="submit" form={formId} loading={save.isPending} loadingLabel="Saving">
-            Save notes
+          <Button type="submit" form={formId} loading={save.isPending} loadingLabel={t`Saving`}>
+            <Trans>Save notes</Trans>
           </Button>
           <Button kind="secondary" disabled={save.isPending} onClick={drop}>
-            Cancel
+            <Trans>Cancel</Trans>
           </Button>
         </>
       }
@@ -97,10 +100,10 @@ export function NotesDialog({ solve, puzzle, open, onClose }: NotesDialogProps) 
       <form id={formId} noValidate className={styles.form} onSubmit={submit}>
         <TextArea
           data-autofocus
-          label="Note"
+          label={t`Note`}
           name="note"
           rows={3}
-          count={`${note.length.toLocaleString('en-GB')} of ${MAX_NOTE.toLocaleString('en-GB')}`}
+          count={t`${ph({ length: formatNumber(note.length) })} of ${ph({ most: formatNumber(MAX_NOTE) })}`}
           maxLength={MAX_NOTE}
           value={note}
           readOnly={save.isPending}
@@ -108,10 +111,11 @@ export function NotesDialog({ solve, puzzle, open, onClose }: NotesDialogProps) 
         />
         <TextArea
           ref={solutionRef}
-          label="Solution"
+          label={t`Solution`}
           name="solution"
           rows={6}
-          placeholder={"x2 // inspection\nD' R2 F R // cross"}
+          placeholder={`x2 // inspection
+D' R2 F R // cross`}
           hint={aboutSolution(solution, solve, puzzle)}
           error={error}
           maxLength={MAX_SOLUTION}
@@ -139,9 +143,11 @@ function aboutSolution(
 ): string {
   const solution = readSolution(text);
   if ('wrongMove' in solution || solution.turnCount === 0)
-    return 'One step in each line. Its name can stand behind two slashes.';
+    return t`One step in each line. Its name can stand behind two slashes.`;
   const turns = turnsOf(solution.turnCount, duration_ms);
   if (!scramble || !puzzle) return turns;
-  if (solves(solution, scramble, puzzle)) return `${turns} The cube is solved.`;
-  return isUnsolved(solution, scramble, puzzle) ? `${turns} The cube is not solved yet.` : turns;
+  if (solves(solution, scramble, puzzle)) return `${turns} ${t`The cube is solved.`}`;
+  return isUnsolved(solution, scramble, puzzle)
+    ? `${turns} ${t`The cube is not solved yet.`}`
+    : turns;
 }

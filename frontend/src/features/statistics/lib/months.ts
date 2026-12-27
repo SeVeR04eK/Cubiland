@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+
 import { formatMonth } from '@/shared/lib/formatDate';
 
 import type { MonthStatistics } from '../api/months';
@@ -30,7 +32,8 @@ export function monthsSummary(months: readonly MonthStatistics[], now = new Date
   const [newest, oldest] = [timed[0], timed.at(-1)];
   if (!newest || !oldest || newest === oldest) return null;
   const amount = amountOf(Math.abs(newest.mean - oldest.mean));
-  if (amount === null) return `${newest.name} is as fast as ${oldest.name}.`;
-  const direction = newest.mean < oldest.mean ? 'faster' : 'slower';
-  return `${newest.name} is ${amount} ${direction} than ${oldest.name}.`;
+  if (amount === null) return t`${newest.name} is as fast as ${oldest.name}.`;
+  return newest.mean < oldest.mean
+    ? t`${newest.name} is ${amount} faster than ${oldest.name}.`
+    : t`${newest.name} is ${amount} slower than ${oldest.name}.`;
 }

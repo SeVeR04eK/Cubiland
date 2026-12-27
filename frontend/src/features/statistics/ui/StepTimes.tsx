@@ -1,3 +1,6 @@
+import { plural } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
+
 import { cx } from '@/shared/lib/cx';
 
 import type { StepStatistics } from '../api/steps';
@@ -13,12 +16,13 @@ export function StepTimes({
   return (
     <section aria-labelledby="steps" className={cx(styles.steps, className)}>
       <h2 id="steps" className={styles.heading}>
-        How long each step takes
+        <Trans>How long each step takes</Trans>
       </h2>
       <p className={styles.about}>
-        {solve_count === 1
-          ? 'From the one solve that you timed in steps.'
-          : `The means of the last ${solve_count} solves that you timed in steps.`}
+        {plural(solve_count, {
+          one: 'From the one solve that you timed in steps.',
+          other: 'The means of the last # solves that you timed in steps.',
+        })}
       </p>
       <StepBars
         times={steps.map(({ mean_ms }) => mean_ms)}

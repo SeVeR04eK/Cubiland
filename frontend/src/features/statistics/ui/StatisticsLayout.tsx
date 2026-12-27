@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro';
 import { useQueryClient } from '@tanstack/react-query';
 import { Outlet, useMatch } from 'react-router';
 
@@ -21,12 +22,12 @@ export function StatisticsLayout() {
     <>
       {/* A phone shows an open solve on a page of its own. */}
       {!(isPhone && isSolveOpen) && (
-        <section aria-label="What is shown" data-ground="mat" className={styles.head}>
+        <section aria-label={t`What is shown`} data-ground="mat" className={styles.head}>
           <Tabs
-            label="Statistics"
+            label={t`Statistics`}
             tabs={[
-              { to: `/statistics${search}`, label: 'Performance', end: true },
-              { to: `/statistics/history${search}`, label: 'History' },
+              { to: `/statistics${search}`, label: t`Performance`, end: true },
+              { to: `/statistics/history${search}`, label: t`History` },
             ]}
           />
           {sessions && (
@@ -54,9 +55,12 @@ function useUnsavedMessage() {
   );
   useFailureMessage(
     {
-      title: count === 1 ? '1 solve is not saved yet' : `${count} solves are not saved yet`,
-      description: 'They are missing here until then.',
-      retryLabel: 'Save again',
+      title: plural(count, {
+        one: '# solve is not saved yet',
+        other: '# solves are not saved yet',
+      }),
+      description: t`They are missing here until then.`,
+      retryLabel: t`Save again`,
     },
     count > 0 && !saving,
     () => userId && void saveUnsavedSolves(queryClient, userId),

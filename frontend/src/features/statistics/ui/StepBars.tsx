@@ -1,3 +1,5 @@
+import { Trans } from '@lingui/react/macro';
+
 import { useTimeDecimals } from '@/features/settings';
 import { formatTime, stepNames } from '@/features/solving';
 import { cx } from '@/shared/lib/cx';
@@ -33,7 +35,7 @@ export function StepBars({ times, bests }: StepBarsProps) {
             <span className={styles.quiet}>{part(time, total)}%</span>
             {best !== undefined && (
               <span className={cx(styles.quiet, styles.best)}>
-                best {formatTime(best, decimals)}
+                <Trans>best {formatTime(best, decimals)}</Trans>
               </span>
             )}
           </li>

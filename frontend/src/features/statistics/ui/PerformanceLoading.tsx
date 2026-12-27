@@ -1,3 +1,5 @@
+import { Trans } from '@lingui/react/macro';
+
 import { Skeleton } from '@/shared/ui';
 
 import times from './BestTimes.module.css';
@@ -8,7 +10,7 @@ export function PerformanceLoading() {
   return (
     <main className={styles.page}>
       <p role="status" className="visually-hidden">
-        Loading your statistics
+        <Trans>Loading your statistics</Trans>
       </p>
       <div data-ground="mat" className={styles.mat}>
         <div className={styles.about}>

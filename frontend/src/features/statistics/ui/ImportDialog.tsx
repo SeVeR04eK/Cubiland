@@ -1,3 +1,6 @@
+import { formatNumber, LOCALE } from '@/shared/i18n';
+import { ph, plural, t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { FileUp } from 'lucide-react';
 import { type ChangeEvent, useRef, useState } from 'react';
@@ -11,9 +14,7 @@ import { type CsTimerFile, type FileSession, readCsTimerFile } from '../lib/csTi
 import styles from './ImportDialog.module.css';
 
 /** Those that Cubiland knows, as in "2×2×2, 3×3×3 or 4×4×4". */
-const CUBES = PUZZLES.map(puzzleName)
-  .join(', ')
-  .replace(/, ([^,]*)$/, ' or $1');
+const CUBES = new Intl.ListFormat(LOCALE, { type: 'disjunction' }).format(PUZZLES.map(puzzleName));
 
 /** The sessions that can be imported. */
 const usable = ({ sessions }: CsTimerFile) =>
@@ -44,11 +45,18 @@ export function ImportDialog({ open, onClose }: ImportDialogProps) {
     onSuccess: (added) => {
       const known = count - added;
       toast.success(
-        added === 0 ? 'You already have these solves' : `${countOf(added, 'solve')} imported`,
+        plural(added, {
+          0: 'You already have these solves',
+          one: '# solve imported',
+          other: '# solves imported',
+        }),
         {
           description:
             added > 0 && known > 0
-              ? `You already had the other ${known.toLocaleString('en-GB')}.`
+              ? plural(known, {
+                  one: 'You already had the other #.',
+                  other: 'You already had the other #.',
+                })
               : undefined,
         },
       );
@@ -86,14 +94,14 @@ export function ImportDialog({ open, onClose }: ImportDialogProps) {
   if (isUnknown) {
     status = {
       tone: 'error' as const,
-      message: 'This is not a file from csTimer. Choose another one.',
+      message: t`This is not a file from csTimer. Choose another one.`,
     };
   } else if (isUseless) {
-    status = { tone: 'error' as const, message: `This file has no solves of the ${CUBES}.` };
+    status = { tone: 'error' as const, message: t`This file has no solves of the ${CUBES}.` };
   } else if (saving.isError) {
     status = {
       tone: 'error' as const,
-      message: 'Not all solves could be imported. Try again; none is added twice.',
+      message: t`Not all solves could be imported. Try again; none is added twice.`,
     };
   }
 
@@ -104,11 +112,11 @@ export function ImportDialog({ open, onClose }: ImportDialogProps) {
         // A part that is on its way cannot be taken back.
         if (!saving.isPending) leave();
       }}
-      title="Import from csTimer"
+      title={t`Import from csTimer`}
       description={
         file && !isUseless
-          ? 'Choose the sessions that you want here.'
-          : 'In csTimer, open Export and choose “Export to file”. Then choose that file here.'
+          ? t`Choose the sessions that you want here.`
+          : t`In csTimer, open Export and choose “Export to file”. Then choose that file here.`
       }
       status={status}
       actions={
@@ -116,19 +124,19 @@ export function ImportDialog({ open, onClose }: ImportDialogProps) {
           {file && !isUseless ? (
             <Button
               loading={saving.isPending}
-              loadingLabel="Importing"
+              loadingLabel={t`Importing`}
               disabled={count === 0}
               onClick={() => saving.mutate()}
             >
-              Import {countOf(count, 'solve')}
+              {plural(count, { one: 'Import # solve', other: 'Import # solves' })}
             </Button>
           ) : (
             <Button icon={<FileUp size={18} />} onClick={() => fileRef.current?.click()}>
-              Choose file
+              <Trans>Choose file</Trans>
             </Button>
           )}
           <Button kind="secondary" disabled={saving.isPending} onClick={leave}>
-            Cancel
+            <Trans>Cancel</Trans>
           </Button>
         </>
       }
@@ -137,7 +145,7 @@ export function ImportDialog({ open, onClose }: ImportDialogProps) {
         ref={fileRef}
         type="file"
         accept=".txt,.json,text/plain,application/json"
-        aria-label="File from csTimer"
+        aria-label={t`File from csTimer`}
         tabIndex={-1}
         className="visually-hidden"
         onChange={(event) => void read(event)}
@@ -158,7 +166,10 @@ export function ImportDialog({ open, onClose }: ImportDialogProps) {
       <p role="status" className={styles.progress}>
         {saving.isPending &&
           count > 1_000 &&
-          `${done.toLocaleString('en-GB')} of ${countOf(count, 'solve')}`}
+          plural(count, {
+            one: `${formatNumber(done)} of # solve`,
+            other: `${formatNumber(done)} of # solves`,
+          })}
       </p>
     </Dialog>
   );
@@ -178,7 +189,9 @@ function SessionList({ file, left, disabled, onChange }: SessionListProps) {
   return (
     <>
       <fieldset disabled={disabled} className={styles.sessions}>
-        <legend className="visually-hidden">Sessions to import</legend>
+        <legend className="visually-hidden">
+          <Trans>Sessions to import</Trans>
+        </legend>
         {usable(file).map(({ id, name, puzzle, solves }) => (
           <Checkbox
             key={id}
@@ -195,11 +208,18 @@ function SessionList({ file, left, disabled, onChange }: SessionListProps) {
         ))}
       </fieldset>
       <p className={styles.note}>
-        They go into your session with the same name and cube, or into a new one.
-        {others.length > 0 &&
-          ` Left out, because they are not for the ${CUBES}: ${nameAll(others)}.`}
-        {file.undated > 0 &&
-          ` ${countOf(file.undated, 'solve')} ${file.undated === 1 ? 'has' : 'have'} no date in the file, so ${file.undated === 1 ? 'its' : 'theirs'} is made up.`}
+        {[
+          t`They go into your session with the same name and cube, or into a new one.`,
+          others.length > 0 &&
+            t`Left out, because they are not for the ${CUBES}: ${ph({ sessions: nameAll(others) })}.`,
+          file.undated > 0 &&
+            plural(file.undated, {
+              one: '# solve has no date in the file, so its date is made up.',
+              other: '# solves have no date in the file, so their dates are made up.',
+            }),
+        ]
+          .filter(Boolean)
+          .join(' ')}
       </p>
     </>
   );

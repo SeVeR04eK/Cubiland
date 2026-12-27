@@ -1,3 +1,6 @@
+import { joinNames } from '@/shared/i18n';
+import { countOf } from '@/shared/lib/countOf';
+
 import { DNF, resultOf, type Solve } from '@/features/solving';
 
 /** The solves of one day, newest first. */
@@ -59,7 +62,7 @@ export function sessionsOf(
   names: ReadonlyMap<string, string>,
 ): string | undefined {
   const ids = [...new Set(solves.map(({ session_id }) => session_id))];
-  if (ids.length > 2) return `${ids.length} sessions`;
+  if (ids.length > 2) return countOf(ids.length, 'session');
   const known = ids.flatMap((id) => names.get(id) ?? []);
-  return known.length === ids.length ? known.join(' and ') : undefined;
+  return known.length === ids.length ? joinNames(known) : undefined;
 }

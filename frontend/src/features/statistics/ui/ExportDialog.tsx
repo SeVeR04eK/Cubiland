@@ -1,8 +1,9 @@
+import { plural, t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useMutation } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 
 import { fetchAllSolves, type SolveSession } from '@/features/solving';
-import { countOf } from '@/shared/lib/countOf';
 import { saveFile } from '@/shared/lib/saveFile';
 import { Button, Choice, Dialog } from '@/shared/ui';
 
@@ -12,14 +13,13 @@ import styles from './ExportDialog.module.css';
 type Format = 'csv' | 'cstimer';
 
 const FORMATS: { value: Format; label: string }[] = [
-  { value: 'csv', label: 'Spreadsheet' },
+  { value: 'csv', label: t`Spreadsheet` },
   { value: 'cstimer', label: 'csTimer' },
 ];
 
 const ABOUT: Record<Format, string> = {
-  csv: 'A .csv file with a line for each solve, for Excel, Google Sheets and others.',
-  cstimer:
-    'A .txt file that csTimer and many other timers can read. csTimer replaces its own solves and settings with those in the file.',
+  csv: t`A .csv file with a line for each solve, for Excel, Google Sheets and others.`,
+  cstimer: t`A .txt file that csTimer and many other timers can read. csTimer replaces its own solves and settings with those in the file.`,
 };
 
 interface ExportDialogProps {
@@ -59,34 +59,30 @@ export function ExportDialog({ open, onClose, sessions, session }: ExportDialogP
     <Dialog
       open={open}
       onClose={close}
-      title="Export solves"
-      description={
-        session
-          ? `${countOf(count, 'solve')} of the session “${session.name}”.`
-          : `${countOf(count, 'solve')} of ${sessions.length === 1 ? 'your session' : 'all your sessions'}.`
-      }
+      title={t`Export solves`}
+      description={whatIsExported(count, session?.name, sessions.length === 1)}
       status={
         saving.isError
-          ? { tone: 'error', message: 'Your solves could not be loaded. Try again.' }
+          ? { tone: 'error', message: t`Your solves could not be loaded. Try again.` }
           : undefined
       }
       actions={
         <>
           <Button
             loading={saving.isPending}
-            loadingLabel="Preparing"
+            loadingLabel={t`Preparing`}
             onClick={() => saving.mutate()}
           >
-            Download
+            <Trans>Download</Trans>
           </Button>
           <Button kind="secondary" onClick={close}>
-            Cancel
+            <Trans>Cancel</Trans>
           </Button>
         </>
       }
     >
       <Choice
-        label="File for"
+        label={t`File for`}
         options={FORMATS}
         value={format}
         onChange={setFormat}
@@ -98,4 +94,19 @@ export function ExportDialog({ open, onClose, sessions, session }: ExportDialogP
       </p>
     </Dialog>
   );
+}
+
+function whatIsExported(count: number, session: string | undefined, isOnlyOne: boolean): string {
+  if (session !== undefined) {
+    return plural(count, {
+      one: `# solve of the session “${session}”.`,
+      other: `# solves of the session “${session}”.`,
+    });
+  }
+  return isOnlyOne
+    ? plural(count, { one: '# solve of your session.', other: '# solves of your session.' })
+    : plural(count, {
+        one: '# solve of all your sessions.',
+        other: '# solves of all your sessions.',
+      });
 }

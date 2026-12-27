@@ -1,3 +1,6 @@
+import { plural, t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
+
 import type { TimeDistribution } from '@/features/solving';
 import { countOf } from '@/shared/lib/countOf';
 import { cx } from '@/shared/lib/cx';
@@ -20,11 +23,13 @@ export function Distribution({ step_ms, ranges }: TimeDistribution) {
   return (
     <section aria-labelledby="distribution" className={styles.distribution}>
       <h2 id="distribution" className={styles.heading}>
-        Where your times land
+        <Trans>Where your times land</Trans>
       </h2>
       <p className={styles.about}>
-        One sticker is {size === 1 ? 'one solve' : `up to ${size} solves`}, in steps of{' '}
-        {formatStep(step_ms)}.
+        {plural(size, {
+          one: `One sticker is one solve, in steps of ${formatStep(step_ms)}.`,
+          other: `One sticker is up to # solves, in steps of ${formatStep(step_ms)}.`,
+        })}
       </p>
       <ol className={cx(styles.piles, labels.join('').length > MOST_LETTERS && styles.crowded)}>
         {ranges.map(({ from_ms, to_ms, solve_count }, index) => {
@@ -45,8 +50,7 @@ export function Distribution({ step_ms, ranges }: TimeDistribution) {
                 {labels[index]}
               </span>
               <span className="visually-hidden">
-                {formatTick(from_ms, step_ms)}{' '}
-                {to_ms === null ? 'or more' : `to ${formatTick(to_ms, step_ms)}`}:{' '}
+                {rangeOf(formatTick(from_ms, step_ms), to_ms && formatTick(to_ms, step_ms))}:{' '}
                 {countOf(solve_count, 'solve')}
               </span>
             </li>
@@ -56,3 +60,6 @@ export function Distribution({ step_ms, ranges }: TimeDistribution) {
     </section>
   );
 }
+
+const rangeOf = (from: string, to: string | 0 | null) =>
+  to ? t`${from} to ${to}` : t`${from} or more`;

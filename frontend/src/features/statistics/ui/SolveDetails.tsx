@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { Trash2 } from 'lucide-react';
 
 import { useTimeDecimals } from '@/features/settings';
@@ -73,12 +75,22 @@ export function SolveDetails({
         <Skeleton width={248} height={24} className={styles.aboutShape} />
       ) : (
         <p className={styles.about}>
-          {isPersonalBest && <RecordTag>Personal best</RecordTag>}
+          {isPersonalBest && (
+            <RecordTag>
+              <Trans>Personal best</Trans>
+            </RecordTag>
+          )}
           <span className={styles.origin}>
             {sessionName && `${sessionName}, `}
-            {number !== undefined && <span className={styles.number}>solve {number}, </span>}
+            {number !== undefined && (
+              <span className={styles.number}>
+                <Trans>solve {number},</Trans>{' '}
+              </span>
+            )}
             <time dateTime={solved_at} className={styles.date}>
-              {formatDay(solved_at)} at {formatClock(solved_at)}
+              <Trans>
+                {formatDay(solved_at)} at {formatClock(solved_at)}
+              </Trans>
             </time>
           </span>
         </p>
@@ -86,7 +98,9 @@ export function SolveDetails({
       {scramble && (
         <>
           {cube && <CubeNet state={cube} className={styles.net} />}
-          <p className="visually-hidden">Scramble: {scramble}</p>
+          <p className="visually-hidden">
+            <Trans>Scramble: {scramble}</Trans>
+          </p>
           {puzzle && !cube ? (
             <p aria-hidden="true" className={styles.sentence}>
               {scramble}
@@ -103,14 +117,14 @@ export function SolveDetails({
       <div className={styles.actions}>
         <PenaltyButtons penalty={penalty} onChange={onPenalty} />
         <Button kind="secondary" size="small" icon={<Trash2 size={18} />} onClick={onDelete}>
-          Delete
+          <Trans>Delete</Trans>
         </Button>
         {penalty !== 'DNF' && puzzle && (
           <ShareButton
             result={{
               title: isPersonalBest
-                ? titleFor(puzzle, 'Personal best')
-                : `${puzzleName(puzzle)} solve`,
+                ? titleFor(puzzle, t`Personal best`)
+                : t`${puzzleName(puzzle)} solve`,
               puzzle,
               isRecord: isPersonalBest,
               time: formatResult(solve, decimals),
@@ -120,13 +134,15 @@ export function SolveDetails({
           />
         )}
         {penalty !== 'NONE' && (
-          <p className={styles.measured}>The clock stopped at {formatMeasured(solve, decimals)}.</p>
+          <p className={styles.measured}>
+            <Trans>The clock stopped at {formatMeasured(solve, decimals)}.</Trans>
+          </p>
         )}
       </div>
       {steps.length > 0 && (
         <section aria-labelledby="steps" className={styles.part}>
           <h3 id="steps" className={styles.heading}>
-            Steps
+            <Trans>Steps</Trans>
           </h3>
           <StepBars times={steps} />
         </section>
@@ -150,18 +166,20 @@ function Averages({
   return (
     <section aria-labelledby="averages" className={cx(styles.part, styles.averages)}>
       <h3 id="averages" className={styles.heading}>
-        Averages it belongs to
+        <Trans>Averages it belongs to</Trans>
       </h3>
       <ul>
         {averages.map(({ metric, label, value, role }) => (
           <li key={metric}>
             <span className={styles.average}>
-              Best {label}
+              <Trans>Best {label}</Trans>
               {role && `, ${role}`}
             </span>
             <span className={styles.value}>{formatAverage(value, decimals)}</span>
             <TextLink to={`/statistics/${metric.toLowerCase()}${search}`}>
-              See solves<span className="visually-hidden"> of the best {label}</span>
+              <Trans>
+                See solves<span className="visually-hidden"> of the best {label}</span>
+              </Trans>
             </TextLink>
           </li>
         ))}
@@ -174,7 +192,7 @@ export function SolveDetailsLoading() {
   return (
     <div>
       <p role="status" className="visually-hidden">
-        Loading the solve
+        <Trans>Loading the solve</Trans>
       </p>
       <Skeleton className={styles.timeShape} />
       <Skeleton width={248} height={24} className={styles.aboutShape} />
