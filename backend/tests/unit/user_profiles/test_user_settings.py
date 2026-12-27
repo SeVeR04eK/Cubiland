@@ -17,6 +17,7 @@ from src.modules.user_profiles.domain import (
     InvalidUserSettingsError,
     SettingsData,
     StopTrigger,
+    Theme,
     TimedSteps,
     TimePenalties,
     TimePrecision,
@@ -85,6 +86,7 @@ def test_defaults_keep_the_timer_as_it_is_without_settings() -> None:
         timed_steps=TimedSteps.OFF,
         time_precision=TimePrecision.CENTISECONDS,
         auto_save_solves=True,
+        theme=Theme.DEVICE,
         starting_point=None,
     )
 

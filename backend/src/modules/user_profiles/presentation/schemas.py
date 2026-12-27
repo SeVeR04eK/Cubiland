@@ -12,6 +12,7 @@ from src.modules.user_profiles.domain import (
     Inspection,
     StartingPoint,
     StopTrigger,
+    Theme,
     TimedSteps,
     TimePenalties,
     TimePrecision,
@@ -121,6 +122,7 @@ class UserSettingsResponse(BaseModel):
     timed_steps: TimedSteps
     time_precision: TimePrecision
     auto_save_solves: bool
+    theme: Theme
     starting_point: StartingPoint | None = Field(
         description="Null until the user has answered or skipped the question."
     )
@@ -168,6 +170,9 @@ class UpdateUserSettingsRequest(BaseModel):
     )
     auto_save_solves: StrictBool | None = _setting(
         "Save every solve when it ends, instead of on request."
+    )
+    theme: Theme | None = _setting(
+        "Whether the pages are light or dark. DEVICE follows the device."
     )
     starting_point: StartingPoint | None = _setting(
         "How fast the user solves a cube, or SKIPPED if they did not say. It "

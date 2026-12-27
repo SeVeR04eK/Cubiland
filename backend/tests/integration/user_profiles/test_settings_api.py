@@ -39,6 +39,7 @@ DEFAULTS = {
     "timed_steps": "OFF",
     "time_precision": "CENTISECONDS",
     "auto_save_solves": True,
+    "theme": "DEVICE",
     "starting_point": None,
 }
 
@@ -170,6 +171,7 @@ async def test_first_changes_sent_at_once_are_all_kept(api: Api) -> None:
         "timed_steps": "CROSS_F2L_LL",
         "time_precision": "MILLISECONDS",
         "auto_save_solves": False,
+        "theme": "DARK",
         "starting_point": "TWENTY_SECONDS",
     }
 

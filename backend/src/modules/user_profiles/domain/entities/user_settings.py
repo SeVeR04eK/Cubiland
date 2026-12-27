@@ -49,6 +49,15 @@ class TimePrecision(StrEnum):
     MILLISECONDS = "MILLISECONDS"
 
 
+class Theme(StrEnum):
+    """Whether the pages for reading are light or dark."""
+
+    # As the device or the browser is set.
+    DEVICE = "DEVICE"
+    LIGHT = "LIGHT"
+    DARK = "DARK"
+
+
 class StartingPoint(StrEnum):
     """How fast the user said that they solve a cube when they were new."""
 
@@ -78,6 +87,7 @@ class SettingsData:
     timed_steps: TimedSteps = TimedSteps.OFF
     time_precision: TimePrecision = TimePrecision.CENTISECONDS
     auto_save_solves: bool = True
+    theme: Theme = Theme.DEVICE
     # None until the user has answered or skipped the question.
     starting_point: StartingPoint | None = None
 
