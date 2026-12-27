@@ -47,6 +47,7 @@ The Frontend CI workflow runs on:
 - ESLint (linting)
 - Prettier (formatting)
 - TypeScript type checking
+- Translations (every text of the code is in them)
 - Vitest (unit tests)
 - Production build verification
 - Docker build validation

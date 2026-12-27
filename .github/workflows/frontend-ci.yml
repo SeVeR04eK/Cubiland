@@ -46,6 +46,9 @@ jobs:
       - name: Type-check with TypeScript
         run: npm run typecheck
 
+      - name: Check that the translations hold every text
+        run: npm run texts:check
+
       - name: Run frontend tests
         run: npm test
 
