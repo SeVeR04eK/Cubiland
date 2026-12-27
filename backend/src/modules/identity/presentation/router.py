@@ -1,5 +1,4 @@
 import asyncio
-import secrets
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -50,8 +49,8 @@ from src.modules.identity.domain.exceptions import (
 )
 from src.modules.identity.domain.value_objects.role import Role
 from src.modules.identity.presentation.cookies import (
-    CSRF_COOKIE_NAME,
-    REFRESH_COOKIE_PATH,
+    clear_auth_cookies,
+    set_auth_cookies,
 )
 from src.modules.identity.presentation.dependencies import (
     AuthenticatedUser,
@@ -83,53 +82,6 @@ from src.modules.identity.presentation.user_agent import device_from_user_agent
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 security_logger = structlog.get_logger("security")
-
-
-def _set_auth_cookies(response: Response, refresh_token: str) -> str:
-    """Set the refresh cookie and a fresh double-submit CSRF cookie.
-
-    The refresh cookie is HttpOnly and scoped to the auth path, so browsers
-    send it only to these endpoints. The CSRF cookie is deliberately readable
-    by JavaScript on every path, so the frontend can echo it in the CSRF header
-    (checked by ``validate_cookie_request``).
-    """
-    csrf_token = secrets.token_urlsafe(32)
-    response.set_cookie(
-        settings.refresh_cookie_name,
-        refresh_token,
-        httponly=True,
-        secure=settings.environment == "production",
-        samesite="lax",
-        max_age=settings.refresh_token_days * 24 * 60 * 60,
-        expires=settings.refresh_token_days * 24 * 60 * 60,
-        path=REFRESH_COOKIE_PATH,
-    )
-    response.set_cookie(
-        CSRF_COOKIE_NAME,
-        csrf_token,
-        httponly=False,
-        secure=settings.environment == "production",
-        samesite="lax",
-        max_age=settings.refresh_token_days * 24 * 60 * 60,
-        expires=settings.refresh_token_days * 24 * 60 * 60,
-        path="/",
-    )
-    return csrf_token
-
-
-def _clear_auth_cookies(response: Response) -> None:
-    response.delete_cookie(
-        settings.refresh_cookie_name,
-        path=REFRESH_COOKIE_PATH,
-        secure=settings.environment == "production",
-        samesite="lax",
-    )
-    response.delete_cookie(
-        CSRF_COOKIE_NAME,
-        path="/",
-        secure=settings.environment == "production",
-        samesite="lax",
-    )
 
 
 @contextmanager
@@ -309,7 +261,7 @@ async def login(
     except InvalidEmailError, InvalidAccountProfileError:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY) from None
 
-    _set_auth_cookies(response, result.refresh_token)
+    set_auth_cookies(response, result.refresh_token)
     security_logger.info("security_event_login_success")
     return LoginResponse(
         access_token=result.access_token,
@@ -339,12 +291,12 @@ async def refresh(
     except InvalidRefreshSessionError:
         # Return the response instead of raising HTTPException: raising would
         # discard the Set-Cookie headers that clear the dead session's cookies.
-        _clear_auth_cookies(response)
+        clear_auth_cookies(response)
         security_logger.warning("security_event_refresh_rejected")
         response.status_code = status.HTTP_401_UNAUTHORIZED
         return response
 
-    _set_auth_cookies(response, result.refresh_token)
+    set_auth_cookies(response, result.refresh_token)
     security_logger.info("security_event_refresh_session_created")
     return LoginResponse(
         access_token=result.access_token,
@@ -419,7 +371,7 @@ async def change_password(
             body.new_password,
             resolve_client_ip(request),
         )
-    _clear_auth_cookies(response)
+    clear_auth_cookies(response)
     response.status_code = status.HTTP_204_NO_CONTENT
     return response
 
@@ -454,7 +406,7 @@ async def delete_account(
         await accounts.delete_account(
             user.id, body.password, resolve_client_ip(request)
         )
-    _clear_auth_cookies(response)
+    clear_auth_cookies(response)
     response.status_code = status.HTTP_204_NO_CONTENT
     return response
 
@@ -492,7 +444,7 @@ async def logout(
     else:
         security_logger.info("security_event_logout_no_refresh_cookie")
 
-    _clear_auth_cookies(response)
+    clear_auth_cookies(response)
     response.status_code = status.HTTP_204_NO_CONTENT
     return response
 
@@ -512,6 +464,6 @@ async def logout_all(
         )
     else:
         security_logger.info("security_event_logout_all_no_valid_sessions")
-    _clear_auth_cookies(response)
+    clear_auth_cookies(response)
     response.status_code = status.HTTP_204_NO_CONTENT
     return response
