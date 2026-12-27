@@ -5,6 +5,7 @@ from typing import Final
 
 from src.modules.user_profiles.domain.exceptions import InvalidUserSettingsError
 from src.shared.domain import UserId
+from src.shared.language import Language
 
 HOLD_DURATIONS_MS: Final = (0, 300, 550)
 
@@ -88,6 +89,8 @@ class SettingsData:
     time_precision: TimePrecision = TimePrecision.CENTISECONDS
     auto_save_solves: bool = True
     theme: Theme = Theme.DEVICE
+    # None until the app has told it, which it does once there is more than one.
+    language: Language | None = None
     # None until the user has answered or skipped the question.
     starting_point: StartingPoint | None = None
 

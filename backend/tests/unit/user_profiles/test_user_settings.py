@@ -87,6 +87,7 @@ def test_defaults_keep_the_timer_as_it_is_without_settings() -> None:
         time_precision=TimePrecision.CENTISECONDS,
         auto_save_solves=True,
         theme=Theme.DEVICE,
+        language=None,
         starting_point=None,
     )
 
