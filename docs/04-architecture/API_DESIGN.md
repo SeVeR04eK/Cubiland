@@ -381,6 +381,7 @@ The API only stores the settings; the frontend applies them. A change to the tim
 | `timed_steps` | `OFF`, `CROSS_F2L_LL`, `CROSS_F2L_OLL_PLL` | `OFF` | Divides a solve into 3 or 4 steps. Then each press ends a step, and only that of the last step stops the timer |
 | `time_precision` | `SECONDS`, `CENTISECONDS`, `MILLISECONDS` | `CENTISECONDS` | The smallest unit shown. Times are measured and stored in milliseconds regardless |
 | `auto_save_solves` | boolean | `true` | Saves every solve when it ends. If it is off, a solve is saved only on request |
+| `theme` | `DEVICE`, `LIGHT`, `DARK` | `DEVICE` | Whether the sheets of the pages are light or dark. `DEVICE` follows the device or the browser |
 | `starting_point` | `CANNOT_SOLVE`, `ONE_MINUTE`, `THIRTY_SECONDS`, `TWENTY_SECONDS`, `TWELVE_SECONDS`, `SKIPPED` | `null` | How fast the user solves a cube, asked once after signing up. It decides what the app shows first. `null` means that the user has not been asked yet; it cannot be sent |
 
 The three settings after `inspection` have an effect only while inspection is on. The defaults are how the timer works for visitors, who have no settings.

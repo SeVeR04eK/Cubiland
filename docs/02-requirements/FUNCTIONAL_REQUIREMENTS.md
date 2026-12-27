@@ -49,6 +49,7 @@ Registration fields (email, password, username, optional display name), mandator
 | FR-SET-001 | The system MUST provide settings for preferences approved for the relevant release. | TBD |
 | FR-SET-002 | The system SHOULD support language preferences when multiple languages are available. | TBD |
 | FR-SET-003 | The system MUST enforce privacy and visibility preferences where such preferences are offered. | MUST |
+| FR-SET-004 | The system SHOULD have a light and a dark theme, follow the device until the user chooses one, and keep that choice for every device on which the user signs in. | SHOULD |
 
 What a public profile shows is defined in [BUSINESS_RULES.md](BUSINESS_RULES.md), BR-ACC-003.
 

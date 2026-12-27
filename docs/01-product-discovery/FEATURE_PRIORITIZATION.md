@@ -261,7 +261,7 @@ The following decisions will be resolved during Requirements Engineering. Where 
 | 8 | Meaning of the `50/50` MVP notation for Settings | **Decided 2026-11-22** | Only essential settings included in MVP. |
 | 9 | Star-awarding rules | Open | Stars are a score metric, not spendable currency. |
 | 10 | Achievement conditions and which achievements grant currency | Open | Selected achievements may grant currency. |
-| 11 | Initial cosmetic item categories in the Shop | Open | Themes, profile decorations, timer appearance. |
+| 11 | Initial cosmetic item categories in the Shop | Open | Themes, profile decorations, timer appearance. The light and the dark theme are free and stand in the settings. |
 | 12 | Relationship between levels, stars, achievements, and any XP system | Open | |
 | 13 | Whether the Shop, Stars, and Achievements are part of the first release or later releases | **Decided 2026-11-22** | Stars, Achievements, Currency, and Shop are excluded from MVP. |
 | 14 | Leaderboard ranking metric and anti-cheat requirements | **Decided 2026-12-26** | Best times and stars, each on a leaderboard of its own. See `BUSINESS_RULES.md`, section 12. |
