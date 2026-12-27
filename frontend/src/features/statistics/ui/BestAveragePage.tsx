@@ -3,21 +3,31 @@ import { ArrowLeft } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 
 import { useTimeDecimals } from '@/features/settings';
+import { ShareButton, type SharedResult } from '@/features/sharing';
 import {
   BigTime,
+  type Decimals,
   formatAverage,
   formatResult,
   METRICS,
   overviewQuery,
   PersonalBestBadge,
+  resultOf,
   SolveLink,
   sessionsQuery,
   solveNumberQuery,
+  type StatisticsResult,
   toAverage,
 } from '@/features/solving';
 import { cubeStateFromMoves, spacedMoves } from '@/shared/lib/cubeState';
 import { cx } from '@/shared/lib/cx';
-import { formatClock, formatLongDay, formatRecentDay, isToday } from '@/shared/lib/formatDate';
+import {
+  formatClock,
+  formatFullDay,
+  formatLongDay,
+  formatRecentDay,
+  isToday,
+} from '@/shared/lib/formatDate';
 import { loadFailure } from '@/shared/lib/loadFailure';
 import { numberWord } from '@/shared/lib/numberWords';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
@@ -118,6 +128,11 @@ function SolvesOfAverage({ average }: { average: Average }) {
           <BigTime text={formatAverage(toAverage(result), decimals)} className={styles.time} />
           <p className={styles.rule}>{ruleOf(average)}</p>
         </div>
+        {result.time_ms !== null && (
+          <div className={styles.share}>
+            <ShareButton result={toShare(average, result, solves, decimals, sessionId === null)} />
+          </div>
+        )}
         {solves.length <= MOST_NETS && (
           <ol className={cx(styles.nets, isLong && styles.long)}>
             {solves.map((solve) => (
@@ -156,6 +171,29 @@ function SolvesOfAverage({ average }: { average: Average }) {
 
 const nameOf = ({ metric, solves }: Average) =>
   metric === 'MO3' ? 'mean of 3' : `average of ${solves}`;
+
+/** What a picture of the average shows. */
+function toShare(
+  average: Average,
+  result: StatisticsResult,
+  solves: SolveOfAverage[],
+  decimals: Decimals,
+  isRecord: boolean,
+): SharedResult {
+  const fastest = solves.reduce((best, solve) => (resultOf(solve) < resultOf(best) ? solve : best));
+  return {
+    title: `Best ${nameOf(average)}`,
+    isRecord,
+    time: formatAverage(toAverage(result), decimals),
+    // So many times would be too small to read.
+    ...(solves.length > 12 && { note: `The fastest in ${formatResult(fastest, decimals)}` }),
+    solves: solves.map((solve) => {
+      const time = formatResult(solve, decimals);
+      return { time: solve.is_left_out ? `(${time})` : time, scramble: solve.scramble };
+    }),
+    date: formatFullDay(solves.at(-1)!.solved_at),
+  };
+}
 
 function ruleOf({ solves, trim }: Average): string {
   if (trim === 0) return 'Every solve counts. The three together make the mean.';

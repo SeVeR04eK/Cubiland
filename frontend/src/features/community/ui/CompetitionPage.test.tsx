@@ -10,6 +10,9 @@ import { createTestClient } from '@/features/solving/test/fixtures';
 import { resultOf, solvesOf, stubCompetition } from '../test/fixtures';
 import { CompetitionPage } from './CompetitionPage';
 
+const { drawResult } = vi.hoisted(() => ({ drawResult: vi.fn(async () => {}) }));
+vi.mock('@/features/sharing/lib/resultPicture', () => ({ drawResult, SIDE: 1080 }));
+
 const PATH = '/community/competition';
 
 const renderPage = (path = PATH) =>
@@ -100,6 +103,25 @@ describe('CompetitionPage', () => {
     expect(await screen.findByText('2nd')).toBeVisible();
     expect(screen.getByText(/with an average of DNF/)).toBeVisible();
     expect((await rows())[1]).toHaveTextContent('you');
+    expect(screen.queryByRole('button', { name: 'Share' })).not.toBeInTheDocument();
+  });
+
+  it('makes a picture of a complete result, without the scrambles', async () => {
+    setAuthState('authenticated');
+    stubCompetition({ solves: solvesOf(12, 9, 13, 12.02, 14) });
+    renderPage();
+
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Share' }));
+
+    expect(drawResult).toHaveBeenLastCalledWith(expect.anything(), {
+      title: 'Weekly competition, 2nd place',
+      time: '12.34',
+      solves: ['12.00', '(9.00)', '13.00', '12.02', '(14.00)'].map((time) => ({
+        time,
+        scramble: null,
+      })),
+      date: 'Week of 21 December 2026',
+    });
   });
 
   it('tells users with a private profile why they have no place', async () => {

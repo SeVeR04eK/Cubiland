@@ -1,6 +1,7 @@
 import { Trash2 } from 'lucide-react';
 
 import { useTimeDecimals } from '@/features/settings';
+import { ShareButton } from '@/features/sharing';
 import {
   BigTime,
   formatAverage,
@@ -13,7 +14,7 @@ import {
 } from '@/features/solving';
 import { cubeStateFromMoves, splitMoves } from '@/shared/lib/cubeState';
 import { cx } from '@/shared/lib/cx';
-import { formatClock, formatDay } from '@/shared/lib/formatDate';
+import { formatClock, formatDay, formatFullDay } from '@/shared/lib/formatDate';
 import { usePhoneLayout } from '@/shared/lib/usePhoneLayout';
 import { Button, CubeNet, RecordTag, Skeleton, TextLink } from '@/shared/ui';
 
@@ -92,6 +93,17 @@ export function SolveDetails({
         <Button kind="secondary" size="small" icon={<Trash2 size={18} />} onClick={onDelete}>
           Delete
         </Button>
+        {penalty !== 'DNF' && (
+          <ShareButton
+            result={{
+              title: isPersonalBest ? 'Personal best' : '3×3×3 solve',
+              isRecord: isPersonalBest,
+              time: formatResult(solve, decimals),
+              scramble,
+              date: formatFullDay(solved_at),
+            }}
+          />
+        )}
         {penalty !== 'NONE' && (
           <p className={styles.measured}>The clock stopped at {formatMeasured(solve, decimals)}.</p>
         )}

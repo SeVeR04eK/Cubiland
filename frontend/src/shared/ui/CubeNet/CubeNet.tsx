@@ -1,3 +1,4 @@
+import { NET_FACES, NET_HEIGHT, NET_WIDTH } from '@/shared/lib/cubeNet';
 import type { CubeState } from '@/shared/lib/cubeState';
 import { cx } from '@/shared/lib/cx';
 
@@ -11,18 +12,6 @@ export interface CubeNetProps {
   className?: string;
 }
 
-/** A face is 100 wide. Next to each other, the faces leave a narrow gap. */
-const STEP = 105;
-const PLACES: Record<keyof CubeState, readonly [column: number, row: number]> = {
-  U: [1, 0],
-  L: [0, 1],
-  F: [1, 1],
-  R: [2, 1],
-  B: [3, 1],
-  D: [1, 2],
-};
-const FACES = Object.entries(PLACES) as [keyof CubeState, readonly [number, number]][];
-
 /**
  * All six sides of a cube, unfolded around the front, to compare with a cube in
  * the hand. It has the width that its style gives it. Assistive technology does
@@ -31,12 +20,12 @@ const FACES = Object.entries(PLACES) as [keyof CubeState, readonly [number, numb
 export function CubeNet({ state, className }: CubeNetProps) {
   return (
     <svg
-      viewBox={`0 0 ${3 * STEP + 100} ${2 * STEP + 100}`}
+      viewBox={`0 0 ${NET_WIDTH} ${NET_HEIGHT}`}
       aria-hidden="true"
       className={cx(styles.net, className)}
     >
-      {FACES.map(([face, [column, row]]) => (
-        <g key={face} transform={`translate(${column * STEP} ${row * STEP})`}>
+      {NET_FACES.map(({ face, x, y }) => (
+        <g key={face} transform={`translate(${x} ${y})`}>
           <StickerFaceShapes
             body
             colors={[...state[face]].map((color) => STICKER_COLORS[color as 'W'])}

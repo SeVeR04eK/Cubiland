@@ -9,7 +9,8 @@ export function openPicture(file: File): Promise<ImageBitmap> {
   return createImageBitmap(file, { imageOrientation: 'from-image' });
 }
 
-const encode = (canvas: HTMLCanvasElement, type: string, quality = 0.9) =>
+/** Makes a file of what is drawn, without a limit to its size. */
+export const encode = (canvas: HTMLCanvasElement, type: string, quality = 0.9) =>
   new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(
       (blob) => (blob ? resolve(blob) : reject(new Error('The canvas has no picture.'))),

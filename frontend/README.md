@@ -644,12 +644,23 @@ Query keys start with `statistics`, so that the functions in
 `features/solving/api/queries.ts` reach them after every change. The feature
 imports from solving, never the other way round.
 
+## Sharing a result
+
+`ShareButton` in `src/features/sharing` makes a picture of a result and shows it in a
+dialog. Give it a `SharedResult` with texts that are ready to be read. `drawResult`
+draws it on a canvas with 1080 × 1080 pixels and takes the mat, the stickers and the
+digits from the styles of that canvas, so the picture has the look of the user.
+
+Nothing is sent to the server. The user hands the file to another app where the
+browser can do that, and saves or copies it elsewhere. Do not put the scrambles of a
+competition into a picture, because others may not have solved them yet.
+
 ## Project structure
 
 ```text
 src/
 ├── app/         # App root, providers, routes and app-level pages
-├── features/    # Feature modules (admin, algorithms, community, identity, learning, overview, practice, profile, progression, settings, shop, solving, start, statistics, welcome)
+├── features/    # Feature modules (admin, algorithms, community, identity, learning, overview, practice, profile, progression, settings, sharing, shop, solving, start, statistics, welcome)
 ├── services/    # API client (tokens, refresh, CSRF) and other integrations
 ├── shared/
 │   ├── config/  # Environment configuration
