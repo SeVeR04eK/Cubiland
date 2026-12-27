@@ -102,6 +102,8 @@ function LessonEditor({ course, sectionId, lesson }: LessonEditorProps) {
     // What was wrong may be right now; the next attempt checks all of it again.
     setProblems({});
     save.reset();
+    // Trying it again would put the stored text in the place of this one.
+    status.reset();
   }
 
   /** Whether the draft can be saved and shown. Otherwise the first problem gets the focus. */
