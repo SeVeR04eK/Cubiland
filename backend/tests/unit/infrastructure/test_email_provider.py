@@ -131,8 +131,15 @@ async def test_resend_provider_sends_configured_email(monkeypatch) -> None:
         "Cubiland <noreply@example.test>",
     )
 
-    await provider.send("player@example.test", "Verify", "Token body")
+    await provider.send(
+        "player@example.test", "Next lesson", "Text", "https://example.test/stop"
+    )
+    assert calls["json"]["headers"] == {
+        "List-Unsubscribe": "<https://example.test/stop>",
+        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    }
 
+    await provider.send("player@example.test", "Verify", "Token body")
     assert calls["url"] == "https://api.resend.com/emails"
     assert calls["headers"]["Authorization"] == "Bearer " + api_key
     assert calls["json"] == {

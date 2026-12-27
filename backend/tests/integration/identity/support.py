@@ -22,7 +22,13 @@ class CapturingEmailProvider:
     def __init__(self) -> None:
         self.emails: list[tuple[str, str, str]] = []
 
-    async def send(self, recipient: str, subject: str, body: str) -> None:
+    async def send(
+        self,
+        recipient: str,
+        subject: str,
+        body: str,
+        unsubscribe_url: str | None = None,
+    ) -> None:
         self.emails.append((recipient, subject, body))
 
 

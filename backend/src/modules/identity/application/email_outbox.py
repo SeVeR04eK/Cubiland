@@ -17,15 +17,25 @@ class EmailDeliveryMessage:
     subject: str
     body: str = field(repr=False)
     attempt_count: int = 0
+    # Only for emails that the recipient can do without.
+    unsubscribe_url: str | None = field(default=None, repr=False)
 
     @classmethod
-    def create(cls, user_id: UserId, recipient: Email, subject: str, body: str) -> Self:
+    def create(
+        cls,
+        user_id: UserId,
+        recipient: Email,
+        subject: str,
+        body: str,
+        unsubscribe_url: str | None = None,
+    ) -> Self:
         return cls(
             id=uuid4(),
             user_id=user_id.value,
             recipient=recipient.value,
             subject=subject,
             body=body,
+            unsubscribe_url=unsubscribe_url,
         )
 
 
