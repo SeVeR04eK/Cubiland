@@ -112,10 +112,12 @@ const SHOWN = 3;
 /** Exercises from the last lessons that the user has at least started. */
 export function exercisesFrom(entries: readonly CourseEntry[]): Exercise[] {
   return EXERCISES.flatMap(({ link, ...exercise }) => {
-    const entry = entries.find(({ progress }) =>
-      progress?.lessons.some(
-        ({ lesson_id, status }) => lesson_id === exercise.lessonId && status !== 'NOT_STARTED',
-      ),
+    const entry = entries.find(
+      ({ progress, isClosed }) =>
+        !isClosed &&
+        progress?.lessons.some(
+          ({ lesson_id, status }) => lesson_id === exercise.lessonId && status !== 'NOT_STARTED',
+        ),
     );
     if (!entry) return [];
     const lesson = { to: lessonPath(entry.course.id, exercise.lessonId), label: 'Open the lesson' };

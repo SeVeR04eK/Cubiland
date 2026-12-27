@@ -7,6 +7,8 @@ export interface CourseDetails {
   description: string;
   puzzle: string;
   skill_level: SkillLevel;
+  /** Its lessons open only with Premium. Without effect while Premium is off. */
+  needs_premium: boolean;
 }
 
 export interface SectionDetails {

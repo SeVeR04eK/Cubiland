@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
+import { useFeature } from '@/services/features';
 import { countOf } from '@/shared/lib/countOf';
 import { loadFailure } from '@/shared/lib/loadFailure';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
@@ -55,6 +56,7 @@ function CourseEditor({ course }: { course: AdminCourseOutline }) {
   const closeDialog = () => setDialog(undefined);
   // The dialogs show their own failures.
   const form = useContentChange<AdminCourseOutline>();
+  const hasPremium = useFeature('premium');
   const change = useContentAction<AdminCourseOutline | void>();
 
   const { id, sections } = course;
@@ -88,6 +90,7 @@ function CourseEditor({ course }: { course: AdminCourseOutline }) {
           <p className={styles.facts}>
             <strong>{STATUS_LABELS[course.status]}</strong>, {LEVELS[course.skill_level]},{' '}
             {course.puzzle}
+            {hasPremium && course.needs_premium && ', Premium'}
           </p>
           <p className={styles.description}>{course.description}</p>
           <div className={styles.actions}>
@@ -203,10 +206,11 @@ function CourseEditor({ course }: { course: AdminCourseOutline }) {
         submitLabel="Save course"
         initial={course}
         change={form}
-        onSubmit={({ title, description, puzzle, skill_level }) =>
-          form.mutate(() => changeCourse(id, { title, description, puzzle, skill_level }), {
-            onSuccess: closeDialog,
-          })
+        onSubmit={({ title, description, puzzle, skill_level, needs_premium }) =>
+          form.mutate(
+            () => changeCourse(id, { title, description, puzzle, skill_level, needs_premium }),
+            { onSuccess: closeDialog },
+          )
         }
         onClose={closeDialog}
       />

@@ -4,6 +4,7 @@ from uuid import UUID, uuid4
 from src.modules.learning.application.exceptions import (
     ContentNotAvailableError,
     LessonLockedError,
+    PremiumNeededError,
 )
 from src.modules.learning.application.unit_of_work import LearningUnitOfWork
 from src.modules.learning.domain import (
@@ -59,16 +60,21 @@ class LearningProgressService:
         records = await self._unit_of_work.progress.list_for_user(user_id)
         return LearningStreak.from_records(records, datetime.now(UTC), time_zone)
 
-    async def start_lesson(self, user_id: UserId, lesson_id: UUID) -> LessonProgress:
+    async def start_lesson(
+        self, user_id: UserId, lesson_id: UUID, *, has_premium: bool
+    ) -> LessonProgress:
         """Record that the user opened the lesson, unless it is locked.
 
         Opening it again changes nothing, also after it was completed.
         """
         async with self._unit_of_work.transaction() as work:
+            await _require_open(work, lesson_id, has_premium)
             record = await _started_record(work, user_id, lesson_id)
         return _unlocked_progress(record)
 
-    async def complete_lesson(self, user_id: UserId, lesson_id: UUID) -> LessonProgress:
+    async def complete_lesson(
+        self, user_id: UserId, lesson_id: UUID, *, has_premium: bool
+    ) -> LessonProgress:
         """Complete the lesson, however often the request is repeated.
 
         The lesson must not be locked, but it need not have been started: a
@@ -76,6 +82,7 @@ class LearningProgressService:
         from completing it.
         """
         async with self._unit_of_work.transaction() as work:
+            await _require_open(work, lesson_id, has_premium)
             record = await _started_record(work, user_id, lesson_id)
             record = record.completed(datetime.now(UTC))
             await work.progress.update(record)
@@ -103,6 +110,18 @@ async def _lesson_progress(
             return lesson
     # The lesson was withdrawn between the two reads.
     raise ContentNotAvailableError()
+
+
+async def _require_open(
+    work: LearningUnitOfWork, lesson_id: UUID, has_premium: bool
+) -> None:
+    """Refuse a lesson that belongs to Premium to someone without it."""
+    if has_premium:
+        return
+    course_id = await work.courses.get_lesson_course_id(lesson_id)
+    course = await work.courses.get_course(course_id) if course_id else None
+    if course is not None and course.needs_premium:
+        raise PremiumNeededError()
 
 
 async def _started_record(

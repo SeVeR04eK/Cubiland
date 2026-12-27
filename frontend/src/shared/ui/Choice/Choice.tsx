@@ -42,8 +42,10 @@ export function Choice<Value extends string | number>({
     function cut() {
       const option = row?.querySelectorAll('label')[index];
       if (!row || !selected || !option || !row.offsetWidth) return;
-      const right = row.offsetWidth - option.offsetLeft - option.offsetWidth;
-      selected.style.clipPath = `inset(3px ${right}px 3px ${option.offsetLeft}px round 6px)`;
+      const { offsetLeft: left, offsetTop: top } = option;
+      const right = row.offsetWidth - left - option.offsetWidth;
+      const bottom = row.offsetHeight - top - option.offsetHeight;
+      selected.style.clipPath = `inset(${top}px ${right}px ${bottom}px ${left}px round 6px)`;
     }
     cut();
     // The options get wider or narrower once the font has loaded.

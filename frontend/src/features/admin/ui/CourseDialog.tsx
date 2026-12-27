@@ -1,7 +1,8 @@
 import { type FormEvent, useId, useRef, useState } from 'react';
 
 import type { SkillLevel } from '@/features/learning';
-import { Button, Choice, Dialog, TextArea, TextField } from '@/shared/ui';
+import { useFeature } from '@/services/features';
+import { Button, Checkbox, Choice, Dialog, TextArea, TextField } from '@/shared/ui';
 
 import type { CourseDetails } from '../api/types';
 import { MAX_TITLE_LENGTH } from '../lib/lessonDraft';
@@ -18,6 +19,7 @@ const NEW: CourseDetails = {
   description: '',
   puzzle: '3×3×3',
   skill_level: 'BEGINNER',
+  needs_premium: false,
 };
 // As in the backend: domain/entities/course.py.
 const LIMITS = { title: MAX_TITLE_LENGTH, description: 1000, puzzle: 20 };
@@ -51,6 +53,7 @@ export function CourseDialog({
   onClose,
 }: ContentDialogProps<CourseDetails>) {
   const formId = useId();
+  const hasPremium = useFeature('premium');
   const formRef = useRef<HTMLFormElement>(null);
   /** Only what has been changed. */
   const [typed, setTyped] = useState<Partial<CourseDetails>>({});
@@ -134,9 +137,19 @@ export function CourseDialog({
             options={LEVELS}
             value={values.skill_level}
             disabled={change.isPending}
+            className={styles.options}
             onChange={(skill_level) => setTyped({ ...typed, skill_level })}
           />
         </div>
+        {hasPremium && (
+          <Checkbox
+            checked={values.needs_premium}
+            disabled={change.isPending}
+            onChange={(needs_premium) => setTyped({ ...typed, needs_premium })}
+          >
+            Lessons need Premium
+          </Checkbox>
+        )}
       </form>
     </Dialog>
   );

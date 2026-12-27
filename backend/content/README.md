@@ -39,6 +39,7 @@ poetry run python scripts/import_courses.py --reset <id of the course>
 
 - **Never change or reuse an `id`.** It is the database key that learners' progress refers to. Titles, file names, order and section can change freely. Create an id for a new entry with `python -c "import uuid; print(uuid.uuid4())"`.
 - `status` is `DRAFT`, `PUBLISHED` or `ARCHIVED`. A lesson can only be published in a published course.
+- `needs_premium: true` in `course.yaml` puts the whole course into Premium. Everyone still sees its lessons in the list, but they open only with Premium. It has no effect while Premium is switched off.
 - A lesson file must be listed in `course.yaml`. The order there is the order learners see.
 - **Removing a lesson or course from the files archives it.** Learners no longer see it, but the row and their progress stay. Adding it back with the same id restores it. The import never deletes, and it refuses to run without any course.
 

@@ -38,6 +38,7 @@ class AuthoredCourse:
     status: PublicationStatus
     position: int
     sections: tuple[AuthoredSection, ...]
+    needs_premium: bool = False
 
 
 def find_problems(courses: Sequence[AuthoredCourse]) -> list[str]:

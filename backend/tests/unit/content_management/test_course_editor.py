@@ -33,6 +33,7 @@ DETAILS = CourseDetails(
     description="Solve the cube without looking.",
     puzzle="3×3×3",
     skill_level=SkillLevel.ADVANCED,
+    needs_premium=True,
 )
 
 
@@ -107,6 +108,7 @@ def test_changed_course_belongs_to_the_panel(panel: Panel) -> None:
     changed = panel.run(lambda editor: editor.change_course(panel.course.id, DETAILS))
 
     assert changed.course.title == "Blindfolded"
+    assert changed.course.needs_premium
     assert changed.course.source is CourseSource.PANEL
     assert changed.course.updated_at == panel.time
 
@@ -117,6 +119,7 @@ def test_saving_without_a_change_leaves_the_course_to_the_files(panel: Panel) ->
         description=panel.course.description,
         puzzle=panel.course.puzzle,
         skill_level=panel.course.skill_level,
+        needs_premium=panel.course.needs_premium,
     )
     panel.run(lambda editor: editor.change_course(panel.course.id, same))
     panel.run(

@@ -129,7 +129,7 @@ A screen in the design does not mean that the page is part of the first release.
 - **Algorithms and the CFOP drills** are marked in the design as planned after the first release. The list of algorithms, the page of one algorithm and all four drills are built, and a fifth one, "Your slowest cases", which is not in the design. Name the case asks for the cases of PLL or of OLL; the design only shows those of PLL. The design has no frames for doing the other drills; they follow the frames of 06-02.
 - **CFOP and Full CFOP** are announced in the frame of the catalog and built like the beginner course. Their lessons have several cases each, for which the design has no frame: a picture of each stands in the text, and the cube shows the one that the reader chooses.
 - **Coins and the shop** (08-02 and 10-01 to 10-03) are built. The design only has a phone frame for 10-01; the other pages follow it. While an item is tried on the timer, a line above the timer says so and leads back.
-- **Premium** (11-02 and 11-03) is built and switched off. While it is off, its pages do not exist, and neither do its places in the account menu and on the account page. The table in the design is a sample; the page lists what is really in each plan. The design has no phone frame for the checkout, which follows 11-02 there, and none for the page after a payment, which stands at the address of the checkout.
+- **Premium** (11-02 and 11-03) is built and switched off. While it is off, its pages do not exist, and neither do its places in the account menu and on the account page. The table in the design is a sample; the page lists what is really in each plan, with the names of the courses. A lesson that needs Premium asks the question of 13-01. The design has no phone frame for the checkout, which follows 11-02 there, and none for the page after a payment, which stands at the address of the checkout.
 - **Achievements, stars and levels** (08-01 and 08-03) are built. The design draws six achievements; the other eight follow them, each with a pattern of its own. "Next ones" lists only the next achievement of each kind.
 
 - **The starting point** (02-02 and 02-03) is asked once, before the overview of an account without a solve and without a started lesson. 02-03 is only drawn for someone who cannot solve a cube yet; the other answers use the same page with another first step, and "12 seconds or less" goes straight to the timer.
@@ -147,7 +147,7 @@ A screen in the design does not mean that the page is part of the first release.
 
 ## 6. Future Expansion
 
-Premium adds the comparison of the months and two of the weekly challenges. Lessons that belong to it (13-01) come later.
+Premium adds two courses, the comparison of the months and two of the weekly challenges. Lessons as videos come later.
 
 ## 7. Information Architecture Reference
 

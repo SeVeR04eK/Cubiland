@@ -1,15 +1,16 @@
-import { useQueries, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Check, Lock } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 
 import { type LoginLocationState, useAuthStore } from '@/features/identity';
+import { useIsLocked } from '@/features/premium';
 import { cx } from '@/shared/lib/cx';
 import { numberWord, numberWordCapital } from '@/shared/lib/numberWords';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { Button, ButtonLink, MatPage, Skeleton, TextLink } from '@/shared/ui';
 
-import { courseProgressQuery, courseQuery, lessonQuery, sectionsQuery } from '../api/queries';
+import { courseProgressQuery, courseQuery, sectionsQuery } from '../api/queries';
 import type { Course, CourseProgress, CourseSection, LessonSummary } from '../api/types';
 import {
   isUnavailable,
@@ -34,10 +35,7 @@ export function CoursePage() {
   const sections = useQuery(sectionsQuery(courseId));
   const signedIn = useAuthStore((state) => state.status === 'authenticated');
   const progress = useQuery({ ...courseProgressQuery(courseId), enabled: signedIn });
-  // Each lesson says what it is about. The list works without that, too.
-  const texts = useQueries({
-    queries: lessonsInOrder(sections.data ?? []).map((lesson) => lessonQuery(lesson.id)),
-  });
+  const isLocked = useIsLocked();
   // A query that is not enabled stays pending.
   const queries = signedIn ? [course, sections, progress] : [course, sections];
 
@@ -73,12 +71,11 @@ export function CoursePage() {
     );
   }
 
-  // Also waits for the texts, because each one decides how high its row is.
   if (
     !course.data ||
     !sections.data ||
     (signedIn && !progress.data) ||
-    texts.some((text) => text.isLoading)
+    (course.data.needs_premium && isLocked === undefined)
   ) {
     return <CourseLoading />;
   }
@@ -94,13 +91,12 @@ export function CoursePage() {
     );
   }
 
-  const objectives = new Map(texts.map(({ data }) => [data?.id, data?.content.objective]));
   return (
     <CourseView
       course={course.data}
       sections={sections.data}
       progress={signedIn ? progress.data : undefined}
-      objectives={objectives}
+      isClosed={course.data.needs_premium && isLocked === true}
     />
   );
 }
@@ -110,10 +106,11 @@ interface CourseViewProps {
   sections: CourseSection[];
   /** Missing for a visitor. */
   progress: CourseProgress | undefined;
-  objectives: Map<string | undefined, string | undefined>;
+  /** Whether the user would need Premium for the lessons. */
+  isClosed: boolean;
 }
 
-function CourseView({ course, sections, progress, objectives }: CourseViewProps) {
+function CourseView({ course, sections, progress, isClosed }: CourseViewProps) {
   const [chosen, setChosen] = useState<LessonSummary | null>(null);
   const lessons = lessonsInOrder(sections);
   const next = nextLesson(lessons, progress);
@@ -123,8 +120,8 @@ function CourseView({ course, sections, progress, objectives }: CourseViewProps)
       courseId={course.id}
       lesson={lesson}
       number={lessons.indexOf(lesson) + 1}
-      objective={objectives.get(lesson.id)}
       progress={progress}
+      isClosed={isClosed}
       onLocked={() => setChosen(lesson)}
     />
   );
@@ -135,13 +132,22 @@ function CourseView({ course, sections, progress, objectives }: CourseViewProps)
         <div className={styles.head}>
           <LessonStickers
             lessonCount={lessons.length}
-            progress={progress}
+            // None is next while the course is closed.
+            progress={isClosed && progress ? { ...progress, next_lesson_id: null } : progress}
             className={styles.stickers}
           />
           <h1 className={styles.title}>{course.title}</h1>
         </div>
         <p className={styles.lead}>{course.description}</p>
-        {progress ? (
+        {isClosed ? (
+          <>
+            <p className={styles.free}>This course is part of Premium.</p>
+            <div className={styles.action}>
+              <ButtonLink to="/premium">See Premium</ButtonLink>
+            </div>
+            <NextResult lessons={lessons} next={lessons[0]} />
+          </>
+        ) : progress ? (
           <>
             <p className={styles.summary}>{summary(lessons.length, progress)}</p>
             <div className={styles.action}>
@@ -186,6 +192,7 @@ function CourseView({ course, sections, progress, objectives }: CourseViewProps)
         lessons={lessons}
         next={next}
         lesson={chosen}
+        isClosed={isClosed}
         onClose={() => setChosen(null)}
       />
     </main>
@@ -243,37 +250,39 @@ interface LessonRowProps {
   courseId: string;
   lesson: LessonSummary;
   number: number;
-  objective: string | undefined;
   progress: CourseProgress | undefined;
-  /** Called when the user chooses a lesson that is not open yet. */
+  /** Whether the user would need Premium for it. */
+  isClosed: boolean;
+  /** Called when the user chooses a lesson that is not open. */
   onLocked: () => void;
 }
 
-function LessonRow({ courseId, lesson, number, objective, progress, onLocked }: LessonRowProps) {
+function LessonRow({ courseId, lesson, number, progress, isClosed, onLocked }: LessonRowProps) {
   const state = lessonState(progress, lesson.id);
   const isDone = state === 'COMPLETED';
-  const isNext = !isDone && state !== 'LOCKED';
+  const isLocked = state === 'LOCKED' || isClosed;
+  const isNext = !isDone && !isLocked;
   const path = lessonPath(courseId, lesson.id);
   const title = `${number}. ${lesson.title}`;
 
   return (
-    <li className={cx(styles.row, state === 'LOCKED' && styles.locked)}>
+    <li className={cx(styles.row, isLocked && !isDone && styles.locked)}>
       <LessonCube lessonId={lesson.id} ground="sheet" className={styles.cube} />
       <div className={styles.text}>
         <h3 className={styles.rowTitle}>
           {isNext && title}
-          {isDone && (
+          {isDone && !isLocked && (
             <Link to={path} className={styles.open}>
               {title}
             </Link>
           )}
-          {state === 'LOCKED' && (
+          {isLocked && (
             <button type="button" className={styles.open} onClick={onLocked}>
               {title}
             </button>
           )}
         </h3>
-        {objective && <p className={styles.objective}>{objective}</p>}
+        <p className={styles.objective}>{lesson.objective}</p>
         {progress && (
           <p className={cx(styles.phoneState, isDone && styles.done)}>
             {isDone ? 'Done' : isNext ? 'Up next' : 'Locked'}

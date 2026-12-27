@@ -64,11 +64,14 @@ function lastActivity(progress: CourseProgress | undefined): number {
 /**
  * The course the user was in last, unless it is completed. Then it is another
  * one that is not, in the order of the catalog, for as long as there is any.
+ * One that the user would need Premium for only stands there if there is no other.
  */
 export function courseToContinue<
-  Entry extends { course: Course; progress: CourseProgress | undefined },
+  Entry extends { course: Course; progress: CourseProgress | undefined; isClosed: boolean },
 >(entries: Entry[]): Entry | undefined {
-  const withLessons = entries.filter(({ course }) => course.lesson_count > 0);
+  const all = entries.filter(({ course }) => course.lesson_count > 0);
+  const usable = all.filter(({ isClosed }) => !isClosed);
+  const withLessons = usable.length > 0 ? usable : all;
   const isOpen = ({ progress }: Entry) => Boolean(progress?.next_lesson_id);
   const last = withLessons.toSorted(
     (a, b) => lastActivity(b.progress) - lastActivity(a.progress),
@@ -84,6 +87,10 @@ export function lessonsInOrder(sections: CourseSection[]): LessonSummary[] {
 export function lessonCount(count: number): string {
   return `${count} ${count === 1 ? 'lesson' : 'lessons'}`;
 }
+
+/** Whether the user would need Premium for the content. */
+export const needsPremium = (error: unknown): boolean =>
+  error instanceof ApiError && error.status === 403;
 
 /**
  * Whether the content does not exist or is not published. A malformed id in

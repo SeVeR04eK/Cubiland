@@ -87,6 +87,18 @@ def test_problems_of_all_files_are_reported_together(root: Path) -> None:
     ) in problems
 
 
+def test_a_course_is_free_unless_its_file_says_otherwise(root: Path) -> None:
+    assert not load_courses(root)[0].needs_premium
+
+    _edit(
+        root / "beginner" / "course.yaml",
+        "position: 1",
+        "position: 1\nneeds_premium: true",
+    )
+
+    assert load_courses(root)[0].needs_premium
+
+
 @pytest.mark.parametrize(
     ("old", "new", "problem"),
     [
@@ -99,6 +111,7 @@ def test_problems_of_all_files_are_reported_together(root: Path) -> None:
         ("position: 1", "position: [", "not valid YAML"),
         ("BEGINNER", "EXPERT", "skill_level"),
         ("PUBLISHED", "LIVE", "status"),
+        ("position: 1", "position: 1\nneeds_premium: maybe", "needs_premium"),
     ],
 )
 def test_mistakes_in_the_course_file_are_reported(

@@ -43,6 +43,7 @@ def course(
     course_id: UUID | None = None,
     status: PublicationStatus = PublicationStatus.PUBLISHED,
     position: int = 1,
+    needs_premium: bool = False,
 ) -> AuthoredCourse:
     return AuthoredCourse(
         id=course_id or uuid4(),
@@ -53,4 +54,5 @@ def course(
         status=status,
         position=position,
         sections=sections,
+        needs_premium=needs_premium,
     )

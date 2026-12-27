@@ -223,6 +223,21 @@ describe('LessonPage', () => {
     expect(requests.filter((item) => !item.startsWith('GET'))).toEqual([]);
   });
 
+  it('leads to Premium when the lesson belongs to it', async () => {
+    const { requests } = stubApi({ '/lessons/cross': { status: 403 } }, UNLOCKED);
+    renderLearning(PATH);
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'This lesson is in Premium' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'See Premium' })).toHaveAttribute('href', '/premium');
+    expect(screen.getByRole('link', { name: 'Go to the course' })).toHaveAttribute(
+      'href',
+      '/courses/course-1',
+    );
+    expect(requests.filter((item) => !item.startsWith('GET'))).toEqual([]);
+  });
+
   it('shows the lock when the lesson was locked after it had been opened', async () => {
     const { progress } = stubApi({}, { ...UNLOCKED, opened: ['cross'] });
     renderLearning(PATH);

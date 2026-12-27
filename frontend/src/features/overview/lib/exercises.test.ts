@@ -42,6 +42,12 @@ describe('exercisesFrom', () => {
     ]);
   });
 
+  it('leaves out those of a course that needs Premium', () => {
+    const cfop = { ...entry('course-2', CFOP_LESSON_IDS.planTheCross), isClosed: true };
+
+    expect(exercisesFrom([cfop])).toEqual([]);
+  });
+
   it('begins with those of the CFOP course for those who have come that far', () => {
     const cfop = entry('course-2', CFOP_LESSON_IDS.fourSteps, CFOP_LESSON_IDS.planTheCross);
 

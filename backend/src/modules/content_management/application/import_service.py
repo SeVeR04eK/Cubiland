@@ -176,6 +176,7 @@ def _course(item: AuthoredCourse, stored: Course | None, now: datetime) -> Cours
         position=item.position,
         published_at=published_at(item.status, stored, now),
         source=CourseSource.FILES,
+        needs_premium=item.needs_premium,
         **_timestamps(stored, now),
     )
 

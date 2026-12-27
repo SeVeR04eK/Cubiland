@@ -12,3 +12,7 @@ class ContentNotAvailableError(LearningApplicationError):
 
 class LessonLockedError(LearningApplicationError):
     """Raised when the user must complete an earlier lesson of the course first."""
+
+
+class PremiumNeededError(LearningApplicationError):
+    """Raised when the lesson belongs to Premium and the caller does not have it."""

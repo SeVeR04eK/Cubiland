@@ -24,6 +24,7 @@ export const course: Course = {
   position: 1,
   lesson_count: 3,
   published_at: '2026-12-22T00:00:00Z',
+  needs_premium: false,
 };
 
 // Positions restart in each section and have gaps, as the API allows.
@@ -34,7 +35,14 @@ export const sections: CourseSection[] = [
     title: 'Before you start',
     description: 'How to hold the cube.',
     position: 1,
-    lessons: [{ id: 'notation', title: 'Notation', position: 1 }],
+    lessons: [
+      {
+        id: 'notation',
+        title: 'Notation',
+        position: 1,
+        objective: 'Read a sequence of moves.',
+      },
+    ],
   },
   {
     id: 'section-2',
@@ -43,8 +51,13 @@ export const sections: CourseSection[] = [
     description: null,
     position: 2,
     lessons: [
-      { id: 'cross', title: 'White cross', position: 2 },
-      { id: 'corners', title: 'First-layer corners', position: 5 },
+      { id: 'cross', title: 'White cross', position: 2, objective: 'Build a white cross.' },
+      {
+        id: 'corners',
+        title: 'First-layer corners',
+        position: 5,
+        objective: 'Place the four white corners.',
+      },
     ],
   },
 ];
@@ -75,6 +88,7 @@ export const lesson: Lesson = {
 type Answer = { status: number; body?: unknown } | 'network-error' | 'pending';
 
 const DEFAULT_ANSWERS: Record<string, Answer> = {
+  '/features': { status: 200, body: { chat: false, premium: false } },
   '/courses': { status: 200, body: { items: [outline], pagination: { total: 1 } } },
   '/courses/course-1': { status: 200, body: course },
   '/courses/course-1/sections': { status: 200, body: { items: sections } },

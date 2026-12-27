@@ -32,6 +32,7 @@ class CourseDetails(TypedDict):
     description: str
     puzzle: str
     skill_level: SkillLevel
+    needs_premium: bool
 
 
 class SectionDetails(TypedDict):

@@ -221,6 +221,9 @@ Premium is switched off, and everything is free. Users pay on the pages of
 ### Decide
 
 - The prices. The design has 4.99 € a month and 49.90 € a year.
+- The courses. Full CFOP and Advanced F2L need Premium once it is on; the admin panel
+  changes that for each course. If one of them was changed in the panel before its file
+  said so, the import has left it alone: look at both there after switching Premium on.
 - The terms: who sells, how to cancel, and when somebody gets money back. In the EU,
   consumers can usually withdraw from a contract within 14 days. Have them checked, put
   them on a page, and link to it in Stripe's settings for Checkout.

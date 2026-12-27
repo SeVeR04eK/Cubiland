@@ -14,7 +14,7 @@ import type {
 /** The API's largest page. */
 const MAX_PAGE = 100;
 
-// Published content is public, so these work with and without a session.
+// Everyone can see what is in the courses, so these work with and without a session.
 
 /** Every published course, in the order of the catalog. */
 export async function fetchCourses(signal?: AbortSignal): Promise<CourseOutline[]> {
@@ -44,11 +44,12 @@ export async function fetchSections(
   return list.items;
 }
 
-export function fetchLesson(lessonId: string, signal?: AbortSignal): Promise<Lesson> {
-  return apiRequest<Lesson>(`/lessons/${encodeURIComponent(lessonId)}`, { auth: false, signal });
-}
+// These depend on who is signed in.
 
-// Progress belongs to the signed-in user.
+/** A lesson with its text. Some open only with Premium. */
+export function fetchLesson(lessonId: string, signal?: AbortSignal): Promise<Lesson> {
+  return apiRequest<Lesson>(`/lessons/${encodeURIComponent(lessonId)}`, { signal });
+}
 
 export function fetchCourseProgress(
   courseId: string,

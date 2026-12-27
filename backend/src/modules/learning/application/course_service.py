@@ -3,7 +3,10 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from uuid import UUID
 
-from src.modules.learning.application.exceptions import ContentNotAvailableError
+from src.modules.learning.application.exceptions import (
+    ContentNotAvailableError,
+    PremiumNeededError,
+)
 from src.modules.learning.domain import (
     Course,
     CourseSection,
@@ -48,7 +51,11 @@ class LessonInCourse:
 
 
 class CourseService:
-    """Serves published courses, sections and lessons to any visitor."""
+    """Serves published courses, sections and lessons to any visitor.
+
+    Only the lessons themselves can need Premium, so that everyone sees what is
+    in a course.
+    """
 
     def __init__(self, courses: PublishedCourseRepository) -> None:
         self._courses = courses
@@ -81,7 +88,7 @@ class CourseService:
             raise ContentNotAvailableError()
         return await self._courses.list_lessons([section_id])
 
-    async def get_lesson(self, lesson_id: UUID) -> LessonInCourse:
+    async def get_lesson(self, lesson_id: UUID, *, has_premium: bool) -> LessonInCourse:
         lesson = await self._courses.get_lesson(lesson_id)
         if lesson is None:
             raise ContentNotAvailableError()
@@ -89,7 +96,12 @@ class CourseService:
         if section is None:
             # The lesson was withdrawn between the two reads.
             raise ContentNotAvailableError()
-        return LessonInCourse(lesson, section.course_id)
+        course = await self._courses.get_course(section.course_id)
+        if course is None:
+            raise ContentNotAvailableError()
+        if course.needs_premium and not has_premium:
+            raise PremiumNeededError()
+        return LessonInCourse(lesson, course.id)
 
     async def _outline(self, course_ids: Sequence[UUID]) -> list[SectionOutline]:
         """The visible sections of the courses with their visible lessons."""

@@ -1,9 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { jsonResponse } from '@/features/identity/test/fixtures';
+import { clearAccessToken, setAccessToken } from '@/services/api';
 
-import { course } from '../test/fixtures';
-import { fetchCourses } from './learningApi';
+import { course, lesson } from '../test/fixtures';
+import { fetchCourses, fetchLesson } from './learningApi';
 
 describe('fetchCourses', () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -20,5 +21,23 @@ describe('fetchCourses', () => {
 
     expect(await fetchCourses()).toEqual(all);
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('fetchLesson', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    clearAccessToken();
+  });
+
+  it('says who is asking, because some lessons need Premium', async () => {
+    const fetchMock = vi.fn<typeof fetch>(async () => jsonResponse(200, lesson));
+    vi.stubGlobal('fetch', fetchMock);
+    setAccessToken('token');
+
+    await fetchLesson('cross');
+
+    const headers = new Headers(fetchMock.mock.calls[0]?.[1]?.headers);
+    expect(headers.get('Authorization')).toBe('Bearer token');
   });
 });

@@ -55,6 +55,9 @@ class Course:
     # When the course was last published; kept after it is withdrawn.
     published_at: datetime | None
     source: CourseSource = CourseSource.FILES
+    # Whole courses belong to Premium, never single lessons: those are done one
+    # by one, so nobody could get past one that is closed to them.
+    needs_premium: bool = False
 
     def __post_init__(self) -> None:
         _validate_id(self.id)
@@ -106,12 +109,14 @@ class Lesson:
 
 @dataclass(frozen=True, slots=True)
 class LessonSummary:
-    """A lesson without its content, for lists of lessons."""
+    """A lesson without its text, for lists of lessons."""
 
     id: UUID
     section_id: UUID
     title: str
     position: int
+    # What the reader can do afterwards.
+    objective: str
 
 
 def _validate_id(value: UUID) -> None:

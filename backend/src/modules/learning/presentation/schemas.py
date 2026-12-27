@@ -29,6 +29,12 @@ class CourseResponse(BaseModel):
     position: int
     lesson_count: int = Field(description="Number of published lessons.")
     published_at: datetime
+    needs_premium: bool = Field(
+        description=(
+            "Whether its lessons belong to Premium. While Premium is switched off, "
+            "everyone can open them."
+        )
+    )
 
     @classmethod
     def from_overview(cls, overview: CourseOverview) -> Self:
@@ -42,6 +48,7 @@ class CourseResponse(BaseModel):
             position=course.position,
             lesson_count=overview.lesson_count,
             published_at=_publication_time(course.published_at),
+            needs_premium=course.needs_premium,
         )
 
 
@@ -60,10 +67,16 @@ class LessonSummaryResponse(BaseModel):
             "so it is not a lesson number."
         )
     )
+    objective: str = Field(description="What the learner can do after the lesson.")
 
     @classmethod
     def from_lesson(cls, lesson: LessonSummary) -> Self:
-        return cls(id=lesson.id, title=lesson.title, position=lesson.position)
+        return cls(
+            id=lesson.id,
+            title=lesson.title,
+            position=lesson.position,
+            objective=lesson.objective,
+        )
 
 
 class LessonListResponse(BaseModel):

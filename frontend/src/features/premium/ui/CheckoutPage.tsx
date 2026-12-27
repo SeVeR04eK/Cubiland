@@ -58,7 +58,9 @@ export function CheckoutPage() {
     <main className={styles.page}>
       <section data-ground="mat" className={styles.mat}>
         <h1 className={styles.title}>Premium</h1>
-        <p className={styles.lead}>All weekly challenges and trends over months.</p>
+        <p className={styles.lead}>
+          Advanced courses, all weekly challenges and trends over months.
+        </p>
       </section>
       <div data-ground="sheet" className={styles.sheet}>
         {plans.data && !subscription.isPending ? <PlanForm prices={plans.data} /> : <Loading />}

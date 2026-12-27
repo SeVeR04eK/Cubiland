@@ -20,7 +20,7 @@ const TIMER = (
 
 /** The lesson to go on with, and its cube. */
 export function NextStep(learning: Overview['learning']) {
-  const { isLoading, entries, entry, next, objective, instead } = learning;
+  const { isLoading, entries, entry, next, instead } = learning;
   if (isLoading) return <NextStepLoading label="Loading your lessons" />;
   if (instead) return <StepInstead {...instead} />;
 
@@ -58,7 +58,7 @@ export function NextStep(learning: Overview['learning']) {
   } else if (entry && progress && next) {
     const label = startLabel(progress, next);
     title = next.title;
-    text = objective ?? '';
+    text = next.objective;
     actions = (
       <>
         <ButtonLink to={lessonPath(entry.course.id, next.id)}>

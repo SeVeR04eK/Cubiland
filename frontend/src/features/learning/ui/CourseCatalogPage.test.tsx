@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { setAuthState } from '@/features/identity/test/fixtures';
 
+import { premiumAnswers, subscription } from '@/features/premium/test/fixtures';
+
 import { outline, renderLearning, returnToTab, sections, stubApi } from '../test/fixtures';
 
 /** The lessons of the course as the strip of cubes shows them. */
@@ -97,7 +99,7 @@ describe('CourseCatalogPage', () => {
     expect(within(dialog).getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
     await userEvent.click(within(dialog).getByRole('link', { name: 'Create account' }));
 
-    expect(requests).toEqual(['GET /courses']);
+    expect(requests).not.toContain('GET /learning/progress');
     expect(router.state.location.pathname).toBe('/register');
     expect(router.state.location.state).toEqual({ from: '/courses/course-1/lessons/notation' });
   });
@@ -128,7 +130,64 @@ describe('CourseCatalogPage', () => {
     );
     expect(screen.getByText('1 lesson')).toBeVisible();
     // However many courses there are.
-    expect(requests).toEqual(['GET /courses', 'GET /learning/progress']);
+    expect(requests.toSorted()).toEqual([
+      'GET /courses',
+      'GET /features',
+      'GET /learning/progress',
+    ]);
+  });
+
+  describe('with a course that needs Premium', () => {
+    const advanced = { ...outline, id: 'course-2', title: 'Full CFOP', needs_premium: true };
+    const answers = (items: unknown[]) => ({
+      ...premiumAnswers(null),
+      '/courses': { status: 200, body: { items, pagination: { total: items.length } } },
+    });
+
+    it('marks it among the others, for those who have Premium as well', async () => {
+      const api = stubApi(answers([outline, advanced]));
+      renderLearning('/courses');
+
+      expect(await screen.findByText('Premium, 3 lessons')).toBeVisible();
+      expect(screen.getByText(/The course is free\./)).toBeVisible();
+
+      Object.assign(api.answers, premiumAnswers(subscription));
+      returnToTab();
+      expect(await screen.findByText('Premium, 3 lessons')).toBeVisible();
+    });
+
+    it('leads to Premium in place of its lessons', async () => {
+      stubApi(answers([{ ...outline, needs_premium: true }]), { completed: ['notation'] });
+      renderLearning('/courses');
+
+      expect(await screen.findByRole('link', { name: 'See Premium' })).toHaveAttribute(
+        'href',
+        '/premium',
+      );
+      expect(screen.getByText(/The course is part of Premium\./)).toBeVisible();
+      expect(screen.queryByText('Up next')).not.toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: 'Done Notation' }));
+      expect(screen.getByRole('dialog', { name: 'This lesson is in Premium' })).toBeVisible();
+    });
+
+    it('opens it for those who have Premium', async () => {
+      stubApi({
+        ...answers([{ ...outline, needs_premium: true }]),
+        ...premiumAnswers(subscription),
+      });
+      renderLearning('/courses');
+
+      expect(await screen.findByRole('link', { name: 'Start lesson 1' })).toBeVisible();
+      expect(screen.queryByRole('link', { name: 'See Premium' })).not.toBeInTheDocument();
+    });
+
+    it('says nothing about Premium while there is none', async () => {
+      stubApi({ ...answers([outline, advanced]), '/features': { status: 503 } });
+      renderLearning('/courses');
+
+      expect(await screen.findByText('3 lessons')).toBeVisible();
+      expect(screen.queryByText(/Premium/)).not.toBeInTheDocument();
+    });
   });
 
   it('closes the dialog about a lesson when another course takes the place of its own', async () => {

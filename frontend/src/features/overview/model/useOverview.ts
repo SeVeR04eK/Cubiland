@@ -4,7 +4,6 @@ import { useState } from 'react';
 import {
   courseToContinue,
   learningStreakQuery,
-  lessonQuery,
   nextLesson,
   useCourseList,
 } from '@/features/learning';
@@ -22,7 +21,6 @@ export function useOverview() {
   const courses = useCourseList();
   const entry = courseToContinue(courses.entries ?? []);
   const next = entry && nextLesson(entry.lessons, entry.progress);
-  const lesson = useQuery({ ...lessonQuery(next?.id ?? ''), enabled: next !== undefined });
 
   const streak = useQuery(learningStreakQuery());
   const times = useQuery(timesQuery(null));
@@ -32,8 +30,7 @@ export function useOverview() {
   // Only decides what comes first, so the page does without it if it cannot be loaded.
   const settings = useQuery(timerSettingsQuery());
 
-  // A query that is not enabled stays pending.
-  const queries = [streak, times, today, latest, goals, ...(next ? [lesson] : [])];
+  const queries = [streak, times, today, latest, goals];
   const failure = loadFailure(queries);
   const isRetrying = courses.isRetrying || failure.isRetrying;
   const isLoading =
@@ -42,8 +39,7 @@ export function useOverview() {
   const hasData =
     courses.entries !== undefined || queries.some((query) => query.data !== undefined);
 
-  // Once shown, the page stays while a part of it is loaded for the first time,
-  // such as the lessons after a retry of the courses.
+  // Once shown, the page stays while a part of it is loaded for the first time.
   const [isShown, setIsShown] = useState(false);
   if (!isShown && !isLoading && hasData) setIsShown(true);
 
@@ -69,11 +65,10 @@ export function useOverview() {
       settings.data?.starting_point === null && hasNoLessons && latest.data?.items.length === 0,
     learning: {
       /** Also while they are loaded again. */
-      isLoading: courses.isPending || (next !== undefined && lesson.isPending),
+      isLoading: courses.isPending,
       entries: courses.entries,
       entry,
       next,
-      objective: lesson.data?.content.objective,
       /** For someone who can solve a cube and does not follow the lessons. */
       instead: hasNoLessons ? stepInsteadOfLesson(settings.data?.starting_point) : undefined,
     },
