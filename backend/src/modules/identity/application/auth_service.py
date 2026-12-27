@@ -93,8 +93,12 @@ class AuthService:
 
             # Failures for unknown accounts are counted too, so throttling
             # behaves the same whether or not the account exists.
-            if user is None or not await verify_password(
-                self._password_hasher, password, user.password_hash
+            if (
+                user is None
+                or user.password_hash is None
+                or not await verify_password(
+                    self._password_hasher, password, user.password_hash
+                )
             ):
                 if throttle is not None:
                     await throttle.record_failure(throttle_identity, client_ip)

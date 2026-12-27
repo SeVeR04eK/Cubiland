@@ -16,12 +16,19 @@ from src.infrastructure.database.session import get_session
 from src.infrastructure.redis import get_redis_client
 from src.modules.identity.application.account_service import AccountService
 from src.modules.identity.application.auth_service import AuthService
+from src.modules.identity.application.contracts import GoogleProvider
+from src.modules.identity.application.google_sign_in_service import (
+    GoogleSignInService,
+)
 from src.modules.identity.application.password_reset_service import (
     PasswordResetService,
 )
 from src.modules.identity.application.registration_service import RegistrationService
+from src.modules.identity.application.session_issuer import SessionIssuer
 from src.modules.identity.application.session_service import SessionService
 from src.modules.identity.domain.exceptions import InvalidAccessTokenError
+from src.modules.identity.domain.value_objects.email import Email
+from src.modules.identity.domain.value_objects.google_identity import GoogleIdentity
 from src.modules.identity.domain.value_objects.role import Role
 from src.modules.identity.infrastructure.account_login_throttle import (
     RedisAccountLoginThrottle,
@@ -34,6 +41,7 @@ from src.modules.identity.infrastructure.config import (
     load_identity_config,
 )
 from src.modules.identity.infrastructure.email_provider import build_email_provider
+from src.modules.identity.infrastructure.google import GoogleOpenIdConnect
 from src.modules.identity.infrastructure.password_hasher import (
     Argon2IdPasswordHasher,
 )
@@ -45,12 +53,18 @@ from src.modules.identity.infrastructure.repositories import (
 from src.modules.identity.presentation.cookies import (
     CSRF_COOKIE_NAME,
     CSRF_HEADER_NAME,
+    GOOGLE_COOKIE_SECONDS,
+    GOOGLE_IDENTITY_COOKIE_NAME,
+    REFRESH_COOKIE_PATH,
 )
+from src.modules.identity.presentation.sealed_cookies import FernetSeal
 from src.shared.clock import SystemClock
 from src.shared.domain import InvalidUserIdError, UserId
 
 bearer_scheme = HTTPBearer(auto_error=False)
 security_logger = structlog.get_logger("security")
+
+GOOGLE_CALLBACK_PATH = f"{REFRESH_COOKIE_PATH}/google/callback"
 
 
 @dataclass(frozen=True, slots=True)
@@ -120,6 +134,54 @@ async def get_account_service(
         account_login_throttle=_account_login_throttle(),
         subscriptions=PremiumSubscriptions(session),
         frontend_url=settings.frontend_url,
+    )
+
+
+async def get_google_provider() -> GoogleProvider:
+    if settings.google_client_id is None or settings.google_client_secret is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+    return GoogleOpenIdConnect(
+        settings.google_client_id,
+        settings.google_client_secret.get_secret_value(),
+        # Below the address of the website, because the API has the same one there.
+        f"{settings.frontend_url.rstrip('/')}{GOOGLE_CALLBACK_PATH}",
+    )
+
+
+async def get_google_sign_in_service(
+    provider: Annotated[GoogleProvider, Depends(get_google_provider)],
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> GoogleSignInService:
+    return GoogleSignInService(
+        unit_of_work=build_identity_unit_of_work(session),
+        provider=provider,
+        issuer=SessionIssuer(
+            build_access_token_service(),
+            SecureRefreshTokenService(),
+            load_identity_config(),
+        ),
+        clock=SystemClock(),
+    )
+
+
+def google_seal(purpose: str) -> FernetSeal:
+    if settings.jwt_secret_key is None:
+        raise RuntimeError("JWT_SECRET_KEY must be configured.")
+    return FernetSeal(
+        settings.jwt_secret_key.get_secret_value(),
+        purpose,
+        GOOGLE_COOKIE_SECONDS,
+        SystemClock(),
+    )
+
+
+async def get_google_identity(request: Request) -> GoogleIdentity | None:
+    """Who the browser has just shown to be at Google, if anyone."""
+    content = google_seal(GOOGLE_IDENTITY_COOKIE_NAME).open(
+        request.cookies.get(GOOGLE_IDENTITY_COOKIE_NAME)
+    )
+    return (
+        GoogleIdentity(content["subject"], Email(content["email"])) if content else None
     )
 
 

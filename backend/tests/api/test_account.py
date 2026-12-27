@@ -61,7 +61,7 @@ class AccountStub:
             created_at=CREATED,
             password_changed_at=CHANGED,
         )
-        return Account(user, Email("new@example.test"))
+        return Account(user, Email("new@example.test"), None)
 
     async def change_password(
         self, user_id: UserId, current: str, new: str, _client_ip: str
@@ -127,6 +127,8 @@ def test_account_returns_what_only_its_owner_sees(client: TestClient) -> None:
         "password_changed_at": "2026-12-01T18:00:00Z",
         "pending_email": "new@example.test",
         "is_admin": False,
+        "has_password": True,
+        "google_email": None,
     }
 
 
@@ -224,7 +226,19 @@ def test_deleted_account_signs_this_browser_out(
 
     assert response.status_code == 204
     assert accounts.changes == [(OWNER, "a passphrase")]
-    assert len(response.headers.get_list("set-cookie")) == 2
+    # The session, its CSRF token and what Google said.
+    cookies = response.headers.get_list("set-cookie")
+    assert len(cookies) == 3
+    assert all("Max-Age=0" in cookie for cookie in cookies)
+
+
+def test_account_is_not_deleted_without_a_password_or_google(
+    client: TestClient, accounts: AccountStub
+) -> None:
+    _sign_in(OWNER)
+
+    assert client.post(DELETE, json={}).status_code == 400
+    assert accounts.changes == []
 
 
 def test_account_is_not_deleted_with_a_wrong_password(

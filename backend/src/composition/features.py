@@ -13,13 +13,18 @@ class FeaturesResponse(BaseModel):
     premium: bool = Field(
         description="Whether some parts need a subscription. If not, all are free."
     )
+    google_sign_in: bool = Field(
+        description="Whether a Google account can take the place of a password."
+    )
 
 
 @router.get("")
 async def get_features() -> FeaturesResponse:
     """What the frontend may offer."""
     return FeaturesResponse(
-        chat=settings.chat_enabled, premium=settings.premium_enabled
+        chat=settings.chat_enabled,
+        premium=settings.premium_enabled,
+        google_sign_in=settings.google_sign_in_enabled,
     )
 
 

@@ -1,4 +1,5 @@
 from datetime import datetime
+from enum import StrEnum
 from uuid import UUID
 
 from pydantic import BaseModel, Field
@@ -40,10 +41,47 @@ class PasswordChangeRequest(BaseModel):
 
 class EmailChangeRequest(BaseModel):
     new_email: str = Field(max_length=254)
-    password: str = Field(min_length=1, max_length=128)
+    # Left out by users without one, who show their Google account before this.
+    password: str | None = Field(default=None, min_length=1, max_length=128)
 
 
 class AccountDeletionRequest(BaseModel):
+    # As above.
+    password: str | None = Field(default=None, min_length=1, max_length=128)
+
+
+class GooglePurpose(StrEnum):
+    # Also for new users, who do not know whether they have an account.
+    SIGN_IN = "SIGN_IN"
+    CONNECT = "CONNECT"
+    # Show that the owner of the account is there, in place of a password.
+    CONFIRM = "CONFIRM"
+
+
+class GoogleStartRequest(BaseModel):
+    purpose: GooglePurpose = GooglePurpose.SIGN_IN
+    return_to: str = Field(
+        default="/",
+        max_length=500,
+        # A path of the website, and nothing that a browser reads as another one.
+        pattern=r"^/([^/\\\s][^\\\s]*)?$",
+        description="The page of the website that follows.",
+    )
+
+
+class GoogleStartResponse(BaseModel):
+    url: str = Field(description="The page of Google to open.")
+
+
+class GoogleIdentityResponse(BaseModel):
+    email: str
+
+
+class GoogleRegisterRequest(BaseModel):
+    username: str = Field(min_length=3, max_length=30)
+
+
+class PasswordProofRequest(BaseModel):
     password: str = Field(min_length=1, max_length=128)
 
 
@@ -64,6 +102,10 @@ class AccountProfileResponse(BaseModel):
 
 class AccountResponse(BaseModel):
     email: str
+    # False for users who only sign in with Google.
+    has_password: bool
+    # The address of the Google account that opens this one.
+    google_email: str | None
     # None as long as it is the password that the account was created with.
     password_changed_at: datetime | None
     # A new address that still has to be confirmed.

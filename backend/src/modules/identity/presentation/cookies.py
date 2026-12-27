@@ -18,6 +18,12 @@ CSRF_HEADER_NAME = "X-CSRF-Token"
 # refresh cookie only to paths below it. So a proxy must not change that path.
 REFRESH_COOKIE_PATH = "/api/v1/auth"
 
+# What the browser keeps while the user is at Google, and afterwards who Google says
+# they are, until they have chosen a username or given their password. Both are sealed.
+GOOGLE_FLOW_COOKIE_NAME = "cubiland_google_flow"
+GOOGLE_IDENTITY_COOKIE_NAME = "cubiland_google_identity"
+GOOGLE_COOKIE_SECONDS = 10 * 60
+
 
 def set_auth_cookies(response: Response, refresh_token: str) -> str:
     """Set the refresh cookie and a fresh double-submit CSRF cookie.
@@ -61,6 +67,28 @@ def clear_auth_cookies(response: Response) -> None:
     response.delete_cookie(
         CSRF_COOKIE_NAME,
         path="/",
+        secure=settings.environment == "production",
+        samesite="lax",
+    )
+
+
+def set_google_cookie(response: Response, name: str, sealed: str) -> None:
+    response.set_cookie(
+        name,
+        sealed,
+        httponly=True,
+        secure=settings.environment == "production",
+        # Google leads back with a link, and with those the browser sends it.
+        samesite="lax",
+        max_age=GOOGLE_COOKIE_SECONDS,
+        path=REFRESH_COOKIE_PATH,
+    )
+
+
+def clear_google_cookie(response: Response, name: str) -> None:
+    response.delete_cookie(
+        name,
+        path=REFRESH_COOKIE_PATH,
         secure=settings.environment == "production",
         samesite="lax",
     )

@@ -37,6 +37,7 @@ from src.infrastructure.error_tracking import start_error_tracking
 from src.infrastructure.redis import close_redis_client, initialize_redis_client
 from src.modules.analytics.presentation.router import router as analytics_router
 from src.modules.identity.presentation.cookies import CSRF_HEADER_NAME
+from src.modules.identity.presentation.google_router import router as google_router
 from src.modules.identity.presentation.router import router as identity_router
 
 configure_logging()
@@ -88,6 +89,7 @@ api_app = FastAPI(
 )
 
 api_router.include_router(identity_router)
+api_router.include_router(google_router)
 api_router.include_router(build_user_profiles_router())
 api_router.include_router(build_media_router())
 api_router.include_router(build_community_router())

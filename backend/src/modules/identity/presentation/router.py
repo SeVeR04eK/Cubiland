@@ -18,7 +18,7 @@ from fastapi import (
 from src.core.config import settings
 from src.core.rate_limiting import client_ip as resolve_client_ip
 from src.core.rate_limiting import limiter
-from src.modules.identity.application.account_service import AccountService
+from src.modules.identity.application.account_service import AccountService, Proof
 from src.modules.identity.application.auth_service import AuthService
 from src.modules.identity.application.exceptions import (
     EmailDeliveryError,
@@ -36,6 +36,7 @@ from src.modules.identity.domain.exceptions import (
     AccountThrottleUnavailableError,
     CompromisedPasswordCheckUnavailableError,
     EmailAlreadyExistsError,
+    GoogleAccountTakenError,
     InactiveUserError,
     InvalidCredentialsError,
     InvalidEmailChangeError,
@@ -43,13 +44,17 @@ from src.modules.identity.domain.exceptions import (
     InvalidEmailVerificationTokenError,
     InvalidPasswordError,
     InvalidRefreshSessionError,
+    LastSignInMethodError,
     LoginRateLimitExceededError,
     UnverifiedUserError,
     UserNotFoundError,
 )
+from src.modules.identity.domain.value_objects.google_identity import GoogleIdentity
 from src.modules.identity.domain.value_objects.role import Role
 from src.modules.identity.presentation.cookies import (
+    GOOGLE_IDENTITY_COOKIE_NAME,
     clear_auth_cookies,
+    clear_google_cookie,
     set_auth_cookies,
 )
 from src.modules.identity.presentation.dependencies import (
@@ -57,6 +62,7 @@ from src.modules.identity.presentation.dependencies import (
     get_account_service,
     get_auth_service,
     get_current_user,
+    get_google_identity,
     get_password_reset_service,
     get_registration_service,
     get_session_service,
@@ -85,7 +91,7 @@ security_logger = structlog.get_logger("security")
 
 
 @contextmanager
-def _confirmed_change() -> Iterator[None]:
+def confirmed_change() -> Iterator[None]:
     """Translate the errors of changes that ask for the password again."""
     try:
         yield
@@ -95,7 +101,7 @@ def _confirmed_change() -> Iterator[None]:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST) from None
     except UserNotFoundError:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND) from None
-    except EmailAlreadyExistsError:
+    except EmailAlreadyExistsError, GoogleAccountTakenError, LastSignInMethodError:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT) from None
     except InvalidEmailError, InvalidPasswordError:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY) from None
@@ -108,6 +114,14 @@ def _confirmed_change() -> Iterator[None]:
         SubscriptionNotEndedError,
     ):
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE) from None
+
+
+def _proof(password: str | None, google: GoogleIdentity | None) -> Proof:
+    """The password if there is one, or else the Google account."""
+    proof = password if password is not None else google
+    if proof is None:
+        raise InvalidCredentialsError()
+    return proof
 
 
 @router.post("/register", status_code=status.HTTP_201_CREATED)
@@ -351,6 +365,8 @@ async def get_account(
         password_changed_at=account.user.password_changed_at,
         pending_email=account.pending_email.value if account.pending_email else None,
         is_admin=Role.ADMIN in user.roles,
+        has_password=account.user.password_hash is not None,
+        google_email=account.google.identity.email.value if account.google else None,
     )
 
 
@@ -364,7 +380,7 @@ async def change_password(
     accounts: Annotated[AccountService, Depends(get_account_service)],
 ) -> Response:
     """Change the password and end every session, this one included."""
-    with _confirmed_change():
+    with confirmed_change():
         await accounts.change_password(
             user.id,
             body.current_password,
@@ -383,11 +399,15 @@ async def request_email_change(
     body: EmailChangeRequest,
     user: Annotated[AuthenticatedUser, Depends(get_current_user)],
     accounts: Annotated[AccountService, Depends(get_account_service)],
+    google: Annotated[GoogleIdentity | None, Depends(get_google_identity)],
 ) -> Response:
     """Send a link to the new address, which replaces the old one once it is opened."""
-    with _confirmed_change():
+    with confirmed_change():
         await accounts.request_email_change(
-            user.id, body.new_email, body.password, resolve_client_ip(request)
+            user.id,
+            body.new_email,
+            _proof(body.password, google),
+            resolve_client_ip(request),
         )
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
@@ -400,13 +420,15 @@ async def delete_account(
     response: Response,
     user: Annotated[AuthenticatedUser, Depends(get_current_user)],
     accounts: Annotated[AccountService, Depends(get_account_service)],
+    google: Annotated[GoogleIdentity | None, Depends(get_google_identity)],
 ) -> Response:
     """Delete the account with everything that belongs to it."""
-    with _confirmed_change():
+    with confirmed_change():
         await accounts.delete_account(
-            user.id, body.password, resolve_client_ip(request)
+            user.id, _proof(body.password, google), resolve_client_ip(request)
         )
     clear_auth_cookies(response)
+    clear_google_cookie(response, GOOGLE_IDENTITY_COOKIE_NAME)
     response.status_code = status.HTTP_204_NO_CONTENT
     return response
 

@@ -54,6 +54,14 @@ class UnverifiedUserError(DomainError):
     """Raised when an existing account is not verified."""
 
 
+class GoogleAccountTakenError(DomainError):
+    """Raised when a Google account already opens another account, or the user has one."""
+
+
+class LastSignInMethodError(DomainError):
+    """Raised when a user would be left without any way to sign in."""
+
+
 class InvalidRefreshSessionError(DomainError):
     """Raised when a refresh session is missing, invalid or expired."""
 

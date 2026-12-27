@@ -58,6 +58,9 @@ class Settings(BaseSettings):
     email_provider: Literal["console", "resend"] = "console"
     email_outbox_encryption_key: SecretStr | None = None
     frontend_url: str = "http://localhost:3000"
+    # Both are optional. Without them, nobody is offered to sign in with Google.
+    google_client_id: str | None = None
+    google_client_secret: SecretStr | None = None
     # Both are optional. Without them, errors are only in the log.
     sentry_dsn: SecretStr | None = None
     heartbeat_url: SecretStr | None = None
@@ -121,6 +124,8 @@ class Settings(BaseSettings):
         "s3_access_key_id",
         "s3_secret_access_key",
         "s3_bucket",
+        "google_client_id",
+        "google_client_secret",
         "stripe_secret_key",
         "stripe_webhook_secret",
         "stripe_price_monthly",
@@ -147,6 +152,20 @@ class Settings(BaseSettings):
                 "belong together: set all of them, or none."
             )
         return self
+
+    @model_validator(mode="after")
+    def validate_google_sign_in(self) -> "Settings":
+        """With half of it, Google would refuse everyone who comes back from there."""
+        if (self.google_client_id is None) != (self.google_client_secret is None):
+            raise ValueError(
+                "GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET belong together: "
+                "set both of them, or none."
+            )
+        return self
+
+    @property
+    def google_sign_in_enabled(self) -> bool:
+        return self.google_client_id is not None
 
     @model_validator(mode="after")
     def validate_payments(self) -> "Settings":

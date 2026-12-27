@@ -10,6 +10,7 @@ from src.modules.identity.domain.entities.email_change import EmailChange
 from src.modules.identity.domain.entities.email_verification_token import (
     EmailVerificationToken,
 )
+from src.modules.identity.domain.entities.google_account import GoogleAccount
 from src.modules.identity.domain.entities.password_reset_token import (
     PasswordResetToken,
 )
@@ -17,11 +18,13 @@ from src.modules.identity.domain.entities.refresh_session import RefreshSession
 from src.modules.identity.domain.entities.user import User
 from src.modules.identity.domain.value_objects.device import Device
 from src.modules.identity.domain.value_objects.email import Email
+from src.modules.identity.domain.value_objects.google_identity import GoogleIdentity
 from src.modules.identity.domain.value_objects.password_hash import PasswordHash
 from src.modules.identity.domain.value_objects.role import Role
 from src.modules.identity.infrastructure.models import (
     EmailChangeModel,
     EmailVerificationTokenModel,
+    GoogleAccountModel,
     PasswordResetTokenModel,
     RefreshSessionModel,
     RoleModel,
@@ -230,6 +233,44 @@ class SqlAlchemyEmailChangeRepository:
         return await _delete_expired(self._session, EmailChangeModel.expires_at, at)
 
 
+class SqlAlchemyGoogleAccountRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def get_by_subject(self, subject: str) -> GoogleAccount | None:
+        return await self._get(GoogleAccountModel.subject == subject)
+
+    async def get_by_user_id(self, user_id: UserId) -> GoogleAccount | None:
+        return await self._get(GoogleAccountModel.user_id == user_id.value)
+
+    async def _get(self, condition: ColumnElement[bool]) -> GoogleAccount | None:
+        model = await self._session.scalar(select(GoogleAccountModel).where(condition))
+        if model is None:
+            return None
+        return GoogleAccount(
+            UserId(model.user_id),
+            GoogleIdentity(model.subject, Email(model.email)),
+            model.connected_at,
+        )
+
+    async def add(self, account: GoogleAccount) -> None:
+        self._session.add(
+            GoogleAccountModel(
+                user_id=account.user_id.value,
+                subject=account.identity.subject,
+                email=account.identity.email.value,
+                connected_at=account.connected_at,
+            )
+        )
+
+    async def delete(self, user_id: UserId) -> None:
+        await self._session.execute(
+            delete(GoogleAccountModel).where(
+                GoogleAccountModel.user_id == user_id.value
+            )
+        )
+
+
 class SqlAlchemyUserRepository:
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
@@ -267,7 +308,7 @@ class SqlAlchemyUserRepository:
             UserModel(
                 id=user.id.value,
                 email=user.email.value,
-                password_hash=user.password_hash.value,
+                password_hash=_hash_value(user),
                 password_changed_at=user.password_changed_at,
                 is_active=user.is_active,
                 is_verified=user.is_verified,
@@ -281,7 +322,7 @@ class SqlAlchemyUserRepository:
         if model is None:
             return
         model.email = user.email.value
-        model.password_hash = user.password_hash.value
+        model.password_hash = _hash_value(user)
         model.password_changed_at = user.password_changed_at
         model.is_active = user.is_active
         model.is_verified = user.is_verified
@@ -500,11 +541,15 @@ async def _delete_expired(
     return int(getattr(result, "rowcount", 0))
 
 
+def _hash_value(user: User) -> str | None:
+    return user.password_hash.value if user.password_hash is not None else None
+
+
 def _user_from_model(model: UserModel) -> User:
     return User(
         UserId(model.id),
         Email(model.email),
-        PasswordHash(model.password_hash),
+        PasswordHash(model.password_hash) if model.password_hash is not None else None,
         is_active=model.is_active,
         is_verified=model.is_verified,
         created_at=model.created_at,
