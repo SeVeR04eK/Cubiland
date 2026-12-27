@@ -213,6 +213,9 @@ Main responsibilities:
   handles due retries and pending-message recovery by stable Outbox ID.
 - Password reset token generation, validation, and single-use consumption;
   reset emails are delivered only by the Celery Outbox scan.
+- The texts of these emails, with a class for each language in
+  `application/account_emails/`. The request names the language
+  ([ADR-0020](decisions/ADR-0020-translated-interface.md)).
 
 ### 5.2 User Profiles
 
@@ -382,7 +385,7 @@ Knows when users want to be reminded of their next lesson. `ReminderService` is 
 
 `next_at` of a reminder is moved on in the same transaction that puts the email into the Outbox, so each comes once, also if the task runs twice. Every reminder has a transaction of its own, so that one that fails does not hold up the others. It is tried again with the next run, until it is three hours late.
 
-Reminders uses no other module. Its ports `Learners` and `ReminderEmails` are filled in `src/composition/reminders.py`: the next lesson comes from `NextLessonService` in Learning, and Identity's Outbox delivers the email.
+Reminders uses no other module. Its ports `Learners` and `ReminderEmails` are filled in `src/composition/reminders.py`: the next lesson comes from `NextLessonService` in Learning, the language from the settings in User Profiles, and Identity's Outbox delivers the email. Its texts have a class for each language in `application/reminder_email/`.
 
 ## 6. Module Boundaries and Dependencies
 
